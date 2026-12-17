@@ -3,7 +3,7 @@ import type { Caveat, Episode } from "./content/types";
 import { PLAN } from "./content/types";
 import { COURSE, HOME } from "./content/home";
 import { lang, setLang, tr } from "./i18n";
-import { courseMap, episodeList } from "./content/map";
+import { courseMap, episodeList, wireMap } from "./content/map";
 
 // Episodes and figures register themselves by file name, so adding one never
 // touches this file. Episode files are `ep<N>.ts` (Chinese) and `ep<N>-en.ts`
@@ -87,6 +87,7 @@ ${langSwitch("home-lang")}
   </section>
   <section class="home-list">${episodeList(available, done)}</section>
 </main>`;
+  wireMap(app);
 }
 
 function renderEpisode(ep: Episode): void {
