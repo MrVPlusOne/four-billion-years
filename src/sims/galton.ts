@@ -9,6 +9,8 @@ import { wrap } from "./cell-kit";
 
 const MAX_ROWS = 20;
 const BALL = "#2f6db5";
+/** Spread (standard deviation) of the genetic part of height, as a share of the board width. */
+const SPREAD = 0.15;
 const PEG = "#b9b4ad";
 
 interface Ball {
@@ -58,11 +60,15 @@ export function mount(el: HTMLElement): void {
     for (let i = 0; i < n; i++) if (Math.random() < 0.5) k++;
     return k;
   };
-  /** Height as 0..1 across the board: the share of tall copies, plus a little environment. */
+  /**
+   * Where a share of tall copies sits across the board. Each copy's effect is
+   * scaled so the spread of heights stays the same whatever the number of genes.
+   */
+  const D = (frac: number) => 0.5 + (frac - 0.5) * SPREAD * 2 * Math.sqrt(copies());
+  /** Final position 0..1: the genes, plus the environment set to explain about 20% of the differences. */
   const finalX = (tall: number, noise: number) => {
-    const x = tall / copies();
-    // The environment's share is set so that genes explain about 80% of the differences.
-    return Math.max(0, Math.min(1, env ? x + (noise * 0.25) / Math.sqrt(genes) : x));
+    const x = D(tall / copies());
+    return Math.max(0, Math.min(1, env ? x + noise * SPREAD * 0.5 : x));
   };
   const land = (x: number) => {
     bins[Math.round(x * (BINS - 1))]++;
@@ -96,7 +102,8 @@ export function mount(el: HTMLElement): void {
       const step = passed ? 1 / n : 0;
       const count = passed + 1;
       for (let k = 0; k <= passed; k++) {
-        const frac = 0.5 - passed / (2 * n) + k * step;
+        const frac = D(0.5 - passed / (2 * n) + k * step);
+        if (frac < 0 || frac > 1) continue;
         if (count > 30) ctx.fillRect(X(frac) - 1, y - 1, 2, 2);
         else {
           ctx.beginPath();
@@ -115,7 +122,7 @@ export function mount(el: HTMLElement): void {
     // Balls on their way down.
     ctx.fillStyle = BALL;
     for (const b of balls) {
-      const frac = (b.tall + (n - b.done) / 2) / n;
+      const frac = D((b.tall + (n - b.done) / 2) / n);
       const y = top + Math.min(rows, b.t) * rowH;
       ctx.beginPath();
       ctx.arc(X(frac), y, 4, 0, Math.PI * 2);
@@ -124,11 +131,13 @@ export function mount(el: HTMLElement): void {
     // The histogram of heights so far.
     const hy = top + boardH + 20;
     const hh = h - hy - 24;
-    const max = Math.max(1, ...bins);
+    // With the environment on, heights are continuous: pool neighbouring bins so the shape reads smoothly.
+    const shown = env ? bins.map((_, i) => (i % 3 === 1 ? bins[i - 1] + bins[i] + (bins[i + 1] ?? 0) : 0)) : bins;
+    const max = Math.max(1, ...shown);
     // Without the environment only a few heights are possible: draw those bars wider.
-    const bw = env ? (x1 - x0) / BINS : Math.min(40, ((x1 - x0) / n) * 0.7);
+    const bw = env ? (3 * (x1 - x0)) / BINS : Math.min(40, (x1 - x0) * (SPREAD / Math.sqrt(n / 4)) * 0.7);
     ctx.fillStyle = BALL;
-    bins.forEach((c, i) => {
+    shown.forEach((c, i) => {
       if (!c) return;
       const bh = (c / max) * hh;
       ctx.globalAlpha = 0.85;
