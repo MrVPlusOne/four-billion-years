@@ -10,8 +10,8 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.63, 405, () => draw(), 1.08);
   const tween = transition(host);
   const area = s.ctx.createLinearGradient(0, 0, 0, 1);
-  area.addColorStop(0, "rgba(61,139,90,.21)");
-  area.addColorStop(1, "rgba(61,139,90,.03)");
+  area.addColorStop(0, C.ok + "36");
+  area.addColorStop(1, C.ok + "08");
   let years = 100;
   let risk = 0.001;
   let shown = risk;

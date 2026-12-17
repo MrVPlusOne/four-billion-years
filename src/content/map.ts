@@ -16,17 +16,17 @@ const mark = (p: PlannedEpisode) => (p.act === 5 ? tr("番外", "Bonus") : Strin
  * one that picks the thread up again. Shown as arcs when an episode is pointed at.
  */
 const THREADS: { name: [string, string]; color: string; links: [number, number][] }[] = [
-  { name: ["复制者和选择", "Replicators and selection"], color: "#c2562b", links: [[1, 4], [1, 5], [1, 8], [1, 11], [1, 13], [1, 14]] },
-  { name: ["搭便车与层级", "Free riders and levels"], color: "#7b5ea7", links: [[1, 2], [2, 7], [7, 8], [2, 12], [11, 12], [12, 14]] },
-  { name: ["扩散的极限", "The diffusion limit"], color: "#2f6db5", links: [[2, 6], [2, 9], [2, 10], [10, 14]] },
-  { name: ["膜上的电池", "The membrane battery"], color: "#b88a1e", links: [[2, 3], [3, 7], [3, 10], [3, 11]] },
-  { name: ["信息、形状和开关", "Information, shape and switches"], color: "#3d8b5a", links: [[4, 5], [5, 8], [6, 9], [4, 12], [4, 13], [6, 13], [5, 14], [13, 14]] },
+  { name: ["复制者和选择", "Replicators and selection"], color: "var(--accent)", links: [[1, 4], [1, 5], [1, 8], [1, 11], [1, 13], [1, 14]] },
+  { name: ["搭便车与层级", "Free riders and levels"], color: "var(--act1)", links: [[1, 2], [2, 7], [7, 8], [2, 12], [11, 12], [12, 14]] },
+  { name: ["扩散的极限", "The diffusion limit"], color: "var(--blue)", links: [[2, 6], [2, 9], [2, 10], [10, 14]] },
+  { name: ["膜上的电池", "The membrane battery"], color: "var(--gold)", links: [[2, 3], [3, 7], [3, 10], [3, 11]] },
+  { name: ["信息、形状和开关", "Information, shape and switches"], color: "var(--green)", links: [[4, 5], [5, 8], [6, 9], [4, 12], [4, 13], [6, 13], [5, 14], [13, 14]] },
 ];
 
 /** A small line drawing of each episode's key object, centred on 0,0 in a 40×40 box. */
 function icon(n: number): string {
-  const s = `fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"`;
-  const f = `fill="#fff"`;
+  const s = `fill="none" stroke="var(--card)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"`;
+  const f = `fill="var(--card)"`;
   const spikes = Array.from({ length: 8 }, (_, k) => {
     const a = (k * Math.PI) / 4;
     return `M${(7 * Math.cos(a)).toFixed(1)} ${(7 * Math.sin(a)).toFixed(1)} L${(12 * Math.cos(a)).toFixed(1)} ${(12 * Math.sin(a)).toFixed(1)}`;
@@ -35,7 +35,7 @@ function icon(n: number): string {
     1: `<g ${s}><circle cx="-6" r="7"/><circle cx="7" r="7" stroke-dasharray="3 2.5"/></g>`,
     2: `<circle r="12" ${s}/><g ${f}><circle cx="-4" cy="-3" r="1.8"/><circle cx="4" cy="2" r="1.8"/><circle cx="-2" cy="5" r="1.8"/><circle cx="5" cy="-5" r="1.8"/></g>`,
     3: `<g ${s}><circle r="3"/><path d="M0-3 C4-12 10-8 9-3 M2.6 1.5 C10 4 7 11 2 10 M-2.6 1.5 C-9 7-13 1-10-3"/></g>`,
-    4: [0, 1, 2, 3].map((i) => `<rect x="${-13 + i * 6.8}" y="-5" width="5.6" height="10" rx="1.4" fill="#fff" opacity="${0.55 + i * 0.15}"/>`).join(""),
+    4: [0, 1, 2, 3].map((i) => `<rect x="${-13 + i * 6.8}" y="-5" width="5.6" height="10" rx="1.4" fill="var(--card)" opacity="${0.55 + i * 0.15}"/>`).join(""),
     5: `<path ${s} d="M-12 8 C-12-4-2-12 4-6 S2 6 8 4 S12-8 6-11"/>`,
     6: `<rect x="-12" y="-6" width="24" height="12" rx="6" ${s}/><circle cx="5.5" r="4" ${f}/>`,
     7: `<g ${s}><ellipse rx="13" ry="10"/><ellipse cx="3" cy="2" rx="5" ry="3"/></g>`,
@@ -76,10 +76,10 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
     const id = `bead-${finale ? "end" : "home"}-${vertical ? "tall" : "wide"}`;
     let svg = `<defs>
       <radialGradient id="${id}" cx=".36" cy=".27" r=".76">
-        <stop stop-color="white" stop-opacity=".25"/>
-        <stop offset=".55" stop-color="white" stop-opacity="0"/>
+        <stop stop-color="var(--card)" stop-opacity=".14"/>
+        <stop offset=".55" stop-color="var(--card)" stop-opacity="0"/>
         <stop offset=".9" stop-color="var(--ink)" stop-opacity=".27"/>
-        <stop offset="1" stop-color="var(--ink)" stop-opacity=".54"/>
+        <stop offset="1" stop-color="var(--ink)" stop-opacity=".35"/>
       </radialGradient>
     </defs>`;
     svg += strand(pts.slice(0, MAIN), vertical, compact);
@@ -143,7 +143,7 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
         <circle class="cmap-bead" r="${r}" fill="var(--act${p.act})"/>
         <circle r="${r - 0.75}" fill="url(#${id})" pointer-events="none"/>
         <g transform="scale(${(r / 21).toFixed(3)})" pointer-events="none">
-          <path d="M-16-8 Q-11-19 2-18" stroke="white" stroke-opacity=".58" fill="none" stroke-linecap="round" stroke-width="1.5"/>
+          <circle r="17.7" stroke="var(--paper)" stroke-opacity=".4" fill="none" stroke-width=".9" stroke-dasharray="1.3 1.9"/>
           ${icon(p.number)}
         </g>
         ${done.has(p.number) ? `<g transform="translate(${r * 0.75} ${r * 0.75})"><circle r="8" fill="var(--paper)"/><path d="M-4 0l3 3 5-6" stroke="var(--ink)" stroke-width="2" fill="none"/></g>` : ""}
@@ -220,9 +220,11 @@ function strand(pts: Point[], vertical: boolean, compact: boolean): string {
       rungs += `M${point(u, d)}L${point(u, -d)}`;
     }
     const front = i % 2 ? 1 : -1;
-    svg += `<g class="cmap-coil" data-join="${i + 1}" style="color:var(--act${PLAN[i - 1].act})">
-      <path class="cmap-far" d="${curve(-front)}"/><path class="cmap-rung" d="${rungs}"/>
-      <path class="cmap-near" d="${curve(front)}"/><path class="cmap-sheen" d="${curve(front)}"/>
+    svg += `<g class="cmap-coil" data-join="${i + 1}">
+      <path class="cmap-far" stroke="${front > 0 ? "var(--accent)" : "var(--ink-soft)"}" d="${curve(-front)}"/>
+      <path class="cmap-rung" d="${rungs}"/>
+      <path class="cmap-near" stroke="${front > 0 ? "var(--ink-soft)" : "var(--accent)"}" d="${curve(front)}"/>
+      <path class="cmap-sheen" d="${curve(front)}"/>
     </g>`;
   }
   return svg;

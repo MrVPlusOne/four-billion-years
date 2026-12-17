@@ -5,11 +5,11 @@
 .cmap .cmap-halo { stroke-width: 1; opacity: .28; }
 .cmap .sel .cmap-halo, .cmap .linked .cmap-halo { opacity: 1; stroke-width: 2; }
 .cmap .sel .cmap-bead { stroke-width: 2.5; }
-.cmap-coil { fill: none; stroke: currentColor; stroke-linecap: round; }
-.cmap-coil .cmap-rung { stroke: currentColor; opacity: .36; stroke-width: 1.6; }
-.cmap-far { stroke-width: 3; opacity: .42; }
-.cmap-near { stroke-width: 4; opacity: .85; }
-.cmap-sheen { stroke-width: 1; stroke: white; opacity: .6; }
+.cmap-coil { fill: none; stroke-linecap: round; }
+.cmap-coil .cmap-rung { stroke: var(--ink-soft); opacity: .38; stroke-width: 1.4; }
+.cmap-far { stroke-width: 3; opacity: .5; }
+.cmap-near { stroke-width: 4; opacity: .9; }
+.cmap-sheen { stroke-width: 4; stroke: var(--paper); opacity: .72; stroke-dasharray: .7 2.5; stroke-linecap: butt; }
 .cmap .cmap-link .cmap-halo { transition: stroke-width .25s, opacity .25s; }
 .cmap .sel .cmap-halo { stroke-width: 4; }
 @keyframes strand-arrival {

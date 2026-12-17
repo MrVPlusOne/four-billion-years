@@ -70,7 +70,7 @@ function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, nar
   const cy = y + (h * 0.83 - y) * inside;
   c.fillStyle = C.water;
   c.fillRect(12, my, w - 24, h - my);
-  c.fillStyle = "rgba(47,109,181,.13)";
+  c.fillStyle = C.membrane + "21";
   for (let k = 0; k < 68; k++) {
     const u = 15 + (w - 30) * (k * 0.618 % 1);
     circle(c, u, my + 7 + (h - my - 12) * ((k * 0.413 + 1 + Math.sin(k * 35)) % 1), 0.9 + k % 3 * 0.6);
