@@ -2,107 +2,160 @@ import type { Episode } from "./types";
 import { markup } from "./markup";
 
 const { bet, sim, story, t } = markup("en");
-const codon = () => t("codon", "Three consecutive letters in messenger RNA that, in a particular reading frame, specify one amino acid or a stop.");
-const ribosome = () => t("ribosome", "A two-part machine made of RNA and protein. Messenger RNA runs through it, and transfer RNAs carrying amino acids match their letters to the message here.");
-const gtp = () => t("GTP", "An energy-carrying small molecule much like ATP. The cell uses it as a toll: once one is spent, a step can only go forward, not back.");
-const peptide = (w = "peptide bond") => t(w, "The chemical bond that joins two amino acids. A protein chain is a long string of amino acids joined by peptide bonds.");
-const adaptor = () => t("transfer RNA", "A small RNA molecule. At one end it can pair with a triplet in the message. An enzyme loads its corresponding amino acid onto the other end.");
+const codon = () => t("codon", "Three consecutive letters in messenger RNA. Starting from the right place, each triplet specifies one amino acid or a stop signal.");
+const ribosome = () => t("ribosome", "A two-part machine made of RNA and protein. Messenger RNA runs through it, and transfer RNAs carrying amino acids match their letters here to join them into a chain.");
+const gtp = () => t("GTP", "An energy-carrying small molecule much like ATP. The cell spends it as a toll at a one-way gate: once spent, a step can only go forward, not back.");
+const peptide = (w = "peptide bond") => t(w, "The chemical bond that joins two amino acids. A protein chain is a long string of amino acids linked by peptide bonds.");
+const adaptor = () => t("transfer RNA", "A small RNA molecule. One end carries three letters that pair with a codon on messenger RNA; the other end carries the matching amino acid.");
 
 export const ep4En: Episode = {
-  number: 4, title: "Information", subtitle: "From gene to protein, by lookup table", minutes: 50,
+  number: 4,
+  title: "Information",
+  subtitle: "From gene to protein, by lookup table",
+  minutes: 50,
+
   opening: {
     title: "Turn out the lights on a tobacco plant",
     html: `
-<p>We left a turbine turning in a membrane. Somewhere between a line of letters in DNA and an actual working part, something extraordinary must happen. A photograph taken in 1986 caught the result in the form of light.</p>
-<p>The subject was a tobacco plant. A protein in the belly of a firefly helps a substance called luciferin react and give off light. Researchers gave tobacco the stretch of writing for that protein, with a signal a plant could recognise to start reading it. Now the plant has access to luciferin. The room is dark.</p>
-${bet("firefly", "What will the camera pick up?", [
-  { label: "Darkness. Tobacco can't read firefly", reply: "A plant and an insect can't even eat the same way. Their dictionaries are remarkably alike, though." },
-  { label: "The faint glow of a tobacco plant", reply: "You called it. The plant's own cells produced the outline on the photograph." },
-  { label: "Light, but only in little flashes", reply: "Timing a flash takes a working light organ. What travelled here was the writing for one part." },
-], `<p>A faintly luminous tobacco plant. Using its own materials and machinery, the plant had read the firefly's words and made working firefly luciferase. Given luciferin, oxygen and ATP, the reaction that enzyme catalyses gives off light. The writing didn't come with a tiny blinking lantern attached.</p>
-${sim("tobacco", "Reconstruction of the 1986 tobacco experiment. As the camera collected the faint light, the outlines of the leaves emerged.")}`)}
-<p>Back in 1978, bacteria had made the two little chains of human insulin separately. Researchers recovered the chains and put them together. The bacteria didn't grow a pancreas any more than the tobacco sprouted wings. What still worked across such distant relatives was the correspondence between groups of letters and the ingredients of a protein.</p>
-<p>All living things inherited the genetic code from a common ancestor, and nearly all still read these words the same way.</p>
-<p>Put the same message into a bacterium, a tobacco plant or a human cell and it reads out as the same part. But before a cell can read its long message, it has to do another unlikely thing: hand an exact copy to its children.</p>`,
+<p>At the end of the last episode, we stopped on the turbine spinning in a membrane. It is built from dozens of protein parts, and the shape of every part is written in DNA. DNA is just a string of letters. How does a string of letters become a working machine?</p>
+<p>In 1986, scientists took a strange photograph. A firefly's belly glows thanks to a protein called luciferase: given a substance called luciferin, oxygen and ATP, it speeds up a reaction that gives off light. Researchers took the stretch of DNA that encodes this protein, added a start signal that plants recognise, and put it into a tobacco plant. Then they fed the plant luciferin, turned out the lights, and opened the camera shutter.</p>
+${bet(
+  "firefly",
+  "What will the camera capture?",
+  [
+    { label: "Pitch black: tobacco can't read firefly DNA", reply: "A plant and an insect don't even eat the same way, so it seems they shouldn't share a language. Yet their dictionaries are remarkably alike." },
+    { label: "A faintly glowing tobacco plant", reply: "You called it. The glowing outline of the leaves was made by the plant's own cells." },
+    { label: "Light, but only in little flashes", reply: "Flashing on a rhythm takes nerves and a whole light organ. What moved across was just the gene for one enzyme." },
+  ],
+  `<p>A faintly glowing tobacco plant. Using its own raw materials and its own machinery, the plant read the firefly's gene and built working luciferase. Fed luciferin, the leaves lit up in the dark. It didn't blink like a firefly, of course: all the researchers moved over was the recipe for one part, not the whole lantern.</p>
+${sim("tobacco", "Reconstruction of the 1986 glowing tobacco experiment. The light was faint, so a long camera exposure was needed to bring out the leaves and veins.")}`,
+)}
+<p>Even earlier, in 1978, researchers had done something similar with bacteria: they put the genes for the two chains of human insulin into bacteria separately, and the bacteria built both chains. Researchers then collected them and joined them into working human insulin. The bacteria didn't grow a pancreas, and the tobacco didn't grow wings, yet both could read another organism's genes.</p>
+<p>Across billions of years of evolution, from bacteria to tobacco, fireflies and humans, almost every living thing uses the same rules to read DNA. The reason is simple: this genetic code was handed down from the common ancestor of all life on Earth.</p>
+<p>Put the same stretch of DNA into almost any cell and it builds the same part. This episode is about how that information system works. It has to solve two problems: first, how does a cell copy such a long string of letters faithfully for its children? Second, how does it read those letters into a protein?</p>`,
   },
+
   acts: [
     {
       title: "Pull the page apart and you have two originals",
       html: `
-<p>Suppose you had to make two copies of a string of coloured beads but could keep only one original to consult. How would you remember each colour? DNA carries a spare pattern along its length. Imagine straightening out a double helix. It looks like two strips of letters clipped face to face. A fits opposite T, and G fits opposite C. Read the letters facing any one row and you get its complement.</p>
-<p>Look only at the top row and the bottom row is already decided: opposite an A there's always a T, opposite a G always a C. So once the two strands come apart, each one can serve as the original. Now let them part company.</p>
-${sim("dnacopies", "A short, straightened piece of DNA. The dark strands separate and each serves as a template for a blue strand. The enzymes and the mechanics of a real replication fork are left out so you can follow the letters.")}
-<p>Once the strands part, small molecules carrying the four letters can bump into the exposed surfaces. The ones that match sit more securely. A copying enzyme helps join the appropriate next letter to the new strand, with opportunities to remove mistakes. The self-copying creature from episode 1 now has a template you can put a finger on.</p>
-${bet("heavycopy", "Imagine both original DNA strands are slightly heavy. Every new letter available from now on is light. After just one round of copying, what weights will you find among the complete double strands?", [
-  { label: "Half heavy, half light", reply: "That's what you'd get if you kept the old book intact and wrote a completely new one beside it." },
-  { label: "Every one of them in between", reply: "You called it. Each new pair inherits one whole old strand." },
-  { label: "Almost all heavy, with a few light patches", reply: "Patching can repair something old. Making an entire extra copy requires a whole share of new material." },
-], `<p>All intermediate. Each heavy strand templated a light one. Let them copy again and the prediction changes. Half the pairs should now be intermediate, half all light. Two slips of paper for the original strands are enough to work out both rounds for yourself.</p>`)}
-${story("One band becomes two", `<p>In 1953 James Watson and Francis Crick published their double-helix model. X-ray diffraction work by Rosalind Franklin, Raymond Gosling and others had supplied crucial evidence for the structure. The model paper ended on a famously quiet note. “It has not escaped our notice,” the authors wrote, that the specific pairing immediately suggested a copying mechanism.</p><p>In 1958 Matthew Meselson and Franklin Stahl did the weighing experiment with DNA containing heavy and light nitrogen. DNA settled at different heights according to its density. One intermediate band after one generation, an intermediate band and a light band after two. The first generation ruled out keeping the old double strand intact. The second distinguished inheritance of whole strands from a fine mixture that would simply grow lighter everywhere.</p>`)}
-<p><strong>A single pairing rule lets either strand specify what to write on its partner.</strong> But copy A, C, G and T as faithfully as you like and you still have letters. The enzyme that lit up the tobacco isn't built out of those four things.</p>`,
+<p>Start with the first problem: how do you make an exact copy?</p>
+<p>DNA is written in just four letters: A, T, G and C. It is not a single thread, but two strands clipped face to face and twisted into a double helix. Straighten it out in your head and it looks like a zipper, with a row of letters along each side. One strict rule governs how the two sides pair up: A only pairs with T, and G only pairs with C.</p>
+<p>That one rule makes copying remarkably simple. Look at the top strand alone, and every letter on the bottom strand is already fixed: opposite an A there must be a T, and opposite a G there must be a C. Each strand is a complete template for the other. Unzip the two strands, and each old strand can guide the building of its missing partner.</p>
+${sim("dnacopies", "A short, straightened piece of DNA. Press Play or Next to watch the dark old strands separate and each guide a new blue strand. Enzymes and the real replication fork are left out so you can follow the pairing.")}
+<p>Once the two old strands separate, small molecules carrying the four letters bump into them from the boiling soup of episode 2. The matching letter fits more snugly, and a copying enzyme links it onto the growing new strand, with a chance to back up and replace mistakes. The abstract replicator of episode 1 now has a physical template you can point to.</p>
+${bet(
+  "heavycopy",
+  "Suppose both strands of the original DNA are made with slightly heavy atoms, and every new letter available from now on is light. After just one round of copying, you weigh all the complete double strands. What do you find?",
+  [
+    { label: "Half all heavy, half all light", reply: "That is what you would get if the cell kept the old double strand intact and built a brand-new one beside it." },
+    { label: "Every one of them in between", reply: "You called it. Each new double strand consists of one old strand paired with one new strand." },
+    { label: "Almost all heavy, with a few light patches", reply: "Patching can repair an old copy, but making a whole extra DNA molecule takes a full share of new material." },
+  ],
+  `<p>Every one of them in between. The two old heavy strands split apart and each builds a light partner, so both resulting double strands are half heavy and half light. What about a second round? The two original heavy strands still pair with new light ones, staying in between; the two light strands made in round one each build another light partner, becoming all light. So after two rounds, half are in between and half are all light. You can trace both rounds on two slips of paper.</p>`,
+)}
+${story(
+  "One band becomes two",
+  `<p>In 1953, James Watson and Francis Crick published their double-helix model of DNA, drawing on crucial X-ray diffraction data from Rosalind Franklin, Raymond Gosling and others. The paper ended on a famously understated note: "It has not escaped our notice" that this specific pairing immediately suggested a copying mechanism.</p>
+<p>In 1958, Matthew Meselson and Franklin Stahl ran the weighing experiment. They grew bacteria with heavy nitrogen to make "heavy DNA", switched them to light nitrogen, and spun the DNA in a centrifuge so strands of different densities settled into separate bands. After one generation, there was a single intermediate band, ruling out the idea that the old double helix stayed whole while a new one was built beside it. After two generations, there was one intermediate band and one light band, ruling out the idea that old and new pieces were mixed evenly across every strand. DNA really does unzip and rebuild each half.</p>`,
+)}
+<p><strong>One simple pairing rule lets either strand specify the exact sequence of its partner.</strong> Yet copy A, T, G and C as accurately as you like, and all you have is more letters. Luciferase and the turbine from episode 3 are not made of those four letters. How do letters become a protein?</p>`,
     },
     {
       title: "A strip with no spaces",
       html: `
-<p>To make a protein part, a cell first copies a stretch of one DNA strand onto a working slip called messenger RNA. It, too, has four letters, with U in place of T. The slip goes into a ${ribosome()}. What gets joined together there is something else entirely: amino acids. There are twenty common kinds, and a chain of them makes a protein.</p>
-${bet("wordwidth", "With four letters to write in, give each of twenty ingredients a different word. All the words have to be the same length. How short can you make them?", [
-  { label: "Two letters apiece", reply: "Four choices for the first place and four for the second give only sixteen spellings." },
-  { label: "Three letters apiece", reply: "You called it. Adding the third place takes you from sixteen spellings to sixty-four." },
-  { label: "Five. Four times five is twenty", reply: "Each possible beginning can branch four ways when you add a place, so the numbers of choices multiply together." },
-], `<p>Three will do. Four times four gives just 16 two-letter words, while three places give 64. In the standard code, 61 words each specify an amino acid and the other 3 mean “stop here”. Several spellings can now mean the same ingredient. A word of three letters is called a ${codon()}.</p>`)}
-<p>Is there really a table tucked away inside the machine? Think of a set of carriers that recognise words. Each ${adaptor()} has letters at one end that can pair with a particular triplet, and an amino acid riding at the other end. Enzymes that load these carriers match the cargo to its carrier in advance. What the ribosome inspects on arrival is the match between the carrier's letters and the word.</p>
-<p>When the first green bead arrives, look at what holds it. It’s still riding on its blue carrier. A second carrier is about to arrive. Which one will leave empty?</p>
-${sim("ribosomereader", "Press “Read one” twice. Watch for the orange ring between the green beads. The full strip below shows the triplet being read in blue.")}
-<p>Go back to the original strip. Substituting a letter at position four might change one delivery, leaving the following word boundaries where they were. Now tap "insert U at position four". The letters that made GCU, UAU and GGA are all still there, beside their old neighbours, but the three-letter window never frames them again. Even the old stop signal has fallen to pieces.</p>
-<p><strong>To turn writing into a part, a reader needs the meaning of each triplet and a place to start counting.</strong> One insertion can upset the rest of the message. How much damage does one substitution usually do if the boundaries stay put?</p>`,
+<p>Proteins are built from amino acids. There are 20 common kinds, linked end to end into a long chain.</p>
+<p>To make a protein, a cell doesn't haul its DNA onto the factory floor. First it copies the relevant stretch of DNA onto a working slip called messenger RNA. This slip also uses four letters, with U in place of T. The slip feeds into a machine called a ${ribosome()}, which reads the letters and joins amino acids into a chain in that exact order.</p>
+<p>Right away, that creates an arithmetic puzzle. The strip has only 4 letters, but it has to name 20 different amino acids. One letter per amino acid isn't nearly enough. If every word is the same length, how short can a word be?</p>
+${bet(
+  "wordwidth",
+  "With only 4 letters, you need a distinct fixed-length word for each of 20 amino acids. What is the shortest word length that works?",
+  [
+    { label: "Two letters are enough", reply: "Four choices for the first slot and four for the second give only 16 combinations, four short of twenty." },
+    { label: "Three letters", reply: "You called it. Adding a third slot jumps you from 16 combinations to 64." },
+    { label: "At least five, since four times five is twenty", reply: "Each extra slot multiplies the existing combinations by four, rather than adding." },
+  ],
+  `<p>Three letters will do. Two slots give only 4 × 4 = 16 combinations, not enough for 20 amino acids; three slots give 4 × 4 × 4 = 64. In the standard genetic code, 61 of those words specify an amino acid, and the remaining 3 mean "stop here". With 61 words shared among 20 amino acids, most amino acids have several spellings. Each three-letter word is called a ${codon()}.</p>`,
+)}
+<p>There is no printed lookup table sitting inside the ribosome. Instead, the cell uses a set of molecular carriers called ${adaptor()}s. Each carrier has two ends: one end has three letters that can pair with a ${codon()} on the messenger RNA, and the other end carries a specific amino acid. Before the carrier ever arrives, a dedicated enzyme has already loaded it with the right cargo. Inside the ribosome, the machine checks just one thing: do the carrier's three letters match the ${codon()} in the window?</p>
+<p>Watch the machine at work below. Press "Read one" once: the first carrier brings in a green bead (methionine), which stays attached to it. Press "Read one" a second time: the next carrier arrives with the second bead. Watch the orange ring between the two beads, and see which carrier leaves empty.</p>
+${sim("ribosomereader", "Press “Read one” twice and watch the orange ring between the green beads. The full messenger RNA strip below highlights the current triplet in blue.")}
+<p>Now look closely at the strip at the bottom: the letters run straight into each other, <em>with no spaces between words</em>. The ribosome finds a starting point and simply counts off three letters at a time.</p>
+<p>That has a drastic consequence. Swap just the fourth letter for another, and at most you change one amino acid; every word boundary after it stays intact. Now switch to "Insert U at position 4" and press Play: the letters of GCU, UAU and GGA are all still sitting right there in order, yet the three-letter window frames them completely wrong. Every amino acid downstream turns to gibberish, and even the original stop signal disappears.</p>
+<p><strong>To turn letters into a protein, a cell needs both the meaning of each triplet and the right place to start counting.</strong> Adding or dropping a single letter scrambles everything that follows. What if you only swap one letter, keeping the boundaries intact: is that usually just as bad?</p>`,
     },
     {
       title: "Change one letter",
       html: `
-<p>Take a new strip: this time the window shows GAA. Its delivery is glutamate. The part that sticks out to the side of this amino acid has a negative charge under ordinary conditions in a cell. Changing one letter of GAA gives nine neighbouring words. Start with just the last letter.</p>
-${bet("wordneighbours", "Change only the last A in GAA. How many of the three possible substitutions keep that negative charge?", [
-  { label: "None", reply: "If words were handed out at random, that wouldn't be surprising. See who got these three." },
-  { label: "One, since there can't be many exact synonyms", reply: "One really is an exact synonym. Check what the other two deliveries have in common with the original." },
-  { label: "All three", reply: "You called it. Even when the molecule changes, the charge can survive." },
-], `<p>All three. GAG still specifies glutamate. GAC and GAU bring aspartate, with a slightly shorter side chain that also carries a negative charge. Try changing the first letter instead. See if you can find a branch that would release the whole protein chain early.</p>
-${sim("codonneighbours", "The underline marks the place you chose. Follow the three branches, looking for the charge on the side chain or a stop signal. Charge is one property among many.")}`)}
-<p>Across the standard table, a third-letter change often gives the very same amino acid. Some neighbouring words change the amino acid but leave its size or chemical character fairly similar. Either kind of neighbourhood can soften a misreading. Other changes flip a charge or bring the chain to an abrupt stop. Even a small difference in length can matter enormously at a tight spot in a protein.</p>
-<p>How odd is this arrangement? In 1998 Stephen Freeland and Laurence Hurst shuffled the table at random into millions of fake codes and compared how much each one lost when a single letter was misread. By their reckoning, only about one fake table in a million did better than the real code.</p>
-<p><strong>The cost of a one-letter substitution depends on which neighbour's address it lands at.</strong> But however forgiving the table, the reader still has to get its words right. How do you make a jostling molecule take a second look?</p>`,
+<p>Earlier we saw that 61 codons are shared among 20 amino acids, giving most amino acids multiple spellings. Were those extra spellings handed out at random, or is there a pattern? Pick one codon and test it.</p>
+<p>Look at GAA. It calls for glutamate. Every amino acid shares the same backbone; what sets them apart is the side chain sticking out from it. Under normal cell conditions, glutamate's side chain carries a negative charge. Change any one letter of GAA to one of the other three letters, and you get 9 one-letter "neighbours". Start with the last letter alone.</p>
+${bet(
+  "wordneighbours",
+  "Change only the last A in GAA. Of the 3 neighbouring codons you get, how many keep that negative charge?",
+  [
+    { label: "None of them", reply: "If the table had been filled at random, that would be no surprise. Look at who actually got these three slots." },
+    { label: "Only one, since exact synonyms are rare", reply: "Only one still gives glutamate. But look at what the other two amino acids have in common with it." },
+    { label: "All three", reply: "You called it. Even when the amino acid changes, the negative charge survives." },
+  ],
+  `<p>All three. GAG still calls for glutamate, changing nothing at all. GAC and GAU call for aspartate, whose side chain is slightly shorter than glutamate's, yet still negatively charged. Now switch to "1st" and "2nd" in the figure below to see what happens to the charge, and spot which branch suddenly triggers a stop signal and cuts the chain short.</p>
+${sim("codonneighbours", "The underline marks the letter you chose to change. Follow the three branches to see each amino acid's side-chain charge, and notice where Stop appears. Charge is only one property among many.")}`,
+)}
+<p>Across the standard genetic code, this kind of cushion shows up again and again. Changing the third letter often gives the exact same amino acid; even when the amino acid changes, neighbouring codons tend to code for amino acids of similar size or chemical character. That often softens the blow of a single-letter slip. It is not foolproof, of course: changing the first or second letter can flip a charge from negative to positive or halt the chain early, and even a tiny change in side-chain length can ruin a tight spot inside a protein.</p>
+<p>How unusual is this layout? In 1998, the British biologists Stephen Freeland and Laurence Hurst shuffled the table at random into millions of fake codes and compared the average damage each one suffered from a one-letter misreading. Under their scoring method, only about one fake table in a million buffered errors better than the real genetic code.</p>
+<p><strong>How much a one-letter swap hurts depends on which neighbour the code table lands it on.</strong> Yet however forgiving the table, the ribosome still has to read accurately. In a boiling soup of random collisions, how do you get a molecule to take a second look?</p>`,
     },
     {
       title: "The second look costs something",
       html: `
-<p>Remember the boiling soup of episode 2. Carriers don't queue politely. They collide and try their luck in the space facing the current word. A good match generally fits for longer. A near-match can sometimes hang on for a while too. If the ribosome welded on the cargo at first contact, chance visitors would get their loads welded on along with the rest.</p>
-<p>A carrier that passes the first selection still has some distance to go. A step along the way spends a ${gtp()}. Only after that can the carrier settle fully into place and bring its amino acid to where the chain is joined. A poor fit can still fall away in between. The GTP already spent is gone.</p>
-${bet("secondlook", "Try a little model. In come 100 matches and 100 near-matches. Each gate admits nine in ten matches and one in ten near-matches. If there's a fresh chance to sift at each gate, how many near-matches will get past both?", [
-  { label: "Ten. Both gates see the same pair of letters", reply: "They do see the same pair. In this model, the ones that got lucky the first time have another chance to fall away." },
-  { label: "One", reply: "You called it. Ten passed the first gate, and about one of those makes it through the next." },
-  { label: "None. A second check guarantees accuracy", reply: "A lucky fit twice is less likely. The odds still don't fall to zero." },
-], `<p>About one. Ten near-matches pass the first time, and one survives a second pass. On the other side, 81 of the 90 good matches make it. With one gate there was one wrong delivery for every nine right ones. With two, there is one for every eighty-one. Play the animation and find some of the dots that actually fall away at the second gate.</p>
-${sim("trnaproof", "Two batches of a hundred carriers arrive in interleaved order. Each gate passes the counts in the example. Switch between one check and two, replay, and compare the errors and the total admitted. The numbers illustrate the principle.")}`)}
-<p>Why spend a GTP at all? If the carrier were simply allowed to linger, right and wrong ones would end up settling in the same proportions as before: one look, not two. The step that spends GTP works like a one-way door. Once through it, the first choice counts, and there is a second choice on the other side. Only then do the two selections multiply, and ten wrong deliveries become one. The price is that some right ones are turned away too, and the machine has to wait. Spending energy to buy accuracy like this is called kinetic proofreading.</p>
-<p><strong>A second chance to discard a poor fit can multiply away errors, at a real cost in energy and time.</strong> In episode 1 there was a limit to how much writing a sloppy replicator could preserve. Here the DNA can be word-perfect and accurate reading still has to be paid for. Who made the machine that does the joining?</p>`,
+<p>Remember the boiling soup of episode 2. Loaded carriers don't queue up neatly at the ribosome. Water molecules batter them into the reading slot at random. A true match fits snugly and tends to stay; a near-match that is off by one letter fits loosely and usually gets knocked away quickly, though every so often it clings on for a moment.</p>
+<p>If the ribosome welded on every amino acid at first contact, those lucky near-matches would keep sneaking into the protein chain. Instead, the ribosome splits the choice into two gates.</p>
+<p>A carrier has to pass an initial check first. Even then, its amino acid isn't welded on straight away. The ribosome first spends a small energy molecule called ${gtp()}, allowing the carrier to swing fully into place. Between that step and the actual joining of the chain, a poor fit still has a second chance to fall away. If it does, the GTP already spent is gone for good.</p>
+${bet(
+  "secondlook",
+  "Try a simplified model. In come 100 true matches and 100 near-matches. Each gate lets through 90% of matches and 10% of near-matches. With two independent chances to sift them, how many near-matches make it past both gates?",
+  [
+    { label: "10, because both gates inspect the same letters", reply: "Both gates do inspect the same pairing. In this model, though, the ones that got lucky at the first gate face a second round of sifting." },
+    { label: "1", reply: "You called it. Ten pass the first gate, and about one of those survives the second." },
+    { label: "0, because a second check guarantees accuracy", reply: "Getting lucky twice in a row is rare, but the odds never drop to zero." },
+  ],
+  `<p>About 1. The first gate passes 90 matches and 10 near-matches: 1 mistake for every 9 right deliveries. At the second gate, 81 of those 90 matches survive, while only 1 of the 10 near-matches makes it through. The ratio of errors to matches drops from 10∶90 to 1∶81. Press Play, then switch between "One check" and "Two checks + GTP" to watch the squares drop out at the second gate.</p>
+${sim("trnaproof", "A hundred matches (circles) and a hundred near-matches (squares) arrive in alternating order. Each gate filters by the ratios in the example to illustrate the principle. Switch between one check and two, replay, and compare the mistakes.")}`,
+)}
+<p>There is a subtle bit of physics hiding here: why spend a GTP at all? Couldn't the ribosome just wait a little longer for free?</p>
+<p>No. Without spending energy, the carrier can slide back and forth reversibly. Wait as long as you like, and matches and near-matches still settle into the exact same ratio dictated by how tightly they bind: one look, not two. Spending a GTP acts like a one-way door between the two gates. Once a carrier passes through, it cannot slip back to the start; the 90∶10 cut from the first gate is locked in, and the second gate sifts what remains all over again. Only then do the two filters multiply, turning 10 mistakes into 1. The price is real: some good matches get rejected at the second gate too, and the machine spends extra energy and time. Paying energy to buy accuracy like this is called kinetic proofreading.</p>
+<p><strong>Adding a one-way gate and a second chance to reject a poor fit multiplies errors down, at a real cost in energy and time.</strong> In episode 1, a sloppy replicator hit an error threshold and lost its text; here, even if the DNA is word-perfect, reading it accurately still has to be paid for. Yet that raises one last puzzle: what is the ribosome itself built from?</p>`,
     },
     {
       title: "Inside a machine that makes protein",
       html: `
-<p>Freeze a transfer RNA just as it settles into place. On one side is a carrier holding the entire length of unfinished protein. On the other is a carrier with the next amino acid. The ribosome brings the loaded ends close, and a new ${peptide()} can form. The chain is now attached to the new arrival, and its old carrier is empty. Zoom in on the sliver of space where those loaded ends meet.</p>
-${bet("rnacentre", "At the spot where the new bond forms, what is the ribosome's working surface made of?", [
-  { label: "A protein specially made for joining proteins", reply: "Most enzymes really are proteins. The place where this bond forms holds a surprise." },
-  { label: "RNA", reply: "You called it. RNA forms the active centre that brings the ingredients together." },
-  { label: "DNA that presses the bond into a template", reply: "The writing did determine the order. The DNA itself is a long way away when the actual joining happens." },
-], `<p>Up close, it's RNA. There are plenty of proteins in a ribosome, and substantial pieces of intricately folded RNA. In its large subunit the active centre for making peptide bonds is formed by RNA, which positions the ingredients so the reaction can take place. From a distance it's a machine for making proteins. Move in close and its heart is made of a different sort of molecule.</p>
-${sim("ribosomereader", "Inside the orange ring, compare what holds each bead before and after the bond forms. The folded strand around both tips is ribosomal RNA, sketched without individual atoms.", { view: "centre" })}`)}
-${story("Two loaded ends in the frame", `<p>In 2000 Poul Nissen and colleagues published high-resolution structures of the large ribosomal subunit with molecules that mimicked its substrates. They had a map detailed enough to navigate by the positions of atoms. The immediate surroundings of the reacting ends belonged to ribosomal RNA. In that specimen, no protein side chain reached the reaction centre. RNA could carry a text, and it could fold into a work surface.</p>`)}
-<p>Back in episode 1 there was a puzzle about the earliest replicators. How could there be both writing to preserve and molecules that did the work of preserving it? RNA can play both roles. Finding an RNA heart inside the old machinery that makes proteins lends weight to the idea of an earlier RNA world. What we have in hand is a structure from a living lineage today. We don't have a snapshot of the first machine four billion years ago.</p>
-<p><strong>In the machine that reads a message and makes protein, the heart that joins the next link is RNA.</strong> A tobacco plant and a firefly do almost exactly the same thing there. What shape do you see the instant that heart lets go of the last link?</p>`,
+<p>Zoom all the way into the heart of the ribosome. Two ${adaptor()}s sit side by side: the left one holds the unfinished protein chain, and the right one has just delivered the next amino acid. The ribosome brings their loaded tips together so a new ${peptide()} forms between them. The moment the bond forms, the whole chain sits on the right carrier, and the left carrier is empty.</p>
+<p>In a cell, almost every enzyme that speeds up a chemical reaction is a protein. Now look right at the tiny pocket where those two ends meet.</p>
+${bet(
+  "rnacentre",
+  "Zoom right in on the spot where the new peptide bond forms. What is the ribosome's working surface made of?",
+  [
+    { label: "A protein built specifically for joining proteins", reply: "Almost all enzymes really are proteins. Right at the spot where proteins are joined, though, there is a surprise." },
+    { label: "RNA", reply: "You called it. The active centre that positions the two ends and joins them is built of RNA." },
+    { label: "A stretch of DNA that templates the bond", reply: "DNA set the order of the letters, but by the time the bond forms, DNA is far away." },
+  ],
+  `<p>It is RNA. A ribosome does contain plenty of proteins, yet deep inside its large subunit, the active centre that forms the ${peptide()} is made of intricately folded ribosomal RNA. That RNA holds the two ends in the exact position needed to react; the surrounding proteins mostly act as scaffolding to steady it. From afar it looks like a protein-making machine; up close, its heart is a different kind of molecule altogether.</p>
+${sim("ribosomereader", "Zooming into the orange handover ring from earlier. Switch between “Before the bond” and “After the bond” to see which carrier holds the beads. The folded strand surrounding both tips is ribosomal RNA, with individual atoms omitted.", { view: "centre" })}`,
+)}
+${story(
+  "Two loaded ends in the frame",
+  `<p>In 2000, Poul Nissen and his colleagues published high-resolution structures of the large ribosomal subunit bound to molecules that mimicked its targets, giving researchers a map detailed enough to trace individual atoms. Right around the two reacting ends lay nothing but ribosomal RNA: not a single protein side chain could reach the reaction centre. RNA could not only carry a message; it could fold into a workbench.</p>`,
+)}
+<p>That connects straight back to the chicken-and-egg puzzle from episode 1: before modern protein machines existed, how could the earliest replicators have both a text to store information and molecules to do chemical work? RNA can do both. Finding an RNA heart still beating inside the ancient machine that builds all proteins gives real weight to the idea of an early RNA world. Still, this is a snapshot of a modern cell's machine; nobody has seen the first one from four billion years ago.</p>
+<p><strong>In the machine that reads a message and builds proteins, the heart that joins each new link is RNA.</strong> A firefly and a tobacco plant do almost the exact same thing right there. And the moment that heart lets go of the finished chain, what shape is sitting in the water?</p>`,
     },
   ],
+
   ending: {
     title: "What's left when the chain comes free",
-    html: `<p>Turn out the lights again. That faint glow took three transactions. A stretch of DNA was copied into RNA, triplets called for amino acids one after another, and a chain grew with its ingredients in order. A nearly universal code let cells separated by an enormous stretch of evolution read each other's parts.</p><p>Stop at the moment the chain leaves the ribosome. All you have specified is a line of beads. Last episode's turbine has a shaft and notches. Luciferase needs a pocket that fits the material it works on. How does a one-dimensional string turn itself into a three-dimensional machine? Next episode: <strong>Proteins</strong>.</p>`,
+    html: `<p>Turn out the lights one more time and look back at that glowing tobacco plant. That faint light took three steps: DNA copied itself faithfully by base pairing; the cell copied a gene onto a messenger RNA slip; and a ribosome read it three letters at a time, paid energy to proofread each delivery, and used an RNA core to string amino acids together in order. Because nearly all life shares this code, a tobacco plant could read a firefly's gene across billions of years of evolution.</p>
+<p>Now freeze the frame the instant the chain leaves the ribosome. All you have is a loose string of beads made from twenty kinds of amino acid. Yet the turbine from episode 3 has a rotor and a shaft, and luciferase needs a pocket shaped just right for luciferin. How does a one-dimensional string turn itself into a three-dimensional machine? Next episode: <strong>Proteins</strong>.</p>`,
   },
+
   keep: "Pairing lets a cell copy its letters, and loaded transfer RNAs let the ribosome read them three at a time into a chain of amino acids.",
   caveats: [
     { kind: "mainstream", text: "The nearly universal standard code supports common ancestry. Mitochondria and some organisms reassign codons, and starting and stopping depend on context. The insulin work was announced in 1978 and published in 1979. The two chains were expressed separately and assembled later. The tobacco experiment needed plant-readable expression signals and added luciferin to record faint light." },
