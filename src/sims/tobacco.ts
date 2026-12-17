@@ -14,7 +14,7 @@ export function mount(el: HTMLElement): void {
     });
     return `rgb(${channels.join(",")})`;
   };
-  const reconstruction = tr("长曝光复原图", "Long exposure · reconstruction");
+  const reconstruction = tr("长曝光复原图", "Reconstruction");
   const alt = tr("复原图。黑暗里，一株烟草的叶片发着微弱的黄绿色光，隐约看得出叶脉。", "Reconstruction. The tobacco leaves glow faintly yellow-green against the dark, just enough to see the veins.");
   const host = document.createElement("div");
   el.prepend(host);

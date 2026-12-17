@@ -21,12 +21,12 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.69, 404, draw, 1.03);
   const c = s.ctx;
   const still = reducedMotion();
-  const fills = [C.machine, C.selfish, C.ok, C.membrane].map(colour =>
+  const colours = [C.machine, C.selfish, C.ok, C.membrane];
+  const fills = colours.map(colour =>
     volume(c, C.card, mix(colour, C.water, 0.28)));
-  const colours = [C.machine, C.selfish, C.ok];
   const wall = c.createLinearGradient(0, -52, 0, -23);
   wall.addColorStop(0, C.water); wall.addColorStop(1, mix(C.water, C.membrane, 0.28));
-  const names = [tr("眼睛的样本", "Eye sample"), tr("胰岛素", "Insulin"), tr("甲状腺的样本", "Thyroid sample"), tr("别的样本", "Other sample")];
+  const names = [tr("来自眼睛", "From eye"), tr("胰岛素", "Insulin"), tr("来自甲状腺", "From thyroid"), tr("别的样本", "Other sample")];
   const ctl = row(host);
   let faulty = false, middleOnly = false, time = 5;
   const play = still ? null : playButton(ctl, false, running => {
@@ -73,7 +73,7 @@ export function mount(el: HTMLElement): void {
   function cell(i: number, radius: number) {
     vesicle(c, 0, 0, radius, fills[i]);
     circle(c, 2, 2, radius * 0.61);
-    c.fillStyle = i === 3 ? C.membrane : colours[i]; c.fill();
+    c.fillStyle = colours[i]; c.fill();
     c.fillStyle = C.card + "65";
     circle(c, -1, -1, radius * 0.24); c.fill();
     for (let k = 0; k < 7; k++) {
@@ -107,7 +107,7 @@ export function mount(el: HTMLElement): void {
     label(c, tr("胸腺外", "Outside the thymus"), 12, 235 * k, title);
 
     // The same insulin fragment can be encountered again in the pancreas.
-    const isletX = w * 0.21, outside = 280 * k;
+    const isletX = w / 2 - 88 * k, outside = 280 * k;
     c.save(); c.translate(isletX, outside); c.scale(k, k);
     cell(3, 27);
     c.translate(50, 0); c.rotate(-Math.PI / 2); sample(1);
@@ -119,7 +119,7 @@ export function mount(el: HTMLElement): void {
       const escaped = i === 1 && faulty, leaves = i === 2 || escaped;
       const kind = escaped ? 3 : i;
       c.save(); c.translate(cx, sampleY); c.scale(k, k);
-      const span = w / (6 * k) - 5;
+      const span = Math.min(88, w / (6 * k) - 5);
       c.fillStyle = wall;
       c.beginPath();
       c.moveTo(-span, -54); c.lineTo(span, -54);
@@ -134,7 +134,7 @@ export function mount(el: HTMLElement): void {
       const local = middleOnly && i !== 1 ? duration() : time;
       const arrive = easeInOut(local / 0.72);
       const depart = easeInOut((local - (middleOnly ? 1.15 : 1.25 + i * 1.25)) / (leaves ? 1.1 : 0.74));
-      const gap = i === 0 ? 19 : escaped ? 2 : i === 2 ? 7 : 1;
+      const gap = i === 0 ? 21 : escaped ? 1 : i === 2 ? 7 : 1;
       const cy = sampleY + (44 + gap) * k;
       c.globalAlpha = leaves && depart > 0 ? 0.6 * depart : 1 - depart * 0.52;
       young(i, cx, cy + (1 - arrive) * 35 * k, k);
