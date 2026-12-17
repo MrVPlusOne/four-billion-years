@@ -50,8 +50,8 @@ export function mount(el: HTMLElement) {
     gate(FIRST);
     if (twice) {
       gate(SECOND);
-      f.dot(161, 41, 4.5, C.energy);
-      f.text(tr("消耗 GTP", "GTP spent"), 161, 55, 13);
+      f.dot(161, 33, 4.5, C.energy);
+      f.text(tr("消耗 GTP", "GTP spent"), 161, 47, 13);
     }
     f.box(284, 48, 44, 77, C.card, 9);
     f.line([[12, 177], [328, 177]], f.pale, 1.5);

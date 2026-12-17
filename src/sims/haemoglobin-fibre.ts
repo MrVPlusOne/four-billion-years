@@ -82,8 +82,8 @@ export function mount(el: HTMLElement): void {
       const col = Math.floor(i / 2), side = i % 2 ? 1 : -1;
       const bx = left + pw / 2 + (col - 3 + side * 0.2) * 3.55 * radius;
       const by = mid + side * 1.47 * radius + (col - 3) * 0.58 * radius;
-      const freeX = left + pw * (0.1 + col * 0.132) + radius * 0.42 * Math.sin(clock + i * 4);
-      const freeY = mid + side * (ph - 56) * (0.245 + 0.084 * Math.sin(2.3 * i + clock * 0.7));
+      const freeX = left + pw * (0.1 + col * 0.132) + radius * (side * 0.32 + 0.46 * Math.sin(clock + i * 4));
+      const freeY = mid + side * (ph - 56) * (0.214 + 0.115 * Math.sin(2.3 * i + clock * 0.7));
       ctx.save();
       ctx.translate(freeX + (bx - freeX) * t, freeY + (by - freeY) * t);
       ctx.rotate((1 - t) * (i * 0.54 % 1.5 + 0.3 * Math.sin(clock + i)) + t * 0.16);
@@ -97,8 +97,9 @@ export function mount(el: HTMLElement): void {
     }
     const n = Math.floor(assembled);
     label(ctx, tr(`纤维示意段 · 已接入 ${n} 个`, `Fibre segment · ${n} joined`), left + 12, h - 30, { size: 13 });
-    const message = !variant ? tr("普通血红蛋白在两种氧水平下都保持分散。", "Usual haemoglobin stays dispersed at both oxygen levels.")
-      : !low ? tr("氧气充足时，这段纤维会散开。", "With oxygen restored, this fibre comes apart.")
+    const message = n && !(low && variant) ? tr(`纤维正在散开，还剩 ${n} 个分子。`, `The fibre is coming apart. ${n} still joined.`)
+      : !variant ? tr("普通血红蛋白在两种氧水平下都保持分散。", "Usual haemoglobin stays dispersed at both oxygen levels.")
+      : !low ? tr("氧气充足，镰变型血红蛋白分散在细胞里。", "With plenty of oxygen, sickle haemoglobin stays dispersed.")
       : tr(`低氧下，镰变型血红蛋白聚成纤维，已接入 ${n} 个。`, `In low oxygen, sickle haemoglobin assembles into a fibre. ${n} joined.`);
     if (message !== previous) out.textContent = previous = message;
   }

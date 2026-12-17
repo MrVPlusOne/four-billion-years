@@ -9,8 +9,9 @@ export function mount(el: HTMLElement) {
   ctx.canvas.style.background = C.paper;
   const still = reducedMotion();
   let all = false, time = still ? 1 : 0;
-  const play = playButton(row(f.host), true, on => { if (on && time === 1) time = 0; });
-  segmented(row(f.host), "", [
+  const controls = row(f.host);
+  const play = playButton(controls, true, on => { if (on && time === 1) time = 0; });
+  segmented(controls, "", [
     { label: tr("只称脂肪", "Fat alone"), value: false },
     { label: tr("加上吸入的氧", "Include oxygen"), value: true },
   ], false, value => { all = value; tell(); f.redraw(); });

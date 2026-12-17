@@ -39,7 +39,7 @@ export function mount(el: HTMLElement) {
   ];
   f.drawWith(() => {
     stepDots(ctx, Math.floor(time), 4, 294, 17, C.electron);
-    f.text(tr("电子能交出来的能量", "Available energy"), 14, 17, 13, "left");
+    f.text(tr("可用能量", "Available energy"), 14, 17, 13, "left");
     ctx.fillStyle = C.water;
     ctx.fill(slope);
     ctx.lineCap = ctx.lineJoin = "round";
@@ -63,8 +63,8 @@ export function mount(el: HTMLElement) {
       // Each proton stays on the far side so each drop leaves a visible record.
       const px = xs[j] + 12, py = ys[j] - 13;
       const lift = j <= step ? 1 : j === step + 1 ? drop : 0;
-      arrow(ctx, px, py, px, py - 40, C.proton);
-      const h = py - 40 * lift;
+      arrow(ctx, px, py, px, py - 35, C.proton);
+      const h = py - 35 * lift;
       f.dot(px, h, 8, C.proton);
       f.text("+", px, h - 0.5, 13, "center", C.card);
     }
