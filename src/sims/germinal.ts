@@ -101,7 +101,7 @@ export function mount(el: HTMLElement): void {
     // ---- the germinal centre ----
     const R = narrow ? Math.min(w * 0.36, h * 0.2) : Math.min(h * 0.4, w * 0.24);
     const cx = narrow ? w / 2 : R + 18;
-    const cy = narrow ? R + 26 : h / 2 + 6;
+    const cy = narrow ? R + 36 : h / 2 + 6;
     ctx.fillStyle = "rgba(233,167,160,0.16)";
     ctx.strokeStyle = css("--cell");
     ctx.lineWidth = 2;

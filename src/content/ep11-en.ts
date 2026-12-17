@@ -54,7 +54,7 @@ ${bet(
 )}
 <p>Yet the gene pieces your DNA uses to build antibodies number only a hundred and something.</p>
 <p>How do a hundred-odd pieces make hundreds of millions of antibodies? And how does anything they make happen to fit a brand-new molecule?</p>
-<p>This episode is about the two learning machines inside you. The first is the immune system, which reruns the evolution of episode 1 inside your body, in a matter of weeks. The second is the nervous system, which sends its messages on the membrane batteries of episode 3: the fastest nerves carry a signal a metre in under ten milliseconds. Both machines do the same job: they learn, <em>within one lifetime</em>, things the genome could never have written down in advance.</p>`,
+<p>This episode is about the two learning machines inside you. The first is the immune system, which reruns the evolution of episode 1 inside your body, in a matter of weeks. The second is the nervous system, which sends its messages on the membrane batteries of episode 3: the fastest nerves carry a signal a metre in about ten milliseconds. Both machines do the same job: they learn, <em>within one lifetime</em>, things the genome could never have written down in advance.</p>`,
   },
 
   acts: [
@@ -107,7 +107,7 @@ ${bet(
 <p>The winners go back to divide, mutate and compete again, round after round.</p>
 ${sim("germinal", "A schematic model. The lock is a small patch of the intruder's surface; each dot is a B cell, coloured by the founder it descends from. Each round, the cells divide with random changes to their antibody tips, then compete for a limited number of places according to how well they grip. Beside it: the best grip right now.")}
 <p>Press play and watch a few rounds. Little by little, key and lock close up and the curve climbs. Sometimes one colour suddenly fills the whole circle: one of its descendants happened to grip especially well and crowded the others out within a few rounds. In 2016 a team gave mouse B cells random colours, a dozen or so, and saw the same thing in real germinal centres: some were taken over by a single colour within weeks, others stayed multicoloured.</p>
-<p>Now try the mutation rate. Episode 1 gave two rules: without copying mistakes, selection has nothing to work with; with too many, a good version is lost as soon as it is copied. The germinal centre walks between the two. The tip of the antibody gene is a few hundred letters long, and it picks up a new mistake every division or two, much like the RNA viruses of episode 1 living on the edge of the error threshold. Set the rate to "off", then "too high", and watch each.</p>
+<p>Now try the mutation rate. Episode 1 gave two rules: without copying mistakes, selection has nothing to work with; with too many, a good version is lost as soon as it is copied. The germinal centre walks between the two. The tip of the antibody gene is some three hundred letters long, and it picks up a new mistake every two or three divisions, much like the RNA viruses of episode 1 living on the edge of the error threshold. Set the rate to "off", then "too high", and watch each.</p>
 <p>So when a ${LYMPH()} swells a little in the days after a vaccine, it is because evolution is running inside it: <strong>episode 1's three ingredients, copying, mistakes and limited room, make a new key inside your body in a few weeks.</strong></p>`,
     },
     {
@@ -152,13 +152,13 @@ ${bet(
 ${sim("spike", "A schematic animation, slowed down a great deal. Two equally thin nerve fibres; the lower one is wrapped in myelin. Press Stimulate to send an impulse from the left end of each. Gold dots: sodium rushing in; purple dots: potassium flowing out. Below: the voltage recorded at the point on the right.")}
 ${story(
   "The squid's giant nerve",
-  `<p>From 1939, Alan Hodgkin and Andrew Huxley in Britain studied nerves using squid. A squid has a nerve that fires its jet-propelled escape, nearly a millimetre thick, wide enough to slide a fine silver wire inside as an electrode. The war interrupted them; afterwards they took up the measurements again, split a nerve impulse into two currents, one of sodium and one of potassium, and wrote down a set of equations.</p>
+  `<p>From 1939, Alan Hodgkin and Andrew Huxley in Britain studied nerves using squid. A squid has a nerve that fires its jet-propelled escape, half a millimetre to a millimetre thick, wide enough to slide a fine silver wire inside as an electrode. The war interrupted them; afterwards they took up the measurements again, split a nerve impulse into two currents, one of sodium and one of potassium, and wrote down a set of equations.</p>
 <p>Could the equations produce, on their own, a signal that travels? There were no usable computers yet, so Huxley worked it through step by step on a hand-cranked calculator. It took him about three weeks. The shape and speed of the wave he computed came out close to those of a real squid nerve. In 1963 the two shared a Nobel Prize.</p>`,
 )}
 <p>The squid's trick is size: the thicker a nerve fibre, the faster the signal. But your nerves are packed with thousands of fibres; they can't all be that thick.</p>
 ${bet(
   "myelin",
-  "In the squid's half-millimetre nerve, the signal travels at about 25 metres a second. Your fastest nerve fibres are about one twenty-fifth as thick. How fast do they go?",
+  "In the squid's nerve, about half a millimetre thick, the signal travels at about 25 metres a second. Your fastest nerve fibres are about one twenty-fifth as thick. How fast do they go?",
   [
     { label: "Much slower, a metre or two a second", reply: "If thicker is faster, that's what you'd expect. But…" },
     { label: "About the same as the squid", reply: "That would already be impressive. In fact…" },
@@ -228,6 +228,7 @@ ${sim("hebb", "A schematic model. On the left, a neuron that hears a bell and on
     "Landsteiner K (1936). <i>The Specificity of Serological Reactions</i>. Charles C Thomas.",
     "Pauling L (1940). A theory of the structure and process of formation of antibodies. <i>Journal of the American Chemical Society</i> 62:2643–2657. (The instructive theory)",
     "Jerne NK (1955). The natural-selection theory of antibody formation. <i>PNAS</i> 41:849–857.",
+    "Talmage DW (1957). Allergy and immunology. <i>Annual Review of Medicine</i> 8:239–256. (Selection acts on cells, not on antibody molecules)",
     "Burnet FM (1957). A modification of Jerne's theory of antibody production using the concept of clonal selection. <i>Australian Journal of Science</i> 20:67–69. (Clonal selection)",
     "Briney B, Inderbitzin A, Joyce C, Burton DR (2019). Commonality despite exceptional diversity in the baseline human antibody repertoire. <i>Nature</i> 566:393–397. (How many antibodies are in the blood)",
     "Hozumi N, Tonegawa S (1976). Evidence for somatic rearrangement of immunoglobulin genes coding for variable and constant regions. <i>PNAS</i> 73:3628–3632. (Cutting DNA and splicing it back)",
