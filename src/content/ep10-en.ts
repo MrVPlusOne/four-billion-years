@@ -33,7 +33,7 @@ ${bet(
   ],
   `<p>Insects have no lungs, and their blood doesn't carry oxygen. Along the sides of the body is a row of small holes, and from them runs a set of ever finer air pipes, the ${TRACHEA()}, reaching every muscle. Oxygen mostly travels in along them by ${DIFFUSION()}.</p>
 <p>In air, oxygen diffuses nearly ten thousand times faster than in water, so for a small insect these pipes are more than enough. But the bigger the insect, the longer the pipes, the more oxygen they must carry, and so the wider they have to be; and wide pipes running through the leg joints and the body take up room faster than the body grows.</p>
-${sim("trachea", "Schematic. A beetle and its air tubes (blue), with red dots of oxygen travelling in; beside it, a cross-section of one of its leg joints, showing how much room the tubes take. Extrapolated from measurements of four beetle species in 2007.")}`,
+${sim("trachea", "The blue circle combines all the air tubes in the enlarged joint, leaving pink space for muscle, nerves and blood. Estimates extrapolate from four beetle species measured in 2007.")}`,
 )}
 <p>In 2007 a team in the United States X-rayed beetles of many sizes using a synchrotron, and found that the larger the beetle, the larger the share of its body taken up by air tubes, especially in the leg joints: in the smallest beetle the tubes took 2% of the joint opening; in the largest, 18%. Extend that trend and the joint opening would be completely filled once a beetle reached about 16 centimetres. The longest beetle alive today is about 17 centimetres.</p>
 <p>Around 300 million years ago, at the end of the Carboniferous and the start of the Permian, the air may have held over 30% oxygen (today it's 21%). There were dragonfly-like insects then with wingspans of 60 to 70 centimetres, like a hawk. With richer air, the tubes could be narrower. Dragonflies raised in high-oxygen air today really do grow bigger, by up to about 15%. Later, after birds took to the air around 150 million years ago, the size of the largest insects stopped following the oxygen level, perhaps because the sky now held things that ate them.</p>
@@ -55,7 +55,7 @@ ${bet(
     { label: "About a thousand times", reply: "Right direction: big animals are much thriftier, but not quite that thrifty…" },
   ],
   `<p>About ten thousand times. In 1932 Max Kleiber in the United States compared animals from rats to steers and found that ${METABOLISM()} rises roughly as body mass to the power three-quarters. Two hundred thousand times heavier, the elephant burns only about ten thousand times as much; kilogram for kilogram, an elephant's flesh burns at one twentieth of a mouse's rate.</p>
-${sim("scaling", "Schematic. Drag the body mass and watch the heart (beating at the real rate), the energy burned per kilogram per day and the heartbeats in a lifetime. Estimated with Kleiber's rule and common rules of thumb; individual species vary.")}`,
+${sim("scaling", "Each bar has its own log scale with a tick for the mouse. Silhouettes indicate mass, estimates use Kleiber’s rule and other rough fits, and the animation shows up to 600 beats/min.")}`,
 )}
 <p>A mouse's body is a small, hot, fast fire: its heart beats five or six hundred times a minute, it breathes fast, and it lives two or three years. An elephant's fire burns slowly: its heart beats about thirty times a minute, and it lives sixty or seventy years.</p>
 ${bet(
@@ -89,7 +89,7 @@ ${bet(
 )}
 <p>That's the division of labour in the whole design: <strong>pumps and pipes carry things over long distances, fast and at a cost; the last fraction of a millimetre is left to diffusion, slow and free.</strong> The heart and blood vessels didn't replace diffusion; they brought every cell within its reach.</p>
 <p>But who drew the plan for billions of ${CAPILLARY()} vessels? The last episode said bodies have no blueprints. The answer is another local rule: cells short of oxygen call out. When a cell is too far from a vessel and runs low on oxygen, it releases a signalling molecule called VEGF; the vessel wall nearby picks up the signal and sprouts towards where it is strongest; once the sprout arrives and there's enough oxygen, the call stops. Wherever there's a shortage, vessels grow there.</p>
-${sim("vessels", "Schematic. Grey dots are cells short of oxygen, sending out a signal (thin lines); vessel sprouts grow towards it. Cells a vessel can supply turn pink and stop calling. Vessel thickness follows the rule that the cubes of the widths are conserved at each branch.")}
+${sim("vessels", "Vessels grow towards signals (thin lines) from cells low on oxygen (grey rings), which turn pink and stop signalling when supplied. At a fork the cubes of the new diameters sum to the cube of the original diameter (schematic).")}
 <p>Notice how thrifty this network is: it reaches nearly every cell, but the vessels themselves take up only a small part of the space. Your blood is only about seven per cent of your body weight.</p>
 ${story(
   "Tumours call too",
@@ -128,7 +128,7 @@ ${bet(
     { label: "No real difference: it ends up back to normal", reply: "It probably does end up back to normal, but the road there is anything but smooth…" },
   ],
   `<p>It overshoots; then the insulin arrives too much and too late, blood sugar falls past the mark to below where it started, ${GLUCAGON()} pulls it back up again, and it swings several times. In the figure below, have a meal, then turn up both the "delay" and the "strength" and try again.</p>
-${sim("glucose", "Schematic. A simplified blood-sugar loop: when sugar is high, the pancreas releases insulin, and sugar is stored in the liver and muscles; when it's low, the liver releases sugar. Time is greatly sped up.")}
+${sim("glucose", "Dashed lines mark meals, each with as much sugar as a can of cola. In this sped-up model the green band spans 3.9–7.8 mmol/L, and the lower trace shows relative insulin activity.")}
 <p>In real people, even with glucose infused at a perfectly steady rate, insulin and blood sugar rise and fall about every one and a half to two and a half hours. One mainstream explanation is exactly this: delays in the loop.</p>`,
 )}
 ${bridge(`<p>A shower with a long hot-water pipe: the water's too cold, so you turn the tap towards hot; the hot water takes ages to arrive, so you turn it further; by the time it gets there it's scalding, so you yank it back towards cold, and overshoot again. Delay plus too hard a hand makes things swing.</p>

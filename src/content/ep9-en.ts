@@ -33,7 +33,7 @@ ${bet(
     { label: "A second body grows on the belly side", reply: "You called it. Stranger still is whose cells it was built from." },
   ],
   `<p>A second body grew on the belly side: a second spinal cord, a second row of muscle blocks, sometimes a second head. The two bodies were joined belly to belly, like conjoined twins.</p>
-${sim("organizer", "A schematic animation. Pale cells are the transplanted ones; dark cells belong to the embryo that received the graft. Switch to \"graft a piece of belly\" for the control.")}
+${sim("organizer", "A graft from a pale embryo goes onto the belly of a dark one. Switch grafts at any stage to compare the two outcomes (schematic).")}
 <p>The colours are the key. Most of the second body was <em>dark</em>: built from the receiving embryo's own cells. The pale transplanted cells mostly became a thin rod down the middle of the body and a little tissue beside it. The piece hadn't built a body itself. <strong>It was telling the cells around it what to become.</strong></p>
 <p>Spemann called this little piece of the lip the "organizer". Graft a piece cut from the belly instead, and nothing special happens.</p>`,
 )}
@@ -51,7 +51,7 @@ ${story(
       html: `
 <p>Start with the simplest version. A row of cells has to split into three: the front third turns blue, the middle white, the back third red, like a French flag. Every cell is identical and carries the same instructions. How does each one know which colour to become?</p>
 <p>The British biologist Lewis Wolpert gave a clean answer in 1969. Put a source at one end that keeps releasing a molecule. The molecule spreads towards the other end by ${DIFFUSION()} and keeps getting broken down along the way, so the further from the source, the lower its level. Each cell only has to read the level around it: above one threshold, turn blue; between the two thresholds, white; below the lower one, red. The molecule is called a ${MORPHOGEN()}, and what it provides is called positional information.</p>
-${sim("flag", "Molecules (dots) are released at the source on the left, wander about, and after a while are broken down (they vanish). The bars above show the average level next to each cell; the two dashed lines are the thresholds the cells read against.")}
+${sim("flag", "Dots sample molecules spreading from the left. Each bar shows one cell’s average reading, and the two dashed thresholds set its colour in the strip below.")}
 <p>Watch the first few seconds: when the source has just opened, every cell is red; blue and white grow in from the left as the molecules spread. Once the levels settle, so does the flag.</p>
 <p>This isn't just a thought experiment. In 1988 Christiane Nüsslein-Volhard and Wolfgang Driever in Germany saw a gradient like this for the first time, in a fruit fly egg. While making the egg, the mother fly tucks the message of a gene called <i>bicoid</i> into its front end. After fertilization, the protein made there spreads backwards, forming a slope from high at the front to low at the back. Cells near the front, reading a high level, become head; those further back become thorax and abdomen.</p>
 ${bet(
@@ -92,7 +92,7 @@ ${bet(
 <p>Then, wherever there happens to be a little more activator (and in the boiling soup of episode 2, little ups and downs like that are happening all the time), it builds up further; meanwhile the inhibitor it makes runs out into the surroundings and holds the activator down there. The result is a set of peaks separated by suppressed zones. <strong>Self-reinforcement up close and suppression at a distance break an even sheet into a pattern.</strong></p>
 ${bridge(`<p>Picture a dry grassland where small fires break out here and there (the activator: fire sets the grass next to it alight). Living by each fire are firefighters who, as soon as they see flames, race outwards on motorbikes, spraying water and cutting firebreaks around the edge (the inhibitor). The firefighters are faster than the fire, so each fire burns only a patch before it is fenced in. The grassland ends up dotted with burnt patches at roughly even spacing.</p>
 <p>Where the comparison breaks: real molecules don't see anything or race anywhere; they are all just wandering at random. And on this grassland, the burnt patches keep burning rather than going out.</p>`)}
-${sim("turing", "A simplified two-dimensional model. Darker means more activator. It starts almost uniform, with just a few random bumps scattered about. Tap or drag on the picture to add some activator.")}
+${sim("turing", "Darker areas have more activator. Tap or drag to add some, then compare what happens when inhibition spreads just as fast (1×) or twice as fast (2×).")}
 <p>The same rules, with the reaction rates of the two molecules tweaked, give spots, stripes or a maze. The spacing of the pattern isn't drawn by anyone. It is set by how fast each molecule spreads and how fast it is broken down.</p>
 ${bet(
   "angelfish",
@@ -144,7 +144,7 @@ ${bet(
       title: "Sculpted by death",
       html: `
 <p>About six weeks into your mother's pregnancy, your hand was a little paddle, with the beginnings of the finger bones buried inside it like five spokes, joined by a sheet of tissue. Over the next two weeks, the cells between the spokes killed themselves, one after another. That's how your fingers were carved out.</p>
-${sim("digits", "A schematic animation. Dark: the beginnings of the finger bones; light: the cells between the fingers. Press Play to watch them die on cue and get cleared away.")}
+${sim("digits", "The same five-finger diagram compares what happens to web cells in humans and chicks with what happens in ducks. It doesn’t show the number of toes on a bird.")}
 <p>This kind of suicide is called ${APOPTOSIS()}. It's remarkably tidy: the cell shrinks, cuts itself into little packets, and is swallowed by its neighbours, with no inflammation and no scar. The "time to die" signal the cells between the fingers receive is a molecule called BMP. In 1996, researchers blocked this signal in the feet of chick embryos, and the chicks grew webbed feet like a duck's. And the duck itself? In its webbing, another gene stays switched on, making a molecule called Gremlin that blocks much of the BMP signal, so the web survives. Switch to "duck" above and see.</p>
 ${bet(
   "worm",
