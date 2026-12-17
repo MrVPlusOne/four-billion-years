@@ -3,199 +3,218 @@ import { markup } from "./markup";
 
 const { bet, sim, story, t } = markup("en");
 
-const UV = (w = "ultraviolet") => t(w, "Light just beyond the violet end of the rainbow. Usually invisible to us, quite visible to many of the insects that visit flowers.");
-const CONES = () => t("cones", "The light-sensitive cells in the retina that give us colour vision in daylight. Different kinds respond best to different wavelengths.");
-const RETINA = () => t("retina", "The thin sheet at the back of your eye that turns light into nerve signals. Home of the blind spot in episode 1.");
-const ATP = () => t("ATP", "The energy currency of the cell. It's what the turbine in episode 3 makes when protons flow through it.");
+const ATP = () => t("ATP", "The energy currency of the cell. The turbine in episode 3 makes it as protons flow through.");
+const PROTEIN = (word = "protein") => t(word, "A chain of amino acids folded into a molecular machine. A change of shape can change the job it does. Episode 5.");
+const IMMUNE = () => t("immune system", "The body's defences, with a talent for recognising faces, learning and remembering. Episode 11.");
 
 export const ep14En: Episode = {
   number: 14,
   title: "The Next Four Billion Years",
   subtitle: "What the old rules could grow into when AI speeds up biology",
-  minutes: 40,
+  minutes: 45,
 
   opening: {
-    title: "The pattern you can't see",
+    title: "A medicine made for one child",
     html: `
-<p>Where does the thread go from here? There's a painting I'd like to show you. The exhibition is some way off in the future. The two sunflowers in the picture are here today.</p>
-<p>In episode 1 you had to stare at a cross to make a red dot disappear. This time, look anywhere you like. You can bury your nose in either flower and there's a great splash of colour you'll miss.</p>
-<p>Wild sunflowers often have a pigment at the base of each yellow petal that soaks up ${UV()} light. Take a photograph with a camera sensitive to that light and a dark bullseye appears. Its size varies from flower to flower.</p>
+<p>Where does the thread go from here? That was the question at the end of episode 13. A few more lines of the four-billion-year story have already been written in a baby's medical record.</p>
+<p>He was barely out in the world when the ammonia in his blood rose to dangerous levels. Every time you take in ${PROTEIN()} in milk and break it up for use, there's some waste nitrogen to dispose of. One of the little machines in his liver that should have dealt with the ammonia was broken. We saw in episode 5 what a small spelling mistake can do to a machine.</p>
+<p>Doctors and scientists set out to make a medicine that could edit DNA, tailored to this particular mistake in this particular boy. The race began as soon as they had a diagnosis.</p>
 ${bet(
-  "bullseye",
-  "Walk along a petal from the base to the tip. Within just one species of sunflower, how much can the length of the dark patch vary?",
+  "first-dose",
+  "In this case, reported in 2025, how old was the boy when he first got his own medicine?",
   [
-    { label: "You'd need a magnifying glass to tell", reply: "With your own eyes, no amount of magnification would do it. Try a different camera." },
-    { label: "From a third of the petal to half", reply: "You'll find both of those in the garden. Keep walking." },
-    { label: "From next to nothing to the entire petal", reply: "You called it." },
+    { label: "About seven years", reply: "Making a new drug from scratch by the time he was in primary school would be quick work." },
+    { label: "About seven months", reply: "You called it." },
+    { label: "It wasn't ready in time", reply: "That was the terrible worry. His illness wouldn't wait." },
   ],
-  `<p>From next to nothing to the entire petal. Researchers grew wild sunflowers from all over North America in gardens in Vancouver. They measured 1,589 plants of the common sunflower alone. Imagine looking out over all that yellow.</p>
-${sim("sunprints", "Switch to the ultraviolet photograph. Dark areas absorb more of the light, pale ones reflect more. A sketch of two groups in the study. Your screen can't show you what a bee sees.")}
-<p>Now switch back. Even knowing exactly where to look, you can't see it. Between you and those two flowers lies a considerable stretch of evolutionary history.</p>`,
+  `<p>About seven months. In the first weeks of follow-up he could tolerate more protein in his diet and get by with less medicine to help clear the waste nitrogen. The report can't tell us about the decades ahead.</p>
+<p>Reading the paper, I kept picturing two calendars. Tear a page off the one in the lab and you're a day closer to having a medicine. Tear a page off the one in the hospital and the child has to get through another day with a broken machine.</p>`,
 )}
-<p>Last time we learned to read a little of that history. Let's take one big liberty with the future. Suppose AI keeps improving at its present pace. Soon it outdoes the best human experts at dreaming up explanations, picking good questions and making sense of what comes back from the lab. And we can put thousands of those minds to work on a single flower.</p>
-<p>That's our wager. We'll start with things people have actually done, take a few guesses at what might come next, and see which of the old rules get in the way. Once we step inside the gallery, it's all science fiction.</p>
-<p>Could you stand in that field one day and see the pattern as plainly as you see the yellow, without having to give up a single colour you already have?</p>`,
+<p>Suppose AI keeps improving at its present pace. Soon we can call on thousands of AI scientists who outdo the best human experts. They have different ideas, can find holes in each other's arguments and have automated labs in which to put those ideas to the test.</p>
+<p>That's the big assumption of this bonus episode. At each stop we'll get a foothold in something people have done already before we venture a guess. At the very end we'll give ourselves the run of science fiction.</p>
+<p>What I'd love to know is how much of the time we save in the lab we can give back to somebody on the other calendar.</p>`,
   },
 
   acts: [
     {
-      title: "Seeing one more colour",
+      title: "How much faster could AI make discovery?",
       html: `
-<p>There's a cheap way out. Give the ${UV()} camera a pot of blue paint. Wherever lots of that light bounces off the petals, paint them blue. Where very little comes back, make them dark. You've already had a look at the result.</p>
-<p>Trouble arrives in the shape of a blue butterfly. You've only got one pot of blue. The butterfly was blue to begin with. The flower borrowed the colour to show you its markings. Looking at the painting, how will you tell which is which?</p>
-${sim("fourinks", "Four dabs of paint. Let ultraviolet borrow an existing channel, then give it one of its own. Compare the dabs in pairs. The numbers tell you how strongly each channel responds.")}
-<p>Your eyes do something rather like this in daylight. The flower sends you a whole mixture of wavelengths. Most of us have three kinds of ${CONES()} at the back of the eye, each sensitive to a broad range of wavelengths. For one little patch of even colour, you end up with three totals. Two quite different mixtures of light that run up the same three totals will look identical side by side.</p>
-<p>So let's have a fourth kind. Here's a worry, though. Even if the eye can send a fourth number, the brain was wired up in childhood. Who's going to read it?</p>
-${bet(
-  "monkeys",
-  "Two squirrel monkeys born with red–green colour blindness got a third kind of light-sensitive pigment as adults. Could they now find a patch of coloured dots they had never been able to pick out among grey ones?",
-  [
-    { label: "Their eyes responded, but they still couldn't find it", reply: "A real possibility. That's why the monkeys had to do the pointing." },
-    { label: "Yes, they found it", reply: "You called it. There was fruit juice in it for them, too." },
-    { label: "It would take a generation born with the new eyes", reply: "Some skills do have to be learnt young. These two grown-ups settled this one." },
-  ],
-  `<p>They found it. The dots on the screen came in all sizes and shades, so picking the brightest wouldn't do. Touch the patch, get a sip of juice. For over a year of testing, certain colours had defeated both monkeys. About twenty weeks after treatment, they started picking them out.</p>
-<p>The juice tells us that an adult monkey's brain can use the new information. Whether a colour quite unlike anything the monkey had ever seen swam into view just before that first sip, the monkey can't tell us.</p>`,
-)}
+<p>We already have machines that can do a little science on their own. In 2009 a machine called Adam came up with some ideas about the jobs of a few mysterious genes in yeast and ran experiments to check. The scientists went back and did the work by hand to confirm what Adam had found.</p>
+<p>Adam had a very narrow field of expertise. Still, put Adam next to another hardworking machine, a washing machine, and there's an interesting difference. When the washing machine finishes a load it'll cheerfully do the next one just the same. The answer Adam got could change the question it asked next. That's a ${t("closed loop", "Make a guess, check it against the world, let what you find guide the next move. Blood sugar ran in a loop in episode 10 too.")}.</p>
 ${story(
-  "An experiment that runs in families",
-  `<p>Remember the shuffle in episode 8? Some women inherit different versions of a pigment gene from their parents and may have four kinds of ${CONES()}. In a study published in 2010, scientists looked closely at one group of 24 such women. How many behaved as if they were using four channels of colour information on every test?</p>
-<p>One. And the extra distinctions she could make were within the visible spectrum. The sunflowers would still have kept their secret.</p>`,
+  "688 experiments in eight days",
+  `<p>In a British chemistry lab in 2020 a robot on wheels trundled from instrument to instrument. It ran 688 experiments in eight days. With each batch of results the computer reconsidered what to try next. Here was a search for new materials that could go and fetch its own evidence.</p>`,
 )}
-<p><strong>To see an extra difference, you have to keep that difference intact all the way to the brain.</strong> And there's a snag even before the light hits the back of your eye. The lens up front keeps out most of the ${UV()}.</p>
-<p>Here's a puzzle for our future scientists. Could a lens outside the eye read the pattern for us and pass the news on separately from the three old channels? How much of the work could a dazzlingly clever AI save us?</p>`,
+<p>Now let's borrow those future AI scientists and give them an imaginary lab. It takes ten rounds of guesswork and observation to work out how a bit of tissue grows. In each round, reading, arguing, analysing and thinking up the next question take nine days between them. Allow one more day for the cells to grow. Ten rounds, a hundred days.</p>
+${bet(
+  "lab-clock",
+  "The rounds have to run in order. You need each answer before you can ask the next question. Speed up all the thinking a hundredfold. How long does the hundred-day project take now?",
+  [
+    { label: "About a day", reply: "That stack of papers on the desk is certainly gone in under a day. What's beside the desk?" },
+    { label: "About fifty days", reply: "That would be close if the cells accounted for half the wait." },
+    { label: "About eleven days", reply: "You called it." },
+  ],
+  `<p>Ten days and a little over twenty-one hours. Ninety days of thinking have shrunk to less than one. The ten days we hardly noticed now take up nearly the whole calendar.</p>
+${sim("labclock", "Each stretch of orange thinking and blue waiting is one round. Speed up the thinking, then try cutting the number of rounds. The times are invented for the game.")}`,
+)}
+<p>So the biggest saving might come from an unexpected quarter. Ten labs each had a guess, got it wrong and tucked the result away in a drawer. Now imagine that Tokyo rules out an explanation in the morning. By the afternoon a team in Paris has crossed out a whole family of ideas that depended on it. Tomorrow the ten labs ask ten different questions.</p>
+<p>There's a more intriguing possibility. Give some of those AI scientists a different question. Can you spot a change any earlier than the full day it takes to show up now? If they come up with a new kind of microscope, every lab that gets one might get its answers sooner, round after round. The tools of discovery are themselves something we can make discoveries about.</p>
+<p>Natural selection in episode 1 had to wait for the offspring to show up before the copies could be counted. A scientist can live through several possible futures in the mind first. <strong>The most valuable thing a clever scientist can spot might be the question that saves everybody several rounds of waiting.</strong></p>
+<p>What if we could play through that last day on a computer too, the day we spend waiting for the cells?</p>`,
     },
     {
-      title: "AI that designs proteins and picks experiments",
+      title: "A whole cell in a computer",
       html: `
-<p>Here's something that has happened already. Last time we gave AlphaFold a string of letters and asked what shape the protein machine might fold into. Someone tried turning the question round. I'd like a machine that glows green when light falls on it. Can you write me a string of letters we've never seen in nature?</p>
-<p>In a paper published in 2025, an AI called ESM3 came up with a batch of answers. One protein the scientists actually made glowed a brilliant green. Line it up with a close relative among known fluorescent proteins and only about 58% of the letters matched. Glowing is still a long way from seeing.</p>
-<p>The lovely bit happens in the gap between episodes 4 and 5. What the AI hands in is a string of amino acids. A cell already has the machinery to read the corresponding genetic message and join up the chain, one lookup at a time. How the chain folds in water, and what happens when light hits it, are up to the atoms.</p>
-<p>Suppose we have a million good ideas tonight and can get just one piece of news back from the world tomorrow.</p>
+<p>Here's a real cell and here's its double living in a computer. Right now they're the spitting image of each other. Before I'll believe the one in the computer knows how to live, I'd like to run the clock forward.</p>
+<p>Suppose the cell suddenly has a great many ${PROTEIN("proteins")} to make. The ribosomes from episode 4 will be busy reading messages. The supply of ${ATP()} from episode 3 had better keep up. The turbines that make ${ATP()} run on a difference in proton levels across a membrane. And the pumps that maintain that difference are themselves proteins. Should the cell make more pumps first? Give each machine its own set of books and you can spend the same money three times.</p>
+<p>People have begun to put the accounts together. In 2022 a team published a computer model of a minimal cell with just 493 genes. Run the clock and you could watch the cell grow. You could also see shortages of supplies slow the copying and translation of messages. Joining up that many processes in a very simple cell still leaves quite a journey to any given cell of yours.</p>
 ${bet(
-  "questions",
-  "Divide a petal into 31 strips. The dark patch runs from the base for anything from 0 to 31 strips. Once a day you can ask if one strip is dark. You choose which. What's the fewest days you need to be sure of finding the edge?",
+  "virtual-test",
+  "In a 2025 contest, the challenge was to predict how much of each RNA a cell would make after a change in gene activity. Five big foundation models and two other deep learning models entered. How many beat the deliberately simple competition?",
   [
-    { label: "5 days", reply: "You called it. Where will you look on day one?" },
-    { label: "16 days", reply: "Starting at the base, on average you'll get about that far. You can skip ahead." },
-    { label: "31 days", reply: "One strip at a time, it really can take that long." },
+    { label: "None", reply: "You called it." },
+    { label: "Two or three", reply: "Perhaps a couple had a particular knack for this. The researchers wanted to find out." },
+    { label: "All seven", reply: "Surely all those cells they'd studied must give them an edge? The catch is predicting a change they haven't seen." },
   ],
-  `<p>Five days. See if you can go to bed each night with half as many possibilities as you woke up with. Move the little eye as much as you like. A day goes by only when you commit to looking.</p>
-${sim("petalguess", "The dark patch runs in from the left, with no gaps. You get one peek a day. The dots below are the answers still in the running. Try a fresh petal, too.")}
-<p>Ask about strip 16 first. Dark? The length is somewhere from 16 to 31. Pale? It's 0 to 15. Either way, 32 possibilities have become 16. Keep going and you get 8, 4, 2, 1. Could we shave off a day? In four days there are only 16 possible sequences of answers. Even a million geniuses can't fit 32 different endings into them.</p>`,
+  `<p>In this comparison, none. The simple competitors could get by adding up effects with different weights. Recognising the cell in front of you is one skill. Calling what it'll do tomorrow is quite another.</p>`,
 )}
-<p>That's the particular kind of cleverness I'd love to borrow from a future AI. Get a roomful of experts who disagree with each other to draw the petal as each imagines it. Lay all the drawings on top of one another. <strong>Spend tomorrow's one good look where the drawings disagree most.</strong></p>
-<p>A real flower can play a much better trick. What if there's a thin pale stripe across the middle of the petal, and every expert has assumed the dark patch is solid? They can spend five days producing a beautifully confident wrong answer. Occasionally it's worth spending a precious day looking somewhere everyone agrees is a waste of time.</p>
-<p>Now trade the petal for a tiny sheet of tissue on its way to becoming part of an eye. Walk into a lab of the future and there on the wall are a thousand endings to the same film. The opening frames are identical, straight from this morning's microscope. Then some sheets curl inwards, some flatten out and some go halfway and spring back. These are tomorrow's pictures, each worked out by an AI from a different account of what's going on.</p>
-<p>Everyone in the room is staring at a few quite unremarkable cells in one corner. The AI has run the films backwards to find the earliest point where the endings start to part company. Perhaps by teatime a tiny crease will have appeared there and put hundreds of endings out of the running. Imagine all the times we could save ourselves the wait for the credits to roll.</p>
-<p>Will the tissue still be healthy after ten years in a human body? That's a harder one. There's a difference in the weight of evidence you get from imagining a thousand tomorrows and actually living through ten years.</p>`,
+<p>Your turn to judge. Two computers each have a little colony of virtual cells. Every cell has a lamp. The further its switch is turned up, the brighter it shines. The total light from each colony is exactly half the maximum. You can afford one more observation. Measure the total again, or move in for a close-up?</p>
+${sim("cellforecast", "Start with what both computers got right. Zoom in, then uncover the third row to compare their predictions with a made-up observation in this game.")}
+<p>With the sort of switch that remembers a decision in episode 6, some cells can be going flat out while the rest are off. Take a reading over the whole lot and it can look exactly as if every cell were running at half power. If you're counting on all the cells to be winding down, the difference matters enormously.</p>
+<p><strong>I want a virtual cell that will place a bet it could lose, before the results come in.</strong> And if it loses, I'd like it to help me find the distinction I'd missed.</p>
+<p>Here's a guess. In a future hospital, thousands of possible versions of one child's liver cells might live through the night in a computer. Some versions will start to look different tomorrow. Others won't part company for months. Overnight an AI marks the earliest moments the stories diverge. In the morning the doctor knows which piece of news is most worth waiting for. Just one child has to get through the real night.</p>
+<p>Now turn the question round. If we can get from a string of letters to what a crowd of cells will do, could we start with a job that needs doing and go looking for the letters?</p>`,
     },
     {
-      title: "Growing part of an eye outside the body",
+      title: "Designing proteins, cells and whole organisms",
       html: `
-<p>Someone really did stay to watch it curl. As an embryo grows an eye, a little bubble bulges out, then one side caves in to make a double-walled bowl, the optic cup. Its inner wall will give rise to the nervous tissue that catches the light.</p>
-${bet(
-  "cup",
-  "Grow mouse embryonic stem cells outside the body. No eye socket, nobody there to poke a finger into the bubble. How far can they get?",
-  [
-    { label: "A scattering of light-sensitive cells", reply: "Getting recognisable cell types would be quite a feat. Stand back a bit further." },
-    { label: "A sheet, but it takes a mould to get the curve", reply: "There's a surprise in store about where the mould is." },
-    { label: "They fold themselves into a double-walled cup", reply: "You called it." },
-  ],
-  `<p>A double-walled cup. In 2011, a team in Japan filmed it happening under the right conditions in a dish. Two neighbouring patches of tissue on the bubble went their separate ways. One was relatively stiff. The other was flexible and slowly folded in.</p>
-${sim("eyecup", "A slice through the forming cup. Follow the cell with the white dot. It keeps its neighbours and ends up inside the bowl. A sketch starting when the bubble has already formed.")}
-<p>Episode 6 gave us cells with the same genetic text and different switches thrown. Episode 9 let each cell deal with just a few neighbours. Between them they can put a bend in a sheet of tissue. There's still a long way to go to an eye that sees.</p>`,
-)}
-<p>Let's venture one guess. Suppose a hospital could grow a living patch, just the right size and curvature for someone with a small damaged area at the back of the eye.</p>
-<p>Should we keep it thin? Or give it a few spare layers to last a lifetime? Let's see what it costs to run at night. Alongside the ${CONES()} that give you colour by day are the rods, the cells you rely on in dim light.</p>
-${bet(
-  "dark",
-  "When does a single rod in a mouse's eye burn through more ATP, in bright light or in the dark?",
-  [
-    { label: "Several times more in the dark", reply: "You called it. Peak demand starts at lights out." },
-    { label: "Several times more in bright light", reply: "So much light pouring in, how could it keep up? Watch what the light does to the gate." },
-    { label: "Much the same either way", reply: "There's a basic cost to staying alive. The big expense here is an electric current." },
-  ],
-  `<p>Several times more in the dark. One rod in darkness spends an estimated hundred million molecules of ${ATP()} a second. Bright light can bring that bill down to less than a quarter.</p>
-${sim("darkcurrent", "Turn the light on and off. Blue dots are sodium ions. Watch the gate at the top, then the pump working to get the sodium back out below. This is one part of the energy bill.")}
-<p>In the dark a set of gates stand open. Charged particles pour into the cell, running downhill. To keep that slope in place the pumps have to keep paying to carry the ions back out. Light shuts the gates, the inward current falls and the pumps get a break. The change in voltage as the gates close is how the cell signals the light.</p>`,
-)}
-<p>Most of the ${ATP()} for those pumps comes from the lodgers that moved in back in episode 7, the mitochondria. They need oxygen to keep the proton battery of episode 3 charged. Oxygen has to diffuse the last stretch from the blood, bumping about at random. Double that distance and the typical journey takes four times as long. Those spare layers might starve the cells in the middle.</p>
-<p><strong>Even the tiniest repair at the back of an eye has to come with a way of delivering oxygen on the night shift.</strong> Someday, if we grow a thick slab of heart muscle, or a whole kidney, getting blood to the right places may tax our ingenuity as much as growing the muscle or the little tubes that make urine.</p>
-<p>Let's say we've paid the bill. How far is it from a living patch to the sight of a sunflower?</p>`,
-    },
-    {
-      title: "New cells in the body",
-      html: `
-<p>One part of the answer is surprisingly close. In 2023, doctors in Japan reported on two people who were losing the light-sensitive cells at the back of their eyes. Each received a little sheet of tissue resembling the ${RETINA()}, grown outside the body. Two years on, both grafts were still alive.</p>
-<p>I know what I'd like to ask. What could they see? Two people can't settle how much sight the treatment can give back. Between “it's alive” and “I can see” stand both the learning machines of episode 11.</p>
-<p>First, the immune system. A piece of tissue from a donor carries someone else's molecular markings. Your immune system may spot them. Imagine being able to teach it to extend a welcome to just this patch while keeping watch everywhere else. People waiting for a kidney would love to borrow that trick.</p>
-<p>“From now on anybody can move in” would be a terrible promise to make in the world of episode 12. Picture two families of cells sharing the patch. One settles down to catch light. The other keeps dividing. Space is tight. In a little while, whose children will be in the majority? The arithmetic of the soup in episode 1 carries on after surgery.</p>
-<p>Our lodgers from episode 7 have been with us a long time. Much of what they once managed for themselves has passed into the hands of the nucleus. With any new lodger it's worth asking who's in charge. Who decides when it works, when it stops, and whether the body can evict it if things go wrong?</p>
-<p>One new lodger has already worked the night shift. Remember the blood sugar curve in episode 10? After a meal the curve goes up and cells in little islands in your pancreas release more insulin. In type 1 diabetes the immune system attacks the very cells that do this job.</p>
+<p>Let's start small. I'd like something that glows green when light falls on it. Nature's answers include a fluorescent protein from a jellyfish. Can AI come up with another answer?</p>
+<p>In work published in 2025, a model called ESM3 came up with a batch of strings of amino acids. One ${PROTEIN()} the scientists actually made glowed a brilliant green. Line it up with a close relative among known fluorescent proteins and only about 58% of the letters matched.</p>
+<p>In episode 5, evolution had tried so many paths that the sequences left behind gave away a few of the rules of folding. Today a machine can read those traces and venture down paths we haven't seen. The chain in water still gets the last word on whether the fold works.</p>
+<p>Now for a more demanding commission. “If I have two buns for breakfast, do a bit more work. If I sleep in tomorrow and skip breakfast, please don't give me today's ration.” By now you're asking for a living cell that takes readings and changes its mind. The little islands of tissue in your pancreas have just such cells. When blood sugar rises they release more insulin. In type 1 diabetes the immune system attacks them.</p>
 ${bet(
   "islets",
-  "In an early trial reported in 2025, patients received transplants of these islet cells grown from stem cells. Of the 12 who got the full dose and were followed for a year, how many were getting by without any insulin from outside the body on day 365?",
+  "Part of the blood sugar loop in episode 10 breaks down in type 1 diabetes. In an early trial reported in 2025, patients received transplants of islet cells grown from stem cells. Of the 12 followed for a year after a full dose, how many needed no insulin from outside the body on day 365?",
   [
     { label: "None. Even cutting back would be good", reply: "Just sharing the load would be quite something. It went further." },
     { label: "Ten", reply: "You called it." },
-    { label: "Two", reply: "You've got the number for the other side of the ledger." },
+    { label: "Two", reply: "That's how many still needed insulin from outside." },
   ],
-  `<p>Ten. Think about breakfast that morning. You tear open a roll. Somewhere inside you a little cluster of new arrivals keeps pace with the rise and fall of your blood sugar. That loop you fiddled with in episode 10 is closed again.</p>
-<p>There was a price. Everyone in the trial took drugs to suppress the immune response, and there were serious adverse events. These were interim results from a small study. There's a lot of life left to account for after day 365.</p>`,
+  `<p>Ten. You bite into a bun. Somewhere inside you, a little cluster of new arrivals adjusts the release of insulin as your blood sugar rises and falls. That loop you fiddled with in episode 10 is closed again.</p>
+<p>The cells are using a skill the body already has. And there was a price for taking them in. Everyone in the trial took drugs to suppress the immune response. There were serious adverse events. This was an interim report.</p>`,
 )}
-<p>I hope the next breakthrough to make the news looks quite modest. A patient goes home with a list of medicines. Missing from the list is one pill they used to have to take for the rest of their life.</p>
-<p>The other learning machine is one you'll have to try out yourself. Imagine sitting in a clinic one day with a face in front of you. Thousands of cells in your patch are reporting in at once. Which dots go together to make the corner of an eye, which the corner of a mouth? Then the person smiles and all the dots move.</p>
-<p>Perhaps an AI has spent months practising with you. It remembers when a door frame looked like a crack in the wall. It knows you find a profile easier than a face seen head on. Today, it turns off all the hints. The person opposite hasn't said a word, and you're already smiling back.</p>
-<p>That appointment is a guess. <strong>I'd leave a line in the medical record for the moment you recognised someone.</strong> We might begin by mending an old sense. But what if one day you can see perfectly well and you'd like to see a little more?</p>`,
+<p>Let's look ahead. Could a colony of cells take up temporary residence at the site of a broken bone, keep up with the shifting loads as it mends and bow out once you're running again? That last clause might be the hardest to write. The mitochondria of episode 7 handed over much of their business to the nucleus. In episode 12, the family of cells that kept dividing and refused to bow out had an excellent chance of crowding out its neighbours.</p>
+<p>Now ask for a whole organism. In 2020 scientists showed tobacco plants that could keep themselves glowing by their own metabolism, bright enough to see in the dark with the naked eye. People had changed a small part of what a plant could do. The ancient rules of development still ran the business of growing a tobacco plant from a seed.</p>
+<p>Here's a big commission for a future AI. Two villages on opposite banks of a river would like to grow a bridge.</p>
+${story(
+  "People already walk across living bridges",
+  `<p>In Meghalaya in northeast India, generations of people have tended living bridges. The aerial roots of fig trees intertwine above the river, thicken and sometimes grow together. The longest bridge in one survey was over fifty metres long.</p>`,
+)}
+${sim("rootbridge", "Move forward through the years. The first part draws on real root bridges. The last part is fiction. After a flood the bridge can raise itself.")}
+<p>There's no room in a seed for every year's river level. It can't know which bank will wash away. Episode 9 gave us another way to write the plans. Let each part grow in response to its neighbourhood. How close is the water to this root tip? Which branch is bearing weight? Where's the sunlight? All of that could help decide where the next inch grows.</p>
+<p>Imagine the AI putting the bridge through ten thousand monsoons in a computer. The first few go beautifully. Then a whole family of bridges dies on fine sunny days. Episode 10 has presented its bill. How will living cells halfway across the river get a drink? Tens of metres is a long way to wait for diffusion. Even the shape that rides out the worst storms has to accommodate plumbing all the way from the banks to the middle.</p>
+<p><strong>The most interesting part of designing a living thing is giving it a chance to cope with a tomorrow its designer has never seen.</strong> And the people downstream get a say in whether a new organism that can reproduce belongs on a real river. You can call back a drawing. Seeds float away.</p>`,
     },
     {
-      title: "A gallery in the future (fiction)",
+      title: "Getting new treatments to a million people",
       html: `
-<p>From here on, it's all science fiction.</p>
-<p>You've ducked into a little gallery by the sea to get out of the rain. There's a basket of spectacles by the door. “Free to borrow. Please return on your way out.” In smaller letters underneath, “Visitors with fourth-channel vision, take a clear pair.”</p>
-<p>You take a clear pair. Years ago you acquired a little patch of living light-sensitive tissue. It breathes alongside the rest of your retina and runs up its share of the electricity bill at night. The lenses pick up ultraviolet markings in the world outside and turn them into a signal only the patch can read. For the first year everything looked a little wet. You kept trying to wipe it off. Then one day you picked out your own sunflower in a whole row of yellow ones at a glance.</p>
-<p>The liveliest argument in the gallery is over what to spend the extra channel on. Sailors can see which way the wind is combing the water even in the glare. Foresters looking across a green hillside see patches of thirsty pines standing out of the green. Everybody wants a turn with the fourth paintbrush. Mostly you use yours to look at flowers.</p>
-<p>At the far end of the gallery are the two sunflowers we started with. A little lopsided. A biscuit stain in one corner. You know this picture. It used to live on the fridge when you were little, held up by a round red magnet.</p>
-<p>Your grandmother painted it. When she died, lenses and living patches like yours were still the stuff of science fiction.</p>
-${sim("sunprints", "An imaginary painting. Switch on the fourth channel to lend your screen to the future for a moment. We still have to borrow an old colour to do it.", { mode: "postcard" })}
-<p>You stand there for a long time. Every time you opened the fridge as a child those flowers swung out with the door. All these years you thought she'd painted a still life.</p>
-<p>There's a note on the back. “Two tubes of paint, identical on the palette. One reflects ultraviolet, the other doesn't. One stroke of the brush, one look through the ultraviolet camera. Another stroke, another look. I could only see it in two goes. If you ever get to see it all at once, do tell me. <strong>Which flower did she land on?</strong>”</p>`,
+<p>Back to that boy. If a hospital has to assemble a world-class research team to save one child, what happens to the next child? What happens to the millionth?</p>
+<p>There are two very different ways to help a million people. Take infectious disease first. In episode 13, once you had a vaccine message you could copy it over and over. People get much the same message. Each person's ${IMMUNE()}, the learning machine from episode 11, holds its own rehearsal.</p>
+<p>The message can be written quickly. How do you know if it works? Take a different mRNA vaccine against Covid. An early trial enrolled over forty thousand people. Count from a point agreed in advance and there were 162 cases of symptomatic Covid in the placebo group and 8 in the vaccine group. Until all those people had gone out and lived some of their lives, you couldn't have read those two numbers off a page of letters.</p>
+<p>Next time a new infection comes along, there's something I'd like to hear on the morning news alongside the first design. How many days have we shaved off the gap between the first place to get the vaccine and the last? AI might spot the queue building up at a factory or the stretch of road short of refrigerated trucks. Even the cleverest mind can't deliver a parcel in a truck that never left the yard.</p>
+<p>Cancer points in another direction. In episode 12 a family of cells went its own evolutionary way inside you. Next door's tumour may have taken quite a different path. With a treatment called ${t("CAR T-cell therapy", "A living medicine made from immune cells given the ability to recognise a particular molecular badge. Used for some blood cancers.")}, doctors can already send your own immune cells back to you with a new knack for recognising certain cancer cells.</p>
+<p>In one early study, 75 children and young people whose leukaemia had come back or resisted treatment received these cells. Within three months 81% went into remission. Some later relapsed, and there were serious side effects. A living medicine can keep working inside you, and the people who look after you have to keep an eye on it too.</p>
+<p>Now imagine a million different medicines. What they could share is the journey from spotting a problem to finding an explanation and checking the evidence. Think of the shuffle in episode 8. Every child gets a different hand. You don't have to reinvent genetics for each child. Imagine a child getting a diagnosis in a small local hospital. Has anyone seen another patient with exactly this condition? Heads shake all round the world.</p>
+<p>The AI tries a different question. Has anyone seen a different spelling mistake break the same machine in the same place? A dozen lights come on. Each hospital has a fragment of the story. One knows which explanation fell apart. Another knows what happened only at puberty. Put the pieces together and that child might save years of wrong turns. The lights give us leads worth following. Whether the children could share a medicine is a separate question.</p>
+<p>There's a catch to doing anything a million times. A very small number can suddenly loom large.</p>
+${bet(
+  "false-alarm",
+  "In an imaginary city of a million people, exactly 100 have a disease. A test finds them all and raises a false alarm for just one healthy person in a thousand. Of the people who get a call, how many are actually ill?",
+  [
+    { label: "Over 99%", reply: "One in a thousand sounds tiny. Which crowd do we multiply it by?" },
+    { label: "About half", reply: "That would mean just as many false alarms as true ones. Let's count." },
+    { label: "Fewer than one in ten", reply: "You called it." },
+  ],
+  `<p>About one in eleven. A hundred true alarms, nearly a thousand false ones. Imagine how many people will be waiting for a second phone call tonight.</p>
+${sim("alertcity", "Count just the people who get a call. The city always has a million residents and the test catches every case. Cut false alarms tenfold, then a hundredfold. Watch the queue.")}`,
+)}
+<p><strong>At the scale of a whole population, the benefits of getting something right multiply, and so does the cost of getting it very slightly wrong.</strong> There's one more thing I'd like to see at that future hospital. Can it give a straight answer to everyone it wakes up?</p>
+<p>And even if we could cure one disease after another, we'd come up against the same question. Why, as we get older, do we spend more time waiting for that second call?</p>`,
+    },
+    {
+      title: "Could we slow ageing?",
+      html: `
+<p>Consider two wishes. “Please mend my knee.” And “Could my knees, heart, blood vessels and brain all age a little more slowly from now on?” Grant the second wish and you could push back a whole diary of appointments at once.</p>
+${bet(
+  "hydra",
+  "Hydra is a tiny freshwater animal. In a study spanning eight years, scientists followed 2,256 of them. How did the risk of dying in the next stretch of time compare for old and young adults?",
+  [
+    { label: "About the same", reply: "You called it." },
+    { label: "Several times higher for the old", reply: "That's the general direction things go in for adult humans." },
+    { label: "Much lower for the old. Only the sturdy ones lasted", reply: "If the frail go first, that can indeed happen." },
+  ],
+  `<p>About the same, over the time the scientists watched. Hydra can die. The curious thing is that getting through one year didn't make the next noticeably more dangerous. Remember the test tubes in episode 12 that never wore out but occasionally smashed?</p>`,
+)}
+<p>Another little animal gave us a different clue. In 1993 Cynthia Kenyon and colleagues reported that some worms with a change in one gene could live more than twice as long as ordinary worms. There's room for manoeuvre in the budget life sets aside for keeping itself in repair.</p>
+<p>Neither finding tells us how to give people another century. Together they offer a more fundamental gift. <strong>There's no law of physics that says a body must be more likely to break down this year than last.</strong></p>
+<p>In episode 12, one extra offspring while you're young buys an immediate advantage in the next generation. Natural selection takes much less notice of benefits that arrive only in old age. But you learnt a tune at sixty. Who you'd like to play it for at seventy is hardly a matter for natural selection.</p>
+<p>If those AI scientists do arrive, I'd ask them to read decades of changes in one person together. A knee starts hurting, so you walk less and your muscles weaken. Or perhaps the muscles weakened first and the knee couldn't take the strain. In the last photograph both people are sitting down. Tell those two stories apart and there's a chance to help while they're still walking.</p>
+<p>The tempting shortcut is to measure a number today and declare a person ten years younger. What if we've set the station clock back and the train's gone anyway? I'd put a more specific bet on the table. In ten years, how many of the old hiking party can still make it up the hill on foot?</p>
+${bet(
+  "long-life",
+  "Let's go all the way. Suppose we've solved ageing. In each coming year, everyone still alive has just one chance in a thousand of dying of something else. How many of us will be here a thousand years from now?",
+  [
+    { label: "Nearly everyone", reply: "That's a fine bet for next year. Turn a few more pages." },
+    { label: "About 37%", reply: "You called it." },
+    { label: "Exactly nobody", reply: "One in a thousand each year, but the second year's thousand has already shrunk a little." },
+  ],
+  `<p>About 37%. Each year you multiply the fraction still here by 0.999 again. In episode 1, repeated multiplication gave one bacterium enough descendants to outweigh the Earth. Move the multiplier just over the line to the other side of 1 and time takes us away, little by little.</p>
+${sim("longlives", "Start with a thousand people and hold the yearly risk steady. Lit dots show the expected number still alive. Drag to a thousand years, then change the risk.")}`,
+)}
+<p>Even in this dream, our time together runs out. If you really did get a hundred extra springs, what would you do with them?</p>`,
     },
   ],
 
   ending: {
-    title: "The thread keeps growing",
+    title: "Science fiction · Your two hundredth birthday",
     html: `
-<p>In episode 1 you closed one eye and lost a red dot. Here you are, looking with those same eyes at a picture you've known all your life, and you've gained a bee.</p>
-<p>Four billion years ago, the first things to copy themselves in that soup may barely have registered which way the light was coming from. In time there were molecules that light could nudge, cells that could bend into a bowl, brains that could recognise a face. One day those brains built machines to help them think.</p>
-${sim("strand", "The road this course has walked: from the first replicator to you today, and one step further.")}
-<p>I wouldn't care to predict even the first little stretch of the next four billion years. Perhaps there'll be a garden under another sun. Children will paint in colours we have no names for and argue about just what shade of yellow an Earth flower was.</p>
-<p>There's one thing we could do for them today. While the flowers are still here, leave them a painting.</p>
-<p>Put in the layer you can't see, too.</p>`,
+<p>From here on, it's all science fiction. You're two hundred today. You have a date you made when you were a child.</p>
+<p>The year you were born, the doctors found a condition nobody had ever seen in another person. Your family still has the slip of paper from the hospital. At the bottom, an entirely ordinary line of print. “Please collect your medicine next Tuesday.”</p>
+<p>When you were eight, you and your classmates stood on the riverbank and picked a site for the first bridge in the district that could raise itself. It might take generations for the two sides to meet, your teacher said. Fine, you said. We'll all go across for breakfast when they do.</p>
+<p>The river changed course twice. Some of the class didn't live to see the day. Some have gone too far away to make it back.</p>
+<p>From twenty light years away, the most distant of your classmates has sent you the sound of rain. You can't breathe outdoors on her planet yet. Under a transparent dome a small forest has grown up. Water the roots drink comes out through the leaves and gathers in drops on the cool dome overhead. The first time it rained, she says, every child in town ran outside and tipped their head back, tongue out.</p>
+<p>That rain fell when you were a hundred and eighty. Write back today and even at the speed of light, the earliest you can hear from her again is your two hundred and fortieth birthday. You circle the date on the calendar.</p>
+<p>Last night a root too slender to put a foot on reached across from the east bank and touched the west. The breakfast place on the far side is already open. You'll have to take the boat.</p>
+${sim("strand", "The road this course has walked, from the first replicator to you today, and one step further.")}
+<p>On the boat a small boy asks who made the bridge. You're tempted to begin four billion years ago, with something in a soup that made a copy of itself. There's time today, you realise. And there's tomorrow.</p>
+<p>You move over a little to make room for him.</p>
+<p>“It's quite a long story. Have you had breakfast?”</p>`,
   },
 
-  keep: "Four billion years of selection gave you eyes that see just a slice of the world, and the curiosity to ask what else is out there.",
+  keep: "If we can make discoveries come a little earlier and old age come a little later, the time in between is yours.",
   caveats: [
-    { kind: "mainstream", text: "The 'petals' of a sunflower are the straps of the little flowers around its rim. Switches governing pigment production help set the size of the UV pattern, and the environment matters too. The sketches use two group means, roughly a third and three quarters of the length." },
-    { kind: "simplified", text: "The four paints reduce each response to a small number. Actual cone sensitivities overlap, and the visual system compares neighbours and adapts to the light. The UV photograph and fourth channel on this screen both borrow visible colours." },
-    { kind: "mainstream", text: "The squirrel monkey study measured colour discrimination. It can't tell us what the monkeys experienced, or whether an adult human could go from three channels to four. The one case in 24 came from a group selected for a particular inheritance pattern. It gives no population rate." },
-    { kind: "estimate", text: "The 58% is a sequence identity, the fraction of positions that match in an alignment. It says nothing about success rates. The rod's ATP budget was estimated from mouse data including electrical currents. It doesn't apply to all photoreceptors or the whole eye." },
-    { kind: "simplified", text: "The petal game assumes one boundary and perfect observations. The optic cup animation shows shape changes without modelling forces. The dark current drawing brings different parts of a cell together and leaves out other ions and signalling. The square law describes free diffusion in a uniform medium. Living tissue consumes oxygen too." },
-    { kind: "mainstream", text: "The interim islet analysis covered 14 people, 12 of whom received the full dose. Ten of those 12 were independent of external insulin on day 365. That does not establish a permanent cure. Serious adverse events and two deaths were reported in the study population. The counts alone cannot establish causation or tell us the long-term risks." },
-    { kind: "hypothesis", text: "AI soon surpassing human experts in research is the premise of the story. The thousand films in the lab are imaginary. Finding informative disagreements might speed up discovery. There is no timetable. Made-to-measure living patches, selective immune tolerance of a patch and the visit to the clinic are imagined possibilities." },
-    { kind: "hypothesis", text: "The gallery, the painting, the living patch that adds a new sense and the garden under another sun are fiction. The two-person transplant report was concerned with survival of the tissue and safety. The restoration of sight in the story is a considerable leap." },
+    { kind: "mainstream", text: "The baby had severe carbamoyl phosphate synthetase 1 deficiency. The report describes a first treatment at about seven months and seven weeks of early follow-up. A single case with short follow-up can't establish long-term benefit. The child in the closing scene is someone else, entirely fictional." },
+    { kind: "hypothesis", text: "AI soon outdoing human experts across research is our premise. There are precedents for automation. Adam studied yeast, and the 688 experiments were in materials chemistry. There is no known single speed-up factor for all biology." },
+    { kind: "simplified", text: "The calendar counts only rounds that depend on previous results, ignoring parallel work and queues. The virtual cell contest in the figure uses invented explanations and observations. The minimal cell had 493 genes. The comparison of seven models was specific to the tasks, data and scores in that study." },
+    { kind: "mainstream", text: "58% is the fraction of matching positions in an alignment. The interim islet study covered 14 people, 12 of whom received the full dose. Two deaths were reported in the study population. The counts alone can't establish causation. Insulin independence on day 365 doesn't establish a permanent cure." },
+    { kind: "simplified", text: "The bridge folds years of human care and root growth into one picture. Meghalaya's root bridges exist. The bridge that raises itself after a flood, the temporary repair cells, the hospital's virtual liver cells and the two hundredth birthday are imagined. The exchange of messages assumes a fixed distance of twenty light years, no relative motion and an immediate reply." },
+    { kind: "mainstream", text: "The BNT162b2 trial figures are for participants without evidence of prior infection, with onset at least seven days after the second dose. The 81% remission figure is from one study of relapsed or refractory B-cell acute lymphoblastic leukaemia. It isn't a cure rate or a figure for cancer in general." },
+    { kind: "simplified", text: "The city is a numerical example with no missed cases and expected false positives rounded to whole people. The thousand-year display also shows expected counts, assuming the same risk for everyone still alive each year. The inputs to both are imaginary." },
+    { kind: "hypothesis", text: "In laboratory conditions, over a limited observation period, Hydra showed no clear rise in mortality with age. The lifespan of worms can change dramatically. How far we might extend healthy human life remains open." },
   ],
   sources: [
-    "Todesco M et al. (2022). Genetic basis and dual adaptive role of floral pigmentation in sunflowers. <i>eLife</i> 11:e72072. (Wild sunflower patterns, figures 1 and 2)",
-    "Nathans J, Thomas D, Hogness DS (1986). Molecular genetics of human color vision: the genes encoding blue, green, and red pigments. <i>Science</i> 232:193–202. (Three visual pigments)",
-    "Douglas RH, Jeffery G (2014). The spectral transmission of ocular media suggests ultraviolet sensitivity is widespread among mammals. <i>Proceedings of the Royal Society B</i> 281:20132995. (Light the lens blocks)",
-    "Mancuso K et al. (2009). Gene therapy for red–green colour blindness in adult primates. <i>Nature</i> 461:784–787. (Squirrel monkeys, colour discrimination and juice)",
-    "Jordan G, Deeb SS, Bosten JM, Mollon JD (2010). The dimensionality of color vision in carriers of anomalous trichromacy. <i>Journal of Vision</i> 10(8):12. (One case in 24)",
-    "Hayes T et al. (2025). Simulating 500 million years of evolution with a language model. <i>Science</i> 387:850–858. (A new green fluorescent protein)",
-    "Eiraku M et al. (2011). Self-organizing optic-cup morphogenesis in three-dimensional culture. <i>Nature</i> 472:51–56. (Mouse cells forming an optic cup)",
-    "Okawa H, Sampath AP, Laughlin SB, Fain GL (2008). ATP consumption by mammalian rod photoreceptors in darkness and in light. <i>Current Biology</i> 18:1917–1921. (A rod's night-time energy bill)",
-    "Hirami Y et al. (2023). Safety and stable survival of stem-cell-derived retinal organoid for 2 years in patients with retinitis pigmentosa. <i>Cell Stem Cell</i> 30:1585–1596.e6. (Follow-up of the two transplant recipients)",
-    "Reichman TW et al. (2025). Stem cell–derived, fully differentiated islets for type 1 diabetes. <i>New England Journal of Medicine</i> 393:858–868. (One-year results of the islet trial)",
+    "Musunuru K et al. (2025). Patient-specific in vivo gene editing to treat a rare genetic disease. <i>New England Journal of Medicine</i> 392:2235–2243. (A treatment for one baby)",
+    "King RD et al. (2009). The automation of science. <i>Science</i> 324:85–89. (Adam the robot scientist)",
+    "Burger B et al. (2020). A mobile robotic chemist. <i>Nature</i> 583:237–241. (688 experiments in eight days)",
+    "Thornburg ZR et al. (2022). Fundamental behaviors emerge from simulations of a living minimal cell. <i>Cell</i> 185:345–360.e28. (Energy and materials in a minimal cell)",
+    "Ahlmann-Eltze C, Huber W, Anders S (2025). Deep-learning-based gene perturbation effect prediction does not yet outperform simple linear baselines. <i>Nature Methods</i> 22:1657–1661. (Testing seven models)",
+    "Hayes T et al. (2025). Simulating 500 million years of evolution with a language model. <i>Science</i> 387:850–858. (A green fluorescent protein)",
+    "Reichman TW et al. (2025). Stem cell–derived, fully differentiated islets for type 1 diabetes. <i>New England Journal of Medicine</i> 393:858–868. (The islet trial)",
+    "Mitiouchkina T et al. (2020). Plants with genetically encoded autoluminescence. <i>Nature Biotechnology</i> 38:944–946. (Plants that glow)",
+    "Ludwig F et al. (2019). Living bridges using aerial roots of Ficus elastica – an interdisciplinary perspective. <i>Scientific Reports</i> 9:12226. (Field survey of living bridges)",
+    "Polack FP et al. (2020). Safety and efficacy of the BNT162b2 mRNA Covid-19 vaccine. <i>New England Journal of Medicine</i> 383:2603–2615. (The vaccine trial)",
+    "Maude SL et al. (2018). Tisagenlecleucel in children and young adults with B-cell lymphoblastic leukemia. <i>New England Journal of Medicine</i> 378:439–448. (Remission and risks in a CAR T-cell trial)",
+    "Schaible R et al. (2015). Constant mortality and fertility over age in Hydra. <i>PNAS</i> 112:15701–15706. (Eight years of Hydra)",
+    "Kenyon C et al. (1993). A C. elegans mutant that lives twice as long as wild type. <i>Nature</i> 366:461–464. (Lifespan in worms)",
   ],
 };
