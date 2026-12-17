@@ -164,6 +164,7 @@ ${bet(
     { label: "Yes, but it isn't green any more", reply: "You called it." },
   ],
   `<p>Yes, but it isn't green any more. In 1996, researchers found in malaria parasites a small body wrapped in four membranes, carrying its own ring of DNA: the remains of a ${CHLOROPLAST()}, now called the apicoplast. The parasite's ancestors were relatives of photosynthetic algae that later took up a parasitic life. The ${CHLOROPLAST()} stopped photosynthesizing, but it still makes several raw materials the parasite needs, and the parasite can't live without it.</p>
+${sim("nesting", "Compare the apicoplast with the chloroplast in the second merger. The green is gone, but all four membranes remain.", { compare: "parasite" })}
 <p>That history became a weak spot. The apicoplast also has bacterial-style ${RIBOSOME()}, which is why an antibiotic meant for bacteria, doxycycline, is used to prevent malaria: what it jams is the machinery of the bacterial descendant inside the parasite.</p>`,
 )}
 <p>One merger has even been caught in the act. In 2005, Japanese researchers found a single-celled creature in beach sand and named it Hatena, Japanese for "how strange". Inside it lives a green alga. When it divides, only one daughter gets the alga; the other is colourless, grows a mouth, and has to go out and catch one of its own. It hasn't yet learnt to pass its guest on, as if it had stopped halfway through a merger.</p>`,
