@@ -162,7 +162,7 @@ ${bet(
     { label: "Yes, sooner or later they will find it", reply: "Given enough time, it seems they always would. Watch what they actually do." },
     { label: "No, they will stay on the small hill", reply: "You called it." },
   ],
-  `<p>They stay on the left, however long you wait. Heading right means going downhill first and crossing the valley, and every step into the valley is worse than where they are now, so selection removes it at once. <strong>Selection can't see into the distance, only the ground under its feet.</strong> Switch the step size to "wild jumps" and now and then an individual leaps across in one go. In the real world, a change that big is almost always fatal.</p>`,
+  `<p>They stay on the left; in this model, however long you wait, they never get across. Heading right means going downhill first and crossing the valley, and every step into the valley is worse than where they are now. Under these rules, small steps in a big pond, selection removes it at once. (In the last act's small ponds, luck can sometimes carry a population across a shallow valley; the bigger the pond and the deeper the valley, the rarer that luck becomes.) <strong>Selection can't see into the distance, only the ground under its feet.</strong> Switch the step size to "wild jumps" and now and then an individual leaps across in one go. In the real world, a change that big is almost always fatal.</p>`,
 )}
 <p>That's what happened with the ${RETINA()}. Our eyes were modified bit by bit from a very simple patch of light-sensing cells. At that starting point, wiring them back to front or front to back may have made no difference. Once the eye had become precise, flipping the whole wiring around would have made the eye worse at every step along the way. So the blind spot stayed, and later the brain learned to cover it up: one patch on top of another.</p>
 <p>The giraffe's nerve is the same story. Our shared ancestor with giraffes was a fish. Fish have no neck, and this nerve ran from the brain under a blood vessel leading to the gills: a short trip. As our ancestors grew necks, the heart and its big vessels moved down into the chest, and the nerve, hooked under that vessel, got dragged down with them. There was never a step where it could be cut and reconnected, so it could only stretch, a little at a time.</p>
@@ -186,7 +186,7 @@ ${bet(
   `How much of human DNA consists of sequences left behind by ${TRANSPOSON()}?`,
   [
     { label: "Less than 1%", reply: "That sounds like a few bad apples. But…" },
-    { label: "About 10%", reply: "That's already a lot. In fact…" },
+    { label: "About 10%", reply: "A tenth is already a big chunk, and it sounds like a safe middle guess. But these copies have been piling up for hundreds of millions of years…" },
     { label: "Nearly half", reply: "You called it." },
   ],
   `<p>Nearly half, about 45%. The part that actually codes for proteins is only about 1.5%.</p>

@@ -21,7 +21,7 @@ export const ep10En: Episode = {
   opening: {
     title: "An insect the size of an elephant",
     html: `
-<p>The last episode ended with this: you have thirty trillion cells, and every one has to be within about 0.2 millimetres of the nearest ${CAPILLARY()}. That's a rule set by the square law of episode 2. This episode is about how a body builds itself this big while living under that rule.</p>
+<p>The last episode ended with this: you have thirty trillion cells, and in tissues that use a lot of oxygen, oxygen only gets the last fraction of a millimetre, so cells have to live next to a ${CAPILLARY()}. That's the trouble with episode 2's square law: when delivery is by random jostling, doubling the distance quadruples the time. There are exceptions. The clear cornea at the very front of your eye has no blood vessels at all; it is thin, uses little oxygen, and takes what it needs straight from tears and air, which is why it can be so transparent. This episode is about how a body builds itself this big while living under that rule.</p>
 <p>Start with an animal that took a different road: insects. Science fiction is full of ants and spiders the size of houses. In the real world, the heaviest insects weigh about a hundred grams, roughly a small apple.</p>
 ${bet(
   "giant",
@@ -68,7 +68,7 @@ ${bet(
   ],
   `<p>About the same: both are around a billion. Add it up across many mammals and the lifetime number of heartbeats mostly falls within the same order of magnitude. It's only a rough rule: humans are a striking exception, at two to three billion. Drag the mass from small to large in the figure above and watch that line.</p>`,
 )}
-<p>Why three-quarters, and not the two-thirds you'd expect from surface area? One well-known idea says it comes from the delivery network itself: a branching network that must reach every cell while wasting as little effort as possible works out to three-quarters. That idea is still argued over; the next act looks at the network.</p>
+<p>Why three-quarters, and not the two-thirds you'd expect from surface area? One well-known idea says it comes from the delivery network itself: a branching network that must reach every cell while wasting as little effort as possible works out to three-quarters. That idea is still argued over. Whoever turns out to be right, the network itself is worth a close look, and the next act takes one.</p>
 <p>One more experiment: in the figure above, switch to "burn like a mouse" and drag the mass up to an elephant. If an elephant burned like a mouse, kilogram for kilogram, every square centimetre of its skin would have to shed dozens of times more heat than a mouse's, and it would cook itself from the inside. As bodies get bigger, metabolism <em>has</em> to slow down.</p>`,
     },
     {
@@ -163,7 +163,7 @@ ${bet(
 <p>The body needs something that reacts within a few hundredths of a second, and something that can learn in a few days to recognize enemies it has never met. There are two learning machines inside you. Next episode: <strong>Two Learning Machines Inside You</strong>.</p>`,
   },
 
-  keep: "A body is engineering around the diffusion limit: pumps and branching pipes carry supplies to within a fraction of a millimetre of every cell and leave the last stretch to diffusion; the bigger the body, the further surface falls behind volume, so the slower its metabolism must be; and feedback loops hold blood sugar and temperature at set points, with delays in the loops making them swing.",
+  keep: "A body is engineering around the diffusion limit: pumps and branching pipes carry supplies to within a fraction of a millimetre of every cell and leave the last stretch to diffusion; the bigger the body, the further surface falls behind volume, so the slower each kilogram of it must burn; and feedback loops hold blood sugar and temperature at set points, with delays in the loops making them swing.",
   caveats: [
     { kind: "debated", text: "Oxygen limiting insect size is a widely discussed explanation, but not the only one: the exoskeleton and moulting, the mechanics of flight and predation once birds appeared are all thought to play a part. Ancient oxygen levels are model estimates, and the numbers vary. Insects raised in high oxygen sometimes grow bigger and sometimes don't." },
     { kind: "estimate", text: "\"The joint opening fills up at about 16 cm\" is the 2007 study's extrapolation from four species of darkling beetle, assuming at least 10% of the opening must be left for nerves, tendons and blood. The figure on this page follows that extrapolation and also assumes that richer air needs proportionally narrower tubes." },

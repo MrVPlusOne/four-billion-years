@@ -91,7 +91,7 @@ ${bet(
   "In 2022, researchers described the biggest bacterium known, from the water of a Caribbean mangrove swamp. A single cell can be two centimetres long, like an eyelash, visible to the naked eye. How many complete copies of its genome does one of these giant bacteria hold?",
   [
     { label: "One, bacteria only have one", reply: "Most ordinary small bacteria do have just one. But this one…" },
-    { label: "About a hundred", reply: "That's already a lot. In fact…" },
+    { label: "About a hundred", reply: "A hundred is already a hundred times an ordinary bacterium. But this cell is ten thousand times longer than an ordinary one…" },
     { label: "Over half a million", reply: "You called it." },
   ],
   `<p>Over half a million. At the measured density of genome copies, a two-centimetre cell could hold over seven hundred thousand, packed into a great many little membrane pouches around the edge of the cell. Another big bacterium, which lives in the guts of fish, holds tens of thousands to over a hundred thousand.</p>

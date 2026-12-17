@@ -26,7 +26,7 @@ interface Animal {
 const ANIMALS: Animal[] = [
   { zh: "小鼠", en: "mouse", cells: 0.025 / 70, years: 3 },
   { zh: "人", en: "human", cells: 1, years: 80, measured: ["实测：死于癌症约 11% 到 25%", "measured: 11–25% die of cancer"] },
-  { zh: "大象", en: "elephant", cells: 5000 / 70, years: 65, measured: ["实测：约 5%", "measured: about 5%"] },
+  { zh: "大象", en: "elephant", cells: 5000 / 70, years: 65, measured: ["实测：死于癌症约 5%", "measured: about 5% die of cancer"] },
   { zh: "弓头鲸", en: "bowhead whale", cells: 80000 / 70, years: 200 },
 ];
 
@@ -109,8 +109,8 @@ export function mount(el: HTMLElement): void {
     ctx.textBaseline = "alphabetic";
     const e = risk(ANIMALS[2], locks);
     out.innerHTML = tr(
-      `模型给出的一生中得癌的风险。每个细胞要突破 <b>${locks}</b> 道防线；按这个算法，大象是 <b>${fmtPct(e)}</b>`,
-      `The model's lifetime cancer risk, with <b>${locks}</b> locks per cell; for the elephant that gives <b>${fmtPct(e)}</b>`,
+      `模型算的是一生中<em>得</em>癌的风险，不是死于癌症的比例。每个细胞要突破 <b>${locks}</b> 道防线；按这个算法，大象是 <b>${fmtPct(e)}</b>`,
+      `The model gives the lifetime risk of <em>getting</em> cancer, not of dying of it, with <b>${locks}</b> locks per cell; for the elephant that gives <b>${fmtPct(e)}</b>`,
     );
   }
 

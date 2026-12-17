@@ -41,8 +41,9 @@ ${bet(
   "Dogs have a transmissible cancer too, spread by mating. Every one of its cells descends from a cell in the first dog that had it. How long has this line of cancer cells been alive?",
   [
     { label: "A few years: one dog's lifetime", reply: "You'd expect a cancer to die with its host. But this one changes hosts…" },
-    { label: "A few hundred years", reply: "That would already be old. In fact…" },
+    { label: "A few hundred years", reply: "A few hundred years is already far older than any dog. But this cell line has been jumping from dog to dog without a break…" },
     { label: "Thousands of years", reply: "You called it." },
+    { label: "A million years or more, older than our species", reply: "That would make it older than modern humans. It isn't quite that old, but it is astonishingly old…" },
   ],
   `<p>Thousands of years. A 2019 study of its genome estimated that it arose in Asia some 4,000 to 8,500 years ago and later travelled the world with people and their dogs. It is older than any dog, and possibly older than the pyramids. In the sea, several kinds of shellfish have transmissible leukaemias, and one has even jumped from one species to another.</p>`,
 )}
@@ -63,7 +64,7 @@ ${bet(
   `In perfectly normal-looking eyelid skin from healthy middle-aged people, what share of cells already carry at least one ${MUTATION()} of the kind that drives cancer?`,
   [
     { label: "Almost none, or they'd have cancer", reply: "Reasonable: these mutations sound dangerous. And yet…" },
-    { label: "About one in a million", reply: "That would already be quite a few. In fact…" },
+    { label: "About one in a million", reply: "Sounds sensible: mutations this dangerous ought to be rare. But skin sees sunlight every day, and it has a lot of cells…" },
     { label: "About a quarter", reply: "You called it." },
   ],
   `<p>About a quarter. In 2015 researchers sequenced normal skin removed during eyelid surgery from four people in their fifties to seventies, and found that roughly 18 to 32% of the cells carried such mutations, in a patchwork of little clones. Three years later the same team found that in normal-looking gullets of middle-aged and older people, mutations in just one such gene already filled 30 to 80% of the cells in most of them.</p>
@@ -96,8 +97,8 @@ ${bet(
 <p>Back in the 1970s the British epidemiologist Richard Peto had already noticed the oddity: across species, cancer risk does not rise with body size. It is called Peto's paradox.</p>`,
 )}
 <p>Part of the elephant's secret lies with that guardian. The human genome has one copy of ${P53()} (one on each of a pair of chromosomes). The African elephant has twenty: one original and nineteen extra copies, made long ago when an RNA copy of p53 was copied back into DNA and pasted into the genome, then duplicated again and again. Copying back into DNA is exactly the trick of episode 1's ${TRANSPOSON()}. When an elephant cell's DNA is damaged, it is more ready than a human cell to start the ${APOPTOSIS()}: better to sacrifice the cell than to risk a repair.</p>
-${sim("peto", "A schematic model. A cell goes rogue only after picking every one of its locks in turn; the chance rises with the number of cells and much more steeply with lifespan. Calibrated so that a person, with four locks (as in the tissue model above), has a lifetime risk of about 25%; then see the other animals, as if their cells were as easy to control as ours.")}
-<p>Start with "4 (us)": if elephant cells were as easy to keep in line as ours, this sum says nearly every elephant would die of cancer, not to mention whales. Give them one more lock, choose 5, and the elephant's risk drops close to what has been measured. How many more would a whale need to reach two hundred?</p>
+${sim("peto", "A schematic model. A cell goes rogue only after picking every one of its locks in turn; the chance rises with the number of cells and much more steeply with lifespan. Calibrated so that a person, with four locks (as in the tissue model above), has a lifetime risk of getting cancer of about 25%; then see the other animals, as if their cells were as easy to control as ours.")}
+<p>Start with "4 (us)": if elephant cells were as easy to keep in line as ours, this sum says nearly every elephant would get cancer in its lifetime, not to mention whales. The figure counts getting cancer, while the 5% above counts dying of it, and those aren't the same thing: an animal with cancer can still die of something else. Even allowing for that, the gap is far too big. Why is the risk you'd predict from the number of cells so much higher than what is actually seen? Give them one more lock, choose 5, and the elephant's risk drops to the same order as what has been measured. How many more would a whale need to reach two hundred?</p>
 <p>A rule is hiding here: <strong>every time a lineage of animals grows bigger or longer-lived, its body has to tighten its control over its cells by another notch.</strong> Elephants use extra copies of p53; other large animals probably have their own ways, still being worked out. The defences have costs, so a mouse that lives two or three years can do without such strict ones: lab mice that reach old age very often have tumours.</p>`,
     },
     {
@@ -110,8 +111,9 @@ ${bet(
   "A millilitre of seawater is about twenty drops. Roughly how many viruses does it hold?",
   [
     { label: "A few: the sea is huge", reply: "The sea is huge, and so is the number of viruses." },
-    { label: "A few thousand", reply: "That's already a lot. In fact…" },
+    { label: "A few thousand", reply: "A few thousand is already more than most people imagine. But viruses are far smaller even than bacteria, and a drop has room for…" },
     { label: "About ten million", reply: "You called it." },
+    { label: "About a hundred billion", reply: "Then the drop would be practically virus soup. The real number is ten thousand times smaller, which is still startling…" },
   ],
   `<p>About ten million, and more in coastal water. Across all the world's oceans there are around 10<sup>30</sup> viruses, most of them attacking bacteria. Laid end to end, they would stretch about ten million light years.</p>`,
 )}
@@ -123,7 +125,7 @@ ${bet(
   "How much of your DNA is made of retroviruses that stayed with the offspring, as in step four?",
   [
     { label: "Almost none, the odd bit here and there", reply: "It sounds like a rare event. But over hundreds of millions of years…" },
-    { label: "About one part in a thousand", reply: "That would already be quite a lot. In fact…" },
+    { label: "About one part in a thousand", reply: "One in a thousand would already be three million letters. But once a virus gets into the line of cells that makes sperm or eggs, it is copied along with everything else, generation after generation…" },
     { label: "About 8%", reply: "You called it." },
   ],
   `<p>About 8%, more than five times the share of DNA that codes for proteins. Episode 1 said nearly half your DNA is left over from ${TRANSPOSON()}; this 8% is part of that. Almost all of it has long since broken down: a fossil record of infections in generation after generation of ancestors.</p>`,
@@ -172,7 +174,7 @@ ${bridge(
   `<p>Ageing resembles a machine's planned obsolescence: parts built to last only so long. That much fits. But nobody planned it: it is the blank left by selection's failing eyesight in later life, plus a trade between benefits when young and harm when old.</p>
 <p>Nor does it stop on schedule the way a machine does. Different species, and even one species in different surroundings, can have their rate of ageing slowly shifted by selection, like the opossums on that island.</p>`,
 )}
-<p>Seen from further back, this too is a conflict between levels. Episode 1 said your body is a machine built by ${GENE()} to copy themselves, used for one generation and then replaced. From the first replicator down to your eggs or sperm, the ${GERMLINE()} has never been broken in four billion years, and each generation's body is a vehicle that carries it for one leg of the journey. Bodies age because, for that unbroken line, fixing up an old vehicle is worth less than building a new one.</p>`,
+<p>Seen from further back, this too is a conflict between levels. Episode 1 said your body is a machine built by ${GENE()} to copy themselves, used for one generation and then replaced. From the first replicator down to your eggs or sperm, the ${GERMLINE()} has never been broken in four billion years, and each generation's body is a vehicle that carries it for one leg of the journey. Bodies age not because anyone did the sums and made a choice, but as the result of selection: lineages that spent their resources on building new vehicles early left more descendants than lineages that spent them on keeping old vehicles in repair for ever.</p>`,
     },
   ],
 

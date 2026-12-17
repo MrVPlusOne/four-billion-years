@@ -56,7 +56,7 @@ ${sim("ribosomereader", "Play to watch a blue transfer RNA approach the triplet 
     {
       title: "Change one letter",
       html: `
-<p>Stop the strip on GAA. Its delivery is glutamate. The part that sticks out to the side of this amino acid has a negative charge under ordinary conditions in a cell. Pick one of the three letters, then replace it with any of the other three. That gives nine immediate neighbours of GAA. Here's a small bet you can settle with a fingertip.</p>
+<p>Take a new strip: this time the window shows GAA. Its delivery is glutamate. The part that sticks out to the side of this amino acid has a negative charge under ordinary conditions in a cell. Pick one of the three letters, then replace it with any of the other three. That gives nine immediate neighbours of GAA. Here's a small bet you can settle with a fingertip.</p>
 ${bet("wordneighbours", "Change only the last A in GAA. How many of the three possible substitutions keep that negative charge?", [
   { label: "None", reply: "If words were handed out at random, that wouldn't be surprising. See who got these three." },
   { label: "One, since there can't be many exact synonyms", reply: "One really is an exact synonym. Check what the other two deliveries have in common with the original." },

@@ -33,7 +33,7 @@ ${bet(
   "Would the rabbits make antibodies against molecules they had never met?",
   [
     { label: "No: their ancestors never met them either", reply: "A very reasonable thought: surely an immune system has to know in advance what to defend against? And yet…" },
-    { label: "Yes, but vague ones that grab anything similar", reply: "Even \"roughly right\" would already be impressive. In fact…" },
+    { label: "Yes, but vague ones that grab anything similar", reply: "A net that catches anything similar sounds good enough. But the rabbits did something much finer…" },
     { label: "Yes, and they tell apart near-identical twins", reply: "You called it." },
   ],
   `<p>Yes, and they were remarkably picky. Take a ring of carbon atoms and hang the same acid group on it in three places: next door, one along, or directly opposite. Those are three different molecules. Antibodies raised against the "opposite" version grabbed it firmly and all but ignored the "next door" one.</p>
@@ -47,7 +47,7 @@ ${bet(
   "Roughly how many different antibodies are worn by the B cells flowing through your blood right now?",
   [
     { label: "About 20,000, one per gene", reply: "If it's one gene, one protein, that would be the number. But…" },
-    { label: "About a million", reply: "That's already a lot. In fact…" },
+    { label: "About a million", reply: "A million is already fifty times the number of genes. But antibodies aren't made straight from one gene each…" },
     { label: "Ten million to a billion", reply: "You called it." },
   ],
   `<p>Somewhere between ten million and a billion. A 2019 study sequenced the antibody genes in the blood of ten people on a huge scale and extrapolated from what it found. And that is only what is circulating at the moment: from the way antibodies are assembled, the number that could be made is several orders of magnitude larger, far more than the number of cells in your body.</p>`,
@@ -78,7 +78,7 @@ ${bet(
   [
     { label: "Nearly all: the cell must line them up", reply: "Surely something this important isn't left to luck? And yet…" },
     { label: "About a third", reply: "You called it." },
-    { label: "About one in a hundred", reply: "A bit more pessimistic than reality." },
+    { label: "About one in a hundred", reply: "Random additions and deletions do throw most joints off. But with words three letters long, there are only three ways to be in or out of step…" },
   ],
   `<p>About a third. Only when the letters added and removed come to a multiple of three does the rest of the gene read correctly. Otherwise the reading frame slips, and everything after it is the gibberish of episode 4. In the animation above, those are the ones crossed out in red.</p>
 <p>A cell that fails gets another chance: the other copy of the chromosome carries a second set of pieces it can try. If everything fails, the cell dies. It is a very wasteful machine. But the waste buys variety, and with variety nobody needs to know in advance what the intruder will look like.</p>`,
@@ -93,7 +93,7 @@ ${bet(
   "In 1964 two American scientists injected rabbits with the same antigen and measured how tightly their antibodies gripped at week 2 and at week 8. How much tighter were the later ones?",
   [
     { label: "About the same: antibodies are fixed once made", reply: "If the chosen ones are simply the chosen ones, that would make sense. But…" },
-    { label: "Two or three times tighter", reply: "Right direction. In fact…" },
+    { label: "Two or three times tighter", reply: "Sounds reasonable: the same cells, a few more weeks of practice, a little better. But it isn't the same cells practising; new ones take over round after round…" },
     { label: "Tens to a thousand times tighter", reply: "You called it." },
   ],
   `<p>Tens to a thousand times. The most interesting part was the dose: the less the rabbit was given, the more the grip improved, while rabbits given a lot barely improved at all. With little antigen to go round, the ${BCELL()}s compete harder for it; with plenty for everyone, there is nothing to choose between them. Limited resources are what give selection its teeth.</p>`,
@@ -133,7 +133,7 @@ ${bet(
     {
       title: "Signals that run on batteries",
       html: `
-<p>The immune system learns well, but slowly: one round of germinal-centre competition takes a week or two. When your hand touches a flame you can't wait a week or two. You can't wait a second.</p>
+<p>The immune system learns well, but slowly: a whole germinal-centre contest, round after round, takes a week or two. When your hand touches a flame you can't wait a week or two. You can't wait a second.</p>
 <p>Episode 2 worked it out: by ${DIFFUSION()}, a molecule takes years to cover a metre. That's about the distance from your toes to your brain. The body needs another way to send messages.</p>
 ${bet(
   "helmholtz",
@@ -161,7 +161,7 @@ ${bet(
   "In the squid's nerve, about half a millimetre thick, the signal travels at about 25 metres a second. Your fastest nerve fibres are about one twenty-fifth as thick. How fast do they go?",
   [
     { label: "Much slower, a metre or two a second", reply: "If thicker is faster, that's what you'd expect. But…" },
-    { label: "About the same as the squid", reply: "That would already be impressive. In fact…" },
+    { label: "About the same as the squid", reply: "Keeping up with the squid at a twentieth of the thickness would already need a trick. In fact the trick does more than that…" },
     { label: "Several times faster than the squid", reply: "You called it." },
   ],
   `<p>The fastest reach about a hundred metres a second. The secret is insulation. Other cells wrap their own membrane round and round the fibre, dozens of layers, forming ${MYELIN()}, with a small gap left about every millimetre. Ions can only cross at the gaps, so the signal jumps from one gap to the next. Watch the lower fibre in the animation above.</p>`,
@@ -178,7 +178,7 @@ ${bet(
   "Your genome is about 3 billion letters long. Is that enough to write down, for every synapse, which neuron connects to which?",
   [
     { label: "Plenty", reply: "Three billion is a big number. But…" },
-    { label: "Just about", reply: "That would be a neat coincidence. In fact…" },
+    { label: "Just about", reply: "That would be a neat coincidence. Count the synapses, though: your brain has about a hundred trillion…" },
     { label: "Short by hundreds of thousands of times", reply: "You called it." },
   ],
   `<p>Short by hundreds of thousands of times. A rough sum: a hundred trillion synapses, each needing to say which of 86 billion neurons it connects to. Written in DNA's four letters, that takes about 18 letters per synapse, close to two million billion letters in all, six hundred thousand times the whole genome. And that's before saying how strong each connection is.</p>`,

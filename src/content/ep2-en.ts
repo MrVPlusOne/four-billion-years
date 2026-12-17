@@ -30,8 +30,8 @@ ${bet(
   "hits",
   `About how many times a second does a ${PROTEIN()} molecule in one of your cells get hit by water molecules?`,
   [
-    { label: "About a thousand", reply: "That's already a lot. In fact…" },
-    { label: "About a million", reply: "That's already crazy. In fact…" },
+    { label: "About a thousand", reply: "A thousand a second is already far faster than a heartbeat. But water molecules are tiny and fast, and they crowd all around the protein…" },
+    { label: "About a million", reply: "A million sounds like it must be the limit. But every water molecule is jostling non-stop, and thousands of them touch the protein…" },
     { label: "About a trillion", reply: "You called it, and you weren't afraid to guess big." },
   ],
   `<p>Somewhere between a hundred billion and a trillion times.</p>`,
@@ -54,7 +54,7 @@ ${bet(
   "How long would it take an oxygen molecule in water to wander 1 metre? (For reference: crossing a bacterium takes less than a millisecond.)",
   [
     { label: "A few minutes", reply: "In a straight line it wouldn't take nearly that long. But it is wandering…" },
-    { label: "About a day", reply: "Already much slower than intuition says. In fact…" },
+    { label: "About a day", reply: "You've already allowed for the wandering, which is right. But the slowness of a random walk grows with the square of the distance…" },
     { label: "Several years", reply: "You called it." },
   ],
   `<p>Several years: about two or three. Drag the distance below and see:</p>
@@ -89,7 +89,7 @@ ${sim("oxygen", "A slice through a lump of cells. Pink: oxygen reaches them; gre
 )}
 <p>There are two ways out.</p>
 <p><strong>Flatten yourself.</strong> Press "the same cells pressed into a sheet": every cell is close to the surface, and they all live. This is what flatworms do. They have no lungs and no blood vessels, and their bodies are as flat as a leaf.</p>
-<p><strong>Build the surface into the body.</strong> That is what blood vessels are. Almost every cell in your body is within about 0.2 millimetres of the nearest ${CAPILLARY()}. Your heart, blood vessels and lungs are all answers to the same question: ${DIFFUSION()} only works within a millimetre or so, so what do you do when you are big? The episode on bodies will follow this thread.</p>
+<p><strong>Build the surface into the body.</strong> That is what blood vessels are. In tissues that use a lot of oxygen, almost every cell is within about 0.2 millimetres of the nearest ${CAPILLARY()}. Your heart, blood vessels and lungs are all answers to the same question: ${DIFFUSION()} only works within a millimetre or so, so what do you do when you are big? The episode on bodies will follow this thread.</p>
 <p>Looking back, the reasoning here is different from the last episode. The rules there (copying, copying mistakes, limited space) were an algorithm; the rule here is physics: whenever things are delivered by random battering, the square law is unavoidable. It does have conditions: how fast the molecules are used up along the way, and whether any flow is helping. Physical laws tell you what can't be exceeded; life finds its way within those lines.</p>`,
     },
     {

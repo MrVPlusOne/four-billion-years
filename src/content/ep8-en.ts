@@ -122,7 +122,7 @@ ${bet(
   "You would expect such a deadly version to be rare. In some parts of Africa, what share of all copies of the haemoglobin gene are the sickle version?",
   [
     { label: "Less than one in a thousand", reply: "That's exactly what \"harmful things get weeded out\" would predict. But…" },
-    { label: "About one in a hundred", reply: "That's already not rare. In fact…" },
+    { label: "About one in a hundred", reply: "For a deadly version, one in a hundred is already high. But where malaria is common, carrying one copy pays…" },
     { label: "As much as a sixth or so", reply: "You called it." },
   ],
   `<p>In northern Angola, an estimated 18% or so. And the places where it is common are the places where malaria is rife.</p>
@@ -150,7 +150,7 @@ ${bet(
   `Height has such high ${HERITABILITY()}. So how much can a country's average height change in a hundred years?`,
   [
     { label: "Hardly at all, genes decide it", reply: "That's the commonest misreading of heritability. In fact…" },
-    { label: "A centimetre or two at most", reply: "It sounds safe. In fact…" },
+    { label: "A centimetre or two at most", reply: "If average height were down to genes alone, a century barely changes them, so this would be right. But how well people eat shows up in height too…" },
     { label: "Twenty centimetres", reply: "You called it." },
   ],
   `<p>Twenty centimetres. According to a study covering two hundred countries, South Korean women born in 1996 are on average about 20 cm taller than those born in 1896. Korean genes barely changed in that century; what changed was the food, the illnesses and the conditions children grew up in.</p>`,
