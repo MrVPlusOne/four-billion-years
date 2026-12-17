@@ -3,10 +3,14 @@
 // break into little packets and are cleared away, from the rim inwards. In a
 // duck, a blocker (Gremlin) keeps most of the web cells alive.
 
-import { FONT, NARROW, animate, button, css, playButton, readout, row, segmented, stage } from "./lib";
+import { C, circle, stepText, label, legend, mix, readout, stage } from "./lib";
+import { sequence } from "./development-sequence";
 import { tr } from "../i18n";
+import { cellStamp } from "./cell-stamp";
 
-const DURATION = 11;
+const CORE = mix(C.ink, C.proton, 0.65);
+const WEB = mix(C.paper, C.proton, 0.29);
+const SKIN = mix(C.paper, C.proton, 0.48);
 
 interface Cell {
   x: number;
@@ -22,24 +26,10 @@ interface Cell {
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.62, 440, () => draw(), 1.0);
-  const ctl = row(host);
   let duck = false;
   let T = 0;
-  const play = playButton(ctl, false);
-  segmented(ctl, "", [
-    { label: tr("人和鸡", "human or chick"), value: false },
-    { label: tr("鸭子", "duck"), value: true },
-  ], duck, (v) => {
-    duck = v;
-    T = 0;
-    draw();
-  });
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => {
-    T = 0;
-    play.set(false);
-    draw();
-  });
+  const s = stage(host, 0.66, 465, () => draw(T, duck), 1.05);
+  sequence(host, [tr("人和鸡", "Human or chick"), tr("鸭子", "Duck")], [0.27, 0.56, 1], draw);
   const out = readout(host);
 
   // Cells in unit coordinates: the palm centre is at (0, 0), the plate rim at radius 1, fingers point up.
@@ -62,78 +52,116 @@ export function mount(el: HTMLElement): void {
         if (along < 0.3) continue;
         near = Math.min(near, Math.abs(cx * ray.dy - cy * ray.dx));
       }
-      const kind = inPalm && r < 0.42 ? 3 : near < 0.05 ? 2 : near < 0.11 ? 1 : 0;
+      const kind = inPalm && (r < 0.42 || cy > 0) ? 3 : near < 0.05 ? 2 : near < 0.11 ? 1 : 0;
       // Death sweeps in from the rim of the plate towards the palm.
-      const dies = kind === 0 ? 0.12 + 0.62 * Math.max(0, (1 - r) / 0.62) + Math.random() * 0.08 : Infinity;
+      const dies = kind === 0 ? 0.1 + 0.68 * Math.max(0, (1 - r) / 0.62) + Math.random() * 0.08 : Infinity;
       const duckDies = kind === 0 && r > 0.93 ? dies : Infinity;
       cells.push({ x: cx, y: cy, kind, dies, duckDies, jitter: Math.random() * Math.PI * 2 });
     }
   }
 
-  function draw() {
+  const web = cells.filter((c) => c.kind === 0).length;
+  let last = "";
+  const tiles = [WEB, SKIN, CORE, SKIN].map(cellStamp);
+  const fixed = document.createElement("canvas");
+  const focus = cells.filter((c) => c.kind === 0).reduce((a, b) =>
+    Math.hypot(a.x - 0.5, a.y + 0.54) < Math.hypot(b.x - 0.5, b.y + 0.54) ? a : b);
+  function draw(time: number, control: boolean) {
+    T = time;
+    duck = control;
     const { ctx, w, h } = s;
-    const narrow = w < NARROW;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = css("--water");
+    ctx.fillStyle = C.water;
     ctx.fillRect(0, 0, w, h);
-    const scale = Math.min(w * 0.42, h * 0.62);
+    const scale = Math.min(w * 0.46, (h - 81) / 1.5);
     const ox = w / 2;
-    const oy = h * 0.7;
+    const oy = (h - 10) / 2 + scale * 0.27;
     const cr = scale * 0.026;
     let dead = 0;
     let dying = 0;
+    // Cache the structures that remain when the web disappears.
+    const dpr = s.canvas.width / w;
+    if (fixed.width !== s.canvas.width || fixed.height !== s.canvas.height) {
+      fixed.width = s.canvas.width;
+      fixed.height = s.canvas.height;
+      const base = fixed.getContext("2d")!;
+      base.scale(dpr, dpr);
+      for (const c of cells) if (c.kind !== 0) stamp(base, c);
+    }
+    ctx.drawImage(fixed, 0, 0, w, h);
+    function stamp(c: CanvasRenderingContext2D, cell: Cell) {
+      const r = cr * (1.07 + 0.085 * Math.sin(cell.jitter));
+      c.drawImage(tiles[cell.kind], ox + cell.x * scale - r, oy + cell.y * scale - r, 2 * r, 2 * r);
+    }
+    ctx.fillStyle = C.inkSoft;
     for (const c of cells) {
-      const x = ox + c.x * scale;
-      const y = oy + c.y * scale;
-      const start = duck ? c.duckDies : c.dies;
-      const p = (T - start) / 0.12;
+      if (c.kind !== 0) continue;
+      const p = (T - (duck ? c.duckDies : c.dies)) / 0.14;
+      if (p <= 0) {
+        stamp(ctx, c);
+        continue;
+      }
       if (p >= 1) {
         dead++;
         continue;
       }
-      if (p > 0) {
-        dying++;
-        if (p < 0.4) {
-          // Shrinking and darkening.
-          ctx.fillStyle = "#a5675a";
-          ctx.beginPath();
-          ctx.arc(x, y, cr * (1 - p), 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          // Broken into packets, then eaten.
-          ctx.globalAlpha = 1 - Math.max(0, (p - 0.7) / 0.3);
-          ctx.fillStyle = "#b97f70";
-          for (let k = 0; k < 3; k++) {
-            const a = c.jitter + (k * Math.PI * 2) / 3;
-            ctx.beginPath();
-            ctx.arc(x + Math.cos(a) * cr * 0.55, y + Math.sin(a) * cr * 0.55, cr * 0.3, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.globalAlpha = 1;
-        }
+      dying++;
+      if (p < 0.38) {
+        circle(ctx, ox + c.x * scale, oy + c.y * scale, cr * (1 - p));
+        ctx.fill();
         continue;
       }
-      ctx.fillStyle = c.kind === 2 ? "#cf8a74" : c.kind === 0 && duck ? "#e9b7a6" : "#f0c4b4";
-      ctx.beginPath();
-      ctx.arc(x, y, cr, 0, Math.PI * 2);
-      ctx.fill();
+      const k = (p - 0.38) / 0.62;
+      for (let i = 0; i < 3; i++) {
+        const a = c.jitter + i * Math.PI * 2 / 3;
+        const d = cr * (0.42 + k * 0.9);
+        circle(ctx, ox + c.x * scale + Math.cos(a) * d, oy + c.y * scale + Math.sin(a) * d, cr * 0.34 * (1 - k * k));
+        ctx.fill();
+      }
     }
-    ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = css("--ink-soft");
-    ctx.textAlign = "left";
-    ctx.fillText(tr("深色：将来的指骨", "dark: future finger bones"), 8, 18);
-    if (!narrow) ctx.fillText(tr("浅色：手指之间的细胞", "light: cells between the fingers"), 8, 36);
-    const web = cells.filter((c) => c.kind === 0).length;
-    out.innerHTML = duck
-      ? tr(`鸭子：Gremlin 挡住了“该死了”的信号，只有边缘 <b>${dead}</b> 个细胞死去，蹼留了下来`, `Duck: Gremlin blocks the "time to die" signal; only <b>${dead}</b> cells at the rim die, and the web stays`)
-      : tr(`指缝里的 ${web} 个细胞：已清理 <b>${dead}</b> 个，正在死去 <b>${dying}</b> 个`, `Of ${web} cells between the fingers: <b>${dead}</b> cleared away, <b>${dying}</b> dying`);
+    // Keep a single cell in view at a useful scale while the wave passes it.
+    const mag = Math.min(42, w * 0.095);
+    const mx = w * 0.847;
+    const my = h * 0.755;
+    const fx = ox + focus.x * scale;
+    const fy = oy + focus.y * scale;
+    const q = Math.max(0, Math.min(1, (T - (duck ? focus.duckDies : focus.dies)) / 0.14));
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = C.inkSoft;
+    ctx.beginPath();
+    ctx.moveTo(fx + cr * 1.5, fy);
+    ctx.lineTo(mx, my);
+    ctx.stroke();
+    circle(ctx, fx, fy, cr * 1.65);
+    ctx.stroke();
+    circle(ctx, mx, my, mag);
+    ctx.fillStyle = C.paper;
+    ctx.fill();
+    ctx.stroke();
+    if (q < 0.38) {
+      const r = mag * 0.76 * (1 - q);
+      ctx.drawImage(tiles[0], mx - r, my - r, 2 * r, 2 * r);
+    } else if (q < 1) {
+      const k = (q - 0.38) / 0.62;
+      for (let i = 0; i < 3; i++) {
+        const a = focus.jitter + i * Math.PI * 2 / 3;
+        const r = mag * 0.24 * (1 - k * k);
+        const d = mag * (0.32 + k * 0.62);
+        ctx.drawImage(tiles[0], mx + Math.cos(a) * d - r, my + Math.sin(a) * d - r, 2 * r, 2 * r);
+      }
+    } else label(ctx, tr("已清除", "Gone"), mx, my, { align: "center", size: 11 });
+    legend(ctx, [{ color: CORE, label: tr("未来的指骨", "Future bones") }, { color: WEB, label: tr("指间细胞", "Web cells") }], 14, 19, w - 28);
+    const stage = T < 0.1 ? 0 : T < 0.4 ? 1 : T < 0.8 ? 2 : 3;
+    const phase = stage === 0 ? tr("指间还是一整片", "A continuous web")
+      : duck ? tr("大部分蹼保留下来", "Most of the web survives")
+      : stage === 1 ? tr("细胞从边缘开始萎缩", "Cells shrink at the rim")
+      : stage === 2 ? tr("细胞碎成小包，逐渐被清除", "Fragments are cleared away")
+      : tr("手指分开了", "The fingers separate");
+    label(ctx, phase, w / 2, h - 19, { size: 14, weight: 600, align: "center", halo: false });
+    const status = duck
+      ? tr(`Gremlin 挡住了信号，蹼上还剩 ${web - dead} 个细胞。`, `Gremlin blocks the signal. ${web - dead} web cells remain.`)
+      : tr(`指间细胞共 ${web} 个，正在死去 ${dying} 个，已清除 ${dead} 个。`, `${dying} web cells dying · ${dead} of ${web} cleared.`);
+    const text = `${stepText(stage + 1, 4)} · ${phase} · ${status}`;
+    if (text !== last) out.textContent = last = text;
   }
-
-  animate(host, (dt) => {
-    if (!play.isPlaying()) return;
-    T = Math.min(1, T + dt / DURATION);
-    if (T >= 1) play.set(false);
-    draw();
-  });
-  draw();
+  draw(0, false);
 }
