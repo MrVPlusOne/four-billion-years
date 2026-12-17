@@ -1,93 +1,138 @@
+// One fixed schematic sample. Keeping each gene's deviation unchanged when
+// adding the shared shift makes the direction of the extra spread visible.
 import { tr } from "../i18n";
-import { animate, button, circle, C, label, legend, mix, NARROW, playButton, readout, row, segmented, stage } from "./lib";
+import { arrow, C, circle, label, legend, mix, NARROW, readout, row, segmented, stage } from "./lib";
 
-type Cell = { counts: [number, number]; capacity: number };
+const sample = Array.from({ length: 40 }, (_, i) => {
+  const angle = 2.4 * i;
+  const r = 0.24 * Math.sqrt((i + 0.5) / 40);
+  return { cyan: 0.5 + r * Math.cos(angle), yellow: 0.5 + r * Math.sin(angle), size: Math.sin(0.569 * i + 0.42) };
+});
+
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host,0.42,320,draw,1.06);
-  const ctl=row(host), play=playButton(ctl);
-  const rim = mix(C.membrane, C.machine, 0.6);
-  const shell = s.ctx.createLinearGradient(0, -1, 0, 1);
-  shell.addColorStop(0, mix(C.membrane, C.water, 0.72));
-  shell.addColorStop(0.12, C.card); shell.addColorStop(0.58, C.water);
-  shell.addColorStop(1, mix(C.membrane, C.water, 0.64));
-  const reporters = [C.reporterA, C.reporterB].map(color => {
-    const g = s.ctx.createRadialGradient(-0.3, -0.4, 0, 0, 0, 1);
-    g.addColorStop(0, mix(C.paper, color, 0.45)); g.addColorStop(0.6, color);
-    g.addColorStop(1, mix(color, C.ink, 0.27));
-    return g;
-  });
-  let varied=false, active=-1, colour=0, birth=true, wait=0;
-  let cells: Cell[]=[];
-  const weight = (c: Cell) => 2*c.capacity+c.counts[0]+c.counts[1];
-  function event(){
-    let pick=Math.random()*cells.reduce((sum,c)=>sum+weight(c),0);
-    active=0;
-    while(active<cells.length-1 && pick>=weight(cells[active])) pick-=weight(cells[active++]);
-    const c=cells[active];
-    birth=pick<2*c.capacity;
-    colour=birth ? (pick<c.capacity?0:1) : (pick-2*c.capacity<c.counts[0]?0:1);
-    c.counts[colour]+=birth?1:-1;
-  }
-  function seed(){
-    cells=Array.from({length:8},(_,i)=>({counts:[0,0],capacity:varied ? [1,6,2,7,5,1,6,2][i] : 4}));
-    for(let i=0;i<500;i++)event();
-    active=-1; draw();
-  }
-  button(ctl,tr("走一步","One event"),()=>{play.set(false); event(); draw();});
-  segmented(ctl,"",[
-    {label:tr("产能相同","Equal capacity"),value:false},{label:tr("产能有差别","Capacity varies"),value:true},
-  ],varied,v=>{varied=v; seed();});
-  const out=readout(host);
+  let varied = false;
+  const s = stage(host, 0.52, 385, draw, 1.26);
+  const { ctx } = s;
+  const modes = segmented(row(host), "", [
+    { label: tr("只看各自的运气", "Gene luck only"), value: false },
+    { label: tr("个头也有差别", "Cell sizes vary too"), value: true },
+  ], varied, (v) => { varied = v; draw(); });
+  const out = readout(host);
+  out.setAttribute("aria-live", "polite");
+  const sheen = ctx.createLinearGradient(0, -1, 0, 1);
+  sheen.addColorStop(0, C.ink + "66");
+  sheen.addColorStop(0.24, C.card + "4d");
+  sheen.addColorStop(0.54, C.card + "00");
+  sheen.addColorStop(1, C.ink + "8c");
+
   function draw() {
-    const {ctx, w, h} = s, cols = w < NARROW ? 2 : 4;
+    const { w, h } = s;
+    const narrow = w < NARROW;
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
+    ctx.lineCap = ctx.lineJoin = "round";
+    const fieldW = narrow ? w : w * 0.49;
+    const fieldH = narrow ? w * 0.42 : fieldW * 0.52;
+    const top = narrow ? 10 : (h - fieldH) / 2;
     legend(ctx, [
-      { color: C.reporterA, label: tr("左半边 · 读数 A", "Left · reporter A") },
-      { color: C.reporterB, label: tr("右半边 · 读数 B", "Right · reporter B") },
-    ], 14, 20, w - 28);
-    const cw = (w - 12) / cols, ch = (h - 40) / (8 / cols);
-    cells.forEach((c, i) => {
-      const x = 6 + (i % cols + 0.5) * cw, y = 34 + (Math.floor(i / cols) + 0.5) * ch;
-      const rw = cw - 12, rh = Math.min(ch - 12, 84);
-      ctx.beginPath(); ctx.roundRect(x - rw / 2, y - rh / 2, rw, rh, rh / 2);
-      ctx.save(); ctx.translate(x, y); ctx.scale(1, rh / 2);
-      ctx.fillStyle = shell; ctx.fill(); ctx.restore();
-      ctx.strokeStyle = i === active ? C.ink : rim;
-      ctx.lineWidth = i === active ? 2.5 : 1.5; ctx.stroke();
-      ctx.beginPath(); ctx.roundRect(x - rw / 2 + 3, y - rh / 2 + 3, rw - 6, rh - 6, rh / 2 - 3);
-      ctx.strokeStyle = C.card; ctx.lineWidth = 1.4; ctx.stroke();
-      label(ctx, String(i + 1), x, y - rh / 2 + 12, { align: "center", weight: 600, halo: false });
-      // Slots fill outwards. Adding a molecule leaves all the others in place.
-      for (const k of [0, 1]) {
-        const count = c.counts[k], current = i === active && k === colour;
-        const slots = count + (current && !birth ? 1 : 0);
-        const dx = Math.min(12, (rw / 2 - 24) / Math.max(3, Math.ceil(slots / 3)));
-        const r = Math.min(4.2, dx * 0.38, (rh - 23) / 8);
-        for (let j = 0; j < slots; j++) {
-          const px = x + (k ? 1 : -1) * (12 + Math.floor(j / 3) * dx);
-          const py = y + 6 + (j % 3 - 1) * r * 2.5;
-          circle(ctx, px, py, r);
-          if (j < count) {
-            ctx.save(); ctx.translate(px, py); ctx.scale(r, r);
-            ctx.fillStyle = reporters[k]; ctx.fill(); ctx.restore();
-          }
-          if (current && j === slots - 1) {
-            ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.stroke();
-            if (!birth) {
-              ctx.beginPath(); ctx.moveTo(px - r, py + r); ctx.lineTo(px + r, py - r); ctx.stroke();
-            }
-          }
-        }
-      }
+      { color: C.reporterA, label: tr("左边 · 青光", "Left · cyan") },
+      { color: C.reporterB, label: tr("右边 · 黄光", "Right · yellow") },
+    ], 15, top + 9, fieldW - 24);
+
+    const side = Math.min((narrow ? h - fieldH - 64 : h - 58), w - fieldW * (narrow ? 0 : 1) - 58);
+    const left = (narrow ? 0 : fieldW) + ((narrow ? w : w - fieldW) - side) / 2 + 10;
+    const bottom = narrow ? h - 36 : (h + side) / 2 - 8;
+    arrow(ctx, left, bottom, left, bottom - side);
+    arrow(ctx, left, bottom, left + side, bottom);
+    ctx.strokeStyle = C.muted;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath();
+    ctx.moveTo(left, bottom);
+    ctx.lineTo(left + side, bottom - side);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const type = { size: 12, weight: 600, align: "center", halo: false } as const;
+    label(ctx, tr("青光越往右越亮", "Brighter cyan"), left + side / 2, bottom + 20, type);
+    ctx.save();
+    ctx.translate(left - 19, bottom - side / 2);
+    ctx.rotate(-Math.PI / 2);
+    label(ctx, tr("黄光越往上越亮", "Brighter yellow"), 0, 0, type);
+    ctx.restore();
+
+    const cells = sample.map(({ cyan, yellow, size }) => {
+      const shift = varied ? size * 0.275 : 0;
+      return { a: cyan + shift, b: yellow + shift, scale: 1 + shift * 0.57 };
     });
-    const sign = birth ? "+1" : "−1", which = colour ? "B" : "A";
-    out.textContent = active < 0 ? tr("每个点是一个分子。走一步，看哪个细胞变了。", "One dot per molecule. Step once to see which cell changes.") :
-      tr(`细胞 ${active + 1} · ${which} ${sign} · 现在 A 有 ${cells[active].counts[0]} 个，B 有 ${cells[active].counts[1]} 个`,
-         `Cell ${active + 1} · ${which} ${sign} · now ${cells[active].counts[0]} A, ${cells[active].counts[1]} B`);
+    const hi = varied ? 24 : 35, lo = varied ? 7 : 39;
+    const dx = (fieldW - 20) / 8, dy = (fieldH - 20) / 5;
+    cells.forEach(({ a, b, scale }, i) => {
+      // Shuffle the disk's radial order so the dish has no spatial gradient.
+      const j = (i * 17 + 5) % cells.length;
+      const x = 10 + (j % 8 + 0.5) * dx, y = top + 24 + (Math.floor(j / 8) + 0.5) * dy;
+      cell(x, y, dx * 0.71 * scale, a, b, i === hi || i === lo);
+      circle(ctx, left + a * side, bottom - b * side, 3.5);
+      ctx.fillStyle = C.inkSoft;
+      ctx.fill();
+      ctx.strokeStyle = C.paper;
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+    });
+    // Enlarge the ringed examples next to their dots, in the empty corners.
+    for (const i of [hi, lo]) {
+      const { a, b } = cells[i];
+      const upper = i === hi;
+      const desc = upper ? (varied ? tr("两色都亮", "Both bright") : tr("黄光更亮", "More yellow"))
+        : (varied ? tr("两色都暗", "Both dim") : tr("青光更亮", "More cyan"));
+      const x = left + side * (upper ? 0.23 : 0.78), y = bottom - side * (upper ? 0.86 : 0.16);
+      const px = left + a * side, py = bottom - b * side;
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 1.5;
+      circle(ctx, px, py, 6.5);
+      ctx.stroke();
+      const angle = Math.atan2(y - py, x - px);
+      ctx.beginPath();
+      ctx.moveTo(px + Math.cos(angle) * 7, py + Math.sin(angle) * 7);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      cell(x, y, 43, a, b, false);
+      label(ctx, desc, x, y + (upper ? -18 : 19), { align: "center", size: 12 });
+    }
+    modes.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === Number(varied))));
+    out.textContent = varied
+      ? tr("大个子两色都亮，小个子两色都暗。点沿着虚线拉开了。", "Larger cells glow more in both colours. The dots stretch out along the dashed line.")
+      : tr("虚线上两色一样亮。离线越远，两份基因各自的运气差得越多。", "On the dashed line the colours are equally bright. A dot off the line means one gene had better luck.");
   }
-  seed();
-  animate(host,dt=>{if(!play.isPlaying())return; wait+=dt; if(wait>0.38){ wait=0; event(); draw(); }});
+
+  function cell(x: number, y: number, width: number, a: number, b: number, ring: boolean) {
+    const r = width * 0.245;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.roundRect(-width / 2, -r, width, 2 * r, r);
+    ctx.save();
+    ctx.clip();
+    for (const [value, colour, start] of [[a, C.reporterA, -width / 2], [b, C.reporterB, 0]] as const) {
+      const intensity = Math.min(1, Math.max(0, (value - 0.15) / 0.7));
+      ctx.fillStyle = mix(C.ink, mix(colour, C.card, 0.32), intensity);
+      ctx.fillRect(start, -r, width / 2, r * 2);
+    }
+    ctx.scale(1, r);
+    ctx.fillStyle = sheen;
+    ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = C.inkSoft;
+    ctx.stroke();
+    if (ring) {
+      ctx.beginPath();
+      ctx.roundRect(-width / 2 - 2.5, -r - 2.5, width + 5, 2 * r + 5, r + 2.5);
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  draw();
 }

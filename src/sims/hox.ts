@@ -39,8 +39,8 @@ export function mount(el: HTMLElement): void {
   const modes = segmented(ctl, "", [
     { label: tr("正常", "normal"), value: "normal" as Mode },
     { label: tr("<i>Ubx</i> 坏了", "<i>Ubx</i> broken"), value: "ubx" as Mode },
-    { label: tr("头上开 <i>Antp</i>", "<i>Antp</i> in head"), value: "antp" as Mode },
-    { label: tr("关 <i>Hox10</i>", "<i>Hox10</i> off"), value: "hox10" as Mode },
+    { label: tr("头上开触角足基因", "<i>Antennapedia</i> in head"), value: "antp" as Mode },
+    { label: tr("关掉腰部开关", "Lower-back switches off"), value: "hox10" as Mode },
   ], mode, (v) => {
     start = { ...amt };
     mode = v;
@@ -67,17 +67,14 @@ export function mount(el: HTMLElement): void {
     const header = { size: 14, weight: 600, halo: false } as const;
     label(ctx, tr("果蝇 · 俯视", "Fruit fly · top view"), 12, 19, header);
     const cy = h * 0.522;
-    label(ctx, tr("果蝇的 Hox 基因", "Fly Hox genes"), 12, cy - 34, header);
+    label(ctx, tr("果蝇的基因", "Fly genes"), 12, cy - 34, header);
     label(ctx, tr("头 → 尾", "Head → tail"), w - 12, cy - 34, { align: "right", halo: false });
     const gx0 = 10;
-    // Give the two longer gene names room on narrow phones.
-    const extra = narrow ? 6 : 0;
-    const base = (w - 20 - extra * 2) / GENES.length;
+    const gw = (w - 20) / GENES.length;
     ctx.fillStyle = C.line;
     ctx.fillRect(4, cy - 2, w - 8, 4);
     GENES.forEach((g, i) => {
-      const x = gx0 + i * base + Math.max(0, i - 6) * extra;
-      const gw = i >= 6 ? base + extra : base;
+      const x = gx0 + i * gw;
       const broken = g.name === "Ubx" && amt.ubx > 0.5;
       ctx.fillStyle = g.color;
       ctx.globalAlpha = broken ? 0.3 : 1;
@@ -85,10 +82,8 @@ export function mount(el: HTMLElement): void {
       ctx.roundRect(x + 1, cy - 12, gw - 2, 24, 4);
       ctx.fill();
       ctx.globalAlpha = 1;
-      ctx.fillStyle = i === 0 || i === 1 || i === 3 || i === 7 ? C.card : C.ink;
-      ctx.textAlign = "center";
-      ctx.font = `italic ${narrow ? 11 : 12}px ${FONT}`;
-      ctx.fillText(g.name, x + gw / 2, cy + 4);
+      // Only the two switches named in the story need labels.
+      if (g.name === "Ubx") label(ctx, tr("Ubx", "Ubx"), x + gw / 2, cy, { align: "center", halo: false });
       if (g.name === "Antp" && mode === "antp") {
         ctx.strokeStyle = C.ink;
         ctx.lineWidth = 2;
@@ -105,17 +100,24 @@ export function mount(el: HTMLElement): void {
         ctx.stroke();
       }
     });
-    ctx.font = `12px ${FONT}`;
+    const ant = gx0 + 4.5 * gw;
+    ctx.strokeStyle = C.inkSoft;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(ant, cy + 12);
+    ctx.lineTo(ant, cy + 18);
+    ctx.stroke();
+    label(ctx, tr("触角足基因", "Antennapedia"), ant, cy + 26, { align: "center", halo: false });
     // ---- the mouse backbone ----
     const sy = h * 0.798;
     label(ctx, tr("小鼠脊椎", "Mouse spine"), 12, h * 0.645, header);
-    label(ctx, mode === "hox10" ? tr("Hox10 关闭", "Hox10 off") : tr("Hox10 正常", "Hox10 on"), w - 12, h * 0.645, { align: "right", halo: false });
+    label(ctx, mode === "hox10" ? tr("腰部开关已关", "Lower-back switches off") : tr("腰部开关已开", "Lower-back switches on"), w - 12, h * 0.645, { align: "right", halo: false });
     spine(ctx, 10, w - 10, sy, narrow);
     const text = {
-      normal: tr("每一段的颜色 = 那里主要开着的 Hox 基因。注意染色体上的顺序和身体从头到尾的顺序一样。", "Each part's colour = the Hox gene mainly switched on there. The order along the chromosome matches the order from head to tail."),
-      ubx: tr("<i>Ubx</i> 坏了，第三节以为自己是第二节：平衡棒长成了第二对翅膀。", "With <i>Ubx</i> broken, the third segment takes itself for the second: the halteres grow into a second pair of wings."),
-      antp: tr("<i>Antp</i> 在头上打开，头以为那里是胸：触角的位置长出了一对腿。", "With <i>Antp</i> on in the head, the head takes that spot for the thorax: a pair of legs grows where the antennae should be."),
-      hox10: tr("关掉 <i>Hox10</i> 一组，腰椎以为自己是胸椎：腰上也长出了肋骨。", "With the <i>Hox10</i> group off, the lower-back vertebrae take themselves for chest vertebrae: they grow ribs too."),
+      normal: tr("顺着染色体看这些颜色，再从头到尾看一遍果蝇。顺序一样吗？", "Follow the colours along the chromosome, then along the fly from head to tail. Does the order match?"),
+      ubx: tr("<i>Ubx</i> 坏了，第三节也像第二节一样长出了翅膀。", "With <i>Ubx</i> broken, the third segment grows wings just like the second."),
+      antp: tr("触角足基因在头上打开，原该长触角的地方长出了腿。", "With <i>Antennapedia</i> on in the head, legs grow where the antennae should be."),
+      hox10: tr("关掉小鼠腰部的这组开关，腰上也长出了肋骨。", "Turn off this group of switches and the mouse grows ribs in its lower back, too."),
     }[mode];
     if (text !== last) out.innerHTML = last = text;
   }
@@ -264,8 +266,8 @@ export function mount(el: HTMLElement): void {
     const parts: [number, string, string][] = [
       [7, blend(C.membrane, C.water, 0.38), tr("颈", "neck")],
       [13, blend(C.ok, C.paper, 0.26), tr("胸肋", "ribs")],
-      [6, C.energy, tr("腰", "lumbar")],
-      [4, blend(C.proton, C.paper, 0.3), tr("骶", "sacrum")],
+      [6, C.energy, tr("腰", "lower back")],
+      [4, blend(C.proton, C.paper, 0.3), tr("胯", "hips")],
       [8, G["Abd-B"], tr("尾", "tail")],
     ];
     const total = parts.reduce((a, p) => a + p[0], 0);
