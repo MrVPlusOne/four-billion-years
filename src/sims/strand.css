@@ -1,0 +1,57 @@
+/* Only the course map and its reprise in the finale. */
+.cmap .cmap-line, .cmap .cmap-index { font-size: 13px; fill: var(--ink-soft); }
+.cmap .cmap-index { font-weight: 600; font-variant-numeric: tabular-nums; }
+.cmap .cmap-bead { stroke-width: 1.5; }
+.cmap .cmap-light { opacity: 0; }
+.home-map .sel .cmap-light, .strand-finale .current .cmap-light { opacity: 1; }
+.strand-finale .reached .lit:not(.current) .cmap-light { opacity: .35; }
+.cmap .cmap-halo { stroke-width: 1; opacity: .28; }
+.cmap .sel .cmap-halo, .cmap .linked .cmap-halo { opacity: 1; stroke-width: 2; }
+.cmap .sel .cmap-bead { stroke-width: 2.5; }
+.cmap-coil { fill: none; stroke-linecap: round; }
+.cmap-coil .cmap-rung { stroke: var(--ink-soft); opacity: .38; stroke-width: 1.4; }
+.cmap-far { stroke-width: 3; opacity: .5; }
+.cmap-near { stroke-width: 4; opacity: .9; }
+.cmap-sheen { stroke-width: 4; stroke: var(--paper); opacity: .72; stroke-dasharray: .7 2.5; stroke-linecap: butt; }
+.cmap .cmap-link .cmap-halo { transition: stroke-width .25s, opacity .25s; }
+.cmap .sel .cmap-halo { stroke-width: 4; }
+@keyframes strand-arrival {
+  from { stroke-width: 2; opacity: .9; }
+  45% { stroke-width: 7; opacity: .44; }
+  to { stroke-width: 1; opacity: .28; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .strand-finale .lit .cmap-halo { animation: strand-arrival .65s ease-out; }
+  .cmap .cmap-light { transition: opacity .32s ease-out; }
+}
+.cmap .cmap-arc { stroke-width: 2; }
+.cmap .cmap-tick { stroke: var(--dead); }
+.home-map .cmap.has-sel .cmap-st:not(.sel):not(.linked) { opacity: .72; }
+.home-map .cmap-note { min-height: 6em; color: var(--ink-soft); margin-top: 16px; }
+.home-map .cmap-note span { display: inline-block; margin-right: 1.2em; }
+.home-map .cmap-note i { display: inline-block; width: 14px; height: 3px; margin: 0 6px 3px 0; }
+.cmap .cmap-action, .cmap .sel .cmap-sub { display: none; }
+.cmap .sel .cmap-action { display: block; font-weight: 600; }
+.cmap .sel .cmap-action text + text { fill: var(--blue); }
+.cmap:not(.cmap-touch) .cmap-action text:last-child,
+.cmap.cmap-touch .cmap-action text:nth-child(2) { display: none; }
+.cmap .cmap-link:focus-visible { outline: none; }
+.cmap .cmap-link:focus-visible .cmap-halo { stroke: var(--ink); stroke-width: 3; }
+.strand-finale .cmap-wide :is(.cmap-line, .cmap-index) { font-size: 14.5px; }
+.strand-finale .cmap-st { cursor: default; }
+.strand-finale .cmap-tall .cmap-title { font: 600 13px var(--sans); }
+.strand-finale .cmap-arc.on { opacity: .55; stroke-width: 1.5; }
+.strand-finale .cmap-tall .cmap-near, .strand-finale .cmap-tall .cmap-sheen { stroke-width: 2.5; }
+.strand-finale .cmap-tall .cmap-far { stroke-width: 1.8; }
+.strand-finale .cmap-coil { transition: opacity .44s; }
+.strand-finale :is(.cmap-st, .cmap-coil):not(.lit) { opacity: .25; }
+.strand-finale .cmap:not(.reached) :is(.cmap-future, .cmap-bonus-ring) { opacity: .12; }
+@media (max-width: 795px) {
+  .cmap .cmap-wide { display: none !important; }
+  .cmap .cmap-tall { display: block !important; }
+  .home-map .cmap-note { display: none; }
+  .cmap .cmap-tall { margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmap .cmap-coil, .cmap .cmap-st, .cmap .cmap-bead, .cmap .cmap-arc, .cmap .cmap-link .cmap-halo { transition: none; }
+}
