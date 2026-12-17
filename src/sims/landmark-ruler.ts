@@ -60,15 +60,20 @@ export function ruler(s: Stage, marks: Landmark[], min: number, max: number, val
     ctx.translate(cx, cy);
     if (active) {
       circle(ctx, 0, 0, 19);
-      ctx.fillStyle = colour + "1c";
+      ctx.fillStyle = colour;
       ctx.fill();
-      ctx.stroke();
     }
-    ctx.scale(0.85, 0.85);
+    const size = active ? 0.94 : 0.86;
+    ctx.scale(size, size);
     ctx.translate(-16, -16);
-    ctx.lineWidth = active ? 2.4 : 1.8;
-    ctx.strokeStyle = passed ? colour : C.machine;
-    ctx.stroke(new Path2D(drawings[icon]));
+    const art = new Path2D(drawings[icon]);
+    ctx.lineWidth = active ? 2.2 : 1.8;
+    ctx.strokeStyle = active ? C.card : passed ? colour : C.inkSoft;
+    if (icon !== "person" && icon !== "people" && icon !== "protein") {
+      ctx.fillStyle = active ? C.card + "38" : passed ? colour + "33" : C.machine + "28";
+      ctx.fill(art);
+    }
+    ctx.stroke(art);
     ctx.restore();
     ctx.font = `${active ? 650 : 450} 12px ${FONT}`;
     ctx.fillStyle = active ? C.ink : C.inkSoft;

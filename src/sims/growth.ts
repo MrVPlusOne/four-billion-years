@@ -40,7 +40,7 @@ export function mount(el: HTMLElement): void {
       ? tr("起点只有 <b>1</b> 个细菌。拖动时间，看总重能赶上什么。", "Start with <b>one bacterium</b>. Move the clock to compare masses.")
       : tr(
         `分裂了 <b>${divisions}</b> 次，共 <b>2<sup>${divisions}</sup></b> 个细菌，约为${zh}质量的 <b class="hot">${ratio} 倍</b>。`,
-        `<b>${divisions}</b> doublings · <b>2<sup>${divisions}</sup></b> bacteria · <b class="hot">${ratio}×</b> the mass of ${kg === EARTH_KG || en === "all humans" ? "" : en === "oceans" ? "the " : "a "}${en}.`,
+        `<b>${divisions}</b> ${divisions === 1 ? "doubling" : "doublings"} · <b>2<sup>${divisions}</sup></b> bacteria · <b class="hot">${ratio}×</b> the mass of ${kg === EARTH_KG || en === "all humans" ? "" : en === "oceans" ? "the " : "a "}${en}.`,
       );
   }
   draw();

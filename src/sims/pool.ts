@@ -1,8 +1,9 @@
 // Selection with nobody choosing: a pond with room for a fixed number of
 // replicators. Faster copiers leave more copies; copies are sometimes wrong.
 
-import { C, animate, circle, label, mix, playButton, randn, readout, row, segmented, stage, button } from "./lib";
+import { C, animate, arrow, circle, label, mix, playButton, randn, readout, row, segmented, stage, button } from "./lib";
 import { populationHistory } from "./population-history";
+import { sprite } from "./molecular-art";
 import { tr } from "../i18n";
 
 const COLS = 24;
@@ -15,7 +16,14 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.72, 560, draw, 0.99);
   const ctl = row(host);
-  const play = playButton(ctl);
+  ctl.style.columnGap = "9px";
+  let trace: { parent: number; copy: number; sourceRate: number } | null = null;
+  const play = playButton(ctl, false, (on) => { if (on) trace = null; });
+  button(ctl, tr("抄一次", "Copy one"), () => {
+    play.set(false);
+    event(true);
+    draw();
+  });
   button(ctl, tr("重来", "Restart"), () => reset());
   let speed = 4;
   segmented(ctl, "", [
@@ -24,14 +32,27 @@ export function mount(el: HTMLElement): void {
     { label: "16×", value: 16 },
   ], 4, (v) => (speed = v));
   let mutate = true;
-  segmented(ctl, tr("抄写", "Copying"), [
-    { label: tr("偶尔抄错", "makes mistakes"), value: true },
+  segmented(ctl, "", [
+    { label: tr("偶尔抄错", "errors"), value: true },
     { label: tr("永不出错", "never wrong"), value: false },
   ], true, (v) => (mutate = v));
   const out = readout(host);
 
   const rates = new Float64Array(N);
-  const inks = new Array<string>(N);
+  // Keep the continuous copying rates in the model. Only the artwork is
+  // quantized, so the whole pond can share a small set of shaded beads.
+  const swatches = Array.from({ length: 49 }, (_, i) => sprite(52, (ctx) => {
+    ctx.fillStyle = color(i < 8 ? 0.2 + i / 10 : MAX_RATE ** ((i - 8) / 40));
+    circle(ctx, 0, 0, 48);
+    ctx.fill();
+    const lens = ctx.createRadialGradient(-16, -21, 0, -4, -6, 54);
+    lens.addColorStop(0, C.card + "ba");
+    lens.addColorStop(0.64, C.card + "00");
+    lens.addColorStop(1, C.ink + "65");
+    ctx.fillStyle = lens;
+    ctx.fill();
+  }));
+  const inks = new Uint8Array(N);
   let carry = 0;
   let lastGen = -1;
   const born = new Float64Array(N);
@@ -40,7 +61,8 @@ export function mount(el: HTMLElement): void {
   let clock = 0;
   const reset = () => {
     rates.fill(1);
-    inks.fill(color(1));
+    inks.fill(8);
+    trace = null;
     born.fill(-9);
     lastGen = -1;
     carry = 0;
@@ -49,7 +71,7 @@ export function mount(el: HTMLElement): void {
     draw();
   };
 
-  const event = () => {
+  const event = (showCopy = false) => {
     // Fitness-proportional parent by rejection sampling, random death.
     let max = 0;
     for (let i = 0; i < N; i++) if (rates[i] > max) max = rates[i];
@@ -58,9 +80,11 @@ export function mount(el: HTMLElement): void {
     while (Math.random() * max > rates[p]);
     const dead = Math.floor(Math.random() * N);
     let r = rates[p];
+    if (showCopy) trace = { parent: p, copy: dead, sourceRate: r };
     if (mutate && Math.random() < 0.05) r *= Math.exp(-0.03 + 0.08 * randn());
     rates[dead] = Math.max(0.2, Math.min(MAX_RATE, r));
-    inks[dead] = rates[dead] === rates[p] && p !== dead ? inks[p] : color(rates[dead]);
+    r = rates[dead];
+    inks[dead] = Math.round(r < 1 ? (r - 0.2) * 10 : 8 + 40 * Math.log(r) / Math.log(MAX_RATE));
     born[dead] = clock;
     events++;
     if (events % N === 0) {
@@ -99,9 +123,7 @@ export function mount(el: HTMLElement): void {
       const cy = gy + (Math.floor(i / COLS) + 0.5) * cell;
       const age = clock - born[i];
       const radius = cell * 0.39 * (1 - 0.25 * Math.max(0, 1 - age / 0.15));
-      circle(ctx, cx, cy, radius);
-      ctx.fillStyle = inks[i];
-      ctx.fill();
+      swatches[inks[i]](ctx, cx, cy, 2.12 * radius);
       // A second mark for the fastest copies, readable without the hue.
       if (rates[i] >= 4) {
         ctx.fillStyle = C.card;
@@ -113,6 +135,36 @@ export function mount(el: HTMLElement): void {
     const gen = Math.floor(events / N);
     const ymax = Math.max(2, Math.ceil(Math.max(...history)));
     populationHistory(ctx, { x: 42, y: h - 90, w: w - 60, h: 62 }, history, gen, tr("平均复制速度", "Average copying speed"), C.selfish, ymax);
+    if (trace) {
+      const { parent, copy, sourceRate } = trace;
+      const x1 = gx + (parent % COLS + 0.5) * cell;
+      const y1 = gy + (Math.floor(parent / COLS) + 0.5) * cell;
+      const x2 = gx + (copy % COLS + 0.5) * cell;
+      const y2 = gy + (Math.floor(copy / COLS) + 0.5) * cell;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const d = Math.hypot(dx, dy);
+      if (d > 1.5 * cell) {
+        const gap = cell * 0.52 / d;
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = C.card;
+        ctx.beginPath();
+        ctx.moveTo(x1 + dx * gap, y1 + dy * gap);
+        ctx.lineTo(x2 - dx * gap, y2 - dy * gap);
+        ctx.stroke();
+        arrow(ctx, x1 + dx * gap, y1 + dy * gap, x2 - dx * gap, y2 - dy * gap, C.ink, 2);
+      }
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 2;
+      circle(ctx, x2, y2, cell * 0.47);
+      ctx.stroke();
+      lastGen = -1;
+      out.innerHTML = tr(
+        `原来 <b>${sourceRate.toFixed(2)} 倍</b> → 圈出的新拷贝 <b>${rates[copy].toFixed(2)} 倍</b>。`,
+        `Parent <b>${sourceRate.toFixed(2)}×</b> → circled copy <b>${rates[copy].toFixed(2)}×</b>`,
+      );
+      return;
+    }
     if (gen === lastGen) return;
     lastGen = gen;
     const mean = history[history.length - 1].toFixed(2);

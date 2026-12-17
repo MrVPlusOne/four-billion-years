@@ -116,17 +116,19 @@ export function mount(el: HTMLElement): void {
     broken = broken.filter((b) => b.t < 1.2);
   }
 
+  const key = [
+    { color: C.membrane, label: tr("基因", "Gene"), shape: "square" as const },
+    { color: C.selfish, label: tr("还能跳", "Active"), shape: "square" as const },
+    { color: C.dead, label: tr("已失活", "Inactive"), shape: "square" as const },
+  ];
+
   function draw() {
     const { ctx, w, h } = s;
     ctx.clearRect(0, 0, w, h);
     const n = total();
     const cols = w < 520 ? 30 : 60;
     const rows = Math.ceil(n / cols);
-    const keyH = legend(ctx, [
-      { color: C.membrane, label: tr("基因", "Gene"), shape: "square" },
-      { color: C.selfish, label: tr("还能跳", "Active"), shape: "square" },
-      { color: C.dead, label: tr("已失活", "Inactive"), shape: "square" },
-    ], 14, 18, w - 28);
+    const keyH = legend(ctx, key, 14, 18, w - 28);
     const cell = Math.min((w - 30) / cols, (h - keyH - 80) / rows);
     const top = keyH + 20 + (h - keyH - 68 - rows * cell) / 2;
     const x0 = (w - cell * cols) / 2;
@@ -138,6 +140,11 @@ export function mount(el: HTMLElement): void {
       for (let k = 0; k < g.len; k++, u++) {
         const [x, y] = at(u);
         ctx.fillRect(x - cell / 2 + 0.5, y - cell / 2 + 0.5, cell - 1, cell - 1);
+        if (g.kind === "gene") {
+          ctx.fillStyle = C.card + "66";
+          ctx.fillRect(x - cell * 0.29, y - cell * 0.28, cell * 0.58, cell * 0.13);
+          ctx.fillStyle = C.membrane;
+        }
         if (g.active) {
           ctx.fillStyle = C.card;
           ctx.fillRect(x - 1, y - 1, 2, 2);
@@ -168,7 +175,8 @@ export function mount(el: HTMLElement): void {
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = j.active ? C.selfish : C.dead;
-      ctx.fillRect(x - cell * 1.5, y - cell / 2, cell * 3, cell);
+      // Keep the three copied units distinct, both in flight and on landing.
+      for (let k = -1; k <= 1; k++) ctx.fillRect(x + (k - 0.5) * cell, y - cell / 2, cell - 1, cell);
       ctx.strokeRect(x - cell * 1.5, y - cell / 2, cell * 3, cell);
     }
     // Copies that landed in a gene: a red cross where the gene would have broken.
