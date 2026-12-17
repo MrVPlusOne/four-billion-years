@@ -66,7 +66,7 @@ ${bet(
     { label: "Never", reply: "One bacterium and a whole planet really do seem worlds apart." },
   ],
   `<p>Less than two days. Drag the time slider below:</p>
-${sim("growth", "Doubling every 20 minutes, counting one bacterium as about a trillionth of a gram.")}
+${sim("growth", "One bacterium weighs about a trillionth of a gram. The colony doubles every 20 minutes, and each small tick on the ruler means ten times the mass.")}
 <p>After about 44 hours it outweighs the Earth, and by 48 hours it is thousands of times heavier. Doubling every 20 minutes for two days means 144 doublings, and 2 to the power 144 is a 44-digit number.</p>`,
 )}
 <p>Of course, this never happens, because the parts run out. Anything that copies itself eventually hits a wall: raw materials are limited, and so is space.</p>
@@ -134,7 +134,7 @@ ${story(
       html: `
 <p>At this point you might think: so whatever survives must be better? Not necessarily.</p>
 <p>Below is the same pond replayed ten times. It starts out half blue and half grey, and the chart shows blue's share. First, give blue no advantage at all and make the pond hold just 20.</p>
-${sim("drift", "Each generation, every place in the next generation is filled by a draw from the current one, weighted by copying speed.")}
+${sim("drift", "Each new generation is drawn from the last, weighted by copying speed. Tap a pie or use the arrow keys to trace one pond.")}
 <p>The two kinds are exactly alike, yet several of the ten lines shoot up to 100% or drop to 0 within a few dozen generations. That is pure luck: whoever happens to get copied a few more times is more common next time, and in a small pond these accidents quickly add up to a final outcome. This is called ${DRIFT()}.</p>
 ${bet(
   "drift",

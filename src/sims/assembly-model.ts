@@ -1,7 +1,7 @@
 // Membranes that build themselves: a 2D Brownian-dynamics toy of the
 // hydrophobic effect. Water is not simulated; its effect is the attraction
 // between oily tail beads and the random kicks every bead receives.
-// Lipids are head–tail–tail chains (after Cooke, Kremer & Deserno 2005);
+// Lipids are head–tail–tail–tail chains (after Cooke, Kremer & Deserno 2005);
 // "oil" is single tail beads.
 
 export type AssemblyMode = "oil" | "lipid";
@@ -15,13 +15,15 @@ export interface AssemblyWorld {
   y: Float64Array;
   /** 1 for a water-loving head bead, 0 for an oily tail bead. */
   head: Uint8Array;
-  /** Beads per molecule (1 for oil, 3 for lipids). */
+  /** Beads per molecule (1 for oil, 4 for lipids). */
   per: number;
   /** Strength of the random kicks (temperature). */
   kT: number;
   /** Depth of the tail–tail attraction. Single oil beads need a deeper well than chained lipids to clump at the same kT. */
   stickiness: number;
   time: number;
+  /** Scratch space and the fixed periodic neighbourhood of each grid cell. */
+  grid: ReturnType<typeof makeGrid>;
 }
 
 const B_TT = 1.0;
@@ -50,6 +52,7 @@ export function makeWorld(mode: AssemblyMode, molecules: number, W: number, H: n
     kT,
     stickiness: mode === "oil" ? OIL_STICKINESS : 1,
     time: 0,
+    grid: makeGrid(W, H, n),
   };
   for (let m = 0; m < molecules; m++) scatterMolecule(w, m);
   return w;
@@ -92,37 +95,45 @@ export function makeVesicle(w: AssemblyWorld, radius: number): number {
   return used;
 }
 
+// A bead only interacts with its own or an adjacent cell. Precompute the
+// four forward neighbours once so each pair is visited once, including wraps.
+function makeGrid(W: number, H: number, n: number) {
+  const cols = Math.max(1, Math.floor(W / (RC + WC)));
+  const rows = Math.max(1, Math.floor(H / (RC + WC)));
+  const headOf = new Int32Array(cols * rows);
+  const neighbours = new Int32Array(headOf.length * 4);
+  for (let c = 0; c < headOf.length; c++) {
+    const x = c % cols;
+    const row = c - x;
+    const below = (row + cols) % headOf.length;
+    neighbours[c * 4] = row + (x + 1) % cols;
+    neighbours[c * 4 + 1] = below + (x + cols - 1) % cols;
+    neighbours[c * 4 + 2] = below + x;
+    neighbours[c * 4 + 3] = below + (x + 1) % cols;
+  }
+  return { cols, rows, headOf, neighbours, next: new Int32Array(n), fx: new Float64Array(n), fy: new Float64Array(n) };
+}
+
 export function step(w: AssemblyWorld, steps: number): void {
   const n = w.x.length;
-  const fx = new Float64Array(n);
-  const fy = new Float64Array(n);
-  const cell = RC + WC;
-  const cw = Math.max(1, Math.floor(w.W / cell));
-  const ch = Math.max(1, Math.floor(w.H / cell));
-  const sx = w.W / cw;
-  const sy = w.H / ch;
-  const headOf = new Int32Array(cw * ch);
-  const next = new Int32Array(n);
+  const { cols, rows, headOf, next, neighbours, fx, fy } = w.grid;
+  const sx = w.W / cols;
+  const sy = w.H / rows;
   const noise = Math.sqrt(2 * w.kT * DT);
   for (let s = 0; s < steps; s++) {
     fx.fill(0);
     fy.fill(0);
     headOf.fill(-1);
     for (let i = 0; i < n; i++) {
-      const c = (Math.min(ch - 1, Math.floor(w.y[i] / sy)) * cw + Math.min(cw - 1, Math.floor(w.x[i] / sx))) | 0;
+      const c = (Math.min(rows - 1, Math.floor(w.y[i] / sy)) * cols + Math.min(cols - 1, Math.floor(w.x[i] / sx))) | 0;
       next[i] = headOf[c];
       headOf[c] = i;
     }
-    for (let cy = 0; cy < ch; cy++) {
-      for (let cx = 0; cx < cw; cx++) {
-        for (let i = headOf[cy * cw + cx]; i >= 0; i = next[i]) {
-          // Half of the neighbouring cells, so each pair is visited once.
-          for (const [dx, dy] of HALF) {
-            const ncx = (cx + dx + cw) % cw;
-            const ncy = (cy + dy + ch) % ch;
-            const start = dx === 0 && dy === 0 ? next[i] : headOf[ncy * cw + ncx];
-            for (let j = start; j >= 0; j = next[j]) pair(w, i, j, fx, fy);
-          }
+    for (let c = 0; c < headOf.length; c++) {
+      for (let i = headOf[c]; i >= 0; i = next[i]) {
+        for (let j = next[i]; j >= 0; j = next[j]) pair(w, i, j, fx, fy);
+        for (let k = 4 * c; k < 4 * c + 4; k++) {
+          for (let j = headOf[neighbours[k]]; j >= 0; j = next[j]) pair(w, i, j, fx, fy);
         }
       }
     }
@@ -137,14 +148,6 @@ export function step(w: AssemblyWorld, steps: number): void {
     w.time += DT;
   }
 }
-
-const HALF: [number, number][] = [
-  [0, 0],
-  [1, 0],
-  [-1, 1],
-  [0, 1],
-  [1, 1],
-];
 
 function pair(w: AssemblyWorld, i: number, j: number, fx: Float64Array, fy: Float64Array): void {
   if (w.per > 1 && ((i / w.per) | 0) === ((j / w.per) | 0)) return;
