@@ -8,16 +8,37 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.48, 350, () => draw(), 0.82);
   const ctl = row(host);
   let side = -1, depth = 1, destination = 1, bump = 0;
+  let queuedCue = 0;
   let message = tr("细胞已经定型。试试另一侧的信号。", "The cell has specialised. Try the other signal.");
-  button(ctl,tr("回到岔口","Reset to the fork"),()=>{
-    destination=0; bump=0; message=tr("沿途退回更早的状态。","Returning to an earlier state.");
+  button(ctl, tr("回到岔口", "Reset to the fork"), () => {
+    destination = 0;
+    bump = 0;
+    queuedCue = 0;
+    message = depth > 0 ? tr("沿途退回更早的状态。", "Returning to an earlier state.")
+      : tr("已回到岔口。给一个信号。", "Back at the fork. Choose a cue.");
+    draw();
   });
-  const choose=(v: number)=>{
-    if(depth>0.02) {
-      bump = 1; message=tr("轻推了一下，仍滑回原来的沟。","A nudge, then back into the same valley.");
+  const descend = (v: number) => {
+    side = v;
+    destination = 1;
+    queuedCue = 0;
+    message = tr("岔口的小差别决定了接下来走哪条沟。", "At the fork a small difference chooses the valley.");
+  };
+  const choose = (v: number) => {
+    if (depth === 0) {
+      descend(v);
+    } else if (destination === 0) {
+      queuedCue = v;
+      message = v < 0 ? tr("到岔口后将接收左边的信号。", "Left cue waiting at the fork.")
+        : tr("到岔口后将接收右边的信号。", "Right cue waiting at the fork.");
+    } else if (v === side) {
+      bump = 0;
+      message = tr("信号和现在的方向一致，细胞留在原来的沟里。", "This cue favours the current valley. The cell stays put.");
     } else {
-      side=v; destination=1; message=tr("岔口的小差别决定了接下来走哪条沟。","At the fork a small difference chooses the valley.");
+      bump = 1;
+      message = tr("轻推了一下，仍滑回原来的沟。", "A nudge, then back into the same valley.");
     }
+    draw();
   };
   button(ctl,tr("左边的信号","Left cue"),()=>choose(-1));
   button(ctl,tr("右边的信号","Right cue"),()=>choose(1));
@@ -63,7 +84,10 @@ export function mount(el: HTMLElement): void {
     const dir=Math.sign(destination-depth);
     depth+=dir*Math.min(Math.abs(destination-depth),dt*0.62);
     bump=Math.max(0,bump-dt*1.6);
-    if(destination===0 && depth===0)message=tr("已回到岔口。给一个信号。","Back at the fork. Choose a cue.");
+    if (destination === 0 && depth === 0) {
+      if (queuedCue) descend(queuedCue);
+      else message = tr("已回到岔口。给一个信号。", "Back at the fork. Choose a cue.");
+    }
     draw();
   });
 }
