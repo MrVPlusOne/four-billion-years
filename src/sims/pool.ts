@@ -3,7 +3,7 @@
 
 import { C, animate, arrow, circle, label, mix, playButton, randn, readout, row, segmented, stage, button } from "./lib";
 import { populationHistory } from "./population-history";
-import { sprite } from "./molecular-art";
+import { sprite, wash } from "./molecular-art";
 import { tr } from "../i18n";
 
 const COLS = 24;
@@ -46,9 +46,9 @@ export function mount(el: HTMLElement): void {
     circle(ctx, 0, 0, 48);
     ctx.fill();
     const lens = ctx.createRadialGradient(-16, -21, 0, -4, -6, 54);
-    lens.addColorStop(0, C.card + "ba");
-    lens.addColorStop(0.64, C.card + "00");
-    lens.addColorStop(1, C.ink + "65");
+    lens.addColorStop(0, wash(C.card, 0.73));
+    lens.addColorStop(0.64, wash(C.card, 0.0));
+    lens.addColorStop(1, wash(C.ink, 0.4));
     ctx.fillStyle = lens;
     ctx.fill();
   }));

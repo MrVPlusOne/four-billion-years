@@ -1,6 +1,7 @@
 // Keep the anatomy in one coordinate system. Resizing the browser must not
 // change the illustrated ratio between the recurrent and direct routes.
 import { C, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, row, slider, stage } from "./lib";
+import { wash } from "./molecular-art";
 import { tr } from "../i18n";
 
 export function mount(el: HTMLElement): void {
@@ -96,7 +97,7 @@ export function mount(el: HTMLElement): void {
     ctx.save();
     ctx.clip(new Path2D(body));
     // Contour hatching at the shoulder and neck, outside the nerve path.
-    ctx.strokeStyle = C.inkSoft + "43";
+    ctx.strokeStyle = wash(C.inkSoft, 0.26);
     ctx.lineWidth = 0.85;
     ctx.beginPath();
     for (let x = 23; x <= 198; x += 4) {
@@ -161,7 +162,7 @@ export function mount(el: HTMLElement): void {
     const nose = 222 + 30 * giraffe;
     shape(`M134 88 C103 52 146 29 178 39 Q201 40 208 61
       L${nose} 84 Q${nose + 5} 106 ${nose - 12} 106 L199 102 Q183 121 153 100`, skin);
-    ctx.strokeStyle = C.inkSoft + "82";
+    ctx.strokeStyle = wash(C.inkSoft, 0.51);
     ctx.lineWidth = 1.1;
     ctx.stroke(new Path2D("M187 61Q193 53 201 60 M186 66Q190 74 196 72 M182 91Q190 98 202 98"));
     if (giraffe > 0) {
@@ -203,7 +204,7 @@ export function mount(el: HTMLElement): void {
     shape("M181 102L195 104L193 120L184 120Z", C.card, C.machine);
     shape(`M160 ${vy + 39}q-19 -26 -29 -6t28 31q18 -6 18 -27q-3 -10 -17 2Z`, heart, C.selfish);
     ctx.lineWidth = 1.4;
-    ctx.strokeStyle = C.paper + "9c";
+    ctx.strokeStyle = wash(C.paper, 0.61);
     ctx.beginPath();
     for (let i = 0; i < 5; i++) {
       ctx.moveTo(136 + i * 4, vy + 37);

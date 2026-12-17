@@ -1,5 +1,6 @@
 // The pond models need a short time axis at the start, then a rolling history.
 import { Rect, circle, label, lineChart } from "./lib";
+import { wash } from "./molecular-art";
 import { tr } from "../i18n";
 
 export function populationHistory(
@@ -18,7 +19,7 @@ export function populationHistory(
   const format = (v: number) => share ? `${Math.round(100 * v)}%` : `${v}×`;
   label(ctx, name, r.x - 24, r.y - 19, { weight: 600, halo: false });
   if (n > 0) {
-    ctx.fillStyle = color + "18";
+    ctx.fillStyle = wash(color, 0.09);
     ctx.beginPath();
     ctx.moveTo(r.x, r.y + r.h);
     for (let i = 0; i <= n; i++) ctx.lineTo(r.x + i * r.w / span, r.y + r.h * (1 - data[i] / top));

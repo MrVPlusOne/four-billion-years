@@ -2,6 +2,7 @@
 // steps. It climbs whichever hill it starts on and cannot cross the valley.
 
 import { C, animate, circle, easeInOut, label, mix, playButton, randn, readout, reducedMotion, row, segmented, stage, button } from "./lib";
+import { wash } from "./molecular-art";
 import { tr } from "../i18n";
 
 const POP = 60;
@@ -73,7 +74,7 @@ export function mount(el: HTMLElement): void {
     gen++;
   };
 
-  const shades = [0.48, 0.39, 0.31, 0.22, 0.14, 0.07].map((v) => mix(C.card, C.ok, v));
+  const shades = [0.48, 0.39, 0.31, 0.22, 0.14, 0.07].map((v) => mix(C.paper, C.ok, v));
   const curve = Array.from({ length: 201 }, (_, i) => fitness(i / 200));
   function draw() {
     const { ctx, w, h } = s;
@@ -99,7 +100,7 @@ export function mount(el: HTMLElement): void {
       ctx.fill();
     });
     // Fine slope marks run downhill, with the ridgeline left exact.
-    ctx.strokeStyle = C.ok + "6a";
+    ctx.strokeStyle = wash(C.ok, 0.42);
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let i = 1; i < curve.length - 1; i += 2) {

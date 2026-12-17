@@ -2,7 +2,7 @@
 // keep hitting it. Toggle the water to see the cause.
 
 import { C, animate, button, circle, label, mix, playButton, readout, row, segmented, stage } from "./lib";
-import { bead, sprite } from "./molecular-art";
+import { bead, sprite, wash } from "./molecular-art";
 import { tr } from "../i18n";
 
 const SMALL = 400;
@@ -13,7 +13,7 @@ function grainImage() {
   return sprite(186, (ctx) => {
     const ochre = mix(C.energy, C.ink, 0.37);
     const skin = ctx.createRadialGradient(-19, -23, 0, -7, -8, 56);
-    skin.addColorStop(0, mix(C.energy, C.card, 0.79));
+    skin.addColorStop(0, mix(C.energy, C.paper, 0.79));
     skin.addColorStop(0.73, mix(C.energy, C.paper, 0.25));
     skin.addColorStop(1, ochre);
     ctx.fillStyle = skin;
@@ -28,10 +28,10 @@ function grainImage() {
       const r = 1.2 + 2.5 * Math.abs(Math.cos(i * 5));
       const x = d * Math.cos(a);
       const y = d * Math.sin(a);
-      ctx.fillStyle = C.card + "91";
+      ctx.fillStyle = wash(C.card, 0.57);
       circle(ctx, x, y + 1.3, r);
       ctx.fill();
-      ctx.fillStyle = C.ink + "55";
+      ctx.fillStyle = wash(C.ink, 0.33);
       circle(ctx, x, y, r);
       ctx.fill();
     }

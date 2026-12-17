@@ -1,5 +1,6 @@
 // Small pen drawings shared by the mass and distance rulers. Each symbol occupies 32 × 32.
 import { C, FONT, Stage, circle } from "./lib";
+import { wash } from "./molecular-art";
 import { tr } from "../i18n";
 
 const person = "M16 7a3 3 0 1 0 0-6a3 3 0 1 0 0 6 M9 18l2-8h10l2 8 M13 12v7l-2 11 M19 12v7l2 11";
@@ -71,7 +72,7 @@ export function ruler(s: Stage, marks: Landmark[], min: number, max: number, val
     ctx.lineWidth = active ? 2.2 : 1.8;
     ctx.strokeStyle = active ? C.card : passed ? colour : C.inkSoft;
     if (icon !== "person" && icon !== "people" && icon !== "protein") {
-      ctx.fillStyle = active ? C.card + "38" : passed ? colour + "33" : C.machine + "28";
+      ctx.fillStyle = active ? wash(C.card, 0.22) : passed ? wash(colour, 0.2) : wash(C.machine, 0.16);
       ctx.fill(art);
       ctx.save();
       ctx.clip(art);

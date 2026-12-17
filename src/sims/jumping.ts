@@ -5,6 +5,7 @@
 // burns out and leaves the genome full of dead copies.
 
 import { C, animate, button, easeInOut, label, legend, playButton, readout, row, stage } from "./lib";
+import { wash } from "./molecular-art";
 import { tr } from "../i18n";
 
 const TE_LEN = 3;
@@ -159,12 +160,12 @@ export function mount(el: HTMLElement): void {
         const [x, y] = at(u);
         ctx.fillRect(x - cell / 2 + 0.4, y - cell * 0.43, cell - 0.8, cell * 0.86);
         if (g.kind === "te" && !g.active) {
-          ctx.fillStyle = C.ink + "42";
+          ctx.fillStyle = wash(C.ink, 0.26);
           ctx.fillRect(x - 0.5, y - cell * 0.22, 1, cell * 0.44);
           ctx.fillStyle = C.dead;
         }
         if (g.kind === "gene") {
-          ctx.fillStyle = C.card + "66";
+          ctx.fillStyle = wash(C.card, 0.4);
           ctx.fillRect(x - cell * 0.29, y - cell * 0.28, cell * 0.58, cell * 0.13);
           ctx.fillStyle = C.membrane;
         }

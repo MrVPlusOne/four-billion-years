@@ -1,7 +1,7 @@
 // Kinesin, slowed down. One foot stays on a binding site while the other
 // swings to the next free site. The camera follows the motor, not the cargo.
 import { C, animate, button, circle, easeInOut, label, mix, playButton, randn, readout, reducedMotion, row, segmented, stage } from "./lib";
-import { bead, protein, sprite, vesicleRim } from "./molecular-art";
+import { bead, protein, sprite, vesicleRim, wash } from "./molecular-art";
 import { tr } from "../i18n";
 
 const SITE = 34; // 8 nm on the track
@@ -150,7 +150,7 @@ export function mount(el: HTMLElement): void {
           hingeX + (cx - hingeX) * t, hingeY + (cy + cargoR - hingeY) * t);
       }
       ctx.stroke();
-      ctx.strokeStyle = C.card + "73";
+      ctx.strokeStyle = wash(C.card, 0.45);
       ctx.lineWidth = 1.25;
       ctx.stroke();
     }
