@@ -31,9 +31,9 @@ export function mount(el: HTMLElement): void {
   const amt = { ubx: 0, antp: 0, hox10: 0 };
   segmented(ctl, "", [
     { label: tr("正常", "normal"), value: "normal" as Mode },
-    { label: tr("果蝇：<i>Ubx</i> 坏掉", "fly: <i>Ubx</i> broken"), value: "ubx" as Mode },
-    { label: tr("果蝇：头上打开 <i>Antp</i>", "fly: <i>Antp</i> on in the head"), value: "antp" as Mode },
-    { label: tr("小鼠：关掉 <i>Hox10</i>", "mouse: <i>Hox10</i> off"), value: "hox10" as Mode },
+    { label: tr("<i>Ubx</i> 坏掉", "<i>Ubx</i> broken"), value: "ubx" as Mode },
+    { label: tr("头上开 <i>Antp</i>", "<i>Antp</i> in head"), value: "antp" as Mode },
+    { label: tr("关掉 <i>Hox10</i>", "<i>Hox10</i> off"), value: "hox10" as Mode },
   ], mode, (v) => (mode = v));
   const out = readout(host);
 
@@ -53,7 +53,7 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr("果蝇（从上往下看）", "Fruit fly, seen from above"), 8, 16);
     // ---- the chromosome ----
     const cy = h * (narrow ? 0.5 : 0.53);
-    label(ctx, tr("果蝇染色体上的 Hox 基因，从左到右", "The fly's Hox genes along its chromosome, left to right"), 8, cy - 22);
+    label(ctx, narrow ? tr("果蝇的 Hox 基因在染色体上的顺序", "The fly's Hox genes along the chromosome") : tr("果蝇染色体上的 Hox 基因，从左到右", "The fly's Hox genes along its chromosome, left to right"), 8, cy - 22);
     const gx0 = 10;
     const gw = (w - 20) / GENES.length;
     ctx.fillStyle = css("--line");
