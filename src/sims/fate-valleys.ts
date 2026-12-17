@@ -74,8 +74,12 @@ export function mount(el: HTMLElement): void {
     ctx.strokeStyle=css("--card"); ctx.lineWidth=2; ctx.stroke();
     ctx.font=`13px ${FONT}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillStyle=css("--ink");
     ctx.fillText(tr("选择还多的状态","Many fates still open"),w/2,17);
-    ctx.fillText(tr("结缔组织细胞","Connective tissue cell"),w*0.24,h-19);
-    ctx.fillText(tr("神经细胞","Nerve cell"),w*0.78,h-19);
+    ctx.fillText(tr("结缔组织细胞","Connective tissue cell"),w*0.24,h-25);
+    ctx.fillText(tr("神经细胞","Nerve cell"),w*0.78,h-25);
+    // The two valleys are the two settled states of the last act's A/B switch.
+    ctx.font=`11px ${FONT}`; ctx.fillStyle=css("--muted");
+    ctx.fillText(tr("像上一幕的“A 多”","like the last act's \"lots of A\""),w*0.24,h-9);
+    ctx.fillText(tr("像上一幕的“B 多”","like \"lots of B\""),w*0.78,h-9);
     out.textContent=message;
   }
   draw();

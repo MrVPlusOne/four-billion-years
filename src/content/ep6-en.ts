@@ -1,14 +1,14 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, sim, t } = markup("en");
+const { bet, sim, story, t } = markup("en");
 
 export const ep6En: Episode = {
   number: 6, title: "How Cells Compute", subtitle: "One genome, many switch settings", minutes: 45,
   opening: {
     title: "Can a gut-cell nucleus swim?",
     html: `
-<p>Episode 5 left us in front of a shelf full of instructions for making proteins. A nerve and a gut use such different pages. Perhaps a young gut cell tears out the pages it will never need? Looking at a gut cell won't settle it. One that has lost the pages for a tail and one that has merely put them away are equally unlikely to grow a tail before your eyes.</p>
+<p>Do the cells lining your gut and your nerve cells carry the same DNA? They make such different proteins. Perhaps a young gut cell throws away the genes it will never need? That's hard to test. A cell that has thrown away the genes for nerve proteins won't make them, and neither will a cell that keeps them but never uses them.</p>
 <p>In 1962 John Gurdon reported a way to tell the two possibilities apart. He started with tadpoles old enough to feed themselves. Cells lining the gut already had a finely bristled border facing the food, a visible sign that they had taken up their trade. Gurdon took ${t("nuclei", "Compartments enclosed in a membrane that hold most of a cell's DNA.")} from these cells and put each in a frog's egg whose own nucleus no longer worked. Each egg had an egg's stock of materials and a gut cell's library.</p>
 ${bet("gut-nucleus", "In 726 first transfers of gut-cell nuclei, how many eggs made it to normal feeding tadpoles?", [
   { label: "None; a gut is already a gut", reply: "The donor cells really had settled into a job. Their libraries still held a few surprises." },
@@ -43,7 +43,7 @@ ${bet("after-pulse", "After several rounds of molecular turnover, what can remai
   { label: "Once the original B goes, so must the memory", reply: "You've correctly predicted the fate of each molecule. A relationship can outlive every molecule that was there to begin with." },
 ], `<p>If the mutual suppression is strong enough, high B and low A can sustain one another. Plenty of B keeps production of A slow. Little A leaves the gate open for fresh B. Follow the effect of an increase all the way round the loop and it comes back to reinforce itself: ${t("positive feedback", "A change that comes back round a loop and reinforces the original change.")}. Two acts of suppression can add up to encouragement.</p>`)}
 ${sim("cell-toggle", "Start with low noise. Give the losing side a pulse, then take your finger off and watch the traces. Try the opposite push. The last few seconds with neither button pressed can give away which one you touched last. Turn up the noise near a crossing.")}
-<p>Cover the first half of the plot and show a friend just the end, long after your push is over. They can still guess which way you pushed. Exchange the letters A and B and the reasoning works just as well, so this little loop has two states it can hold. In 2000 Timothy Gardner, Charles Cantor and James Collins demonstrated a switch in bacteria that kept one of two states after a brief signal had passed.</p>
+<p>Look only at the end of the curves: your push is long over, yet the end alone tells you which way you last pushed. Exchange the letters A and B and the reasoning works just as well, so this little loop has two states it can hold. In 2000 Timothy Gardner, Charles Cantor and James Collins demonstrated a switch in bacteria that kept one of two states after a brief signal had passed.</p>
 <p>Think about what that means for one cell in your body. Yesterday's proteins wear out. DNA gets copied when the cell divides. A single gatekeeper can't stay on duty for years. But regulatory loops, the packaging of DNA and continuing signals from neighbours can keep the same pages in use. <strong>A cell can store a memory in a relationship that keeps itself going as the molecules change shifts.</strong> If a fully specialised cell were to take up a different trade, which shift would you try to change?</p>`,
     },
     {
@@ -56,12 +56,13 @@ ${bet("fate-dials", "In the 2006 result, how many regulatory factors could start
   { label: "At least two hundred, one for each cell type", reply: "The number of roads you might eventually take is different from the number of hands moving the switches now." },
   { label: "It took everything an egg contains", reply: "A frog egg can certainly do a remarkable job. This time the researchers managed without the egg." },
 ], `<p>Four. Some cells formed colonies that kept growing and could give rise to cells of many tissues. They became known as ${t("induced pluripotent stem cells", "Cells returned from a specialised state to one in which they can keep dividing and give rise to many different types of tissue.")}. That first crop resembled embryonic stem cells in many respects, though there were still differences.</p>`)}
-${sim("fate-valleys", "The orange cell starts in the left valley. Give it a rightward cue. Now reset it to the fork and give it the very same cue. Where can it go this time? Position stands for a state; the cell hasn't physically moved.")}
-<p>Four keys can open a lot of rooms if what they open is the key cupboard. These factors are proteins that affect whether other genes are read. Some of those genes make regulators of their own, and so the effect can reach a whole network. In real cells the packing around DNA has to change too, and many partners have to fall into place. Having access to the switches leaves plenty of room for an attempt to fail.</p>
+${sim("fate-valleys", "The ball is a cell, and the two valleys are the last act's \"lots of A\" and \"lots of B\". Nudge it inside a valley and it rolls back; take it back to the fork and the same nudge can send it into the other valley. Position stands for a state; the cell hasn't physically moved.")}
+${story("From 24 down to 4", `<p>Shinya Yamanaka's team started with 24 regulatory genes that are especially busy in embryonic stem cells and put all of them into mouse skin cells at once. Sure enough, a few cells changed. Then came the plodding part: take out one at a time and see whether the rest still worked. The ones the recipe failed without stayed in, ten of them; whittling those ten down one by one left four. In 2012 Yamanaka shared the Nobel Prize in Physiology or Medicine with Gurdon, for two experiments more than forty years apart.</p>`)}
+<p>How can four keys open so many rooms? Because what they open is the key cupboard. All four factors are proteins that decide whether other genes are read, and many of the genes they control control still more genes, so turning four can reach the whole network. But reaching the network isn't the same as resetting it every time: most cells don't make it.</p>
 <p><strong>A specialised cell can be a resting place held steady by many switches together; sometimes a change in the proteins that control them opens up a choice of fates again.</strong> Back at the fork, the ball hasn't turned into a whole mouse. It can take paths towards several tissues once more. A tiny difference at a fork might carry two cells to different places. Does somebody outside always have to supply that tiny push?</p>`,
     },
     {
-      title: "Lunch at the same table",
+      title: "Two identical bacteria",
       html: `
 <p>Put two newly divided bacteria in the same drop, give them identical DNA, and feed them the same sugar at the same time. Make the product of one gene fluorescent and wait a little. At the microscope, can you predict exactly how bright the second bacterium will be by looking at the first?</p>
 ${bet("twin-lights", "With exactly the same rules for copying, what brightnesses do you expect at one instant?", [
