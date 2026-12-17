@@ -85,6 +85,7 @@ ${bet(
     { label: "A thousand times slower, a fraction of a millimetre a second", reply: "You called it." },
   ],
   `<p>About 0.3 millimetres a second: a thousand times slower. Here's why: each ${CAPILLARY()} is tiny, but there are so many of them that their combined cross-section is about a thousand times the aorta's. The same amount of blood flowing through a "river" a thousand times wider has to move a thousand times slower.</p>
+${sim("capillaries", "Imagine slicing across the vessels. The same volume flows through each side every second, spread over far more space on the right (typical resting values, openings not to scale).")}
 <p>And that's exactly what's wanted. Blood spends a second or two in a ${CAPILLARY()}, plenty of time for oxygen to seep out: the nearby cells are only tens of micrometres away, and as episode 2 worked out, ${DIFFUSION()} covers that in tens of milliseconds.</p>`,
 )}
 <p>That's the division of labour in the whole design: <strong>pumps and pipes carry things over long distances, fast and at a cost; the last fraction of a millimetre is left to diffusion, slow and free.</strong> The heart and blood vessels didn't replace diffusion; they brought every cell within its reach.</p>
