@@ -23,6 +23,13 @@ export interface Bag {
   age: number;
 }
 
+/** A bag that split: its daughter replaced the bag in slot `victim`, whose members were `lost`. */
+export interface Split {
+  parent: number;
+  victim: number;
+  lost: Kind[];
+}
+
 export interface FreeRiderWorld {
   bags: boolean;
   /** Open-water population, used when bags is false. */
@@ -37,11 +44,15 @@ export function makeFreeRider(bags: boolean): FreeRiderWorld {
   const w: FreeRiderWorld = { bags, soup: [], cells: [], generation: 0, events: 0 };
   if (!bags) w.soup = Array.from({ length: SOUP_SIZE }, () => 1 as Kind);
   else
-    w.cells = Array.from({ length: BAGS }, (_, i) => ({
-      members: Array.from({ length: 4 + Math.floor(Math.random() * (SPLIT_AT - 6)) }, () => 1 as Kind),
-      slot: i,
-      age: 99,
-    }));
+    // The bags start where the open soup was heading: free riders have appeared, more in some bags than others.
+    w.cells = Array.from({ length: BAGS }, (_, i) => {
+      const riders = Math.random() * 0.7;
+      return {
+        members: Array.from({ length: 4 + Math.floor(Math.random() * (SPLIT_AT - 6)) }, () => (Math.random() < riders ? 0 : 1) as Kind),
+        slot: i,
+        age: 99,
+      };
+    });
   return w;
 }
 
@@ -84,18 +95,33 @@ export function meanRate(w: FreeRiderWorld): number {
   return n ? s / n : 0;
 }
 
-/** Runs one generation's worth of copying events. Returns the slots of bags that split. */
-export function generation(w: FreeRiderWorld): number[] {
-  const splits: number[] = [];
+/** Runs one generation's worth of copying events. Returns the bags that split. */
+export function generation(w: FreeRiderWorld): Split[] {
+  const splits: Split[] = [];
   const size = w.bags ? w.cells.reduce((s, c) => s + c.members.length, 0) : w.soup.length;
   for (let e = 0; e < size; e++) {
     if (w.bags) {
       const s = bagEvent(w);
-      if (s >= 0) splits.push(s);
+      if (s) splits.push(s);
     } else soupEvent(w);
   }
   w.generation++;
+  w.events = 0;
   return splits;
+}
+
+/**
+ * One copying event among the bags, for watching the process slowly. A
+ * generation is counted after as many events as there are replicators.
+ */
+export function bagStep(w: FreeRiderWorld): Split | null {
+  const s = bagEvent(w);
+  w.events++;
+  if (w.events >= w.cells.reduce((n, c) => n + c.members.length, 0)) {
+    w.events = 0;
+    w.generation++;
+  }
+  return s;
 }
 
 function copyOf(parent: Kind): Kind {
@@ -108,7 +134,7 @@ function soupEvent(w: FreeRiderWorld): void {
   w.soup[Math.floor(Math.random() * w.soup.length)] = copyOf(w.soup[parent]);
 }
 
-function bagEvent(w: FreeRiderWorld): number {
+function bagEvent(w: FreeRiderWorld): Split | null {
   const growth = w.cells.map((c) => {
     const f = helperShare(c.members);
     return c.members.reduce<number>((s, k) => s + rate(k, f), 0);
@@ -118,7 +144,7 @@ function bagEvent(w: FreeRiderWorld): number {
   const f = helperShare(cell.members);
   const parent = pick(cell.members, (k) => rate(k, f));
   cell.members.push(copyOf(cell.members[parent]));
-  if (cell.members.length < SPLIT_AT) return -1;
+  if (cell.members.length < SPLIT_AT) return null;
   // Split: contents shared out at random; the daughter washes another bag away.
   const a: Kind[] = [];
   const d: Kind[] = [];
@@ -127,14 +153,15 @@ function bagEvent(w: FreeRiderWorld): number {
   // An empty half is just a bubble of water: nothing to keep.
   if (!a.length || !d.length) {
     cell.members = a.length ? a : d;
-    return -1;
+    return null;
   }
   cell.members = a;
   let victim = Math.floor(Math.random() * (w.cells.length - 1));
   if (victim >= b) victim++;
+  const lost = w.cells[victim].members;
   w.cells[victim].members = d;
   w.cells[victim].age = 0;
-  return w.cells[victim].slot;
+  return { parent: cell.slot, victim: w.cells[victim].slot, lost };
 }
 
 function pick(list: Kind[], weight: (k: Kind) => number): number {

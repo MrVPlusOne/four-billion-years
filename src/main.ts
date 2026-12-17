@@ -15,10 +15,14 @@ import * as diffusion from "./sims/diffusion";
 import * as drift from "./sims/drift";
 import * as freerider from "./sims/freerider";
 import * as growth from "./sims/growth";
+import * as jumping from "./sims/jumping";
 import * as landscape from "./sims/landscape";
+import * as motor from "./sims/motor";
+import * as nerve from "./sims/nerve";
 import * as oxygen from "./sims/oxygen";
 import * as pool from "./sims/pool";
 import * as threshold from "./sims/threshold";
+import * as turbine from "./sims/turbine";
 
 const EPISODES = { zh: [ep1, ep2], en: [ep1En, ep2En] };
 const SIMS: Record<string, { mount: (el: HTMLElement, data: DOMStringMap) => void }> = {
@@ -29,10 +33,14 @@ const SIMS: Record<string, { mount: (el: HTMLElement, data: DOMStringMap) => voi
   drift,
   freerider,
   growth,
+  jumping,
   landscape,
+  motor,
+  nerve,
   oxygen,
   pool,
   threshold,
+  turbine,
 };
 const CAVEAT_LABEL: Record<Caveat["kind"], [string, string]> = {
   hypothesis: ["假说", "hypothesis"],

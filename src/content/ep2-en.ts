@@ -67,7 +67,9 @@ ${sim("diffusion", "Estimated from the typical three-dimensional diffusion time,
 <li>Over 1 millimetre, oxygen takes a minute or two.</li>
 <li>Over 1 metre, oxygen takes several years, and a ${PROTEIN()} several hundred.</li>
 </ul>
-<p>Some of your nerve cells reach all the way from your spinal cord to your toes, about a metre. A ${PROTEIN()} made in the cell body would take centuries to wander down to the toe. So nerve cells are laid with tracks, and motor ${PROTEIN()}s carry cargo along them step by step, covering tens to hundreds of millimetres a day. This is one of the few real conveyor belts in a cell, and it only appears where ${DIFFUSION()} really can't cope.</p>`,
+<p>Some of your nerve cells reach all the way from your spinal cord to your toes, about a metre. A ${PROTEIN()} made in the cell body would take centuries to wander down to the toe. So nerve cells are laid with tracks, and motor ${PROTEIN()}s carry cargo along them step by step, covering tens to hundreds of millimetres a day. This is one of the few real conveyor belts in a cell, and it only appears where ${DIFFUSION()} really can't cope.</p>
+${sim("motor", "A schematic animation, slowed down a lot. The motor has two feet and steps forward with them in turn, the way you walk. The two lanes at the bottom show how far the same cargo gets from the start when a motor pulls it, and when it is left to wander.")}
+<p>Notice that before every step the motor waits: for a molecule of ${ATP()} to happen to bump into its front foot and power the step. Set ATP to "scarce" and it stops and starts. Even this conveyor belt gets its supplies by random collisions.</p>`,
     },
     {
       title: "How big is too big",
@@ -133,8 +135,9 @@ ${bet(
     { label: "The helpers survive", reply: "You called it." },
     { label: "It's all down to luck", reply: "Luck does play a part. But…" },
   ],
-  `${sim("freerider", "Each circle is a little bubble. When a bubble holds enough, it splits in two, with its molecules shared out at random; each new bubble pushes out another bubble chosen at random.")}
+  `${sim("freerider", "Each circle is a little bubble. When a bubble holds enough, it splits in two, with its molecules shared out at random; the new bubble flies off and pushes out another bubble chosen at random. In the bubbles, free riders have already crept in from the start, more in some bubbles than others.")}
 <p>Press Play on "Open water" first to recap how the last episode ended, then switch to "In little bubbles".</p>
+<p>In slow motion, keep your eye on a pale bubble, one with lots of red squares inside. The orange arc around it fills up slowly, and often, before it ever gets to split, a new bubble from somewhere else flies in and replaces it. Bright green bubbles are the opposite: their arcs fill up and split again and again. Once you've seen it, switch to "Fast" to watch the long run, and keep an eye on the split counts below.</p>
 <p>The helpers survive, and most of the time they are in the majority. Look closely at what happens inside one bubble: within each bubble the free riders still have the edge and copy faster than the helpers next to them. But a bubble where free riders have multiplied has less ${CATALYST()}, so the whole bubble slows down, splits less often and soon gets pushed out by other bubbles. Bubbles with plenty of helpers grow fast and split often, and the new bubbles they split into are mostly helpers too.</p>`,
 )}
 <p>The key point: <strong>selection now happens at two levels.</strong> Inside a bubble, molecules compete with molecules; between bubbles, whole bubbles compete too. The ${MEMBRANE()} keeps helpers together with their relatives, so the benefits of the ${CATALYST()} go only to their own kind. When competition between bubbles outweighs competition within them, cooperation can win.</p>
@@ -156,6 +159,8 @@ ${story(
 <p>The problem: whatever is inside the bubble needs to eat and drink. Raw materials have to come in and waste has to go out, but the ${MEMBRANE()} won't let most things through. So real cell ${MEMBRANE()}s are studded with all kinds of gates and pumps, all of them ${PROTEIN()}s, that let things in and out selectively.</p>
 <p>The opportunity: the two sides of a wall can be different. If there is more of something on one side than the other, that difference itself stores energy, like water held behind a dam.</p>
 <p>Nearly all life on Earth does the same strange thing: it keeps pumping tiny particles called protons to one side of a ${MEMBRANE()}, then lets them flow back through a little turbine sitting in the ${MEMBRANE()}, which they push round as they go. Every full turn of the turbine makes 3 molecules of ${ATP()}, the cell's universal energy currency.</p>
+${sim("turbine", "A schematic animation. Protons (red dots) squeeze into the rotor from the crowded side; each one turns it by an eighth of a turn, and after a full turn it leaves on the other side. The shaft in the middle turns with the rotor; the head below stays still, and every third of a turn of the shaft it presses out one ATP.")}
+<p>Drag the proton difference down to none: with the same number on both sides, the turbine stops. What drives it is not the protons themselves, but the difference across the wall.</p>
 <p>The ${ATP()} you make in a day adds up to about your own body weight. Yet at any moment your body holds only a few tens to a few hundred grams of ${ATP()}: it is spent within minutes of being made.</p>
 <p>Every breath you take is to keep these dams full. Next episode: <strong>why you breathe</strong>.</p>`,
   },
