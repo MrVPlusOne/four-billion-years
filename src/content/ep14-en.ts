@@ -15,7 +15,7 @@ export const ep14En: Episode = {
   minutes: 40,
 
   opening: {
-    title: "A painting nobody could see all at once",
+    title: "The pattern you can't see",
     html: `
 <p>Where does the thread go from here? There's a painting I'd like to show you. The exhibition is some way off in the future. The two sunflowers in the picture are here today.</p>
 <p>In episode 1 you had to stare at a cross to make a red dot disappear. This time, look anywhere you like. You can bury your nose in either flower and there's a great splash of colour you'll miss.</p>
@@ -39,7 +39,7 @@ ${sim("sunprints", "Switch to the ultraviolet photograph. Dark areas absorb more
 
   acts: [
     {
-      title: "Could I borrow your blue?",
+      title: "Seeing one more colour",
       html: `
 <p>There's a cheap way out. Give the ${UV()} camera a pot of blue paint. Wherever lots of that light bounces off the petals, paint them blue. Where very little comes back, make them dark. You've already had a look at the result.</p>
 <p>Trouble arrives in the shape of a blue butterfly. You've only got one pot of blue. The butterfly was blue to begin with. The flower borrowed the colour to show you its markings. Looking at the painting, how will you tell which is which?</p>
@@ -66,7 +66,7 @@ ${story(
 <p>Here's a puzzle for our future scientists. Could a lens outside the eye read the pattern for us and pass the news on separately from the three old channels? How much of the work could a dazzlingly clever AI save us?</p>`,
     },
     {
-      title: "One question tomorrow",
+      title: "AI that designs proteins and picks experiments",
       html: `
 <p>Here's something that has happened already. Last time we gave AlphaFold a string of letters and asked what shape the protein machine might fold into. Someone tried turning the question round. I'd like a machine that glows green when light falls on it. Can you write me a string of letters we've never seen in nature?</p>
 <p>In a paper published in 2025, an AI called ESM3 came up with a batch of answers. One protein the scientists actually made glowed a brilliant green. Line it up with a close relative among known fluorescent proteins and only about 58% of the letters matched. Glowing is still a long way from seeing.</p>
@@ -91,7 +91,7 @@ ${sim("petalguess", "The dark patch runs in from the left, with no gaps. You get
 <p>Will the tissue still be healthy after ten years in a human body? That's a harder one. There's a difference in the weight of evidence you get from imagining a thousand tomorrows and actually living through ten years.</p>`,
     },
     {
-      title: "The bill goes up at night",
+      title: "Growing part of an eye outside the body",
       html: `
 <p>Someone really did stay to watch it curl. As an embryo grows an eye, a little bubble bulges out, then one side caves in to make a double-walled bowl, the optic cup. Its inner wall will give rise to the nervous tissue that catches the light.</p>
 ${bet(
@@ -125,7 +125,7 @@ ${sim("darkcurrent", "Turn the light on and off. Blue dots are sodium ions. Watc
 <p>Let's say we've paid the bill. How far is it from a living patch to the sight of a sunflower?</p>`,
     },
     {
-      title: "Will you take in a lodger?",
+      title: "New cells in the body",
       html: `
 <p>One part of the answer is surprisingly close. In 2023, doctors in Japan reported on two people who were losing the light-sensitive cells at the back of their eyes. Each received a little sheet of tissue resembling the ${RETINA()}, grown outside the body. Two years on, both grafts were still alive.</p>
 <p>I know what I'd like to ask. What could they see? Two people can't settle how much sight the treatment can give back. Between “it's alive” and “I can see” stand both the learning machines of episode 11.</p>
@@ -150,7 +150,7 @@ ${bet(
 <p>That appointment is a guess. <strong>I'd leave a line in the medical record for the moment you recognised someone.</strong> We might begin by mending an old sense. But what if one day you can see perfectly well and you'd like to see a little more?</p>`,
     },
     {
-      title: "A letter from the future, with a picture enclosed",
+      title: "A gallery in the future (fiction)",
       html: `
 <p>From here on, it's all science fiction.</p>
 <p>You've ducked into a little gallery by the sea to get out of the rain. There's a basket of spectacles by the door. “Free to borrow. Please return on your way out.” In smaller letters underneath, “Visitors with fourth-channel vision, take a clear pair.”</p>
@@ -165,7 +165,7 @@ ${sim("sunprints", "An imaginary painting. Switch on the fourth channel to lend 
   ],
 
   ending: {
-    title: "The paint is still wet",
+    title: "The thread keeps growing",
     html: `
 <p>In episode 1 you closed one eye and lost a red dot. Here you are, looking with those same eyes at a picture you've known all your life, and you've gained a bee.</p>
 <p>Four billion years ago, the first things to copy themselves in that soup may barely have registered which way the light was coming from. In time there were molecules that light could nudge, cells that could bend into a bowl, brains that could recognise a face. One day those brains built machines to help them think.</p>
