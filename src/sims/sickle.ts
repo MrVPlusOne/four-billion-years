@@ -25,7 +25,7 @@ export function mount(el: HTMLElement): void {
   const play = playButton(ctl);
   let malaria = 0.15;
   slider(ctl, {
-    label: tr("疟疾杀死多少没有镰状拷贝的孩子", "Children with no sickle copy killed by malaria"),
+    label: tr("疟疾的杀伤", "Malaria deaths"),
     min: 0,
     max: 0.3,
     step: 0.01,
