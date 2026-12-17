@@ -1,21 +1,25 @@
 // The error threshold: a population of RNA-like strings where only the exact
 // original copies fast. Raise the error rate and the original "melts".
 
-import { FONT, animate, css, lineChart, playButton, readout, row, slider, stage, button } from "./lib";
+import { C, FONT, animate, label, playButton, readout, row, slider, stage, button } from "./lib";
+import { populationHistory } from "./population-history";
 import { tr } from "../i18n";
 
 const N = 300;
 const ADVANTAGE = 5;
 const LETTERS = "AUGC";
-const LETTER_COLORS = ["#3d8b5a", "#c2562b", "#b88a1e", "#2f6db5"];
-const SHOWN = 12;
-
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.62, 520, () => draw(), 1.2);
+  const s = stage(host, 0.62, 465, draw, 1.24);
   const ctl = row(host);
   const play = playButton(ctl);
+  button(ctl, tr("下一代", "+1 gen"), () => {
+    play.set(false);
+    generation();
+    draw();
+  });
+  button(ctl, "↺", () => reset()).setAttribute("aria-label", tr("重来", "Restart"));
   let L = 20;
   let mu = 0.01;
   const master: number[] = [];
@@ -32,7 +36,7 @@ export function mount(el: HTMLElement): void {
     draw();
   };
   slider(ctl, {
-    label: tr("每个字母抄错的概率", "Error rate per letter"),
+    label: tr("每字抄错率", "Error per letter"),
     min: 0,
     max: 0.15,
     step: 0.005,
@@ -44,7 +48,7 @@ export function mount(el: HTMLElement): void {
     },
   });
   slider(ctl, {
-    label: tr("长度（字母数）", "Length (letters)"),
+    label: tr("字母数", "Letters"),
     min: 8,
     max: 40,
     step: 1,
@@ -55,7 +59,12 @@ export function mount(el: HTMLElement): void {
       reset();
     },
   });
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
+  // Keep both scales side by side, with each value directly above its track.
+  for (const field of ctl.querySelectorAll<HTMLElement>(".slider")) {
+    field.style.cssText = "display:grid;grid-template-columns:1fr auto;gap:0 4px;flex:1 1 140px";
+    field.querySelector("input")!.style.cssText = "grid-column:1/-1;grid-row:2;width:100%;margin:0";
+    field.querySelector<HTMLElement>(".slider-value")!.style.minWidth = "0";
+  }
   const out = readout(host);
 
   const isMaster = (k: number) => {
@@ -96,62 +105,66 @@ export function mount(el: HTMLElement): void {
 
   function draw() {
     const { ctx, w, h } = s;
-    ctx.clearRect(0, 0, w, h);
-    const chartH = 110;
-    const rowsH = h - chartH - 16;
-    const cellW = Math.min(34, (w - 80) / L);
-    const cellH = Math.min(cellW, rowsH / (SHOWN + 1.6));
-    const x0 = 64;
-    ctx.font = `${Math.round(cellH * 0.62)}px ${FONT}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    const drawRow = (seq: (i: number) => number, y: number, label: string, strong: boolean) => {
-      ctx.fillStyle = css("--muted");
-      ctx.textAlign = "right";
-      ctx.fillText(label, x0 - 8, y + cellH / 2);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
+    // Long sequences wrap in aligned blocks. The same sample number follows
+    // the same molecule across both halves, including on the smallest screen.
+    const wide = w >= 520;
+    const blocks = Math.ceil(L / Math.floor((w - 46) / 12));
+    const cols = Math.ceil(L / blocks);
+    const panel = (h - 143) / blocks;
+    const shown = blocks === 1 ? (wide ? 10 : 8) : Math.min(4, Math.floor((panel - 23) / 13) - 1);
+    const dx = Math.min(36, (w - 46) / cols);
+    const dy = (panel - 23) / (shown + 1);
+    const x = (w - cols * dx) / 2 + 8;
+    label(ctx, tr("★ 原版", "★ Original"), 12, 16, { weight: 600, halo: false });
+    label(ctx, tr("方框标出不同的字母", "Boxed letters differ"), w - 12, 16, { align: "right", halo: false });
+    for (let block = 0; block < blocks; block++) {
+      const first = cols * block;
+      const end = Math.min(L, first + cols);
+      const top = 31 + block * panel;
+      ctx.fillStyle = C.water;
+      ctx.fillRect(x, top, dx * (end - first), dy);
       ctx.textAlign = "center";
-      for (let i = 0; i < L; i++) {
-        const c = seq(i);
-        const wrong = c !== master[i];
-        ctx.globalAlpha = strong || wrong ? 1 : 0.3;
-        ctx.fillStyle = LETTER_COLORS[c];
-        ctx.fillRect(x0 + i * cellW + 1, y + 1, cellW - 2, cellH - 2);
-        ctx.fillStyle = "#fff";
-        ctx.fillText(LETTERS[c], x0 + i * cellW + cellW / 2, y + cellH / 2 + 0.5);
+      ctx.textBaseline = "middle";
+      for (let r = 0; r <= shown; r++) {
+        const y = top + dy * (r + 0.5) + (r > 0 ? 4 : 0);
+        const k = Math.floor(((r - 1) * N) / shown);
+        const exact = r === 0 || isMaster(k);
+        ctx.font = `11px ${FONT}`;
+        ctx.fillStyle = C.inkSoft;
+        ctx.fillText(r ? String(r) : "★", x - 13, y);
+        ctx.font = `${r ? 450 : 700} ${Math.max(11, Math.min(15, dx * 0.78, dy * 0.75))}px ${FONT}`;
+        for (let i = first; i < end; i++) {
+          const c = r ? pop[k * L + i] : master[i];
+          const cx = x + (i - first + 0.5) * dx;
+          if (c !== master[i]) {
+            ctx.fillStyle = C.selfish;
+            ctx.beginPath();
+            ctx.roundRect(cx - dx / 2 + 0.5, y - dy / 2 + 0.5, dx - 1, dy - 1, 3);
+            ctx.fill();
+            ctx.fillStyle = C.card;
+          } else ctx.fillStyle = exact ? C.ink : C.inkSoft;
+          ctx.fillText(LETTERS[c], cx, y);
+        }
       }
-      ctx.globalAlpha = 1;
-    };
-    drawRow((i) => master[i], 0, tr("原版", "original"), true);
-    for (let r = 0; r < SHOWN; r++) {
-      const k = Math.floor((r * N) / SHOWN);
-      drawRow((i) => pop[k * L + i], (r + 1.6) * cellH, r === 0 ? tr("抽查", "sample") : "", isMaster(k));
+      if (blocks > 1) label(ctx, `${first + 1}–${end}`, x + dx * (end - first), top + panel - 10, { align: "right", size: 11, halo: false });
     }
-    const top = h - chartH + 14;
-    lineChart(ctx, { x: 40, y: top, w: w - 56, h: chartH - 30 }, [{ data: history, color: css("--blue") }], {
-      xmax: 300,
-      ymin: 0,
-      ymax: 1,
-      yTicks: [0, 0.5, 1],
-      yFmt: (v) => `${Math.round(v * 100)}%`,
-      xLabel: tr("代 →", "generations →"),
-      yLabel: tr("和原版一字不差的比例", "share that exactly match the original"),
-    });
+    populationHistory(ctx, { x: 46, y: h - 82, w: w - 64, h: 54 }, history, gen, tr("和原版一字不差", "Exact matches"), C.membrane);
     const share = Math.round(history[history.length - 1] * 100);
     out.innerHTML = tr(
-      `第 <b>${gen}</b> 代 · 每抄一份平均错 <b>${(mu * L).toFixed(2)}</b> 个字母 · 原版占 <b>${share}%</b>`,
-      `Generation <b>${gen}</b> · <b>${(mu * L).toFixed(2)}</b> wrong letters per copy on average · originals: <b>${share}%</b>`,
+      `第 <b>${gen}</b> 代 · 原版占 <b>${share}%</b> · 每抄一份平均错 <b>${(mu * L).toFixed(2)}</b> 个字母。`,
+      `Generation <b>${gen}</b> · <b>${share}%</b> exact matches · <b>${(mu * L).toFixed(2)}</b> errors per copy on average`,
     );
   }
 
   let acc = 0;
   animate(host, (dt) => {
-    if (play.isPlaying()) {
-      acc += dt;
-      while (acc > 0.08) {
-        acc -= 0.08;
-        generation();
-      }
-    }
+    if (!play.isPlaying()) return;
+    acc += dt;
+    if (acc < 0.12) return;
+    acc -= 0.12;
+    generation();
     draw();
   });
   reset();

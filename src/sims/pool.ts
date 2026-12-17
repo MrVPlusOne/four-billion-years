@@ -1,7 +1,9 @@
 // Selection with nobody choosing: a pond with room for a fixed number of
 // replicators. Faster copiers leave more copies; copies are sometimes wrong.
 
-import { FONT, animate, css, lineChart, mix, playButton, randn, readout, row, segmented, stage, button } from "./lib";
+import { C, animate, arrow, circle, label, mix, playButton, randn, readout, row, segmented, stage, button } from "./lib";
+import { populationHistory } from "./population-history";
+import { sprite, wash } from "./molecular-art";
 import { tr } from "../i18n";
 
 const COLS = 24;
@@ -12,9 +14,17 @@ const MAX_RATE = 30;
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.66, 620, () => draw(), 1.15);
+  const s = stage(host, 0.72, 560, draw, 0.99);
   const ctl = row(host);
-  const play = playButton(ctl);
+  ctl.style.columnGap = "9px";
+  let trace: { parent: number; copy: number; sourceRate: number } | null = null;
+  const play = playButton(ctl, false, (on) => { if (on) trace = null; });
+  button(ctl, tr("抄一次", "Copy one"), () => {
+    play.set(false);
+    event(true);
+    draw();
+  });
+  button(ctl, tr("重来", "Restart"), () => reset());
   let speed = 4;
   segmented(ctl, "", [
     { label: "1×", value: 1 },
@@ -22,27 +32,46 @@ export function mount(el: HTMLElement): void {
     { label: "16×", value: 16 },
   ], 4, (v) => (speed = v));
   let mutate = true;
-  segmented(ctl, tr("抄写", "Copying"), [
-    { label: tr("偶尔抄错", "makes mistakes"), value: true },
+  segmented(ctl, "", [
+    { label: tr("偶尔抄错", "can err"), value: true },
     { label: tr("永不出错", "never wrong"), value: false },
   ], true, (v) => (mutate = v));
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
   const out = readout(host);
 
-  let rates = new Float64Array(N);
-  let born = new Float64Array(N);
+  const rates = new Float64Array(N);
+  // Keep the continuous copying rates in the model. Only the artwork is
+  // quantized, so the whole pond can share a small set of shaded beads.
+  const swatches = Array.from({ length: 49 }, (_, i) => sprite(52, (ctx) => {
+    ctx.fillStyle = color(i < 8 ? 0.2 + i / 10 : MAX_RATE ** ((i - 8) / 40));
+    circle(ctx, 0, 0, 48);
+    ctx.fill();
+    const lens = ctx.createRadialGradient(-16, -21, 0, -4, -6, 54);
+    lens.addColorStop(0, wash(C.card, 0.73));
+    lens.addColorStop(0.64, wash(C.card, 0.0));
+    lens.addColorStop(1, wash(C.ink, 0.4));
+    ctx.fillStyle = lens;
+    ctx.fill();
+  }));
+  const inks = new Uint8Array(N);
+  let carry = 0;
+  let lastGen = -1;
+  const born = new Float64Array(N);
   let history: number[] = [];
   let events = 0;
   let clock = 0;
   const reset = () => {
-    rates = new Float64Array(N).fill(1);
-    born = new Float64Array(N).fill(-9);
+    rates.fill(1);
+    inks.fill(8);
+    trace = null;
+    born.fill(-9);
+    lastGen = -1;
+    carry = 0;
     history = [1];
     events = 0;
     draw();
   };
 
-  const event = () => {
+  const event = (showCopy = false) => {
     // Fitness-proportional parent by rejection sampling, random death.
     let max = 0;
     for (let i = 0; i < N; i++) if (rates[i] > max) max = rates[i];
@@ -51,8 +80,11 @@ export function mount(el: HTMLElement): void {
     while (Math.random() * max > rates[p]);
     const dead = Math.floor(Math.random() * N);
     let r = rates[p];
+    if (showCopy) trace = { parent: p, copy: dead, sourceRate: r };
     if (mutate && Math.random() < 0.05) r *= Math.exp(-0.03 + 0.08 * randn());
     rates[dead] = Math.max(0.2, Math.min(MAX_RATE, r));
+    r = rates[dead];
+    inks[dead] = Math.round(r < 1 ? (r - 0.2) * 10 : 8 + 40 * Math.log(r) / Math.log(MAX_RATE));
     born[dead] = clock;
     events++;
     if (events % N === 0) {
@@ -64,62 +96,92 @@ export function mount(el: HTMLElement): void {
   };
 
   function color(r: number): string {
+    if (r <= 1) return mix(C.dead, C.machine, 1 - r);
     const t = Math.log(r) / Math.log(MAX_RATE);
-    if (t <= 0) return mix("#b9c2cc", "#8a97a6", Math.min(1, -t * 2));
-    return t < 0.5 ? mix("#b9c2cc", "#e8a317", t * 2) : mix("#e8a317", "#c2410c", (t - 0.5) * 2);
+    return t < 0.42 ? mix(C.dead, C.energy, t / 0.42) : mix(C.energy, C.selfish, (t - 0.42) / 0.58);
   }
 
   function draw() {
     const { ctx, w, h } = s;
-    ctx.clearRect(0, 0, w, h);
-    const chartH = 120;
-    const cell = Math.min(w / COLS, (h - chartH - 24) / ROWS);
+    const cell = Math.min((w - 22) / COLS, (h - 164) / ROWS);
     const gx = (w - cell * COLS) / 2;
-    for (let i = 0; i < N; i++) {
-      const cx = gx + (i % COLS) * cell + cell / 2;
-      const cy = Math.floor(i / COLS) * cell + cell / 2;
-      const age = clock - born[i];
-      const rad = cell * 0.36 * (age < 0.25 ? 0.6 + age * 1.6 : 1);
-      ctx.fillStyle = color(rates[i]);
-      ctx.beginPath();
-      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    const gy = 36;
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = C.water;
+    ctx.fillRect(0, 0, w, gy + cell * ROWS + 8);
+    label(ctx, tr("复制速度", "Copy speed"), 12, 17, { weight: 600, halo: false });
+    for (const [i, v] of [1, 4, 30].entries()) {
+      const x = w - 163 + i * 54;
+      circle(ctx, x, 17, 5);
+      ctx.fillStyle = color(v);
       ctx.fill();
-      if (age < 0.4) {
-        ctx.strokeStyle = `rgba(194,65,12,${0.8 * (1 - age / 0.4)})`;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
+      label(ctx, `${v}×`, x + 9, 17, { halo: false });
     }
-    const top = ROWS * cell + 24;
-    const ymax = Math.max(2, Math.ceil(Math.max(...history)));
-    lineChart(ctx, { x: 40, y: top, w: w - 56, h: chartH - 22 }, [{ data: history, color: css("--accent") }], {
-      xmax: 400,
-      ymin: 0,
-      ymax,
-      yTicks: [1, ymax],
-      yFmt: (v) => `${v}×`,
-      xLabel: tr("代 →", "generations →"),
-      yLabel: tr("平均复制速度", "average copying speed"),
-    });
-    ctx.font = `11px ${FONT}`;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
     let best = 0;
-    for (let i = 0; i < N; i++) best = Math.max(best, rates[i]);
+    for (let i = 0; i < N; i++) {
+      const cx = gx + ((i % COLS) + 0.5) * cell;
+      const cy = gy + (Math.floor(i / COLS) + 0.5) * cell;
+      const age = clock - born[i];
+      const radius = cell * 0.39 * (1 - 0.25 * Math.max(0, 1 - age / 0.15));
+      swatches[inks[i]](ctx, cx, cy, 2.12 * radius);
+      // A second mark for the fastest copies, readable without the hue.
+      if (rates[i] >= 4) {
+        ctx.fillStyle = C.card;
+        circle(ctx, cx, cy, radius * 0.32);
+        ctx.fill();
+      }
+      best = Math.max(best, rates[i]);
+    }
     const gen = Math.floor(events / N);
+    const ymax = Math.max(2, Math.ceil(Math.max(...history)));
+    populationHistory(ctx, { x: 42, y: h - 90, w: w - 60, h: 62 }, history, gen, tr("平均复制速度", "Average copying speed"), C.selfish, ymax);
+    if (trace) {
+      const { parent, copy, sourceRate } = trace;
+      const x1 = gx + (parent % COLS + 0.5) * cell;
+      const y1 = gy + (Math.floor(parent / COLS) + 0.5) * cell;
+      const x2 = gx + (copy % COLS + 0.5) * cell;
+      const y2 = gy + (Math.floor(copy / COLS) + 0.5) * cell;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const d = Math.hypot(dx, dy);
+      if (d > 1.5 * cell) {
+        const gap = cell * 0.52 / d;
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = C.card;
+        ctx.beginPath();
+        ctx.moveTo(x1 + dx * gap, y1 + dy * gap);
+        ctx.lineTo(x2 - dx * gap, y2 - dy * gap);
+        ctx.stroke();
+        arrow(ctx, x1 + dx * gap, y1 + dy * gap, x2 - dx * gap, y2 - dy * gap, C.ink, 2);
+      }
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 2;
+      circle(ctx, x2, y2, cell * 0.47);
+      ctx.stroke();
+      lastGen = -1;
+      out.innerHTML = tr(
+        `原来 <b>${sourceRate.toFixed(2)} 倍</b> → 圈出的新拷贝 <b>${rates[copy].toFixed(2)} 倍</b>。`,
+        `Parent <b>${sourceRate.toFixed(2)}×</b> → circled copy <b>${rates[copy].toFixed(2)}×</b>`,
+      );
+      return;
+    }
+    if (gen === lastGen) return;
+    lastGen = gen;
     const mean = history[history.length - 1].toFixed(2);
     out.innerHTML = tr(
-      `第 <b>${gen}</b> 代 · 平均复制速度是开始时的 <b>${mean}</b> 倍 · 最快的一个 <b>${best.toFixed(1)}</b> 倍`,
-      `Generation <b>${gen}</b> · average copying speed <b>${mean}×</b> the start · fastest <b>${best.toFixed(1)}×</b>`,
+      `第 <b>${gen}</b> 代 · 平均速度是起初的 <b>${mean} 倍</b>，最快 <b>${best.toFixed(1)} 倍</b>。`,
+      `Generation <b>${gen}</b> · average <b>${mean}×</b> the starting speed · fastest <b>${best.toFixed(1)}×</b>`,
     );
   }
 
   animate(host, (dt) => {
+    if (!play.isPlaying()) return;
     clock += dt;
-    if (play.isPlaying()) {
-      const n = Math.round((N / 30) * speed);
-      for (let k = 0; k < n; k++) event();
+    carry += 2 * N * dt * speed;
+    while (carry >= 1) {
+      event();
+      carry--;
     }
     draw();
   });

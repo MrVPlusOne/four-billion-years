@@ -1,71 +1,96 @@
 import { tr } from "../i18n";
-import { COL } from "./cell-kit";
+import { C, label, mix, readout, row, segmented } from "./lib";
+import { bilayer, pumpBody, turbine } from "./crista";
+import { proteinSurface, sphere } from "./protein-surface";
+import { molecularFigure } from "./molecular-drawing-kit";
 
 /** Two enlargements locate the machinery on a fold of the inner membrane. */
 export function mount(el: HTMLElement): void {
-  const alt = tr(
-    "细胞里有许多线粒体。放大一个，能看见外膜和向里折叠的内膜。再放大一段内膜，呼吸链和涡轮都嵌在上面。",
-    "A cell contains many mitochondria. One is enlarged to show its outer membrane and folded inner membrane. A close-up of one fold shows the respiratory chain and turbine embedded side by side.",
-  );
-  el.insertAdjacentHTML("afterbegin", `<svg role="img" aria-label="${alt}" viewBox="0 0 360 258"
-    style="display:block;width:100%;max-width:510px;margin:auto;border-radius:12px;background:var(--card);font:13px var(--sans);text-anchor:middle;fill:var(--ink-soft)">
-    <defs>
-      <g id="small-mito" stroke="${COL.bactEdge}" stroke-width="1.2">
-        <rect x="-10" y="-4.6" width="20" height="9.2" rx="4.6" fill="${COL.bact}"/>
-        <path d="M-5 -3v4m4 2v-4m4-2v4m4 1v-3" fill="none"/>
-      </g>
-      <pattern id="inner-lipids" width="8" height="16" patternUnits="userSpaceOnUse">
-        <path d="M3 2v12M5 2v12" stroke="${COL.bactEdge}" stroke-opacity=".55" stroke-width="1.1"/>
-        <circle cx="4" cy="3" r="2.7" fill="${COL.bactEdge}"/>
-        <circle cx="4" cy="13" r="2.7" fill="${COL.bactEdge}"/>
-      </pattern>
-    </defs>
-    <text x="64" y="19">${tr("细胞", "Cell")}</text>
-    <text x="245" y="19">${tr("线粒体", "Mitochondrion")}</text>
-    <path d="M97 54L193 31L180 117L97 80Z M206 102L16 182H344L265 102Z" fill="var(--water)"/>
-    <path d="M14 75C14 42 43 25 68 30S117 45 114 76S90 124 62 123S12 106 14 75Z"
-      fill="${COL.host}" stroke="${COL.hostEdge}" stroke-width="1.7"/>
-    <circle cx="53" cy="75" r="20" fill="${COL.nucleus}" stroke="${COL.nucleusEdge}" stroke-width="1.5"/>
-    <circle cx="48" cy="70" r="6" fill="${COL.nucleusEdge}" opacity=".6"/>
-    <use href="#small-mito" transform="translate(32 49) rotate(-47) scale(.82)"/>
-    <use href="#small-mito" transform="translate(69 43) rotate(12)"/>
-    <use href="#small-mito" transform="translate(87 99) rotate(-48)"/>
-    <use href="#small-mito" transform="translate(50 108) rotate(17) scale(.92)"/>
-    <use href="#small-mito" transform="translate(92 67)"/>
-    <circle cx="92" cy="67" r="14" fill="none" stroke="var(--ink-soft)" stroke-width="1.4"/>
-    <path d="M151 77C151 44 175 30 207 31Q245 34 274 30C318 25 341 45 341 74
-      S316 122 277 119Q248 116 204 120C172 123 151 106 151 77Z"
-      fill="${COL.bact}" stroke="${COL.bactEdge}" stroke-width="1.6"/>
-    <path d="M160 76Q161 47 184 43C195 41 174 88 187 88S192 43 201 42
-      C212 41 194 98 213 98H257C277 98 258 42 270 42S276 82 287 82S286 38 299 41
-      Q333 46 332 74Q332 96 316 102C304 106 321 65 309 65S304 108 292 109
-      C281 110 290 95 281 95S278 110 265 110H204C175 114 159 103 160 76Z"
-      fill="var(--paper)" stroke="${COL.bactEdge}" stroke-width="2.8" stroke-linejoin="round"/>
-    <path d="M97 54L193 31M97 80L180 117M206 102L16 182M265 102L344 182"
-      stroke="var(--ink-soft)" stroke-opacity=".55" stroke-dasharray="3 3" fill="none"/>
-    <rect x="205" y="90" width="61" height="15" rx="6" fill="none" stroke="var(--ink-soft)" stroke-width="1.4"/>
-    <text x="216" y="143">${tr("内膜（放大）", "Inner membrane")}</text>
-    <g fill="var(--accent)">
-      <circle cx="85" cy="161" r="3"/><circle cx="131" cy="151" r="3"/><circle cx="143" cy="155" r="3"/>
-      <circle cx="188" cy="157" r="3"/><circle cx="216" cy="168" r="3"/><circle cx="247" cy="159" r="3"/>
-      <circle cx="276" cy="158" r="3"/><circle cx="115" cy="147" r="3"/>
-    </g>
-    <rect x="16" y="176" width="328" height="16" fill="url(#inner-lipids)" opacity=".55"/>
-    <g fill="var(--blue)" stroke="var(--card)" stroke-width="1.5">
-      <path d="M42 173Q42 168 47 168H72Q78 168 78 176V188H91Q96 188 96 193V205Q96 209 91 209H71Q64 209 64 200V198H48Q42 198 42 192Z"/>
-      <rect x="104" y="163" width="30" height="39" rx="8"/>
-      <rect x="153" y="169" width="25" height="30" rx="7"/>
-      <circle cx="91" cy="183" r="5"/><circle cx="144" cy="171" r="5"/>
-    </g>
-    <g fill="var(--green)" stroke="var(--card)" stroke-width="1.3">
-      <path d="M267 186H274V213H267Z" stroke="none"/>
-      <rect x="252" y="170" width="37" height="27" rx="8"/>
-      <ellipse cx="270.5" cy="171" rx="17" ry="5"/>
-      <ellipse cx="270.5" cy="215" rx="19" ry="10"/>
-      <ellipse cx="270.5" cy="215" rx="8" ry="11"/>
-    </g>
-    <path d="M42 214V219H178V214" stroke="var(--blue)" fill="none" stroke-width="1.4"/>
-    <text x="110" y="243">${tr("呼吸链", "Respiratory chain")}</text>
-    <text x="271" y="243">${tr("涡轮", "Turbine")}</text>
-  </svg>`);
+  const f = molecularFigure(el, 326, tr(
+    "放大细胞里的一枚线粒体，能看见外膜和向里折叠的内膜。再放大一段内膜，呼吸链和涡轮都嵌在上面。",
+    "One mitochondrion is enlarged to show its outer membrane and folded inner membrane. A close-up of a fold shows the respiratory chain and turbine.",
+  ));
+  const { ctx } = f;
+  ctx.canvas.style.background = C.paper;
+  let fold = true;
+  const controls = row(f.host);
+  const out = readout(f.host);
+  segmented(controls, tr("找一找", "Trace"), [
+    { label: tr("外膜", "Outer membrane"), value: false },
+    { label: tr("内膜", "Inner membrane"), value: true },
+  ], true, v => { fold = v; f.redraw(); });
+  out.setAttribute("aria-live", "polite");
+  const lipids = bilayer(), pump = pumpBody(), rotor = turbine();
+  const protein = proteinSurface(46, 62, [
+    [15,21,13,19], [31,28,13,25], [19,39,14,20], [33,11,8,8], [10,27,9,11,16],
+  ]);
+  const nucleus = sphere(C.machine), proton = sphere(C.proton);
+  const edge = mix(C.membrane, C.ink, 0.25);
+  const cell = new Path2D("M12 76 C5 45 35 32 55 31 S103 27 110 67 Q126 119 74 129 C41 138 19 119 12 76Z");
+  const cytoplasm = ctx.createRadialGradient(47, 60, 9, 59, 79, 58);
+  cytoplasm.addColorStop(0, C.paper); cytoplasm.addColorStop(0.7, C.water);
+  cytoplasm.addColorStop(1, mix(C.membrane, C.water, 0.5));
+  const outer = new Path2D("M139 83 C140 44 169 28 200 35 Q232 43 267 32 C309 20 329 49 328 83 C326 118 296 135 261 129 Q218 121 194 130 C160 139 136 113 139 83Z");
+  const inner = new Path2D("M149 87 Q147 58 166 49 C180 42 158 95 173 96 C184 97 177 47 189 45 C207 44 184 104 202 104 L239 104 C261 104 231 46 251 45 C264 44 251 91 265 89 C278 88 264 42 282 40 Q312 40 317 72 C316 84 300 58 292 70 C285 80 318 90 306 104 Q300 114 285 115 C273 115 289 91 278 92 S276 122 259 119 Q222 112 190 121 Q148 130 149 87Z");
+  const wall = ctx.createLinearGradient(190, 25, 213, 132);
+  wall.addColorStop(0, C.water); wall.addColorStop(0.45, mix(C.membrane, C.water, 0.55));
+  wall.addColorStop(0.92, edge); wall.addColorStop(1, C.membrane);
+  const matrix = ctx.createRadialGradient(222, 66, 3, 235, 93, 98);
+  matrix.addColorStop(0, C.paper); matrix.addColorStop(1, mix(C.membrane, C.water, 0.78));
+  const engrave = (path: Path2D, fill: CanvasGradient, weight: number) => {
+    ctx.fillStyle = fill; ctx.fill(path);
+    ctx.strokeStyle = edge; ctx.lineWidth = weight; ctx.stroke(path);
+    ctx.strokeStyle = C.water; ctx.lineWidth = 0.6; ctx.stroke(path);
+  };
+  const folds = new Path2D("M152 60 Q145 94 163 107 Q171 117 181 111 M155 60Q150 90 164 102 Q172 109 181 107 M185 53Q186 111 194 113 M215 51 Q211 81 212 96 M220 51Q217 74 217 96 M225 51Q224 78 222 97 M230 51Q228 77 227 97 M284 48Q277 87 295 103 M288 47Q283 90 302 101");
+  const bodies = [[33, 48, -0.63], [67, 46, 0.31], [89, 104, -0.76], [49, 115, 0.45], [91, 73, -0.18]];
+  f.drawWith(() => {
+    ctx.lineCap = ctx.lineJoin = "round";
+    label(ctx, tr("细胞", "Cell"), 60, 15, { align: "center", weight: 600, size: 14 });
+    label(ctx, tr("线粒体", "Mitochondrion"), 233, 15, { align: "center", weight: 600, size: 14 });
+    ctx.fillStyle = C.water;
+    ctx.fill(new Path2D("M98 63L163 40L161 122L96 83Z M197 107L12 211H328L245 107Z"));
+    engrave(cell, cytoplasm, 2);
+    ctx.save(); ctx.clip(cell);
+    for (let i = 0; i < 85; i++) {
+      f.dot(13 + (i * 41) % 103, 80 + Math.sin(i * i * 0.9) * 42, 0.55 + i % 3 * 0.25, mix(C.machine, C.water, 0.48));
+    }
+    ctx.strokeStyle = C.machine; ctx.lineWidth = 1.2;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath(); ctx.ellipse(50, 77, 24 + i * 3, 21 + i * 3, 0.25, -1.3, 1.8); ctx.stroke();
+    }
+    ctx.drawImage(nucleus, 28, 56, 44, 42); ctx.drawImage(nucleus, 47, 68, 15, 15);
+    for (const [x, y, a] of bodies) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+      f.box(-10, -5, 20, 10, C.membrane, 5);
+      f.line([[-7,1], [-4,-2], [-2,2], [1,-2], [3,2], [6,-1]], C.water, 1.5);
+      ctx.restore();
+    }
+    ctx.restore();
+    ctx.setLineDash([3, 4]);
+    f.line([[103, 66], [163, 40]], C.machine, 1.2); f.line([[103, 81], [165, 126]], C.machine, 1.2);
+    f.line([[198, 112], [13, 207]], C.machine, 1.3); f.line([[244, 112], [326, 207]], C.machine, 1.3);
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(91, 73, 14, 0, 2 * Math.PI); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.4; ctx.stroke();
+    engrave(outer, wall, fold ? 1.7 : 4.5);
+    engrave(inner, matrix, fold ? 4 : 1.7);
+    ctx.save(); ctx.clip(inner);
+    ctx.strokeStyle = C.machine; ctx.globalAlpha = 0.64; ctx.lineWidth = 0.55; ctx.stroke(folds);
+    for (let i = 0; i < 70; i++) f.dot(151 + i * 37 % 163, 46 + i * i * 29 % 77, 0.85, mix(C.membrane, C.water, 0.66));
+    ctx.restore();
+    ctx.beginPath(); ctx.roundRect(196, 96, 48, 16, 6); ctx.lineWidth = 1.4; ctx.strokeStyle = C.ink; ctx.stroke();
+    label(ctx, tr("内膜（放大）", "Inner membrane"), 203, 151, { align: "center", size: 13, halo: C.water });
+    for (let i = 0; i < 12; i++) ctx.drawImage(proton, 85 + i * 79 % 193, 173 + Math.sin(i * i) * 9, 7, 7);
+    ctx.drawImage(lipids, 12, 186, 316, 54);
+    ctx.drawImage(pump, 22, 188, 77, 71);
+    ctx.drawImage(protein, 105, 184, 42, 60); ctx.drawImage(protein, 162, 190, 37, 53);
+    ctx.drawImage(nucleus, 93, 212, 12, 12); ctx.drawImage(nucleus, 147, 192, 13, 13);
+    rotor(ctx, 268, 215);
+    f.line([[24, 267], [24, 273], [199, 273], [199, 267]], C.machine, 1.5);
+    label(ctx, tr("呼吸链", "Respiratory chain"), 111, 303, { align: "center", weight: 600, size: 14 });
+    label(ctx, tr("涡轮", "Turbine"), 268, 303, { align: "center", weight: 600, size: 14 });
+    out.textContent = fold
+      ? tr("沿粗线看，内膜向里折，放大的正是其中一折。", "Follow the thick line into a fold of the inner membrane. That fold is enlarged below.")
+      : tr("外膜沿着线粒体的外缘，包住整张折叠的内膜。", "The outer membrane wraps around all the folds of the inner one.");
+  });
 }

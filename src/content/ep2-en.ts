@@ -22,7 +22,7 @@ export const ep2En: Episode = {
     title: "Specks from pollen",
     html: `
 <p>In the summer of 1827, the Scottish botanist Robert Brown was looking through his microscope at pollen soaking in water. He noticed that some tiny particles released from the pollen were jiggling about in the water and never stopped. The water wasn't flowing, and it wasn't evaporating.</p>
-${sim("brownian", "A simplified two-dimensional model.")}
+${sim("brownian", "A two-dimensional model. The water molecules are drawn much too large and there are far too few of them.")}
 <p>At first Brown thought he was seeing some kind of life force; after all, the particles came from a living plant. So he did something very scientific: he tried other things. Dried specimens many years old, crushed rock, even a chip of stone from the Egyptian Sphinx. Whenever the particles were small enough, he found the same restless jiggling. It had nothing to do with life.</p>
 <p>So what was it? The mystery hung around for nearly eighty years. In 1905, a 26-year-old Albert Einstein gave the answer: the particles are being battered from all sides by invisible water molecules. If, at some instant, a few more hit from the left, the particle jumps to the right. A few years later the French physicist Jean Perrin measured the jiggling carefully, used Einstein's formula to work out the size of molecules, and won over the last people who still doubted that atoms existed.</p>
 <p>Press "If you could see the water molecules" above.</p>
@@ -58,7 +58,7 @@ ${bet(
     { label: "Several years", reply: "You called it." },
   ],
   `<p>Several years: about two or three. Drag the distance below and see:</p>
-${sim("diffusion", "Estimated from the typical three-dimensional diffusion time, t ≈ L² / 6D.", { mode: "scale" })}`,
+${sim("diffusion", "Each small tick multiplies distance by ten. The time estimate uses three-dimensional diffusion, t ≈ L² / 6D.", { mode: "scale" })}`,
 )}
 <p>Read along the ruler:</p>
 <ul>
@@ -84,7 +84,7 @@ ${bet(
     { label: "Any size, as long as there is enough food", reply: "Food is only half the story. The other half is whether it can be delivered." },
   ],
   `<p>Only a fraction of a millimetre. Oxygen seeping into breathing tissue gets about 0.1 to 0.2 millimetres before the cells along the way have used it all up. Drag the radius below:</p>
-${sim("oxygen", "A slice through a lump of cells. Pink: oxygen reaches them; grey: it doesn't. Drawn with oxygen reaching about 0.15 mm.")}
+${sim("oxygen", "The arrows show oxygen penetrating about 0.15 mm from the surface. Cells beyond its reach, shown as grey squares, slowly die.")}
 <p>This isn't just a model. When cancer cells are grown in the lab as little balls without blood vessels, the cells in the middle usually start dying once the ball is about half a millimetre across.</p>`,
 )}
 <p>There are two ways out.</p>

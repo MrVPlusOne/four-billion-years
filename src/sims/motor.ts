@@ -1,250 +1,238 @@
-// A motor protein walking along a track, carrying a bubble of cargo. Each step
-// waits for a molecule of ATP to bump into the front foot, then the back foot
-// swings over it to the next site. A strip underneath compares the motor's
-// progress with the same cargo left to wander on its own.
-
-import { FONT, NARROW, animate, button, css, randn, readout, row, segmented, stage } from "./lib";
+// Kinesin, slowed down. One foot stays on a binding site while the other
+// swings to the next free site. The camera follows the motor, not the cargo.
+import { C, animate, button, circle, easeInOut, label, mix, playButton, randn, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { bead, protein, sprite, vesicleRim, wash } from "./molecular-art";
 import { tr } from "../i18n";
 
-/** Distance between binding sites on the track, in pixels (8 nm in real life). */
-const SITE = 28;
-/** How long a foot takes to swing to the next site, in seconds of animation. */
-const SWING = 0.28;
-/** Spread of the motor-less cargo, in sites² per second of animation. */
-const FREE_D = 1.5;
-/** Real kinesin: about 100 steps of 8 nm per second. */
-const REAL_STEPS_PER_S = 100;
-
-interface Atp {
-  x: number;
-  y: number;
-  /** Seconds since it was released; it docks on the front foot when the wait ends. */
-  age: number;
+const SITE = 34; // 8 nm on the track
+const SWING = 0.56;
+const FREE_D = 1.5; // sites² per second of animation
+const STALK = mix(C.machine, C.ink, 0.32);
+// Two globular tubulin subunits per 8 nm repeat, with a small docking cleft.
+function tubulin() {
+  return sprite(112, (ctx) => {
+    for (const side of [-1, 1]) {
+      const x = side * 24;
+      const light = ctx.createRadialGradient(x - 8, -22, 5, x - 8, -10, 48);
+      light.addColorStop(0, mix(C.water, C.machine, 0.18));
+      light.addColorStop(0.45, mix(C.machine, C.water, side > 0 ? 0.45 : 0.23));
+      light.addColorStop(1, mix(C.machine, C.ink, 0.44));
+      ctx.fillStyle = light;
+      ctx.strokeStyle = STALK;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(x - 24, -44, 49, 88, [22, 16, 15, 22]);
+      ctx.fill();
+      ctx.stroke();
+    }
+  });
 }
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.5, 400, () => draw(), 0.85);
+  const s = stage(host, 0.77, 448, draw, 1.2);
+  const rim = vesicleRim();
+  const domain = protein(C.machine);
+  const atp = bead(C.energy);
+  const dimer = tubulin();
   const ctl = row(host);
+  let single = false;
+  const play = playButton(ctl, true, () => { single = false; });
+  button(ctl, tr("走一步", "One step"), () => {
+    play.set(false);
+    single = true;
+    // The reader can inspect one alternating footfall without waiting for ATP.
+    if (swing < 0) swing = 0;
+    if (reducedMotion()) {
+      swing = 1;
+      tick(0);
+      cargoX = camera = steps * SITE;
+      draw();
+    }
+  });
+  button(ctl, "↺", () => {
+    single = false;
+    steps = cargoX = camera = cargoV = free = elapsed = 0;
+    swing = -1;
+    newWait();
+    draw();
+  }).setAttribute("aria-label", tr("重来", "Restart"));
   let meanWait = 0.55;
   segmented(ctl, "ATP", [
     { label: tr("充足", "plenty"), value: 0.55 },
     { label: tr("很少", "scarce"), value: 2.5 },
-  ], meanWait, (v) => (meanWait = v));
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
+  ], meanWait, (v) => { meanWait = v; if (swing < 0) newWait(); draw(); });
   const out = readout(host);
-
-  // Feet sit on sites `back` and `back + 1`; a step moves the back foot to `back + 2`.
-  let back = 0;
-  let swinging = -1;
-  let wait = 0;
   let steps = 0;
-  let camX = 0;
+  let swing = -1;
+  let waiting = 0;
+  let duration = 0;
+  let camera = 0;
   let cargoX = 0;
-  let cargoY = 0;
-  let cargoVX = 0;
-  let freeX = 0;
-  let atp: Atp | null = null;
-  let flash = 0;
-  const crowd = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random(), r: 3 + Math.random() * 7 }));
+  let cargoV = 0;
+  let free = 0;
+  let elapsed = 0;
+  let last = "";
 
-  const reset = () => {
-    back = 0;
-    swinging = -1;
-    steps = 0;
-    freeX = 0;
-    cargoX = SITE / 2;
-    cargoVX = 0;
-    camX = 0;
-    newWait();
-  };
-  const newWait = () => {
-    wait = -Math.log(1 - Math.random()) * meanWait;
-    const a = Math.random() * Math.PI * 2;
-    atp = { x: Math.cos(a) * 90, y: Math.sin(a) * 60 - 40, age: 0 };
-  };
-
-  const frontX = () => (back + 1) * SITE;
+  function newWait() {
+    duration = 0.28 - Math.log(1 - Math.random()) * meanWait;
+    waiting = duration;
+  }
 
   function tick(dt: number) {
-    freeX += Math.sqrt(2 * FREE_D * dt) * randn();
-    if (swinging >= 0) {
-      swinging += dt / SWING;
-      if (swinging >= 1) {
-        swinging = -1;
-        back += 1;
+    elapsed += dt;
+    free += Math.sqrt(2 * FREE_D * dt) * randn();
+    if (swing >= 0) {
+      swing += dt / SWING;
+      if (swing >= 1) {
+        swing = -1;
         steps++;
+        single = false;
         newWait();
       }
     } else {
-      wait -= dt;
-      if (atp) atp.age += dt;
-      if (wait <= 0) {
-        swinging = 0;
-        flash = 1;
-        atp = null;
-      }
+      waiting -= dt;
+      if (waiting <= 0) swing = 0;
     }
-    flash = Math.max(0, flash - dt * 3);
-    // The cargo trails the motor on a springy stalk and jiggles from collisions.
-    const hinge = (back + 1) * SITE + (swinging >= 0 ? swinging * SITE : 0) - SITE / 2;
-    cargoVX += ((hinge - cargoX) * 30 - cargoVX * 9) * dt + randn() * 60 * Math.sqrt(dt);
-    cargoX += cargoVX * dt;
-    cargoY = 0.9 * cargoY + randn() * 0.8;
-    camX += (hinge - camX) * Math.min(1, dt * 2);
+    // An elastic stalk lets the cargo lag half a step, then catch up.
+    const hinge = (steps + easeInOut(swing)) * SITE;
+    cargoV += ((hinge - cargoX) * 40 - cargoV * 9) * dt + randn() * 25 * Math.sqrt(dt);
+    cargoX += cargoV * dt;
+    camera += (hinge - camera) * Math.min(1, dt * 4);
   }
 
   function draw() {
     const { ctx, w, h } = s;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = css("--water");
+    ctx.fillStyle = C.water;
     ctx.fillRect(0, 0, w, h);
-    const stripH = 72;
-    const trackY = (h - stripH) * 0.72;
-    const ox = w * 0.45 - camX;
-    // Other molecules drifting past, for a sense of the crowd.
-    ctx.fillStyle = "rgba(122,143,168,0.18)";
-    for (const c of crowd) {
-      c.x += randn() * 0.002;
-      c.y += randn() * 0.002;
-      c.x -= Math.floor(c.x);
-      c.y = Math.min(1, Math.max(0, c.y));
-      ctx.beginPath();
-      ctx.arc(c.x * w, c.y * (trackY - 20), c.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // The track: a row of alternating subunits.
-    const first = Math.floor(-ox / SITE) - 1;
-    for (let k = first; k * SITE + ox < w + SITE; k++) {
-      const x = k * SITE + ox;
-      ctx.fillStyle = k % 2 ? "#7fb08c" : "#5f9a6e";
-      ctx.beginPath();
-      ctx.ellipse(x, trackY + 9, SITE / 2 - 1, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = k % 2 ? "#6aa07a" : "#4d8a5d";
-      ctx.beginPath();
-      ctx.ellipse(x + SITE / 2, trackY + 27, SITE / 2 - 1, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // Feet.
-    const p = swinging >= 0 ? ease(swinging) : 0;
-    const backFootX = back * SITE + p * 2 * SITE + ox;
-    const backFootY = trackY - Math.sin(p * Math.PI) * 34;
-    const frontFootX = frontX() + ox;
-    const hingeX = (backFootX + frontFootX) / 2;
-    const hingeY = trackY - 46;
-    const cx = cargoX + ox;
-    const cy = trackY - 120 + cargoY;
-    ctx.strokeStyle = "#8a3b1c";
-    ctx.lineWidth = 3;
-    ctx.lineCap = "round";
+    ctx.lineCap = ctx.lineJoin = "round";
+    const trackY = h - 160;
+    const rear = w * 0.43 - SITE / 2 + steps * SITE - camera;
+    const front = rear + SITE;
+    const progress = easeInOut(swing);
+    const movingX = rear + 2 * SITE * progress;
+    const movingY = trackY - 40 * Math.sin(progress * Math.PI);
+    const hingeX = (movingX + front) / 2;
+    const hingeY = trackY - 62;
+    const cx = w * 0.43 + cargoX - camera;
+    const cy = Math.max(54, trackY - 142) + 1.3 * Math.sin(elapsed * 6);
+    const cargoR = Math.min(49, (trackY - 78) * 0.29);
+    // The two rows slide past the fixed observation window.
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(backFootX, backFootY - 6);
-    ctx.lineTo(hingeX, hingeY);
-    ctx.lineTo(frontFootX, trackY - 6);
-    ctx.moveTo(hingeX, hingeY);
-    ctx.quadraticCurveTo(hingeX + (cx - hingeX) * 0.3 + 6, (hingeY + cy) / 2, cx, cy + 34);
-    ctx.stroke();
-    for (const [fx, fy, front] of [[backFootX, backFootY, false], [frontFootX, trackY, true]] as const) {
-      ctx.fillStyle = css("--accent");
-      ctx.beginPath();
-      ctx.ellipse(fx, fy - 7, 12, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      if (front && flash > 0) {
-        ctx.strokeStyle = `rgba(217,165,32,${flash})`;
-        ctx.lineWidth = 4;
-        ctx.stroke();
+    ctx.roundRect(10, trackY, w - 20, 39, 12);
+    ctx.clip();
+    // Three staggered rows give a glimpse of the tube's curvature.
+    for (let j = 2; j >= 0; j--) {
+      for (let k = Math.floor(-rear / SITE) - 1; k * SITE + rear < w + SITE; k++) {
+        const x = rear + (k + j * 0.14) * SITE;
+        dimer(ctx, x, trackY + 8 + j * 12, SITE + 1, 18 - j * 1.5);
+        if (!j) {
+          ctx.fillStyle = STALK;
+          ctx.fillRect(x - 3.5, trackY + 1, 7, 2.5);
+        }
       }
     }
-    // The ATP on its way in: a jittery path that ends on the front foot.
-    if (atp) {
-      const k = Math.min(1, atp.age / Math.max(0.15, wait + atp.age));
-      const ax = frontFootX + atp.x * (1 - k) + randn() * 2 * (1 - k);
-      const ay = trackY - 8 + atp.y * (1 - k) + randn() * 2 * (1 - k);
-      ctx.fillStyle = css("--gold");
+    ctx.restore();
+    // Two coiled strands and their diverging linkers.
+    for (const side of [-1, 1]) {
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = side === 1 ? STALK : C.machine;
       ctx.beginPath();
-      ctx.arc(ax, ay, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = `10px ${FONT}`;
-      ctx.fillStyle = "#8a6a10";
-      ctx.textAlign = "center";
-      ctx.fillText("ATP", ax, ay - 8);
-    }
-    // Cargo: a little bubble of membrane.
-    ctx.fillStyle = "rgba(47,109,181,0.10)";
-    ctx.strokeStyle = css("--membrane");
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 34, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 29, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "left";
-    const cargoLabel = w < NARROW ? tr("货物", "cargo") : tr("货物：一个装着蛋白质的小泡", "cargo: a bubble full of proteins");
-    ctx.fillText(cargoLabel, Math.min(cx + 42, w - ctx.measureText(cargoLabel).width - 6), cy - 20);
-    ctx.fillText(tr("马达蛋白", "motor protein"), Math.max(6, hingeX + 18), hingeY - 2);
-    ctx.fillText(tr("轨道（微管）", "track (a microtubule)"), 8, trackY + 48);
-    drawStrip(ctx, w, h - stripH + 6, stripH - 10);
-    const realDay = (REAL_STEPS_PER_S * 8e-9 * 86400 * 1e3).toFixed(0);
-    out.innerHTML = tr(
-      `走了 <b>${steps}</b> 步 · 用掉 <b>${steps}</b> 个 ATP · 每步 8 纳米 · 真实的马达每秒约走 100 步，一天能走约 <b>${realDay} 毫米</b>`,
-      `<b>${steps}</b> steps · <b>${steps}</b> ATP used · 8 nm per step · a real motor takes about 100 steps a second, about <b>${realDay} mm</b> a day`,
-    );
-  }
-
-  /** Progress from the start, in two lanes: the motor's cargo, and the same cargo wandering on its own. */
-  function drawStrip(ctx: CanvasRenderingContext2D, w: number, y: number, hh: number) {
-    const x0 = 16;
-    const x1 = w - 16;
-    const mid = (x0 + x1) / 2;
-    const motorSites = cargoX / SITE;
-    const range = Math.max(30, Math.abs(motorSites) * 1.15, Math.abs(freeX) * 1.15);
-    const X = (v: number) => mid + (v / range) * (x1 - mid);
-    ctx.fillStyle = css("--card");
-    ctx.fillRect(0, y - 6, w, hh + 12);
-    ctx.fillStyle = css("--ink");
-    ctx.fillRect(mid - 1, y, 2, hh);
-    const lanes: [number, string, string][] = [
-      [motorSites, css("--membrane"), tr("马达拉着走", "pulled by the motor")],
-      [freeX, "#7a8fa8", tr("没有马达，只靠乱走", "no motor, just wandering")],
-    ];
-    ctx.font = `11px ${FONT}`;
-    lanes.forEach(([v, color, label], i) => {
-      const ly = y + 14 + i * (hh - 18);
-      ctx.strokeStyle = css("--line");
-      ctx.lineWidth = 4;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(x0, ly);
-      ctx.lineTo(x1, ly);
+      ctx.moveTo(side === 1 ? front : movingX, (side === 1 ? trackY : movingY) - 9);
+      ctx.quadraticCurveTo(hingeX + side * 11, hingeY + 25, hingeX, hingeY);
+      for (let i = 1; i <= 4; i++) {
+        const t = i / 4;
+        const mx = hingeX + (cx - hingeX) * (t - 0.125);
+        const my = hingeY + (cy + cargoR - hingeY) * (t - 0.125);
+        ctx.quadraticCurveTo(mx + (i % 2 ? side : -side) * 10, my,
+          hingeX + (cx - hingeX) * t, hingeY + (cy + cargoR - hingeY) * t);
+      }
       ctx.stroke();
-      ctx.fillStyle = css("--muted");
-      ctx.textAlign = "left";
-      ctx.fillText(label, x0, ly - 6);
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(X(v), ly, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "left";
-    ctx.fillText(tr("起点", "start"), mid + 5, y + hh / 2 + 4);
+      ctx.strokeStyle = wash(C.card, 0.45);
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+    }
+    for (let i = 0; i < 2; i++) {
+      const x = i === 0 ? movingX : front;
+      const y = (i === 0 ? movingY : trackY) - 11;
+      const a = (steps + i) % 2 === 0;
+      if (i === 1 && swing >= 0) {
+        ctx.fillStyle = C.energy;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 17, 13, 0, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      domain(ctx, x, y, 32, 25);
+      label(ctx, a ? "A" : "B", x, y, { align: "center", color: C.card, weight: 700, halo: STALK });
+    }
+    // Cargo membrane, with folded proteins inside.
+    const lag = (cargoX - steps * SITE) / SITE;
+    ctx.fillStyle = C.card;
+    circle(ctx, cx, cy, cargoR);
+    ctx.fill();
+    for (let i = 0; i < 7; i++) {
+      const a = i * 2.4 + 0.16 * lag;
+      const d = Math.sqrt(i) * cargoR * 0.27;
+      domain(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d, cargoR * 0.38, cargoR * 0.34);
+    }
+    rim(ctx, cx, cy, cargoR * 2);
+    label(ctx, tr("货物", "Cargo"), cx + cargoR + 10, cy - 10, { weight: 600, halo: false });
+    label(ctx, tr("马达蛋白", "Motor"), hingeX - 26, hingeY + 4, { align: "right", halo: false });
+    ctx.strokeStyle = STALK;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(hingeX - 20, hingeY + 4);
+    ctx.lineTo(hingeX - 5, hingeY + 4);
+    ctx.stroke();
+    label(ctx, tr("微管轨道", "Microtubule"), 12, trackY + 54, { halo: false });
+    label(ctx, tr("相邻落脚点相距 8 纳米", "8 nm between sites"), w - 12, trackY + 54, { align: "right", halo: false });
+    if (swing < 0) {
+      const f = Math.min(1, waiting / Math.min(duration, 0.55));
+      const x = front + (Math.min(96, w * 0.25) + Math.sin(elapsed * 9) * 8) * f;
+      const y = trackY - 12 - (55 + Math.cos(elapsed * 13) * 9) * f;
+      atp(ctx, x, y, 16);
+      label(ctx, "ATP", x + 11, y - 10, { weight: 700, halo: C.water });
+    }
+    drawStrip(ctx, w, h - 91);
+    const letter = steps % 2 ? "B" : "A";
+    const status = swing < 0 ? tr("等 ATP", "Waiting for ATP") : tr(`${letter} 脚向前迈`, `Foot ${letter} swings forward`);
+    label(ctx, status, 13, 18, { weight: 600, halo: false });
+    const summary = tr(
+      `${status} · 走了 <b>${steps}</b> 步，用掉 <b>${steps + Number(swing >= 0)}</b> 个 ATP。真实马达每秒约走 100 步，一天约 69 毫米。`,
+      `${status} · <b>${steps}</b> ${steps === 1 ? "step" : "steps"} · <b>${steps + Number(swing >= 0)}</b> ATP used. A real motor takes about 100 steps a second, or 69 mm a day.`,
+    );
+    if (summary !== last) out.innerHTML = last = summary;
   }
 
-  reset();
+  function drawStrip(ctx: CanvasRenderingContext2D, w: number, y: number) {
+    ctx.fillStyle = C.card;
+    ctx.fillRect(0, y, w, 91);
+    const mid = w / 2;
+    const range = Math.max(12, Math.ceil(Math.max(Math.abs(free), Math.abs(cargoX / SITE)) / 12) * 12);
+    ctx.fillStyle = C.inkSoft;
+    ctx.fillRect(mid - 0.75, y + 22, 1.5, 55);
+    label(ctx, tr("起点", "Start"), mid, y + 14, { align: "center", halo: false });
+    for (let i = 0; i < 2; i++) {
+      const dy = y + 32 + i * 42;
+      const value = i ? free : cargoX / SITE;
+      const x = mid + (value / range) * (mid - 16);
+      label(ctx, i ? tr("只靠乱走", "Wandering") : tr("马达拉着走", "With motor"), 12, dy - 17, { halo: false });
+      ctx.fillStyle = C.line;
+      ctx.fillRect(15, dy - 1.5, w - 30, 3);
+      ctx.fillStyle = i ? C.machine : C.membrane;
+      ctx.fillRect(mid, dy - 2, x - mid, 4);
+      circle(ctx, x, dy, 5.5);
+      ctx.fill();
+    }
+  }
+
+  newWait();
   animate(host, (dt) => {
+    if (!play.isPlaying() && !single) return;
     tick(dt);
     draw();
   });
   draw();
-}
-
-function ease(t: number): number {
-  return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 }

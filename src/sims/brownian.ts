@@ -1,34 +1,81 @@
 // Brownian motion: a large grain jiggling because invisible water molecules
 // keep hitting it. Toggle the water to see the cause.
 
-import { FONT, animate, button, css, readout, row, segmented, stage } from "./lib";
+import { C, animate, button, circle, label, mix, playButton, readout, row, segmented, stage } from "./lib";
+import { bead, sprite, wash } from "./molecular-art";
 import { tr } from "../i18n";
 
-const SMALL = 420;
+const SMALL = 400;
 const MASS = 60;
+
+// The textured grain is a particle shed by pollen, not an entire pollen grain.
+function grainImage() {
+  return sprite(186, (ctx) => {
+    const ochre = mix(C.energy, C.ink, 0.37);
+    const skin = ctx.createRadialGradient(-19, -23, 0, -7, -8, 56);
+    skin.addColorStop(0, mix(C.energy, C.paper, 0.79));
+    skin.addColorStop(0.73, mix(C.energy, C.paper, 0.25));
+    skin.addColorStop(1, ochre);
+    ctx.fillStyle = skin;
+    circle(ctx, 0, 0, 48);
+    ctx.fill();
+    ctx.strokeStyle = ochre;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    for (let i = 0; i < 56; i++) {
+      const a = i * 2.39996;
+      const d = 43 * Math.sqrt(i / 56);
+      const r = 1.2 + 2.5 * Math.abs(Math.cos(i * 5));
+      const x = d * Math.cos(a);
+      const y = d * Math.sin(a);
+      ctx.fillStyle = wash(C.card, 0.57);
+      circle(ctx, x, y + 1.3, r);
+      ctx.fill();
+      ctx.fillStyle = wash(C.ink, 0.33);
+      circle(ctx, x, y, r);
+      ctx.fill();
+    }
+  });
+}
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.56, 440, () => draw(), 0.9);
+  const s = stage(host, 0.56, 440, resize, 0.9);
   const ctl = row(host);
+  const play = playButton(ctl, true);
+  button(ctl, tr("擦掉轨迹", "Clear the trail"), () => { trail = []; draw(); });
   let showWater = false;
   segmented(ctl, "", [
     { label: tr("显微镜里看到的", "What the microscope shows"), value: false },
     { label: tr("如果能看见水分子", "If you could see the water molecules"), value: true },
-  ], false, (v) => (showWater = v));
-  button(ctl, tr("擦掉轨迹", "Clear the trail"), () => (trail = []));
+  ], false, (v) => { showWater = v; draw(); });
   const out = readout(host);
-  out.innerHTML = tr("这粒东西没有任何动力，也没有被风吹，却一刻不停地乱颤。", "Nothing powers this grain and no current pushes it, yet it never stops jittering.");
 
   // Coordinates in a 0..1 × 0..aspect box; velocities per second.
-  const bx = { x: 0.5, y: 0.28, vx: 0, vy: 0, r: 0.045 };
+  const bx = { x: 0.5, y: (s.h - 36) / s.w / 2, vx: 0, vy: 0, r: 0.045 };
   const xs = new Float64Array(SMALL);
   const ys = new Float64Array(SMALL);
   const vxs = new Float64Array(SMALL);
   const vys = new Float64Array(SMALL);
   let trail: [number, number][] = [];
-  const H = () => s.h / s.w;
+  const H = () => (s.h - 36) / s.w;
+  let hit = 0;
+  let hitAngle = 0;
+  const grain = grainImage();
+  const water = bead(C.membrane);
+  let oldH = H();
+
+  function resize() {
+    const h = H();
+    const toY = (y: number) => bx.r + (y - bx.r) * (h - 2 * bx.r) / (oldH - 2 * bx.r);
+    bx.y = toY(bx.y);
+    for (const point of trail) point[1] = toY(point[1]);
+    for (let i = 0; i < SMALL; i++) ys[i] *= h / oldH;
+    oldH = h;
+    draw();
+  }
+
   for (let i = 0; i < SMALL; i++) {
     xs[i] = Math.random();
     ys[i] = Math.random() * H();
@@ -56,6 +103,8 @@ export function mount(el: HTMLElement): void {
         const ny = dy / d;
         const rel = (vxs[i] - bx.vx) * nx + (vys[i] - bx.vy) * ny;
         if (rel < 0) {
+          hit = 0.12;
+          hitAngle = Math.atan2(ny, nx);
           const j = (2 * rel) / (1 + 1 / MASS);
           vxs[i] -= j * nx;
           vys[i] -= j * ny;
@@ -68,9 +117,6 @@ export function mount(el: HTMLElement): void {
     }
     bx.x += bx.vx * dt;
     bx.y += bx.vy * dt;
-    // A gentle pull back to the middle keeps the grain in view.
-    bx.vx += (0.5 - bx.x) * 0.02 * dt;
-    bx.vy += (h / 2 - bx.y) * 0.02 * dt;
     if (bx.x < bx.r || bx.x > 1 - bx.r) bx.vx = -bx.vx;
     if (bx.y < bx.r || bx.y > h - bx.r) bx.vy = -bx.vy;
     bx.x = Math.min(1 - bx.r, Math.max(bx.r, bx.x));
@@ -79,11 +125,12 @@ export function mount(el: HTMLElement): void {
 
   function draw() {
     const { ctx, w, h } = s;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = css("--water");
+    ctx.fillStyle = C.water;
     ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.translate(0, 36);
     if (trail.length > 1) {
-      ctx.strokeStyle = css("--accent");
+      ctx.strokeStyle = C.selfish;
       ctx.globalAlpha = 0.5;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -92,36 +139,43 @@ export function mount(el: HTMLElement): void {
       ctx.globalAlpha = 1;
     }
     if (showWater) {
-      ctx.fillStyle = css("--blue");
-      for (let i = 0; i < SMALL; i++) {
-        ctx.beginPath();
-        ctx.arc(xs[i] * w, ys[i] * w, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.globalAlpha = 0.7;
+      for (let i = 0; i < SMALL; i++) water(ctx, xs[i] * w, ys[i] * w, 4.5);
+      ctx.globalAlpha = 1;
     }
-    ctx.fillStyle = css("--gold");
-    ctx.strokeStyle = "#7a5a12";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(bx.x * w, bx.y * w, bx.r * w, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.font = `11px ${FONT}`;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText(
-      showWater
-        ? tr("水分子画大了上千倍，数量少了无数倍", "water molecules drawn far too big and far too few")
-        : tr("一粒约一微米的小颗粒", "a grain about one micrometre across"),
-      w - 8,
-      h - 8,
-    );
+    const x = bx.x * w;
+    const y = bx.y * w;
+    const r = bx.r * w;
+    grain(ctx, x, y, 2.04 * r);
+    if (showWater && hit > 0) {
+      ctx.strokeStyle = C.membrane;
+      ctx.lineWidth = 3;
+      ctx.globalAlpha = hit / 0.12;
+      ctx.beginPath();
+      ctx.arc(x, y, r + 2, hitAngle - 0.45, hitAngle + 0.45);
+      ctx.stroke();
+    }
+    ctx.restore();
+    const text = showWater
+      ? tr("蓝弧标出水分子撞到的地方", "Blue arc marks a collision")
+      : tr("颗粒直径约 1 微米", "Grain diameter ≈ 1 µm");
+    label(ctx, text, 14, 17, { weight: 600, halo: false });
+    if (previous === text) return;
+    previous = text;
+    out.innerHTML = showWater
+      ? tr("水分子从四面撞来，颗粒就这样被撞得乱颤。", "Water molecules strike from every side and jostle the grain.")
+      : tr("没有水流推它，颗粒还是一刻不停地乱颤。", "No current pushes the grain, yet it keeps jittering.");
   }
 
-  let tick = 0;
+  let previous = "";
+  let elapsed = 0;
   animate(host, (dt) => {
+    if (!play.isPlaying()) return;
+    hit -= dt;
     for (let k = 0; k < 4; k++) physics(dt / 4);
-    if (++tick % 3 === 0) {
+    elapsed += dt;
+    if (elapsed >= 0.05) {
+      elapsed -= 0.05;
       trail.push([bx.x, bx.y]);
       if (trail.length > 400) trail.shift();
     }
