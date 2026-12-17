@@ -101,13 +101,13 @@ ${story(
 )}
 ${bet(
   "redqueen",
-  "A tiny worm can either fertilize itself (much like cloning) or mate with another worm. In 2011, researchers raised populations that could only self-fertilize and populations that could mate, then added a bacterium that makes them ill, and let the bacterium evolve along with them. What happened?",
+  "A tiny worm can either fertilize itself or mate with another worm. In 2011, researchers raised populations that could only self-fertilize and populations that could mate, then added a bacterium that makes them ill, and let the bacterium evolve along with them. What happened?",
   [
     { label: "The two kinds of worm did about the same", reply: "If shuffling were no use, that's what you would expect. But…" },
     { label: "The self-fertilizers did a little worse", reply: "Right direction. In fact it was a lot more than a little…" },
     { label: "The self-fertilizers all died out", reply: "You called it." },
   ],
-  `<p>Every population that could only self-fertilize was extinct within twenty generations; the populations that could mate all survived. When the bacterium was not allowed to evolve, not one self-fertilizing population died out. What killed them wasn't the bacterium itself, but an enemy that kept changing to follow them.</p>`,
+  `<p>Self-fertilisation still involves eggs and sperm, but does not bring in genes from a second individual. In this experiment every population that could only self-fertilize was extinct within twenty generations; the populations that could mate all survived. When the bacterium was not allowed to evolve, not one self-fertilizing population died out. What killed them wasn't the bacterium itself, but an enemy that kept changing to follow them.</p>`,
 )}
 <p>The ratchet and the Red Queen are both still hypotheses; each has experiments and observations behind it, and each has its doubters. Most likely they each deserve some of the credit. The common thread: <strong>shuffling doesn't guarantee better children, but it makes children differ from each other,</strong> so good combinations can be assembled, bad ones can be shed, and no enemy can open them all with one key.</p>`,
     },
@@ -156,7 +156,7 @@ ${bet(
   `<p>Twenty centimetres. According to a study covering two hundred countries, South Korean women born in 1996 are on average about 20 cm taller than those born in 1896. Korean genes barely changed in that century; what changed was the food, the illnesses and the conditions children grew up in.</p>`,
 )}
 ${bridge(
-  `<p>Imagine a bag of mixed seeds: you scatter half in poor soil and half in rich soil. Within each pot some seedlings grow tall and some short, and suppose you could make growing conditions absolutely uniform within each pot, so that all remaining differences in height there came from the seeds’ genes. In that thought experiment heritability within a pot would be 100%. Yet the difference between the two pots comes entirely from the soil.</p>
+  `<p>Randomly divide a bag of mixed seeds between a pot of rich soil and a pot of poor soil. Imagine the light and water within each pot are perfectly uniform, and set aside chance differences in growth. If the remaining differences between seedlings in a pot all come from their genes, heritability within that pot is 100%. The soil can still pull the two pots' average heights far apart.</p>
 <p>${HERITABILITY("Heritability")} tells you how much of the differences within one pot of soil go along with genes. It doesn't tell you what will happen in a different pot, nor how much of any one seedling is "thanks to its genes".</p>`,
 )}`,
     },
