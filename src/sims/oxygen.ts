@@ -1,6 +1,7 @@
 // This is the area of a central slice, not the volume fraction of a sphere.
 // Flattening preserves the slice area and the scale of its cells.
 import { C, arrow, circle, css, label, legend, mix, readout, row, segmented, slider, stage } from "./lib";
+import { sprite } from "./molecular-art";
 import { tr } from "../i18n";
 
 const REACH_MM = 0.15;
@@ -14,7 +15,24 @@ export function mount(el: HTMLElement): void {
   let radius = 0.15;
   let flat = false;
   const pink = css("--cell");
-  const nucleus = mix(pink, C.ink, 0.33);
+  const nucleus = mix(pink, C.ink, 0.5);
+  const cell = sprite(64, (ctx) => {
+    const light = ctx.createRadialGradient(-15, -20, 0, -5, -3, 51);
+    light.addColorStop(0, mix(pink, C.card, 0.6));
+    light.addColorStop(0.65, pink);
+    light.addColorStop(1, mix(pink, C.ink, 0.13));
+    ctx.fillStyle = light;
+    circle(ctx, 0, 0, 47);
+    ctx.fill();
+    ctx.fillStyle = nucleus;
+    circle(ctx, -6, 3, 18);
+    ctx.fill();
+    ctx.fillStyle = C.card + "9c";
+    circle(ctx, -10, -2, 6);
+    ctx.fill();
+    circle(ctx, 18, -21, 4);
+    ctx.fill();
+  });
   const core = mix(C.dead, C.ink, 0.22);
   slider(ctl, {
     label: tr("球半径", "Ball radius"), min: 0.04, max: 0.8, step: 0.01, value: radius,
@@ -23,7 +41,7 @@ export function mount(el: HTMLElement): void {
   });
   segmented(ctl, "", [
     { label: tr("球", "Ball"), value: false },
-    { label: tr("同样多的细胞压成薄片", "Same cells in a sheet"), value: true },
+    { label: tr("同样多的细胞压成薄片", "The same cells pressed into a sheet"), value: true },
   ], false, (v) => { flat = v; draw(); });
   const out = readout(host);
 
@@ -68,24 +86,30 @@ export function mount(el: HTMLElement): void {
           ctx.fillStyle = core;
           ctx.fillRect(cx + x - 0.76 * r, cy + y - 0.76 * r, 1.52 * r, 1.52 * r);
         } else {
-          circle(ctx, cx + x, cy + y, 0.92 * r);
-          ctx.fillStyle = pink;
-          ctx.fill();
-          if (r > 2.2) {
-            circle(ctx, cx + x - r * 0.16, cy + y, 0.38 * r);
-            ctx.fillStyle = nucleus;
-            ctx.fill();
-          }
+          cell(ctx, cx + x, cy + y, 2 * r);
         }
       }
     }
+    // Show the fall in oxygen supply from the surface towards the centre.
+    // The distinct square cells still mark the exact boundary in the model.
+    const penetration = Math.min(ry, REACH_MM * px);
+    const oxygen = flat
+      ? ctx.createLinearGradient(cx, cy - ry, cx, cy + ry)
+      : ctx.createRadialGradient(cx, cy, ry - penetration, cx, cy, ry);
+    if (flat) {
+      oxygen.addColorStop(0, C.water + "60");
+      oxygen.addColorStop(0.5, C.water + "00");
+    } else oxygen.addColorStop(0, C.water + "00");
+    oxygen.addColorStop(1, C.water + "60");
+    ctx.fillStyle = oxygen;
+    ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
     ctx.restore();
-    const depth = Math.min(ry, REACH_MM * px);
+    const depth = Math.min(ry - 6, REACH_MM * px);
     for (const dir of [-1, 1]) {
       const edge = cy + dir * ry;
-      arrow(ctx, cx, edge + dir * 18, cx, edge - dir * (depth - 2), C.membrane, 2.5);
+      arrow(ctx, cx, edge + dir * 18, cx, edge - dir * depth, C.membrane, 2.5);
       if (flat && rx > 70) {
-        for (const x of [cx - 0.62 * rx, cx + 0.62 * rx]) arrow(ctx, x, edge + dir * 18, x, edge - dir * (depth - 2), C.membrane);
+        for (const x of [cx - 0.62 * rx, cx + 0.62 * rx]) arrow(ctx, x, edge + dir * 18, x, edge - dir * depth, C.membrane);
       }
     }
     label(ctx, "O₂", cx + 10, cy - ry - 14, { color: C.membrane, size: 14, weight: 600, halo: false });

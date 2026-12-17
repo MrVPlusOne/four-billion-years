@@ -2,15 +2,46 @@
 // keep hitting it. Toggle the water to see the cause.
 
 import { C, animate, button, circle, label, mix, playButton, readout, row, segmented, stage } from "./lib";
+import { bead, sprite } from "./molecular-art";
 import { tr } from "../i18n";
 
 const SMALL = 400;
 const MASS = 60;
 
+// The textured grain is a particle shed by pollen, not an entire pollen grain.
+function grainImage() {
+  return sprite(186, (ctx) => {
+    const ochre = mix(C.energy, C.ink, 0.37);
+    const skin = ctx.createRadialGradient(-19, -23, 0, -7, -8, 56);
+    skin.addColorStop(0, mix(C.energy, C.card, 0.79));
+    skin.addColorStop(0.73, mix(C.energy, C.paper, 0.25));
+    skin.addColorStop(1, ochre);
+    ctx.fillStyle = skin;
+    circle(ctx, 0, 0, 48);
+    ctx.fill();
+    ctx.strokeStyle = ochre;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    for (let i = 0; i < 56; i++) {
+      const a = i * 2.39996;
+      const d = 43 * Math.sqrt(i / 56);
+      const r = 1.2 + 2.5 * Math.abs(Math.cos(i * 5));
+      const x = d * Math.cos(a);
+      const y = d * Math.sin(a);
+      ctx.fillStyle = C.card + "91";
+      circle(ctx, x, y + 1.3, r);
+      ctx.fill();
+      ctx.fillStyle = C.ink + "55";
+      circle(ctx, x, y, r);
+      ctx.fill();
+    }
+  });
+}
+
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.56, 440, () => draw(), 0.9);
+  const s = stage(host, 0.56, 440, resize, 0.9);
   const ctl = row(host);
   const play = playButton(ctl, true);
   button(ctl, tr("擦掉轨迹", "Clear the trail"), () => { trail = []; draw(); });
@@ -20,7 +51,6 @@ export function mount(el: HTMLElement): void {
     { label: tr("如果能看见水分子", "If you could see the water molecules"), value: true },
   ], false, (v) => { showWater = v; draw(); });
   const out = readout(host);
-
 
   // Coordinates in a 0..1 × 0..aspect box; velocities per second.
   const bx = { x: 0.5, y: (s.h - 36) / s.w / 2, vx: 0, vy: 0, r: 0.045 };
@@ -32,8 +62,20 @@ export function mount(el: HTMLElement): void {
   const H = () => (s.h - 36) / s.w;
   let hit = 0;
   let hitAngle = 0;
-  const ochre = mix(C.energy, C.ink, 0.35);
-  const speck = mix(C.energy, C.card, 0.38);
+  const grain = grainImage();
+  const water = bead(C.membrane);
+  let oldH = H();
+
+  function resize() {
+    const h = H();
+    const toY = (y: number) => bx.r + (y - bx.r) * (h - 2 * bx.r) / (oldH - 2 * bx.r);
+    bx.y = toY(bx.y);
+    for (const point of trail) point[1] = toY(point[1]);
+    for (let i = 0; i < SMALL; i++) ys[i] *= h / oldH;
+    oldH = h;
+    draw();
+  }
+
   for (let i = 0; i < SMALL; i++) {
     xs[i] = Math.random();
     ys[i] = Math.random() * H();
@@ -97,32 +139,14 @@ export function mount(el: HTMLElement): void {
       ctx.globalAlpha = 1;
     }
     if (showWater) {
-      ctx.fillStyle = C.membrane;
-      ctx.globalAlpha = 0.6;
-      ctx.beginPath();
-      for (let i = 0; i < SMALL; i++) {
-        ctx.moveTo(xs[i] * w + 2, ys[i] * w);
-        ctx.arc(xs[i] * w, ys[i] * w, 2, 0, Math.PI * 2);
-      }
-      ctx.fill();
+      ctx.globalAlpha = 0.7;
+      for (let i = 0; i < SMALL; i++) water(ctx, xs[i] * w, ys[i] * w, 4.5);
       ctx.globalAlpha = 1;
     }
     const x = bx.x * w;
     const y = bx.y * w;
     const r = bx.r * w;
-    ctx.fillStyle = speck;
-    ctx.strokeStyle = ochre;
-    ctx.lineWidth = 1.5;
-    circle(ctx, x, y, r);
-    ctx.fill();
-    ctx.stroke();
-    for (let i = 0; i < 18; i++) {
-      const a = i * 2.39996;
-      const d = r * 0.8 * Math.sqrt(i / 18);
-      circle(ctx, x + d * Math.cos(a), y + d * Math.sin(a), r * (0.055 + (i % 3) * 0.025));
-      ctx.fillStyle = i % 3 ? C.energy : ochre;
-      ctx.fill();
-    }
+    grain(ctx, x, y, 2.04 * r);
     if (showWater && hit > 0) {
       ctx.strokeStyle = C.membrane;
       ctx.lineWidth = 3;
