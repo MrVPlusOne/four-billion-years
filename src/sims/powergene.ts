@@ -47,7 +47,6 @@ export function mount(el: HTMLElement): void {
   function draw() {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
-    ctx.clearRect(0, 0, w, h);
     const V = (Math.PI * d ** 3) / 6;
     const area = Math.PI * d * d;
     const copies = Math.max(1, Math.round(area / PATCH));
@@ -62,9 +61,9 @@ export function mount(el: HTMLElement): void {
     // Keep both models at the same scale, and every count in the same row.
     ctx.fillStyle = C.water; ctx.fillRect(0, 0, w, h);
     const half = w / 2;
-    const rMax = Math.min(half * 0.41, (h - 224) / 2);
+    const rMax = Math.min(half * 0.41, (h - 235) / 2);
     const r = rMax * (0.26 + 0.74 * Math.log(d) / Math.log(D_MAX));
-    const y = (h - 142) / 2;
+    const y = (h - 151) / 2;
     const bx = half / 2, ex = bx + half;
     const title = { size: narrow ? 14 : 16, weight: 600, align: "center", halo: false } as const;
     label(ctx, tr("电池在外皮", "Battery in the skin"), bx, 20, title);
@@ -92,7 +91,7 @@ export function mount(el: HTMLElement): void {
       for (let orbit = r - length * 0.49; orbit > r * 0.32 + length * 0.27 && remaining; orbit -= length * 0.65) {
         const count = Math.min(remaining, Math.floor(2 * Math.PI * orbit / (length + 3)));
         for (let i = 0; i < count; i++) {
-          const a = 2 * Math.PI * i / count + orbit;
+          const a = 2 * Math.PI * i / count + orbit / r;
           mito(ctx, ex + orbit * Math.cos(a), y + orbit * Math.sin(a), length, length * 0.5, a + Math.PI / 2, 0, length >= 14);
         }
         remaining -= count;

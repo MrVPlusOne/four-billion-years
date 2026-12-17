@@ -16,7 +16,7 @@ const WATER = C.membrane;
 const ENZYME = C.machine;
 const COAT = C.ok;
 const PEA = mix(C.ok, C.paper, 0.83);
-const TE = C.selfish;
+const TE = mix(C.selfish, C.ink, 0.1);
 /** Phase boundaries, in seconds: filling, taking up water, drying. */
 const FILL = 7;
 const SWELL = 10;
@@ -238,7 +238,8 @@ export function mount(el: HTMLElement): void {
     const mid = narrow ? w / 2 : lx + width / 2;
     const fy = narrow ? h - 18 : h * 0.47;
     stepDots(ctx, phase, 3, mid - 57, fy);
-    const title = phase === 1 ? tr("糖运入", "Filling") : phase === 2 ? tr("吸水", "Water uptake") : tr("变干", "Drying");
+    const title = t >= DRY ? tr("已干燥", "Dry seed")
+      : phase === 1 ? tr("糖运入", "Filling") : phase === 2 ? tr("吸水", "Water uptake") : tr("变干", "Drying");
     label(ctx, title, mid - 26, fy, { weight: 600, size: 14, halo: false });
 
     const starch = arrived - sugars.length;

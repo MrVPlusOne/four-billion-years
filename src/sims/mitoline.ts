@@ -1,9 +1,11 @@
 // Follow the first child's ten copies, then pull back to its place in the grid.
-import { FONT, NARROW, Stage, animate, button, C, circle, easeInOut as ease, legend, lineChart, playButton, readout, row, segmented, stage } from "./lib";
+import { NARROW, Stage, animate, button, C, circle, easeInOut as ease, label, legend, lineChart, mix, playButton, readout, row, segmented, stage, stepDots, stepText } from "./lib";
 import { tr } from "../i18n";
 import { CELLS, Mode, MitoWorld, PER_CELL, fitness, makeMitoWorld, meanFitness, mitoGeneration, totalSelfish } from "./mitoline-model";
 import { COL, capsulePath, lerp } from "./cell-kit";
 
+const WEAK = mix(COL.host, C.dead, 0.32);
+const SICK = mix(COL.host, C.dead, 0.58);
 const GREEN = C.ok;
 const RED = C.selfish;
 const COLS = 6;
@@ -108,9 +110,14 @@ export function mount(el: HTMLElement): void {
     }
     if (pull < 1) {
       drawBirth(s, birth, time, pull, { x: 8 + cw / 2, y: 8 + ch / 2, r: rad });
-      describe(time < 2.25 ? tr("父亲有一颗红的，母亲一颗也没有。", "The father has one red mitochondrion. The mother has none.")
-        : both ? tr("红的也复制了一份，跟母亲传来的五颗绿的进了同一个细胞。", "A copy of the red one joins the five green ones from the mother.")
-        : tr("十颗都从母亲这里来。父亲那颗红的没能传过去。", "All ten come from the mother. The red one stays behind."));
+      const phase = time < 0.7 ? 1 : time < 4.15 ? 2 : 3;
+      stepDots(ctx, phase, 3, W / 2, 15);
+      const action = phase === 1 ? tr("父亲有一颗红的，母亲一颗也没有。", "Only the father has a red mitochondrion.")
+        : phase === 2 ? (both ? tr("父母各传来五颗，留意最后那颗红的。", "Five copies from each parent. Watch the last red one.")
+          : tr("十颗都从母亲这里来。", "All ten copies come from the mother."))
+        : both ? tr("孩子也有了一颗红的。", "The child now has a red copy too.")
+          : tr("父亲那颗红的没能传过去。", "The father’s red copy stayed behind.");
+      describe(stepText(phase, 3) + " · " + action);
       return;
     }
 
@@ -136,12 +143,12 @@ export function mount(el: HTMLElement): void {
     const prev = time;
     time += dt;
     if (time >= PULL_BACK + 1) {
-      if (prev >= PULL_BACK + 1 && since >= 0.35 && since + dt < (w.generation === 1 ? 1.2 : 0.55)) { since += dt; return; }
+      const settled = prev >= PULL_BACK + 1 && since >= 0.35;
       since += dt;
       if (since >= (w.generation === 1 ? 1.2 : 0.55)) {
         since = 0;
         advance();
-      }
+      } else if (settled) return;
     }
     draw();
   });
@@ -151,7 +158,7 @@ export function mount(el: HTMLElement): void {
 function drawBirth(s: Stage, birth: Birth, time: number, pull: number, target: Cell) {
   const { ctx, w: width, h: height } = s;
   const { mother, father, child, both, slots } = birth;
-  const r = Math.min(width * 0.17, height * 0.15);
+  const r = Math.min(width * 0.17, height * 0.14, height * 0.29 - 50);
   const mid = width / 2;
   const offset = Math.min(width / 4, height * 0.4);
   const mom = { x: mid + offset, y: height * 0.29, r };
@@ -160,13 +167,11 @@ function drawBirth(s: Stage, birth: Birth, time: number, pull: number, target: C
   const paternal = C.machine;
   ctx.save();
   ctx.globalAlpha = Math.max(0, 1 - 2 * pull);
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = `600 ${width < NARROW ? 13 : 15}px ${FONT}`;
-  ctx.fillStyle = C.ink;
-  ctx.fillText(both ? tr("母亲传来 5 颗", "5 from mother") : tr("母亲传来 10 颗", "10 from mother"), mom.x, mom.y - r - 23);
-  ctx.fillText(both ? tr("父亲传来 5 颗", "5 from father") : tr("父亲传来 0 颗", "0 from father"), dad.x, dad.y - r - 23);
-  ctx.fillText(tr("孩子", "Child"), mid, height * 0.73 + r + 20);
+  const names = { align: "center", size: width < NARROW ? 13 : 15, weight: 600, halo: false } as const;
+  const titleY = Math.max(35, mom.y - r - 18);
+  label(ctx, both ? tr("母亲传来 5 颗", "5 from mother") : tr("母亲传来 10 颗", "10 from mother"), mom.x, titleY, names);
+  label(ctx, both ? tr("父亲传来 5 颗", "5 from father") : tr("父亲传来 0 颗", "0 from father"), dad.x, titleY, names);
+  label(ctx, tr("孩子", "Child"), mid, height * 0.73 + r + 20, names);
   ctx.setLineDash([4, 5]);
   ctx.lineWidth = 1.5;
   for (const parent of both ? [mom, dad] : [mom]) {
@@ -232,7 +237,7 @@ function drawCell(ctx: CanvasRenderingContext2D, cell: Cell, mitos: boolean[], d
   const { x, y, r } = cell;
   const f = mitos.length ? fitness(mitos) : 1;
   circle(ctx, x, y, r);
-  ctx.fillStyle = f > 0.7 ? COL.host : f > 0.4 ? "#ece4d6" : "#ddd8cf";
+  ctx.fillStyle = f > 0.7 ? COL.host : f > 0.4 ? WEAK : SICK;
   ctx.fill();
   ctx.strokeStyle = f > 0.4 ? COL.hostEdge : COL.dead;
   ctx.lineWidth = 1.6;

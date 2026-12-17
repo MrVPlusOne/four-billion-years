@@ -46,7 +46,7 @@ export function mount(el: HTMLElement): void {
     }
     const k1 = ease(Math.min(1, p));
     const k2 = ease(Math.max(0, p - 1));
-    const U = Math.min((w - 38) * 0.355, (h - 108) / 2.4);
+    const U = Math.min((w - 38) * 0.355, (h - 130) / 2.4);
     const cx = w / 2 - k2 * U * 0.28;
     const cy = (h - 24) / 2;
     // The chloroplast sits right of centre; everything is built around it.
@@ -154,11 +154,10 @@ export function mount(el: HTMLElement): void {
       }
     ctx.restore();
 
-    const count = p < 0.6 ? 2 : 4;
+    const count = step === 0 ? 2 : 4;
     const name = step === 2 ? tr("顶质体", "Apicoplast") : tr("叶绿体", "Chloroplast");
     const hostName = step === 0 ? tr("藻类", "Alga") : step === 1 ? tr("新宿主", "New host") : tr("疟原虫", "Malaria parasite");
     label(ctx, hostName, w / 2, 41, { align: "center", size: 14, weight: 600, halo: C.water });
-    // The envelope in the detail key has the same order as the nested outlines.
     const lineX = w / 2;
     const y = h - 49;
     ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.5;

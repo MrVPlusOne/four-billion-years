@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { animate, button, C, circle, FONT, lineChart, playButton, randn, readout, row, segmented, stage } from "./lib";
+import { animate, button, C, circle, label, lineChart, playButton, randn, readout, row, segmented, stage } from "./lib";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -39,10 +39,8 @@ export function mount(el: HTMLElement): void {
   function draw() {
     const { ctx, w, h } = s;
     ctx.fillStyle = C.water; ctx.fillRect(0, 0, w, h);
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = `13px ${FONT}`;
-    ctx.fillStyle = C.ink;
-    ctx.fillText(tr("一方越多，另一方越难生产", "Each slows production of the other"), w / 2, 20);
+    label(ctx, tr("一方越多，另一方越难生产", "Each slows production of the other"), w / 2, 20,
+      { align: "center", size: 13, halo: false });
     ctx.lineCap = "round";
     const plot = { x: 42, y: 145, w: w - 66, h: h - 180 };
     const xmax = Math.max(40, as.length - 1);
@@ -65,9 +63,7 @@ export function mount(el: HTMLElement): void {
       if (pulse && target === name) {
         circle(ctx, x, y, 29); ctx.stroke();
       }
-      ctx.font = `600 14px ${FONT}`;
-      ctx.fillStyle = C.ink;
-      ctx.fillText(`${name}  ${Math.round(v * 100)}%`, x, y + 41);
+      label(ctx, `${name}  ${Math.round(v * 100)}%`, x, y + 41, { align: "center", size: 14, weight: 600, halo: false });
       for (let i = 1; i < pulses.length; i++) {
         if (pulses[i] !== name) continue;
         const from = i - 1;
@@ -78,17 +74,19 @@ export function mount(el: HTMLElement): void {
         ctx.globalAlpha = 1;
         ctx.fillRect(plot.x + from * dx, plot.y - 6, (i - from) * dx, 3);
         if ((i - from) * dx > 12) {
-          ctx.font = `600 11px ${FONT}`; ctx.fillStyle = C.ink;
-          ctx.fillText(name, plot.x + (from + i) * dx / 2, plot.y - 15);
+          label(ctx, name, plot.x + (from + i) * dx / 2, plot.y - 15, { align: "center", size: 11, weight: 600, halo: false });
         }
       }
     }
     lineChart(ctx, plot, [{ data: as, color: C.membrane, width: 2.5 }, { data: bs, color: C.selfish, width: 2.5 }], {
       xmax, ymin: 0, ymax: 1, yTicks: [0, 0.5, 1], yFmt: v => `${100 * v}%`, xLabel: tr("时间 →", "Time →"),
     });
-    for (const [v, colour] of [[a, C.membrane], [b, C.selfish]] as const) {
-      circle(ctx, plot.x + (as.length - 1) * dx, plot.y + (1 - v) * plot.h, 4);
+    const x = plot.x + (as.length - 1) * dx;
+    for (const [name, v, colour] of [["A", a, C.membrane], ["B", b, C.selfish]] as const) {
+      const y = plot.y + (1 - v) * plot.h;
+      circle(ctx, x, y, 4);
       ctx.fillStyle = colour; ctx.fill();
+      if (Math.abs(a - b) * plot.h > 16) label(ctx, name, x + 7, y, { weight: 600, halo: C.water });
     }
     const status = pulse ? tr(`正在推 ${target}`, `Pulsing ${target}`) : tr("外力已撤", "Pulse off");
     const msg = `${status} · A ${Math.round(a * 100)}% · B ${Math.round(b * 100)}%`;

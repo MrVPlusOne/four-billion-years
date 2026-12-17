@@ -3,7 +3,7 @@
 // wrinkled only if both of its copies are the broken kind. Make seeds one at a
 // time to watch the shuffle, then fast-forward to see the 3 : 1 emerge.
 
-import { C, FONT, NARROW, animate, button, easeInOut as ease, label, mix, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { C, NARROW, animate, button, easeInOut as ease, label, mix, readout, reducedMotion, row, segmented, stage } from "./lib";
 import { tr } from "../i18n";
 import { lerp } from "./cell-kit";
 
@@ -11,6 +11,9 @@ const ROUND = C.ok;
 const WRINKLED = C.selfish;
 const PEA = mix(ROUND, C.paper, 0.44);
 const PEA_DARK = ROUND;
+const WRINKLED_FILL = mix(WRINKLED, C.paper, 0.6);
+const R_CARD = mix(ROUND, C.ink, 0.19);
+const BROKEN_CARD = mix(WRINKLED, C.ink, 0.1);
 
 /** A copy of the gene: true for the working (round) version. */
 type Copy = boolean;
@@ -38,6 +41,8 @@ export function mount(el: HTMLElement): void {
       return;
     }
     making = { pick, t: 0 };
+    const letters = pick.map((j, i) => parents[i][j] ? "R" : "r");
+    out.textContent = tr(`左边给出 ${letters[0]}，右边给出 ${letters[1]}。`, `The left plant gives ${letters[0]}, the right plant gives ${letters[1]}.`);
     make.disabled = fast.disabled = true;
   }, "btn-primary");
   const fast = button(ctl, tr("加 1000 颗", "+1,000"), () => {
@@ -108,15 +113,12 @@ export function mount(el: HTMLElement): void {
       ctx.beginPath(); ctx.ellipse(36, 5, 11, 5, 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
       pea(ctx, px[p], py, pr, !(pair[0] || pair[1]), p * 3);
-      ctx.font = `${fs}px ${FONT}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "alphabetic";
-      ctx.fillStyle = C.inkSoft;
-      ctx.fillText(tr(p === 0 ? "一株" : "另一株", p === 0 ? "one plant" : "the other"), px[p], py - pr - 6);
+      label(ctx, p === 0 ? tr("一株", "One plant") : tr("另一株", "The other"), px[p], py - pr - 12,
+        { size: fs, align: "center", color: C.inkSoft, halo: false });
       for (let i = 0; i < 2; i++) {
-        const chosen = making && making.pick[p] === i;
-        const glow = chosen ? Math.min(1, making!.t / 0.3) : 0;
-        card(ctx, cardX(p, i), cardY, cardW, cardH, pair[i], fs, glow > 0 && making!.t < 0.45 ? 1 : 0, glow > 0 && making!.t >= 0.45 ? 0.35 : 1);
+        const chosen = making?.pick[p] === i;
+        const moving = !!making && chosen && making.t >= 0.45;
+        card(ctx, cardX(p, i), cardY, cardW, cardH, pair[i], fs, chosen && !moving, moving ? 0.35 : 1);
       }
     }
     // The pea being made: one copy flies in from each parent.
@@ -128,7 +130,7 @@ export function mount(el: HTMLElement): void {
         const sx = cardX(p, making.pick[p]);
         const tx = cx + (p === 0 ? -cardW - 3 : 3);
         const ty = cy + cr + 10;
-        card(ctx, lerp(sx, tx, k * k), lerp(cardY, ty, 1 - (1 - k) ** 2), cardW, cardH, copies[p], fs, 0, 1);
+        card(ctx, lerp(sx, tx, k * k), lerp(cardY, ty, 1 - (1 - k) ** 2), cardW, cardH, copies[p], fs);
       }
       if (making.t > 1.05) {
         const grow = ease((making.t - 1.05) / 0.4);
@@ -145,8 +147,8 @@ export function mount(el: HTMLElement): void {
       ctx.restore();
     } else {
       pea(ctx, cx, cy, cr, !(last.a || last.b), 7);
-      card(ctx, cx - cardW - 3, cy + cr + 10, cardW, cardH, last.a, fs, 0, 1);
-      card(ctx, cx + 3, cy + cr + 10, cardW, cardH, last.b, fs, 0, 1);
+      card(ctx, cx - cardW - 3, cy + cr + 10, cardW, cardH, last.a, fs);
+      card(ctx, cx + 3, cy + cr + 10, cardW, cardH, last.b, fs);
     }
     label(ctx, tr("每株随机给一份", "One draw per plant"), cx, cy - cr - 13, { align: "center", halo: C.water });
 
@@ -197,23 +199,19 @@ function coin(): number {
 }
 
 /** A gene copy as a small card: a working copy (round) or a broken one (wrinkled). */
-function card(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, good: Copy, fs: number, glow: number, alpha: number): void {
+function card(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, good: Copy, fs: number, selected = false, alpha = 1): void {
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 6);
-  ctx.fillStyle = good ? ROUND : WRINKLED;
+  ctx.fillStyle = good ? R_CARD : BROKEN_CARD;
   ctx.fill();
-  if (glow) {
+  if (selected) {
     ctx.strokeStyle = C.ink;
     ctx.lineWidth = 3;
     ctx.stroke();
   }
-  ctx.fillStyle = C.card;
-  ctx.font = `600 ${fs}px ${FONT}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(good ? "R" : "r", x + w / 2, y + h / 2 + 1);
+  label(ctx, good ? "R" : "r", x + w / 2, y + h / 2, { size: fs, weight: 600, align: "center", color: C.card, halo: false });
   ctx.restore();
 }
 
@@ -231,7 +229,7 @@ function pea(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, wri
     else ctx.lineTo(px, py);
   }
   ctx.closePath();
-  ctx.fillStyle = wrinkled ? mix(WRINKLED, C.paper, 0.6) : PEA;
+  ctx.fillStyle = wrinkled ? WRINKLED_FILL : PEA;
   ctx.fill();
   ctx.strokeStyle = wrinkled ? WRINKLED : PEA_DARK;
   ctx.lineWidth = 1.2;
