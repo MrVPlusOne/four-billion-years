@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { animate, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, stepText } from "./lib";
+import { animate, button, C, easeInOut, label, mix, readout, reducedMotion, row, segmented, stepText } from "./lib";
 import { proteinSurface, sphere } from "./protein-surface";
 import { molecularFigure } from "./molecular-drawing-kit";
 
@@ -13,105 +13,172 @@ const original = "AUGGCUUAUGGAUAA";
 const complement: Record<string, string> = { A: "U", U: "A", C: "G", G: "C" };
 type Figure = ReturnType<typeof molecularFigure>;
 const left = 137, right = 203, pitch = (right - left) / 3;
-const tipY = 105;
+const tipY = 119;
+const stripY = 214;
+
+type Action = "deliver" | "pair" | "join" | "advance" | "release";
+type Step = { action: Action; index: number; title: string; detail: string };
+
+function reading(seq: string) {
+  const codons = seq.match(/.../g)!;
+  const steps: Step[] = [];
+  for (const [index, codon] of codons.entries()) {
+    if (codon === "UAA") {
+      steps.push({ index, action: "release",
+        title: tr("读到 UAA，释放蛋白质链", "The ribosome releases the chain"),
+        detail: tr("UAA 是终止密码子。核糖体松开蛋白质链。", "UAA is a stop codon. The ribosome releases the protein chain.") });
+      break;
+    }
+    const [zh, en, short] = words[codon];
+    const match = [...codon].map(c => complement[c]).join("");
+    steps.push({ index, action: "deliver",
+      title: tr(`搬运工带来${zh}（${short}）`, `A carrier brings ${en} (${short})`),
+      detail: index === 0
+        ? tr("转运 RNA 就是搬运工。上端的绿色椭圆是氨基酸，下端有三个字母。", "Transfer RNA carries an amino acid (the green oval) at one end and has three letters at the other.")
+        : tr(`右边的搬运工带来了新的氨基酸，左边的还挂着${index === 1 ? "甲硫氨酸" : "蛋白质链"}。`,
+             `The new carrier arrives on the right. The left one still holds ${index === 1 ? "methionine" : "the protein chain"}.`) });
+    steps.push({ index, action: "pair",
+      title: tr(`${match} 和密码子 ${codon} 配对`, `${match} pairs with the codon ${codon}`),
+      detail: index === 0
+        ? tr("AUG 是起点。沿着竖线看，A 和 U 配对，G 和 C 配对。", "AUG marks the start. The lines link A with U and G with C.")
+        : tr("右边的三个字母也对上了。现在，两个搬运工并排停在核糖体里。", "All three letters pair up. The two carriers now sit side by side.") });
+    // The first carrier starts on the left. Only subsequent deliveries add a bond.
+    if (!index) continue;
+    steps.push({ index, action: "join",
+      title: tr(index === 1 ? "两个氨基酸连成一条短链" : "蛋白质链又长了一节",
+                index === 1 ? "Two amino acids form a short chain" : "The chain gains an amino acid"),
+      detail: tr("橙圈标出新形成的肽键。整条链挂到了右边，左边空了。", "The orange ring marks the new peptide bond. The right carrier now holds the whole chain.") });
+    steps.push({ index, action: "advance",
+      title: tr("纸带左移三个字母", "The strip moves three letters left"),
+      detail: index === codons.length - 1
+        ? tr("只剩一个 A，凑不成密码子。这一段里没有读到终止信号。", "One A is left over. There’s no stop codon in this stretch.")
+        : tr(`空搬运工离开，挂着链的搬运工移到左边，右边露出 ${codons[index + 1]}。`,
+             `The empty carrier leaves. The one holding the chain slides left, making room at ${codons[index + 1]}.`) });
+  }
+  return { seq, codons, steps };
+}
 
 export function mount(el: HTMLElement, data: DOMStringMap) {
   if (data.view === "centre") return centre(el);
-  const f = molecularFigure(el, 332, tr("两瓣核糖体夹着信使 RNA。左边的转运 RNA 把链交给右边的，空手离开。", "Messenger RNA runs between the two halves of a ribosome. The left transfer RNA hands the chain to the one on the right and leaves empty."));
-  const controls = row(f.host);
+  const f = molecularFigure(el, 374, tr("转运 RNA 的三个字母和信使 RNA 上的密码子配对。核糖体把它带来的氨基酸接到蛋白质链上。", "A transfer RNA pairs its three letters with a codon on the messenger RNA. The ribosome joins its amino acid to the protein chain."));
   f.ctx.canvas.style.background = C.paper;
-  let inserted = false, clock = 0, target = 0;
-  let seq = original, codons = seq.match(/.../g)!;
+  const shell = ribosome(f);
   const still = reducedMotion();
-  const play = playButton(controls, false, (on) => {
-    if (on && clock === 5) clock = 0;
-    target = on ? 5 : clock;
-  });
-  button(controls, tr("读一组", "Read one"), () => {
-    const next = target < 5 ? Math.floor(target) + 1 : Math.floor(clock) + 1;
-    play.set(true);
-    target = next > 5 ? 1 : next;
-    if (still) { clock = target; play.set(false); f.redraw(); }
-  });
-  button(controls, tr("↺ 重来", "↺ Restart"), restart);
+  let tape = reading(original);
+  let position = 0, progress = 1;
+  const controls = row(f.host);
+  const back = button(controls, tr("上一步", "Back"), () => show(position - 1));
+  const next = button(controls, tr("下一步", "Next step"), () => {
+    if (progress === 1) show(position + 1, true);
+  }, "btn-primary");
+  button(controls, tr("↺ 重来", "↺ Restart"), () => show(0));
   segmented(row(f.host), "", [
     { label: tr("原来的纸带", "Original strip"), value: false },
     { label: tr("第四格插入 U", "Insert U at position 4"), value: true },
-  ], false, (v) => { inserted = v; restart(); });
-  function restart() {
-    clock = 0;
-    seq = inserted ? original.slice(0, 3) + "U" + original.slice(3) : original;
-    codons = seq.match(/.../g)!;
-    play.set(false);
-    f.redraw();
-  }
-  const shell = ribosome(f);
-  let last = "";
+  ], false, inserted => {
+    // Compare the same moment on both strips, including their different endings.
+    const atEnd = position === tape.steps.length - 1;
+    tape = reading(inserted ? original.slice(0, 3) + "U" + original.slice(3) : original);
+    show(atEnd ? tape.steps.length - 1 : Math.min(position, tape.steps.length - 1));
+  });
   const out = readout(f.host);
   out.setAttribute("aria-live", "polite");
+  function show(i: number, forward = false) {
+    position = i;
+    progress = forward && !still ? 0 : 1;
+    back.disabled = i === 0;
+    next.disabled = i === tape.steps.length - 1;
+    const { title, detail } = tape.steps[i];
+    out.textContent = `${stepText(i + 1, tape.steps.length)} · ${detail}`;
+    f.ctx.canvas.ariaDescription = `${title}. ${detail}`;
+    f.redraw();
+  }
+  show(0);
   f.drawWith(() => {
-    // At rest keep the word just read in view, with its chain still attached.
-    const step = Math.max(0, Math.ceil(clock) - 1), t = clock - step;
-    const word = codons[step], stop = word === "UAA";
-    const arrival = ease(t, 0, step ? 0.22 : 0.55), transfer = ease(t, 0.31, 0.49);
-    const shift = step && !stop ? ease(t, 0.74, 0.91) : 0;
-    const exit = ease(t, 0.82, 1);
-    const joined = step + (!stop && (step ? transfer > 0 : arrival === 1) ? 1 : 0);
-    const currentX = step ? right - 3 * pitch * shift : left;
-    shell(Math.sin(Math.PI * shift), Math.sin(Math.PI * transfer));
-    strip(f, seq, step, currentX, inserted);
-    if (step) {
-      f.ctx.globalAlpha = 1 - exit;
-      carrier(f, left - 3 * pitch * shift - 54 * exit, -30 * exit, 10, codons[step - 1], transfer === 0);
-      f.ctx.globalAlpha = 1;
-    }
-    const dx = step ? 86 * (1 - arrival) : -19 * (1 - arrival);
-    const dy = (step ? -32 : -13) * (1 - arrival) - 8 * Math.sin(Math.PI * arrival);
-    const incomingTip = step ? -10 + 20 * shift : 10;
-    if (!stop) carrier(f, currentX + dx, dy, incomingTip, word, true);
-    if (step) {
-      // The old terminal bead swaps its carrier bond for a peptide bond.
-      // Keep the entire upstream chain attached to that bead as the strip moves.
-      const x = stop ? left + 10 - 28 * transfer : left + 10 + 16 * transfer - 39 * shift;
-      const y = tipY - (stop ? 22 : 25) * transfer + 3 * shift;
-      if (!stop && transfer > 0) bond(f, x, y, currentX + incomingTip, tipY);
-      f.line([[x, y], [x - 23 * (step - 1), y - 22 * (step - 1)]], f.green, 4);
-      for (let i = 0; i < step; i++) bead(f, x - 23 * i, y - 22 * i, words[codons[step - i - 1]][2]);
-    }
-    if (!stop) bead(f, currentX + dx + incomingTip, tipY + dy, words[word][2]);
-    const name = stop ? tr("终止", "stop") : tr(words[word][0], words[word][1]);
-    label(f.ctx, `${word} → ${name}`, 170, 267, { size: 14, weight: 600, align: "center" });
-    const action = stop && transfer ? tr("链松开了，空搬运工离开。", "The chain comes free. Its carrier leaves.")
-      : stop ? tr("没有搬运工给 UAA 送货。", "No carrier brings a bead for UAA.")
-      : clock === 5 ? tr("只剩一个 A，还没读到终止。", "One A left over. No stop signal yet.")
-      : !step && !arrival ? tr("搬运工带来第一颗珠子。", "A carrier brings the first bead.")
-      : !step ? tr("第一颗珠子留在搬运工上。", "The first bead stays on its carrier.")
-      : !transfer ? tr("左边挂着链，右边带来一颗新珠子。", "A chain on the left, a new bead on the right.")
-      : !shift ? tr("接上了！整条链挂在右边。", "Joined! The right carrier now holds the chain.")
-      : tr("纸带移过三格，空搬运工离开。", "The strip shifts. The empty carrier leaves.");
-    f.text(action, 170, 318, 12);
-    const key = `${inserted}/${step}/${joined}/${action}`;
-    if (last === key) return;
-    last = key;
-    const made = codons.slice(0, joined).map(c => tr(words[c][0], words[c][2]));
-    const chain = made.join(" · ");
-    const status = !joined ? tr("从 AUG 开始读。", "Start at AUG.")
-      : joined === 1 ? tr("第一颗是甲硫氨酸。", "Methionine comes first.")
-      : stop && transfer ? tr(`链已释放：${chain}`, `Released: ${chain}`)
-      : tr(`已接上：${chain}`, `Joined so far: ${chain}`);
-    out.textContent = `${stepText(step + 1, 5)} · ${status}`;
-    f.ctx.canvas.ariaDescription = `${word} → ${name}. ${action}`;
+    const step = tape.steps[position];
+    label(f.ctx, step.title, 170, 17, { size: 15, weight: 600, align: "center" });
+    f.ctx.translate(0, 26);
+    const t = easeInOut(progress);
+    const shift = step.action === "advance" ? t : 0;
+    shell(Math.sin(Math.PI * shift));
+    strip(f, tape, step, shift);
+    translate(f, tape.codons, step, t);
   });
-  animate(f.host, (dt) => {
-    if (clock >= target) return;
-    clock = Math.min(target, clock + dt / (clock < 1 ? 1.2 : 3));
-    if (clock === target) play.set(false);
+  animate(f.host, dt => {
+    if (progress === 1) return;
+    progress = Math.min(1, progress + dt / 0.8);
     f.redraw();
   });
 }
 
-function ease(t: number, start: number, end: number) {
-  return easeInOut((t - start) / (end - start));
+// Draw each step from the same two binding sites. On the first delivery the
+// carrier goes straight to the left site, so there is no handover or shift.
+function translate(f: Figure, codons: string[], { index, action }: Step, t: number) {
+  const release = action === "release";
+  const shift = action === "advance" ? t : 0;
+  const transfer = action === "join" ? t : action === "advance" ? 1 : 0;
+  const leave = release ? t : shift;
+  if (index) {
+    f.ctx.globalAlpha = 1 - leave;
+    carrier(f, left - (right - left) * shift - 22 * leave, -18 * leave, 10, codons[index - 1], !transfer && !leave, false);
+    f.ctx.globalAlpha = 1;
+  }
+
+  const arrival = action === "deliver" ? t : 1;
+  const pairing = action === "deliver" ? 0 : action === "pair" ? t : 1;
+  const x = index ? right - (right - left) * shift + 76 * (1 - arrival) : left;
+  const dy = -26 * (1 - pairing) - 16 * (1 - arrival);
+  const offset = index ? 10 - 20 * (pairing - shift) : 10;
+  if (!release) {
+    f.ctx.globalAlpha = arrival;
+    carrier(f, x, dy, offset, codons[index], true, action !== "advance");
+    f.ctx.globalAlpha = 1;
+  }
+
+  // Keep the old chain intact as its last amino acid changes partners.
+  const endX = release ? left + 10 - 18 * t : left + 10 + 13 * transfer - 41 * shift;
+  const endY = tipY - (release ? 29 * t : 31 * transfer - 7 * shift);
+  if (transfer) {
+    if (shift) f.line([[endX, endY], [x + offset, tipY]], f.green, 4);
+    else bond(f, endX, endY, x + offset, tipY);
+  }
+  if (index > 1) f.line([[endX, endY], [endX - 28 * (index - 1), endY - 24 * (index - 1)]], f.green, 4);
+  for (let i = 0; i < index; i++) aminoAcid(f, endX - 28 * i, endY - 24 * i, words[codons[index - i - 1]][2]);
+  if (!release) {
+    f.ctx.globalAlpha = arrival;
+    aminoAcid(f, x + offset, tipY + dy, words[codons[index]][2]);
+    f.ctx.globalAlpha = 1;
+  }
+  if (t === 1) annotate(f, action, index);
+}
+
+function annotate(f: Figure, action: Action, index: number) {
+  const { ctx } = f;
+  function pointer(points: number[][], color: string) {
+    f.line(points, C.paper, 3);
+    f.line(points, color, 1.5);
+  }
+  if (action === "deliver") {
+    const tip = (index ? right : left) + 10;
+    pointer([[tip + 19, 93], [233, 83], [246, 83]], f.green);
+    label(ctx, tr("氨基酸", "Amino acid"), 250, 83, { color: f.green, weight: 600 });
+    pointer([[tip + 1, 112], [233, 126], [246, 126]], f.blue);
+    label(ctx, tr("转运 RNA", "Transfer RNA"), 250, 126, { color: f.blue, weight: 600 });
+  } else if (action === "pair") {
+    const edge = (index ? right : left) + 29;
+    pointer([[edge, 208], [246, 193], [255, 193]], f.blue);
+    label(ctx, tr("配对", "Paired"), 259, 193, { color: f.blue, weight: 600 });
+  } else if (action === "join") {
+    pointer([[184, 99], [197, 83], [203, 83]], f.accent);
+    label(ctx, tr("新肽键", "New peptide bond"), 207, 83, { color: f.accent, weight: 600 });
+    pointer([[141, 134], [96, 120], [81, 120]], C.ink);
+    label(ctx, tr("空了", "Empty"), 76, 120, { align: "right", weight: 600 });
+  } else {
+    const x = action === "release" ? 129 : left + 10;
+    const y = action === "release" ? 90 : tipY;
+    pointer([[x + 19, y], [208, 94], [224, 94]], f.green);
+    label(ctx, tr("蛋白质链", "Protein chain"), 228, 94, { color: f.green, weight: 600 });
+  }
 }
 
 // Show a cut through the chamber. The upper lobe rocks during translocation,
@@ -134,44 +201,62 @@ function ribosome(f: Figure) {
   const chamber = ctx.createRadialGradient(166, 158, 12, 166, 160, 103);
   chamber.addColorStop(0, C.paper); chamber.addColorStop(0.66, C.water);
   chamber.addColorStop(1, mix(C.machine, C.water, 0.58));
-  const inside = new Path2D("M69 192 Q52 94 105 87 Q158 48 222 87 Q282 96 269 192Z");
-  return (shift: number, bind: number) => {
+  const inside = new Path2D("M69 214 Q52 94 105 87 Q158 48 222 87 Q282 96 269 214Z");
+  return (shift: number) => {
     ctx.fillStyle = chamber; ctx.fill(inside);
     ctx.save();
-    ctx.translate(170, 190 + 3 * bind); ctx.rotate(-0.039 * shift); ctx.translate(-170, -190);
-    ctx.drawImage(large, 19, 10, 302, 186);
+    ctx.translate(170, 190); ctx.rotate(-0.039 * shift); ctx.translate(-170, -190);
+    ctx.drawImage(large, 19, 6, 302, 212);
     ctx.restore();
-    ctx.drawImage(small, 32 + shift * 4, 212, 276, 44);
+    ctx.drawImage(small, 32 + shift * 4, 234, 276, 44);
     f.line([[246, 42], [265, 30], [316, 30]], C.inkSoft, 1.3);
-    f.text(tr("大亚基", "Large subunit"), 321, 18, 12, "right");
-    label(ctx, tr("小亚基", "Small subunit"), 170, 235, { align: "center", weight: 600 });
-    label(ctx, tr("信使 RNA", "mRNA"), 13, 235, { color: f.blue });
+    label(ctx, tr("核糖体", "Ribosome"), 316, 18, { align: "right" });
   };
 }
 
-function strip(f: Figure, seq: string, step: number, x: number, inserted: boolean) {
-  // The moving fragment between the lobes and a fixed view of the whole message.
+function strip(f: Figure, { seq, codons }: ReturnType<typeof reading>, { index, action }: Step, shift: number) {
+  const active = action === "advance" ? index + 1 : index;
+  const centre = index ? right - (right - left) * shift : left;
   f.ctx.save();
   f.ctx.beginPath();
-  f.ctx.roundRect(16, 192, 308, 26, 5);
+  f.ctx.roundRect(16, stripY, 308, 26, 5);
   f.ctx.clip();
-  f.box(16, 192, 308, 26, f.water);
+  f.box(16, stripY, 308, 26, f.water);
   for (let i = 0; i < seq.length; i++) {
-    const bx = x + (i - 3 * step - 1) * pitch;
-    const active = Math.floor(i / 3) === step;
-    f.box(bx - 10, 193, 20, 24, active ? f.blue : f.pale);
-    f.text(seq[i], bx, 205, 15, "center", active ? C.card : f.ink);
+    const x = centre + (i - 3 * index - 1) * pitch;
+    if (x < 6 || x > 334) continue;
+    const on = Math.floor(i / 3) === active;
+    f.box(x - 10, stripY + 1, 20, 24, on ? f.blue : f.pale);
+    f.text(seq[i], x, stripY + 13, 15, "center", on ? C.card : f.ink);
   }
   f.ctx.restore();
-  const start = 170 - (seq.length - 1) * 9;
-  f.box(start + 54 * step - 8, 281, 52, 22, f.blue);
+  const mid = centre + (active - index) * 3 * pitch;
+  if (codons[active]) {
+    f.line([[mid - 31, 241], [mid - 31, 245], [mid + 31, 245], [mid + 31, 241]], f.blue, 2);
+    label(f.ctx, tr("密码子", "Codon"), mid, 257, { align: "center", color: f.blue, weight: 600 });
+  } else {
+    label(f.ctx, tr("只剩一个 A", "One A left"), mid - pitch, 257, { align: "center", color: f.blue, weight: 600 });
+  }
+  label(f.ctx, tr("信使 RNA", "Messenger RNA"), 13, 257, { color: f.blue });
+
+  // Keep the start fixed when U is inserted. Each bracket links a triplet
+  // to its meaning, independently of how far the ribosome has travelled.
+  const guide = seq === original
+    ? tr("整段信使 RNA 和每组字母的含义", "Messenger RNA and what each codon means")
+    : tr("第四格多了一个 U，从这里开始重新分组", "An extra U changes the groups from here on");
+  f.text(guide, 170, 286, 12);
+  const start = 35;
+  f.box(start + 54 * active - 8, 300, codons[active] ? 52 : 16, 22, f.blue);
   for (let i = 0; i < seq.length; i++) {
     const bx = start + i * 18;
-    const active = Math.floor(i / 3) === step;
-    const color = active ? C.card : inserted && i === 3 ? f.accent : f.ink;
-    f.text(seq[i], bx, 292, 13, "center", color);
-    if (inserted && i === 3) f.line([[bx - 4, 278], [bx + 4, 278]], f.accent, 3);
-    if (i % 3 === 2) f.line([[bx - 43, 301], [bx - 43, 304], [bx + 7, 304], [bx + 7, 301]], active ? f.blue : C.machine, 1.2);
+    const on = Math.floor(i / 3) === active;
+    f.text(seq[i], bx, 311, 14, "center", on ? C.card : f.ink);
+    if (seq !== original && i === 3) f.line([[bx - 4, 295], [bx, 299], [bx + 4, 295]], f.accent, 2.5);
+    if (i % 3 !== 2) continue;
+    const word = codons[Math.floor(i / 3)];
+    f.line([[bx - 43, 322], [bx - 43, 325], [bx + 7, 325], [bx + 7, 322]], on ? f.blue : C.machine, 1.5);
+    label(f.ctx, word === "UAA" ? tr("终止", "Stop") : words[word][2], bx - 18, 336,
+      { align: "center", size: 12, weight: 600, color: word === "UAA" ? C.ink : f.green });
   }
 }
 
@@ -187,7 +272,7 @@ function stem(ctx: CanvasRenderingContext2D, path: Path2D) {
   ctx.lineWidth = 5; ctx.strokeStyle = C.membrane; ctx.stroke(path); ctx.setLineDash([]);
 }
 
-function carrier(f: Figure, x: number, dy: number, offset: number, word: string, loaded: boolean) {
+function carrier(f: Figure, x: number, dy: number, offset: number, word: string, loaded: boolean, active: boolean) {
   const { ctx } = f;
   const y = tipY + dy;
   ctx.save(); ctx.translate(x, y);
@@ -201,15 +286,15 @@ function carrier(f: Figure, x: number, dy: number, offset: number, word: string,
   f.box(x - 31, y + 58, 62, 26, C.water, 11);
   for (let j = 0; j < 3; j++) {
     const bx = x + (j - 1) * pitch;
-    f.box(bx - 10, y + 60, 20, 23, f.blue, 7);
-    f.text(complement[word[j]], bx, y + 71, 13, "center", C.card);
-    if (dy === 0) f.line([[bx, y + 84], [bx, y + 87]], C.machine, 1.5);
+    f.box(bx - 10, y + 60, 20, 23, active && !dy ? f.blue : C.water, 7);
+    f.text(complement[word[j]], bx, y + 71, 14, "center", active && !dy ? C.card : f.blue);
+    if (dy === 0) f.line([[bx, y + 84], [bx, stripY]], active ? f.blue : C.machine, active ? 2.5 : 1.5);
   }
 }
 
 const amino = sphere(C.ok);
 const aminoLight = mix(C.ok, C.paper, 0.83);
-function bead(f: Figure, x: number, y: number, name: string) {
+function aminoAcid(f: Figure, x: number, y: number, name: string) {
   f.ctx.drawImage(amino, x - 18, y - 11.5, 36, 23);
   f.box(x - 14.5, y - 8, 29, 16, aminoLight, 8);
   label(f.ctx, name, x, y, { size: 12, align: "center", weight: 600, halo: false });
@@ -217,7 +302,7 @@ function bead(f: Figure, x: number, y: number, name: string) {
 
 function bond(f: Figure, x: number, y: number, bx: number, by: number) {
   f.line([[x, y], [bx, by]], C.paper, 7);
-  f.line([[x, y], [bx, by]], f.accent, 4);
+  f.line([[x, y], [bx, by]], f.green, 4);
   f.ctx.beginPath();
   f.ctx.arc((x + bx) / 2, (y + by) / 2, 8, 0, 2 * Math.PI);
   f.ctx.strokeStyle = C.paper; f.ctx.lineWidth = 4; f.ctx.stroke();
@@ -226,7 +311,7 @@ function bond(f: Figure, x: number, y: number, bx: number, by: number) {
 
 // Zoom in on the first handover before the carriers slide along the strip.
 function centre(el: HTMLElement) {
-  const f = molecularFigure(el, 246, tr("核糖体 RNA 围住两个搬运工的末端。成键后，两颗珠子都挂在右边。", "Ribosomal RNA surrounds the two carrier tips. The new bond leaves both beads on the right carrier."));
+  const f = molecularFigure(el, 246, tr("核糖体 RNA 围住两个搬运工的末端。成键后，两个氨基酸都挂在右边的搬运工上。", "Ribosomal RNA surrounds the two carrier tips. The new bond leaves both amino acids on the right carrier."));
   const { ctx } = f;
   ctx.canvas.style.background = C.paper;
   const still = reducedMotion();
@@ -244,8 +329,8 @@ function centre(el: HTMLElement) {
   function describe(onRight: boolean) {
     if (reported === onRight) return;
     reported = onRight;
-    out.textContent = onRight ? tr("肽键连起两颗珠子，左边的搬运工空了。", "The peptide bond joins the beads. The left carrier is empty.")
-      : tr("两颗珠子各自挂在一个搬运工上。", "Each bead is still attached to its own carrier.");
+    out.textContent = onRight ? tr("橙圈里的新肽键连起两个氨基酸，左边的搬运工空了。", "The orange ring marks the new peptide bond between the amino acids. The left carrier is empty.")
+      : tr("两个搬运工各带着一个氨基酸。", "Each carrier holds one amino acid.");
   }
   const rnaFold = proteinSurface(332, 133, [
     [28,62,23,33], [42,87,26,22], [62,44,32,33], [87,28,23,22],
@@ -270,7 +355,7 @@ function centre(el: HTMLElement) {
       stem(ctx, elbow); ctx.restore();
       if (side > 0 || joined === 0) f.line([[cx, 145], [cx, 175]], f.blue, 4);
     }
-    // Rewinding the close-up leaves both beads on the right until the
+    // Rewinding the close-up leaves both amino acids on the right until the
     // original attachment is restored. Keep both captions on that same frame.
     const onRight = joined > 0;
     if (onRight) {
@@ -278,11 +363,11 @@ function centre(el: HTMLElement) {
       bond(f, 0, 0, (228 - x) / 1.75, (144 - y) / 1.75);
       ctx.restore();
     }
-    ctx.save(); ctx.translate(x, y); ctx.scale(1.7, 1.7); bead(f, 0, 0, "Met"); ctx.restore();
-    ctx.save(); ctx.translate(228, 144); ctx.scale(1.7, 1.7); bead(f, 0, 0, "Ala"); ctx.restore();
+    ctx.save(); ctx.translate(x, y); ctx.scale(1.7, 1.7); aminoAcid(f, 0, 0, "Met"); ctx.restore();
+    ctx.save(); ctx.translate(228, 144); ctx.scale(1.7, 1.7); aminoAcid(f, 0, 0, "Ala"); ctx.restore();
     if (joined === 1) {
-      f.line([[90, 128], [156, 128], [177, 124]], f.accent, 1.5);
-      f.text(tr("新肽键", "New bond"), 15, 128, 13, "left", f.ink);
+      f.line([[133, 128], [156, 128], [177, 124]], f.accent, 1.5);
+      label(ctx, tr("新肽键", "New peptide bond"), 128, 128, { align: "right", color: f.accent, weight: 600 });
     }
     describe(onRight);
     f.text(onRight ? tr("空了", "Empty") : tr("挂着甲硫氨酸", "Holds Met"), 91, 230, 13);
