@@ -211,7 +211,7 @@ export function mount(el: HTMLElement): void {
     });
     ctx.font = `${fs}px ${FONT}`;
     ctx.textAlign = "center";
-    const ringLines = tr("线粒体里的基因\n（放大）", "genes in the\nmitochondria (enlarged)").split("\n");
+    const ringLines = tr("线粒体里的基因\n（放大）", "genes in the\nmitochondria\n(enlarged)").split("\n");
     ringLines.forEach((ln, i) => label(ctx, ln, g.x, g.y - 4 + i * (fs + 4), css("--ink-soft"), COL.host));
 
     // DNA pieces drifting from a broken mitochondrion to a chromosome.
