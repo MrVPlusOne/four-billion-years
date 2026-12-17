@@ -119,7 +119,7 @@ ${bet(
 )}
 <p>Where there are viruses there are defences. Bacteria have an immune memory of their own: they snip out a short piece of an invading virus's DNA and file it in an archive in their own genome; when the same virus comes back, they recognise it from the file and cut it up. The last episode shows how people turned that archive into a tool. The race between viruses and their hosts never ends: episode 8's Red Queen runs fastest here.</p>
 <p>One family of viruses goes further. ${RETROVIRUS("Retroviruses")} copy their RNA back into DNA and cut it into the host's chromosomes. From then on, every time the cell copies its own DNA, it copies the virus as well.</p>
-${sim("provirus", "A schematic animation in five steps. Press Next to go on.")}
+${sim("provirus", "Four steps from infection to inheritance. Follow the virus into a cell and its DNA down a family tree (schematic).")}
 ${bet(
   "erv",
   "How much of your DNA is made of retroviruses that stayed with the offspring, as in step four?",
@@ -140,6 +140,7 @@ ${bet(
     { label: "Mitochondria, the bacteria that moved in in episode 7", reply: "A good connection: that merger did bring a lot with it. But this one…" },
   ],
   `<p>A virus. The protein is called syncytin. It began as a protein on the coat of a ${RETROVIRUS("retrovirus")}, which the virus used to fuse its membrane with a cell's: those little green spikes in step one above. The virus is long dead, but its fusing key was kept and put to work fusing the cells of the placenta. Mice with their version of the gene knocked out die in the womb.</p>
+${sim("provirus", "A protein that once helped a virus enter a cell now helps placental cells fuse. Green marks the syncytin gene and its protein (schematic).", { scene: "fusion" })}
 <p>Stranger still, people, mice, cattle, rabbits and other mammals each picked up their own syncytin from a different virus. The same job was handed again and again to parts left behind by viruses.</p>`,
 )}
 <p>Looking back from syncytin, relations between levels are not always a fight to the death. The virus wants to be copied, the host wants to survive; over long stretches of time some invaders are tamed and their parts taken into service, like the bacteria that moved into cells in episode 7. Conflict and cooperation are often two stages of one story.</p>`,

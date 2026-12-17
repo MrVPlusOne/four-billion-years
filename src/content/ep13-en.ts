@@ -85,7 +85,9 @@ ${bet(
     { label: "It turns back on a gene that switched off after birth", reply: "You called it." },
     { label: "It makes red blood cells do without haemoglobin", reply: "Red cells can't manage without it. But thinking about working around the problem is the right instinct." },
   ],
-  `<p>It turns back on a gene that switched off after birth. Before birth a baby uses a different haemoglobin; soon after birth a switch turns it off and the adult kind takes over. The treatment cuts a small piece of that switch, the fetal haemoglobin comes back on, and it stands in for the faulty kind.</p>
+  `<p>It turns back on a gene that switched off after birth. Before birth a baby relies mostly on fetal haemoglobin. Soon after birth, developing red blood cells make more of a protein that acts like the blocker in episode 6. It shuts down the fetal haemoglobin gene. The adult kind takes over. In this patient, that’s sickle haemoglobin, which can make red cells sickle when oxygen runs low.</p>
+<p>Doctors take the patient’s own blood stem cells out of the body, use CRISPR to disrupt a small stretch of DNA and return the cells. That stretch is a switch for the blocker. New red cells make less of the blocker as they develop, so fetal haemoglobin can help carry oxygen again.</p>
+${sim("fetal-haemoglobin", "Cutting the switch on the left lets the fetal gene on the right come back on. The original wrong letter is still there (schematic).")}
 <p>That's episode 6's lesson: a genome is more like a circuit of switches than a list you can correct line by line.</p>`,
 )}
 ${bridge(

@@ -1,4 +1,4 @@
-import { animate, C, easeInOut, label, mix, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { C, label, mix, stage } from "./lib";
 import { tr } from "../i18n";
 
 // A long-exposure impression. Vary the tilt, foreshortening and light across
@@ -14,7 +14,7 @@ export function mount(el: HTMLElement): void {
     });
     return `rgb(${channels.join(",")})`;
   };
-  const reconstruction = tr("复原图", "Reconstruction");
+  const reconstruction = tr("长曝光复原图", "Reconstruction");
   const alt = tr("复原图。黑暗里，一株烟草的叶片发着微弱的黄绿色光，隐约看得出叶脉。", "Reconstruction. The tobacco leaves glow faintly yellow-green against the dark, just enough to see the veins.");
   const host = document.createElement("div");
   el.prepend(host);
@@ -35,8 +35,7 @@ export function mount(el: HTMLElement): void {
   }
   const s = stage(host, 310 / 480, 550, paint);
   s.canvas.setAttribute("aria-label", alt);
-  // Render the entire specimen once. Only the exposure changes, so even the
-  // soft fringe around the leaf edges costs one image copy on a moving frame.
+  // Keep the plate separate so the glow follows the silhouette of the plant.
   const specimen = document.createElement("canvas");
   const scale = s.w < 480 ? 2 : 3;
   specimen.width = 480 * scale; specimen.height = 310 * scale;
@@ -96,37 +95,14 @@ export function mount(el: HTMLElement): void {
   const pale = mix(C.paper, C.ok, 0.16);
   const darkroom = s.ctx.createRadialGradient(240, 155, 10, 240, 155, 232);
   darkroom.addColorStop(0, mix(C.ink, C.ok, 0.22)); darkroom.addColorStop(1, C.ink);
-  const still = reducedMotion();
-  let from = 1, to = 1, t = 1, exposure = 1;
-  segmented(row(host), tr("相机", "Camera"), [
-    { label: tr("短曝光", "Short exposure"), value: false },
-    { label: tr("长曝光", "Long exposure"), value: true },
-  ], true, long => {
-    from = exposure;
-    to = long ? 1 : 0.16;
-    t = still ? 1 : 0;
-    paint(); describe(long);
-  });
-  const out = readout(host);
-  function describe(long: boolean) {
-    out.textContent = long
-      ? tr("光积得够久，连叶脉都能看清了。", "Given time to collect light, the camera picks out even the veins.")
-      : tr("同一株烟草，短时间里相机只收集到一点光。", "A short exposure collects very little light from the same plant.");
-  }
   function paint() {
-    exposure = from + (to - from) * easeInOut(t);
     const { ctx, w, h } = s;
     ctx.save(); ctx.scale(w / 480, h / 310);
     ctx.fillStyle = darkroom; ctx.fillRect(0, 0, 480, 310);
-    ctx.globalAlpha = exposure; ctx.drawImage(specimen, 0, 0, 480, 310);
+    ctx.drawImage(specimen, 0, 0, 480, 310);
     ctx.globalAlpha = 0.65; ctx.lineWidth = 1.5; ctx.strokeStyle = pale; ctx.stroke(corners);
     ctx.restore();
     label(ctx, `1986 · ${reconstruction}`, 13, h - 17, { size: 13, color: pale, halo: false });
   }
-  describe(true); paint();
-  animate(host, dt => {
-    if (t === 1) return;
-    t = Math.min(1, t + dt / (to > from ? 1.35 : 0.35));
-    paint();
-  });
+  paint();
 }

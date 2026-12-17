@@ -13,24 +13,28 @@ const STEP_TEXT: [string, string][] = [
   ["整个藻类被吞下，外面又裹上藻类和新宿主各一层膜。", "A second cell engulfed the alga. The alga and its new host each added a membrane."],
   ["疟原虫的顶质体不再光合作用，疟原虫却离不开它。", "The parasite still needs its apicoplast even though it no longer photosynthesises."],
 ];
-export function mount(el: HTMLElement): void {
+export function mount(el: HTMLElement, data: DOMStringMap): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.58, 430, () => draw(), 1.17);
   const ctl = row(host);
-  let target = 0;
-  segmented(ctl, "", [
+  // The reveal compares the parasite with the nested alga from the first figure.
+  const reveal = data.compare === "parasite";
+  const first = reveal ? 1 : 0;
+  let target = reveal ? 2 : 0;
+  let p = target;
+  const choices = [
     { label: tr("一次合并", "One merger"), value: 0 },
     { label: tr("合并套合并", "Nested"), value: 1 },
     { label: tr("疟原虫", "Parasite"), value: 2 },
-  ], 0, v => {
+  ];
+  segmented(ctl, "", choices.slice(first, first + 2), target, v => {
     target = v;
     if (reducedMotion()) p = v;
     draw();
   });
   const out = readout(host);
 
-  let p = 0;
   let shown = -1;
 
   function draw() {
@@ -40,10 +44,10 @@ export function mount(el: HTMLElement): void {
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     const step = Math.round(p);
-    stepDots(ctx, step + 1, 3, w / 2, 18);
+    if (!reveal) stepDots(ctx, step + 1, 2, w / 2, 18);
     if (shown !== step) {
       shown = step;
-      out.textContent = stepText(step + 1, 3) + " · " + tr(...STEP_TEXT[step]);
+      out.textContent = (reveal ? "" : stepText(step + 1, 2) + " · ") + tr(...STEP_TEXT[step]);
     }
     const k1 = ease(Math.min(1, p));
     const k2 = ease(Math.max(0, p - 1));

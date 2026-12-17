@@ -40,7 +40,7 @@ export function mount(el: HTMLElement): void {
   range.input.style.cssText = "flex:1;min-width:65px;width:0";
   segmented(ctl, tr("氧气", "O₂"), [
     { label: tr("21%（今天）", "21% (today)"), value: 21 },
-    { label: tr("约 30%（石炭纪）", "~30% (Carboniferous)"), value: 30 },
+    { label: tr("约 30%（高氧）", "~30% (richer air)"), value: 30 },
   ], o2, (v) => { o2 = v; draw(); });
   const out = readout(host);
   const puffs: Puff[] = [];
