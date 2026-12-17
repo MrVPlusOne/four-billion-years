@@ -244,7 +244,7 @@ export function mount(el: HTMLElement): void {
     ctx.textBaseline = "alphabetic";
     const ink = css("--ink-soft");
     if (scene <= 2) {
-      label(ctx, tr("古菌（未来的宿主）", "archaeon (the future host)"), hx, hy + R + R0 * 0.55, ink);
+      label(ctx, (narrow ? tr("古菌", "archaeon") : tr("古菌（未来的宿主）", "archaeon (the future host)")), hx, hy + R + R0 * 0.55, ink);
       label(ctx, tr("细菌", "bacterium"), out[1].x, out[1].y + bw * 2.4, ink);
     } else if (scene === 3) {
       label(ctx, tr("住在里面的细菌", "bacteria living inside"), hx, hy + R + 22, ink);
