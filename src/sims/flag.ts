@@ -33,8 +33,10 @@ export function mount(el: HTMLElement): void {
   button(ctl, tr("↺ 重来", "↺ Reset"), () => { reset(); draw(); });
   let dose = 1;
   let len = 1;
-  slider(ctl, {
-    label: tr("源强度", "Dose"),
+  const ranges = row(host);
+  ranges.style.alignItems = "end";
+  slider(ranges, {
+    label: tr("源放出的量", "Amount released at the source"),
     min: 0.5,
     max: 4,
     step: 0.5,
@@ -42,8 +44,8 @@ export function mount(el: HTMLElement): void {
     fmt: (v) => `×${v}`,
     onInput: (v) => { dose = v; draw(); },
   });
-  slider(ctl, {
-    label: tr("胚长", "Length"),
+  slider(ranges, {
+    label: tr("胚胎长度", "Embryo length"),
     min: 1,
     max: 3,
     step: 0.5,
@@ -55,6 +57,12 @@ export function mount(el: HTMLElement): void {
       draw();
     },
   });
+  // Keep the two related sliders side by side, with values above the tracks.
+  for (const input of ranges.querySelectorAll("input")) {
+    input.parentElement!.style.cssText = "display:grid;grid-template-columns:1fr auto;row-gap:0;flex:1;min-width:0";
+    input.style.cssText = "grid-row:2;grid-column:1/-1;width:100%;min-width:0";
+    (input.nextElementSibling as HTMLElement).style.minWidth = "0";
+  }
   const out = readout(host);
 
   const xs = new Float32Array(MAX_MOLECULES);
@@ -124,7 +132,7 @@ export function mount(el: HTMLElement): void {
   }
 
   const red = mix(C.proton, C.paper, 0.13);
-  const neutral = mix(C.paper, C.dead, 0.4);
+  const neutral = mix(C.paper, C.dead, 0.6);
   const colour = (v: number) => v >= HIGH ? C.membrane : v >= LOW ? C.card : red;
   let last = "";
   function draw() {
@@ -161,7 +169,7 @@ export function mount(el: HTMLElement): void {
         ctx.strokeRect(x + gap / 2, band, cw - gap, bh);
       }
     }
-    // A short key in the empty right margin leaves even high-dose bars visible.
+    // Label each band, so its meaning survives without colour.
     ctx.strokeStyle = C.inkSoft;
     ctx.lineWidth = 1.5;
     for (const v of [HIGH, LOW]) {

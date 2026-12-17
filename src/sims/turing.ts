@@ -25,7 +25,7 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.6, 440, () => draw(), 1.0);
   const ctl = row(host);
   const play = playButton(ctl, true);
-  button(ctl, tr("↺ 重撒", "↺ Reseed"), () => { seed(); draw(); });
+  ctl.style.columnGap = "8px";
   let preset = SPOTS;
   let fastFuel = true;
   segmented(ctl, "", [
@@ -37,9 +37,13 @@ export function mount(el: HTMLElement): void {
     seed();
     draw();
   });
-  segmented(ctl, tr("抑制方扩散", "Inhibitor"), [
-    { label: tr("快一倍", "2× as fast"), value: true },
-    { label: tr("一样快", "Same rate"), value: false },
+  const extra = row(host);
+  extra.style.columnGap = "8px";
+  button(extra, tr("↺ 重撒", "↺ Reseed"), () => { seed(); draw(); });
+  button(extra, tr("加一点", "Add spot"), () => { bump(COLS / 2, Math.floor(rows / 2), 2); draw(); });
+  segmented(extra, tr("抑制方扩散", "Inhibitor"), [
+    { label: "2×", value: true },
+    { label: "1×", value: false },
   ], fastFuel, (v) => {
     fastFuel = v;
     seed();
@@ -172,7 +176,7 @@ export function mount(el: HTMLElement): void {
   s.canvas.addEventListener("pointermove", (e) => {
     if (s.canvas.hasPointerCapture(e.pointerId)) paint(e);
   });
-  button(ctl, tr("加一点", "Add spot"), () => { bump(COLS / 2, Math.floor(rows / 2), 2); draw(); });
+
   seed();
   let carry = 0;
   animate(host, (dt) => {
