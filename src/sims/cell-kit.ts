@@ -130,7 +130,8 @@ export function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number):
   const lines: string[] = [];
   let cur = "";
   for (const p of parts) {
-    if (cur && ctx.measureText(cur + p).width > maxW) {
+    // Never start a line with closing punctuation.
+    if (cur && !/^[，。、；：？！）」]/.test(p) && ctx.measureText(cur + p).width > maxW) {
       lines.push(cur.trimEnd());
       cur = p.trimStart();
     } else cur += p;

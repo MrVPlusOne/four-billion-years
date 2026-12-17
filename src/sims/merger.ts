@@ -214,13 +214,13 @@ export function mount(el: HTMLElement): void {
     // The partners inside: one, then two, then four, then eight mitochondria.
     const spots: Spot[] = [
       { x: 0.38, y: -0.05, a: 0.3 },
-      { x: 0.1, y: -0.5, a: -0.4 },
+      { x: 0.1, y: -0.55, a: -0.4 },
       { x: 0.45, y: 0.45, a: 1.2 },
-      { x: 0.05, y: 0.55, a: 0.2 },
-      { x: -0.35, y: -0.5, a: 1.0 },
-      { x: 0.62, y: -0.32, a: 1.9 },
-      { x: -0.62, y: 0.1, a: 1.5 },
-      { x: -0.1, y: -0.15, a: 2.4 },
+      { x: 0.15, y: 0.62, a: 0.2 },
+      { x: -0.35, y: -0.55, a: 1.0 },
+      { x: 0.66, y: -0.36, a: 1.9 },
+      { x: -0.64, y: -0.28, a: 1.5 },
+      { x: -0.22, y: 0.68, a: 2.4 },
     ];
     const n3 = t < SCENES[3] + 1.5 ? 1 : t < SCENES[3] + 4 ? 2 : 4;
     const count = scene >= 4 ? 4 + Math.round(4 * k(4)) : scene === 3 ? n3 : 1;
@@ -250,7 +250,7 @@ export function mount(el: HTMLElement): void {
       label(ctx, tr("住在里面的细菌", "bacteria living inside"), hx, hy + R + 22, ink);
     } else {
       label(ctx, tr("细胞核", "nucleus"), hx - R * 0.3, hy + R * 0.12 + R * 0.34 + 16, css("--act1"));
-      label(ctx, tr("线粒体", "mitochondria"), hx + R * 0.62, hy + R + 22, COL.battery);
+      label(ctx, tr("线粒体", "mitochondria"), hx + R * 0.45, hy + R * 0.45 + bw * 2.6, COL.battery);
     }
   }
 

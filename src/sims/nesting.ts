@@ -17,7 +17,7 @@ const GREY = "#9aa39c";
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.58, 430, () => draw(), 1.1);
+  const s = stage(host, 0.58, 430, () => draw(), 1.3);
   const ctl = row(host);
   let target = 0;
   segmented(ctl, "", [
@@ -47,7 +47,7 @@ export function mount(el: HTMLElement): void {
 
     const k1 = ease(Math.min(1, p));
     const k2 = ease(Math.max(0, p - 1));
-    const U = Math.min(w * (narrow ? 0.42 : 0.3), (h - top) * 0.44);
+    const U = Math.min(w * (narrow ? 0.36 : 0.3), (h - top) * 0.36);
     const cx = w / 2;
     const cy = top + (h - top) / 2;
     // The chloroplast sits right of centre; everything is built around it.
@@ -76,7 +76,7 @@ export function mount(el: HTMLElement): void {
       ctx.lineWidth = 2.5;
       ctx.stroke();
       // Its own nucleus and mitochondrion.
-      const nx = cx - U * lerp(0.7, 0.62, k2);
+      const nx = cx - U * lerp(0.7, 0.42, k2);
       const ny = cy + U * 0.15;
       blobPath(ctx, nx, ny, U * 0.26, 0.03, clock * 0.5);
       ctx.fillStyle = COL.nucleus;
