@@ -152,7 +152,7 @@ ${bet(
   ],
   `<p>在那段观察期里，差不多一样。它们会死。奇怪的是，活过一年，下一年并没有明显更危险。还记得第十二集那架不会磨损、偶尔会摔碎的试管吗？</p>`,
 )}
-<p>还有一种小动物给了我们另一条线索。1993 年，肯庸和同事报告，有些线虫身上一个基因发生了变化，活的时间竟能超过普通线虫的两倍。生命肯花多少钱修自己，原来有些账是能改的。</p>
+<p>还有一种小动物给了我们另一条线索。1993 年，辛西娅·凯尼恩和同事报告，有些线虫身上一个基因发生了变化，活的时间竟能超过普通线虫的两倍。生命肯花多少钱修自己，原来有些账是能改的。</p>
 <p>这两件事没告诉我们怎么让人多活一百年。它们给了我们一件更根本的礼物。<strong>每过一年，身体就一定得比去年更容易坏，这条规矩并没有写进物理定律。</strong></p>
 <p>第十二集里，年轻时多留一个后代，立刻能在下一代里占到便宜。到老年才兑现的好处，自然选择就看得淡多了。可你六十岁那年才学会的曲子，七十岁想再拉给谁听，轮不到自然选择替你打分。</p>
 <p>如果那些 AI 真来了，我想请它们把同一个人几十年里的变化放在一起读。膝盖先疼，走路少了，肌肉跟着变弱。也可能肌肉先弱了，膝盖才受不了。看最后一张片子，两个人都坐在椅子上。把两条路分清楚，也许就有机会在他们还走得动时帮上忙。</p>
@@ -205,7 +205,7 @@ ${sim("strand", "从第一个复制者到今天的你，再往前一步。")}
     "Hayes T et al. (2025). Simulating 500 million years of evolution with a language model. <i>Science</i> 387:850–858.（绿色荧光蛋白）",
     "Reichman TW et al. (2025). Stem cell–derived, fully differentiated islets for type 1 diabetes. <i>New England Journal of Medicine</i> 393:858–868.（胰岛细胞试验）",
     "Mitiouchkina T et al. (2020). Plants with genetically encoded autoluminescence. <i>Nature Biotechnology</i> 38:944–946.（自行发光的植物）",
-    "Ludwig F et al. (2019). Living bridges using aerial roots of Ficus elastica. <i>Scientific Reports</i> 9:12226.（树根桥实地调查）",
+    "Ludwig F et al. (2019). Living bridges using aerial roots of Ficus elastica – an interdisciplinary perspective. <i>Scientific Reports</i> 9:12226.（树根桥实地调查）",
     "Polack FP et al. (2020). Safety and efficacy of the BNT162b2 mRNA Covid-19 vaccine. <i>New England Journal of Medicine</i> 383:2603–2615.（疫苗临床试验）",
     "Maude SL et al. (2018). Tisagenlecleucel in children and young adults with B-cell lymphoblastic leukemia. <i>New England Journal of Medicine</i> 378:439–448.（CAR-T 的缓解率和风险）",
     "Schaible R et al. (2015). Constant mortality and fertility over age in Hydra. <i>PNAS</i> 112:15701–15706.（水螅的八年观察）",
