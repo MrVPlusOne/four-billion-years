@@ -6,7 +6,8 @@
 
 import { C, NARROW, animate, button, circle, easeInOut as ease, label, legend, playButton, readout, row, stage } from "./lib";
 import { tr } from "../i18n";
-import { COL, mito } from "./cell-kit";
+import { COL } from "./cell-kit";
+import { mito } from "./symbiosis-art";
 
 const START_GENES = 60;
 /** The 13 protein genes still in your mitochondria. */
@@ -181,7 +182,7 @@ export function mount(el: HTMLElement): void {
 
     // The guest: mitochondria, and their shared genome drawn large.
     const g = narrow ? { x: w / 2, y: nb.y + nb.h + (h - nb.y - nb.h) * 0.52, r: Math.min(w * 0.18, (h - nb.y - nb.h) * 0.28) } : { x: w * 0.74, y: h * 0.55, r: Math.min(w * 0.126, h * 0.25) };
-    const ml = Math.max(26, g.r * 0.55);
+    const ml = Math.max(30, g.r * 0.68);
     const mpos = MITOS.map((m) => ({ x: g.x + m.x * g.r * (narrow ? 1.85 : 1.6), y: g.y + m.y * g.r * 1.05, a: m.a }));
     mpos.forEach((m, i) => {
       const b = broke.find((x) => x.mito === i);

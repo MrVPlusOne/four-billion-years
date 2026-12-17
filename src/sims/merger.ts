@@ -5,7 +5,8 @@
 
 import { C, NARROW, animate, button, circle, easeInOut as ease, label, playButton, readout, row, segmented, stage, stepDots, stepText } from "./lib";
 import { tr } from "../i18n";
-import { COL, bacterium, blobPath, lerp, mito } from "./cell-kit";
+import { COL, blobPath, lerp } from "./cell-kit";
+import { hostSurface, mito, nucleus } from "./symbiosis-art";
 
 /** Start time of each scene, in seconds; the last entry is the end of the loop. */
 const SCENES = [0, 6, 11, 15, 21, 29];
@@ -75,8 +76,8 @@ export function mount(el: HTMLElement): void {
     const hy = textH + (h - 76) * 0.5;
     const grow = 1 + 0.1 * k(2) + 0.12 * k(3) + 0.1 * k(4);
     const R = R0 * grow;
-    const bl = R0 * 0.49;
-    const bw = R0 * 0.245;
+    const bl = R0 * 0.54;
+    const bw = R0 * 0.27;
 
     // Outside partners: the one that gets caught (0) and two that stay outside.
     const out: Spot[] = [
@@ -117,8 +118,9 @@ export function mount(el: HTMLElement): void {
 
     // Outside partners fade in the last scene: the story follows the cell.
     const fadeOut = 1 - k(4);
-    bacterium(ctx, out[1].x, out[1].y, bl, bw, out[1].a, fadeOut);
-    bacterium(ctx, out[2].x, out[2].y, bl, bw, out[2].a, fadeOut);
+    ctx.globalAlpha = fadeOut;
+    for (const b of [out[1], out[2]]) mito(ctx, b.x, b.y, bl, bw, b.a, 1);
+    ctx.globalAlpha = 1;
 
     // The host's arms: short and wriggling, two of them growing round the partner.
     const armA = Math.atan2(near.y - hy, near.x - hx);
@@ -166,23 +168,22 @@ export function mount(el: HTMLElement): void {
 
     // The host cell.
     blobPath(ctx, hx, hy, R, 0.035, clock * 0.8);
-    ctx.fillStyle = COL.host;
-    ctx.fill();
-    ctx.strokeStyle = COL.hostEdge;
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    // A thin inner contour and a few cytoplasmic stipples make the captured
-    // bacterium legible as a separate object against the host.
-    blobPath(ctx, hx, hy, R - 5, 0.035, clock * 0.8);
-    ctx.lineWidth = 1.5;
-    ctx.globalAlpha = 0.28;
-    ctx.stroke();
-    for (let j = 0; j < 24; j++) {
-      const a = 2.4 * j, d = R * Math.sqrt((j + 1) / 32);
-      circle(ctx, hx + Math.cos(a) * d, hy + Math.sin(a) * d, 1.6);
-      ctx.fillStyle = C.machine; ctx.fill();
+    hostSurface(ctx, hx, hy, R);
+    // Show a loose DNA coil before the membrane of the nucleus appears.
+    if (k(4) < 1) {
+      ctx.save();
+      ctx.globalAlpha = 0.63 * (1 - k(4));
+      ctx.strokeStyle = C.membrane; ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      for (let i = 0; i <= 96; i++) {
+        const a = i * Math.PI / 48;
+        const x = hx - R * 0.27 + R * (0.23 * Math.cos(a) + 0.07 * Math.sin(a * 6 + clock * 0.4));
+        const y = hy + R * 0.1 + R * (0.18 * Math.sin(a * 3) + 0.07 * Math.cos(a * 8 + clock * 0.4));
+        ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.stroke();
+      ctx.restore();
     }
-    ctx.globalAlpha = 1;
     // The pocket that closes round the partner as it goes in.
     const pocket = Math.sin(Math.PI * Math.min(1, k(2) * 1.15)) * (1 - k(3));
     if (pocket > 0.02) {
@@ -203,24 +204,7 @@ export function mount(el: HTMLElement): void {
     if (nuc > 0.01) {
       ctx.save();
       ctx.globalAlpha = nuc;
-      blobPath(ctx, hx - R * 0.3, hy + R * 0.12, R * 0.34, 0.03, clock * 0.5);
-      ctx.fillStyle = COL.nucleus;
-      ctx.fill();
-      ctx.strokeStyle = COL.nucleusEdge;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      // Chromosomes.
-      ctx.strokeStyle = COL.nucleusEdge;
-      ctx.lineWidth = 1.6;
-      for (let i = 0; i < 5; i++) {
-        const a = i * 1.3;
-        const cx = hx - R * 0.3 + Math.cos(a) * R * 0.14;
-        const cy = hy + R * 0.12 + Math.sin(a) * R * 0.14;
-        ctx.beginPath();
-        ctx.moveTo(cx - 6, cy - 3);
-        ctx.quadraticCurveTo(cx, cy + 6, cx + 6, cy - 2);
-        ctx.stroke();
-      }
+      nucleus(ctx, hx - R * 0.3, hy + R * 0.12, R * 0.32);
       ctx.restore();
     }
 
@@ -247,8 +231,9 @@ export function mount(el: HTMLElement): void {
       const x = i === 0 && scene <= 2 ? caught.x : hx + R * lerp(parent.x, sp.x, slide);
       const y = i === 0 && scene <= 2 ? caught.y : hy + R * lerp(parent.y, sp.y, slide);
       const a = i === 0 && scene <= 2 ? out[0].a : lerp(parent.a, sp.a, slide);
-      if (morph > 0.01) mito(ctx, x, y, lerp(bl, bl * 0.85, morph), lerp(bw, bw * 0.9, morph), a, 1 - morph);
-      else bacterium(ctx, x, y, bl, bw, a);
+      // A short, narrowing daughter separates before it takes on the full rod shape.
+      const length = bl * (1 - 0.12 * morph) * (0.55 + 0.45 * slide);
+      mito(ctx, x, y, length, bw * (1 - 0.1 * morph) * (0.7 + 0.3 * slide), a, 1 - morph);
     }
 
     const names = { align: "center", size: narrow ? 12 : 14, weight: 600, halo: C.water } as const;
