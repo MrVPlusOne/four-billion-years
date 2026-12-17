@@ -29,12 +29,15 @@ export function mount(el: HTMLElement): void {
   let mode: Mode = "normal";
   // How far each change has gone, 0 → 1, eased towards its target.
   const amt = { ubx: 0, antp: 0, hox10: 0 };
-  segmented(ctl, "", [
+  const modes = segmented(ctl, "", [
     { label: tr("正常", "normal"), value: "normal" as Mode },
-    { label: tr("<i>Ubx</i> 坏掉", "<i>Ubx</i> broken"), value: "ubx" as Mode },
+    { label: tr("<i>Ubx</i> 坏了", "<i>Ubx</i> broken"), value: "ubx" as Mode },
     { label: tr("头上开 <i>Antp</i>", "<i>Antp</i> in head"), value: "antp" as Mode },
-    { label: tr("关掉 <i>Hox10</i>", "<i>Hox10</i> off"), value: "hox10" as Mode },
+    { label: tr("关 <i>Hox10</i>", "<i>Hox10</i> off"), value: "hox10" as Mode },
   ], mode, (v) => (mode = v));
+  // On phones, let the choices wrap onto a second row rather than squeezing "正常" into two lines.
+  for (const b of modes.buttons) b.style.whiteSpace = "nowrap";
+  modes.buttons[0].parentElement!.style.flexWrap = "wrap";
   const out = readout(host);
 
   function draw() {
