@@ -37,10 +37,10 @@ export function mount(el: HTMLElement): void {
   let start = { ...amt };
   let elapsed = 1;
   const modes = segmented(ctl, "", [
-    { label: tr("正常", "normal"), value: "normal" as Mode },
+    { label: tr("正常", "Normal"), value: "normal" as Mode },
     { label: tr("<i>Ubx</i> 坏了", "<i>Ubx</i> broken"), value: "ubx" as Mode },
     { label: tr("头上开触角足基因", "<i>Antennapedia</i> in head"), value: "antp" as Mode },
-    { label: tr("关掉腰部开关", "Lower-back switches off"), value: "hox10" as Mode },
+    { label: tr("关掉腰部开关", "Back switches off"), value: "hox10" as Mode },
   ], mode, (v) => {
     start = { ...amt };
     mode = v;

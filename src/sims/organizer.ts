@@ -1,6 +1,6 @@
 // Spemann and Mangold's graft. The notochord is the pale thread to follow
 // from the donor into the second axis, surrounded by the host's dark tissue.
-import { C, FONT, circle, stepText, label, stepDots, easeInOut, mix, readout, stage } from "./lib";
+import { C, FONT, arrow, circle, stepText, label, stepDots, easeInOut, mix, readout, stage } from "./lib";
 import { cellSequence } from "./cell-sequence";
 import { tr } from "../i18n";
 import { cellStamp } from "./cell-stamp";
@@ -42,7 +42,7 @@ export function mount(el: HTMLElement): void {
     label(ctx, titles[step], w / 2, 19, { size: 14, weight: 600, align: "center", halo: false });
     stepDots(ctx, step + 1, titles.length, w / 2, 37);
     const line = [
-      belly ? tr("这回取浅色胚胎腹侧的一小块。", "This time the pale patch comes from the belly.") : tr("浅色胚胎的背唇就是组织者。", "The lip of the pale embryo is the organizer."),
+      belly ? tr("这回取浅色胚胎腹侧的一小块。", "This time the pale patch comes from the belly.") : tr("把浅色背唇移过去，它能挡住附近的 BMP。", "The pale lip can block BMP where it lands."),
       tr("浅色小块移到了深色胚胎的腹侧。", "The pale patch now sits on the dark embryo’s belly."),
       tr("腹侧的 BMP 会催表面的细胞长成皮肤。", "BMP nudges cells on the belly’s surface towards becoming skin."),
       belly ? tr("这块组织挡不住 BMP，附近的细胞也收到了信号。", "The belly graft leaves BMP free to reach the cells beside it.") : tr("组织者放出的蛋白质抓住了附近的 BMP。", "Proteins from the organizer catch BMP close to the graft."),
@@ -98,6 +98,20 @@ export function mount(el: HTMLElement): void {
       circle(ctx, x, ty, r * 0.215);
       ctx.stroke();
       ctx.setLineDash([]);
+      if (move < 0.15) {
+        ctx.save();
+        ctx.globalAlpha *= 1 - move / 0.15;
+        const start = dx + r * 0.52, end = x - r * 0.36;
+        const low = y + r * 1.21;
+        ctx.beginPath();
+        ctx.moveTo(start, low);
+        ctx.quadraticCurveTo((start + end) / 2, low + r * 0.19, end - 12, ty + 12);
+        ctx.setLineDash([3, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        arrow(ctx, end - 12, ty + 12, end, ty + 3);
+        ctx.restore();
+      }
       callout(sx, sy + r * 0.18, dx, y + r + 43, belly ? tr("腹侧", "Belly") : tr("背唇", "Lip"));
       callout(x, ty + r * 0.21, x, y + r + 43, tr("腹侧", "Belly"));
       ctx.restore();
@@ -248,7 +262,7 @@ export function mount(el: HTMLElement): void {
       const d = pitch * 0.8;
       ctx.drawImage(paleCell, cx + i * d * 0.83 - d / 2, graft - d / 2 + Math.cos(i * 1.7) * d * 0.1, d, d);
     }
-    label(ctx, belly ? tr("腹侧", "Belly") : tr("组织者", "Organizer"), cx, graft, { ...opts, weight: 600 });
+    label(ctx, belly ? tr("腹侧", "Belly") : tr("组织者", "Organizer"), cx, graft, { align: "center", weight: 600 });
     const dot = (x: number, y: number) => {
       ctx.fillStyle = C.machine;
       circle(ctx, x, y, 4.5);
@@ -270,8 +284,8 @@ export function mount(el: HTMLElement): void {
     dot(21, base);
     label(ctx, tr("BMP", "BMP"), 32, base, { halo: false });
     if (!belly) {
-      protein(w - 79, base - 3);
-      label(ctx, tr("蛋白质", "Protein"), w - 64, base, { halo: false });
+      protein(w - 103, base - 3);
+      label(ctx, tr("挡住 BMP", "BMP blocker"), w - 89, base, { halo: false });
     }
     for (let i = -5; i <= 5; i++) {
       const x = cx + i * pitch;

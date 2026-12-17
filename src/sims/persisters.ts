@@ -183,11 +183,12 @@ export function mount(el: HTMLElement): void {
   function plot(x: number, y: number, w: number, h: number) {
     const px = (t: number) => x + w * (0.16 + 0.2 * Math.max(t, 0) + 0.16 * Math.min(t, 0));
     const bottom = y + h;
+    const baseline = bottom - 5;
     const py = (t: number) => {
-      if (inherited) return bottom - h * (0.6 + Math.max(0, t) * 0.075);
+      if (inherited) return baseline - h * (0.6 + Math.max(0, t) * 0.075);
       const fall = (f: number) => (1 - Math.min(1, Math.max(0, f) / 0.8)) ** 3;
       const fraction = t <= 1 ? fall(t) : t < 3 ? (2 ** (t < 2 ? t - 1 : 1 + 3 * (t - 2)) - 1) / 15 : fall(t - 3);
-      return bottom - h * (0.0375 + 0.5625 * fraction);
+      return baseline - h * (0.0375 + 0.5625 * fraction);
     };
     label(ctx, tr("活着的细菌", "Living cells"), x, y - 10, { weight: 600, halo: false });
     ctx.fillStyle = shade;
