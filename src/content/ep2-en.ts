@@ -58,7 +58,7 @@ ${bet(
     { label: "Several years", reply: "You called it." },
   ],
   `<p>Several years: about two or three. Drag the distance below and see:</p>
-${sim("diffusion", "Estimated from the typical three-dimensional diffusion time, t ≈ L² / 6D.", { mode: "scale" })}`,
+${sim("diffusion", "Each small tick multiplies distance by ten. The time estimate uses three-dimensional diffusion, t ≈ L² / 6D.", { mode: "scale" })}`,
 )}
 <p>Read along the ruler:</p>
 <ul>
