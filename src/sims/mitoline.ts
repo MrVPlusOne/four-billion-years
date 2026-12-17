@@ -1,17 +1,23 @@
-// Selfish mitochondria in a population of cells, with offspring taking their
-// mitochondria from both parents or from one. Each cell shows its ten
-// mitochondria (green: ordinary, red: selfish); a cell's colour fades as the
-// selfish ones make it sick.
-
-import { FONT, NARROW, animate, button, css, lineChart, playButton, readout, row, segmented, stage } from "./lib";
+// Follow the first child's ten copies, then pull back to its place in the grid.
+import { FONT, NARROW, Stage, animate, button, circle, css, lineChart, playButton, readout, row, segmented, stage } from "./lib";
 import { tr } from "../i18n";
 import { CELLS, Mode, MitoWorld, PER_CELL, fitness, makeMitoWorld, meanFitness, mitoGeneration, totalSelfish } from "./mitoline-model";
-import { COL, capsulePath } from "./cell-kit";
+import { COL, capsulePath, ease, lerp } from "./cell-kit";
 
-const GREEN = "#3d8b5a";
-const RED = "#c2562b";
+const GREEN = COL.chloro;
+const RED = COL.battery;
 const COLS = 6;
 const HIST = 120;
+const PULL_BACK = 5.4;
+
+interface Cell { x: number; y: number; r: number }
+interface Birth {
+  mother: boolean[];
+  father: boolean[];
+  child: boolean[];
+  slots: number[];
+  both: boolean;
+}
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -30,61 +36,70 @@ export function mount(el: HTMLElement): void {
   button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
   const out = readout(host);
 
-  let w: MitoWorld = makeMitoWorld(mode);
-  let selfishHist: number[] = [];
-  let healthHist: number[] = [];
-  /** Time since the last generation, for the fade-in of new cells. */
-  let since = 9;
-  const reset = () => {
+  let w: MitoWorld;
+  let selfishHist: number[];
+  let healthHist: number[];
+  let birth: Birth;
+  let time = 0;
+  let since = 0;
+
+  function reset() {
     w = makeMitoWorld(mode);
     selfishHist = [totalSelfish(w)];
     healthHist = [meanFitness(w)];
-    since = 9;
+    const parents = w.cells;
+    // Replay the same first draw in both modes: a green mother and a father
+    // with one red mitochondrion. Subsequent generations use fresh draws.
+    let seed = 7230;
+    const slots = advance(() => (seed = seed * 16807 % 2147483647) / 2147483647);
+    // The non-contributing father isn't in the mother's-only pedigree.
+    const [mother, father = 0] = w.parents[0];
+    birth = { mother: parents[mother], father: parents[father], child: w.cells[0], slots, both: mode === "both" };
+    time = since = 0;
     draw();
-  };
+  }
+
+  function advance(random = Math.random) {
+    const from = mitoGeneration(w, random);
+    selfishHist.push(totalSelfish(w));
+    healthHist.push(meanFitness(w));
+    if (selfishHist.length > HIST) {
+      selfishHist.shift();
+      healthHist.shift();
+    }
+    return from;
+  }
 
   function draw() {
     const { ctx, w: W, h: H } = s;
     const narrow = W < NARROW;
     ctx.clearRect(0, 0, W, H);
-    const grid = narrow ? { x: 0, y: 0, w: W, h: W * 0.9 } : { x: 0, y: 0, w: H * 1.05, h: H };
+    const grid = narrow ? { w: W, h: W * 0.9 } : { w: H * 1.05, h: H };
     const cw = grid.w / COLS;
     const ch = grid.h / Math.ceil(CELLS / COLS);
     const rad = Math.min(cw, ch) * 0.4;
-    const appear = Math.min(1, since / 0.35);
-    w.cells.forEach((mitos, i) => {
-      const cx = grid.x + (i % COLS) * cw + cw / 2;
-      const cy = grid.y + Math.floor(i / COLS) * ch + ch / 2;
-      const f = fitness(mitos);
-      ctx.save();
-      ctx.globalAlpha = 0.7 + 0.3 * appear;
-      const r = rad * (0.85 + 0.15 * appear);
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = f > 0.7 ? COL.host : f > 0.4 ? "#ece4d6" : "#ddd8cf";
-      ctx.fill();
-      ctx.strokeStyle = f > 0.4 ? COL.hostEdge : css("--dead");
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      // Mitochondria round the inside; with two parents, the halves show where each came from.
-      mitos.forEach((m, k) => {
-        const a = (k / PER_CELL) * Math.PI * 2 - Math.PI / 2 + Math.PI / PER_CELL;
-        const x = cx + Math.cos(a) * r * 0.62;
-        const y = cy + Math.sin(a) * r * 0.62;
-        capsulePath(ctx, x, y, r * 0.34, r * 0.17, a + Math.PI / 2);
-        ctx.fillStyle = m ? RED : GREEN;
-        ctx.fill();
+    const both = mode === "both";
+    const pull = ease(time - PULL_BACK);
+    const appear = w.generation === 1 ? 1 : ease(since / 0.35);
+    if (pull > 0) {
+      ctx.globalAlpha = pull * (0.7 + 0.3 * appear);
+      w.cells.forEach((mitos, i) => {
+        if (i === 0 && pull < 1) return; // The close-up is moving into this space.
+        const x = (i % COLS + 0.5) * cw;
+        const y = (Math.floor(i / COLS) + 0.5) * ch;
+        const r = rad * (0.85 + 0.15 * appear);
+        drawCell(ctx, { x, y, r }, mitos, both);
+        if (i === 0 && w.generation === 1) outline(ctx, { x, y, r }, COL.food);
       });
-      if (w.mode === "both") {
-        ctx.strokeStyle = css("--line");
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - r * 0.85);
-        ctx.lineTo(cx, cy + r * 0.85);
-        ctx.stroke();
-      }
-      ctx.restore();
-    });
+      ctx.globalAlpha = 1;
+    }
+    if (pull < 1) {
+      drawBirth(s, birth, time, pull, { x: cw / 2, y: ch / 2, r: rad });
+      out.textContent = time < 2.25 ? tr("父亲有一颗红的，母亲一颗也没有。", "The father has one red mitochondrion. The mother has none.")
+        : both ? tr("红的也复制了一份，跟母亲传来的五颗绿的进了同一个细胞。", "A copy of the red one joins the five green ones from the mother.")
+        : tr("十颗都从母亲这里来。父亲那颗红的没能传过去。", "All ten come from the mother. The red one stays behind.");
+      return;
+    }
 
     const chart = narrow ? { x: 34, y: grid.h + 42, w: W - 48, h: H - grid.h - 68 } : { x: grid.w + 46, y: 46, w: W - grid.w - 60, h: H - 86 };
     lineChart(ctx, chart, [
@@ -107,24 +122,119 @@ export function mount(el: HTMLElement): void {
     );
   }
 
-  let acc = 0;
-  animate(host, (dt) => {
-    since += dt;
-    if (play.isPlaying()) {
-      acc += dt;
-      if (acc > 0.55) {
-        acc = 0;
-        mitoGeneration(w);
-        selfishHist.push(totalSelfish(w));
-        healthHist.push(meanFitness(w));
-        if (selfishHist.length > HIST) {
-          selfishHist.shift();
-          healthHist.shift();
-        }
+  animate(host, dt => {
+    if (!play.isPlaying()) return;
+    time += dt;
+    if (time >= PULL_BACK + 1) {
+      since += dt;
+      if (since >= (w.generation === 1 ? 1.2 : 0.55)) {
         since = 0;
+        advance();
       }
     }
     draw();
   });
   reset();
+}
+
+function drawBirth(s: Stage, birth: Birth, time: number, pull: number, target: Cell) {
+  const { ctx, w: width, h: height } = s;
+  const { mother, father, child, both, slots } = birth;
+  const r = Math.min(width * 0.17, height * 0.15);
+  const mid = width / 2;
+  const offset = Math.min(width / 4, height * 0.4);
+  const mom = { x: mid + offset, y: height * 0.29, r };
+  const dad = { x: mid - offset, y: mom.y, r };
+  const baby = { x: lerp(mid, target.x, pull), y: lerp(height * 0.73, target.y, pull), r: lerp(r, target.r, pull) };
+  const paternal = css("--act5");
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, 1 - 2 * pull);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `600 ${width < NARROW ? 13 : 15}px ${FONT}`;
+  ctx.fillStyle = css("--ink");
+  ctx.fillText(both ? tr("母亲传来 5 颗", "5 from mother") : tr("母亲传来 10 颗", "10 from mother"), mom.x, mom.y - r - 23);
+  ctx.fillText(both ? tr("父亲传来 5 颗", "5 from father") : tr("父亲传来 0 颗", "0 from father"), dad.x, dad.y - r - 23);
+  ctx.fillText(tr("孩子", "Child"), mid, height * 0.73 + r + 20);
+  ctx.setLineDash([4, 5]);
+  ctx.lineWidth = 1.5;
+  for (const parent of both ? [mom, dad] : [mom]) {
+    ctx.strokeStyle = parent === mom ? COL.hostEdge : paternal;
+    ctx.beginPath();
+    ctx.moveTo(parent.x, parent.y);
+    ctx.lineTo(mid, height * 0.73);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  drawCell(ctx, mom, mother, false);
+  outline(ctx, mom, COL.hostEdge);
+  if (!both) ctx.globalAlpha *= 1 - 0.55 * ease(time);
+  drawCell(ctx, dad, father, false);
+  if (both) outline(ctx, dad, paternal);
+  ctx.restore();
+
+  drawCell(ctx, baby, [], both);
+  outline(ctx, baby, COL.food);
+  child.forEach((red, k) => {
+    // Slots 0–4 are on the right, next to the mother. The red copy
+    // travels alone once the green copies have settled.
+    const parent = both && k >= PER_CELL / 2 ? dad : mom;
+    const from = position(parent, slots[k]);
+    const to = position(baby, k);
+    const start = red ? 2.25 : 0.7 + 0.13 * (k % 5) + (both || k < 5 ? 0 : 1.55);
+    const progress = ease((time - start) / (red ? 1.9 : 1.0));
+    const x = lerp(from.x, to.x, progress);
+    const y = lerp(from.y, to.y, progress);
+    const radius = lerp(parent.r, baby.r, progress);
+    if (red && !pull) {
+      circle(ctx, x, y, radius * 0.225);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = RED;
+      ctx.stroke();
+    }
+    rod(ctx, x, y, radius, lerp(from.angle, to.angle, progress), red);
+  });
+}
+
+function position(cell: Cell, k: number) {
+  const angle = (k + 0.5) / PER_CELL * 2 * Math.PI;
+  return { x: cell.x + Math.sin(angle) * cell.r * 0.62, y: cell.y - Math.cos(angle) * cell.r * 0.62, angle };
+}
+
+function rod(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, angle: number, red: boolean) {
+  capsulePath(ctx, x, y, r * 0.34, r * 0.17, angle);
+  ctx.fillStyle = red ? RED : GREEN;
+  ctx.fill();
+}
+
+function outline(ctx: CanvasRenderingContext2D, cell: Cell, color: string) {
+  circle(ctx, cell.x, cell.y, cell.r + 4);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+}
+
+function drawCell(ctx: CanvasRenderingContext2D, cell: Cell, mitos: boolean[], divided: boolean) {
+  const { x, y, r } = cell;
+  const f = mitos.length ? fitness(mitos) : 1;
+  circle(ctx, x, y, r);
+  ctx.fillStyle = f > 0.7 ? COL.host : f > 0.4 ? "#ece4d6" : "#ddd8cf";
+  ctx.fill();
+  ctx.strokeStyle = f > 0.4 ? COL.hostEdge : COL.dead;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  mitos.forEach((red, k) => {
+    const p = position(cell, k);
+    rod(ctx, p.x, p.y, r, p.angle, red);
+  });
+  if (divided) {
+    ctx.strokeStyle = css("--line");
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r * 0.85);
+    ctx.lineTo(x, y + r * 0.85);
+    ctx.stroke();
+  }
 }
