@@ -1,6 +1,6 @@
 import { C, circle, css, label, mix, readout, row, segmented } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
-import { sphere } from "./protein-surface";
+import { disc } from "./illustration";
 import { tr } from "../i18n";
 
 // Bovine RNase A, PDB 7RSA, chain A. Orthographic projection of the 124
@@ -44,7 +44,7 @@ export function mount(el: HTMLElement): void {
   plate.width = 960; plate.height = 1074;
   const pen = plate.getContext("2d")!;
   pen.scale(3, 3); pen.lineCap = pen.lineJoin = "round";
-  const pigment = colours.map(sphere);
+  const pigment = colours.map(colour => disc(colour));
   const outline = new Path2D();
   for (const [x, y] of folded) outline.lineTo(x, y);
   for (let i = 0; i < 5; i++) {

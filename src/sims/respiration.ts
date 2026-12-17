@@ -1,7 +1,8 @@
 import { tr } from "../i18n";
 import { animate, arrow, C, label, mix, playButton, readout, row, segmented } from "./lib";
 import { bilayer, pumpBody, turbine } from "./crista";
-import { proteinSurface, sphere } from "./protein-surface";
+import { proteinSurface } from "./protein-surface";
+import { disc } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 type State = "coupled" | "blocked" | "leaky";
@@ -47,7 +48,7 @@ export function mount(el: HTMLElement) {
   }));
   const membrane = bilayer(), pumpShape = pumpBody(), rotorHead = turbine();
   const pore = proteinSurface(24, 55, [[12,18,10,16], [10,32,9,20], [16,37,7,13], [16,11,7,10]]);
-  const proton = sphere(C.proton);
+  const proton = disc(C.proton);
   const bath = ctx.createLinearGradient(0, 5, 0, 186);
   bath.addColorStop(0, C.water); bath.addColorStop(0.46, mix(C.membrane, C.water, 0.76));
   bath.addColorStop(0.66, C.water); bath.addColorStop(1, C.paper);

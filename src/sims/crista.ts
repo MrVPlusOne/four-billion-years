@@ -1,6 +1,7 @@
 // The same section through a crista, first in the locator and then at work.
 import { C, mix } from "./lib";
-import { proteinSurface, sphere } from "./protein-surface";
+import { proteinSurface } from "./protein-surface";
+import { disc } from "./illustration";
 
 type Pen = CanvasRenderingContext2D;
 
@@ -10,11 +11,11 @@ export function bilayer() {
   canvas.width = 948; canvas.height = 162;
   const ctx = canvas.getContext("2d")!;
   ctx.scale(3, 3);
-  const head = sphere(C.membrane);
-  const water = mix(C.membrane, C.water, 0.67);
+  const head = disc(C.membrane, "open");
+  const tail = mix(C.membrane, C.water, 0.2);
   ctx.lineCap = "round";
   for (let row = 2; row >= 0; row--) {
-    ctx.globalAlpha = 1 - row * 0.31;
+    ctx.globalAlpha = [1, 0.32, 0.12][row];
     for (let i = 0; i < 37; i++) {
       const x = 5 + i * 8.45 + (row % 2) * 3;
       const mid = 31 + 3 * Math.cos(i * 0.33) - row * 3.3;
@@ -23,9 +24,8 @@ export function bilayer() {
         for (const d of [-2, 2]) {
           const bend = Math.sin(i * 5 + d) * 1.8;
           ctx.beginPath(); ctx.moveTo(x + d, y);
-          ctx.lineTo(x + d + bend, mid + side * 6); ctx.lineTo(x + d - bend * 0.45, mid + side * 1.5);
-          ctx.lineWidth = 2.9; ctx.strokeStyle = C.membrane; ctx.stroke();
-          ctx.lineWidth = 1.5; ctx.strokeStyle = water; ctx.stroke();
+          ctx.quadraticCurveTo(x + d + bend, mid + side * 6, x + d - bend * 0.45, mid + side * 0.85);
+          ctx.lineWidth = 1.22; ctx.strokeStyle = tail; ctx.stroke();
         }
         ctx.drawImage(head, x - 4.2, y - 4.2, 8.4, 8.4);
       }
@@ -51,7 +51,7 @@ export function turbine() {
     [14,12,10,10,15], [35,30,8,10,13], [51,17,8,11,16],
   ]);
   const side = proteinSurface(26, 51, [[14,22,10,20], [10,15,8,11,12], [15,36,9,12]]);
-  const ridge = sphere(C.machine);
+  const ridge = disc(C.machine);
   return (ctx: Pen, x: number, y: number, phase = 0) => {
     ctx.save(); ctx.translate(x, y);
     ctx.lineCap = "round";

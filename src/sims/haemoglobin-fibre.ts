@@ -1,4 +1,5 @@
-import { proteinSurface, sphere } from "./protein-surface";
+import { proteinSurface } from "./protein-surface";
+import { disc } from "./illustration";
 import { tr } from "../i18n";
 import { animate, C, circle, css, easeInOut, label, mix, readout, reducedMotion, row, segmented, stage } from "./lib";
 
@@ -16,14 +17,14 @@ export function mount(el: HTMLElement): void {
   // The two beta chains sit opposite one another. Enlarge just the facing sites.
   const alpha = proteinSurface(58, 60, [[29,30,27,25], [21,17,16,14], [45,28,11,17], [14,36,12,14]]);
   const beta = proteinSurface(60, 60, [[29,29,27,24], [20,17,15,13], [43,34,14,17], [28,45,16,12]]);
-  const valine = sphere(red), glutamate = sphere(C.membrane), oxygen = sphere(C.electron);
+  const valine = disc(red), glutamate = disc(C.membrane), oxygen = disc(C.electron);
   const pocket = ctx.createRadialGradient(-47, -4, 1, -49, 0, 18);
   pocket.addColorStop(0, C.ink); pocket.addColorStop(0.58, dark);
   pocket.addColorStop(0.86, red); pocket.addColorStop(1, centre);
-  const disc = s.ctx.createRadialGradient(-0.1, -0.06, 0.07, 0, 0, 1);
-  disc.addColorStop(0, centre); disc.addColorStop(0.31, light);
-  disc.addColorStop(0.55, mix(rim, red, 0.48)); disc.addColorStop(0.72, red);
-  disc.addColorStop(0.85, mix(rim, red, 0.44)); disc.addColorStop(1, dark);
+  const cellWash = s.ctx.createRadialGradient(-0.1, -0.06, 0.07, 0, 0, 1);
+  cellWash.addColorStop(0, centre); cellWash.addColorStop(0.31, light);
+  cellWash.addColorStop(0.55, mix(rim, red, 0.48)); cellWash.addColorStop(0.72, red);
+  cellWash.addColorStop(0.85, mix(rim, red, 0.44)); cellWash.addColorStop(1, dark);
   const edge = s.ctx.createLinearGradient(0, -1.08, 0, 0.26);
   edge.addColorStop(0, dark); edge.addColorStop(0.19, red); edge.addColorStop(0.35, light);
   edge.addColorStop(0.58, mix(rim, red, 0.32)); edge.addColorStop(1, dark);
@@ -74,7 +75,7 @@ export function mount(el: HTMLElement): void {
     ctx.lineWidth = 0.8 / k; ctx.strokeStyle = dark; ctx.stroke(hatch);
     ctx.globalAlpha = 1 - a;
     ctx.translate(0, -0.27 * a); ctx.scale(1, 0.69);
-    ctx.fillStyle = disc; ctx.fillRect(-1.3, -1.7, 2.6, 3.4);
+    ctx.fillStyle = cellWash; ctx.fillRect(-1.3, -1.7, 2.6, 3.4);
     // An engraved crescent follows the high rim around the biconcavity.
     ctx.strokeStyle = dark; ctx.lineWidth = 0.65 / k;
     for (let i = 0; i < 10; i++) {

@@ -61,7 +61,7 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
   });
 }
 
-function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean, envelope: CanvasGradient): void {
+function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean, envelope: CanvasPattern): void {
   const my = h * 0.58;
   const x = w * 0.34;
   const r = narrow ? 36 : 44;
@@ -214,7 +214,7 @@ function insert(c: CanvasRenderingContext2D, w: number, h: number, p: number, na
   }
 }
 
-function inherit(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean, envelope: CanvasGradient): void {
+function inherit(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean, envelope: CanvasPattern): void {
   const gens = 4;
   const shown = p * gens + 0.7;
   const top = 31;
@@ -267,7 +267,7 @@ function inherit(ctx: CanvasRenderingContext2D, w: number, h: number, p: number,
   }
 }
 
-function fossils(c: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean, envelope: CanvasGradient): void {
+function fossils(c: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean, envelope: CanvasPattern): void {
   const y = 54;
   const spots = narrow ? 7 : 11;
   const seg = (w - 32) / spots;

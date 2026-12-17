@@ -2,7 +2,7 @@
 // steps. It climbs whichever hill it starts on and cannot cross the valley.
 
 import { C, animate, circle, easeInOut, label, mix, playButton, randn, readout, reducedMotion, row, segmented, stage, button } from "./lib";
-import { wash } from "./molecular-art";
+import { bloom, brushRandom, fill, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
 const POP = 60;
@@ -74,45 +74,54 @@ export function mount(el: HTMLElement): void {
     gen++;
   };
 
-  const shades = [0.48, 0.39, 0.31, 0.22, 0.14, 0.07].map((v) => mix(C.paper, C.ok, v));
-  const curve = Array.from({ length: 201 }, (_, i) => fitness(i / 200));
+  // Paint once per size. The wash stops at the measured curve and never
+  // changes with the markers, the starting point or a jump across the valley.
+  const X = (x: number) => pad + x * (s.w - 2 * pad);
+  const Y = (f: number) => s.h - 36 - f * (s.h - 110);
+  let ground: HTMLCanvasElement;
+  function terrain() {
+    return plate(s.w, s.h, c => {
+      const ridge = new Path2D();
+      for (let i = 0; i <= 200; i++) ridge.lineTo(X(i / 200), Y(fitness(i / 200)));
+      const land = new Path2D(ridge);
+      land.lineTo(X(1), Y(0)); land.lineTo(X(0), Y(0)); land.closePath();
+      const forest = mix(C.ok, C.ink, 0.54);
+      fill(c, land, mix(C.paper, C.ok, 0.22));
+      c.save();
+      c.clip(land);
+      for (const [peak, spread] of [[0.24, 0.16], [0.74, 0.22]]) {
+        const x = X(peak), y = Y(fitness(peak)), w = X(spread) - pad, h = Y(0) - y;
+        bloom(c, x, y + 0.14*h, 0.63*w, 0.58*h, C.ok, 0.79, 22);
+        bloom(c, x + 0.21*w, y + 0.4*h, 0.39*w, 0.53*h, forest, 0.86, 33);
+        bloom(c, x - 0.19*w, y + 0.69*h, 0.83*w, 0.21*h, C.ok, 0.52, 38);
+        bloom(c, x - 0.4*w, y + 0.26*h, 0.35*w, 0.44*h, C.paper, 0.65, 86);
+      }
+      // Overlapping pale passes at the feet of the hills leave a misty bank.
+      const rng = brushRandom(153);
+      for (let j = 0; j < 6; j++) {
+        const band = new Path2D();
+        for (let i = 0; i <= 150; i++) {
+          const f = i / 150;
+          const rise = (0.18 - j * 0.029) * (1 + 0.27*Math.sin(f*27 + j*0.74) + 0.3*Math.sin(f*11 + j));
+          band.lineTo(X(f), Y(0.05 + rise) + rng() * 2);
+        }
+        band.lineTo(X(1), Y(0)); band.lineTo(X(0), Y(0));
+        c.globalAlpha = 0.45;
+        fill(c, band, mix(C.paper, C.ok, 0.13 + j*0.08));
+      }
+      c.restore();
+      grain(c, land);
+      line(c, ridge, forest, 1.65);
+      line(c, `M${pad} ${Y(0)}H${X(1)}`, forest, 0.9);
+    });
+  }
   function draw() {
     const { ctx, w, h } = s;
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
-    const X = (x: number) => pad + x * (w - 2 * pad);
-    const Y = (f: number) => h - 36 - f * (h - 110);
-    const base = Y(0);
+    if (!ground || ground.width !== 2*w || ground.height !== 2*h) ground = terrain();
+    ctx.drawImage(ground, 0, 0, w, h);
     ctx.lineJoin = "round";
-    shades.forEach((fill, j) => {
-      ctx.beginPath();
-      for (let i = 0; i < curve.length; i++) {
-        const y = Y(curve[i] * (1 - j * 0.18));
-        if (!i) ctx.moveTo(X(0), y);
-        else ctx.lineTo(X(i / 200), y);
-      }
-      ctx.strokeStyle = j ? C.card : C.ok;
-      ctx.lineWidth = j ? 1.5 : 2.5;
-      ctx.stroke();
-      ctx.lineTo(X(1), base);
-      ctx.lineTo(X(0), base);
-      ctx.fillStyle = fill;
-      ctx.fill();
-    });
-    // Fine slope marks run downhill, with the ridgeline left exact.
-    ctx.strokeStyle = wash(C.ok, 0.42);
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let i = 1; i < curve.length - 1; i += 2) {
-      const slope = curve[i + 1] - curve[i - 1];
-      const x = X(i / 200);
-      const y = Y(curve[i]);
-      const run = -Math.sign(slope) * Math.min(5, Math.abs(slope) * 63);
-      if (Math.abs(run) < 1) continue;
-      ctx.moveTo(x, y + 3);
-      ctx.lineTo(x - run, y + Math.min(12, curve[i] * (h - 110) * 0.15));
-    }
-    ctx.stroke();
     if (leap) {
       const ax = X(leap.from), bx = X(leap.to);
       const ay = Y(fitness(leap.from)) - 7, by = Y(fitness(leap.to)) - 7;

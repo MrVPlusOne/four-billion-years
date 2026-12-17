@@ -1,6 +1,5 @@
 // The pond models need a short time axis at the start, then a rolling history.
-import { Rect, circle, label, lineChart } from "./lib";
-import { wash } from "./molecular-art";
+import { C, PEN, Rect, circle, label, lineChart, wash } from "./lib";
 import { tr } from "../i18n";
 
 export function populationHistory(
@@ -19,14 +18,14 @@ export function populationHistory(
   const format = (v: number) => share ? `${Math.round(100 * v)}%` : `${v}×`;
   label(ctx, name, r.x - 24, r.y - 19, { weight: 600, halo: false });
   if (n > 0) {
-    ctx.fillStyle = wash(color, 0.09);
+    ctx.fillStyle = wash(color, PEN.ground);
     ctx.beginPath();
     ctx.moveTo(r.x, r.y + r.h);
     for (let i = 0; i <= n; i++) ctx.lineTo(r.x + i * r.w / span, r.y + r.h * (1 - data[i] / top));
     ctx.lineTo(r.x + n * r.w / span, r.y + r.h);
     ctx.fill();
   }
-  lineChart(ctx, r, [{ data, color, width: 2.5 }], {
+  lineChart(ctx, r, [{ data, color, width: PEN.emphasis }], {
     xmax: span, ymin: 0, ymax: top, yTicks: [0, top], yFmt: format,
   });
   const y = r.y + r.h * (1 - Math.min(1, value / top));
@@ -34,6 +33,9 @@ export function populationHistory(
   circle(ctx, x, y, 4);
   ctx.fillStyle = color;
   ctx.fill();
+  ctx.strokeStyle = C.paper;
+  ctx.lineWidth = 1;
+  ctx.stroke();
   label(ctx, String(generation - n), r.x, r.y + r.h + 15, { align: "center", size: 11, halo: false });
   label(ctx, tr(`${generation - n + span} 代`, `Gen ${generation - n + span}`), r.x + r.w, r.y + r.h + 15, { align: "right", size: 11, halo: false });
 }

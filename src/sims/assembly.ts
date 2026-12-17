@@ -21,12 +21,12 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   const out = readout(host);
   let poke: { x: number; y: number; t: number } | null = null;
   let last = "";
-  const oil = bead(C.energy);
-  const head = bead(C.membrane);
-  const oilKey = [{ color: C.energy, label: tr("油分子", "Oil molecules") }];
+  const oil = bead(C.oil);
+  const head = bead(C.membrane, "open");
+  const oilKey = [{ color: C.oil, label: tr("油分子", "Oil molecules") }];
   const lipidKey = [
     { color: C.membrane, label: tr("亲水的头", "Water-loving head") },
-    { color: C.energy, label: tr("怕水的尾巴", "Oily tail"), shape: "line" as const },
+    { color: C.oil, label: tr("怕水的尾巴", "Oily tail"), shape: "line" as const },
   ];
   button(ctl, "↺", () => {
     for (let m = 0; m < world.x.length / world.per; m++) scatterMolecule(world, m);
@@ -111,7 +111,7 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
           ctx.lineTo(x[i] * sc, y[i] * sc);
         }
       }
-      ctx.strokeStyle = C.energy;
+      ctx.strokeStyle = C.oil;
       ctx.lineCap = "round";
       ctx.lineWidth = rad * 1.55;
       ctx.stroke();

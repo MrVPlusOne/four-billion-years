@@ -2,19 +2,21 @@
 // outline, a rod-shaped bacterium with its two membranes, a mitochondrion
 // with folded inner membrane, a small DNA ring, and the colours they use.
 
+import { C, PEN, mix } from "./lib";
+
 export const COL = {
-  host: "#f6efe3",
-  hostEdge: "#2f6db5",
-  bact: "#f3dcc0",
-  bactEdge: "#b4682e",
-  battery: "#c2562b",
-  ring: "#2f6db5",
-  nucleus: "#e7e0f2",
-  nucleusEdge: "#7b5ea7",
-  chloro: "#3d8b5a",
-  chloroFill: "#cfe6d3",
-  food: "#d9a520",
-  dead: "#b9b4ad",
+  host: C.paper,
+  hostEdge: C.membrane,
+  bact: mix(C.paper, C.energy, PEN.tint),
+  bactEdge: mix(C.proton, C.ink, 0.2),
+  battery: C.proton,
+  ring: C.membrane,
+  nucleus: mix(C.paper, C.machine, PEN.tint),
+  nucleusEdge: C.machine,
+  chloro: C.ok,
+  chloroFill: mix(C.paper, C.ok, PEN.tint),
+  food: C.energy,
+  dead: C.dead,
 };
 
 /** A closed, gently wobbling outline around (cx, cy); `phase` animates the wobble. */
@@ -113,7 +115,7 @@ export function ring(ctx: CanvasRenderingContext2D, x: number, y: number, r: num
 }
 
 /** Text with a pale halo so it stays readable over drawings. */
-export function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, color: string, halo = "#ffffff"): void {
+export function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, color: string, halo = C.paper): void {
   ctx.save();
   ctx.lineJoin = "round";
   ctx.lineWidth = 4;

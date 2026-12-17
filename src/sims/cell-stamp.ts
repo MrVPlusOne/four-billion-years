@@ -1,38 +1,21 @@
-// A small translucent cell in transmitted light. Bake the nucleus, organelles
-// and rim once per colour, then reuse the stamp throughout the tissue.
-import { C, circle } from "./lib";
+// Tiny cells are repeated across tissues. A single ink rim separates neighbours,
+// and the off-centre nucleus stays legible when only a few pixels are left.
+import { C, PEN, mix } from "./lib";
+import { dot, fill, hatch, line, plate } from "./illustration";
 
+const contour = new Path2D("M12 .8C18 .5 23.2 5 23.2 12C23.2 18.3 18.8 23.2 12 23.2Q5 23 2.4 17.9C-2 9.5 3.4 1.1 12 .8Z");
+const cuts = new Path2D("M2 13Q4 21 14 22M1 15Q7 26 16 23M17 2Q22 5 23 12");
+
+/** Bake one stamp per tissue colour, then reuse it for every cell. */
 export function cellStamp(colour: string): HTMLCanvasElement {
-  const image = document.createElement("canvas");
-  image.width = image.height = 48;
-  const c = image.getContext("2d")!;
-  circle(c, 24, 24, 23);
-  c.fillStyle = colour;
-  c.fill();
-  const body = c.createRadialGradient(16, 13, 2, 24, 24, 23);
-  body.addColorStop(0, "rgba(255,255,255,.46)");
-  body.addColorStop(0.62, "rgba(255,255,255,.02)");
-  body.addColorStop(0.86, "rgba(31,35,40,.21)");
-  body.addColorStop(0.95, "rgba(255,255,255,.42)");
-  body.addColorStop(1, "rgba(31,35,40,.48)");
-  c.fillStyle = body;
-  c.fill();
-  c.fillStyle = C.ink;
-  c.globalAlpha = 0.32;
-  circle(c, 26, 26, 9);
-  c.fill();
-  circle(c, 29, 24, 3);
-  c.fill();
-  for (const [x, y] of [[14, 21], [18, 34], [34, 15], [37, 29]]) {
-    circle(c, x, y, 1.5);
-    c.fill();
-  }
-  c.globalAlpha = 0.75;
-  c.strokeStyle = C.card;
-  c.lineWidth = 2.6;
-  c.lineCap = "round";
-  c.beginPath();
-  c.arc(24, 24, 17, -2.74, -1.76);
-  c.stroke();
-  return image;
+  return plate(24, 24, c => {
+    const ink = mix(colour, C.ink, 0.59);
+    fill(c, contour, mix(colour, C.paper, 0.11));
+    hatch(c, contour, cuts, ink);
+    line(c, contour, ink, 1.1);
+    dot(c, 13, 13, 4.4, mix(colour, C.ink, 0.39));
+    line(c, "M9 15Q12 20 17 15", ink, PEN.hairline);
+    dot(c, 14.6, 12, 1.4, ink);
+    for (const [x, y] of [[6, 10], [9, 18], [16, 6], [19, 14]]) dot(c, x, y, 0.68, ink);
+  });
 }

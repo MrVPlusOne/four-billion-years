@@ -1,6 +1,6 @@
 // Small pen drawings shared by the mass and distance rulers. Each symbol occupies 32 × 32.
-import { C, FONT, Stage, circle } from "./lib";
-import { wash } from "./molecular-art";
+import { C, FONT, PEN, Stage, circle, wash } from "./lib";
+import { hatch } from "./illustration";
 import { tr } from "../i18n";
 
 const person = "M16 7a3 3 0 1 0 0-6a3 3 0 1 0 0 6 M9 18l2-8h10l2 8 M13 12v7l-2 11 M19 12v7l2 11";
@@ -18,6 +18,12 @@ const drawings = {
   sand: "M3 17l5-9 12-4 8 8 1 10-14 6-9-3Z M8 8l6 8 14-4 M14 16l1 12",
   finger: "M8 29V12a8 8 0 1 1 16 0v17 M11 15V11a5 5 0 0 1 10 0v4Q16 18 11 15Z M12 23q4 2 8 0",
 };
+
+const hatching = new Path2D();
+for (let j = -3; j < 28; j += PEN.hatchGap) {
+  hatching.moveTo(j, 30);
+  hatching.lineTo(j + 13, 16);
+}
 
 export type Landmark = [number, string, string, keyof typeof drawings];
 
@@ -74,17 +80,7 @@ export function ruler(s: Stage, marks: Landmark[], min: number, max: number, val
     if (icon !== "person" && icon !== "people" && icon !== "protein") {
       ctx.fillStyle = active ? wash(C.card, 0.22) : passed ? wash(colour, 0.2) : wash(C.machine, 0.16);
       ctx.fill(art);
-      ctx.save();
-      ctx.clip(art);
-      ctx.lineWidth = 0.8;
-      ctx.globalAlpha = 0.48;
-      ctx.beginPath();
-      for (let j = -3; j < 28; j += 3.2) {
-        ctx.moveTo(j, 30);
-        ctx.lineTo(j + 13, 16);
-      }
-      ctx.stroke();
-      ctx.restore();
+      hatch(ctx, art, hatching, wash(active ? C.card : passed ? colour : C.inkSoft, 0.52));
     }
     ctx.stroke(art);
     ctx.restore();

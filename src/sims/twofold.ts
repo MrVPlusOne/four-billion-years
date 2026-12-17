@@ -2,7 +2,7 @@
 // another mother to this count. The whole comparison is visible on entry.
 import { tr } from "../i18n";
 import { C, button, label, legend, mix, readout, row, stage } from "./lib";
-import { sphere } from "./protein-surface";
+import { disc } from "./illustration";
 
 export function mount(el: HTMLElement) {
   const host = document.createElement("div");
@@ -13,7 +13,7 @@ export function mount(el: HTMLElement) {
   const all = button(controls, tr("看全图", "Show all"), () => show(0));
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
-  const ordinary = sphere(C.membrane), clone = sphere(C.energy);
+  const ordinary = disc(C.membrane), clone = disc(C.energy);
   let generation = 0;
 
   function show(g: number) {

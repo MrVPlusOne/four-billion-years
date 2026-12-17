@@ -1,7 +1,8 @@
 import { tr } from "../i18n";
 import { animate, arrow, button, C, circle, easeInOut as ease, label, mix, playButton, readout, reducedMotion, row, stepDots, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
-import { proteinSurface, sphere } from "./protein-surface";
+import { proteinSurface } from "./protein-surface";
+import { disc } from "./illustration";
 
 type Figure = ReturnType<typeof molecularFigure>;
 
@@ -96,7 +97,7 @@ function reaction(f: Figure) {
     [239, 38, 27, 34], [213, 63, 29, 20], [47, 114, 17, 10], [85, 119, 19, 15, 35],
     [142, 107, 28, 17, 41], [203, 102, 35, 18, 42], [257, 47, 22, 25, 31],
   ]);
-  const ring = sphere(C.energy), group = sphere(C.inkSoft), tip = sphere(C.membrane);
+  const ring = disc(C.energy), group = disc(C.inkSoft), tip = disc(C.membrane);
   const field = ctx.createRadialGradient(171, 126, 5, 171, 126, 40);
   field.addColorStop(0, C.card);
   field.addColorStop(0.45, C.energy + "72");

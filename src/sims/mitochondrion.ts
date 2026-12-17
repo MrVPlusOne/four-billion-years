@@ -1,7 +1,8 @@
 import { tr } from "../i18n";
 import { C, label, mix, readout, row, segmented } from "./lib";
 import { bilayer, pumpBody, turbine } from "./crista";
-import { proteinSurface, sphere } from "./protein-surface";
+import { proteinSurface } from "./protein-surface";
+import { disc } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 /** Two enlargements locate the machinery on a fold of the inner membrane. */
@@ -24,7 +25,7 @@ export function mount(el: HTMLElement): void {
   const protein = proteinSurface(46, 62, [
     [15,21,13,19], [31,28,13,25], [19,39,14,20], [33,11,8,8], [10,27,9,11,16],
   ]);
-  const nucleus = sphere(C.machine), proton = sphere(C.proton);
+  const nucleus = disc(C.machine), proton = disc(C.proton);
   const edge = mix(C.membrane, C.ink, 0.25);
   const cell = new Path2D("M12 76 C5 45 35 32 55 31 S103 27 110 67 Q126 119 74 129 C41 138 19 119 12 76Z");
   const cytoplasm = ctx.createRadialGradient(47, 60, 9, 59, 79, 58);

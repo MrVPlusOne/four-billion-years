@@ -1,34 +1,43 @@
-// Optical cues shared by the two close-ups of a membrane changing shape.
-// Paint in unit coordinates so the same lighting follows a moving object.
-import { C, circle } from "./lib";
+// On a moving contour the watercolour has to travel with the cell. One pattern
+// covers the unit circle, with a little room for the membrane to flex.
+import { C, PEN, circle, mix } from "./lib";
+import { bloom, grain, plate } from "./illustration";
 
-export function volume(c: CanvasRenderingContext2D, core: string, rim: string): CanvasGradient {
-  const fill = c.createRadialGradient(-0.32, -0.38, 0.08, -0.06, -0.08, 1.12);
-  fill.addColorStop(0, core);
-  fill.addColorStop(0.45, core);
-  fill.addColorStop(1, rim);
-  return fill;
+export function volume(c: CanvasRenderingContext2D, core: string, rim: string) {
+  const tile = plate(160, 160, ctx => {
+    ctx.fillStyle = mix(core, rim, 0.45);
+    ctx.fillRect(0, 0, 160, 160);
+    bloom(ctx, 39, 113, 81, 42, rim, 0.64, 19);
+    bloom(ctx, 125, 41, 42, 63, rim, 0.54, 22);
+    bloom(ctx, 78, 76, 60, 45, core, 0.5, 47);
+    const area = new Path2D();
+    area.rect(0, 0, 160, 160);
+    grain(ctx, area, 0.18);
+  });
+  const pigment = c.createPattern(tile, "no-repeat")!;
+  pigment.setTransform(new DOMMatrix().translate(-1.12, -1.12).scale(2.24 / tile.width));
+  return pigment;
 }
 
 /** Trace the current contour. The narrow light seam keeps the two edges
  * visible even where the membrane folds around a particle. */
 export function membrane(c: CanvasRenderingContext2D, scale = 1) {
   c.save();
-  c.lineWidth = 6 / scale;
+  c.lineWidth = (PEN.membrane + 1) / scale;
   c.strokeStyle = C.membrane;
   c.stroke();
-  c.lineWidth = 2.7 / scale;
+  c.lineWidth = 2.25 / scale;
   c.strokeStyle = C.water;
   c.stroke();
   c.lineCap = "butt";
-  c.lineWidth = 3 / scale;
+  c.lineWidth = 2.3 / scale;
   c.strokeStyle = C.membrane;
-  c.setLineDash([0.9 / scale, 3.6 / scale]);
+  c.setLineDash([PEN.hairline / scale, PEN.hatchGap / scale]);
   c.stroke();
   c.restore();
 }
 
-export function vesicle(c: CanvasRenderingContext2D, x: number, y: number, r: number, fill: CanvasGradient) {
+export function vesicle(c: CanvasRenderingContext2D, x: number, y: number, r: number, fill: CanvasPattern) {
   c.save();
   c.translate(x, y);
   c.scale(r, r);
@@ -36,15 +45,20 @@ export function vesicle(c: CanvasRenderingContext2D, x: number, y: number, r: nu
   c.fillStyle = fill;
   c.fill();
   c.strokeStyle = C.membrane;
-  c.lineWidth = 1.6 / r;
+  c.lineWidth = PEN.contour / r;
   c.stroke();
-  c.beginPath();
-  c.arc(0, 0, 0.84, 3.55, 4.6);
-  c.strokeStyle = C.card;
-  c.globalAlpha *= 0.87;
-  c.lineWidth = 0.085;
-  c.lineCap = "round";
-  c.stroke();
+  // Keep the centre free for the message, chromosome or binding site.
+  if (r >= 12) {
+    c.lineWidth = PEN.hairline / r;
+    c.beginPath();
+    for (let i = 0; i < Math.min(4, r / 10); i++) {
+      const radius = 1 - (2.3 + 1.9 * i) / r;
+      const angle = 0.2 + i * 0.21;
+      c.moveTo(radius * Math.cos(angle), radius * Math.sin(angle));
+      c.arc(0, 0, radius, angle, 2.45 - i * 0.31);
+    }
+    c.stroke();
+  }
   c.restore();
 }
 

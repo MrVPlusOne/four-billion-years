@@ -1,7 +1,8 @@
 import { tr } from "../i18n";
 import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
-import { proteinSurface, sphere } from "./protein-surface";
+import { proteinSurface } from "./protein-surface";
+import { disc } from "./illustration";
 
 type Figure = ReturnType<typeof molecularFigure>;
 const hinge = 146, seat = 125, reach = 87, swing = 0.86;
@@ -65,7 +66,7 @@ export function mount(el: HTMLElement) {
     f.redraw();
   }
 
-  const right = sphere(C.ok), gtp = sphere(C.energy);
+  const right = disc(C.ok), gtp = disc(C.energy);
   const base = proteinSurface(136, 22, [[24,9,22,8], [49,12,23,9], [73,9,27,9], [107,10,27,8]]);
   const wrongLight = mix(C.selfish, C.paper, 0.46);
   function bead(x: number, y: number, wrong: boolean, r = 8) {

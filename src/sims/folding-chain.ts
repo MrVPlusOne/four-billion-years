@@ -1,8 +1,8 @@
 // A two-dimensional hydrophobic/polar lattice model. Moves preserve bond lengths;
 // the only energetic reward is for a new non-backbone oily/oily contact.
-import { sphere } from "./protein-surface";
+import { bloom, disc, grain, plate } from "./illustration";
 import { tr } from "../i18n";
-import { animate, button, C, circle, css, easeInOut, legend, playButton, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { animate, button, C, easeInOut, legend, mix, playButton, readout, reducedMotion, row, segmented, stage } from "./lib";
 
 type Point = [number, number];
 const oil = [false, true, true, false, false, true, false, true, true, false, false, true, true, false];
@@ -32,16 +32,22 @@ export function mount(el: HTMLElement): void {
   let last: [number, number] | undefined;
   let wait = 0;
   const still = reducedMotion();
-  const oilColor = css("--accent");
-  const oily = sphere(oilColor), polar = sphere(C.membrane);
-  const wet = new Path2D();
-  // Water is indicated by a light wash and the open centres of polar beads.
-  for (let i = 0; i < 9; i++) {
-    const a = i * Math.PI * 2 / 9;
-    wet.moveTo(Math.cos(a) * 1.15, Math.sin(a) * 1.15);
-    wet.lineTo(Math.cos(a) * 1.36, Math.sin(a) * 1.36);
-  }
-  const key = [{ color: oilColor, label: tr("怕水", "Water-shy") }, { color: C.membrane, label: tr("亲水", "Water-loving") }];
+  const oily = disc(C.oil, "hatched"), polar = disc(C.membrane, "open");
+  // One still wash for the water. The fine cuts stay on the beads as they move.
+  const water = plate(340, 260, c => {
+    c.fillStyle = C.water;
+    c.fillRect(0, 0, 340, 260);
+    bloom(c, 130, 124, 148, 89, C.membrane, 0.06, 23);
+    bloom(c, 218, 161, 146, 94, C.membrane, 0.055, 17);
+    const area = new Path2D();
+    area.rect(0, 0, 340, 260);
+    grain(c, area, 0.15);
+  });
+  const contact = mix(C.oil, C.ink, 0.43);
+  const key = [
+    { color: C.oil, stamp: oily, label: tr("怕水", "Water-shy") },
+    { color: C.membrane, stamp: polar, label: tr("亲水", "Water-loving") },
+  ];
   let before = chain, pivot = 0, angle = 0, phase = 1;
   const direction = () => Math.random() < 0.5 ? -1 : 1;
 
@@ -98,7 +104,7 @@ export function mount(el: HTMLElement): void {
   let lastCount = -1;
   function draw() {
     const { ctx, w, h } = s;
-    ctx.fillStyle = C.water; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(water, 0, 0, w, h);
     legend(ctx, key, 16, 22, w - 32, 13);
     const t = easeInOut(phase);
     const [px, py] = before[pivot];
@@ -128,19 +134,14 @@ export function mount(el: HTMLElement): void {
         ctx.strokeStyle = C.paper; ctx.lineWidth = 2 * radius + 9;
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(u, v); ctx.stroke();
       }
-      ctx.setLineDash([2, 5]); ctx.strokeStyle = oilColor; ctx.lineWidth = fresh ? 3.5 : 2.5;
+      ctx.setLineDash([2, 5]); ctx.strokeStyle = contact; ctx.lineWidth = fresh ? 3.5 : 2.5;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(u, v); ctx.stroke(); ctx.setLineDash([]);
     }
-    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 5; ctx.beginPath();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 3.7; ctx.beginPath();
     for (const [x, y] of pos) ctx.lineTo(x, y);
-    ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = C.machine; ctx.stroke();
+    ctx.stroke(); ctx.lineWidth = 1.25; ctx.strokeStyle = C.paper; ctx.stroke();
     pos.forEach(([x, y], i) => {
       ctx.drawImage(oil[i] ? oily : polar, x - radius, y - radius, 2 * radius, 2 * radius);
-      if (!oil[i]) {
-        circle(ctx, x, y, radius * 0.4); ctx.fillStyle = C.water; ctx.fill();
-        ctx.save(); ctx.translate(x, y); ctx.scale(radius, radius);
-        ctx.lineWidth = 0.09; ctx.strokeStyle = C.membrane; ctx.stroke(wet); ctx.restore();
-      }
     });
     if (phase < 1 || lastCount === attempts) return;
     lastCount = attempts;

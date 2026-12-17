@@ -1,7 +1,7 @@
 // Shared molecular shapes at the two magnifications used in episode 4.
 import { C, label, mix } from "./lib";
 import type { molecularFigure } from "./molecular-drawing-kit";
-import { sphere } from "./protein-surface";
+import { disc } from "./illustration";
 
 export const original = "AUGGCUUAUGGAUAA";
 export const complement: Record<string, string> = { A: "U", U: "A", C: "G", G: "C" };
@@ -21,12 +21,6 @@ export function foldedCarrier(ctx: CanvasRenderingContext2D, footX: number, foot
   ctx.translate(0, -60);
   ctx.lineCap = ctx.lineJoin = "round";
   if (Math.abs(width) > 1) {
-    ctx.save();
-    ctx.translate(width > 0 ? 2 : -2, 3);
-    ctx.strokeStyle = C.ink + "35";
-    ctx.lineWidth = 13; ctx.stroke(elbow);
-    ctx.lineWidth = 5; ctx.stroke(loop);
-    ctx.restore();
     ctx.lineWidth = 12; ctx.strokeStyle = C.inkSoft; ctx.stroke(elbow);
   }
   ctx.lineWidth = 4; ctx.strokeStyle = C.membrane; ctx.stroke(loop);
@@ -37,7 +31,7 @@ export function foldedCarrier(ctx: CanvasRenderingContext2D, footX: number, foot
   ctx.restore();
 }
 
-const amino = sphere(C.ok);
+const amino = disc(C.ok);
 const aminoLight = mix(C.ok, C.paper, 0.83);
 export function aminoAcid(f: Figure, x: number, y: number, name: string, fullName = false) {
   // The close-up magnifies the whole chamber by 1.75, leaving room for

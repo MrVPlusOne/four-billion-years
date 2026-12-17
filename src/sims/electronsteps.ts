@@ -1,8 +1,9 @@
 import { tr } from "../i18n";
-import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, stepDots, stepText } from "./lib";
+import { animate, arrow, button, C, easeInOut, label, PEN, playButton, readout, reducedMotion, row, stepDots, stepText } from "./lib";
 import { bilayer } from "./crista";
 import { molecularFigure } from "./molecular-drawing-kit";
-import { proteinSurface, sphere } from "./protein-surface";
+import { proteinSurface } from "./protein-surface";
+import { bloom, disc, grain } from "./illustration";
 
 /** One energy drop, enlarged to show how a pump alternates access to a proton. */
 export function mount(el: HTMLElement) {
@@ -34,17 +35,13 @@ export function mount(el: HTMLElement) {
     tr("下一个载体 Q 接走电子，空泵又朝内侧打开。", "Carrier Q takes the electron. The empty pump opens inward again."),
   ];
 
-  const electron = sphere(C.electron), proton = sphere(C.proton);
+  const electron = disc(C.electron), proton = disc(C.proton);
   const membrane = bilayer();
   const halves = [{ side: -1, shape: pumpHalf(-1) }, { side: 1, shape: pumpHalf(1) }];
   const crowd = [[30,177], [49,168], [60,183], [78,169], [96,151], [109,171], [122,144],
     [143,151], [204,144], [226,155], [242,141], [260,158], [278,142], [296,162], [311,147]];
   const bath = new Path2D();
   bath.roundRect(11, 127, 318, 223, 14);
-  const water = ctx.createLinearGradient(0, 127, 0, 350);
-  water.addColorStop(0, C.water);
-  water.addColorStop(0.5, mix(C.membrane, C.water, 0.83));
-  water.addColorStop(1, C.water);
   const zoom = new Path2D("M16 131 L97 83 L119 83 L321 131");
   const route = new Path2D("M39 45 H82 L108 74 H146 L166 84 H196 L213 96 H241 L258 108 H288 L304 116 H319");
   const sites = ["NADH", tr("泵 I", "Pump I"), "Q", "III", "IV", "O₂"];
@@ -80,7 +77,12 @@ export function mount(el: HTMLElement) {
       const y = i === 0 ? 67 : i === 1 ? 40 : ys[i] - 22;
       label(ctx, sites[i], i === 1 ? 121 : xs[i], y, { size: 13, weight: 600, align: "center", halo: false });
     }
-    ctx.fillStyle = water; ctx.fill(bath);
+    ctx.fillStyle = C.water; ctx.fill(bath);
+    ctx.save(); ctx.clip(bath);
+    bloom(ctx, 141, 181, 204, 56, C.membrane, PEN.ground, 27);
+    bloom(ctx, 226, 259, 146, 48, C.membrane, PEN.ground, 19);
+    grain(ctx, bath, 0.16);
+    ctx.restore();
     for (const [x, y] of crowd) ctx.drawImage(proton, x - 6, y - 6, 12, 12);
     ctx.drawImage(proton, 252, 317, 12, 12);
     ctx.drawImage(proton, 77, 301, 12, 12);
@@ -129,9 +131,11 @@ export function mount(el: HTMLElement) {
   function gate(side: -1 | 1, opening: number) {
     const y = 239 + side * 48;
     const text = opening > 0.5 ? tr("开", "Open") : tr("关", "Closed");
-    ctx.beginPath(); ctx.moveTo(276, y); ctx.lineTo(255, y); ctx.lineTo(187 + 22 * opening, 239 + side * 34);
+    const lipX = 181 + 24 * opening, lipY = 239 + side * 34;
+    ctx.beginPath(); ctx.moveTo(276, y); ctx.lineTo(255, y); ctx.lineTo(lipX, lipY);
     ctx.lineWidth = 3; ctx.strokeStyle = C.water; ctx.stroke();
     ctx.lineWidth = 1.3; ctx.strokeStyle = C.inkSoft; ctx.stroke();
+    f.dot(lipX, lipY, 2.8, C.water); f.dot(lipX, lipY, 1.7, C.ink);
     label(ctx, text, 280, y, { size: 12, weight: 600, halo: false });
   }
 
@@ -193,7 +197,7 @@ export function mount(el: HTMLElement) {
   });
 }
 
-/** Two matching faces, lit from the same direction even when they rock apart. */
+/** Two matching faces with a pocket between them. */
 function pumpHalf(side: -1 | 1) {
   const x = (v: number) => side < 0 ? 80 - v : v;
   return proteinSurface(80, 132, [

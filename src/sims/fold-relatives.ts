@@ -1,6 +1,6 @@
 import { tr } from "../i18n";
 import { animate, arrow, button, C, circle, easeInOut, label, mix, NARROW, playButton, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
-import { sphere } from "./protein-surface";
+import { disc } from "./illustration";
 
 // An invented alignment. Only 1/8, 2/7 and 3/6 have opposite sizes in every row.
 // All four combinations occur for every other pair, including 2/5.
@@ -17,7 +17,7 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.55, 356, () => paint(), 1.4);
   const { ctx } = s;
   const still = reducedMotion();
-  const pairStyle = (ink: string) => ({ ink, ball: sphere(ink), wash: mix(ink, C.paper, 0.84) });
+  const pairStyle = (ink: string) => ({ ink, ball: disc(ink), wash: mix(ink, C.paper, 0.84) });
   const focus = pairStyle(C.electron), outer = pairStyle(C.ok), inner = pairStyle(C.machine);
   const ordinary = inner.ball;
   const pale = mix(C.machine, C.water, 0.65);

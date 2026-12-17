@@ -4,7 +4,8 @@ import { tr } from "../i18n";
 import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, stepDots, stepText } from "./lib";
 import { bilayer, turbine } from "./crista";
 import { molecularFigure } from "./molecular-drawing-kit";
-import { proteinSurface, sphere } from "./protein-surface";
+import { proteinSurface } from "./protein-surface";
+import { disc } from "./illustration";
 
 type Figure = ReturnType<typeof molecularFigure>;
 type View = "rotor" | "equal" | "head";
@@ -113,7 +114,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
 // same exchange backwards swaps the two mouths, including the proton tracks.
 function drawRotor(f: Figure) {
   const { ctx } = f;
-  const proton = sphere(C.proton), lipid = sphere(C.membrane);
+  const proton = disc(C.proton), lipid = disc(C.membrane, "open");
   const fixed = proteinSurface(110, 204, [
     [54, 98, 44, 76], [56, 47, 40, 44], [56, 157, 40, 44], [33, 84, 31, 40],
     [31, 128, 29, 34], [79, 99, 27, 40], [81, 42, 20, 28], [80, 163, 22, 30],
@@ -267,7 +268,7 @@ function drawHead(f: Figure) {
   const shaft = proteinSurface(44, 66, [
     [22, 44, 20, 20], [25, 25, 14, 23], [14, 19, 10, 14], [14, 47, 11, 15],
   ]);
-  const phosphate = sphere(C.energy);
+  const phosphate = disc(C.energy);
   const gold = mix(C.energy, C.paper, 0.35);
   const dark = mix(C.ink, C.energy, 0.46);
   const x = 170, y = 235;
