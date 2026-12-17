@@ -161,11 +161,11 @@ export function mount(el: HTMLElement): void {
     heap(mid + 4, w - 4, rWr, true, tr("皱粒", "wrinkled"));
 
     const total = rRound + rWr;
-    const ratio = rWr ? (rRound / rWr).toFixed(2) : "–";
+    const ratio = rWr ? `${(rRound / rWr).toFixed(2)} : 1` : `${rRound} : 0`;
     out.innerHTML = total
       ? tr(
-          `共 <b>${total}</b> 颗 · 圆 : 皱 = <b>${ratio} : 1</b> · 两份都好 ${counts.rr}，一好一坏 ${counts.rw}，两份都坏 ${counts.ww}<br><span class="muted">孟德尔数过 7324 颗：圆的 5474，皱的 1850，约 2.96 : 1。</span>`,
-          `<b>${total}</b> peas · round : wrinkled = <b>${ratio} : 1</b> · two good copies ${counts.rr}, one of each ${counts.rw}, two broken ${counts.ww}<br><span class="muted">Mendel counted 7,324: 5,474 round, 1,850 wrinkled, about 2.96 : 1.</span>`,
+          `共 <b>${total}</b> 颗 · 圆 : 皱 = <b>${ratio}</b> · 两份都好 ${counts.rr}，一好一坏 ${counts.rw}，两份都坏 ${counts.ww}<br><span class="muted">孟德尔数过 7324 颗：圆的 5474，皱的 1850，约 2.96 : 1。</span>`,
+          `<b>${total}</b> peas · round : wrinkled = <b>${ratio}</b> · two good copies ${counts.rr}, one of each ${counts.rw}, two broken ${counts.ww}<br><span class="muted">Mendel counted 7,324: 5,474 round, 1,850 wrinkled, about 2.96 : 1.</span>`,
         )
       : tr("点“结一颗豆”。", "Press “Make one pea”.");
   }
