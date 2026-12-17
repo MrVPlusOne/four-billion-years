@@ -18,10 +18,10 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.55, 440, () => draw(), 1.25);
   const ctl = row(host);
   let hazard = 0.2;
-  segmented(ctl, tr("每年意外损失", "Lost to accidents each year"), [
-    { label: tr("一半", "half"), value: 0.5 },
-    { label: tr("五分之一", "a fifth"), value: 0.2 },
-    { label: tr("二十分之一", "a twentieth"), value: 0.05 },
+  segmented(ctl, tr("每年意外损失", "Lost each year"), [
+    { label: tr("一半", "1/2"), value: 0.5 },
+    { label: tr("五分之一", "1/5"), value: 0.2 },
+    { label: tr("二十分之一", "1/20"), value: 0.05 },
   ], hazard, (v) => (hazard = v));
   let lateAge = 10;
   slider(ctl, {
@@ -118,7 +118,7 @@ export function mount(el: HTMLElement): void {
     ctx.fillText(lab, Math.min(line + 5, cx + cw - lw), cy + 22);
     out.innerHTML = tr(
       `活过 ${lateAge} 岁的只剩 <b>${pct(seen)}</b>，往后生的后代也只占这么多。一个 ${lateAge} 岁才发作的坏基因，选择只“看见”它 <b>${pct(seen)}</b> 的害处；同样的基因要是 1 岁发作，看见的是 <b>${pct(survive(1))}</b>。`,
-      `Only <b>${pct(seen)}</b> live past ${lateAge}, so that is all the share of offspring still to come. Selection "sees" only <b>${pct(seen)}</b> of the harm of a gene that strikes at ${lateAge}; the same gene striking at age 1 would be seen <b>${pct(survive(1))}</b>.`,
+      `Only <b>${pct(seen)}</b> live past ${lateAge}, so only that share of all offspring is born after that age. Selection "sees" just <b>${pct(seen)}</b> of the harm of a gene that strikes at ${lateAge}; if the same gene struck at age 1, it would see <b>${pct(survive(1))}</b>.`,
     );
   }
 
