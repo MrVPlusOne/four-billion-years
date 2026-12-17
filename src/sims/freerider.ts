@@ -62,7 +62,7 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   let py = new Float64Array(SOUP_SIZE);
   const reset = () => {
     w = makeFreeRider(bags);
-    shareHist = [1];
+    shareHist = [totalHelperShare(w)];
     rateHist = [meanRate(w)];
     flights = [];
     richSplits = 0;

@@ -178,7 +178,7 @@ ${bet(
   ],
   `<p>大约 45 轮就够了：2 的 45 次方约是 35 万亿。当然真实的身体一边分裂、一边有细胞死去和更换，而且大部分翻倍发生在你出生以前。翻倍是第一集里那个让细菌两天就能比地球还重的算术。</p>`,
 )}
-<p>可是这四十五次翻倍带来了一个第二集就预告过的麻烦。框架画好的时候，你只有零点几毫米，靠${DIFFUSION()}什么都送得到。现在你有一米多高，三十万亿个细胞里的每一个，都必须离最近的毛细血管不超过大约 0.2 毫米，否则它就会像第二集里那团没有血管的细胞一样，从里面开始饿死。</p>
+<p>可是这四十五次翻倍带来了一个第二集就预告过的麻烦。框架画好的时候，你只有零点几毫米，靠${DIFFUSION()}什么都送得到。现在你有一米多高。在耗氧多的组织里，氧气只够走最后零点几毫米，那里的细胞几乎个个都得挨着一根毛细血管住，否则就会像第二集里那团没有血管的细胞一样，从里面开始饿死。</p>
 <p>这么大的身体，怎么让每一个细胞都喘得上气？下一集：<strong>身体</strong>。</p>`,
   },
 
@@ -198,7 +198,7 @@ ${bet(
     "Spemann H, Mangold H (1924). Über Induktion von Embryonalanlagen durch Implantation artfremder Organisatoren. <i>Archiv für mikroskopische Anatomie und Entwicklungsmechanik</i> 100:599–638.（组织者实验）",
     "Fäßler PE, Sander K (1996). Hilde Mangold (1898–1924) and Spemann's organizer: achievement and tragedy. <i>Roux's Archives of Developmental Biology</i> 205:323–332.（曼戈尔德的生平）",
     "Wolpert L (1969). Positional information and the spatial pattern of cellular differentiation. <i>Journal of Theoretical Biology</i> 25:1–47.（法国国旗和位置信息）",
-    "Driever W, Nüsslein-Volhard C (1988). The bicoid protein determines position in the Drosophila embryo in a concentration-dependent manner. <i>Cell</i> 54:95–104.（bicoid 加倍后分界线后移）",
+    "Driever W, Nüsslein-Volhard C (1988). The bicoid protein determines position in the Drosophila embryo in a concentration-dependent manner. <i>Cell</i> 54:95–104.（bicoid 加倍后分界线后移：头褶离前端的距离从约 35% 卵长挪到约 45%）",
     "Gregor T, Tank DW, Wieschaus EF, Bialek W (2007). Probing the limits to positional information. <i>Cell</i> 130:153–164.（分界线准到约 1%）",
     "O'Rahilly R, Müller F (1987). <i>Developmental Stages in Human Embryos</i>. Carnegie Institution of Washington.（人胚胎早期的大小）",
     "Turing AM (1952). The chemical basis of morphogenesis. <i>Philosophical Transactions of the Royal Society B</i> 237:37–72.（反应扩散）",

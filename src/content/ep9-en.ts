@@ -178,7 +178,7 @@ ${bet(
   ],
   `<p>About 45 rounds are enough: 2 to the power 45 is about 35 trillion. A real body, of course, loses and replaces cells as it divides, and most of the doubling happens before you're born. Doubling is the same arithmetic that, in episode 1, let bacteria outweigh the Earth in two days.</p>`,
 )}
-<p>But those forty-five doublings bring a problem that episode 2 warned about. When the layout was drawn, you were a fraction of a millimetre across, and ${DIFFUSION()} could deliver anything. Now you're well over a metre tall, and every one of thirty trillion cells has to be within about 0.2 millimetres of the nearest capillary, or it will starve from the inside out, like the lump of cells with no blood vessels in episode 2.</p>
+<p>But those forty-five doublings bring a problem that episode 2 warned about. When the layout was drawn, you were a fraction of a millimetre across, and ${DIFFUSION()} could deliver anything. Now you're well over a metre tall. In tissues that use a lot of oxygen, oxygen only gets the last fraction of a millimetre, so nearly every cell there has to live right next to a capillary, or it will starve from the inside out, like the lump of cells with no blood vessels in episode 2.</p>
 <p>How does a body this big keep every one of its cells breathing? Next episode: <strong>Bodies</strong>.</p>`,
   },
 
@@ -198,7 +198,7 @@ ${bet(
     "Spemann H, Mangold H (1924). Über Induktion von Embryonalanlagen durch Implantation artfremder Organisatoren. <i>Archiv für mikroskopische Anatomie und Entwicklungsmechanik</i> 100:599–638. (The organizer experiment)",
     "Fäßler PE, Sander K (1996). Hilde Mangold (1898–1924) and Spemann's organizer: achievement and tragedy. <i>Roux's Archives of Developmental Biology</i> 205:323–332. (Mangold's life and the transplant counts)",
     "Wolpert L (1969). Positional information and the spatial pattern of cellular differentiation. <i>Journal of Theoretical Biology</i> 25:1–47. (The French flag and positional information)",
-    "Driever W, Nüsslein-Volhard C (1988). The bicoid protein determines position in the Drosophila embryo in a concentration-dependent manner. <i>Cell</i> 54:95–104. (More bicoid moves the boundary back)",
+    "Driever W, Nüsslein-Volhard C (1988). The bicoid protein determines position in the Drosophila embryo in a concentration-dependent manner. <i>Cell</i> 54:95–104. (More bicoid moves the boundary back: the head fold moves from about 35% to about 45% of egg length from the front)",
     "Gregor T, Tank DW, Wieschaus EF, Bialek W (2007). Probing the limits to positional information. <i>Cell</i> 130:153–164. (A boundary precise to about 1%)",
     "O'Rahilly R, Müller F (1987). <i>Developmental Stages in Human Embryos</i>. Carnegie Institution of Washington. (The size of early human embryos)",
     "Turing AM (1952). The chemical basis of morphogenesis. <i>Philosophical Transactions of the Royal Society B</i> 237:37–72. (Reaction–diffusion)",
