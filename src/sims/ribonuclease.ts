@@ -28,7 +28,7 @@ const folded = [
 const pocket = [[12, 166, 233], [41, 135, 235], [119, 154, 200]];
 
 export function mount(el: HTMLElement): void {
-  const alt = tr("核糖核酸酶 A 展开时，第 12、41、119 位沿链相隔很远。折起来后，它们伸出的侧链围在活性位点旁。", "Residues 12, 41 and 119 lie far apart along the unfolded ribonuclease A chain. In the fold their side chains converge at the active site.");
+  const alt = tr("核糖核酸酶展开时，第 12、41、119 位沿链相隔很远。折起来后，它们伸出的侧链围在活性位点旁。", "Positions 12, 41 and 119 lie far apart along the unfolded ribonuclease chain. In the fold their side chains converge at the active site.");
   const f = molecularFigure(el, 358, alt);
   const { ctx } = f;
   ctx.canvas.style.background = C.paper;
@@ -82,10 +82,10 @@ export function mount(el: HTMLElement): void {
   backbone(loose); backbone(folded);
   let selected = 0;
   const messages = [
-    tr("沿着链相隔很远的三处，折起来围住了同一个口袋。", "Three distant sites on the chain surround one pocket in the fold."),
-    tr("第 12 位是组氨酸，侧链从右下方伸向口袋。", "Histidine 12 reaches into the pocket from the lower right."),
-    tr("第 41 位是赖氨酸，侧链从左边伸向口袋。", "Lysine 41 reaches in from the left."),
-    tr("第 119 位也是组氨酸，靠近链尾，侧链从上方伸向口袋。", "Histidine 119, near the end of the chain, reaches in from above."),
+    tr("沿着链相隔很远的三处，折起来围住了同一个活性位点。", "Three distant positions on the chain meet around the active site."),
+    tr("第 12 位在绿色段，侧链从右下方伸向活性位点。", "At position 12 on the green stretch, the side chain reaches in from the lower right."),
+    tr("第 41 位在蓝色段，侧链从左边伸向活性位点。", "At position 41 on the blue stretch, the side chain reaches in from the left."),
+    tr("第 119 位在靠近链尾的砖红色段，侧链也伸到了这个活性位点。", "Position 119 is near the end of the chain, on the rust-red stretch. Its side chain reaches the same active site."),
   ];
   const positions = [0, 12, 41, 119];
   segmented(row(f.host), tr("追踪", "Trace"), positions.map(n => ({
@@ -98,7 +98,7 @@ export function mount(el: HTMLElement): void {
     ctx.drawImage(plate, 0, 0, 320, 358);
     label(ctx, tr("展开的链 · 124 个氨基酸", "Unfolded · 124 amino acids"), 10, 18, { size: 14, weight: 600 });
     f.line([[10, 89], [310, 89]], C.line, 1.3);
-    label(ctx, tr("折好的核糖核酸酶 A", "Folded ribonuclease A"), 10, 108, { size: 14, weight: 600 });
+    label(ctx, tr("折好的核糖核酸酶", "Folded ribonuclease"), 10, 108, { size: 14, weight: 600 });
     circle(ctx, 152, 222, 30); ctx.fillStyle = C.paper; ctx.fill();
     ctx.lineWidth = 1.4; ctx.strokeStyle = C.inkSoft; ctx.setLineDash([2, 4]); ctx.stroke(); ctx.setLineDash([]);
     f.line([[65, 158], [90, 158], [132, 200]], C.paper, 5);
