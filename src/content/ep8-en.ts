@@ -5,7 +5,7 @@ const { bet, bridge, sim, story, t } = markup("en");
 
 // Words with hover notes, reused at every occurrence.
 const GENE = (w = "gene") => t(w, "A stretch of DNA that carries one piece of information, usually the recipe for one protein or RNA.");
-const COPY = (w = "copies") => t(w, "You carry every gene twice: one copy from your father and one from your mother. The two can be identical or different versions.");
+const COPY = (w = "copies") => t(w, "For a gene such as the human beta-globin gene, one copy usually comes from each parent. The two can be identical or different versions.");
 const ENZYME = (w = "enzyme") => t(w, "A protein that speeds up a chemical reaction. As episode 5 showed, its power comes from the shape it folds into.");
 const TRANSPOSON = (w = "transposon") => t(w, "A jumping gene: a piece of DNA that can copy or cut itself out and paste itself in elsewhere in the genome. It first appeared in episode 1.");
 const MUTATION = (w = "mutations") => t(w, "Copying mistakes. Most are harmless or harmful; a rare few happen to help.");
@@ -47,7 +47,7 @@ ${bet(
       title: "Two copies, one given at random",
       html: `
 <p>Between 1856 and 1863, in the kitchen garden of a monastery in Moravia (now in the Czech Republic), a friar called Gregor Mendel grew tens of thousands of pea plants. He chose a few traits you could tell apart at a glance: round seeds or wrinkled, yellow or green, purple flowers or white. He pollinated different plants by hand and then counted their offspring, seed by seed.</p>
-<p>What he found comes down, in today's words, to one sentence: <strong>you have two ${COPY()} of every ${GENE()}, and each child gets one of them at random.</strong> The sperm brings one copy, the egg brings one, and together they make two again.</p>
+<p>What he found comes down, in today's words, to one sentence: <strong>a pea plant usually has two ${COPY()} of its seed-shape ${GENE()}, and each pollen grain or egg receives one at random.</strong> The sperm brings one copy, the egg brings one, and together they make two again.</p>
 <p>Take seed shape. The ${GENE()} comes in two versions: a working one (written R) and a broken one (written r). A seed is wrinkled only if both its copies are r; one R is enough to make it round.</p>
 ${bet(
   "mendel",
@@ -78,7 +78,7 @@ ${sim("peachain", "A schematic animation. Top: the gene's two copies, the broken
       html: `
 <p>What sex does, in the end, is shuffle. When sperm and eggs are made, the two sets of ${GENE("genes")} you got from your father and your mother are cut up and mixed, so every sperm or egg holds a freshly shuffled hand. Put that together with another person's hand, and every child is a combination never seen before.</p>
 <p>Why would that be worth a twofold cost? Start with something a clone can't do.</p>
-<p>In every generation, every newborn picks up a few new ${MUTATION()}, mostly slightly harmful. In a pond of clones, each child is a copy of its mother: her damage is passed on untouched, plus the child's own new damage. At any time the pond has a batch of "cleanest" individuals, with the least damage. Selection favours them, but there aren't many of them.</p>
+<p>New ${MUTATION()} occur in every generation. For this pond, follow only the mildly harmful changes and suppose none is reversed. In a pond of clones, each child is a copy of its mother: her damage is passed on untouched, plus the child's own new damage. At any time the pond has a batch of "cleanest" individuals, with the least damage. Selection favours them, but there aren't many of them.</p>
 ${bet(
   "ratchet",
   `In the asexual pond, in some generation, the least-damaged batch all happen to leave no offspring (in a small pond this is ${DRIFT()} from episode 1, and sooner or later it happens). Can that "cleanest" class come back?`,
@@ -91,7 +91,7 @@ ${bet(
 ${sim("ratchet", "Two ponds of the same size, where each newborn picks up the same amount of new damage on average. Each dot is an individual, sorted from least to most damaged; the darker, the more damage, and the number is how many damaged sites it carries. The chart below: how many damaged sites the cleanest individual in each pond carries.")}
 <p>Watch the asexual pond: the line is a staircase, and every time it clicks up it never comes back down. Now watch the sexual pond: two parents who each carry a few pieces of damage, but in different places, can after shuffling have a child cleaner than either of them. Its line stays down at the bottom.</p>`,
 )}
-<p>In the last episode, the DNA of ${t("mitochondria", "The cell's power stations, from the last episode: descendants of bacteria that moved into cells. They carry their own small piece of DNA, passed down the mother's line only, never shuffled.")} was just such an asexual pond, and this may be one reason their ${GENE("genes")} moved one after another into the nucleus.</p>
+<p>In the last episode, the DNA of ${t("mitochondria", "The cell's power stations, from the last episode: descendants of bacteria that moved into cells. They carry their own small piece of DNA, usually passed down the mother's line in humans, without the routine shuffling of nuclear chromosomes.")} was just such an asexual pond, and this may be one reason their ${GENE("genes")} moved one after another into the nucleus.</p>
 <p>Shuffling has a second benefit, and it may be the bigger one.</p>
 <p>Your enemies are evolving too, and much faster than you. A bacterium can manage a generation in twenty minutes; you take twenty or thirty years. What ${PARASITE()} are best at is attacking whatever kind of host is most common right now: whichever lock is most common, that is the key they cut. In a family of clones every member is identical, and one key opens the whole family. Sex gives every child a new lock, and the ${PARASITE()} are forever chasing a moving target.</p>
 <p>This is called the Red Queen hypothesis, after the Red Queen in <i>Through the Looking-Glass</i>: "it takes all the running you can do, to keep in the same place."</p>
@@ -114,7 +114,7 @@ ${bet(
     {
       title: "Two copies: insurance, and a trade",
       html: `
-<p>Having two ${COPY()} of every ${GENE()} has another benefit: if one breaks, the other can often cope, just like the pea with one of each. So everyone carries some broken ${COPY("copies")} without knowing it. One study estimated that on average each person carries about 0.6 recessive ${MUTATION("mutations")} of the kind that would be lethal in two copies. This is why marrying a close relative is risky: two relatives are more likely to carry the same broken copy, so their child is more likely to get it twice.</p>
+<p>Having two ${COPY()} of a ${GENE()} has another benefit: if one breaks, the other can often cope, just like the pea with one of each. So everyone carries some broken ${COPY("copies")} without knowing it. One study estimated that on average each person carries about 0.6 recessive ${MUTATION("mutations")} of the kind that would be lethal in two copies. This is why marrying a close relative is risky: two relatives are more likely to carry the same broken copy, so their child is more likely to get it twice.</p>
 <p>But two ${COPY()} can also be a trade.</p>
 <p>The haemoglobin from episode 5 with just one letter changed clumps into long fibres when oxygen is low, twisting red blood cells into sickles: this is sickle-cell disease. Children with two sickle copies, where there is no modern medicine, mostly don't live to adulthood.</p>
 ${bet(
@@ -126,11 +126,11 @@ ${bet(
     { label: "As much as a sixth or so", reply: "You called it." },
   ],
   `<p>In northern Angola, an estimated 18% or so. And the places where it is common are the places where malaria is rife.</p>
-<p>The reason lies with people who carry one copy. Their red blood cells are normal most of the time, but once a malaria parasite gets inside, those cells deform and get cleared away more readily, which makes life hard for the parasite. In one study in Kenya, children with one copy had about a 90% lower risk of severe malaria. So where malaria is common:</p>
+<p>The reason lies with people who carry one copy. Their red blood cells usually keep their disc shape. One proposed contributor to protection is that infected red cells are more readily cleared. In one study in Kenya, children with one copy had about a 90% lower risk of severe malaria. So where malaria is common:</p>
 <ul>
 <li>two ordinary copies: at risk of dying of malaria;</li>
-<li>one ordinary, one sickle: safe from both;</li>
-<li>two sickle copies: dying of sickle-cell disease.</li>
+<li>one ordinary, one sickle: usually no sickle-cell disease and a much lower risk of severe malaria;</li>
+<li>two sickle copies: sickle-cell disease, especially dangerous without medical care.</li>
 </ul>
 ${sim("sickle", "Each square is a child, and its two little red blood cells stand for its two copies: round is the ordinary version, curved is the sickle version. Each generation, some children die of malaria or of sickle-cell disease (faded and crossed out), and the survivors are the next generation's parents. The slider sets how many children with no sickle copy malaria kills. The grey line is the balance point worked out from the two death rates.")}
 <p>Drag the malaria slider. The worse the malaria, the higher the sickle ${COPY("copies")} settle; pull malaria down to zero and they dwindle generation by generation. Selection isn't looking out for anyone: it just adds up the two ways of dying and settles where the total loss is smallest. The price is that in every generation, about a quarter of the children of two carriers get two sickle copies.</p>`,
@@ -165,19 +165,19 @@ ${bridge(
   ending: {
     title: "From DNA to fingertips",
     html: `
-<p>Back to the sum at the start. Sex pays a twofold cost and gets shuffling in return: broken ${COPY("copies")} can be shed, and ${PARASITE()} can't keep up. Two ${COPY()} of every ${GENE()} mean that when one breaks the other covers for it, and sometimes they make a good trade. As for the species that only clone, like the whiptail lizards at the start, most are young twigs on the tree of life: they enjoy the twofold bargain for now, and in the long run few probably last.</p>
+<p>Back to the sum at the start. Sex pays a twofold cost and gets shuffling in return: broken ${COPY("copies")} can be shed, and ${PARASITE()} can't keep up. With two ${COPY()} of a ${GENE()}, one can often cover for the other, and sometimes they make a good trade. As for the species that only clone, like the whiptail lizards at the start, most are young twigs on the tree of life: they enjoy the twofold bargain for now, and in the long run few probably last.</p>
 <p>In this episode we followed a wrinkled pea all the way from its DNA to its wrinkles: ${GENE()}, ${ENZYME()}, starch, water, seed coat. That chain has only four or five links, and you can see every one.</p>
-<p>For most traits the chain is far longer. At the old house of the American writer Ernest Hemingway in Florida there now live dozens of cats, said to descend from his six-toed cat, and many have six or even seven toes on a paw. In 2008 researchers found why: not a broken "toe gene", but one letter changed in the DNA. That letter isn't in any ${GENE()}. It sits in a switch (the kind of switch from episode 6), about a million letters away from the ${GENE()} it controls. What it controls is where and when, in a growing paw, that ${GENE()} is switched on.</p>
+<p>For most traits the chain is far longer. At the old house of the American writer Ernest Hemingway in Florida there now live dozens of cats, said to descend from his six-toed cat, and many have six or even seven toes on a paw. In 2008 researchers found why: not a broken "toe gene", but one letter changed in the DNA. The changed letter sits in a switch in a noncoding stretch of DNA. The switch is tucked inside a different gene, about a million letters away from the ${GENE()} it regulates. Remember the switches of episode 6? What it controls is where and when, in a growing paw, that ${GENE()} is switched on.</p>
 <p>Your genome holds no drawing of a hand, and no instruction saying "put five fingers here". What it holds is a set of ${GENE("genes")}, and a great many switches that decide where and when they turn on.</p>
 <p>One cell, with no drawing to follow: how does it grow a head, fingers and toes? Next episode: <strong>Development</strong>.</p>`,
   },
 
-  keep: "Sex pays a twofold cost for shuffling, which lets broken copies be shed and keeps parasites from catching up; two copies of every gene are insurance and sometimes a trade; and most traits are the sum of thousands of small dice.",
+  keep: "Sex pays a twofold cost for shuffling, which lets broken copies be shed and keeps parasites from catching up; two copies of a gene can offer insurance or a trade-off; and most traits are the sum of thousands of small dice.",
   caveats: [
     { kind: "simplified", text: "The \"twofold cost\" assumes the two kinds of female have the same number of young, and that males don't help raise them. In hermaphrodites, and in species where males help with the young, the cost is smaller, though usually still large." },
     { kind: "mainstream", text: "That asexual species are mostly young twigs on the tree of life is an observation most researchers accept. Bdelloid rotifers are the famous exception: no male has been seen for tens of millions of years, but they take up DNA from other organisms in their surroundings, and whether they exchange none at all among themselves is still debated." },
     { kind: "hypothesis", text: "Muller's ratchet and the Red Queen are the two main hypotheses for why sex pays; others include beneficial mutations coming together faster, and harmful mutations being purged in batches. Which matters most is unsettled; probably more than one is at work." },
-    { kind: "simplified", text: "Mendel's rules apply to genes that sit on different chromosomes and are passed on independently; genes close together are often inherited together. Real crosses also stray from 3 : 1 by chance. In 1936 Fisher also pointed out that Mendel's numbers as a whole fit \"too well\", and why is still argued over." },
+    { kind: "simplified", text: "The two versions at one site separate when a plant makes pollen or eggs. For two different sites, distance also matters: sites on different chromosomes generally assort independently, while close neighbours on one chromosome are often inherited together. Real crosses also stray from 3 : 1 by chance. In 1936 Fisher also pointed out that Mendel's numbers as a whole fit \"too well\", and why is still argued over." },
     { kind: "mainstream", text: "The cause of the wrinkled pea (an insertion of about 800 letters, like a transposon, in the gene for a starch-branching enzyme, leading to more sugar, more water taken up, and wrinkling on drying) comes from studies in 1990 and 1993 and is the accepted explanation. The quantities in the animation are illustrative." },
     { kind: "estimate", text: "About 0.6 recessive lethal mutations per person is an estimate for one Hutterite community in the United States (0.58); other populations may be slightly higher. The roughly 90% lower risk of severe malaria for children with one sickle copy comes from a study in Kenya; about 18% in northern Angola is an estimate from a map model." },
     { kind: "mainstream", text: "The roughly 80% heritability of height comes mainly from twin and family studies; the twelve thousand or so places found in 2022 together account for about 40% of the differences in height among people of European ancestry, and the rest is still being looked for." },
