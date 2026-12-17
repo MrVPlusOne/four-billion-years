@@ -36,12 +36,12 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.42, 340, () => draw(), 0.95);
   const ctl = row(host);
   let locks = HUMAN_LOCKS;
-  segmented(ctl, tr("每个细胞要突破几道防线", "Locks per cell"), [
-    { label: tr("比人少一道", "one fewer"), value: 4 },
-    { label: tr("和人一样", "as many as us"), value: 5 },
-    { label: tr("多一道", "one more"), value: 6 },
-    { label: tr("多两道", "two more"), value: 7 },
-    { label: tr("多三道", "three more"), value: 8 },
+  segmented(ctl, tr("每个细胞的防线", "Locks per cell"), [
+    { label: "4", value: 4 },
+    { label: tr("5（人）", "5 (us)"), value: 5 },
+    { label: "6", value: 6 },
+    { label: "7", value: 7 },
+    { label: "8", value: 8 },
   ], locks, (v) => (locks = v));
   const out = readout(host);
   const shown = ANIMALS.map(() => 0);

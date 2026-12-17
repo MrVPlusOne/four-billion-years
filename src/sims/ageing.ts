@@ -44,11 +44,11 @@ export function mount(el: HTMLElement): void {
     const narrow = w < NARROW;
     ctx.clearRect(0, 0, w, h);
     // ---- the rack ----
-    const cols = narrow ? 10 : 20;
+    const cols = 20;
     const rows = TUBES / cols;
     const rackW = narrow ? w - 24 : w * 0.5;
     const tw = rackW / cols;
-    const th = tw * 1.9;
+    const th = tw * (narrow ? 1.9 : 3);
     const rx = 12;
     const ry = 22;
     ctx.font = `12px ${FONT}`;
