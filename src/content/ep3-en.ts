@@ -2,101 +2,161 @@ import type { Episode } from "./types";
 import { markup } from "./markup";
 
 const { bet, sim, story, t } = markup("en");
-const proton = () => t("proton", "A hydrogen nucleus with a positive charge, written H⁺. In water this charge is passed among water molecules.");
-const atp = () => t("ATP", "A small molecule that cells keep recycling. Splitting ATP into ADP and phosphate can drive other reactions. The cell then has to put ATP back together.");
-const mito = (w = "mitochondrion") => t(w, "A cell's power station; a cell has hundreds or thousands of them. Each has two membranes, and everything in this episode happens on the inner one. It was once a bacterium that moved in, as episode 7 tells.");
-const nadh = () => t("NADH", "A small molecule that carries electrons: it picks them up in the reactions that break food down and drops them off at the inner membrane of a mitochondrion.");
-const chain = (w = "respiratory chain") => t(w, "A row of proteins in the inner membrane of a mitochondrion that pass electrons along one after another; the last one hands them to oxygen.");
-const adp = () => t("ADP", "What is left of ATP once one phosphate has been used. The turbine puts a phosphate back on, and it is ATP again.");
-const gradient = () => t("proton gradient", "A difference across the membrane. Both the concentration of protons and the voltage contribute to the energy available when a proton crosses back.");
+
+const proton = (w = "proton") => t(w, "A hydrogen nucleus with a positive charge, written H⁺. In water this charge is passed constantly from one water molecule to another.");
+const atp = (w = "ATP") => t(w, "Adenosine triphosphate, the cell's universal energy currency. Splitting ATP into ADP and phosphate releases energy to drive other reactions; the cell then has to put it back together.");
+const mito = (w = "mitochondrion") => t(w, "A cell's power station; one cell holds hundreds or thousands of them. Each has two membranes, and everything in this episode happens on the inner one. It was once a bacterium that moved in, as episode 7 tells.");
+const nadh = (w = "NADH") => t(w, "A small molecule that carries electrons: it loads up during the reactions that break food down and unloads at the inner membrane of a mitochondrion.");
+const chain = (w = "respiratory chain") => t(w, "A row of proteins embedded in the inner membrane of a mitochondrion that pass electrons along one after another; the last one hands them to oxygen.");
+const adp = (w = "ADP") => t(w, "What is left of ATP once one phosphate has been spent. The turbine presses a phosphate back on, turning it into ATP again.");
+const gradient = (w = "proton gradient") => t(w, "The combined push of a concentration difference and a voltage across a membrane, both urging protons to flow back.");
+const uncoupling = (w = "uncoupling") => t(w, "Electrons still run downhill and release energy, but protons bypass the turbine, so little of that energy makes ATP and most goes straight into heat.");
 
 export const ep3En: Episode = {
-  number: 3, title: "Why You Breathe", subtitle: "A proton battery in a membrane", minutes: 50,
+  number: 3,
+  title: "Why You Breathe",
+  subtitle: "A proton battery in a membrane",
+  minutes: 50,
+
   opening: {
     title: "Ten kilos missing",
     html: `
-<p>We left a little dam in the membrane at the end of episode 2. Every breath you take keeps it topped up. Before we go looking for the dam, step onto a bathroom scale. A few months have gone by and you are ten kilos lighter. Suppose those ten kilos were all fat, so we can set fluctuations in water weight aside.</p>
-${bet("fatexits", "If someone had been collecting those ten kilos as you lost them, where should they have stood to catch the biggest share?", [
-  { label: "By my skin, catching heat", reply: "Your skin certainly gives off heat. But warming the pan of the scale won't put the missing carbon atoms back on it." },
-  { label: "By my muscles, where fat turns into muscle", reply: "Muscle can grow at the same time. It needs extra ingredients, including nitrogen. We're after the mass that actually left the body." },
-  { label: "In the bathroom, catching sweat and urine", reply: "You really could recover some there. Another exit accounts for much more." },
-  { label: "At my mouth and nose, catching my breath", reply: "You called it. This exit counts even on days when you never break a sweat." },
-], `<p>Stand by the mouth. Of the original ten kilos, about 8.4 leave in carbon dioxide breathed out through the lungs. About 1.6 become water, which can leave in urine, sweat and the moisture in your breath.</p>
-${sim("fatatoms", "Cells release the orange carbon in CO₂, which you breathe out through your lungs. The bars compare masses on one scale, first counting the fat alone, then including inhaled oxygen.")}`)}
-<p>The carbon dioxide itself can weigh about 28 kilos. Where did the rest of that weight come from? All those months you weighed yourself but probably never thought to weigh the oxygen going in. Put it on the scales too, and the books balance.</p>
-<p>That settles where the atoms went. But some of the fat helped you climb a flight of stairs. Somehow, taking molecules apart raised your whole body off the ground. To see how that transaction worked, follow an electron.</p>`,
+<p>At the end of episode 2 we saw that almost every living thing keeps a "proton dam" in a membrane: protons flow back through a little turbine, spinning it to make ${atp()}. You may already be wondering what any of that has to do with breathing.</p>
+<p>Start with something closer to home. Suppose you exercise for a few months, step onto the bathroom scale, and find you are ten kilos lighter. To keep the books clean, suppose those ten kilos were pure fat, setting water weight aside.</p>
+${bet(
+  "fatexits",
+  "How did most of those ten kilos of fat actually leave your body?",
+  [
+    { label: "Turned into heat and radiated from your skin", reply: "Your skin certainly gives off heat when you exercise. But heat cannot carry away carbon atoms; the missing mass on the scale still has to go somewhere." },
+    { label: "Turned into muscle", reply: "Muscle can grow at the same time, but building muscle needs extra ingredients such as nitrogen. Here we are tracking the ten kilos that left the body." },
+    { label: "Left in sweat and urine", reply: "A small share really does leave that way, but a much bigger exit is elsewhere." },
+    { label: "Breathed out through your nose and mouth", reply: "You called it. Even if you never broke a sweat over those months, most of the fat still left in your breath." },
+  ],
+  `<p>You breathed most of it out. Of the original ten kilos of fat, about 8.4 kilos left through your lungs as carbon dioxide. The remaining 1.6 kilos or so became water, leaving in urine, sweat and the moisture in your breath.</p>
+${sim("fatatoms", "As fat is broken down, its orange carbon atoms leave in carbon dioxide through your lungs. Switch below to compare the fat alone with the total once inhaled oxygen is included.")}`,
+)}
+<p>Click "Include oxygen" in the figure. Ten kilos of fat produce roughly 28 kilos of carbon dioxide and about 11 kilos of water. Where did the extra weight come from? From the roughly 29 kilos of oxygen you breathed in over those months. The carbon and hydrogen in fat changed partners with the oxygen you inhaled. Nobody puts air on the bathroom scale, so the books only balance once you count it.</p>
+<p>That settles where the atoms went, but it leaves the deeper question untouched. Those ten kilos of fat powered you up countless flights of stairs. How does a cell turn the act of taking fat molecules apart into the force that lifts your body?</p>
+<p>Episode 2 gave us the second half of the answer: your muscles spend ${atp()}, and ${atp()} is turned out by the membrane turbine driven by the proton dam. What about the first half: <strong>how do the fat you eat and the oxygen you breathe keep that dam full?</strong> Stop following carbon atoms now, and follow an electron instead.</p>`,
   },
+
   acts: [
     {
       title: "An electron takes the stairs",
       html: `
-<p>A peanut will burn with a flame. The hot air rising from it gives you a pretty good idea where the energy went. Eat the peanut instead, and you can consume much the same ingredients, fat and oxygen, while the inside of your body stays pleasantly warm. The difference lies in what happens on the way.</p>
-<p>Most of the carbon in fat is bonded to hydrogen. If the electrons in those bonds could move in with oxygen instead, they would sit much lower in energy, like a ball rolling from a shelf into a pit. But first they have to be nudged over a little hump, which is why the peanut in the bowl doesn't burst into flame. A flame shoves the electrons down all at once, and the heat it releases lights the next bit. Cells take another route: they bring the electrons down one step at a time.</p>
-${sim("mitochondrion", "The circled mitochondrion has two membranes. Look along a fold of the inner one. Beside the turbine from episode 2 is the staircase our electron will take, the respiratory chain. The orange dots are protons.")}
-${bet("breathwater", "Imagine putting a tiny identifying mark on an oxygen atom in the air you inhale. Your blood delivers it to a ${mito()}. When the ${chain()} first uses it, where does the mark turn up?", [
-  { label: "In fresh carbon dioxide", reply: "Oxygen in, carbon dioxide out sounds like a neat exchange of passengers. The marked oxygen takes a different trip." },
-  { label: "In fresh water", reply: "You called it. The oxygen accepts electrons and joins with protons in water." },
-  { label: "In newly stored fat", reply: "Body water can take part in all sorts of reactions later. We're watching the first handoff at the end of the chain." },
-], `<p>In water. As the fat is broken down, some reactions remove carbon from small molecules and release carbon dioxide. Others hand electrons to small carriers. One carrier, ${nadh()}, arrives loaded with electrons at the inner membrane of a mitochondrion. The carbon you breathe out and the oxygen you breathe in have different jobs in this story.</p>`)}
-<p>A series of molecules along the membrane can accept electrons and pass them on. Together they make the ${chain()}. A handoff can take an electron a little further downhill in energy. At certain stations, that drop is coupled to something that needs a push. A positively charged ${proton()} can be moved to the far side of the membrane, even when that side is already crowded with them.</p>
-${sim("electronsteps", "Follow the route from NADH. Distance across means order of handoff, height represents available energy. Three pumps move protons out along this route. Only one electron is drawn. Oxygen collects several at the end.")}
-<p>In the figure, each time the blue dot (the electron) drops a stage, an orange dot (a proton) beside it is pushed uphill and out across the membrane. At the final station oxygen takes delivery. One oxygen molecule takes four electrons in all and combines with four protons to make two molecules of water.</p>
-<p><strong>Breaking the electron's descent into stages lets the cell spend part of the drop on pumping protons while the rest dissipates as heat.</strong> Follow the electron all the way to water and its trip is over. What good are those extra protons on the far side?</p>`,
+<p>Hold a lighter to a peanut and it flares up with flame and hot smoke, turning to char in seconds. Chew and swallow the same peanut, and your body consumes the very same fat and oxygen to make carbon dioxide and water, yet your temperature stays right around 37 °C. The starting point and the finish line are almost identical, but the road between them could not be more different.</p>
+<p>The difference is what happens to the electrons. In fat, carbon atoms are bonded to long rows of hydrogen atoms, and those bonds hold high-energy electrons. Given the chance, those electrons would much rather move in with oxygen, where their energy is far lower, like a ball rolling from a high shelf into a pit. The peanut in the bowl does not burst into flame on its own only because the electrons first need a nudge over a small hump.</p>
+<p>A flame is brute force: heat shoves the electrons over the hump and they plunge to the bottom all at once, dumping the whole drop as heat that lights the next molecule. A cell cannot light a fire inside itself. Instead it builds a staircase and walks the electrons down one step at a time, getting a little work out of each drop.</p>
+<p>Where is this staircase built? Inside the cell's ${mito("mitochondria")}. A single cell often holds hundreds or thousands of them. Each ${mito()} has two membranes, and the inner one folds inward to pack in a huge surface area. The ${atp()}-making turbine from episode 2 and the electron staircase sit side by side in that inner membrane.</p>
+${sim("mitochondrion", "Enlarging one mitochondrion shows its outer membrane and folded inner membrane. Zooming into one fold shows the respiratory chain and the turbine embedded side by side; the orange dots are protons.")}
+<p>The staircase is called the ${chain()}: a row of proteins that hand electrons from one to the next. Now imagine your blood has just delivered a fresh load of oxygen to a ${mito()}.</p>
+${bet(
+  "breathwater",
+  `Suppose you could put a tiny mark on an oxygen atom you just inhaled. Your blood carries it to a ${mito()}. The moment the ${chain()} uses it, where does your mark show up first?`,
+  [
+    { label: "In freshly made carbon dioxide", reply: "Oxygen in, carbon dioxide out sounds like a neat swap of seats. Follow the marked atom and it leads somewhere else." },
+    { label: "In freshly made water", reply: "You called it. It picks up electrons and protons and becomes part of water." },
+    { label: "In newly stored fat", reply: "Water's oxygen can join other reactions later on, but we are watching the exact moment the respiratory chain hands off its load." },
+  ],
+  `<p>It turns up in water, not in carbon dioxide.</p>
+<p>When a cell breaks down fat, it splits the job in two. One set of enzymes strips carbon atoms off bit by bit and releases them as carbon dioxide to be breathed out. Another set pulls high-energy electrons out of the bonds and loads them onto small electron carriers. The main carrier, ${nadh()}, floats over to the inner membrane of a ${mito()} with its cargo.</p>
+<p>So the carbon you breathe out and the oxygen you breathe in are doing two separate jobs: the carbon leaves on its own track, while the oxygen waits at the bottom of the staircase for electrons.</p>`,
+)}
+<p>How does an electron walk down those stairs? ${nadh()} hands electrons to the first station of the ${chain()}, which passes them along from protein to protein. Each handoff lets the electron drop a little lower in energy. Three of those protein stations act as pumps: they use the electron's drop to push ${proton("protons")} from the inner side of the membrane out to the far side, even though that side is already crowded with them.</p>
+${sim("electronsteps", "The electron's route starting from NADH. Left to right is the order of handoffs; height shows available energy. Press Play or \"One step\" to watch each drop of the blue electron drive an orange proton across the membrane.")}
+<p>At the bottom of the stairs, the spent electrons have nowhere left to go unless something with a strong pull takes them off the chain. That is oxygen's job: every oxygen molecule (O₂) takes four electrons and joins with four ${proton("protons")} to form two molecules of water. Without oxygen clearing electrons off the bottom step, the whole staircase backs up and stops.</p>
+<p><strong>Breaking the electron's fall into steps lets the cell spend part of the drop on pumping protons across the membrane, instead of losing all of it at once as heat.</strong> Now the electron is safely in water and its trip is over. Still, why go to the trouble of piling protons outside a membrane instead of using the electron's drop to make ${atp()} directly?</p>`,
     },
     {
-      title: "What's left when the lights go out?",
+      title: "The dam stays full in the dark",
       html: `
-<p>The inner membrane of a ${mito()} is a remarkably good insulator. Pump positive charges to the outer side and that face becomes more positive, the inner face more negative. Both the crowding and the voltage give protons a reason to cross back. This is the ${gradient()}.</p>
-<p>The turbine from episode 2 sits in that membrane. Protons returning through it move a rotor round in little steps. Pockets at the other end of the shaft change shape as it turns. They take up ${adp()} and phosphate, bring them together and release the freshly made ${atp()}. A muscle protein pulling one filament past another on your way upstairs can now spend that ATP.</p>
-${bet("darkatp", "Spinach chloroplasts have turbines too. Switch off the light so light-driven electron flow stops. Suppose there's already a big enough difference in acidity across the membrane. Can the turbine still make ATP?", [
-  { label: "None at all in the dark", reply: "Light usually supplies the energy that keeps the difference up. The dam may already be holding a reserve." },
-  { label: "A burst, then it stops", reply: "You called it. That little burst gives away the hiding place of the energy." },
-  { label: "It can keep going indefinitely", reply: "Every proton that returns spends some of the difference. Nothing here is putting it back." },
-], `<p>A burst of ATP appears in the dark. A difference in acidity means different proton concentrations. Give the membrane that difference in advance and the protons can turn the rotor. As the difference runs down, the burst ends.</p>`)}
-${story("Spending the money later", `<p>In 1961 Peter Mitchell proposed that an electrically charged membrane could stand between electron transfer and ATP synthesis. Many biochemists were looking for an energy-rich chemical intermediate, something one reaction could physically hand to the next. Mitchell's proposal made a striking prediction. Separate the two operations in time, keep the difference across the membrane, and the second operation should still work.</p><p>In 1966 André Jagendorf and Ernesto Uribe got that burst of ATP from spinach chloroplasts in the dark. Mitchell pursued his work at a laboratory in a converted country house in Cornwall and received the 1978 Nobel Prize in Chemistry for his theory. A state of an entire membrane could do the job people had been trying to assign to one elusive molecule.</p>`)}
-<p><strong>The pump charges the membrane, and the turbine can draw on the charge later.</strong> That opens up quite different ways for the turbine to slow down. If all you could see was the ATP meter, could you tell them apart?</p>`,
+<p>Because the membrane itself acts as a battery.</p>
+<p>The inner membrane of a ${mito()} is a tight insulator: positively charged ${proton("protons")} can hardly leak back through it on their own. As the respiratory chain keeps pumping ${proton("protons")} out, the outer side becomes both more crowded and more positively charged, while the inner side becomes sparser and more negative. Concentration pushes ${proton("protons")} back in, and voltage pulls them back in. Together, those two forces make the ${gradient()}.</p>
+<p>That is the dam from the end of episode 2. The membrane leaves ${proton("protons")} only one easy way home: through the little turbine embedded in it. As ${proton("protons")} rush back through the channel, they turn its rotor step by step. Pockets at the other end of the shaft change shape as it turns, pressing ${adp()} and phosphate together into fresh ${atp()} and releasing it. When you climb stairs, the proteins pulling filaments inside your muscles spend that freshly made ${atp()}.</p>
+<p>This two-step scheme (pump protons first, spin a turbine later) sounds roundabout. At first most biochemists didn't buy it. They assumed the falling electrons must forge some energy-rich chemical intermediate that handed energy straight to the ${atp()}-making enzyme. How could you prove the energy was stored in the whole membrane instead?</p>
+<p>Plant leaves have chloroplasts fitted with the same kind of membrane and turbine, except sunlight drives their electron flow to pump ${proton("protons")}. One quick reminder: acidity in water is simply how concentrated ${proton("protons")} are: more acidic means more ${proton("protons")}.</p>
+${bet(
+  "darkatp",
+  "Put spinach chloroplasts in total darkness so light-driven electron flow stops completely. If we artificially set up a big enough difference in acidity across their membrane beforehand, can the turbine still make ATP?",
+  [
+    { label: "None at all in the dark", reply: "Sunlight usually keeps the difference topped up. But what if the dam is already full?" },
+    { label: "A burst of ATP, then it stops", reply: "You called it. That brief burst in the dark gives away where the energy was hiding." },
+    { label: "It keeps making ATP indefinitely", reply: "Every proton that flows back spends a bit of the difference. With no pump refilling the dam, it eventually runs dry." },
+  ],
+  `<p>A burst of ${atp()} appears in complete darkness. A difference in acidity is a difference in ${proton()} concentration across the membrane. Charge the membrane in advance, and ${proton("protons")} will spin the turbine and turn out ${atp()} with no light and no electrons moving at all. Once the difference runs down, the burst stops.</p>`,
+)}
+${story(
+  "Spending the money later",
+  `<p>In 1961 the British biochemist Peter Mitchell proposed an idea that struck many colleagues as bizarre: nothing chemical needed to be handed from electron transfer to ${atp()} synthesis, just an electrically charged membrane sitting between them. Biochemists had spent more than a decade hunting for that elusive high-energy intermediate, and many dismissed Mitchell's proposal.</p>
+<p>Yet Mitchell's theory made a sharp prediction: preserve the difference across the membrane, shut off electron flow, and the ${atp()}-making half should still run on its own. In 1966 André Jagendorf and Ernesto Uribe ran the dark-spinach experiment you just bet on, giving the theory its clearest proof. Mitchell went on to build his own laboratory in a converted country house in Cornwall and won the 1978 Nobel Prize in Chemistry. The missing intermediate people had searched for wasn't a molecule at all; it was the state of an entire membrane.</p>`,
+)}
+<p><strong>The pump charges the membrane, and the turbine can draw on that charge later.</strong> Because charging and discharging are two separate machines linked only by the proton dam, there are two completely different ways to slow the turbine down and make ${atp()} output drop.</p>`,
     },
     {
-      title: "Two ways to send the same needle down",
+      title: "Jam the pump, or punch a hole in the dam",
       html: `
-<p>Take charge of a small patch of membrane. On the left is the pump, in the middle the turbine. On the right there's a little gate, normally shut. There's plenty of fuel and oxygen, and plenty of material for making ATP. At first the pump sends protons out as fast as the rotor passes them back, like a dam that generates power while water keeps flowing in.</p>
-${bet("leakoxygen", "Open a way for protons to slip back without turning the turbine. ATP output will fall. What will oxygen use do once things settle down?", [
-  { label: "Fall with it", reply: "A broken pump could send both needles down. This switch changes the way back for protons." },
-  { label: "Stay the same", reply: "It would if the pump ran at a fixed speed. Until now it has been pushing against a load." },
-  { label: "Speed up", reply: "You called it. Give protons an easy route home and the outward pump meets less resistance." },
-], `<p>Oxygen use speeds up. Why? Try it yourself on the desk below, and watch which way a proton takes home.</p>`)}
-${sim("respiration", "Three states of the same membrane: normal, the end of the chain blocked, and the bypass open. Compare each gauge only with its own normal reading. The heat gauge counts only the heat from the bypass.")}
-<p>Block the far end of the chain and the electrons have nowhere to go. The waiting carriers fill, so the pump stops. The stored gradient turns the rotor a little longer, then that, too, runs down. This is the kind of failure cyanide causes in respiration. There can be oxygen all around a cell that can no longer use it. On the desk the oxygen meter drops first, then ATP follows.</p>
-<p>Open the bypass instead. Now some returning protons miss the turbine. With a smaller difference to pump against, the chain can pass electrons faster and use oxygen faster. The ATP return per unit of fuel falls and more energy is given off as heat. In the 1930s a compound that makes membranes leaky to protons, dinitrophenol, was sold for weight loss. People died from overheating. Splitting the two jobs of the machinery apart like this is called ${t("uncoupling", "Electron transport continues to release energy while less of that energy goes through ATP synthase.")}.</p>
-${bet("brownheater", "A cold newborn has a limited ability to make heat by shivering. Brown fat is packed with mitochondria. Which switch do those mitochondria have for just such an occasion?", [
-  { label: "Fit an extra row of turbines", reply: "Extra turbines could give extra capacity for making ATP. The urgent need here is heat." },
-  { label: "Open a controlled proton bypass", reply: "You called it. The little gate you just tried comes in handy here." },
-  { label: "Shut the chain down altogether", reply: "That would stop the pump, but also cut the supply of energy to this heater." },
-], `<p>Open the bypass. Brown-fat mitochondria have a protein called UCP1 in their inner membrane. Signals triggered by cold can open a route back for protons. The tissue goes on consuming fuel and oxygen, and the blood can carry the heat away to the rest of the body. Hibernating mammals draw on this kind of heater as they wake up.</p>`)}
-<p><strong>The same proton gradient can turn a turbine to make ATP or, given a route around the turbine, warm a body.</strong> Now picture an Earth with neither bodies nor lungs, and hardly any oxygen in the air. Where could electrons go then?</p>`,
+<p>Picture a small patch of inner ${mito("mitochondrial")} membrane with three things built into it: on the left, the oxygen-using proton pump (the respiratory chain); in the middle, the ${atp()} turbine; on the right, a small gate that is normally shut. Fuel, oxygen and raw materials for ${atp()} are all plentiful. In normal running, the turbine lets ${proton("protons")} back in at the exact rate the pump pushes them out, keeping the dam topped up.</p>
+<p>Now flip the switch on the right.</p>
+${bet(
+  "leakoxygen",
+  "Open that right-hand gate so protons can leak back into the inner side without going through the turbine. ATP output will certainly drop. What happens to oxygen use once the system settles into its new steady state?",
+  [
+    { label: "It slows down too", reply: "If the pump itself broke, oxygen use and ATP would drop together. Here we changed the protons' return path." },
+    { label: "It stays much the same", reply: "It would if the pump ran at one fixed speed. Until now, though, it has been pushing against a full dam." },
+    { label: "It actually speeds up", reply: "You called it. Once protons leak back, the pressure drops, the pump meets less resistance, and it runs faster." },
+  ],
+  `<p>Oxygen use actually speeds up. Why? Try all three states on the control desk below, watch which route the protons take, and compare the four gauges.</p>`,
+)}
+${sim("respiration", "Three states of the same membrane: normal, the end of the chain blocked, and the proton bypass open. Vertical ticks mark the normal readings; the heat gauge counts only the extra heat from the bypass.")}
+<p>Those two faults behave in opposite ways:</p>
+<p><strong>Jamming the end of the chain (like cyanide).</strong> Click "Block chain". Electrons can no longer be handed to oxygen at the last station, so the whole chain backs up like a jammed conveyor belt and the pump halts. The ${proton("protons")} already piled up outside keep the turbine spinning for a brief moment until the dam empties, and then it stops too. That is why cyanide kills so quickly: your blood is full of oxygen, yet your cells cannot unload electrons onto it. On the gauges, oxygen use drops first and ${atp()} follows right behind.</p>
+<p><strong>Opening a proton bypass (uncoupling).</strong> Now click "Open bypass". The pump is fine, but the dam has a hole in it: ${proton("protons")} rush back inside without turning the turbine. With the outside pressure lower, the pump no longer has to push uphill against a full dam, like pumping air into a leaking tyre. Electrons race down the chain, burning fuel and oxygen even faster than normal; yet with fewer protons passing through the turbine, little ${atp()} is made and the energy spills straight out as heat.</p>
+<p>Splitting electron transport from ${atp()} synthesis like this is called ${uncoupling()}. In the 1930s a compound called dinitrophenol (DNP), which makes membranes leaky to ${proton("protons")}, was sold as a diet pill. It burned fat furiously, and killed people from runaway overheating.</p>
+<p>A leak sounds like pure disaster. Yet natural selection is great at repurposing a fault: what if a body needs heat right now far more than it needs ${atp()}?</p>
+${bet(
+  "brownheater",
+  "A cold newborn cannot yet generate much heat by shivering. Babies carry pads of \"brown fat\" around the neck and back, packed with mitochondria. When the baby gets cold, which switch do those mitochondria flip?",
+  [
+    { label: "Install extra rows of turbines", reply: "More turbines would raise ATP capacity, but what the baby urgently needs right now is heat." },
+    { label: "Open a controlled proton bypass", reply: "You called it. The same little gate that looked like a fault becomes a built-in heater." },
+    { label: "Briefly shut down the respiratory chain", reply: "Shutting the chain down stops the pump and cuts off the energy supply for making heat." },
+  ],
+  `<p>They open a controlled proton bypass. Brown-fat ${mito("mitochondria")} carry a built-in channel protein called UCP1 in their inner membrane. Cold signals open UCP1, letting ${proton("protons")} stream back without turning the turbine. Fuel and oxygen burn faster, turning each mitochondrion into a tiny space heater whose warmth the blood carries around the body. Hibernating mammals use the same heater to warm back up when they wake.</p>`,
+)}
+<p><strong>The same proton gradient can spin a turbine to make ATP or, sent around the turbine, warm a body directly.</strong> Either way, the whole setup counts on oxygen waiting at the bottom of the stairs to take the electrons. Turn the clock back a few billion years, though, and Earth had no animals, no lungs and almost no oxygen in the air. Where did all that oxygen come from?</p>`,
     },
     {
-      title: "Somebody else's exhaust",
+      title: "Long ago, oxygen was waste",
       html: `
-<p>Why oxygen, of all things? Because the drop from the electrons in food down to oxygen is especially long, so there is especially much energy to take out on the way. Other destinations work too. Some microbes hand electrons to nitrate, for example. What matters for getting work done is a suitable donor and acceptor with a difference between them. Oxygen happens to offer us an excellent deal.</p>
-<p>It took a long time for that last stop to become readily available. Put two things in front of a sunlit leaf, a glass of water and a supply of carbon dioxide. The leaf uses both. In due course oxygen gas comes out.</p>
-${bet("leafoxygen", "Where were the two atoms in a newly released oxygen molecule just before the leaf put them together?", [
-  { label: "In CO₂. Remove the carbon and O₂ is left", reply: "The letters certainly work out. Try marking the atoms so we can see where they go." },
-  { label: "In water", reply: "You called it. The trail leads back to the glass of water." },
-  { label: "One in water, one in CO₂", reply: "Both ingredients are used in photosynthesis. The machinery that gives off oxygen draws on just one of them." },
-], `<p>Both came from water. There is a heavier isotope of oxygen. It behaves almost identically in chemistry but an instrument can tell it apart. Label the water with heavy oxygen and the fresh oxygen gas carries the mark. Try moving the label.</p>
-${sim("oxygentracer", "Stars mark heavy oxygen. Look at freshly released gas, before exchanges of oxygen atoms between carbon dioxide and water complicate the picture.")}`)}
-<p>Cyanobacteria were releasing oxygen long before there were leaves. The electrons in water are hard to prise out. Light sets off transfers among molecules that make the overall uphill journey possible. Water gives up electrons and protons, and oxygen atoms leave paired off as O₂. Turn the picture round and your respiratory chain is handing electrons back to oxygen to make water again. Different machinery runs the two journeys. Sunlight keeps the bargain going.</p>
-<p>At first the oxygen being made could react with dissolved iron and other materials before much of it built up in the air. Rocks record a lasting rise in atmospheric oxygen around 2.4 billion years ago. For many creatures already making a living without it, oxygen was trouble. Some of its reaction products damage proteins and other molecules. A creature that could deal with this damage and use oxygen as an electron acceptor had a rich new opportunity.</p>
-<p><strong>The electron destination that keeps your dam full today was once another organism's waste.</strong> There's a leaf on the windowsill and you've just taken another breath. Something we had to read out of ancient rocks is still going on between you.</p>`,
+<p>First, why oxygen of all elements? Because oxygen pulls on electrons unusually hard: the drop from food down to oxygen is especially long, so a cell can extract an unusually large amount of energy from each meal. Oxygen is not the only option: plenty of microbes hand electrons to substances like nitrate instead. Any pair of donor and acceptor with a big enough drop between them can pump protons; oxygen just happens to offer an exceptionally good deal.</p>
+<p>Still, Earth did not start out stocked with it. Put a glass of water and a stream of carbon dioxide in front of a green leaf in the sun. The leaf takes in both, and before long it releases oxygen gas (O₂).</p>
+${bet(
+  "leafoxygen",
+  "Take a fresh molecule of oxygen (O₂) just released by that leaf. Where were its two oxygen atoms a moment earlier?",
+  [
+    { label: "In carbon dioxide: strip off the carbon and O₂ is left", reply: "The letters in the formula certainly line up. Tag the atoms, though, and the trail leads somewhere else." },
+    { label: "In water: the leaf split water apart", reply: "You called it. Follow the tag back and both atoms come from the glass of water." },
+    { label: "One from water, one from carbon dioxide", reply: "Photosynthesis uses both ingredients, but the machinery that releases oxygen draws on only one of them." },
+  ],
+  `<p>Both came from water. Scientists proved this with a clever trick: oxygen has a slightly heavier isotope that behaves almost identically in chemistry but shows up clearly in an instrument. Put that heavy oxygen into the water, and the fresh oxygen gas carries the tag; put the tag on carbon dioxide instead, and the fresh oxygen gas comes out unmarked. Switch the tag below to see.</p>
+${sim("oxygentracer", "Stars mark heavier oxygen atoms. Switch which input is tagged and watch the freshly released O₂ (ignoring later oxygen exchange between water and carbon dioxide).")}`,
+)}
+<p>Why go to the trouble of splitting water? Because a leaf needs electrons to turn carbon dioxide into sugar, and water is the most abundant electron source on Earth. The catch is that water's electrons are already sitting at the bottom of the staircase, so prising them back uphill costs a lot of energy. Sunlight pays that bill: light drives electrons back up the stairs, water gives up its electrons and ${proton("protons")}, and the leftover oxygen atoms pair off as O₂ and drift away as waste.</p>
+<p>Put the two side by side and they are mirror images. Photosynthesis spends sunlight to haul electrons uphill out of water, dumping oxygen as a byproduct. Your respiratory chain hands electrons back to oxygen to remake water, cashing that stored energy back out. Different machinery runs each direction, and sunlight keeps the whole cycle turning.</p>
+<p>Green leaves did not invent this; ocean bacteria called cyanobacteria did it long before plants existed. At first the oxygen they released reacted right away with dissolved iron and other materials in the sea, so little built up in the air. Chemical records in rock show that around 2.4 billion years ago, oxygen finally began to accumulate steadily in the atmosphere.</p>
+<p>For countless organisms already making a living in an oxygen-free world, this was a toxic spill: reactive forms of oxygen damage proteins and other molecules. Yet organisms that evolved ways to guard against that damage, and to use oxygen as the bottom step for their electrons, turned the crisis into a windfall, extracting far more energy from the same food than life without oxygen ever could.</p>
+<p><strong>The electron destination that keeps your dam full today began as another organism's waste.</strong> A leaf on the windowsill has been soaking up sun all day, and your lungs just drew another breath: a relay that began more than two billion years ago is still running between the two of you.</p>`,
     },
   ],
+
   ending: {
     title: "Freeze the rotor",
-    html: `<p>Step back onto the bathroom scale. You could now put a mark at either end of a breath. Carbon dioxide going out carries carbon from fat. Oxygen coming in takes the electrons. Their journey gives the pumps the energy to charge a membrane, and the turning rotor supplies the next ATP your muscle can spend.</p>
-<p>That turbine is assembled from dozens of protein parts. The shape of each is written in DNA. How does a string of letters become a machine? Next episode: <strong>Information</strong>.</p>`,
+    html: `<p>Step back onto the bathroom scale, and you can now put a label on both ends of every breath. The carbon dioxide going out carries away carbon from your fat; the oxygen coming in catches spent electrons at the bottom of the respiratory chain and becomes water. That electron descent gives the pumps the energy to charge the inner membrane, and protons rushing back through the turbine turn out the next batch of ${atp()} your muscles can spend.</p>
+<p>That turbine is built from dozens of protein parts, and the shape of every one of them is written in DNA. How does a string of letters become a machine? Next episode: <strong>Information</strong>.</p>`,
   },
-  keep: "The oxygen you breathe accepts electrons from food, their journey charges a membrane, and the return flow of protons drives the turbine that makes ATP.",
+
+  keep: "The oxygen you breathe catches food's electrons at the bottom of the respiratory chain, their descent charges a membrane, and protons flowing back through the turbine make ATP.",
+
   caveats: [
     { kind: "estimate", text: "The 84/16 split is a mass balance for complete oxidation of a representative triglyceride, allocating its own oxygen atoms on average. Oxygen exchanges between body water and carbon dioxide, so this is not an itinerary for each oxygen atom. Changes in scale weight also include water and other tissues." },
     { kind: "simplified", text: "The staircase takes the route from NADH. Complexes I, III and IV contribute to the proton difference by different mechanisms. Not every electron handoff pumps a proton. The heights are schematic." },
@@ -105,6 +165,7 @@ ${sim("oxygentracer", "Stars mark heavy oxygen. Look at freshly released gas, be
     { kind: "mainstream", text: "Both voltage and pH difference contribute to the proton motive force. Their proportions vary across membranes. The spinach experiment used an imposed pH difference and yielded a temporary burst." },
     { kind: "estimate", text: "About 2.4 billion years ago dates a sustained atmospheric rise, not the first biological oxygen production or the arrival of modern oxygen levels. ATP synthase subunit types and total copies are different counts and vary among organisms." },
   ],
+
   sources: [
     "Meerman R, Brown AJ (2014). When somebody loses weight, where does the fat go? <i>BMJ</i> 349:g7257. (Mass balance for ten kilos of fat.)",
     "Nelson DL, Cox MM (2017). <i>Lehninger Principles of Biochemistry</i>, 7th ed., chs. 19–20. (Electron transfer, proton motive force, photosynthesis and the fate of oxygen.)",
