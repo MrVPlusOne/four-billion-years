@@ -84,7 +84,7 @@ function renderHome(): void {
   const available = new Set(eps.map((e) => e.number));
   const done = doneSet();
   const next = eps.find((e) => !done.has(e.number)) ?? eps[0];
-  const start = done.size ? tr(`接着看${epName(next.number)}`, `Continue · ${epName(next.number)}`) : tr("开始第一集", "Start episode 1");
+  const start = done.size ? tr(`接着看${epName(next.number)}`, next.number === BONUS ? "Continue · Bonus" : `Continue · Ep. ${next.number}`) : tr("开始第一集", "Start episode 1");
   app.innerHTML = `
 <main class="home">
   <div class="masthead">

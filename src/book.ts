@@ -2,7 +2,11 @@
 import { lang, tr } from "./i18n";
 import type { Episode } from "./content/types";
 
-const art = import.meta.glob<string>("./plates/*.webp", { eager: true, import: "default", query: "?url" });
+const art = import.meta.glob<string>(["./plates/*.webp", "!./plates/paper.webp", "!./plates/jellyfish-streamers.webp"], {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
 export const plate = (name: string) => art[`./plates/${name}.webp`];
 
 const specimens = [
