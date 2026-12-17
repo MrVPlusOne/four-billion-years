@@ -1,14 +1,14 @@
-// Why a gene that kills in two copies stays common where malaria is. Each
+// An illustrative heterozygote advantage in regions with malaria. Each
 // child carries two copies of the haemoglobin gene: ordinary (round red
 // cell) or sickle (crescent). Malaria kills some children with two ordinary
 // copies; sickle-cell disease kills most with two sickle copies; one of each
-// is protected from both. Survivors are the next generation's parents.
+// has the highest survival in the model. Survivors become the next generation's parents.
 
 import { FONT, NARROW, animate, button, css, lineChart, playButton, readout, row, slider, stage } from "./lib";
 import { tr } from "../i18n";
 
 const N = 200;
-/** Share of children with two sickle copies who die young without modern treatment. */
+/** Illustrative mortality for two sickle copies in this model. */
 const SICKLE_DEATH = 0.8;
 const HIST = 80;
 const RED = "#c94a3a";
@@ -121,23 +121,24 @@ export function mount(el: HTMLElement): void {
 
     const chart = narrow ? { x: 40, y: h * 0.62 + 34, w: w - 56, h: h * 0.38 - 64 } : { x: w * 0.58 + 54, y: 44, w: w * 0.42 - 66, h: h - 96 };
     const eq = malaria > 0 ? malaria / (malaria + SICKLE_DEATH) : 0;
+    const yMax = Math.max(0.3, Math.ceil(10 * Math.max(...hist)) / 10);
     const eqLine = Array.from({ length: HIST + 1 }, () => eq);
     lineChart(ctx, chart, [
       { data: eqLine, color: css("--muted"), width: 1, alpha: 0.7 },
       { data: hist, color: "#7b5ea7", width: 2.5 },
-    ], { xmax: HIST, ymin: 0, ymax: 0.3, yTicks: [0, 0.1, 0.2, 0.3], yFmt: (v) => `${Math.round(v * 100)}%`, yLabel: tr("镰状拷贝占所有拷贝的比例", "sickle copies, share of all copies"), xLabel: tr("代 →", "generations →") });
+    ], { xmax: HIST, ymin: 0, ymax: yMax, yTicks: [0, yMax / 2, yMax], yFmt: (v) => `${Math.round(v * 100)}%`, yLabel: tr("镰状拷贝占所有拷贝的比例", "sickle copies, share of all copies"), xLabel: tr("代 →", "generations →") });
     ctx.font = `${narrow ? 10.5 : 11.5}px ${FONT}`;
     ctx.fillStyle = css("--muted");
     ctx.textAlign = "right";
     ctx.textBaseline = "bottom";
-    const ey = chart.y + chart.h - (Math.min(eq, 0.3) / 0.3) * chart.h;
+    const ey = chart.y + chart.h - (eq / yMax) * chart.h;
     ctx.fillText(tr(`算出来的平衡点 ${Math.round(eq * 100)}%`, `balance point ${Math.round(eq * 100)}%`), chart.x + chart.w, ey - 3);
 
     const q = share(kids);
     const carriers = kids.filter((k) => k === 1).length / N;
     out.innerHTML = tr(
-      `第 <b>${gen}</b> 代 · 镰状拷贝占 <b>${Math.round(q * 100)}%</b> · 带一份、受保护的孩子 <b>${Math.round(carriers * 100)}%</b>`,
-      `Generation <b>${gen}</b> · sickle copies <b>${Math.round(q * 100)}%</b> · children with one copy, protected: <b>${Math.round(carriers * 100)}%</b>`,
+      `第 <b>${gen}</b> 代 · 镰状拷贝占 <b>${Math.round(q * 100)}%</b> · 带一份拷贝的孩子 <b>${Math.round(carriers * 100)}%</b>`,
+      `Generation <b>${gen}</b> · sickle copies <b>${Math.round(q * 100)}%</b> · children with one copy: <b>${Math.round(carriers * 100)}%</b>`,
     );
   }
 
