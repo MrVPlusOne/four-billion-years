@@ -5,8 +5,9 @@
 
 import { FONT, NARROW, animate, button, css, randn, readout, row, segmented, stage } from "./lib";
 import { tr } from "../i18n";
+import { wrap } from "./cell-kit";
 
-const MAX_ROWS = 16;
+const MAX_ROWS = 20;
 const BALL = "#2f6db5";
 const PEG = "#b9b4ad";
 
@@ -49,7 +50,7 @@ export function mount(el: HTMLElement): void {
   let bins: number[] = [];
   let people = 0;
   let spawn = 0;
-  const BINS = 61;
+  const BINS = 101;
 
   const copies = () => genes * 2;
   const flips = (n: number) => {
@@ -60,7 +61,8 @@ export function mount(el: HTMLElement): void {
   /** Height as 0..1 across the board: the share of tall copies, plus a little environment. */
   const finalX = (tall: number, noise: number) => {
     const x = tall / copies();
-    return Math.max(0, Math.min(1, env ? x + noise * 0.07 : x));
+    // The environment's share is set so that genes explain about 80% of the differences.
+    return Math.max(0, Math.min(1, env ? x + (noise * 0.25) / Math.sqrt(genes) : x));
   };
   const land = (x: number) => {
     bins[Math.round(x * (BINS - 1))]++;
@@ -82,8 +84,8 @@ export function mount(el: HTMLElement): void {
     const perRow = n / rows;
     const x0 = 20;
     const x1 = w - 20;
-    const top = 30;
-    const boardH = h * 0.42;
+    const top = narrow ? 44 : 30;
+    const boardH = Math.min(h * 0.42, rows * 34 + 10);
     const rowH = boardH / rows;
     const X = (frac: number) => x0 + frac * (x1 - x0);
     // Pegs: at row j, the possible positions of a ball so far, centred.
@@ -93,15 +95,14 @@ export function mount(el: HTMLElement): void {
       const y = top + (j + 0.5) * rowH;
       const step = passed ? 1 / n : 0;
       const count = passed + 1;
-      if (count > 60) {
-        ctx.fillRect(X(0.5 - passed / (2 * n)), y - 1, X(0.5 + passed / (2 * n)) - X(0.5 - passed / (2 * n)), 2);
-        continue;
-      }
       for (let k = 0; k <= passed; k++) {
         const frac = 0.5 - passed / (2 * n) + k * step;
-        ctx.beginPath();
-        ctx.arc(X(frac), y, Math.max(1.5, Math.min(4, rowH * 0.18)), 0, Math.PI * 2);
-        ctx.fill();
+        if (count > 30) ctx.fillRect(X(frac) - 1, y - 1, 2, 2);
+        else {
+          ctx.beginPath();
+          ctx.arc(X(frac), y, Math.max(1.5, Math.min(4, rowH * 0.18)), 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
     ctx.font = `${narrow ? 11 : 12}px ${FONT}`;
@@ -109,7 +110,8 @@ export function mount(el: HTMLElement): void {
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     const rowNote = perRow > 1 ? tr(`（每一排代表 ${perRow} 份拷贝）`, ` (each row stands for ${perRow} copies)`) : "";
-    ctx.fillText(tr(`每个人带着 ${n} 份拷贝：每一份随机是“高”版本或“矮”版本${rowNote}`, `Each person carries ${n} copies, each at random a "tall" or "short" version${rowNote}`), 8, 16);
+    const head = wrap(ctx, tr(`每个人带着 ${n} 份拷贝：每一份随机是“高”版本或“矮”版本${rowNote}`, `Each person carries ${n} copies, each at random a "tall" or "short" version${rowNote}`), w - 16);
+    head.forEach((ln, i) => ctx.fillText(ln, 8, 16 + i * 15));
     // Balls on their way down.
     ctx.fillStyle = BALL;
     for (const b of balls) {
@@ -123,7 +125,8 @@ export function mount(el: HTMLElement): void {
     const hy = top + boardH + 20;
     const hh = h - hy - 24;
     const max = Math.max(1, ...bins);
-    const bw = (x1 - x0) / BINS;
+    // Without the environment only a few heights are possible: draw those bars wider.
+    const bw = env ? (x1 - x0) / BINS : Math.min(40, ((x1 - x0) / n) * 0.7);
     ctx.fillStyle = BALL;
     bins.forEach((c, i) => {
       if (!c) return;

@@ -71,7 +71,7 @@ export function mount(el: HTMLElement): void {
     draw();
   };
   /** How fast loose sugar gets packed into starch: other enzymes still make a little without this one. */
-  const packRate = () => (good === 0 ? 0.15 : good === 1 ? 2.2 : 3);
+  const packRate = () => (good === 0 ? 0.06 : good === 1 ? 2.2 : 3);
 
   function step(dt: number) {
     t += dt;
@@ -120,7 +120,7 @@ export function mount(el: HTMLElement): void {
 
     // The gene, two copies, with a jumping gene sitting in the broken ones.
     const gx = 14;
-    const gw = narrow ? w - 28 : w * 0.42;
+    const gw = narrow ? w - 80 : w * 0.42;
     ctx.font = `${fs}px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
@@ -156,7 +156,7 @@ export function mount(el: HTMLElement): void {
     const n = 90;
     for (let i = 0; i <= n; i++) {
       const a = (i / n) * Math.PI * 2;
-      const wr = 1 - slack * (0.55 + 0.45 * Math.sin(9 * a + 0.7) * Math.sin(4 * a)) * dryK;
+      const wr = 1 - slack * (0.62 + 0.28 * Math.sin(6 * a + 0.7) + 0.1 * Math.sin(11 * a)) * dryK;
       const r = Math.max(contents, coat * wr);
       const x = cx + Math.cos(a) * r;
       const y = cy + Math.sin(a) * r * 0.92;

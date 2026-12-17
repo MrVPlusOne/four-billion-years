@@ -81,7 +81,7 @@ export function mount(el: HTMLElement): void {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
     ctx.clearRect(0, 0, w, h);
-    const cols = narrow ? 14 : 20;
+    const cols = narrow ? 14 : 16;
     const rowsN = Math.ceil(N / cols);
     const grid = narrow ? { x: 4, y: 26, w: w - 8, h: h * 0.62 - 26 } : { x: 4, y: 26, w: w * 0.58, h: h - 30 };
     const cell = Math.min(grid.w / cols, grid.h / rowsN);
