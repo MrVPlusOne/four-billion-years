@@ -5,7 +5,7 @@ import { proteinSurface } from "./protein-surface";
 import { aminoAcid, bond, complement, foldedCarrier, original } from "./ribosome-art";
 
 type Figure = ReturnType<typeof molecularFigure>;
-const left = 133, right = 211, stride = right - left;
+const left = 133, right = 211, stride = right - left, reach = 13;
 const codons = original.match(/.../g)!;
 
 /** The same handover seen in cutaway, then through a tighter lens after the bet. */
@@ -81,7 +81,7 @@ export function mountInterior(el: HTMLElement, view: "interior" | "centre") {
 // including the chain, the two attachment points and the new peptide bond.
 function chamber(f: Figure, close: boolean) {
   const { ctx } = f;
-  const shell = cutaway(ctx);
+  const shell = cutaway(close);
   const lens = new Path2D();
   lens.roundRect(6, 5, 328, 226, 16);
   return (phase: number) => {
@@ -90,7 +90,7 @@ function chamber(f: Figure, close: boolean) {
     const shift = Math.min(1, Math.max(0, phase - 2));
     const exit = Math.max(0, phase - 3);
     const a = left - stride * shift, b = right - stride * shift;
-    const tipA = a + 13 * (approach - shift), tipB = b - 13 * (approach - shift);
+    const tipA = a + reach * (approach - shift), tipB = b - reach * (approach - shift);
     ctx.save();
     if (close) {
       ctx.clip(lens);
@@ -98,10 +98,8 @@ function chamber(f: Figure, close: boolean) {
       ctx.scale(1.75, 1.75);
       ctx.translate(-(left + right) / 2, -126);
     }
-    shell(Math.sin(Math.PI * shift));
-    // The surrounding material is revealed only inside the bet's answer.
-    if (close) foldedRNA(ctx);
-    else messenger(f, shift, exit);
+    shell(ctx, Math.sin(Math.PI * shift));
+    if (!close) messenger(f, shift, exit);
     if (exit < 1) {
       ctx.save();
       ctx.globalAlpha = 1 - exit;
@@ -129,9 +127,9 @@ function chamber(f: Figure, close: boolean) {
 function adaptor(f: Figure, base: number, tip: number, index: number, loaded: boolean, paired: boolean, close: boolean) {
   const { ctx } = f;
   if (loaded) f.line([[tip, 126], [tip, 157]], f.blue, 5);
-  const bend = index === 1 ? 1.52 - 0.39 * (left - base) / stride : -1.52;
-  foldedCarrier(f, base, 235, tip, 156, bend);
   if (close) return;
+  const bend = index === 1 ? 1.52 - 0.39 * (left - base) / stride : -1.52;
+  foldedCarrier(ctx, base, 235, tip, 156, bend);
   f.box(base - 38, 230, 76, 27, C.water, 11);
   for (let i = 0; i < 3; i++) {
     const x = base + (i - 1) * stride / 3;
@@ -159,7 +157,15 @@ function messenger(f: Figure, shift: number, exit: number) {
 
 // Sculpt the back wall and two hollows once, behind the moving carriers.
 // The lower rim frames the strip where it enters the cleft.
-function cutaway(ctx: CanvasRenderingContext2D) {
+function cutaway(close: boolean) {
+  const wall = document.createElement("canvas");
+  // In the close-up only the top part is in frame, at higher magnification.
+  const scale = close ? 4 : 2;
+  const height = close ? 185 : 270;
+  wall.width = 340 * scale;
+  wall.height = height * scale;
+  const ctx = wall.getContext("2d")!;
+  ctx.scale(scale, scale);
   const rim = proteinSurface(330, 238, [
     [43,175,36,60], [27,132,24,52], [54,93,45,52], [67,60,40,41], [100,40,54,34],
     [147,38,47,33], [193,31,43,29], [230,47,50,38], [275,67,39,42], [297,114,29,58],
@@ -187,24 +193,32 @@ function cutaway(ctx: CanvasRenderingContext2D) {
   const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 33);
   shade.addColorStop(0, C.ink + "bb");
   shade.addColorStop(1, C.ink + "00");
-  return (rock: number) => {
-    ctx.fillStyle = depth; ctx.fill(cave);
-    for (let i = 0; i < 2; i++) {
-      ctx.save();
-      ctx.translate(0, 187); ctx.scale(1, 1.58); ctx.translate(0, -187);
-      ctx.fillStyle = hollows[i];
-      ctx.fillRect((i ? right : left) - 52, 135, 104, 102);
-      ctx.restore();
-    }
-    ctx.save();
-    ctx.translate(170, 246); ctx.rotate(-0.035 * rock);
-    ctx.drawImage(rim, -165, -215, 330, 238);
-    ctx.restore();
-    ctx.save();
-    ctx.translate(94, 80); ctx.rotate(0.55); ctx.scale(1.55, 0.82);
-    ctx.fillStyle = shade; ctx.fillRect(-33, -33, 66, 66);
-    ctx.restore();
-    ctx.drawImage(rail, 10 + 3 * rock, 290, 320, 46);
+  ctx.fillStyle = depth; ctx.fill(cave);
+  ctx.save();
+  ctx.translate(0, 187); ctx.scale(1, 1.58); ctx.translate(0, -187);
+  for (let i = 0; i < 2; i++) {
+    ctx.fillStyle = hollows[i];
+    ctx.fillRect((i ? right : left) - 52, 135, 104, 102);
+  }
+  ctx.restore();
+  ctx.drawImage(rim, 5, 31, 330, 238);
+  ctx.save();
+  ctx.translate(94, 80); ctx.rotate(0.55); ctx.scale(1.55, 0.82);
+  ctx.fillStyle = shade; ctx.fillRect(-33, -33, 66, 66);
+  ctx.restore();
+  if (close) {
+    // In the bet reveal the two arms stay put. Bake the folds and their
+    // shadows into the wall so only the attachment and chain need to move.
+    foldedRNA(ctx);
+    foldedCarrier(ctx, left, 235, left + reach, 156, 1.52);
+    foldedCarrier(ctx, right, 235, right - reach, 156, -1.52);
+  }
+  return (scene: CanvasRenderingContext2D, rock: number) => {
+    scene.save();
+    scene.translate(170, 246); scene.rotate(-0.035 * rock);
+    scene.drawImage(wall, -170, -246, 340, height);
+    scene.restore();
+    if (!close) scene.drawImage(rail, 10 + 3 * rock, 290, 320, 46);
   };
 }
 
