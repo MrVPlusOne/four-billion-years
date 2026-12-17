@@ -1,6 +1,8 @@
 import { tr } from "../i18n";
 import { animate, button, C, easeInOut, label, mix, readout, reducedMotion, row, segmented, stepText } from "./lib";
-import { proteinSurface, sphere } from "./protein-surface";
+import { proteinSurface } from "./protein-surface";
+import { aminoAcid, bond, complement, foldedCarrier, original } from "./ribosome-art";
+import { mountInterior } from "./ribosome-interior";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 const words: Record<string, [string, string, string]> = {
@@ -9,8 +11,6 @@ const words: Record<string, [string, string, string]> = {
   UGC: ["半胱氨酸", "cysteine", "Cys"], UUA: ["亮氨酸", "leucine", "Leu"],
   UGG: ["色氨酸", "tryptophan", "Trp"], AUA: ["异亮氨酸", "isoleucine", "Ile"],
 };
-const original = "AUGGCUUAUGGAUAA";
-const complement: Record<string, string> = { A: "U", U: "A", C: "G", G: "C" };
 type Figure = ReturnType<typeof molecularFigure>;
 const left = 137, right = 203, pitch = (right - left) / 3;
 const tipY = 119;
@@ -59,8 +59,8 @@ function reading(seq: string) {
 }
 
 export function mount(el: HTMLElement, data: DOMStringMap) {
-  if (data.view === "centre") return centre(el);
-  const f = molecularFigure(el, 374, tr("转运 RNA 的三个字母和信使 RNA 上的密码子配对。核糖体把它带来的氨基酸接到蛋白质链上。", "A transfer RNA pairs its three letters with a codon on the messenger RNA. The ribosome joins its amino acid to the protein chain."));
+  if (data.view === "centre" || data.view === "interior") return mountInterior(el, data.view);
+  const f = molecularFigure(el, 412, tr("转运 RNA 的三个字母和信使 RNA 上的密码子配对。核糖体把它带来的氨基酸接到蛋白质链上。", "A transfer RNA pairs its three letters with a codon on the messenger RNA. The ribosome joins its amino acid to the protein chain."));
   f.ctx.canvas.style.background = C.paper;
   const shell = ribosome(f);
   const still = reducedMotion();
@@ -257,32 +257,18 @@ function strip(f: Figure, { seq, codons }: ReturnType<typeof reading>, { index, 
     f.line([[bx - 43, 322], [bx - 43, 325], [bx + 7, 325], [bx + 7, 322]], on ? f.blue : C.machine, 1.5);
     label(f.ctx, word === "UAA" ? tr("终止", "Stop") : words[word][2], bx - 18, 336,
       { align: "center", size: 12, weight: 600, color: word === "UAA" ? C.ink : f.green });
+    if (word === "UAA") continue;
+    // Names like “methionine” are wider than their triplet on a phone.
+    const lower = i % 6 === 5;
+    if (lower) f.line([[bx - 18, 345], [bx - 18, 359]], C.machine, 1.5);
+    f.text(tr(words[word][0], words[word][1]), bx - 18, lower ? 370 : 352);
   }
 }
 
-// Two paired stems meet at the elbow of the carrier. Keep the three
-// anticodon positions directly over the three bases they recognise.
-const elbow = new Path2D("M10 17 L-16 30 Q-23 34 -15 39 L-2 45 Q2 47 1 60");
-const loop = new Path2D("M-10 27 C-20 11 -33 34 -18 35 M-10 42 C-19 49 -12 58 -3 53");
-function stem(ctx: CanvasRenderingContext2D, path: Path2D) {
-  ctx.lineCap = ctx.lineJoin = "round";
-  ctx.lineWidth = 11; ctx.strokeStyle = C.membrane; ctx.stroke(path);
-  ctx.lineWidth = 6.2; ctx.strokeStyle = C.water; ctx.stroke(path);
-  ctx.lineCap = "butt"; ctx.setLineDash([1.6, 3.1]);
-  ctx.lineWidth = 5; ctx.strokeStyle = C.membrane; ctx.stroke(path); ctx.setLineDash([]);
-}
-
 function carrier(f: Figure, x: number, dy: number, offset: number, word: string, loaded: boolean, active: boolean) {
-  const { ctx } = f;
   const y = tipY + dy;
-  ctx.save(); ctx.translate(x, y);
-  // Fold the elbow through the centre as the carrier changes binding sites.
-  if (loaded) f.line([[offset, 0], [offset, 19]], f.blue, 3);
-  const tilt = (10 - offset) / 43;
-  ctx.transform(1, 0, tilt, 1, -60 * tilt, 0);
-  ctx.lineWidth = 4; ctx.strokeStyle = f.blue; ctx.stroke(loop);
-  stem(ctx, elbow);
-  ctx.restore();
+  if (loaded) f.line([[x + offset, y], [x + offset, y + 19]], f.blue, 3);
+  foldedCarrier(f, x, y + 60, x + offset, y + 17, 1);
   f.box(x - 31, y + 58, 62, 26, C.water, 11);
   for (let j = 0; j < 3; j++) {
     const bx = x + (j - 1) * pitch;
@@ -290,92 +276,4 @@ function carrier(f: Figure, x: number, dy: number, offset: number, word: string,
     f.text(complement[word[j]], bx, y + 71, 14, "center", active && !dy ? C.card : f.blue);
     if (dy === 0) f.line([[bx, y + 84], [bx, stripY]], active ? f.blue : C.machine, active ? 2.5 : 1.5);
   }
-}
-
-const amino = sphere(C.ok);
-const aminoLight = mix(C.ok, C.paper, 0.83);
-function aminoAcid(f: Figure, x: number, y: number, name: string) {
-  f.ctx.drawImage(amino, x - 18, y - 11.5, 36, 23);
-  f.box(x - 14.5, y - 8, 29, 16, aminoLight, 8);
-  label(f.ctx, name, x, y, { size: 12, align: "center", weight: 600, halo: false });
-}
-
-function bond(f: Figure, x: number, y: number, bx: number, by: number) {
-  f.line([[x, y], [bx, by]], C.paper, 7);
-  f.line([[x, y], [bx, by]], f.green, 4);
-  f.ctx.beginPath();
-  f.ctx.arc((x + bx) / 2, (y + by) / 2, 8, 0, 2 * Math.PI);
-  f.ctx.strokeStyle = C.paper; f.ctx.lineWidth = 4; f.ctx.stroke();
-  f.ctx.strokeStyle = f.accent; f.ctx.lineWidth = 2; f.ctx.stroke();
-}
-
-// Zoom in on the first handover before the carriers slide along the strip.
-function centre(el: HTMLElement) {
-  const f = molecularFigure(el, 246, tr("核糖体 RNA 围住两个搬运工的末端。成键后，两个氨基酸都挂在右边的搬运工上。", "Ribosomal RNA surrounds the two carrier tips. The new bond leaves both amino acids on the right carrier."));
-  const { ctx } = f;
-  ctx.canvas.style.background = C.paper;
-  const still = reducedMotion();
-  let to = 1, from = 1, t = 1, joined = 1;
-  segmented(row(f.host), "", [
-    { label: tr("成键前", "Before the bond"), value: false },
-    { label: tr("成键后", "After the bond"), value: true },
-  ], true, after => {
-    from = joined; to = after ? 1 : 0; t = still ? 1 : 0;
-    f.redraw();
-  });
-  const out = readout(f.host);
-  out.setAttribute("aria-live", "polite");
-  let reported: boolean | undefined;
-  function describe(onRight: boolean) {
-    if (reported === onRight) return;
-    reported = onRight;
-    out.textContent = onRight ? tr("橙圈里的新肽键连起两个氨基酸，左边的搬运工空了。", "The orange ring marks the new peptide bond between the amino acids. The left carrier is empty.")
-      : tr("两个搬运工各带着一个氨基酸。", "Each carrier holds one amino acid.");
-  }
-  const rnaFold = proteinSurface(332, 133, [
-    [28,62,23,33], [42,87,26,22], [62,44,32,33], [87,28,23,22],
-    [121,38,30,22], [154,24,27,22], [189,42,25,28], [216,54,25,25],
-    [244,42,32,27], [267,65,24,35], [298,84,22,29], [312,68,14,23],
-  ]);
-  const rna = new Path2D("M23 79 C22 119 59 119 62 92 S26 47 68 34 S105 75 129 62 S149 19 180 30 S181 74 219 79 S217 36 262 48 S268 106 292 118 Q321 131 317 92");
-  f.drawWith(() => {
-    joined = from + (to - from) * easeInOut(t);
-    ctx.drawImage(rnaFold, 4, 9, 332, 133);
-    ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 17; ctx.stroke(rna);
-    ctx.strokeStyle = C.water; ctx.lineWidth = 11; ctx.stroke(rna);
-    ctx.lineCap = "butt"; ctx.setLineDash([1.8, 5]); ctx.strokeStyle = C.machine;
-    ctx.lineWidth = 8; ctx.stroke(rna); ctx.setLineDash([]);
-    f.line([[248, 22], [248, 37]], C.inkSoft, 1.5);
-    label(ctx, tr("核糖体 RNA", "Ribosomal RNA"), 324, 16, { align: "right", size: 13 });
-    const x = 112 + 41 * joined, y = 144 - 46 * joined;
-    for (const side of [-1, 1]) {
-      const cx = 170 + side * 58;
-      ctx.save(); ctx.translate(cx + side * 13, 160); ctx.scale(-side * 1.3, 0.89);
-      stem(ctx, elbow); ctx.restore();
-      if (side > 0 || joined === 0) f.line([[cx, 145], [cx, 175]], f.blue, 4);
-    }
-    // Rewinding the close-up leaves both amino acids on the right until the
-    // original attachment is restored. Keep both captions on that same frame.
-    const onRight = joined > 0;
-    if (onRight) {
-      ctx.save(); ctx.translate(x, y); ctx.scale(1.75, 1.75);
-      bond(f, 0, 0, (228 - x) / 1.75, (144 - y) / 1.75);
-      ctx.restore();
-    }
-    ctx.save(); ctx.translate(x, y); ctx.scale(1.7, 1.7); aminoAcid(f, 0, 0, "Met"); ctx.restore();
-    ctx.save(); ctx.translate(228, 144); ctx.scale(1.7, 1.7); aminoAcid(f, 0, 0, "Ala"); ctx.restore();
-    if (joined === 1) {
-      f.line([[133, 128], [156, 128], [177, 124]], f.accent, 1.5);
-      label(ctx, tr("新肽键", "New peptide bond"), 128, 128, { align: "right", color: f.accent, weight: 600 });
-    }
-    describe(onRight);
-    f.text(onRight ? tr("空了", "Empty") : tr("挂着甲硫氨酸", "Holds Met"), 91, 230, 13);
-    f.text(onRight ? tr("接住了整条链", "Holds both") : tr("挂着丙氨酸", "Holds Ala"), 248, 230, 13);
-  });
-  animate(f.host, dt => {
-    if (t === 1) return;
-    t = Math.min(1, t + dt / 0.55);
-    f.redraw();
-  });
 }
