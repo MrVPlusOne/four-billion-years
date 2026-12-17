@@ -1,17 +1,17 @@
 // Peto's paradox as a small multistage model. A cell line turns cancerous
 // only after it breaks every one of its "locks" (genes that guard against
 // uncontrolled growth); the chance grows with the number of cells and, very
-// steeply, with lifespan. Calibrated so that a human with five locks has a
+// steeply, with lifespan. Calibrated so that a human with four locks has a
 // lifetime cancer risk of about 25%. Change the number of locks and compare
 // mouse, human, elephant and bowhead whale with what has been measured.
 
 import { FONT, NARROW, animate, css, readout, row, segmented, stage } from "./lib";
 import { tr } from "../i18n";
 
-const HUMAN_LOCKS = 5;
+const HUMAN_LOCKS = 4;
 /** Chance per lifetime that one cell line breaks one lock, for a human. Sets how much one extra lock helps. */
 const X = 0.06;
-/** Lifetime hazard for a human with five locks: 1 - exp(-0.29) ≈ 25%. */
+/** Lifetime hazard for a human with four locks: 1 - exp(-0.29) ≈ 25%. */
 const HUMAN_HAZARD = 0.29;
 
 interface Animal {
@@ -37,11 +37,11 @@ export function mount(el: HTMLElement): void {
   const ctl = row(host);
   let locks = HUMAN_LOCKS;
   segmented(ctl, tr("每个细胞的防线", "Locks per cell"), [
-    { label: "4", value: 4 },
-    { label: tr("5（人）", "5 (us)"), value: 5 },
+    { label: "3", value: 3 },
+    { label: tr("4（人）", "4 (us)"), value: 4 },
+    { label: "5", value: 5 },
     { label: "6", value: 6 },
     { label: "7", value: 7 },
-    { label: "8", value: 8 },
   ], locks, (v) => (locks = v));
   const out = readout(host);
   const shown = ANIMALS.map(() => 0);
@@ -60,7 +60,7 @@ export function mount(el: HTMLElement): void {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
     ctx.clearRect(0, 0, w, h);
-    const labelW = narrow ? 0 : 170;
+    const labelW = narrow ? 0 : 200;
     const x0 = 12 + labelW;
     const x1 = w - (narrow ? 60 : 70);
     const rowH = (h - 20) / ANIMALS.length;
