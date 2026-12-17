@@ -86,7 +86,9 @@ ${sim("petalguess", "The dark patch runs in from the left, with no gaps. You get
 )}
 <p>That's the particular kind of cleverness I'd love to borrow from a future AI. Get a roomful of experts who disagree with each other to draw the petal as each imagines it. Lay all the drawings on top of one another. <strong>Spend tomorrow's one good look where the drawings disagree most.</strong></p>
 <p>A real flower can play a much better trick. What if there's a thin pale stripe across the middle of the petal, and every expert has assumed the dark patch is solid? They can spend five days producing a beautifully confident wrong answer. Occasionally it's worth spending a precious day looking somewhere everyone agrees is a waste of time.</p>
-<p>Now trade the petal for a little sheet of tissue on its way to becoming part of an eye. Two accounts of how it grows both explain its shape today. One says it'll curl inwards tomorrow, the other says it'll flatten out. If AI can spot disagreements like that ahead of time, we might get to watch a small piece of the eye build itself and work out how it does it.</p>`,
+<p>Now trade the petal for a tiny sheet of tissue on its way to becoming part of an eye. Walk into a lab of the future and there on the wall are a thousand endings to the same film. The opening frames are identical, straight from this morning's microscope. Then some sheets curl inwards, some flatten out and some go halfway and spring back. These are tomorrow's pictures, each worked out by an AI from a different account of what's going on.</p>
+<p>Everyone in the room is staring at a few quite unremarkable cells in one corner. The AI has run the films backwards to find the earliest point where the endings start to part company. Perhaps by teatime a tiny crease will have appeared there and put hundreds of endings out of the running. Imagine all the times we could save ourselves the wait for the credits to roll.</p>
+<p>Will the tissue still be healthy after ten years in a human body? That's a harder one. There's a difference in the weight of evidence you get from imagining a thousand tomorrows and actually living through ten years.</p>`,
     },
     {
       title: "The bill goes up at night",
@@ -129,7 +131,20 @@ ${sim("darkcurrent", "Turn the light on and off. Blue dots are sodium ions. Watc
 <p>I know what I'd like to ask. What could they see? Two people can't settle how much sight the treatment can give back. Between “it's alive” and “I can see” stand both the learning machines of episode 11.</p>
 <p>First, the immune system. A piece of tissue from a donor carries someone else's molecular markings. Your immune system may spot them. Imagine being able to teach it to extend a welcome to just this patch while keeping watch everywhere else. People waiting for a kidney would love to borrow that trick.</p>
 <p>“From now on anybody can move in” would be a terrible promise to make in the world of episode 12. Picture two families of cells sharing the patch. One settles down to catch light. The other keeps dividing. Space is tight. In a little while, whose children will be in the majority? The arithmetic of the soup in episode 1 carries on after surgery.</p>
-<p>Our lodgers from episode 7 have been with us a long time. Over the years, much of what they once managed for themselves has passed into the hands of the nucleus. Suppose one day we could take in a living tissue that kept watch over our blood sugar year after year, topping up insulin when needed. We'd ask much the same questions. Who decides when it works, when it stops, and whether the body can evict it if things go wrong?</p>
+<p>Our lodgers from episode 7 have been with us a long time. Much of what they once managed for themselves has passed into the hands of the nucleus. With any new lodger it's worth asking who's in charge. Who decides when it works, when it stops, and whether the body can evict it if things go wrong?</p>
+<p>One new lodger has already worked the night shift. Remember the blood sugar curve in episode 10? After a meal the curve goes up and cells in little islands in your pancreas release more insulin. In type 1 diabetes the immune system attacks the very cells that do this job.</p>
+${bet(
+  "islets",
+  "In an early trial reported in 2025, patients received transplants of these islet cells grown from stem cells. Of the 12 who got the full dose and were followed for a year, how many were getting by without any insulin from outside the body on day 365?",
+  [
+    { label: "None. Even cutting back would be good", reply: "Just sharing the load would be quite something. It went further." },
+    { label: "Two", reply: "You've got the number for the other side of the ledger." },
+    { label: "Ten", reply: "You called it." },
+  ],
+  `<p>Ten. Think about breakfast that morning. You tear open a roll. Somewhere inside you a little cluster of new arrivals keeps pace with the rise and fall of your blood sugar. That loop you fiddled with in episode 10 is closed again.</p>
+<p>There was a price. Everyone in the trial took drugs to suppress the immune response, and there were serious adverse events. These were interim results from a small study. There's a lot of life left to account for after day 365.</p>`,
+)}
+<p>I hope the next breakthrough to make the news looks quite modest. A patient goes home with a list of medicines. Missing from the list is one pill they used to have to take for the rest of their life.</p>
 <p>The other learning machine is one you'll have to try out yourself. Imagine sitting in a clinic one day with a face in front of you. Thousands of cells in your patch are reporting in at once. Which dots go together to make the corner of an eye, which the corner of a mouth? Then the person smiles and all the dots move.</p>
 <p>Perhaps an AI has spent months practising with you. It remembers when a door frame looked like a crack in the wall. It knows you find a profile easier than a face seen head on. Today, it turns off all the hints. The person opposite hasn't said a word, and you're already smiling back.</p>
 <p>That appointment is a guess. <strong>I'd leave a line in the medical record for the moment you recognised someone.</strong> We might begin by mending an old sense. But what if one day you can see perfectly well and you'd like to see a little more?</p>`,
@@ -139,13 +154,13 @@ ${sim("darkcurrent", "Turn the light on and off. Blue dots are sodium ions. Watc
       html: `
 <p>From here on, it's all science fiction.</p>
 <p>You've ducked into a little gallery by the sea to get out of the rain. There's a basket of spectacles by the door. “Free to borrow. Please return on your way out.” In smaller letters underneath, “Visitors with fourth-channel vision, take a clear pair.”</p>
-<p>That's you. Years ago you acquired a little patch of living light-sensitive tissue. It breathes alongside the rest of your retina and runs up its share of the electricity bill at night. The lenses pick up ultraviolet markings in the world outside and turn them into a signal only the patch can read. For the first year everything looked a little wet. You kept trying to wipe it off. Then one day you picked out your own sunflower in a whole row of yellow ones at a glance.</p>
+<p>You take a clear pair. Years ago you acquired a little patch of living light-sensitive tissue. It breathes alongside the rest of your retina and runs up its share of the electricity bill at night. The lenses pick up ultraviolet markings in the world outside and turn them into a signal only the patch can read. For the first year everything looked a little wet. You kept trying to wipe it off. Then one day you picked out your own sunflower in a whole row of yellow ones at a glance.</p>
 <p>The liveliest argument in the gallery is over what to spend the extra channel on. Sailors can see which way the wind is combing the water even in the glare. Foresters looking across a green hillside see patches of thirsty pines standing out of the green. Everybody wants a turn with the fourth paintbrush. Mostly you use yours to look at flowers.</p>
 <p>At the far end of the gallery are the two sunflowers we started with. A little lopsided. A biscuit stain in one corner. You know this picture. It used to live on the fridge when you were little, held up by a round red magnet.</p>
-<p>Your grandmother painted it. When she died, the first person who would ever see with a fourth channel like yours hadn't been born.</p>
+<p>Your grandmother painted it. When she died, lenses and living patches like yours were still the stuff of science fiction.</p>
 ${sim("sunprints", "An imaginary painting. Switch on the fourth channel to lend your screen to the future for a moment. We still have to borrow an old colour to do it.", { mode: "postcard" })}
 <p>You stand there for a long time. Every time you opened the fridge as a child those flowers swung out with the door. All these years you thought she'd painted a still life.</p>
-<p>There's a note on the back. “One stroke of the brush, one look through the camera. Another stroke, another look. I could only see it in two goes. If you ever get to see it all at once, do tell me. <strong>Which flower did she land on?</strong>”</p>`,
+<p>There's a note on the back. “Two tubes of paint, identical on the palette. One reflects ultraviolet, the other doesn't. One stroke of the brush, one look through the ultraviolet camera. Another stroke, another look. I could only see it in two goes. If you ever get to see it all at once, do tell me. <strong>Which flower did she land on?</strong>”</p>`,
     },
   ],
 
@@ -166,7 +181,8 @@ ${sim("sunprints", "An imaginary painting. Switch on the fourth channel to lend 
     { kind: "mainstream", text: "The squirrel monkey study measured colour discrimination. It can't tell us what the monkeys experienced, or whether an adult human could go from three channels to four. The one case in 24 came from a group selected for a particular inheritance pattern. It gives no population rate." },
     { kind: "estimate", text: "The 58% is a sequence identity, the fraction of positions that match in an alignment. It says nothing about success rates. The rod's ATP budget was estimated from mouse data including electrical currents. It doesn't apply to all photoreceptors or the whole eye." },
     { kind: "simplified", text: "The petal game assumes one boundary and perfect observations. The optic cup animation shows shape changes without modelling forces. The dark current drawing brings different parts of a cell together and leaves out other ions and signalling. The square law describes free diffusion in a uniform medium. Living tissue consumes oxygen too." },
-    { kind: "hypothesis", text: "AI soon surpassing human experts in research is the premise of the story. Finding informative disagreements might speed up discovery. There is no timetable. Made-to-measure living patches, selective immune tolerance of a patch and the visit to the clinic are imagined possibilities." },
+    { kind: "mainstream", text: "The interim islet analysis covered 14 people, 12 of whom received the full dose. Ten of those 12 were independent of external insulin on day 365. That does not establish a permanent cure. Serious adverse events and two deaths were reported in the study population. The counts alone cannot establish causation or tell us the long-term risks." },
+    { kind: "hypothesis", text: "AI soon surpassing human experts in research is the premise of the story. The thousand films in the lab are imaginary. Finding informative disagreements might speed up discovery. There is no timetable. Made-to-measure living patches, selective immune tolerance of a patch and the visit to the clinic are imagined possibilities." },
     { kind: "hypothesis", text: "The gallery, the painting, the living patch that adds a new sense and the garden under another sun are fiction. The two-person transplant report was concerned with survival of the tissue and safety. The restoration of sight in the story is a considerable leap." },
   ],
   sources: [
@@ -179,5 +195,6 @@ ${sim("sunprints", "An imaginary painting. Switch on the fourth channel to lend 
     "Eiraku M et al. (2011). Self-organizing optic-cup morphogenesis in three-dimensional culture. <i>Nature</i> 472:51–56. (Mouse cells forming an optic cup)",
     "Okawa H, Sampath AP, Laughlin SB, Fain GL (2008). ATP consumption by mammalian rod photoreceptors in darkness and in light. <i>Current Biology</i> 18:1917–1921. (A rod's night-time energy bill)",
     "Hirami Y et al. (2023). Safety and stable survival of stem-cell-derived retinal organoid for 2 years in patients with retinitis pigmentosa. <i>Cell Stem Cell</i> 30:1585–1596.e6. (Follow-up of the two transplant recipients)",
+    "Reichman TW et al. (2025). Stem cell–derived, fully differentiated islets for type 1 diabetes. <i>New England Journal of Medicine</i> 393:858–868. (One-year results of the islet trial)",
   ],
 };
