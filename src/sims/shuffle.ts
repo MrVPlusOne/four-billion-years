@@ -12,6 +12,7 @@ export function mount(el: HTMLElement) {
     "Follow two chromosome pairs in one person. The copies exchange stretches. A sperm gets one of each pair and an egg brings another, restoring both pairs in the child.",
   ));
   const { ctx, host } = f;
+  ctx.canvas.style.background = C.paper;
   const paint = chromosomePaint(ctx);
   const cell = mix(C.water, C.membrane, 0.08);
   const still = reducedMotion();

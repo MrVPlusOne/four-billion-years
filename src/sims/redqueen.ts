@@ -17,6 +17,7 @@ export function mount(el: HTMLElement) {
     "Parasite keys catch up with common host locks. Once the key fits, hosts with that lock decline. Compare shuffling with cloning.",
   ));
   const { host, ctx } = f;
+  ctx.canvas.style.background = C.paper;
   const still = reducedMotion();
   const { lock, key, half } = hardware(ctx);
   let clones = false, round = 0, phase = 0, progress = 1, hold = 0;
@@ -86,8 +87,8 @@ export function mount(el: HTMLElement) {
   }
 
   function describe() {
-    const names = [tr("两个圆口", "two round slots"), tr("左圆右尖", "round then pointed"),
-      tr("左尖右圆", "pointed then round"), tr("两个尖口", "two pointed slots")];
+    const names = [tr("两个圆口", "two round slots"), tr("左圆右尖", "a round slot followed by a pointed one"),
+      tr("左尖右圆", "a pointed slot followed by a round one"), tr("两个尖口", "two pointed slots")];
     const type = names[common(round)];
     const notes = clones ? [
       tr("十二把锁一模一样。眼下最多的那种钥匙还打不开它们。", "All twelve locks are alike. The most common key doesn’t fit them yet."),
@@ -172,8 +173,8 @@ export function mount(el: HTMLElement) {
     if (clones) {
       label(ctx, tr("克隆把整把锁传下去", "Cloning copies the whole lock"), 170, 312, centre);
       lock(91, 358, 0, 1.18);
-      arrow(ctx, 130, 358, 195, 332); arrow(ctx, 130, 358, 195, 384);
-      lock(238, 332, 0, 1); lock(238, 384, 0, 1);
+      arrow(ctx, 130, 358, 195, 338); arrow(ctx, 130, 358, 195, 384);
+      lock(238, 338, 0, 1); lock(238, 384, 0, 1);
       return;
     }
     const { left, right, kind } = births[0];
@@ -182,7 +183,7 @@ export function mount(el: HTMLElement) {
       const px = side ? 250 : 90, source = hosts[side ? right : left];
       half(px, 345, source, side, 1.16);
       ctx.globalAlpha = 0.25; half(px, 345, source, 1 - side, 1.16); ctx.globalAlpha = 1;
-      arrow(ctx, side ? 260 : 80, 363, side ? 192 : 148, 381);
+      arrow(ctx, side ? 260 : 80, 363, side ? 207 : 133, 385);
     }
     lock(170, 390, kind, 1.15);
   }
@@ -193,9 +194,9 @@ export function mount(el: HTMLElement) {
     label(ctx, tr("钥匙", "Key"), 14, 388, { weight: 600, halo: false });
     // The last column is now. At the start of a round the parasite
     // population still mostly carries the key for the previous round.
+    f.box(276, 324, 52, 79, C.water, 8);
     for (let i = 0; i < 5; i++) {
       const px = 74 + 57 * i, r = round + i - 4;
-      if (i === 4) f.box(px - 26, 324, 52, 79, C.water, 8);
       lock(px, 344, common(r), 0.74);
       key(px + 3, 389, common(r - 1), 0.72);
       if (i < 4) arrow(ctx, px + 8, 356, px + 40, 376, C.inkSoft);
@@ -222,45 +223,52 @@ export function mount(el: HTMLElement) {
 
 // Cut the same two profiles into the lock and the blade of the key.
 function hardware(ctx: CanvasRenderingContext2D) {
-  const slot = (x: number, pointed: boolean) => {
+  const slot = (ctx: CanvasRenderingContext2D, x: number, pointed: boolean) => {
     ctx.lineTo(x - 8, -12);
     if (pointed) { ctx.lineTo(x, 1); ctx.lineTo(x + 8, -12); }
     else { ctx.lineTo(x - 8, -9); ctx.arc(x, -9, 8, Math.PI, 0, true); ctx.lineTo(x + 8, -12); }
   };
-  const rim = mix(C.selfish, C.ink, 0.3);
-  const metal = [C.membrane, C.energy, C.selfish].map(color => {
-    const g = ctx.createLinearGradient(0, -12, 0, 12);
+  // Only six small pieces of metal recur throughout the pond and chart.
+  // Paint them once, at a resolution that also holds up in the enlarged key.
+  function stamp(color: string, draw: (c: CanvasRenderingContext2D) => void) {
+    const image = document.createElement("canvas");
+    image.width = 280; image.height = 152;
+    const c = image.getContext("2d")!;
+    c.scale(4, 4); c.translate(44, 24);
+    const g = c.createLinearGradient(0, color === C.selfish ? -19 : -12, 0, color === C.selfish ? 1 : 12);
     g.addColorStop(0, mix(color, C.paper, 0.55));
     g.addColorStop(0.36, color); g.addColorStop(0.8, mix(color, C.ink, 0.13));
     g.addColorStop(1, mix(color, C.ink, 0.36));
-    return g;
-  });
+    c.fillStyle = g;
+    c.lineWidth = 1.2; c.strokeStyle = color === C.selfish ? mix(color, C.ink, 0.3) : C.inkSoft;
+    draw(c);
+    return (x: number, y: number, scale: number) => ctx.drawImage(image, x - 44 * scale, y - 24 * scale, 70 * scale, 38 * scale);
+  }
+  const halves = [C.membrane, C.energy].map((color, point) => stamp(color, c => {
+    c.moveTo(-12, -12); slot(c, 0, Boolean(point));
+    c.lineTo(12, -12); c.lineTo(12, 7); c.quadraticCurveTo(12, 12, 7, 12);
+    c.lineTo(-7, 12); c.quadraticCurveTo(-12, 12, -12, 7); c.closePath();
+    c.fill(); c.stroke();
+    c.strokeStyle = C.paper; c.globalAlpha = 0.58;
+    c.beginPath(); c.moveTo(-8, 6); c.lineTo(8, 6); c.stroke();
+  }));
+  const keys = [0, 1, 2, 3].map(kind => stamp(C.selfish, c => {
+    c.moveTo(-27, -12);
+    slot(c, -12.5, Boolean(kind & 2)); slot(c, 12.5, Boolean(kind & 1));
+    c.lineTo(23, -12); c.lineTo(23, -18); c.lineTo(-27, -18);
+    c.arc(-34, -15, 7.6, -0.4, 0.4, true); c.closePath();
+    c.moveTo(-31, -15); c.arc(-34, -15, 3, 0, 2 * Math.PI);
+    c.fill("evenodd"); c.stroke();
+  }));
   function half(x: number, y: number, kind: number, side: number, scale: number) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
-    ctx.translate(side ? 12.5 : -12.5, 0);
     const point = (kind >> (1 - side)) & 1;
-    ctx.beginPath(); ctx.moveTo(-12, -12); slot(0, Boolean(point));
-    ctx.lineTo(12, -12); ctx.lineTo(12, 7); ctx.quadraticCurveTo(12, 12, 7, 12);
-    ctx.lineTo(-7, 12); ctx.quadraticCurveTo(-12, 12, -12, 7); ctx.closePath();
-    ctx.fillStyle = metal[point]; ctx.fill();
-    ctx.lineWidth = 1.2; ctx.strokeStyle = C.inkSoft; ctx.stroke();
-    ctx.strokeStyle = C.paper; ctx.globalAlpha *= 0.58;
-    ctx.beginPath(); ctx.moveTo(-8, 6); ctx.lineTo(8, 6); ctx.stroke();
-    ctx.restore();
+    halves[point](x + (side ? 12.5 : -12.5) * scale, y, scale);
   }
   function lock(x: number, y: number, kind: number, scale: number) {
     half(x, y, kind, 0, scale); half(x, y, kind, 1, scale);
   }
   function key(x: number, y: number, kind: number, scale: number) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.translate(0, 14);
-    ctx.beginPath(); ctx.moveTo(-27, -12);
-    slot(-12.5, Boolean(kind & 2)); slot(12.5, Boolean(kind & 1));
-    ctx.lineTo(23, -12); ctx.lineTo(23, -18); ctx.lineTo(-27, -18);
-    ctx.arc(-34, -15, 7.6, -0.4, 0.4, true); ctx.closePath();
-    ctx.moveTo(-31, -15); ctx.arc(-34, -15, 3, 0, 2 * Math.PI);
-    ctx.fillStyle = metal[2]; ctx.fill("evenodd");
-    ctx.strokeStyle = rim; ctx.lineWidth = 1.3; ctx.stroke();
-    ctx.restore();
+    keys[kind](x, y + 14 * scale, scale);
   }
   return { lock, key, half };
 }
