@@ -64,7 +64,7 @@ ${sim("peas", "Each plant carries two copies (R: working; r: broken), and for ev
 )}
 <p>One question is left: why is one R enough? For Mendel this was just a rule, called dominance. But today a wrinkled pea can be followed all the way from its DNA to its wrinkles.</p>
 <p>Episode 1 mentioned it: in 1990, researchers found that the wrinkled pea's ${GENE()} has a ${TRANSPOSON()} about 800 letters long inserted into it. The ${GENE()} makes an ${ENZYME()} that helps assemble sugar into compact, branched starch. The ${TRANSPOSON()} breaks the ${GENE()} in two, and the ${ENZYME()} can't be made. Everything after that is physics:</p>
-${sim("peachain", "A schematic animation. Top: the gene's two copies, the broken one with a transposon in the middle. Below: a pea as it develops. Switch between the three combinations and watch how it ends.")}
+${sim("peachain", "A transposon interrupts each broken copy of the gene. Switch combinations to see how much water the pea takes up and what becomes of its coat as it dries.")}
 <ul>
 <li><strong>Less starch, more sugar.</strong> A wrinkled pea's embryo holds nearly twice as much sugar as a round one's.</li>
 <li><strong>Loose sugar draws water in.</strong> Water always seeps towards where more is dissolved, so as it develops the pea soaks up water and swells bigger than a round one.</li>
@@ -88,7 +88,7 @@ ${bet(
     { label: "Yes, sooner or later a mutation will repair the damage", reply: "In principle, yes, but changing a wrong letter back at exactly the same spot is very unlikely." },
   ],
   `<p>Almost never. A child is just a copy of its mother, and nobody can produce offspring cleaner than themselves. Once the cleanest class is lost, it is lost for good; the next class becomes the new "cleanest", and sooner or later meets the same bad luck. The damage can only go up, step by step, like a ratchet that turns only one way. This is called Muller's ratchet.</p>
-${sim("ratchet", "Watch one child escape both marks. Then compare two ponds of equal size, with the same average amount of new damage per birth. Each strip is an individual. Red ticks mark the damaged sites and the number gives the total. The graph follows the cleanest individual at the top left of each pond.")}
+${sim("ratchet", "Watch a child escape both marks, then compare two equally large ponds with the same average damage added per birth. Each strip shows one individual’s damage in red with a count above it. The graph tracks the minimum in each pond, boxed at top left.")}
 <p>The picture pauses when the asexual pond loses its last “0”. Press Play again. Each click takes the orange line up a step it can never come back down. In the sexual pond, two parents marked “1” can have a child marked “0”, so the blue line can come back down.</p>
 <p>In episode 7, keeping related mitochondria together made it harder for a selfish one to jump to another family. Here it’s DNA that gets shuffled, and a child can escape both marks by inheriting a clean stretch from each parent.</p>`,
 )}
@@ -143,7 +143,7 @@ ${sim("sickle", "Each square holds one child’s two copies, round for ordinary 
       html: `
 <p>Round or wrinkled peas, sickle cells: each comes down to one ${GENE()}. Most of your traits aren't like that. There is no "tall gene" and "short gene" for height.</p>
 <p>In 2022, a study pooling over five million people found more than twelve thousand places in the DNA linked to height. Each has a tiny effect: swapping one version for another mostly makes a person about a millimetre taller or shorter. Height is the sum of thousands of small dice like these.</p>
-${sim("galton", "Each ball is a person; at every row of pegs it falls through, one gene copy at random makes them a bit taller, or not. What piles up below is the spread of everyone's heights. Change the number of genes and see how the shape changes.")}
+${sim("galton", "Each ball is a person, and each gene copy adds a little height or none. Compare the heights that pile up with more genes, then include environmental variation.")}
 <p>With one ${GENE()} there are only three heights, in the ratio 1 : 2 : 1, just like Mendel's peas. With more ${GENE("genes")} the steps get too close together to tell apart and turn into a smooth bell. <strong>Mendel's rules haven't changed at all; there are just more dice.</strong> In 1918 the British statistician Ronald Fisher used exactly this argument to unite Mendel's peas with the smoothly varying heights of real people.</p>
 <p>Researchers often say the ${HERITABILITY()} of height is about 80%. That figure is often misread as "height is 80% determined by genes".</p>
 ${bet(

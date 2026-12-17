@@ -1,181 +1,165 @@
-// Many genes, each nudging height a little, make a bell curve. Each ball is a
-// person: at every row of pegs one gene copy sends them a step taller or
-// not. With one gene there are only three heights; with many, the familiar
-// bell appears. The environment (food, illness) adds a little blur.
-
-import { FONT, NARROW, animate, button, css, randn, readout, row, segmented, stage } from "./lib";
+// Each row of pegs adds one random copy (five at a time in the largest board).
+// The falling ball and the histogram use the very same draw.
+import { C, animate, button, circle, easeInOut, label, mix, playButton, randn, readout, row, segmented, stage } from "./lib";
 import { tr } from "../i18n";
-import { wrap } from "./cell-kit";
 
 const MAX_ROWS = 20;
-const BALL = "#2f6db5";
-/** Spread (standard deviation) of the genetic part of height, as a share of the board width. */
 const SPREAD = 0.15;
-const PEG = "#b9b4ad";
-
+const BINS = 101;
+const BAR = mix(C.water, C.membrane, 0.78);
 interface Ball {
-  /** Tall copies so far, and copies passed so far. */
-  tall: number;
-  done: number;
-  /** Rows fallen so far. */
+  path: number[];
+  bin: number;
   t: number;
-  /** The environment's nudge for this person. */
-  noise: number;
 }
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.6, 460, () => draw(), 1.25);
+  const s = stage(host, 0.65, 480, layout, 1.3);
   const ctl = row(host);
-  let genes = 1;
-  segmented(ctl, tr("影响身高的基因", "Genes that affect height"), [1, 2, 5, 50].map((n) => ({ label: String(n), value: n })), genes, (v) => {
+  const play = playButton(ctl, true);
+  button(ctl, tr("加 1000 人", "+1,000"), () => {
+    for (let i = 0; i < 1000; i++) land(bin(flips(copies())));
+    draw();
+  });
+  button(ctl, tr("↺ 清空", "↺ Clear"), reset);
+  let genes = 1, env = false;
+  const choices = row(host);
+  segmented(choices, tr("基因", "Genes"), [1, 2, 5, 50].map(n => ({ label: String(n), value: n })), genes, v => {
     genes = v;
     reset();
   });
-  let env = false;
-  segmented(ctl, tr("环境", "Environment"), [
-    { label: tr("不算", "off"), value: false },
-    { label: tr("也算上", "on"), value: true },
-  ], env, (v) => {
-    env = v;
-    reset();
-  });
-  const ctl2 = row(host);
-  button(ctl2, tr("快进：再来 1000 人", "Fast-forward: 1,000 more people"), () => {
-    for (let i = 0; i < 1000; i++) land(finalX(flips(copies()), randn()));
-  });
-  button(ctl2, tr("↺ 清空", "↺ Clear"), () => reset());
+  const environment = button(choices, "", () => { env = !env; reset(); });
   const out = readout(host);
-
-  let balls: Ball[] = [];
-  let bins: number[] = [];
-  let people = 0;
-  let spawn = 0;
-  const BINS = 101;
-
+  const balls: Ball[] = [], bins = new Array<number>(BINS);
   const copies = () => genes * 2;
-  const flips = (n: number) => {
+  const rows = () => Math.min(copies(), MAX_ROWS);
+  let people = 0, spawn = 0, peak = 0, status = "";
+  let pegs: Path2D, paths: Path2D;
+  const top = 60;
+  const boardH = () => s.h * 0.39;
+  const X = (frac: number) => 24 + frac * (s.w - 48);
+
+  function flips(n: number) {
     let k = 0;
     for (let i = 0; i < n; i++) if (Math.random() < 0.5) k++;
     return k;
-  };
-  /**
-   * Where a share of tall copies sits across the board. Each copy's effect is
-   * scaled so the spread of heights stays the same whatever the number of genes.
-   */
-  const D = (frac: number) => 0.5 + (frac - 0.5) * SPREAD * 2 * Math.sqrt(copies());
-  /** Final position 0..1: the genes, plus the environment set to explain about 20% of the differences. */
-  const finalX = (tall: number, noise: number) => {
-    const x = D(tall / copies());
-    return Math.max(0, Math.min(1, env ? x + noise * SPREAD * 0.5 : x));
-  };
-  const land = (x: number) => {
-    bins[Math.round(x * (BINS - 1))]++;
+  }
+  // Scaling by sqrt(n) preserves the variance when the number of genes changes.
+  function position(tall: number, passed: number) {
+    return 0.5 + (2 * tall - passed) * SPREAD / Math.sqrt(copies());
+  }
+  function bin(tall: number) {
+    const x = position(tall, copies()) + (env ? randn() * SPREAD * 0.5 : 0);
+    const i = Math.round(Math.max(0, Math.min(1, x)) * (BINS - 1));
+    // Pool neighbouring heights only when environmental variation is on.
+    return env ? Math.floor(i / 3) * 3 + 1 : i;
+  }
+  function land(i: number) {
+    peak = Math.max(peak, ++bins[i]);
     people++;
-  };
-  const reset = () => {
-    balls = [];
-    bins = new Array(BINS).fill(0);
-    people = 0;
-    draw();
-  };
-
-  function draw() {
-    const { ctx, w, h } = s;
-    const narrow = w < NARROW;
-    ctx.clearRect(0, 0, w, h);
-    const n = copies();
-    const rows = Math.min(n, MAX_ROWS);
-    const perRow = n / rows;
-    const x0 = 20;
-    const x1 = w - 20;
-    const top = narrow ? 44 : 30;
-    const boardH = Math.min(h * 0.42, rows * 34 + 10);
-    const rowH = boardH / rows;
-    const X = (frac: number) => x0 + frac * (x1 - x0);
-    // Pegs: at row j, the possible positions of a ball so far, centred.
-    ctx.fillStyle = PEG;
-    for (let j = 0; j < rows; j++) {
-      const passed = Math.round(j * perRow);
-      const y = top + (j + 0.5) * rowH;
-      const step = passed ? 1 / n : 0;
-      const count = passed + 1;
-      for (let k = 0; k <= passed; k++) {
-        const frac = D(0.5 - passed / (2 * n) + k * step);
-        if (frac < 0 || frac > 1) continue;
-        if (count > 30) ctx.fillRect(X(frac) - 1, y - 1, 2, 2);
-        else {
-          ctx.beginPath();
-          ctx.arc(X(frac), y, Math.max(1.5, Math.min(4, rowH * 0.18)), 0, Math.PI * 2);
-          ctx.fill();
+  }
+  function drop() {
+    const path = [0.5];
+    let tall = 0;
+    const per = copies() / rows();
+    for (let i = 1; i <= rows(); i++) {
+      tall += flips(per);
+      path.push(position(tall, i * per));
+    }
+    balls.push({ path, bin: bin(tall), t: 0 });
+  }
+  function reset() {
+    environment.textContent = env ? tr("环境 ✓", "Env. on") : tr("环境 ×", "Env. off");
+    environment.classList.toggle("on", env);
+    environment.setAttribute("aria-pressed", String(env));
+    environment.setAttribute("aria-label", tr("计入环境差异", "Include environmental variation"));
+    balls.length = 0;
+    bins.fill(0);
+    people = peak = spawn = 0;
+    drop();
+    layout();
+  }
+  function layout() {
+    const per = copies() / rows();
+    const rowH = boardH() / rows();
+    const r = Math.min(4, rowH * 0.19);
+    pegs = new Path2D();
+    paths = new Path2D();
+    for (let j = 0; j < rows(); j++) {
+      const y = top + j * rowH;
+      for (let k = 0; k <= j * per; k++) {
+        const f = position(k, j * per);
+        if (f < 0 || f > 1) continue;
+        pegs.moveTo(X(f) + r, y);
+        pegs.arc(X(f), y, r, 0, Math.PI * 2);
+        if (per > 1) continue;
+        for (const next of [k, k + 1]) {
+          paths.moveTo(X(f), y);
+          paths.lineTo(X(position(next, j + 1)), y + rowH);
         }
       }
     }
-    ctx.font = `${narrow ? 11 : 12}px ${FONT}`;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    const rowNote = perRow > 1 ? tr(`（每一排代表 ${perRow} 份拷贝）`, ` (each row stands for ${perRow} copies)`) : "";
-    const head = wrap(ctx, tr(`每个人带着 ${n} 份拷贝：每一份随机是“高”版本或“矮”版本${rowNote}`, `Each person carries ${n} copies, each at random a "tall" or "short" version${rowNote}`), w - 16);
-    head.forEach((ln, i) => ctx.fillText(ln, 8, 16 + i * 15));
-    // Balls on their way down.
-    ctx.fillStyle = BALL;
-    for (const b of balls) {
-      const frac = D((b.tall + (n - b.done) / 2) / n);
-      const y = top + Math.min(rows, b.t) * rowH;
-      ctx.beginPath();
-      ctx.arc(X(frac), y, 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // The histogram of heights so far.
-    const hy = top + boardH + 20;
-    const hh = h - hy - 24;
-    // With the environment on, heights are continuous: pool neighbouring bins so the shape reads smoothly.
-    const shown = env ? bins.map((_, i) => (i % 3 === 1 ? bins[i - 1] + bins[i] + (bins[i + 1] ?? 0) : 0)) : bins;
-    const max = Math.max(1, ...shown);
-    // Without the environment only a few heights are possible: draw those bars wider.
-    const bw = env ? (3 * (x1 - x0)) / BINS : Math.min(40, (x1 - x0) * (SPREAD / Math.sqrt(n / 4)) * 0.7);
-    ctx.fillStyle = BALL;
-    shown.forEach((c, i) => {
-      if (!c) return;
-      const bh = (c / max) * hh;
-      ctx.globalAlpha = 0.85;
-      ctx.fillRect(X(i / (BINS - 1)) - bw * 0.45, hy + hh - bh, bw * 0.9, bh);
-    });
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = css("--muted");
-    ctx.beginPath();
-    ctx.moveTo(x0, hy + hh);
-    ctx.lineTo(x1, hy + hh);
-    ctx.stroke();
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "left";
-    ctx.fillText(tr("← 矮", "← shorter"), x0, hy + hh + 16);
-    ctx.textAlign = "right";
-    ctx.fillText(tr("高 →", "taller →"), x1, hy + hh + 16);
-    out.innerHTML = tr(`已经长成的人：<b>${people}</b>`, `People grown so far: <b>${people}</b>`);
+    draw();
   }
 
-  animate(host, (dt) => {
-    const rows = Math.min(copies(), MAX_ROWS);
-    const perRow = copies() / rows;
-    spawn += dt;
-    if (spawn > 0.16) {
-      spawn = 0;
-      balls.push({ tall: 0, done: 0, t: 0, noise: randn() });
-    }
+  function draw() {
+    const { ctx, w, h } = s;
+    const n = copies(), nr = rows(), rowH = boardH() / nr;
+    const ballR = nr > 10 ? 3.2 : 5;
+    const bottom = h - 34, baseline = top + boardH();
+    ctx.fillStyle = C.water; ctx.fillRect(0, 0, w, h);
+    const desc = tr(`${genes} 个基因 · 每人 ${n} 份拷贝`, `${genes} ${genes === 1 ? "gene" : "genes"} · ${n} copies per person`);
+    label(ctx, desc, w / 2, 19, { align: "center", size: 14, weight: 600, halo: false });
+    if (n > nr) label(ctx, tr("每排合并 5 份拷贝", "5 copies per row"), 14, 42, { halo: false });
+    ctx.strokeStyle = C.dead; ctx.lineWidth = 1.5; ctx.stroke(paths);
+    ctx.fillStyle = C.machine; ctx.fill(pegs);
+    const high = bottom - baseline - 30;
+    const barY = (i: number) => bottom - high * bins[i] / Math.max(peak, 4);
+    const bw = env ? (w - 48) * 0.028 : Math.min(42, (w - 48) * SPREAD * 1.55 / Math.sqrt(n));
+    ctx.fillStyle = BAR;
+    bins.forEach((count, i) => {
+      if (!count) return;
+      const x = X(i / (BINS - 1)), y = barY(i);
+      ctx.beginPath(); ctx.roundRect(x - bw / 2, y, bw, bottom - y, [Math.min(5, bw / 3), Math.min(5, bw / 3), 0, 0]); ctx.fill();
+      if (!env && n <= 4) label(ctx, String(count), x, y - 12, { align: "center", weight: 600, halo: C.water });
+    });
+    ctx.strokeStyle = C.inkSoft;
+    ctx.beginPath(); ctx.moveTo(12, bottom); ctx.lineTo(w - 12, bottom); ctx.stroke();
+    label(ctx, tr("← 矮", "← Shorter"), 14, h - 16, { halo: false });
+    label(ctx, tr("高 →", "Taller →"), w - 14, h - 16, { align: "right", halo: false });
     for (const b of balls) {
-      const before = Math.floor(b.t);
-      b.t += dt * 9;
-      for (let r = before; r < Math.min(rows, Math.floor(b.t)); r++) {
-        const k = Math.round((r + 1) * perRow) - Math.round(r * perRow);
-        b.tall += flips(k);
-        b.done += k;
-      }
-      if (b.t >= rows + 0.6) land(finalX(b.tall, b.noise));
+      const j = Math.min(nr, Math.floor(b.t)), u = b.t - j;
+      const f = b.path[j], next = j === nr ? b.bin / (BINS - 1) : b.path[j + 1];
+      const x = X(f + (next - f) * (j === nr ? easeInOut(u) : u));
+      // Bounce off the peg, then accelerate down to the next peg or pile.
+      const y = j === nr ? baseline + (barY(b.bin) - baseline) * u * u
+        : top + (j + u * u) * rowH - Math.sin(u * Math.PI) * Math.min(7, rowH / 3);
+      if (x < 8 || x > w - 8) continue;
+      circle(ctx, x, y - ballR - (j < nr ? 3 : 0), ballR);
+      ctx.fillStyle = C.energy; ctx.fill();
+      ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.5; ctx.stroke();
     }
-    balls = balls.filter((b) => b.t < rows + 0.6);
+    const factors = env ? tr("基因和环境", "Genes and environment") : tr("只算基因", "Genes alone");
+    const msg = tr(`${factors} · ${people} 人 · 最高一栏 ${peak} 人`, `${factors} · ${people} people · tallest bar ${peak}`);
+    if (msg !== status) out.textContent = status = msg;
+  }
+
+  animate(host, dt => {
+    if (!play.isPlaying()) return;
+    const nr = rows(), speed = nr <= 4 ? 2 : nr <= 10 ? 5 : 9;
+    spawn += dt;
+    const delay = nr <= 4 ? 0.45 : 0.19;
+    if (spawn >= delay) { spawn -= delay; drop(); }
+    for (let i = balls.length - 1; i >= 0; i--) {
+      const b = balls[i];
+      b.t += dt * (b.t >= nr ? 3 : speed);
+      if (b.t >= nr + 1) {
+        land(b.bin);
+        balls.splice(i, 1);
+      }
+    }
     draw();
   });
   reset();
