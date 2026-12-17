@@ -54,7 +54,6 @@ export function mount(el: HTMLElement): void {
   });
   const out = readout(host);
 
-
   /** Lifetime cancer risk under the model. */
   const risk = (a: Animal, k: number) => {
     // Hazard for a human with k locks, then scaled by cells and by lifespan to the power k.

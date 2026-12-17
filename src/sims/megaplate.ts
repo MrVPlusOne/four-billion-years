@@ -137,8 +137,8 @@ export function mount(el: HTMLElement): void {
     }
     const dose = (lvl: number) => (lvl === 0 ? tr("无药", "drug-free") : `${LEVELS[lvl].toLocaleString("en")}×`);
     const text = tr(
-      `第 ${days} 天 · 最耐药的一支有 ${best} 个耐药突变 · 菌落到达${dose(reached)}区。`,
-      `Day ${days} · Most resistant line: ${best} ${best === 1 ? "mutation" : "mutations"}. Furthest band reached: ${dose(reached)}.`,
+      `第 ${days} 天 · 最耐药的一支有 ${best} 个耐药突变（${best ? "能耐受 " + dose(best) : "只在无药区存活"}）。菌落到达${dose(reached)}区。`,
+      `Day ${days} · Most resistant line: ${best} ${best === 1 ? "mutation" : "mutations"} (${best ? "tolerates " + dose(best) : "drug-free only"}). Furthest band reached: ${dose(reached)}.`,
     );
     if (text !== previous) out.textContent = previous = text;
   }

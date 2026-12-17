@@ -98,8 +98,12 @@ export function mount(el: HTMLElement): void {
     title(inset + 17, tr("放大一轮", "One round, enlarged"), 1 + 9 / speed);
     bar(h - 60, think, 1, span / (1 + think));
     const size = w < NARROW ? 12 : 14;
-    label(c, tr(`想 ${fmt(9 / speed)} 天`, `Think · ${fmt(9 / speed)} days`), left, h - 18, { size, weight: 600, halo: false });
-    label(c, tr("等 1 天", "Wait · 1 day"), w - left, h - 18, { size, weight: 600, align: "right", halo: false });
+    c.fillStyle = C.selfish;
+    c.fillRect(left, h - 23, 10, 10);
+    c.fillStyle = C.membrane;
+    c.fillRect(w - left - 10, h - 23, 10, 10);
+    label(c, tr(`想 ${fmt(9 / speed)} 天`, `Think · ${fmt(9 / speed)} days`), left + 15, h - 18, { size, weight: 600, halo: false });
+    label(c, tr("等 1 天", "Wait · 1 day"), w - left - 15, h - 18, { size, weight: 600, align: "right", halo: false });
   }
   update();
 }

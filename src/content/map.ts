@@ -90,6 +90,8 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
         svg += `<path class="cmap-arc" data-a="${a}" data-b="${b}" d="${d}" stroke="${th.color}"/>`;
       }
     }
+    // Mask the centre even when a link fades. Otherwise the helix cuts through the icon.
+    svg += pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${radius(i) + 4}" fill="var(--paper)"/>`).join("");
     const l = lang();
     PLAN.forEach((p, i) => {
       const [x, y] = pts[i];
@@ -110,6 +112,7 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
           const linked = connections(p.number).map(mark).join(" · ");
           label += `<g class="cmap-action" aria-hidden="true">
             <text class="cmap-line" x="${left}" y="${sy}">↔ ${linked}</text>
+            <text class="cmap-line" x="${left}" y="${sy + 18}">${tr("进入这一集 →", "Open episode →")}</text>
             <text class="cmap-line" x="${left}" y="${sy + 18}">${tr("再点一下进入 →", "Tap again to open →")}</text></g>
             <rect x="44" y="${y - 43}" width="316" height="94" fill="transparent"/>`;
         }
@@ -126,7 +129,6 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
         label += lines.map((t, k) => `<text x="${left}" y="${top + 19 + k * 18}" text-anchor="${align}" class="cmap-title">${t}</text>`).join("");
       }
       const bead = `<g transform="translate(${x} ${y})">
-        <circle r="${r + 4}" fill="var(--paper)"/>
         <circle class="cmap-halo" r="${r + 3}" fill="none" stroke="var(--act${p.act})"/>
         <circle class="cmap-bead" r="${r}" fill="var(--act${p.act})"/>
         <g transform="scale(${(r / 21).toFixed(3)})" pointer-events="none">${icon(p.number)}</g>
@@ -230,8 +232,12 @@ export function wireMap(root: HTMLElement): void {
     map.classList.toggle("has-sel", n > 0);
   };
   let touch = false;
-  map.addEventListener("pointerdown", (e) => (touch = e.pointerType !== "mouse"));
-  map.addEventListener("keydown", () => (touch = false));
+  const setTouch = (value: boolean) => {
+    touch = value;
+    map.classList.toggle("cmap-touch", value);
+  };
+  map.addEventListener("pointerdown", (e) => setTouch(e.pointerType !== "mouse"));
+  map.addEventListener("keydown", () => setTouch(false));
   map.querySelectorAll<SVGElement>(".cmap-link").forEach((link) => {
     const n = Number(link.querySelector<SVGGElement>(".cmap-st")!.dataset.n);
     link.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && select(n));

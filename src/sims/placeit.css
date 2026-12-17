@@ -20,6 +20,8 @@
 }
 .placeit .pi-ep.picked { outline: 2px solid var(--ink); outline-offset: -2px; }
 .placeit .pi-ep.pi-home { background: var(--water); border-color: var(--blue); color: var(--ink); }
+.placeit .pi-ep.pi-home b { color: var(--ink); }
+.placeit .pi-term:focus { outline: none; }
 .placeit .pi-reply { background: var(--water); font-size: 15px; line-height: 1.6; }
 .placeit .pi-map li { display: grid; grid-template-columns: 24px 1fr; gap: 3px 10px; align-items: center; }
 .placeit .pi-chips { grid-column: 2; margin-left: 0; }

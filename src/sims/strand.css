@@ -9,19 +9,26 @@
 .cmap .cmap-strand2, .cmap .cmap-rung { stroke: var(--dead); }
 .cmap .cmap-arc { stroke-width: 2; }
 .cmap .cmap-tick { stroke: var(--dead); }
-.home-map .cmap.has-sel .cmap-st:not(.sel):not(.linked) { opacity: .48; }
+.home-map .cmap.has-sel .cmap-st:not(.sel):not(.linked) { opacity: .72; }
 .home-map .cmap-note { min-height: 6em; color: var(--ink-soft); margin-top: 16px; }
 .home-map .cmap-note span { display: inline-block; margin-right: 1.2em; }
 .home-map .cmap-note i { display: inline-block; width: 14px; height: 3px; margin: 0 6px 3px 0; }
 .cmap .cmap-action, .cmap .sel .cmap-sub { display: none; }
 .cmap .sel .cmap-action { display: block; font-weight: 600; }
-.cmap .sel .cmap-action text:last-child { fill: var(--accent); }
+.cmap .sel .cmap-action text + text { fill: var(--blue); }
+.cmap:not(.cmap-touch) .cmap-action text:last-child,
+.cmap.cmap-touch .cmap-action text:nth-child(2) { display: none; }
+.cmap .cmap-link:focus-visible { outline: none; }
+.cmap .cmap-link:focus-visible .cmap-halo { stroke: var(--ink); stroke-width: 3; }
+.strand-finale .cmap-wide :is(.cmap-line, .cmap-index) { font-size: 14.5px; }
 .strand-finale .cmap-st { cursor: default; }
 .strand-finale .cmap-tall .cmap-title { font: 600 13px var(--sans); }
 .strand-finale .cmap-arc.on { opacity: .55; stroke-width: 1.5; }
 .strand-finale .cmap-st:not(.lit) { opacity: .25; }
 .strand-finale .cmap:not(.reached) :is(.cmap-future, .cmap-bonus-ring) { opacity: .12; }
-@media (max-width: 600px) {
+@media (max-width: 795px) {
+  .cmap .cmap-wide { display: none !important; }
+  .cmap .cmap-tall { display: block !important; }
   .home-map .cmap-note { display: none; }
   .cmap .cmap-tall { margin-inline: auto; }
 }
