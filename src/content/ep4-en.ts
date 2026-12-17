@@ -4,6 +4,8 @@ import { markup } from "./markup";
 const { bet, sim, story, t } = markup("en");
 const codon = () => t("codon", "Three consecutive letters in messenger RNA that, in a particular reading frame, specify one amino acid or a stop.");
 const ribosome = () => t("ribosome", "A two-part machine made of RNA and protein. Messenger RNA runs through it, and transfer RNAs carrying amino acids match their letters to the message here.");
+const gtp = () => t("GTP", "An energy-carrying small molecule much like ATP. The cell uses it as a toll: once one is spent, a step can only go forward, not back.");
+const peptide = (w = "peptide bond") => t(w, "The chemical bond that joins two amino acids. A protein chain is a long string of amino acids joined by peptide bonds.");
 const adaptor = () => t("transfer RNA", "A small RNA molecule. At one end it can pair with a triplet in the message. An enzyme loads its corresponding amino acid onto the other end.");
 
 export const ep4En: Episode = {
@@ -21,14 +23,14 @@ ${bet("firefly", "What will the camera pick up?", [
 ${sim("tobacco", "Reconstruction of the 1986 tobacco experiment. As the camera collected the faint light, the outlines of the leaves emerged.")}`)}
 <p>Back in 1978, bacteria had made the two little chains of human insulin separately. Researchers recovered the chains and put them together. The bacteria didn't grow a pancreas any more than the tobacco sprouted wings. What still worked across such distant relatives was the correspondence between groups of letters and the ingredients of a protein.</p>
 <p>All living things inherited the genetic code from a common ancestor, and nearly all still read these words the same way.</p>
-<p>Two messages can go through the same reader. Two different readers can make the same part. But before a cell can read its long message, it has to do another unlikely thing. It has to give a copy to its children.</p>`,
+<p>Put the same message into a bacterium, a tobacco plant or a human cell and it reads out as the same part. But before a cell can read its long message, it has to do another unlikely thing: hand an exact copy to its children.</p>`,
   },
   acts: [
     {
       title: "Pull the page apart and you have two originals",
       html: `
 <p>Suppose you had to make two copies of a string of coloured beads but could keep only one original to consult. How would you remember each colour? DNA carries a spare pattern along its length. Imagine straightening out a double helix. It looks like two strips of letters clipped face to face. A fits opposite T, and G fits opposite C. Read the letters facing any one row and you get its complement.</p>
-<p>Cover the lower row with your finger. Start on the left and predict what you should find underneath. Uncover it. If the pairing rule is obeyed, one row already contains enough information to specify the other one from end to end. Now let the two rows part company.</p>
+<p>Look only at the top row and the bottom row is already decided: opposite an A there's always a T, opposite a G always a C. So once the two strands come apart, each one can serve as the original. Now let them part company.</p>
 ${sim("dnacopies", "A short, straightened piece of DNA. The dark strands separate and each serves as a template for a blue strand. The enzymes and the mechanics of a real replication fork are left out so you can follow the letters.")}
 <p>Once the strands part, small molecules carrying the four letters can bump into the exposed surfaces. The ones that match sit more securely. A copying enzyme helps join the appropriate next letter to the new strand, with opportunities to remove mistakes. The self-copying creature from episode 1 now has a template you can put a finger on.</p>
 ${bet("heavycopy", "Imagine both original DNA strands are slightly heavy. Every new letter available from now on is light. After just one round of copying, what weights will you find among the complete double strands?", [
@@ -51,13 +53,13 @@ ${bet("wordwidth", "With four letters to write in, give each of twenty ingredien
 <p>Is there really a table tucked away inside the machine? Think of a set of carriers that recognise words. Each ${adaptor()} has letters at one end that can pair with a particular triplet, and an amino acid riding at the other end. Enzymes that load these carriers match the cargo to its carrier in advance. What the ribosome inspects on arrival is the match between the carrier's letters and the word.</p>
 <p>When the first green bead arrives, look at what holds it. It’s still riding on its blue carrier. A second carrier is about to arrive. Which one will leave empty?</p>
 ${sim("ribosomereader", "Press “Read one” twice. Watch for the orange ring between the green beads. The full strip below shows the triplet being read in blue.")}
-<p>Go back to the original strip. Substituting a letter at position four might change one delivery, leaving the following word boundaries where they were. Now try inserting a new U there. Start at the beginning and tap every third place. The letters that used to make GCU, UAU and GGA are still beside their old neighbours, but the window never encloses those words as it used to. Even the old stop signal has fallen to pieces.</p>
+<p>Go back to the original strip. Substituting a letter at position four might change one delivery, leaving the following word boundaries where they were. Now tap "insert U at position four". The letters that made GCU, UAU and GGA are all still there, beside their old neighbours, but the three-letter window never frames them again. Even the old stop signal has fallen to pieces.</p>
 <p><strong>To turn writing into a part, a reader needs the meaning of each triplet and a place to start counting.</strong> One insertion can upset the rest of the message. How much damage does one substitution usually do if the boundaries stay put?</p>`,
     },
     {
       title: "Change one letter",
       html: `
-<p>Take a new strip: this time the window shows GAA. Its delivery is glutamate. The part that sticks out to the side of this amino acid has a negative charge under ordinary conditions in a cell. Pick one of the three letters, then replace it with any of the other three. That gives nine immediate neighbours of GAA. Here's a small bet you can settle with a fingertip.</p>
+<p>Take a new strip: this time the window shows GAA. Its delivery is glutamate. The part that sticks out to the side of this amino acid has a negative charge under ordinary conditions in a cell. Changing one letter of GAA gives nine neighbouring words. Start with just the last letter.</p>
 ${bet("wordneighbours", "Change only the last A in GAA. How many of the three possible substitutions keep that negative charge?", [
   { label: "None", reply: "If words were handed out at random, that wouldn't be surprising. See who got these three." },
   { label: "One, since there can't be many exact synonyms", reply: "One really is an exact synonym. Check what the other two deliveries have in common with the original." },
@@ -65,27 +67,27 @@ ${bet("wordneighbours", "Change only the last A in GAA. How many of the three po
 ], `<p>All three. GAG still specifies glutamate. GAC and GAU bring aspartate, with a slightly shorter side chain that also carries a negative charge. Try changing the first letter instead. See if you can find a branch that would release the whole protein chain early.</p>
 ${sim("codonneighbours", "The underline marks the place you chose. Follow the three branches, looking for the charge on the side chain or a stop signal. Charge is one property among many.")}`)}
 <p>Across the standard table, a third-letter change often gives the very same amino acid. Some neighbouring words change the amino acid but leave its size or chemical character fairly similar. Either kind of neighbourhood can soften a misreading. Other changes flip a charge or bring the chain to an abrupt stop. Even a small difference in length can matter enormously at a tight spot in a protein.</p>
-<p>How odd is this arrangement? Stephen Freeland and Laurence Hurst shuffled the assignments among groups of words while keeping parts of the table's layout. Each table faced the same set of single-letter mishaps. The score depended on how much the resulting amino acids differed in a chemical property, with some misreadings given more weight because they are more common. Under one set of rules, only about one random alternative in a million did better than the real code.</p>
-<p><strong>The cost of a one-letter substitution depends on which neighbour's address it lands at.</strong> One in a million is a score in a particular contest. Change the scoring rule or the shuffling rule and the ranking changes. The contest can't replay the history that produced the code. And even with some forgiving neighbourhoods, the reader still has to get its words right. How do you make a jostling molecule take a second look?</p>`,
+<p>How odd is this arrangement? In 1998 Stephen Freeland and Laurence Hurst shuffled the table at random into millions of fake codes and compared how much each one lost when a single letter was misread. By their reckoning, only about one fake table in a million did better than the real code.</p>
+<p><strong>The cost of a one-letter substitution depends on which neighbour's address it lands at.</strong> But however forgiving the table, the reader still has to get its words right. How do you make a jostling molecule take a second look?</p>`,
     },
     {
       title: "The second look costs something",
       html: `
 <p>Remember the boiling soup of episode 2. Carriers don't queue politely. They collide and try their luck in the space facing the current word. A good match generally fits for longer. A near-match can sometimes hang on for a while too. If the ribosome welded on the cargo at first contact, chance visitors would get their loads welded on along with the rest.</p>
-<p>A carrier that passes the first selection still has some distance to go. A step along the way spends GTP, a small energy-carrying molecule related to ATP. Only after that can the carrier settle fully into place and bring its amino acid to where the chain is joined. A poor fit can still fall away in between. The GTP already spent is gone.</p>
+<p>A carrier that passes the first selection still has some distance to go. A step along the way spends a ${gtp()}. Only after that can the carrier settle fully into place and bring its amino acid to where the chain is joined. A poor fit can still fall away in between. The GTP already spent is gone.</p>
 ${bet("secondlook", "Try a little model. In come 100 matches and 100 near-matches. Each gate admits nine in ten matches and one in ten near-matches. If there's a fresh chance to sift at each gate, how many near-matches will get past both?", [
   { label: "Ten. Both gates see the same pair of letters", reply: "They do see the same pair. In this model, the ones that got lucky the first time have another chance to fall away." },
   { label: "One", reply: "You called it. Ten passed the first gate, and about one of those makes it through the next." },
   { label: "None. A second check guarantees accuracy", reply: "A lucky fit twice is less likely. The odds still don't fall to zero." },
 ], `<p>About one. Ten near-matches pass the first time, and one survives a second pass. On the other side, 81 of the 90 good matches make it. With one gate there was one wrong delivery for every nine right ones. With two, there is one for every eighty-one. Play the animation and find some of the dots that actually fall away at the second gate.</p>
 ${sim("trnaproof", "Two batches of a hundred carriers arrive in interleaved order. Each gate passes the counts in the example. Switch between one check and two, replay, and compare the errors and the total admitted. The numbers illustrate the principle.")}`)}
-<p>Now look for the rejected green dots. That second gate costs some good deliveries as well. The reader has to wait for replacements. Simply letting molecules bind and unbind for longer would eventually settle them into the same binding equilibrium. The energy-consuming step separates the initial trial from settling into position. A failed trial can now cost a molecule of fuel and still be thrown away. This way of using the sequence of events to improve discrimination is called kinetic proofreading.</p>
+<p>Why spend a GTP at all? If the carrier were simply allowed to linger, right and wrong ones would end up settling in the same proportions as before: one look, not two. The step that spends GTP works like a one-way door. Once through it, the first choice counts, and there is a second choice on the other side. Only then do the two selections multiply, and ten wrong deliveries become one. The price is that some right ones are turned away too, and the machine has to wait. Spending energy to buy accuracy like this is called kinetic proofreading.</p>
 <p><strong>A second chance to discard a poor fit can multiply away errors, at a real cost in energy and time.</strong> In episode 1 there was a limit to how much writing a sloppy replicator could preserve. Here the DNA can be word-perfect and accurate reading still has to be paid for. Who made the machine that does the joining?</p>`,
     },
     {
       title: "Inside a machine that makes protein",
       html: `
-<p>Freeze a transfer RNA just as it settles into place. On one side is a carrier holding the entire length of unfinished protein. On the other is a carrier with the next amino acid. The ribosome brings the loaded ends close, and a new peptide bond can form. The chain is now attached to the new arrival, and its old carrier is empty. Zoom in on the sliver of space where those loaded ends meet.</p>
+<p>Freeze a transfer RNA just as it settles into place. On one side is a carrier holding the entire length of unfinished protein. On the other is a carrier with the next amino acid. The ribosome brings the loaded ends close, and a new ${peptide()} can form. The chain is now attached to the new arrival, and its old carrier is empty. Zoom in on the sliver of space where those loaded ends meet.</p>
 ${bet("rnacentre", "At the spot where the new bond forms, what is the ribosome's working surface made of?", [
   { label: "A protein specially made for joining proteins", reply: "Most enzymes really are proteins. The place where this bond forms holds a surprise." },
   { label: "RNA", reply: "You called it. RNA forms the active centre that brings the ingredients together." },
