@@ -224,6 +224,14 @@ function drawBirth(ctx: CanvasRenderingContext2D, w: number, h: number, t: numbe
       ctx.beginPath();
       ctx.roundRect(x - r / 2 + j * r / 4 + 1, y - bandH / 2, r / 4 - 2, bandH, 3);
       ctx.fill();
+      // Faint crossbars distinguish the two strands of each inherited stretch.
+      if (fill === STRIP) continue;
+      const left = x - r / 2 + j * r / 4 + 3;
+      ctx.fillStyle = C.paper; ctx.globalAlpha = 0.56;
+      for (let dx = 0; dx < r / 4 - 5; dx += 4) {
+        ctx.fillRect(left + dx, y - bandH * 0.29, 1, bandH * 0.58);
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = fill;
     }
   }
   for (const k of [0, 1]) {
@@ -246,7 +254,10 @@ function drawBirth(ctx: CanvasRenderingContext2D, w: number, h: number, t: numbe
     const slide = travel * travel * (3 - 2 * travel);
     // The moving copies follow the same cubic curve as their guides.
     const y = lerp(top, bottom, slide) + 3 * travel * (1 - travel) * lerp(h * 0.53 - top, h * 0.54 - bottom, travel);
-    stretch(lerp(from, to, slide), y, colors[k]);
+    // The leading edge peels away first, then the strip settles flat.
+    ctx.save(); ctx.translate(lerp(from, to, slide), y);
+    ctx.rotate(dir * 0.14 * Math.sin(travel * Math.PI * 2));
+    stretch(0, 0, colors[k]); ctx.restore();
   }
   individual(mid, bottom + 42, tr("孩子", "Child"), travel === 1 ? "0" : "?", travel === 1 ? C.ok : ink);
 }

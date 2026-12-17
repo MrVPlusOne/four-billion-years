@@ -60,7 +60,7 @@ export function mount(el: HTMLElement): void {
     const perE = eArea / eGenes;
 
     // Keep both models at the same scale, and every count in the same row.
-    ctx.fillStyle = C.water; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, w, h);
     const half = w / 2;
     const rMax = Math.min(half * 0.41, (h - 235) / 2);
     const r = rMax * (0.26 + 0.74 * Math.log(d) / Math.log(D_MAX));
@@ -104,7 +104,7 @@ export function mount(el: HTMLElement): void {
     ], 14, top, w - 28);
     const metric = (i: number, name: string, left: string, right: string) => {
       const cy = top + 35 + i * 46;
-      ctx.fillStyle = i === 2 ? C.paper : C.card;
+      ctx.fillStyle = i === 2 ? C.water : C.card;
       ctx.beginPath(); ctx.roundRect(10, cy - 19, w - 20, 42, 6); ctx.fill();
       label(ctx, name, half, cy - 8, { align: "center", halo: false, color: C.inkSoft });
       label(ctx, left, bx, cy + 10, title);

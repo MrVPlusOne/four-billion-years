@@ -40,6 +40,13 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.63, 445, draw, 1.4);
+  // The cutaway keeps the centre translucent. A darker edge shows the
+  // stretched coat folding back onto the seed as water leaves.
+  const flesh = s.ctx.createRadialGradient(-0.25, -0.34, 0.03, 0, 0, 1);
+  flesh.addColorStop(0, C.card); flesh.addColorStop(0.76, PEA);
+  flesh.addColorStop(0.93, mix(C.ok, C.paper, 0.63)); flesh.addColorStop(1, mix(C.ok, C.paper, 0.14));
+  const grain = s.ctx.createRadialGradient(-0.28, -0.35, 0.02, 0, 0, 1);
+  grain.addColorStop(0, C.card); grain.addColorStop(0.79, STARCH); grain.addColorStop(1, mix(C.machine, C.paper, 0.5));
   const ctl = row(host);
   let t = 0;
   const play = playButton(ctl, true);
@@ -66,6 +73,7 @@ export function mount(el: HTMLElement): void {
   let description = "";
   let sugars: Sugar[] = [];
   let grains: number[] = [];
+  const packing: { x: number; y: number; index: number; at: number }[] = [];
   let drops: Drop[] = [];
   let swell = 0;
   let maxSwell = 0;
@@ -74,6 +82,7 @@ export function mount(el: HTMLElement): void {
   const reset = () => {
     elapsed = t = 0;
     sugars = [];
+    packing.length = 0;
     grains = Array.from({ length: 9 }, () => 0);
     drops = [];
     swell = 0;
@@ -92,6 +101,7 @@ export function mount(el: HTMLElement): void {
       sugars.push({ x: -1, y: (Math.random() - 0.5) * 0.15, t: 0 });
       arrived++;
     }
+    while (packing.length && t - packing[0].at > 0.32) packing.shift();
     sugars = sugars.filter((sg) => {
       sg.t += dt;
       // Drift in from the stalk, then jiggle about inside.
@@ -103,7 +113,9 @@ export function mount(el: HTMLElement): void {
         sg.y *= 0.78 / d;
       }
       if (sg.t > 0.6 && Math.random() < packRate() * dt) {
-        grains[Math.floor(Math.random() * grains.length)]++;
+        const index = Math.floor(Math.random() * grains.length);
+        grains[index]++;
+        packing.push({ x: sg.x, y: sg.y, index, at: t });
         return false;
       }
       return true;
@@ -126,7 +138,7 @@ export function mount(el: HTMLElement): void {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
     const phase = t < FILL ? 1 : t < SWELL ? 2 : 3;
-    ctx.fillStyle = C.water;
+    ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     const gx = 16, gw = (narrow ? w : w * 0.54) - 98;
     label(ctx, tr("造淀粉所需的一种酶 · 两份基因", "Two copies of a starch enzyme gene"), gx, 21, { weight: 600, size: 13, halo: false });
@@ -166,31 +178,48 @@ export function mount(el: HTMLElement): void {
       else ctx.lineTo(x, y);
     }
     ctx.closePath();
-    ctx.fillStyle = PEA;
-    ctx.fill();
-    ctx.strokeStyle = COAT;
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(coat, coat * 0.92);
+    ctx.fillStyle = flesh; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.clip(); ctx.strokeStyle = COAT;
+    ctx.globalAlpha = 0.26; ctx.lineWidth = 14; ctx.stroke();
+    ctx.globalAlpha = 0.58; ctx.strokeStyle = C.card; ctx.lineWidth = 8; ctx.stroke();
+    ctx.restore(); ctx.strokeStyle = COAT; ctx.lineWidth = 3; ctx.stroke();
+    if (dryK * slack > 0.01) {
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.92);
+      ctx.lineCap = "round"; ctx.globalAlpha = Math.min(0.68, slack * dryK * 2.4);
+      for (let j = 0; j < 6; j++) {
+        const a = (Math.PI / 2 - 0.7 + j * 2 * Math.PI) / 6;
+        ctx.save(); ctx.rotate(a);
+        ctx.beginPath(); ctx.moveTo(contents, 0);
+        ctx.bezierCurveTo(contents - 10, 4, contents - 14, -7, contents - 22, -3);
+        ctx.strokeStyle = COAT; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
+      }
+      ctx.restore();
+    }
     // The stalk from the mother plant.
     ctx.strokeStyle = COAT;
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.moveTo(Math.max(12, stalk - 38), cy);
-    ctx.lineTo(stalk, cy);
-    ctx.stroke();
+    const stem = Math.max(12, stalk - 42);
+    ctx.beginPath(); ctx.moveTo(stem, cy - 4); ctx.quadraticCurveTo(stalk - 10, cy - 1, stalk + 2, cy - 10);
+    ctx.lineTo(stalk + 2, cy + 10); ctx.quadraticCurveTo(stalk - 12, cy + 1, stem, cy + 4);
+    ctx.closePath(); ctx.fillStyle = COAT; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(stem, cy - 1); ctx.lineTo(stalk, cy - 1);
+    ctx.strokeStyle = PEA; ctx.lineWidth = 1.4; ctx.stroke();
     // Starch grains.
     grains.forEach((g, i) => {
       if (!g) return;
       const a = i * 2.4;
       const d = 0.45 * R0 * (i % 3 === 0 ? 0.3 : 1);
       const gr = Math.min(R0 * 0.22, 3 + Math.sqrt(g) * 2.6);
-      ctx.beginPath();
-      ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, gr, 0, Math.PI * 2);
-      ctx.fillStyle = STARCH;
-      ctx.fill();
-      ctx.strokeStyle = STARCH_EDGE;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(gr, gr * 0.84);
+      circle(ctx, 0, 0, 1); ctx.fillStyle = grain; ctx.fill(); ctx.restore();
+      ctx.strokeStyle = STARCH_EDGE; ctx.lineWidth = 1.4; ctx.stroke();
+      for (const p of packing) {
+        if (p.index !== i) continue;
+        const k = ease((t - p.at) / 0.32);
+        circle(ctx, lerp(cx + p.x * R0, x, k), lerp(cy + p.y * R0, y, k), 3.2 * (1 - k));
+        ctx.fillStyle = SUGAR; ctx.fill();
+      }
     });
     // Enzymes at work.
     const enzymes = good === 0 ? 0 : good * 3;
@@ -209,7 +238,7 @@ export function mount(el: HTMLElement): void {
     // Loose sugar.
     ctx.fillStyle = SUGAR;
     for (const sg of sugars) {
-      const x = lerp(Math.max(12, stalk - 38), cx + sg.x * R0, ease(sg.t / 0.55));
+      const x = lerp(stem, cx + sg.x * R0, ease(sg.t / 0.55));
       ctx.beginPath();
       ctx.arc(x, cy + sg.y * R0 * ease(sg.t / 0.55), 3.2, 0, Math.PI * 2);
       ctx.fill();

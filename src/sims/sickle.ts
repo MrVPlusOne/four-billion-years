@@ -11,7 +11,29 @@ const N = 200;
 /** Illustrative mortality for two sickle copies in this model. */
 const SICKLE_DEATH = 0.8;
 const HIST = 80;
-const PALE = mix(C.selfish, C.card, 0.65);
+// Each cohort reuses just two miniature illustrations. The dimple catches
+// light at the centre of the normal disc, the sickle tapers to two tips.
+function specimen(curved: boolean) {
+  const image = document.createElement("canvas");
+  image.width = image.height = 48;
+  const ctx = image.getContext("2d")!;
+  ctx.translate(24, 24);
+  const color = curved ? C.inkSoft : C.selfish;
+  const g = ctx.createRadialGradient(-3, -3, 0, 0, 0, 21);
+  g.addColorStop(0, mix(color, C.paper, 0.82));
+  g.addColorStop(0.31, mix(color, C.paper, 0.55));
+  g.addColorStop(0.66, color); g.addColorStop(1, mix(color, C.ink, 0.5));
+  if (curved) {
+    ctx.beginPath(); ctx.moveTo(18, -17);
+    ctx.bezierCurveTo(-30, -36, -42, 30, 19, 17);
+    ctx.bezierCurveTo(-6, 9, -4, -6, 18, -17);
+  } else circle(ctx, 0, 0, 20);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, 16, 3.42, 4.45);
+  ctx.strokeStyle = C.paper; ctx.lineWidth = 1.4; ctx.stroke();
+  return image;
+}
+const disc = specimen(false), crescent = specimen(true);
 
 /** Number of sickle copies a child carries: 0, 1 or 2. */
 type Kids = Uint8Array;
@@ -85,16 +107,16 @@ export function mount(el: HTMLElement): void {
   function draw() {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
-    ctx.fillStyle = C.water; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, w, h);
     const cols = 16, rowsN = Math.ceil(N / cols);
     const grid = narrow ? { w, h: h * 0.63 } : { w: w * 0.58, h };
     const cell = Math.min((grid.w - 20) / cols, (grid.h - 55) / rowsN);
     const x0 = (grid.w - cell * cols) / 2;
     const showDeaths = phase >= 0.45;
     const deadN = dead.reduce((sum, d) => sum + d, 0);
-    bloodCell(ctx, 20, 21, 6, false);
+    bloodCell(ctx, 21, 21, 9, false);
     label(ctx, tr("普通", "Ordinary"), 31, 21, { halo: false });
-    bloodCell(ctx, grid.w * 0.37, 21, 6, true);
+    bloodCell(ctx, grid.w * 0.37, 21, 9, true);
     label(ctx, tr("镰状", "Sickle"), grid.w * 0.37 + 11, 21, { halo: false });
     label(ctx, showDeaths ? tr(`存活 ${N - deadN}`, `${N - deadN} survive`) : tr(`出生 ${N}`, `${N} born`),
       grid.w - 13, 21, { align: "right", weight: 600, halo: false });
@@ -155,22 +177,7 @@ export function mount(el: HTMLElement): void {
   reset();
 }
 
-/** A red blood cell seen from the side: a round dimpled disc, or a sickle. */
-function bloodCell(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, sickle: boolean): void {
-  ctx.fillStyle = C.selfish;
-  ctx.beginPath();
-  if (sickle) {
-    ctx.arc(x, y, r * 1.1, Math.PI * 0.15, Math.PI * 1.85);
-    ctx.arc(x + r * 0.55, y, r * 0.85, Math.PI * 1.7, Math.PI * 0.3, true);
-    ctx.closePath();
-    ctx.fillStyle = C.inkSoft;
-    ctx.fill();
-    return;
-  }
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = PALE;
-  ctx.beginPath();
-  ctx.arc(x, y, r * 0.42, 0, Math.PI * 2);
-  ctx.fill();
+function bloodCell(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, sickle: boolean) {
+  const size = 1.2 * r;
+  ctx.drawImage(sickle ? crescent : disc, x - size, y - size, 2 * size, 2 * size);
 }

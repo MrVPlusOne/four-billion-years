@@ -46,7 +46,7 @@ export function mount(el: HTMLElement): void {
   let previous = "";
   function draw() {
     const { ctx, w, h } = s;
-    ctx.fillStyle = C.water; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, w, h);
     label(ctx, tr("一方越多，另一方越难生产", "Each slows production of the other"), w / 2, 20,
       { align: "center", size: 13, halo: false });
     ctx.lineCap = "round";
@@ -104,7 +104,7 @@ export function mount(el: HTMLElement): void {
       const y = plot.y + (1 - v) * plot.h;
       circle(ctx, x, y, 4);
       ctx.fillStyle = colour; ctx.fill();
-      if (Math.abs(a - b) * plot.h > 16) label(ctx, name, x + 7, y, { weight: 600, halo: C.water });
+      if (Math.abs(a - b) * plot.h > 16) label(ctx, name, x + 7, y, { weight: 600, halo: C.paper });
     }
     const status = pulse ? tr(`正在推 ${target}`, `Pulsing ${target}`) : tr("外力已撤", "Pulse off");
     const msg = `${status} · A ${Math.round(a * 100)}% · B ${Math.round(b * 100)}%`;

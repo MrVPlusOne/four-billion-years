@@ -37,7 +37,7 @@ export function mount(el: HTMLElement): void {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
     const clock = p;
-    ctx.fillStyle = C.water;
+    ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     const step = Math.round(p);
     stepDots(ctx, step + 1, 3, w / 2, 18);
@@ -140,12 +140,12 @@ export function mount(el: HTMLElement): void {
     const count = step === 0 ? 2 : 4;
     const name = step === 2 ? tr("顶质体", "Apicoplast") : tr("叶绿体", "Chloroplast");
     const hostName = step === 0 ? tr("藻类", "Alga") : step === 1 ? tr("新宿主", "New host") : tr("疟原虫", "Malaria parasite");
-    label(ctx, hostName, w / 2, 41, { align: "center", size: 14, weight: 600, halo: C.water });
+    label(ctx, hostName, w / 2, 41, { align: "center", size: 14, weight: 600, halo: C.paper });
     const lineX = w / 2;
     const y = h - 49;
     ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(pl.x, pl.y + pl.wid * 0.5 + k1 * 14); ctx.lineTo(lineX, y - 12); ctx.stroke();
-    label(ctx, tr(`${name} · ${count} 层膜`, `${name} · ${count} membranes`), lineX, y, { align: "center", size: 14, weight: 600, halo: C.water });
+    label(ctx, tr(`${name} · ${count} 层膜`, `${name} · ${count} membranes`), lineX, y, { align: "center", size: 14, weight: 600, halo: C.paper });
     const source = step === 0 ? tr("蓝细菌的内膜和外膜", "Inner and outer cyanobacterial membranes")
       : tr("从里向外 · 蓝细菌两层、藻类一层、宿主一层", "Inside out · 2 bacterial + 1 algal + 1 host");
     label(ctx, source, lineX, h - 20, { align: "center", halo: false, size: narrow ? 12 : 13 });

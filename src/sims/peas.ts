@@ -9,9 +9,7 @@ import { lerp } from "./cell-kit";
 
 const ROUND = C.ok;
 const WRINKLED = C.selfish;
-const PEA = mix(ROUND, C.paper, 0.44);
-const PEA_DARK = ROUND;
-const WRINKLED_FILL = mix(WRINKLED, C.paper, 0.6);
+const LEAF = mix(ROUND, C.paper, 0.48);
 const R_CARD = mix(ROUND, C.ink, 0.19);
 const BROKEN_CARD = mix(WRINKLED, C.ink, 0.1);
 
@@ -82,7 +80,7 @@ export function mount(el: HTMLElement): void {
   function draw() {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
-    ctx.fillStyle = C.water; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, w, h);
     const fs = narrow ? 13 : 14;
     const pr = narrow ? 20 : 24;
     const py = 58;
@@ -108,9 +106,19 @@ export function mount(el: HTMLElement): void {
       const dir = p ? 1 : -1;
       ctx.save(); ctx.translate(px[p], py); ctx.scale(dir, 1);
       ctx.strokeStyle = ROUND; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(12, 5); ctx.bezierCurveTo(44, 6, 36, -23, 50, -10); ctx.stroke();
-      ctx.fillStyle = PEA;
-      ctx.beginPath(); ctx.ellipse(36, 5, 11, 5, 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(9, 4); ctx.bezierCurveTo(46, 8, 29, -24, 47, -21);
+      ctx.bezierCurveTo(58, -16, 41, -9, 44, -17); ctx.stroke();
+      // Paired tapering leaflets and a coiling tendril.
+      for (const [x, y, a] of [[29, 1, 0.68], [35, -4, -2.03]]) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(7, -11, 17, -7, 25, 0);
+        ctx.bezierCurveTo(14, 1, 8, 10, 0, 0);
+        ctx.fillStyle = LEAF; ctx.fill(); ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(9, -2, 21, 0);
+        ctx.moveTo(9, -1); ctx.lineTo(13, -4); ctx.moveTo(6, 0); ctx.lineTo(11, 2);
+        ctx.lineWidth = 0.9; ctx.stroke(); ctx.restore();
+      }
       ctx.restore();
       pea(ctx, px[p], py, pr, !(pair[0] || pair[1]), p * 3);
       label(ctx, p === 0 ? tr("一株", "One plant") : tr("另一株", "The other"), px[p], py - pr - 12,
@@ -150,13 +158,13 @@ export function mount(el: HTMLElement): void {
       card(ctx, cx - cardW - 3, cy + cr + 10, cardW, cardH, last.a, fs);
       card(ctx, cx + 3, cy + cr + 10, cardW, cardH, last.b, fs);
     }
-    label(ctx, tr("每株随机给一份", "One draw per plant"), cx, cy - cr - 13, { align: "center", halo: C.water });
+    label(ctx, tr("每株随机给一份", "One draw per plant"), cx, cy - cr - 13, { align: "center", halo: C.paper });
 
     const round = counts.rr + counts.rw, wrinkled = counts.ww;
     const total = round + wrinkled;
     const tray = cy + cr + cardH + 32;
     ctx.beginPath(); ctx.roundRect(12, tray, w - 24, h - tray - 12, 8);
-    ctx.fillStyle = C.paper; ctx.fill();
+    ctx.fillStyle = C.card; ctx.fill();
     label(ctx, tr(`圆粒 ${round}`, `Round ${round}`), 22, tray + 18, { size: 14, weight: 600 });
     label(ctx, tr(`皱粒 ${wrinkled}`, `Wrinkled ${wrinkled}`), w - 22, tray + 18, { size: 14, weight: 600, align: "right" });
     // Both outcomes draw from the same fixed number of slots, at a common scale.
@@ -215,42 +223,63 @@ function card(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h:
   ctx.restore();
 }
 
-/** A pea: smooth and plump, or shrivelled. */
-function pea(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, wrinkled: boolean, seed: number): void {
-  if (r < 0.5) return;
+// A whole harvest can reuse the two painted seeds. The scar is the hilum,
+// where the developing seed was attached to its stalk.
+function seedImage(wrinkled: boolean) {
+  const image = document.createElement("canvas");
+  image.width = image.height = 144;
+  const ctx = image.getContext("2d")!;
+  ctx.translate(72, 72);
+  const color = wrinkled ? WRINKLED : ROUND;
+  const shade = ctx.createRadialGradient(-25, -30, 1, 0, 0, 65);
+  shade.addColorStop(0, mix(color, C.paper, 0.84));
+  shade.addColorStop(0.55, mix(color, C.paper, 0.33));
+  shade.addColorStop(0.88, color);
+  shade.addColorStop(1, mix(color, C.ink, 0.52));
   ctx.beginPath();
-  const n = r > 8 ? 40 : 18;
-  for (let i = 0; i <= n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const k = wrinkled ? 0.9 + 0.08 * Math.sin(7 * a + seed) + 0.05 * Math.sin(13 * a + seed * 2) : 1;
-    const px = x + Math.cos(a) * r * k;
-    const py = y + Math.sin(a) * r * k * (wrinkled ? 0.92 : 1);
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
+  for (let i = 0; i <= 120; i++) {
+    const a = i * Math.PI / 60;
+    const r = wrinkled ? 57 + 5 * Math.sin(7 * a) + 3 * Math.sin(13 * a) : 64;
+    ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r * (wrinkled ? 0.92 : 1));
   }
-  ctx.closePath();
-  ctx.fillStyle = wrinkled ? WRINKLED_FILL : PEA;
-  ctx.fill();
-  ctx.strokeStyle = wrinkled ? WRINKLED : PEA_DARK;
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
-  if (!wrinkled && r > 8) {
-    ctx.beginPath();
-    ctx.ellipse(x + r * 0.55, y + r * 0.25, r * 0.1, r * 0.25, 0.48, 0, 2 * Math.PI);
-    ctx.fillStyle = ROUND; ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,0.45)";
-    ctx.beginPath();
-    ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.25, 0, Math.PI * 2);
-    ctx.fill();
+  ctx.closePath(); ctx.fillStyle = shade; ctx.fill();
+  ctx.strokeStyle = mix(color, C.ink, 0.34); ctx.lineWidth = 3; ctx.stroke();
+  ctx.clip();
+  for (let i = 0; i < 190; i++) {
+    const a = i * 2.4, d = Math.sqrt(i / 190) * 65;
+    ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d, 0.7 + i % 3 * 0.35, 0, Math.PI * 2);
+    ctx.fillStyle = i % 2 ? C.card : color; ctx.globalAlpha = 0.23; ctx.fill();
   }
-  if (wrinkled && r > 8) {
-    ctx.strokeStyle = WRINKLED;
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 3; i++) {
-      ctx.beginPath();
-      ctx.moveTo(x - r * 0.5, y - r * 0.3 + i * r * 0.3);
-      ctx.quadraticCurveTo(x, y - r * 0.1 + i * r * 0.3 + (i % 2 ? 5 : -5), x + r * 0.5, y - r * 0.3 + i * r * 0.3);
-      ctx.stroke();
+  ctx.strokeStyle = mix(color, C.ink, 0.52);
+  ctx.lineWidth = 0.8;
+  for (let i = 0; i < 18; i++) {
+    ctx.globalAlpha = 0.18 + i / 70;
+    ctx.beginPath(); ctx.arc(-6, -5, 34 + 2 * i, 0.6 - i * 0.07, 1.4 + i * 0.062); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  if (wrinkled) {
+    ctx.lineCap = "round";
+    for (let i = 0; i < 7; i++) {
+      ctx.rotate(2 * Math.PI / 7);
+      ctx.beginPath(); ctx.moveTo(58, -12);
+      ctx.bezierCurveTo(31, -23, 39, 12, i % 2 ? 23 : 8, -4);
+      ctx.lineWidth = 7; ctx.strokeStyle = mix(color, C.ink, 0.28); ctx.globalAlpha = 0.57; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(55, -5); ctx.quadraticCurveTo(47, -10, 32, 5);
+      ctx.lineWidth = 3.5; ctx.strokeStyle = C.paper; ctx.stroke();
     }
   }
+  ctx.globalAlpha = 0.8;
+  ctx.beginPath(); ctx.ellipse(31, 17, 7, 17, 0.48, 0, 2 * Math.PI);
+  ctx.fillStyle = mix(color, C.ink, 0.6); ctx.fill();
+  ctx.strokeStyle = mix(color, C.paper, 0.7); ctx.lineWidth = 3; ctx.stroke();
+  return image;
+}
+
+const roundSeed = seedImage(false), wrinkledSeed = seedImage(true);
+function pea(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, wrinkled: boolean, seed: number) {
+  if (r < 0.5) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(0.22 * Math.sin(seed * 2.1));
+  const size = r * 1.14;
+  ctx.drawImage(wrinkled ? wrinkledSeed : roundSeed, -size, -size, size * 2, size * 2);
+  ctx.restore();
 }

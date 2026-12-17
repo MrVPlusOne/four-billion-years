@@ -36,7 +36,10 @@ export function mount(el: HTMLElement): void {
   const copies = () => genes * 2;
   const rows = () => Math.min(copies(), MAX_ROWS);
   let people = 0, spawn = 0, peak = 0, status = "";
-  let pegs: Path2D, paths: Path2D;
+  let pegs: Path2D, paths: Path2D, ink: CanvasGradient;
+  const ball = s.ctx.createRadialGradient(-0.3, -0.36, 0, 0, 0, 1);
+  ball.addColorStop(0, C.card); ball.addColorStop(0.48, C.energy);
+  ball.addColorStop(1, mix(C.energy, C.ink, 0.45));
   const top = 60;
   const boardH = () => s.h * 0.39;
   const X = (frac: number) => 24 + frac * (s.w - 48);
@@ -85,6 +88,9 @@ export function mount(el: HTMLElement): void {
     const per = copies() / rows();
     const rowH = boardH() / rows();
     const r = Math.min(4, rowH * 0.19);
+    ink = s.ctx.createLinearGradient(0, top + boardH(), 0, s.h - 34);
+    ink.addColorStop(0, mix(C.paper, C.membrane, 0.45));
+    ink.addColorStop(1, BAR);
     pegs = new Path2D();
     paths = new Path2D();
     for (let j = 0; j < rows(); j++) {
@@ -109,21 +115,23 @@ export function mount(el: HTMLElement): void {
     const n = copies(), nr = rows(), rowH = boardH() / nr;
     const ballR = nr > 10 ? 3.2 : 5;
     const bottom = h - 34, baseline = top + boardH();
-    ctx.fillStyle = C.water; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, w, h);
     const desc = tr(`${genes} 个基因 · 每人 ${n} 份拷贝`, `${genes} ${genes === 1 ? "gene" : "genes"} · ${n} copies per person`);
     label(ctx, desc, w / 2, 19, { align: "center", size: 14, weight: 600, halo: false });
     if (n > nr) label(ctx, tr("每排合并 5 份拷贝", "5 copies per row"), 14, 42, { halo: false });
-    ctx.strokeStyle = C.dead; ctx.lineWidth = 1.5; ctx.stroke(paths);
+    ctx.strokeStyle = C.dead; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.stroke(paths); ctx.setLineDash([]);
+    ctx.save(); ctx.translate(0, 1.5); ctx.fillStyle = C.inkSoft; ctx.fill(pegs); ctx.restore();
     ctx.fillStyle = C.machine; ctx.fill(pegs);
+    ctx.strokeStyle = C.paper; ctx.lineWidth = 0.55; ctx.stroke(pegs);
     const high = bottom - baseline - 30;
     const barY = (i: number) => bottom - high * bins[i] / Math.max(peak, 4);
     const bw = env ? (w - 48) * 0.028 : Math.min(42, (w - 48) * SPREAD * 1.55 / Math.sqrt(n));
-    ctx.fillStyle = BAR;
+    ctx.fillStyle = ink;
     bins.forEach((count, i) => {
       if (!count) return;
       const x = X(i / (BINS - 1)), y = barY(i);
       ctx.beginPath(); ctx.roundRect(x - bw / 2, y, bw, bottom - y, [Math.min(5, bw / 3), Math.min(5, bw / 3), 0, 0]); ctx.fill();
-      if (!env && n <= 4) label(ctx, String(count), x, y - 12, { align: "center", weight: 600, halo: C.water });
+      if (!env && n <= 4) label(ctx, String(count), x, y - 12, { align: "center", weight: 600, halo: C.paper });
     });
     ctx.strokeStyle = C.inkSoft;
     ctx.beginPath(); ctx.moveTo(12, bottom); ctx.lineTo(w - 12, bottom); ctx.stroke();
@@ -136,9 +144,17 @@ export function mount(el: HTMLElement): void {
       // Bounce off the peg, then accelerate down to the next peg or pile.
       const y = j === nr ? baseline + (barY(b.bin) - baseline) * u * u
         : top + (j + u * u) * rowH - Math.sin(u * Math.PI) * Math.min(7, rowH / 3);
-      circle(ctx, x, y - ballR - (j < nr ? 3 : 0), ballR);
-      ctx.fillStyle = C.energy; ctx.fill();
-      ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.5; ctx.stroke();
+      // A fine ink trail keeps the last bounce legible on the dense board.
+      if (j < nr && u > 0.18) {
+        const v = u - 0.18;
+        const px = X(Math.max(0, Math.min(1, f + (next - f) * v)));
+        const py = top + (j + v * v) * rowH - Math.sin(v * Math.PI) * Math.min(7, rowH / 3);
+        ctx.beginPath(); ctx.moveTo(px, py - ballR - 3); ctx.lineTo(x, y - ballR - 3);
+        ctx.strokeStyle = C.energy; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      ctx.save(); ctx.translate(x, y - ballR - (j < nr ? 3 : 0)); ctx.scale(ballR, ballR);
+      circle(ctx, 0, 0, 1); ctx.fillStyle = ball; ctx.fill(); ctx.restore();
+      ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1; ctx.stroke();
     }
     const factors = env ? tr("基因和环境", "Genes and environment") : tr("只算基因", "Genes alone");
     const msg = people

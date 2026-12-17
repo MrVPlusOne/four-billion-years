@@ -42,7 +42,7 @@ export function mount(el: HTMLElement): void {
   const out=readout(host);
   function draw() {
     const {ctx, w, h} = s, cols = w < NARROW ? 2 : 4;
-    ctx.fillStyle = C.water;
+    ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     legend(ctx, [
       { color: C.membrane, label: tr("左半边 · 读数 A", "Left · reporter A") },

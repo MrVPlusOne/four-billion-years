@@ -66,7 +66,7 @@ export function mount(el: HTMLElement): void {
   function draw() {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
-    ctx.fillStyle = C.water; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, w, h);
     const clones = Math.round(hist[gen] * N), females = pop.filter(k => k === 0).length;
     const legendH = legend(ctx, [
       { color: CLONE, label: tr(`克隆 ${clones}`, `Clones ${clones}`) },
