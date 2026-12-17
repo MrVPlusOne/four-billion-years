@@ -4,15 +4,14 @@
 // copies; sickle-cell disease kills most with two sickle copies; one of each
 // has the highest survival in the model. Survivors become the next generation's parents.
 
-import { FONT, NARROW, animate, button, css, lineChart, playButton, readout, row, slider, stage } from "./lib";
+import { C, NARROW, animate, button, circle, label, lineChart, mix, playButton, readout, row, slider, stage } from "./lib";
 import { tr } from "../i18n";
 
 const N = 200;
 /** Illustrative mortality for two sickle copies in this model. */
 const SICKLE_DEATH = 0.8;
 const HIST = 80;
-const RED = "#c94a3a";
-const PALE = "#e9a7a0";
+const PALE = mix(C.selfish, C.card, 0.65);
 
 /** Number of sickle copies a child carries: 0, 1 or 2. */
 type Kids = Uint8Array;
@@ -20,20 +19,26 @@ type Kids = Uint8Array;
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.56, 440, () => draw(), 1.4);
+  const s = stage(host, 0.6, 440, draw, 1.48);
   const ctl = row(host);
   const play = playButton(ctl);
+  button(ctl, tr("下一步", "Step"), () => {
+    play.set(false);
+    if (phase < 0.45) { deaths(); phase = 0.45; }
+    else { nextGeneration(); phase = 0; }
+    draw();
+  });
+  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
   let malaria = 0.15;
   slider(ctl, {
-    label: tr("疟疾的杀伤", "Malaria deaths"),
+    label: tr("疟疾", "Malaria"),
     min: 0,
     max: 0.3,
     step: 0.01,
     value: malaria,
     fmt: (v) => `${Math.round(v * 100)}%`,
-    onInput: (v) => (malaria = v),
+    onInput: (v) => { malaria = v; draw(); },
   });
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
   const out = readout(host);
 
   let kids: Kids = new Uint8Array(N);
@@ -80,78 +85,71 @@ export function mount(el: HTMLElement): void {
   function draw() {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
-    ctx.clearRect(0, 0, w, h);
-    const cols = narrow ? 14 : 16;
-    const rowsN = Math.ceil(N / cols);
-    const grid = narrow ? { x: 4, y: 26, w: w - 8, h: h * 0.62 - 26 } : { x: 4, y: 26, w: w * 0.58, h: h - 30 };
-    const cell = Math.min(grid.w / cols, grid.h / rowsN);
-    const showDeaths = phase > 0.45;
+    ctx.fillStyle = C.water; ctx.fillRect(0, 0, w, h);
+    const cols = 16, rowsN = Math.ceil(N / cols);
+    const grid = narrow ? { w, h: h * 0.63 } : { w: w * 0.58, h };
+    const cell = Math.min((grid.w - 20) / cols, (grid.h - 55) / rowsN);
+    const x0 = (grid.w - cell * cols) / 2;
+    const showDeaths = phase >= 0.45;
+    const deadN = dead.reduce((sum, d) => sum + d, 0);
+    bloodCell(ctx, 20, 21, 6, false);
+    label(ctx, tr("普通", "Ordinary"), 31, 21, { halo: false });
+    bloodCell(ctx, grid.w * 0.37, 21, 6, true);
+    label(ctx, tr("镰状", "Sickle"), grid.w * 0.37 + 11, 21, { halo: false });
+    label(ctx, showDeaths ? tr(`存活 ${N - deadN}`, `${N - deadN} survive`) : tr(`出生 ${N}`, `${N} born`),
+      grid.w - 13, 21, { align: "right", weight: 600, halo: false });
     for (let i = 0; i < N; i++) {
-      const x = grid.x + (i % cols) * cell + cell / 2;
-      const y = grid.y + Math.floor(i / cols) * cell + cell / 2;
+      const x = x0 + (i % cols + 0.5) * cell;
+      const y = 40 + (Math.floor(i / cols) + 0.5) * cell;
       const gone = showDeaths && dead[i];
+      ctx.fillStyle = kids[i] === 1 ? C.paper : C.card;
+      ctx.beginPath(); ctx.roundRect(x - cell * 0.45, y - cell * 0.45, cell * 0.9, cell * 0.9, 3); ctx.fill();
+      if (kids[i] === 1) { ctx.lineWidth = 1; ctx.strokeStyle = C.machine; ctx.stroke(); }
       ctx.globalAlpha = gone ? 0.18 : 1;
-      const r = cell * 0.22;
-      bloodCell(ctx, x - r * 1.05, y, r, kids[i] >= 1);
-      bloodCell(ctx, x + r * 1.05, y, r, kids[i] >= 2);
+      const r = cell * 0.18;
+      bloodCell(ctx, x - r * 1.1, y, r, kids[i] >= 1);
+      bloodCell(ctx, x + r * 1.1, y, r, kids[i] >= 2);
       ctx.globalAlpha = 1;
       if (gone) {
-        ctx.strokeStyle = css("--muted");
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(x - r * 1.6, y + r * 1.4);
         ctx.lineTo(x + r * 1.6, y - r * 1.4);
         ctx.stroke();
       }
     }
-    ctx.font = `${narrow ? 11 : 12}px ${FONT}`;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = css("--muted");
-    let lx = grid.x + 4;
-    const item = (sickle: boolean, txt: string) => {
-      bloodCell(ctx, lx + 6, 12, 6, sickle);
-      ctx.fillStyle = css("--muted");
-      ctx.fillText(txt, lx + 16, 12);
-      lx += 28 + ctx.measureText(txt).width;
-    };
-    item(false, tr("普通拷贝", "ordinary copy"));
-    item(true, tr("镰状拷贝", "sickle copy"));
-    ctx.fillText(tr("每人两份", "two per child"), lx, 12);
-
-    const chart = narrow ? { x: 40, y: h * 0.62 + 34, w: w - 56, h: h * 0.38 - 64 } : { x: w * 0.58 + 54, y: 44, w: w * 0.42 - 66, h: h - 96 };
-    const eq = malaria > 0 ? malaria / (malaria + SICKLE_DEATH) : 0;
+    const chart = narrow ? { x: 42, y: grid.h + 38, w: w - 60, h: h - grid.h - 74 }
+      : { x: grid.w + 46, y: 58, w: w - grid.w - 62, h: h - 106 };
+    const eq = malaria / (malaria + SICKLE_DEATH);
     const yMax = Math.max(0.3, Math.ceil(10 * Math.max(...hist)) / 10);
-    const eqLine = Array.from({ length: HIST + 1 }, () => eq);
-    lineChart(ctx, chart, [
-      { data: eqLine, color: css("--muted"), width: 1, alpha: 0.7 },
-      { data: hist, color: "#7b5ea7", width: 2.5 },
-    ], { xmax: HIST, ymin: 0, ymax: yMax, yTicks: [0, yMax / 2, yMax], yFmt: (v) => `${Math.round(v * 100)}%`, yLabel: tr("镰状拷贝占所有拷贝的比例", "sickle copies, share of all copies"), xLabel: tr("代 →", "generations →") });
-    ctx.font = `${narrow ? 10.5 : 11.5}px ${FONT}`;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "right";
-    ctx.textBaseline = "bottom";
-    const ey = chart.y + chart.h - (eq / yMax) * chart.h;
-    ctx.fillText(tr(`算出来的平衡点 ${Math.round(eq * 100)}%`, `balance point ${Math.round(eq * 100)}%`), chart.x + chart.w, ey - 3);
-
+    const xmax = Math.max(20, hist.length - 1);
+    lineChart(ctx, chart, [{ data: hist, color: C.membrane, width: 2.5 }], {
+      xmax, ymin: 0, ymax: yMax, yTicks: [0, yMax / 2, yMax], yFmt: v => `${Math.round(v * 100)}%`, xLabel: tr("代 →", "generations →"),
+    });
+    const ey = chart.y + chart.h * (1 - eq / yMax);
+    ctx.strokeStyle = C.machine; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(chart.x, ey); ctx.lineTo(chart.x + chart.w, ey); ctx.stroke(); ctx.setLineDash([]);
+    label(ctx, tr("镰状拷贝占比", "Sickle share"), chart.x, chart.y - 21, { size: 14, weight: 600, halo: false });
+    label(ctx, tr(`平衡点 ${Math.round(eq * 100)}%`, `Balance ${Math.round(eq * 100)}%`), chart.x + chart.w, chart.y - 21, { align: "right", halo: false });
     const q = share(kids);
+    circle(ctx, chart.x + chart.w * (hist.length - 1) / xmax, chart.y + chart.h * (1 - q / yMax), 4);
+    ctx.fillStyle = C.membrane; ctx.fill();
     const carriers = kids.filter((k) => k === 1).length / N;
-    out.innerHTML = tr(
+    out.innerHTML = (showDeaths ? tr(`${deadN} 人死亡 · `, `${deadN} deaths · `) : tr("出生 · ", "Births · ")) + tr(
       `第 <b>${gen}</b> 代 · 镰状拷贝占 <b>${Math.round(q * 100)}%</b> · 带一份拷贝的孩子 <b>${Math.round(carriers * 100)}%</b>`,
       `Generation <b>${gen}</b> · sickle copies <b>${Math.round(q * 100)}%</b> · children with one copy: <b>${Math.round(carriers * 100)}%</b>`,
     );
   }
 
   animate(host, (dt) => {
-    if (play.isPlaying()) {
-      const before = phase;
-      phase += dt / 0.9;
-      if (before < 0.45 && phase >= 0.45) deaths();
-      if (phase >= 1) {
-        nextGeneration();
-        phase = 0;
-      }
-    }
+    if (!play.isPlaying()) return;
+    const before = phase;
+    phase += dt / 1.2;
+    if (before < 0.45 && phase >= 0.45) deaths();
+    else if (phase >= 1) {
+      nextGeneration();
+      phase -= 1;
+    } else return;
     draw();
   });
   reset();
@@ -159,13 +157,13 @@ export function mount(el: HTMLElement): void {
 
 /** A red blood cell seen from the side: a round dimpled disc, or a sickle. */
 function bloodCell(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, sickle: boolean): void {
-  ctx.fillStyle = RED;
+  ctx.fillStyle = C.selfish;
   ctx.beginPath();
   if (sickle) {
     ctx.arc(x, y, r * 1.1, Math.PI * 0.15, Math.PI * 1.85);
     ctx.arc(x + r * 0.55, y, r * 0.85, Math.PI * 1.7, Math.PI * 0.3, true);
     ctx.closePath();
-    ctx.fillStyle = "#8e3a7a";
+    ctx.fillStyle = C.inkSoft;
     ctx.fill();
     return;
   }

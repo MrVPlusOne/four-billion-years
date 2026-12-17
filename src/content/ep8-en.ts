@@ -34,7 +34,7 @@ ${bet(
     { label: "About half", reply: "You called it. Press Play and see." },
     { label: "Nearly all", reply: "Exactly the right direction, just a bit too fast. Press Play and see." },
   ],
-  `${sim("twofold", "Gold dots: her and her clone daughters. Blue dots: ordinary females. Grey squares: males. Each generation, the mother of each of a thousand newborns is drawn at random from all the females: half of an ordinary female's young are sons, while all of a clone's are daughters.")}
+  `${sim("twofold", "Gold dots are the founder and her clone daughters, blue dots ordinary females, and squares males. Each of 1,000 newborns draws a mother at random. Ordinary mothers have sons about half the time, while clones have only daughters.")}
 <p>About half by the simple calculation, and five generations later almost all. The drawing actually samples mothers, so a lone founder can leave no daughters and disappear in the first few rounds. There is just one reason: half of an ordinary female's young are sons, and sons can't have young themselves; all of hers are daughters who can. Every generation her line doubles relative to everyone else's. Ten doublings make more than a thousandfold: one in a thousand becomes as many as all the rest. This is known as the twofold cost of sex.</p>`,
 )}
 <p>Look at it another way and you get the same cost. A mother who mates passes on only half of her ${GENE("genes")} in each child; a clone mother passes all of hers on, untouched. For the selfish replicators of episode 1, sex is a losing deal.</p>
@@ -133,7 +133,7 @@ ${bet(
 <li>one ordinary, one sickle: usually no sickle-cell disease and a much lower risk of severe malaria;</li>
 <li>two sickle copies: sickle-cell disease, especially dangerous without medical care.</li>
 </ul>
-${sim("sickle", "Each square is a child, and its two little red blood cells stand for its two copies: round is the ordinary version, curved is the sickle version. Each generation, some children die of malaria or of sickle-cell disease (faded and crossed out), and the survivors are the next generation's parents. The slider sets how many children with no sickle copy malaria kills. The grey line is the balance point worked out from the two death rates.")}
+${sim("sickle", "Each square holds one child’s two copies, round for ordinary and curved for sickle. A border marks one of each, a slash marks a death, and the dashed line shows the balance predicted as you vary malaria deaths among children with two ordinary copies.")}
 <p>Drag the malaria slider. The worse the malaria, the higher the sickle ${COPY("copies")} settle; pull malaria down to zero and they dwindle generation by generation. Selection isn't looking out for anyone: it just adds up the two ways of dying and settles where the total loss is smallest. The price is that in every generation, about a quarter of the children of two carriers get two sickle copies.</p>`,
 )}
 <p>The last episode already planted this trade: the malaria parasite is the one that carries a faded chloroplast inside it.</p>`,
