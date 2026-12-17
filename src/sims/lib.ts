@@ -83,41 +83,53 @@ export function animate(el: HTMLElement, frame: (dt: number) => void): void {
   document.addEventListener("visibilitychange", update);
 }
 
-/** Font stack for canvas text (CSS variables do not reach canvas). */
-export const FONT = '"PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif';
+/**
+ * Font stack for canvas text (CSS variables do not reach canvas by themselves): the
+ * page's `--figure-font` when it defines one, read once at start-up.
+ */
+export const FONT =
+  getComputedStyle(document.documentElement).getPropertyValue("--figure-font").trim() ||
+  '"PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif';
 
 export function css(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
 /**
- * Colours with one meaning across the whole course (docs/VISUAL-STYLE.md). They mirror
- * the `:root` variables in styles.css as plain strings, so drawing code can use them
- * every frame without asking the browser.
+ * Colours with one meaning across the whole course (docs/VISUAL-STYLE.md). Each one
+ * follows a CSS variable on `:root`, read once on first use and then kept, so drawing
+ * code can use them every frame, and a change of page palette in styles.css reaches
+ * every figure. The second value is used when the variable isn't defined.
  */
-export const C = {
+const MEANING = {
   /** Protons (H⁺) in every membrane and energy figure. */
-  proton: "#c2562b",
+  proton: ["--proton", "#c2562b"],
   /** The selfish or rogue type in selection figures; never beside protons. */
-  selfish: "#c2562b",
+  selfish: ["--selfish", "#c2562b"],
   /** Cooperators, healthy or normal cells. */
-  ok: "#3d8b5a",
+  ok: ["--green", "#3d8b5a"],
   /** Membranes, electrons, water-loving heads. */
-  membrane: "#2f6db5",
-  electron: "#2f6db5",
+  membrane: ["--membrane", "#2f6db5"],
+  electron: ["--blue", "#2f6db5"],
   /** ATP, sugar and other energy. */
-  energy: "#d9a520",
+  energy: ["--gold", "#d9a520"],
   /** Proteins and molecular machines. */
-  machine: "#6b7f95",
-  water: "#eef5f8",
-  dead: "#b9b4ad",
-  ink: "#1f2328",
-  inkSoft: "#3b4048",
-  muted: "#7a7f87",
-  line: "#e4ded1",
-  paper: "#faf7f0",
-  card: "#ffffff",
+  machine: ["--machine", "#6b7f95"],
+  water: ["--water", "#eef5f8"],
+  dead: ["--dead", "#b9b4ad"],
+  ink: ["--ink", "#1f2328"],
+  inkSoft: ["--ink-soft", "#3b4048"],
+  muted: ["--muted", "#7a7f87"],
+  line: ["--line", "#e4ded1"],
+  paper: ["--paper", "#faf7f0"],
+  card: ["--card", "#ffffff"],
 } as const;
+
+export const C = {} as { readonly [K in keyof typeof MEANING]: string };
+for (const [key, [name, fallback]] of Object.entries(MEANING)) {
+  let value = "";
+  Object.defineProperty(C, key, { enumerable: true, get: () => (value ||= css(name) || fallback) });
+}
 
 /** Eases a 0..1 progress in and out (cubic), for anything that changes state. */
 export function easeInOut(t: number): number {
