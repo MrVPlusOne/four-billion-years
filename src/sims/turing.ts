@@ -4,12 +4,12 @@
 // surroundings: local self-enhancement with inhibition at a distance. Start
 // from scattered random bumps; tap or drag to add more.
 
-import { C, animate, button, label, playButton, readout, row, segmented, stage } from "./lib";
+import { C, animate, button, easeInOut, label, playButton, readout, row, segmented, stage } from "./lib";
 import { tr } from "../i18n";
 
 const COLS = 128;
 const UPDATES = 30;
-const STEPS_PER_UPDATE = 16;
+const STEPS_PER_UPDATE = 9;
 
 interface Preset {
   f: number;
@@ -108,12 +108,13 @@ export function mount(el: HTMLElement): void {
     steps++;
   }
 
-  // A monotone ink scale: pale water through blue to ink. Build once, so
-  // the simulation only indexes a small colour table on each paint.
+  // Two steep changes in tone bring out the contours of a dividing spot.
+  // Keep the scale monotone and use this same table for the key and field.
   const colours = new Uint8Array(256 * 3);
   for (let i = 0; i < 256; i++) {
-    const t = i / 255;
-    const low = t < 0.5 ? C.water : C.membrane;
+    const v = i / 255;
+    const t = v * 0.42 + 0.34 * easeInOut((v - 0.23) / 0.15) + 0.24 * easeInOut((v - 0.61) / 0.15);
+    const low = t < 0.5 ? C.paper : C.membrane;
     const high = t < 0.5 ? C.membrane : C.ink;
     const blend = t < 0.5 ? 2 * t : 2 * t - 1;
     for (let c = 0; c < 3; c++) {
@@ -166,6 +167,9 @@ export function mount(el: HTMLElement): void {
     const k = scale();
     ctx.drawImage(off, (w - COLS * k) / 2, (h + 30 - rows * k) / 2, COLS * k, rows * k);
     ctx.restore();
+    ctx.strokeStyle = C.ink + "38";
+    ctx.lineWidth = 1;
+    ctx.stroke();
     const state = steps < 100 ? tr("零星的随机起伏", "Scattered random bumps")
       : peak < 0.01 ? tr("起伏消失了", "The bumps have faded")
       : !fastFuel ? tr("扩散一样快，起伏逐渐消失", "Equal diffusion rates let the bumps fade")

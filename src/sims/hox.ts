@@ -15,7 +15,7 @@ const GENES = [
   { name: "Antp", color: blend(C.ok, C.paper, 0.26) },
   { name: "Ubx", color: C.energy },
   { name: "abd-A", color: blend(C.proton, C.paper, 0.3) },
-  { name: "Abd-B", color: C.proton },
+  { name: "Abd-B", color: blend(C.proton, C.ink, 0.21) },
 ];
 const G = Object.fromEntries(GENES.map((g) => [g.name, g.color])) as Record<string, string>;
 
@@ -70,11 +70,14 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr("果蝇的 Hox 基因", "Fly Hox genes"), 12, cy - 34, header);
     label(ctx, tr("头 → 尾", "Head → tail"), w - 12, cy - 34, { align: "right", halo: false });
     const gx0 = 10;
-    const gw = (w - 20) / GENES.length;
+    // Give the two longer gene names room on narrow phones.
+    const extra = narrow ? 6 : 0;
+    const base = (w - 20 - extra * 2) / GENES.length;
     ctx.fillStyle = C.line;
     ctx.fillRect(4, cy - 2, w - 8, 4);
     GENES.forEach((g, i) => {
-      const x = gx0 + i * gw;
+      const x = gx0 + i * base + Math.max(0, i - 6) * extra;
+      const gw = i >= 6 ? base + extra : base;
       const broken = g.name === "Ubx" && amt.ubx > 0.5;
       ctx.fillStyle = g.color;
       ctx.globalAlpha = broken ? 0.3 : 1;
@@ -82,7 +85,7 @@ export function mount(el: HTMLElement): void {
       ctx.roundRect(x + 1, cy - 12, gw - 2, 24, 4);
       ctx.fill();
       ctx.globalAlpha = 1;
-      ctx.fillStyle = i === 0 || i === 1 || i === 3 ? C.card : C.ink;
+      ctx.fillStyle = i === 0 || i === 1 || i === 3 || i === 7 ? C.card : C.ink;
       ctx.textAlign = "center";
       ctx.font = `italic ${narrow ? 11 : 12}px ${FONT}`;
       ctx.fillText(g.name, x + gw / 2, cy + 4);
@@ -138,7 +141,7 @@ export function mount(el: HTMLElement): void {
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
     for (const [i, seg] of thorax.entries()) {
-      for (const side of [-1, 1]) leg(ctx, seg.x, y + side * seg.ry * 0.8, side, L * 0.17, i - 0.6);
+      for (const side of [-1, 1]) leg(ctx, seg.x, y + side * seg.ry * 0.8, side, L * (i === 2 ? 0.205 : 0.17), (i - 1) * 0.64);
     }
     // Wings on T2, and on T3 the haltere that becomes a wing.
     for (const side of [-1, 1]) {
@@ -263,7 +266,7 @@ export function mount(el: HTMLElement): void {
       [13, blend(C.ok, C.paper, 0.26), tr("胸肋", "ribs")],
       [6, C.energy, tr("腰", "lumbar")],
       [4, blend(C.proton, C.paper, 0.3), tr("骶", "sacrum")],
-      [8, C.proton, tr("尾", "tail")],
+      [8, G["Abd-B"], tr("尾", "tail")],
     ];
     const total = parts.reduce((a, p) => a + p[0], 0);
     const vw = (x1 - x0) / total;
