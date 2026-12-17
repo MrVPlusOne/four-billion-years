@@ -88,7 +88,7 @@ ${bet(
     { label: "Yes, sooner or later a mutation will repair the damage", reply: "In principle, yes, but changing a wrong letter back at exactly the same spot is very unlikely." },
   ],
   `<p>Almost never. A child is just a copy of its mother, and nobody can produce offspring cleaner than themselves. Once the cleanest class is lost, it is lost for good; the next class becomes the new "cleanest", and sooner or later meets the same bad luck. The damage can only go up, step by step, like a ratchet that turns only one way. This is called Muller's ratchet.</p>
-${sim("ratchet", "Watch one child escape both marks. Then compare two ponds of equal size, with the same average amount of new damage per birth. Each strip is an individual. Red ticks show where the damage is. The number counts the ticks. The graph follows the cleanest individual at the top left of each pond.")}
+${sim("ratchet", "Watch one child escape both marks. Then compare two ponds of equal size, with the same average amount of new damage per birth. Each strip is an individual. Red ticks mark the damaged sites and the number gives the total. The graph follows the cleanest individual at the top left of each pond.")}
 <p>The picture pauses when the asexual pond loses its last “0”. Press Play again. Each click takes the orange line up a step it can never come back down. In the sexual pond, two parents marked “1” can have a child marked “0”, so the blue line can come back down.</p>
 <p>In episode 7, keeping related mitochondria together made it harder for a selfish one to jump to another family. Here it’s DNA that gets shuffled, and a child can escape both marks by inheriting a clean stretch from each parent.</p>`,
 )}
