@@ -40,8 +40,8 @@ export function mount(el: HTMLElement): void {
     ctx.clearRect(0, 0, w, h);
     const lo = -15;
     const hi = 29;
-    const x0 = 16;
-    const x1 = w - 16;
+    const x0 = 36;
+    const x1 = w - 36;
     const X = (log: number) => x0 + ((log - lo) / (hi - lo)) * (x1 - x0);
     const y = h * 0.55;
     const doublings = Math.round(hours * 3);

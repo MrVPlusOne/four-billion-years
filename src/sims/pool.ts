@@ -6,7 +6,7 @@ import { FONT, animate, css, lineChart, mix, playButton, randn, readout, row, se
 const COLS = 24;
 const ROWS = 12;
 const N = COLS * ROWS;
-const MAX_RATE = 12;
+const MAX_RATE = 30;
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -50,7 +50,7 @@ export function mount(el: HTMLElement): void {
     while (Math.random() * max > rates[p]);
     const dead = Math.floor(Math.random() * N);
     let r = rates[p];
-    if (mutate && Math.random() < 0.12) r *= Math.exp(-0.05 + 0.16 * randn());
+    if (mutate && Math.random() < 0.05) r *= Math.exp(-0.03 + 0.08 * randn());
     rates[dead] = Math.max(0.2, Math.min(MAX_RATE, r));
     born[dead] = clock;
     events++;

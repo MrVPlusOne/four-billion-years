@@ -19,10 +19,13 @@ export interface AssemblyWorld {
   per: number;
   /** Strength of the random kicks (temperature). */
   kT: number;
+  /** Depth of the tail–tail attraction. Single oil beads need a deeper well than chained lipids to clump at the same kT. */
+  stickiness: number;
   time: number;
 }
 
 const B_TT = 1.0;
+const OIL_STICKINESS = 2.2;
 const B_HX = 0.95;
 const RC = 1.12;
 const WC = 1.6;
@@ -45,6 +48,7 @@ export function makeWorld(mode: AssemblyMode, molecules: number, W: number, H: n
     head: new Uint8Array(n),
     per,
     kT,
+    stickiness: mode === "oil" ? OIL_STICKINESS : 1,
     time: 0,
   };
   for (let m = 0; m < molecules; m++) scatterMolecule(w, m);
@@ -158,7 +162,7 @@ function pair(w: AssemblyWorld, i: number, j: number, fx: Float64Array, fy: Floa
   if (tails) {
     if (r > RC) {
       const t = (Math.PI * (r - RC)) / (2 * WC);
-      f -= ((Math.PI / (2 * WC)) * Math.sin(2 * t));
+      f -= w.stickiness * (Math.PI / (2 * WC)) * Math.sin(2 * t);
     }
   }
   if (f === 0) return;

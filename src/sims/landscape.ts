@@ -78,7 +78,7 @@ export function mount(el: HTMLElement): void {
     ctx.textAlign = "center";
     ctx.fillText("眼前的小山", X(0.24), Y(0.6) - 12);
     ctx.fillText("远处更高的山", X(0.74), Y(1.0) - 12);
-    ctx.fillText("山谷：中间状态都更差", X(0.49), Y(0.05) - 14);
+    ctx.fillText("山谷：中间状态都更差", X(0.49), Y(0.3));
     ctx.textAlign = "left";
     ctx.fillText("↑ 能留下多少后代", 4, 14);
     ctx.textAlign = "right";

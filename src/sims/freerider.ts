@@ -83,7 +83,7 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
       xmax: 300, ymin: 0, ymax: 1, yTicks: [0, 1], yFmt: (v) => `${v * 100}%`, yLabel: "帮手占的比例",
     });
     lineChart(ctx, { x: cx + 10, y: H * 0.36 + 70, w: chartW - 16, h: H * 0.36 }, [{ data: rateHist, color: css("--gold") }], {
-      xmax: 300, ymin: 0, ymax: 3, yTicks: [1, 3], yFmt: (v) => `${v}×`, yLabel: "大家的平均复制速度", xLabel: "代 →",
+      xmax: 300, ymin: 0, ymax: 4, yTicks: [1, 2, 3], yFmt: (v) => `${v}×`, yLabel: "大家的平均复制速度", xLabel: "代 →",
     });
     out.innerHTML = `第 <b>${w.generation}</b> 代 · 帮手占 <b>${Math.round(f * 100)}%</b> · 平均复制速度 <b>${meanRate(w).toFixed(2)}</b> 倍`;
   }
