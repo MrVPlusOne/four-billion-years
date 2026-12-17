@@ -1,10 +1,14 @@
 import { lang, tr } from "../i18n";
-import { PLAN } from "./types";
+import { PLAN, type PlannedEpisode } from "./types";
 
 const PART_NAMES = {
   zh: ["第一部 · 游戏规则", "第二部 · 细胞里的机器", "第三部 · 从一个细胞到一个身体", "第四部 · 学习、冲突与今天"],
   en: ["Part one · The rules of the game", "Part two · The machinery of a cell", "Part three · From one cell to a body", "Part four · Learning, conflict and today"],
 };
+const BONUS_PART = ["番外 · 往前看", "Bonus · Looking ahead"];
+
+/** How an episode is named on the map: its number, or "bonus" for the one after the course. */
+const mark = (p: PlannedEpisode) => (p.act === 5 ? tr("番外", "Bonus") : String(p.number));
 
 /**
  * Threads that run through the course: each link joins an episode to a later
@@ -40,24 +44,31 @@ function icon(n: number): string {
     11: `<g ${s}><path d="M0 12 V0 M0 0 L-8-9 M0 0 L8-9"/><path d="M-11-7 L-7-11 M11-7 L7-11"/></g>`,
     12: `<g ${s}><circle r="7"/><path d="${spikes}"/></g>`,
     13: `<g ${s}><circle cx="-7" cy="7" r="3.5"/><circle cx="7" cy="7" r="3.5"/><path d="M-4.5 4.5 L9-11 M4.5 4.5 L-9-11"/></g>`,
+    14: `<path ${f} d="M-2-13 Q-0.6-2.6 10-1 Q-0.6 0.6-2 11 Q-3.4 0.6-14-1 Q-3.4-2.6-2-13Z"/><circle cx="9" cy="-9" r="2" ${f}/><circle cx="12" cy="7" r="1.3" ${f}/>`,
   };
   return icons[n];
 }
 
 type Point = [number, number];
 
+/** The course's own episodes, on the strand; the bonus episode lies beyond its end. */
+const MAIN = PLAN.filter((p) => p.act !== 5).length;
+const TALL_H = 66 + (MAIN - 1) * 92 + 150 + 70;
+
 /**
  * The course map: the episodes as beads on one twisting strand, from a
  * molecule four billion years ago to the reader today; the beads grow along
- * the way. Pointing at (or tapping) an episode lights up arcs to the episodes
- * it shares a thread with. Two layouts: across for wide screens, down for phones.
+ * the way. Past today a dotted line runs on to the bonus episode. Pointing at
+ * (or tapping) an episode lights up arcs to the episodes it shares a thread
+ * with. Two layouts: across for wide screens, down for phones.
  */
 export function courseMap(available: Set<number>, done: Set<number>): string {
-  const wide = layout(1000, 380, (i) => [60 + (i / 12) * 880, 250 + Math.sin(i * 0.85) * 34], false);
-  const tall = layout(360, 13 * 92 + 90, (i) => [74 + Math.sin(i * 0.9) * 14, 66 + i * 92], true);
+  const wide = layout(1000, 380, (i) => (i < MAIN ? [50 + (i / (MAIN - 1)) * 800, 250 + Math.sin(i * 0.85) * 34] : [950, 150]), false);
+  const tall = layout(360, TALL_H, (i) => (i < MAIN ? [74 + Math.sin(i * 0.9) * 14, 66 + i * 92] : [92, 66 + (MAIN - 1) * 92 + 150]), true);
+  const aria = tr("课程地图：十三集连成一条线，线的尽头之外还有一集番外", "Course map: thirteen episodes along one thread, and a bonus episode beyond its end");
   return `<div class="cmap" data-sel="0">
-  <svg class="cmap-wide" viewBox="0 0 1000 380" role="img" aria-label="${tr("课程地图：十三集连成一条线", "Course map: thirteen episodes along one thread")}">${wide(available, done)}</svg>
-  <svg class="cmap-tall" viewBox="0 0 360 ${13 * 92 + 90}" role="img" aria-label="${tr("课程地图：十三集连成一条线", "Course map: thirteen episodes along one thread")}">${tall(available, done)}</svg>
+  <svg class="cmap-wide" viewBox="0 0 1000 380" role="img" aria-label="${aria}">${wide(available, done)}</svg>
+  <svg class="cmap-tall" viewBox="0 0 360 ${TALL_H}" role="img" aria-label="${aria}">${tall(available, done)}</svg>
   <div class="cmap-note">${tr("指向一集（手机上点一下），看它和哪几集连在一起。", "Point at an episode (tap on a phone) to see which episodes it connects with.")}</div>
 </div>`;
 }
@@ -67,7 +78,18 @@ function layout(W: number, H: number, at: (i: number) => Point, vertical: boolea
     const l = lang();
     const pts = PLAN.map((_, i) => at(i));
     const radius = (i: number) => (vertical ? 15 + i * 0.9 : 14 + i * 1.6);
-    let out = strand(pts, vertical);
+    const today = pts[MAIN - 1];
+    let out = strand(pts.slice(0, MAIN), vertical);
+    // Beyond today, a dotted line to the bonus episode.
+    for (const [k, [bx, by]] of pts.slice(MAIN).entries()) {
+      const [ax, ay] = pts[MAIN + k - 1];
+      const ra = radius(MAIN + k - 1);
+      const rb = radius(MAIN + k) + 8;
+      const d = vertical
+        ? `M${ax} ${ay + ra} C ${ax} ${ay + 70}, ${bx} ${by - 80}, ${bx} ${by - rb}`
+        : `M${ax + ra} ${ay} C ${ax + 50} ${ay}, ${bx - 40} ${by + 40}, ${bx - rb * 0.7} ${by + rb * 0.7}`;
+      out += `<path class="cmap-future" d="${d}"/><circle class="cmap-bonus-ring" cx="${bx}" cy="${by}" r="${rb}"/>`;
+    }
     // Arcs, hidden until an episode is selected.
     const pos = (n: number) => pts[n - 1];
     for (const th of THREADS) {
@@ -93,7 +115,7 @@ function layout(W: number, H: number, at: (i: number) => Point, vertical: boolea
       let label: string;
       if (vertical) {
         // Phone: number and title beside the bead (wrapped if long), the one-liner under it.
-        const lines = wrap(`${p.number} · ${p.title[l]}`, W - (x + r + 22), 16);
+        const lines = wrap(`${mark(p)} · ${p.title[l]}`, W - (x + r + 22), 16);
         const tx = x + r + 14;
         const ty = y - 3 - (lines.length - 1) * 9;
         const sub = wrap(p.line[l], W - tx - 4, 11.5).slice(0, 2);
@@ -103,11 +125,13 @@ function layout(W: number, H: number, at: (i: number) => Point, vertical: boolea
           sub.map((t, k) => `<text x="${tx}" y="${sy + k * 15}" class="cmap-line">${t}</text>`).join("");
       } else {
         // Wide: titles only, above and below the strand in turn; the one-liner shows in the note when pointed at.
-        const up = i % 2 === 0;
-        const lines = wrap(p.title[l], l === "zh" ? 110 : 130, 15);
-        const ty = up ? y - r - 14 - (lines.length - 1) * 18 : y + r + 24;
-        const anchor = i === 12 ? "end" : i === 0 ? "start" : "middle";
-        const tx = i === 12 ? x + r : i === 0 ? x - r : x;
+        // The bonus episode's title sits above it, clear of episode 13's.
+        const bonus = i >= MAIN;
+        const up = bonus || i % 2 === 0;
+        const lines = bonus ? [mark(p), ...wrap(p.title[l], 150, 15)] : wrap(p.title[l], l === "zh" ? 110 : 130, 15);
+        const ty = up ? y - r - (bonus ? 22 : 14) - (lines.length - 1) * 18 : y + r + 24;
+        const anchor = bonus ? "end" : i === 0 ? "start" : "middle";
+        const tx = bonus ? x + r + 8 : i === 0 ? x - r : x;
         label = lines.map((t, k) => `<text x="${tx}" y="${ty + k * 18}" text-anchor="${anchor}" class="cmap-title">${t}</text>`).join("");
       }
       const bead = `<circle class="cmap-bead" r="${r}" cx="${x}" cy="${y}" fill="var(--act${p.act})"/><g transform="translate(${x},${y}) scale(${(r / 22).toFixed(3)})" pointer-events="none">${icon(p.number)}</g>`;
@@ -116,10 +140,10 @@ function layout(W: number, H: number, at: (i: number) => Point, vertical: boolea
     });
     const start = tr("约 40 亿年前，一个会复制自己的分子", "4 billion years ago, a molecule that copies itself");
     const end = tr("今天，读着这行字的你", "today, you, reading this");
+    const then = tr("然后呢？", "and then?");
     out += vertical
-      ? `<text x="8" y="22" class="cmap-line">↑ ${start}</text><text x="8" y="${H - 10}" class="cmap-line">↓ ${end}</text>`
-      : `<text x="${pts[0][0] - 14}" y="${H - 8}" class="cmap-line">← ${start}</text><text x="${pts[12][0] + 26}" y="${H - 8}" text-anchor="end" class="cmap-line">${end} →</text>`;
-    void W;
+      ? `<text x="8" y="22" class="cmap-line">↑ ${start}</text><text x="${today[0] + 50}" y="${today[1] + 78}" class="cmap-line">↑ ${end}</text><text x="${today[0] + 50}" y="${today[1] + 94}" class="cmap-line cmap-then">${then}</text>`
+      : `<text x="${pts[0][0] - 14}" y="${H - 8}" class="cmap-line">← ${start}</text><text x="${today[0] + 26}" y="${H - 8}" text-anchor="end" class="cmap-line">${end} →</text><text x="${today[0] + 52}" y="${today[1] + 2}" class="cmap-line cmap-then">${then}</text>`;
     return out;
   };
 }
@@ -189,7 +213,8 @@ export function wireMap(root: HTMLElement): void {
       const l = lang();
       const linked = [...new Set(THREADS.flatMap((t) => t.links).filter(([a, b]) => a === n || b === n).map(([a, b]) => (a === n ? b : a)))].sort((a, b) => a - b);
       const list = linked.join(tr("、", ", "));
-      note.innerHTML = `<b>${tr(`第 ${n} 集 · ${p.title.zh}`, `Episode ${n} · ${p.title.en}`)}</b>${tr("：", ": ")}${p.line[l]}${linked.length ? tr(` · 和第 ${list} 集连在一起`, ` · connects with episodes ${list}`) : ""}`;
+      const name = p.act === 5 ? tr(`番外篇 · ${p.title.zh}`, `Bonus episode · ${p.title.en}`) : tr(`第 ${n} 集 · ${p.title.zh}`, `Episode ${n} · ${p.title.en}`);
+      note.innerHTML = `<b>${name}</b>${tr("：", ": ")}${p.line[l]}${linked.length ? tr(` · 和第 ${list} 集连在一起`, ` · connects with episodes ${list}`) : ""}`;
     }
     map.querySelectorAll<SVGPathElement>(".cmap-arc").forEach((p) => p.classList.toggle("on", p.dataset.a === String(n) || p.dataset.b === String(n)));
     map.querySelectorAll<SVGGElement>(".cmap-st").forEach((g) => {
@@ -221,17 +246,17 @@ export function wireMap(root: HTMLElement): void {
 
 export function episodeList(available: Set<number>, done: Set<number>): string {
   const l = lang();
-  const acts = [1, 2, 3, 4] as const;
+  const acts = [1, 2, 3, 4, 5] as const;
   return acts
     .map((a) => {
       const items = PLAN.filter((p) => p.act === a)
         .map((p) => {
           const state = done.has(p.number) ? `<span class="el-state done">${tr("看过", "watched")}</span>` : available.has(p.number) ? `<span class="el-state open">${tr("可以看", "ready")}</span>` : `<span class="el-state">${tr("制作中", "in the works")}</span>`;
-          const body = `<span class="el-num act${p.act}">${p.number}</span><span class="el-title">${p.title[l]}</span><span class="el-line">${p.line[l]}</span>${state}`;
+          const body = `<span class="el-num act${p.act}">${p.act === 5 ? "✦" : p.number}</span><span class="el-title">${p.title[l]}</span><span class="el-line">${p.line[l]}</span>${state}`;
           return available.has(p.number) ? `<li><a href="#/ep/${p.number}">${body}</a></li>` : `<li class="later">${body}</li>`;
         })
         .join("");
-      return `<div class="el-act"><div class="el-act-name">${PART_NAMES[l][a - 1]}</div><ol>${items}</ol></div>`;
+      return `<div class="el-act"><div class="el-act-name">${a === 5 ? BONUS_PART[l === "zh" ? 0 : 1] : PART_NAMES[l][a - 1]}</div><ol>${items}</ol></div>`;
     })
     .join("");
 }

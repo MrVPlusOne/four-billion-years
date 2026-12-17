@@ -1,6 +1,6 @@
 import "./styles.css";
 import type { Caveat, Episode } from "./content/types";
-import { PLAN } from "./content/types";
+import { BONUS, PLAN } from "./content/types";
 import { COURSE, HOME } from "./content/home";
 import { lang, setLang, tr } from "./i18n";
 import { courseMap, episodeList, wireMap } from "./content/map";
@@ -28,7 +28,7 @@ const CAVEAT_LABEL: Record<Caveat["kind"], [string, string]> = {
   simplified: ["简化", "simplified"],
 };
 const ZH_NUM = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三"];
-const epName = (n: number) => tr(`第${ZH_NUM[n]}集`, `Episode ${n}`);
+const epName = (n: number) => (n === BONUS ? tr("番外篇", "Bonus episode") : tr(`第${ZH_NUM[n]}集`, `Episode ${n}`));
 const episodes = () => EPISODES[lang()];
 
 // ---------- saved state ----------
@@ -98,7 +98,7 @@ function renderEpisode(ep: Episode): void {
     i === 0 ? tr("开场", "Opening") : i === sections.length - 1 ? tr("尾声", "Ending") : tr(`第${ZH_NUM[i]}幕`, `Act ${i}`);
   const nextPlan = PLAN.find((p) => p.number === ep.number + 1);
   const nextEp = episodes().find((e) => e.number === ep.number + 1);
-  const nextKicker = (n: number) => `${tr("下一集", "Next")} · ${epName(n)}`;
+  const nextKicker = (n: number) => (n === BONUS ? tr("还有一集番外", "One more: the bonus episode") : `${tr("下一集", "Next")} · ${epName(n)}`);
   const nextCard = nextEp
     ? `<a class="next-card" href="#/ep/${nextEp.number}"><span class="next-kicker">${nextKicker(nextEp.number)}</span><span class="next-title">${nextEp.title}</span><span class="next-line">${nextEp.subtitle}</span><span class="next-go">${tr("继续", "Go on")} →</span></a>`
     : nextPlan

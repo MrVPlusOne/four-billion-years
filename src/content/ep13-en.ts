@@ -12,7 +12,7 @@ const PROTEIN = (w = "protein") => t(w, "A chain of amino acids folded into a 3D
 
 export const ep13En: Episode = {
   number: 13,
-  title: "Reading Today from First Principles",
+  title: "Reading Today with a Few Old Rules",
   subtitle: "CRISPR, mRNA vaccines, AlphaFold",
   minutes: 35,
 
@@ -145,7 +145,8 @@ ${sim("placeit", "Nothing is scored: plenty of things fit on more than one episo
 <p>To finish, let's walk the whole thread once more from the beginning.</p>
 <p>About four billion years ago, something in a soup began to copy itself. Its copies weren't perfect and space was limited, so selection began: no designer, no foresight. Molecules jostling at random delivered its supplies and built it a skin; with a skin, helpers could keep the benefits for their own kind, and the skin became a battery. The battery drove a turbine, and the turbine made the energy currency. The shapes of these machines were written as a string of letters, translated through a table shared by all life on Earth, and folded themselves into shape. Switches let the same text build different cells; a merger gave cells power stations of their own; shuffling made every offspring different; local rules grew one cell into a body; pipes and control loops let bodies grow large; and two learning machines let them keep up with a changing world. And at every level, there were always replicators that wanted to go it alone.</p>
 <p>The line you are reading now is the newest point on that thread: four billion years of unbroken copying, asking how it came to be.</p>
-<p>This is where the course ends. The thread doesn't.</p>`,
+<p>This is where the course ends. The thread doesn't.</p>
+<p>We have only just learned to read it, and only just begun to rewrite it, and the tools that help us read and write are getting smarter every year. Where does the thread go from here? If you'd like one more step, the bonus episode takes these old rules and makes some bold guesses about what lies ahead.</p>`,
   },
 
   keep: "Today's biotechnology all runs on the same old rules: copying and selection, jostling and membranes, lookup tables and folding, switches and levels. Understand the rules and the news stops being a foreign language.",
