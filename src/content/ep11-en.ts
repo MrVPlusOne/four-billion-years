@@ -113,12 +113,18 @@ ${sim("germinal", "A schematic model. The lock is a small patch of the intruder'
     {
       title: "Recognising yourself",
       html: `
-<p>A machine that makes antibodies by random assembly and random mistakes has one obvious danger: it is bound to make some that grab you. Antibodies against insulin, against nerves, against joints.</p>
-<p>The body's solution is an exam before anyone starts work. ${TCELL()}s grow up in the ${THYMUS()}, where they are tested against the body's own molecules. Those that recognise nothing at all are useless; those that react too strongly to the body's own molecules are dangerous. Both are eliminated. Of all the young T cells, only about 3 to 5% make it out of the thymus. ${BCELL()}s face a similar test in the bone marrow.</p>
-<p>The cleverest part is the exam paper. Some cells in the ${THYMUS()} make a little of ${PROTEIN()}s that normally belong elsewhere: insulin from the pancreas, proteins from the eye, from the thyroid, hundreds and hundreds of them, laid out as a catalogue of "self" for young T cells to check against, page by page. The switch that turns these genes on is called AIRE (the gene switches of episode 6 again). In mice and people whose AIRE is broken, the immune system attacks several organs at once.</p>
-<p>Some still slip through. Type 1 diabetes is one example: the immune system mistakes the insulin-making cells of the pancreas for enemies and destroys them one by one, cutting one end of episode 10's blood-sugar loop.</p>
-<p>When the competition is over, some of the winners stop dividing and become long-lived memory cells, spread around the body. If the same intruder comes back, they can raise an army within days, much faster and stronger than the first time, and often it is all over before you feel ill.</p>
-<p><strong>A vaccine is a rehearsal:</strong> show the immune system part of the intruder, or a harmless version of it, so the competition above runs once in advance and leaves a memory behind. The last episode covers a new kind of rehearsal, one that hands over no sample at all, only the instructions for making one.</p>
+<p>Make enough keys at random and a few are bound to fit your own front door. Take the ${TCELL()} that gives a B cell permission to go on living. Its own key is assembled at random too. What keeps it from turning on you?</p>
+<p>In episode 10, the pancreas released insulin when your blood sugar rose after a meal. Yet a long way from the pancreas, tucked behind your breastbone, some cells make a tiny bit of insulin too. They’re in the ${THYMUS()}, where young T cells grow up.</p>
+<details class="story">
+<summary style="cursor:pointer">Why would the thymus make insulin? Who might need a look at that tiny sample?</summary>
+<p>A T cell that’s never been outside the thymus. If it’s going to overreact to a scrap of insulin, you’d like to find out while it’s still there.</p>
+<p>Cells in the thymus also make ${PROTEIN()}s peculiar to the eye, the thyroid and other organs. Fragments displayed on cell surfaces make up a catalogue of “self”.</p>
+<p>Remember the gene switches of episode 6? One called AIRE turns on many genes that would usually be silent here. When it fails, the immune system can attack several organs at once.</p>
+</details>
+<p>Young T cells face a test in the thymus. Many that react too strongly to the body’s own molecules are eliminated. So are those that can’t even recognise the machinery that holds up the samples. Only about 3 to 5% make it out. ${BCELL()}s face a similar test in the bone marrow.</p>
+<p>Some still slip through. In type 1 diabetes the immune system attacks the insulin-making cells in the pancreas, breaking one link in the blood-sugar loop of episode 10.</p>
+<p>Back at the contest in the lymph node, some winning B cells leave long-lived descendants called memory B cells. When the same intruder returns, they can raise an army within days.</p>
+<p><strong>A vaccine is a rehearsal.</strong> Show the immune system part of the intruder in advance, and the contest can run and leave a memory behind. In episode 13 we’ll meet a vaccine that supplies just the instructions for making the sample.</p>
 ${bet(
   "flu1918",
   "The flu pandemic of 1918 killed tens of millions. In 2008, researchers found 32 people who had survived it, now aged 91 to 101. Could their blood still deal with the 1918 virus?",
@@ -133,8 +139,9 @@ ${bet(
     {
       title: "Signals that run on batteries",
       html: `
-<p>The immune system learns well, but slowly: a whole germinal-centre contest, round after round, takes a week or two. When your hand touches a flame you can't wait a week or two. You can't wait a second.</p>
-<p>Episode 2 worked it out: by ${DIFFUSION()}, a molecule takes years to cover a metre. That's about the distance from your toes to your brain. The body needs another way to send messages.</p>
+<p>What do we mean when we say the body remembers? The second time it meets the same thing, what has physically changed in the body? Think of a colour still on the screen at the end of the contest. The intruder can be long gone and that family of B cells still has living descendants with a key that fits.</p>
+<p>Now ring a bell. At first a dog pays little attention. Ring it every time you bring food and soon the sound alone makes the dog salivate. Same bell, same sound. What has changed in the dog?</p>
+<p>First the news has to travel. The contest in a lymph node can run for weeks. A message from ear to brain takes a fraction of a second. Yet in episode 2 we found that by ${DIFFUSION()} a molecule takes years to cover a metre. How do nerves carry messages so fast?</p>
 ${bet(
   "helmholtz",
   "Before 1850 most people assumed nerve signals were as fast as light, too fast ever to measure. That year the German physicist Hermann von Helmholtz measured one using a frog's leg. How fast does a nerve signal travel?",
@@ -172,7 +179,8 @@ ${bet(
     {
       title: "Writing experience into connections",
       html: `
-<p>The signal has arrived. What then? A ${NEURON()} passes it to the next through a ${SYNAPSE()}. Your brain has about 86 billion neurons and roughly a hundred trillion synapses. In 2024 a team sliced a single cubic millimetre of human cortex into more than five thousand sections, imaged each one and put them back together; in that one tiny piece they counted 57,000 cells and 150 million synapses.</p>
+<p>The bell falls silent. The electrical impulse is gone too. How can the dog remember anything the next time the bell rings? Look where the message changes hands. A ${NEURON()} passes it to the next through a ${SYNAPSE()}.</p>
+<p>Your brain has about 86 billion neurons and roughly a hundred trillion synapses. In 2024 a team sliced a single cubic millimetre of human cortex into more than five thousand sections, imaged each one and put them back together; in that one tiny piece they counted 57,000 cells and 150 million synapses.</p>
 ${bet(
   "wiring",
   "Your genome is about 3 billion letters long. Is that enough to write down, for every synapse, which neuron connects to which?",
@@ -186,13 +194,13 @@ ${bet(
 <p>So the genome doesn't write a wiring diagram. It writes rules: what kinds of cell to make, roughly where they should grow, and then let experience adjust the rest. In 1949 the Canadian psychologist Donald Hebb guessed at one such rule: if cell A repeatedly helps make cell B fire, the connection from A to B gets stronger. It was later turned into a slogan: cells that fire together wire together.</p>
 <p>In 1973 Tim Bliss and Terje Lømo found it in the hippocampus of rabbits, a part of the brain involved in memory. A burst of rapid stimulation made the synapses on one pathway fire together, and afterwards that pathway passed on stronger signals, for hours. In later experiments the strengthening lasted days, even weeks.</p>
 ${sim("hebb", "A schematic model. On the left, a neuron that hears a bell and one that smells food; both connect to the neuron on the right that makes you drool. The thicker the line, the stronger the connection. The neuron on the right fires only when what arrives at once adds up past its threshold.")}
-<p>First ring the bell a few times on its own: the neuron on the right ignores it. Then give food a few times on its own: it fires every time. Then bring the bell and food together a few times, and ring the bell alone. This is what Ivan Pavlov saw in dogs more than a century ago.</p>
+<p>Ring the bell once and notice the thin blue line. Try Bell + food a few times, letting the neuron on the right fire each time. Once the flashes have died away, look at the blue line again. When its strength reaches the threshold, the bell alone is enough. This little model offers a stripped-down explanation for the salivating dogs in Pavlov’s experiments.</p>
 <p>Notice how local the rule is: each ${SYNAPSE()} only knows what the cells at its two ends have just done, not what the brain as a whole is learning. Like the molecules that paint stripes on an embryo in episode 9, there is no master plan, only one small rule carried out in countless places at once.</p>
 <p>Children's brains do something even more like episode 1: they first grow far more ${SYNAPSE()}s than an adult has, then prune away the ones that are rarely used. Make too many, then choose by use.</p>
-<p>Put the two machines side by side:</p>
+<p>So the second time round, what has physically changed? You can point to it in each picture.</p>
 <ul>
-<li>The immune system moves episode 1's algorithm into your body unchanged: make at random, select, copy, change at random again. It learns a new molecule in a few weeks.</li>
-<li>The nervous system sends messages on episode 3's batteries and rewrites its connections by a local rule. It passes a signal in milliseconds, and can remember something for a lifetime.</li>
+<li>In the lymph node, a family of B cells that recognised the intruder has multiplied and left memory cells behind.</li>
+<li>Even in silence, the blue line is thicker. The connection has grown stronger. The same signal crossing that synapse now has more effect on the next neuron.</li>
 </ul>
 <p>Episode 1 described two kinds of "why": how something works within one lifetime, and how it came about over many generations. These two machines slot a layer in between: <strong>where the genome can't write down the answer, it writes down a way of finding the answer within one lifetime.</strong></p>`,
     },
