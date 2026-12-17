@@ -33,12 +33,14 @@ export function mount(el: HTMLElement): void {
       : time < 79 ? tr("科幻 · 洪水来了", "Fiction · Floodwater rises")
       : tr("科幻 · 桥身长高", "Fiction · The bridge rises");
     c.save();
-    c.scale(w / 800, h / 440);
+    const inset = w < NARROW ? 28 : 18;
+    c.translate(0, inset);
+    c.scale(w / 800, (h - inset) / 440);
     const sky = c.createLinearGradient(0, 0, 0, 310);
     sky.addColorStop(0, future ? "#c5dbe8" : "#d6e9e9");
     sky.addColorStop(1, "#fff1ca");
     c.fillStyle = sky;
-    c.fillRect(0, 0, 800, 440);
+    c.fillRect(0, -100, 800, 540);
     c.fillStyle = "#fff4cc";
     circle(c, 565, 111, 33);
     c.fill();
@@ -110,6 +112,11 @@ export function mount(el: HTMLElement): void {
         c.stroke();
       }
     }
+    // A low deck briefly disappears under water before the new arch grows.
+    if (flood > 0) {
+      c.fillStyle = "#78bdbab0";
+      c.fillRect(155, water, 490, Math.max(0, 294 - water));
+    }
     c.restore();
     c.fillStyle = "#203e38";
     c.textAlign = "center";
@@ -117,7 +124,7 @@ export function mount(el: HTMLElement): void {
     c.fillText(phase, w / 2, 25);
     const note = time < 35 ? tr("人把两岸的根一点点引向河心。", "People guide roots out over the river, a little at a time.")
       : !future ? tr("树根还活着。有人年年照料，桥也年年在长。", "These roots are alive. People tend them, and each year the bridge grows.")
-      : time < 79 ? tr("从这里起是想象。水位升高，桥面快泡进水里了。", "Now imagine a flood. The river is about to swallow the deck.")
+      : time < 79 ? tr("从这里起是想象。河水漫上桥面。", "Now imagine a flood. The water rises over the deck.")
       : tr("想象一座桥能改变往后生长的方向，慢慢让出水路。", "Imagine a bridge that can change how it grows, slowly making room for the river.");
     if (out.textContent !== note) out.textContent = note;
     s.canvas.setAttribute("aria-label", note);
