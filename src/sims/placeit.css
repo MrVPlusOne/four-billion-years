@@ -1,0 +1,33 @@
+/* The choices and the reader's finished map share the same numbered beads. */
+.placeit .pi-count { display: flex; align-items: center; gap: 14px; color: var(--ink-soft); }
+.placeit .pi-progress { display: flex; gap: 3px; flex: 1; }
+.placeit .pi-progress i { height: 5px; flex: 1; border-radius: 3px; background: var(--line); }
+.placeit .pi-progress i.here { background: var(--ink); }
+.placeit .pi-eps { grid-template-columns: repeat(auto-fit, minmax(min(138px, 100%), 1fr)); }
+.placeit .pi-ep { display: flex; align-items: center; gap: 6px; padding: 8px 7px; min-height: 44px; }
+.placeit .pi-ep b, .placeit .pi-map li b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1.5px solid var(--part);
+  color: var(--ink);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.placeit .pi-ep.picked { outline: 2px solid var(--ink); outline-offset: -2px; }
+.placeit .pi-ep.pi-home { background: var(--water); border-color: var(--blue); color: var(--ink); }
+.placeit .pi-reply { background: var(--water); font-size: 15px; line-height: 1.6; }
+.placeit .pi-map li { display: grid; grid-template-columns: 24px 1fr; gap: 3px 10px; align-items: center; }
+.placeit .pi-chips { grid-column: 2; margin-left: 0; }
+.placeit .pi-chips:empty { display: none; }
+.placeit .pi-map li.empty { color: var(--ink-soft); }
+@media (max-width: 480px) {
+  .sim .placeit { padding: 14px 11px; }
+  .placeit .pi-eps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .placeit .pi-ep { font-size: 13px; }
+  .placeit .pi-ep:last-of-type { grid-column: 1 / -1; }
+}
