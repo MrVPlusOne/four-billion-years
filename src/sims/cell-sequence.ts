@@ -1,0 +1,64 @@
+// A tap plays one transition. Continuous play leaves time to read each stop.
+// Switching conditions keeps the same instant in both versions of the story.
+import { animate, button, playButton, reducedMotion, row, segmented } from "./lib";
+import { tr } from "../i18n";
+
+export function cellSequence(
+  host: HTMLElement, choices: [string, string], count: number,
+  draw: (position: number, alternative: boolean) => void,
+) {
+  const ctl = row(host);
+  const still = reducedMotion();
+  let position = 0, goal = 0, hold = 0;
+  let stepping = false, alternative = false;
+  const play = playButton(ctl, false, (running) => {
+    stepping = false;
+    if (running && position === count - 1) reset();
+  });
+  const next = button(ctl, tr("下一步", "Next step"), () => {
+    play.set(false);
+    if (goal === count - 1) return reset();
+    stepping = true;
+    advance();
+  });
+  button(ctl, tr("↺ 重来", "↺ Reset"), () => {
+    play.set(false);
+    reset();
+  });
+  const modes = segmented(ctl, "", choices.map((label, i) => ({ label, value: i === 1 })), false, (value) => {
+    alternative = value;
+    markChoice();
+    draw(position, alternative);
+  });
+  function markChoice() {
+    modes.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === Number(alternative))));
+  }
+  markChoice();
+  function reset() {
+    position = goal = hold = 0;
+    next.textContent = tr("下一步", "Next step");
+    draw(position, alternative);
+  }
+  function advance() {
+    hold = 0;
+    position = goal;
+    goal++;
+    if (goal === count - 1) next.textContent = tr("回到开头", "Start over");
+    if (still) {
+      position = goal;
+      draw(position, alternative);
+      if (goal === count - 1) play.set(false);
+    }
+  }
+  animate(host, (dt) => {
+    if (position < goal && (stepping || play.isPlaying())) {
+      position = Math.min(goal, position + dt / 1.45);
+      draw(position, alternative);
+      if (position === count - 1) play.set(false);
+      return;
+    }
+    if (!play.isPlaying()) return;
+    hold += dt;
+    if (hold >= (still ? 3.6 : 2.2)) advance();
+  });
+}
