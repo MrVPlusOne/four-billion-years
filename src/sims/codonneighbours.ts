@@ -57,11 +57,11 @@ export function mount(el: HTMLElement) {
         if (j === pos) f.line([[x - 5, y + 11], [x + 5, y + 11]], f.accent, 2);
         f.text(v[offset][j], x, y - 1, 16, "center", j === pos ? changed : f.ink);
       }
-      f.text(tr(v[offset + 1], v[offset + 2]), 228, y, 13, "left");
-      if (stop) f.box(310, y - 7, 14, 14, f.ink, 2);
+      f.text(tr(v[offset + 1], v[offset + 2]), 225, y, stop ? 13 : 12, "left", stop ? C.ink : C.muted);
+      if (stop) f.box(307, y - 8, 16, 16, f.ink, 2);
       else {
-        ctx.drawImage(charge === "−" ? negative : charge === "+" ? positive : neutral, 305.5, y - 11.5, 23, 23);
-        label(ctx, charge, 317, y, { size: 15, weight: 600, align: "center", color: charge === "0" ? f.ink : C.card, halo: false });
+        ctx.drawImage(charge === "−" ? negative : charge === "+" ? positive : neutral, 302, y - 13, 26, 26);
+        label(ctx, charge, 315, y, { size: 18, weight: 700, align: "center", color: charge === "0" ? f.ink : C.card, halo: false });
       }
     }
     f.text(tr("＋／−／0  表示侧链电荷     ■  终止", "+ / − / 0   Side-chain charge      ■   Stop"), 170, 223, 13);
