@@ -1,0 +1,266 @@
+// A worked example, not an epidemiological forecast. The two bits describe
+// the left and right slots. Each has either a round or a pointed profile.
+import { tr } from "../i18n";
+import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented } from "./lib";
+import { molecularFigure } from "./molecular-drawing-kit";
+
+const order = [0, 1, 3, 2];
+const common = (round: number) => order[(round + 8) % 4];
+const initial = [0, 1, 0, 3, 2, 0, 1, 0, 0, 3, 0, 1];
+const x = (i: number) => 53 + i % 4 * 78;
+const y = (i: number) => 128 + Math.floor(i / 4) * 67;
+const centre = { align: "center", size: 13, weight: 600, halo: false } as const;
+
+export function mount(el: HTMLElement) {
+  const f = molecularFigure(el, 415, tr(
+    "寄生虫的钥匙跟着常见的锁变。钥匙一旦合适，带这种锁的宿主就会减少。切换池塘，比较洗牌和克隆。",
+    "Parasite keys catch up with common host locks. Once the key fits, hosts with that lock decline. Compare shuffling with cloning.",
+  ));
+  const { host, ctx } = f;
+  const still = reducedMotion();
+  const { lock, key, half } = hardware(ctx);
+  let clones = false, round = 0, phase = 0, progress = 1, hold = 0;
+  let hosts = initial.slice();
+  let losses: number[] = [];
+  let births: { slot: number; kind: number; left: number; right: number }[] = [];
+  const ctl = row(host);
+  const play = playButton(ctl, false, on => {
+    if (on && finished()) reset();
+    if (on && phase === 0) advance();
+  });
+  const next = button(ctl, tr("下一步", "Next step"), () => {
+    play.set(false);
+    if (finished()) reset();
+    else advance();
+  });
+  button(ctl, tr("↺ 重来", "↺ Restart"), () => { play.set(false); reset(); });
+  const modes = segmented(row(host), "", [
+    { label: tr("有性池塘", "Sexual pond"), value: false },
+    { label: tr("克隆池塘", "Clone pond"), value: true },
+  ], false, value => {
+    clones = value;
+    play.set(false);
+    reset();
+  });
+  const out = readout(host);
+  out.setAttribute("aria-live", "polite");
+
+  function finished() {
+    return clones && phase === 2 && progress === 1;
+  }
+
+  function reset() {
+    modes.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(Boolean(i) === clones)));
+    round = 0; phase = 0; progress = 1; hold = 0;
+    hosts = clones ? Array<number>(12).fill(0) : initial.slice();
+    planRound();
+    describe();
+    f.redraw();
+  }
+
+  function planRound() {
+    const matches = hosts.flatMap((kind, i) => kind === common(round) ? [i] : []);
+    // In both ponds five of every six matching hosts are lost. In the
+    // mixed pond each new two-part lock can be assembled from survivors.
+    losses = matches.slice(clones ? 2 : 1);
+    if (clones) { births = []; return; }
+    const survivor = (kind: number) => hosts.findIndex((v, i) => v === kind && !losses.includes(i));
+    // Rotate the illustrative counts 6,3,2,1 into 1,6,3,2.
+    births = [1, 2, 1, 3, 1].map((ahead, i) => {
+      const kind = common(round + ahead);
+      return { slot: losses[i], kind, left: survivor(kind ^ 1), right: survivor(kind ^ 2) };
+    });
+  }
+
+  function advance() {
+    hold = 0;
+    if (phase === 3) {
+      for (const b of births) hosts[b.slot] = b.kind;
+      round++;
+      planRound();
+      phase = 0;
+    } else phase++;
+    progress = phase && !still ? 0 : 1;
+    describe();
+    f.redraw();
+  }
+
+  function describe() {
+    const names = [tr("两个圆口", "two round slots"), tr("左圆右尖", "round then pointed"),
+      tr("左尖右圆", "pointed then round"), tr("两个尖口", "two pointed slots")];
+    const type = names[common(round)];
+    const notes = clones ? [
+      tr("十二把锁一模一样。眼下最多的那种钥匙还打不开它们。", "All twelve locks are alike. The most common key doesn’t fit them yet."),
+      tr("能开这种锁的寄生虫繁殖得快。这把钥匙能打开全家。", "Parasites with a matching key spread. That key fits the whole family."),
+      tr("这一次，十二只里只剩两只，它们的锁还是一样。", "Only two of the twelve hosts remain this time. Both still have the same lock."),
+    ] : [
+      tr(`“${type}”的锁最多，最常见的钥匙还停在上一轮。`, `The commonest lock has ${type}. Most keys still fit last round’s lock.`),
+      tr("能打开这种锁的寄生虫留下更多后代，合适的钥匙多了起来。", "Parasites whose key fits leave more offspring. Their key becomes common."),
+      tr("六只带这种锁的宿主少了五只。别的锁暂时占了便宜。", "Five of the six hosts with that lock are gone. Other locks have an advantage for now."),
+      tr("看两把锁各传下一半。新一代里，另一种锁多了起来。", "Follow one half from each of two locks. A different combination spreads in the next generation."),
+    ];
+    out.textContent = notes[phase];
+    next.disabled = progress < 1;
+    next.textContent = finished() ? tr("再看一次", "Replay") : tr("下一步", "Next step");
+  }
+
+  function draw() {
+    const target = common(round), old = common(round - 1);
+    const fit = phase === 0 ? 0 : phase === 1 ? easeInOut(progress) : 1;
+    const loss = phase < 2 ? 0 : phase === 2 ? easeInOut(progress) : 1;
+    const born = phase === 3 ? easeInOut(progress) : 0;
+    const count = hosts.length - (loss === 1 ? losses.length : 0) + (born === 1 ? births.length : 0);
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, 340, 415);
+    label(ctx, tr("最常见的锁", "Most common lock"), 87, 18, centre);
+    label(ctx, tr("最常见的钥匙", "Most common key"), 249, 18, centre);
+    // Among the seven survivors the next leader already has three hosts.
+    lock(87, 45, !clones && loss === 1 ? common(round + 1) : target, 1.2);
+    ctx.globalAlpha = 1 - fit; key(254, 46, old, 1.2);
+    ctx.globalAlpha = fit; key(254, 46, target, 1.2);
+    ctx.globalAlpha = 1;
+    f.box(10, 71, 320, 218, C.water, 16);
+    label(ctx, tr(`宿主 · ${count} 只`, `${count} hosts`), 22, 88, { weight: 600, halo: false });
+    const keyType = fit < 0.5 ? old : target;
+    const matches = hosts.filter(kind => kind === keyType).length - (loss === 1 ? losses.length : 0);
+    label(ctx, tr(`钥匙能打开 ${matches} 把锁`, `Key fits ${matches} ${matches === 1 ? "lock" : "locks"}`),
+      317, 88, { align: "right", weight: 600, halo: false });
+    hosts.forEach((kind, i) => {
+      const px = x(i), py = y(i);
+      const hit = kind === target, lost = losses.includes(i);
+      if (lost && loss) {
+        ctx.save(); ctx.globalAlpha = 0.6 * loss * (1 - born);
+        ctx.setLineDash([3, 4]); ctx.strokeStyle = C.machine; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(px - 25, py - 12, 50, 24, 7); ctx.stroke(); ctx.restore();
+      }
+      if (lost && loss === 1) return;
+      ctx.globalAlpha = lost ? 1 - loss : 1;
+      lock(px, py, kind, 1);
+      if (kind === old && fit < 1) {
+        ctx.globalAlpha = 1 - fit;
+        key(px, py - 14, kind, 1);
+      }
+      if (hit && fit > 0) {
+        const enter = phase === 1 ? easeInOut((progress - i * 0.022) / 0.75) : 1;
+        ctx.globalAlpha *= enter * (1 - loss);
+        key(px, py - 14 - (1 - enter) * 17, kind, 1);
+      }
+      ctx.globalAlpha = 1;
+    });
+    if (phase === 3) drawBirths();
+    if (clones || phase === 3) drawInheritance();
+    else drawHistory();
+  }
+
+  function drawBirths() {
+    for (const [index, b] of births.entries()) {
+      // Trace one newborn first. The rest settle into the empty places.
+      const move = index ? easeInOut((progress - 0.61) / 0.39) : easeInOut(progress / 0.78);
+      if (!move) continue;
+      for (const side of [0, 1]) {
+        const from = side ? b.right : b.left;
+        const t = index ? 1 : move;
+        const px = x(from) * (1 - t) + x(b.slot) * t;
+        const py = y(from) * (1 - t) + y(b.slot) * t - Math.sin(Math.PI * t) * 17;
+        ctx.globalAlpha = index ? move : 1;
+        half(px, py, b.kind, side, 1);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawInheritance() {
+    if (clones) {
+      label(ctx, tr("克隆把整把锁传下去", "Cloning copies the whole lock"), 170, 312, centre);
+      lock(91, 358, 0, 1.18);
+      arrow(ctx, 130, 358, 195, 332); arrow(ctx, 130, 358, 195, 384);
+      lock(238, 332, 0, 1); lock(238, 384, 0, 1);
+      return;
+    }
+    const { left, right, kind } = births[0];
+    label(ctx, tr("两把锁，各传一半", "One half from each lock"), 170, 310, centre);
+    for (const side of [0, 1]) {
+      const px = side ? 250 : 90, source = hosts[side ? right : left];
+      half(px, 345, source, side, 1.16);
+      ctx.globalAlpha = 0.25; half(px, 345, source, 1 - side, 1.16); ctx.globalAlpha = 1;
+      arrow(ctx, side ? 260 : 80, 363, side ? 192 : 148, 381);
+    }
+    lock(170, 390, kind, 1.15);
+  }
+
+  function drawHistory() {
+    label(ctx, tr("每轮开始时，哪种最多？", "Most common at the start of each round"), 170, 310, centre);
+    label(ctx, tr("锁", "Lock"), 14, 344, { weight: 600, halo: false });
+    label(ctx, tr("钥匙", "Key"), 14, 388, { weight: 600, halo: false });
+    // The last column is now. At the start of a round the parasite
+    // population still mostly carries the key for the previous round.
+    for (let i = 0; i < 5; i++) {
+      const px = 74 + 57 * i, r = round + i - 4;
+      if (i === 4) f.box(px - 26, 324, 52, 79, C.water, 8);
+      lock(px, 344, common(r), 0.74);
+      key(px + 3, 389, common(r - 1), 0.72);
+      if (i < 4) arrow(ctx, px + 8, 356, px + 40, 376, C.inkSoft);
+    }
+  }
+
+  f.drawWith(draw);
+  reset();
+  animate(host, dt => {
+    if (progress < 1) {
+      progress = Math.min(1, progress + dt / (phase === 3 ? 1.35 : 0.8));
+      f.redraw();
+      if (progress === 1) {
+        next.disabled = false;
+        if (finished()) describe();
+      }
+    } else if (play.isPlaying()) {
+      hold += dt;
+      if (finished()) play.set(false);
+      else if (hold >= 2.2) advance();
+    }
+  });
+}
+
+// Cut the same two profiles into the lock and the blade of the key.
+function hardware(ctx: CanvasRenderingContext2D) {
+  const slot = (x: number, pointed: boolean) => {
+    ctx.lineTo(x - 8, -12);
+    if (pointed) { ctx.lineTo(x, 1); ctx.lineTo(x + 8, -12); }
+    else { ctx.lineTo(x - 8, -9); ctx.arc(x, -9, 8, Math.PI, 0, true); ctx.lineTo(x + 8, -12); }
+  };
+  const rim = mix(C.selfish, C.ink, 0.3);
+  const metal = [C.membrane, C.energy, C.selfish].map(color => {
+    const g = ctx.createLinearGradient(0, -12, 0, 12);
+    g.addColorStop(0, mix(color, C.paper, 0.55));
+    g.addColorStop(0.36, color); g.addColorStop(0.8, mix(color, C.ink, 0.13));
+    g.addColorStop(1, mix(color, C.ink, 0.36));
+    return g;
+  });
+  function half(x: number, y: number, kind: number, side: number, scale: number) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+    ctx.translate(side ? 12.5 : -12.5, 0);
+    const point = (kind >> (1 - side)) & 1;
+    ctx.beginPath(); ctx.moveTo(-12, -12); slot(0, Boolean(point));
+    ctx.lineTo(12, -12); ctx.lineTo(12, 7); ctx.quadraticCurveTo(12, 12, 7, 12);
+    ctx.lineTo(-7, 12); ctx.quadraticCurveTo(-12, 12, -12, 7); ctx.closePath();
+    ctx.fillStyle = metal[point]; ctx.fill();
+    ctx.lineWidth = 1.2; ctx.strokeStyle = C.inkSoft; ctx.stroke();
+    ctx.strokeStyle = C.paper; ctx.globalAlpha *= 0.58;
+    ctx.beginPath(); ctx.moveTo(-8, 6); ctx.lineTo(8, 6); ctx.stroke();
+    ctx.restore();
+  }
+  function lock(x: number, y: number, kind: number, scale: number) {
+    half(x, y, kind, 0, scale); half(x, y, kind, 1, scale);
+  }
+  function key(x: number, y: number, kind: number, scale: number) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.translate(0, 14);
+    ctx.beginPath(); ctx.moveTo(-27, -12);
+    slot(-12.5, Boolean(kind & 2)); slot(12.5, Boolean(kind & 1));
+    ctx.lineTo(23, -12); ctx.lineTo(23, -18); ctx.lineTo(-27, -18);
+    ctx.arc(-34, -15, 7.6, -0.4, 0.4, true); ctx.closePath();
+    ctx.moveTo(-31, -15); ctx.arc(-34, -15, 3, 0, 2 * Math.PI);
+    ctx.fillStyle = metal[2]; ctx.fill("evenodd");
+    ctx.strokeStyle = rim; ctx.lineWidth = 1.3; ctx.stroke();
+    ctx.restore();
+  }
+  return { lock, key, half };
+}
