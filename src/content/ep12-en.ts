@@ -96,15 +96,15 @@ ${bet(
 <p>Back in the 1970s the British epidemiologist Richard Peto had already noticed the oddity: across species, cancer risk does not rise with body size. It is called Peto's paradox.</p>`,
 )}
 <p>Part of the elephant's secret lies with that guardian. The human genome has one copy of ${P53()} (one on each of a pair of chromosomes). The African elephant has twenty: one original and nineteen extra copies, made long ago when an RNA copy of p53 was copied back into DNA and pasted into the genome, then duplicated again and again. Copying back into DNA is exactly the trick of episode 1's ${TRANSPOSON()}. When an elephant cell's DNA is damaged, it is more ready than a human cell to start the ${APOPTOSIS()}: better to sacrifice the cell than to risk a repair.</p>
-${sim("peto", "A schematic model. A cell goes rogue only after picking every one of its locks in turn; the chance rises with the number of cells and much more steeply with lifespan. Calibrated so that a person, with five locks, has a lifetime risk of about 25%; then see the other animals, as if their cells were as easy to control as ours.")}
-<p>Start with "5 (us)": if elephant cells were as easy to keep in line as ours, this sum says nearly every elephant would die of cancer, not to mention whales. Give them one more lock, choose 6, and the elephant's risk drops to about what has been measured. How many more would a whale need to reach two hundred?</p>
+${sim("peto", "A schematic model. A cell goes rogue only after picking every one of its locks in turn; the chance rises with the number of cells and much more steeply with lifespan. Calibrated so that a person, with four locks (as in the tissue model above), has a lifetime risk of about 25%; then see the other animals, as if their cells were as easy to control as ours.")}
+<p>Start with "4 (us)": if elephant cells were as easy to keep in line as ours, this sum says nearly every elephant would die of cancer, not to mention whales. Give them one more lock, choose 5, and the elephant's risk drops close to what has been measured. How many more would a whale need to reach two hundred?</p>
 <p>A rule is hiding here: <strong>every time a lineage of animals grows bigger or longer-lived, its body has to tighten its control over its cells by another notch.</strong> Elephants use extra copies of p53; other large animals probably have their own ways, still being worked out. The defences have costs, so a mouse that lives two or three years can do without such strict ones: lab mice that reach old age very often have tumours.</p>`,
     },
     {
       title: "Pure information",
       html: `
 <p>Cells can betray the body. And inside the cells there are even smaller replicators.</p>
-<p>A virus is little more than a piece of information wrapped in a coat: a handful to a few hundred ${GENE()}, with no ribosomes and no batteries of its own. It gets into a cell and hands over its genes, and the cell, following episode 4's lookup table, builds its parts and copies its genome, until hundreds or thousands of new viruses burst out. In episode 1's terms, <strong>a virus is the purest of replicators: it does nothing except get itself copied.</strong></p>
+<p>A virus is little more than a piece of information wrapped in a coat: a handful to more than a thousand ${GENE()}, with no ribosomes and no batteries of its own. It gets into a cell and hands over its genes, and the cell, following episode 4's lookup table, builds its parts and copies its genome, until hundreds or thousands of new viruses burst out. In episode 1's terms, <strong>a virus is the purest of replicators: it does nothing except get itself copied.</strong></p>
 ${bet(
   "ocean",
   "A millilitre of seawater is about twenty drops. Roughly how many viruses does it hold?",
@@ -159,7 +159,7 @@ ${story(
 <p>The theory dares to make a prediction: the fewer accidental deaths a species suffers, the more slowly it should age.</p>
 ${bet(
   "opossum",
-  "Off the coast of Georgia in the United States is a small island where, for four or five thousand years, there have been almost no predators big enough to eat opossums. In 1993 a researcher put radio collars on opossums on the island and on the mainland and followed each one until it died. What happened on the island?",
+  "Off the coast of Georgia in the United States is a small island where, for four or five thousand years, there have been almost no predators big enough to eat opossums. A study published in 1993 put radio collars on opossums on the island and on the mainland and followed each one until it died. What happened on the island?",
   [
     { label: "Same as the mainland: ageing is wear and tear, predators or not", reply: "If ageing were just parts wearing out, that's what you'd expect. But…" },
     { label: "They aged more slowly", reply: "You called it." },
@@ -180,7 +180,7 @@ ${bridge(
     title: "Traitors at every level",
     html: `
 <p>Look back over this episode: viruses inside cells, jumping DNA inside genomes, rogue cells inside bodies, ageing between a body and its offspring. At every level some members want to copy themselves a little more, and at every level there are ways to rein them in: a membrane, mitochondria passed down only from the mother, checkpoints, self-destruct programmes, an immune system. None of them settles things for good. The conflict never ends; it is only kept in check. Now and then it isn't, and you get a devil with a tumour on its face.</p>
-<p>From that soup four billion years ago to here, this course has used only a dozen or so building blocks, adding one per episode. They are also the tools people work with today: the tools that cut DNA, that deliver messenger RNA, that predict a protein's shape, all come apart into these same blocks.</p>
+<p>From that soup four billion years ago to here, this course has used only a dozen or so building blocks, adding one per episode. The newest-sounding techniques of today, cutting DNA, delivering messenger RNA, predicting a protein's shape, also come apart into these same blocks.</p>
 <p>Copying, diffusion, batteries, lookup tables, folding, switches, mergers, shuffling, parallel local rules, learning: today people have learned to use these primitives as tools. The last episode: <strong>Reading Today from First Principles</strong>.</p>`,
   },
 
