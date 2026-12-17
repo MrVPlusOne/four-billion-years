@@ -7,7 +7,7 @@ export function mount(el: HTMLElement) {
   const play = playButton(row(f.host));
   const out = readout(f.host);
   const labels = [tr("食物的电子", "From food"), "I", "III", "IV", "O₂"];
-  const xs = [28, 102, 171, 240, 309];
+  const xs = [45, 102, 171, 240, 309];
   const ys = [43, 74, 105, 136, 155];
   let time = 0;
   let last = -1;
