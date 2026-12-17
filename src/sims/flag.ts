@@ -179,9 +179,9 @@ export function mount(el: HTMLElement): void {
       ctx.fillStyle = colour(level[c]);
       ctx.fillRect(left + c * cw + 0.6, bandTop, Math.max(1, cw - 1.2), bandH);
     }
-    ctx.fillStyle = "rgba(122,90,10,0.55)";
+    ctx.fillStyle = "rgba(40,28,0,0.6)";
     const sx = (right - left) / len;
-    for (let i = 0; i < n; i++) ctx.fillRect(left + xs[i] * sx - 0.9, bandTop + ys[i] * bandH - 0.9, 1.8, 1.8);
+    for (let i = 0; i < n; i++) ctx.fillRect(left + xs[i] * sx - 1, bandTop + ys[i] * bandH - 1, 2, 2);
     ctx.restore();
     ctx.strokeStyle = css("--ink-soft");
     ctx.lineWidth = 1.5;
