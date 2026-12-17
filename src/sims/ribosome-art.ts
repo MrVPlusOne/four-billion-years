@@ -11,11 +11,10 @@ type Figure = ReturnType<typeof molecularFigure>;
 // anticodon positions directly over the three bases they recognise.
 const elbow = new Path2D("M10 17 L-16 30 Q-23 34 -15 39 L-2 45 Q2 47 1 60");
 const loop = new Path2D("M-10 27 C-20 11 -33 34 -18 35 M-10 42 C-19 49 -12 58 -3 53");
-export function foldedCarrier(f: Figure, footX: number, footY: number, tipX: number, tipY: number, width: number) {
+export function foldedCarrier(ctx: CanvasRenderingContext2D, footX: number, footY: number, tipX: number, tipY: number, width: number) {
   // Anchor the two ends independently: the top pivots while the three
   // letters at the bottom stay paired to the same codon. A negative width
   // turns the elbow the other way in the cutaway.
-  const { ctx } = f;
   ctx.save();
   ctx.translate(footX, footY);
   ctx.transform(width, 0, (10 * width + footX - tipX) / 43, (footY - tipY) / 43, 0, 0);
@@ -30,11 +29,11 @@ export function foldedCarrier(f: Figure, footX: number, footY: number, tipX: num
     ctx.restore();
     ctx.lineWidth = 12; ctx.strokeStyle = C.inkSoft; ctx.stroke(elbow);
   }
-  ctx.lineWidth = 4; ctx.strokeStyle = f.blue; ctx.stroke(loop);
+  ctx.lineWidth = 4; ctx.strokeStyle = C.membrane; ctx.stroke(loop);
   ctx.lineWidth = 11; ctx.stroke(elbow);
   ctx.lineWidth = 6.2; ctx.strokeStyle = C.water; ctx.stroke(elbow);
   ctx.lineCap = "butt"; ctx.setLineDash([1.6, 3.1]);
-  ctx.lineWidth = 5; ctx.strokeStyle = f.blue; ctx.stroke(elbow);
+  ctx.lineWidth = 5; ctx.strokeStyle = C.membrane; ctx.stroke(elbow);
   ctx.restore();
 }
 

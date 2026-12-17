@@ -268,7 +268,7 @@ function strip(f: Figure, { seq, codons }: ReturnType<typeof reading>, { index, 
 function carrier(f: Figure, x: number, dy: number, offset: number, word: string, loaded: boolean, active: boolean) {
   const y = tipY + dy;
   if (loaded) f.line([[x + offset, y], [x + offset, y + 19]], f.blue, 3);
-  foldedCarrier(f, x, y + 60, x + offset, y + 17, 1);
+  foldedCarrier(f.ctx, x, y + 60, x + offset, y + 17, 1);
   f.box(x - 31, y + 58, 62, 26, C.water, 11);
   for (let j = 0; j < 3; j++) {
     const bx = x + (j - 1) * pitch;
