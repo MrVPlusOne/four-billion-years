@@ -116,7 +116,7 @@ ${sim("germinal", "A schematic model. The lock is a small patch of the intruder'
 <p>Make enough keys at random and a few are bound to fit your own front door. Take the ${TCELL()} that gives a B cell permission to go on living. Its own key is assembled at random too. What keeps it from turning on you?</p>
 <p>In episode 10, the pancreas released insulin when your blood sugar rose after a meal. Yet a long way from the pancreas, tucked behind your breastbone, some cells make a tiny bit of insulin too. They’re in the ${THYMUS()}, where young T cells grow up.</p>
 <details class="story">
-<summary style="cursor:pointer">Why would the thymus make insulin? Who might need a look at that tiny sample?</summary>
+<summary style="cursor:pointer;margin-bottom:10px">Why would the thymus make insulin? Who might need a look at that tiny sample?</summary>
 <p>A T cell that’s never been outside the thymus. If it’s going to overreact to a scrap of insulin, you’d like to find out while it’s still there.</p>
 <p>Cells in the thymus also make ${PROTEIN()}s peculiar to the eye, the thyroid and other organs. Fragments displayed on cell surfaces make up a catalogue of “self”.</p>
 <p>Remember the gene switches of episode 6? One called AIRE turns on many genes that would usually be silent here. When it fails, the immune system can attack several organs at once.</p>

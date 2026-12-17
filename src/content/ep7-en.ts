@@ -141,7 +141,7 @@ ${bet(
 )}
 <p>Look back at the family tree we started with. An egg carries hundreds of thousands of copies of mitochondrial DNA. Sperm carry mitochondria too, but children normally inherit theirs from the egg. Prince Philip could help identify the Tsarina’s bones. His son Charles got his mitochondria from Elizabeth.</p>
 <details class="story">
-<summary style="cursor:pointer">Why would a maize breeder welcome a plant with no pollen?</summary>
+<summary style="cursor:pointer;margin-bottom:10px">Why grow maize that makes no pollen?</summary>
 <p>Maize mitochondria travel in the egg. Pollen is usually a dead end for them. Some carry a gene that stops pollen developing, while the plant can still set seed. Genes in the nucleus have evolved that restore pollen fertility. Two sets of genes, playing tug of war in one plant.</p>
 <p>To grow hybrid seed, breeders need the mother plants to receive pollen only from the chosen fathers. Workers used to walk the rows pulling off the mothers’ tassels by hand. A mother plant that made no pollen saved them the job.</p>
 <p>By 1970 more than 85% of US hybrid maize carried the same strain of these mitochondria. The very protein that disrupted pollen development also made the plants vulnerable to a fungal toxin. That summer, southern corn leaf blight swept across the country, cutting the US maize harvest by about 15%.</p>
