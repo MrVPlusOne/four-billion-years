@@ -127,7 +127,7 @@ function cellTiles(): HTMLCanvasElement {
       const a = 6 * Math.sin(9 * j);
       const b = 5 * Math.cos(11 * j);
       const fill = c.createRadialGradient(-9, -10, 1, -4, -5, 30);
-      fill.addColorStop(0, mix(color, C.card, hits < 2 ? 0.8 : 0.45));
+      fill.addColorStop(0, mix(color, C.paper, hits < 2 ? 0.8 : 0.45));
       fill.addColorStop(0.74, [mix(C.ok, C.water, 0.59), mix(C.energy, C.paper, 0.47),
         mix(C.selfish, C.energy, 0.65), C.selfish, mix(C.selfish, C.ink, 0.42)][hits]);
       fill.addColorStop(1, mix(color, C.ink, hits < 3 ? 0.08 : 0.4));
@@ -147,7 +147,7 @@ function cellTiles(): HTMLCanvasElement {
       c.translate(a * 0.6, b * 0.5);
       c.beginPath();
       c.ellipse(0, 0, hits ? 15.6 : 9.5, hits ? 15.6 : 8, j, 0, Math.PI * 2);
-      c.fillStyle = [mix(C.ok, C.water, 0.3), mix(C.energy, C.card, 0.39),
+      c.fillStyle = [mix(C.ok, C.water, 0.3), mix(C.energy, C.paper, 0.39),
         mix(C.selfish, C.energy, 0.63), mix(C.selfish, C.ink, 0.22), mix(C.selfish, C.ink, 0.67)][hits];
       c.fill();
       c.fillStyle = hits > 2 ? C.card : C.inkSoft;

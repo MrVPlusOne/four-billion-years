@@ -40,7 +40,8 @@ export function vesicle(c: CanvasRenderingContext2D, x: number, y: number, r: nu
   c.stroke();
   c.beginPath();
   c.arc(0, 0, 0.84, 3.55, 4.6);
-  c.strokeStyle = C.card + "de";
+  c.strokeStyle = C.card;
+  c.globalAlpha *= 0.87;
   c.lineWidth = 0.085;
   c.lineCap = "round";
   c.stroke();
