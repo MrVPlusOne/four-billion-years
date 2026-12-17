@@ -60,7 +60,7 @@ export function mount(el: HTMLElement): void {
   // Keep the two related sliders side by side, with values above the tracks.
   for (const input of ranges.querySelectorAll("input")) {
     input.parentElement!.style.cssText = "display:grid;grid-template-columns:1fr auto;row-gap:0;flex:1;min-width:0";
-    input.style.cssText = "grid-row:2;grid-column:1/-1;width:100%;min-width:0";
+    input.style.cssText = "grid-row:2;grid-column:1/-1;width:100%;min-width:0;margin:0";
     (input.nextElementSibling as HTMLElement).style.minWidth = "0";
   }
   const out = readout(host);

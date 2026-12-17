@@ -34,11 +34,6 @@ export function mount(el: HTMLElement): void {
   let gain = 1;
   let delay = 0;
   let body: Body = "healthy";
-  button(ctl, tr("加餐", "Eat"), () => {
-    meals.push(t);
-    play.set(true);
-    draw();
-  }, "btn-primary");
   const modes = segmented(ctl, "", [
     { label: tr("健康", "Healthy"), value: "healthy" as Body },
     { label: tr("1 型", "Type 1"), value: "type1" as Body },
@@ -47,6 +42,12 @@ export function mount(el: HTMLElement): void {
   modes.buttons[0].parentElement!.style.flex = "1 1 180px";
   const ranges = row(host);
   ranges.style.alignItems = "end";
+  ranges.style.columnGap = "10px";
+  button(ranges, tr("加餐", "Eat"), () => {
+    meals.push(t);
+    play.set(true);
+    draw();
+  }, "btn-primary");
   slider(ranges, {
     label: tr("力度", "Strength"),
     min: 0.3,
@@ -68,7 +69,7 @@ export function mount(el: HTMLElement): void {
   // Keep the two related sliders side by side, with values above the tracks.
   for (const input of ranges.querySelectorAll("input")) {
     input.parentElement!.style.cssText = "display:grid;grid-template-columns:1fr auto;row-gap:0;flex:1;min-width:0";
-    input.style.cssText = "grid-row:2;grid-column:1/-1;width:100%;min-width:0";
+    input.style.cssText = "grid-row:2;grid-column:1/-1;width:100%;min-width:0;margin:0";
     (input.nextElementSibling as HTMLElement).style.minWidth = "0";
   }
   const out = readout(host);
@@ -136,6 +137,7 @@ export function mount(el: HTMLElement): void {
     const lower = h - 33;
     const insTop = bottom + 43;
     label(ctx, tr("起作用的胰岛素 · 相对量", "Active insulin · relative"), 13, bottom + 24, { weight: 600 });
+    label(ctx, `${Ie.toFixed(1)}×`, right, bottom + 24, { weight: 600, align: "right" });
     ctx.strokeStyle = C.machine;
     ctx.setLineDash([3, 4]);
     for (const m of meals) {
@@ -176,7 +178,7 @@ export function mount(el: HTMLElement): void {
     const state = G < 3.9 ? tr("低于绿带", "below the band") : G > 7.8 ? tr("高于绿带", "above the band") : tr("在绿带内", "in the band");
     const action = body === "type1" ? tr("胰岛素分泌极少", "Very little insulin is released")
       : body === "type2" ? tr("胰岛素敏感度只有平时的三成", "Insulin sensitivity is 30% of normal")
-      : t === meals[meals.length - 1] ? tr("糖开始进入血液", "Sugar starts entering the blood")
+      : t - meals[meals.length - 1] < 8 ? tr("糖开始进入血液", "Sugar starts entering the blood")
       : G > 5.1 ? tr("胰岛素促进糖的储存", "Insulin helps store sugar") : G < 4.9 ? tr("肝脏释放糖", "The liver releases sugar") : tr("加餐，观察两条曲线", "Try a meal and watch both curves");
     const text = `${G.toFixed(1)} mmol/L · ${state} · ${action}`;
     if (text !== last) out.textContent = last = text;

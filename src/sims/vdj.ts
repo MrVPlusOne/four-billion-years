@@ -188,7 +188,9 @@ export function mount(el: HTMLElement): void {
       ctx.stroke();
     }
     const edit = tr(`添 ${letters} · 删 ${removed} · 净增减 ${signed(net)}`, `+${letters} added  −${removed} cut  ·  net ${signed(net)}`);
-    const verdict = cur.ok ? tr("读框对齐", "In frame") : tr("读框错位", "Frame shifted");
+    const verdict = cur.ok
+      ? tr("净增减是 3 的倍数，读框对齐", "Multiple of 3 · in frame")
+      : tr("净增减不是 3 的倍数，读框错位", "Not a multiple of 3 · frame shifted");
     const summary = page === 0 ? `V${cur.v + 1}   +   D${cur.d + 1}   +   J${cur.j + 1}`
       : page === 1 ? tr("两处接头", "Two junctions") : edit;
     label(ctx, summary, w / 2, geneY + 34, { align: "center", weight: 600 });
@@ -199,11 +201,15 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr("保留的抗体", "Antibodies kept"), 13, gy + 4, { weight: 600 });
     label(ctx, tr(`${good} / ${made} 次`, `${good} / ${made} ${made === 1 ? "join" : "joins"}`), w - 13, gy + 4, { align: "right" });
     const slots = Math.floor((w - 24) / 34);
+    const newest = Math.min(gallery.length, slots) - 1;
     for (let i = 0; i < slots; i++) {
       const b = gallery[Math.max(0, gallery.length - slots) + i];
       const cx = 12 + (i + 0.5) * (w - 24) / slots;
-      if (b) antibody(ctx, cx, gy + 35, 19, b);
-      else {
+      if (b) {
+        const entering = !still && i === newest && page === 3 && cur.ok;
+        const k = entering ? easeInOut((phase - 3) / 0.4) : 1;
+        antibody(ctx, cx, gy + 35 - 18 * (1 - k), 19 * k, b);
+      } else {
         ctx.strokeStyle = C.line;
         ctx.lineWidth = 1.5;
         circle(ctx, cx, gy + 37, 13);

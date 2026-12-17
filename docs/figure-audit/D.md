@@ -2,19 +2,19 @@
 
 Scores describe the original figures, on the [visual guide](../VISUAL-STYLE.md) scale of 1 to 5. I checked Chinese and English at 390 and 1280 px, including playback and alternative settings. The original 390 px performance check at 4× CPU throttling measured 33.3–33.4 ms at the 95th percentile for the Turing field, digits and vessels, and 16.7–16.8 ms for the others. The stock check leaves button-triggered figures idle.
 
-| Episode and figure | Clarity | Process | Accuracy | Craft | Phone | Motion | Performance | Consistency | Main issue |
-|---|---|---|---|---|---|---|---|---|---|
-| 9 · Organizer | 3 | 4 | 4 | 2 | 3 | 3 | 5 | 3 | The belly arrow points away and the graft gets lost in transit. |
-| 9 · French flag | 3 | 4 | 4 | 3 | 3 | 2 | 4 | 3 | The dots hide the blue region, the white bars vanish and high doses obscure the labels. |
-| 9 · Turing field | 4 | 4 | 4 | 3 | 3 | 3 | 4 | 3 | The field is blurred and the key disappears on phones. |
-| 9 · Angelfish | 4 | 4 | 4 | 2 | 3 | 3 | 4 | 3 | Small oval fish have seams in the stripes and counts far from the comparison. |
-| 9 · Hox | 3 | 3 | 4 | 2 | 2 | 3 | 4 | 2 | Wing pairs overlap and the gene names are tiny. |
-| 9 · Digits | 3 | 4 | 3 | 3 | 3 | 3 | 4 | 3 | Dots at the wrist also disappear. The same drawing could imply five duck toes. |
-| 10 · Beetle | 3 | 3 | 2 | 2 | 2 | 3 | 5 | 3 | Overlapping tubes leave a pink ring at 100%. The cut is detached from the leg. |
-| 10 · Scaling | 3 | 3 | 3 | 2 | 3 | 3 | 5 | 3 | One silhouette stands for every mass. Lifespan text overlaps the number. |
-| 10 · Vessels | 3 | 4 | 4 | 3 | 3 | 3 | 4 | 3 | The label covers the root, dots dominate the branches and a timer erases the result. |
-| 10 · Blood sugar | 3 | 3 | 3 | 2 | 2 | 3 | 5 | 3 | Insulin seems to use glucose units. A future meal appears early. English controls overflow by 17 px. |
-| 11 · V(D)J | 2 | 3 | 3 | 2 | 2 | 2 | 5 | 3 | Blank start, floating loops and a collision between descending pieces and text. |
-| 11 · Germinal centre | 3 | 3 | 3 | 3 | 3 | 3 | 5 | 3 | Selection is hard to follow. Round 60 freezes before the winners settle. |
-| 11 · Nerve impulse | 3 | 3 | 2 | 2 | 2 | 3 | 4 | 3 | The probe falls under a sheath. Arrival depends on screen width. |
-| 11 · Bell and food | 3 | 3 | 4 | 2 | 3 | 3 | 4 | 3 | Labels break the connections and the threshold is only a number. |
+| Episode and figure | Clarity | Process | Accuracy | Craft | Phone | Motion | Performance | Consistency | What got in the way | What changed |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 9 · Organizer | 3 | 4 | 4 | 2 | 3 | 3 | 5 | 3 | The belly arrow points away and the graft gets lost in transit. | Track the pale patch into the rod inside the second body. Four stages and a choice of graft let the reader compare both outcomes at the same moment. |
+| 9 · French flag | 3 | 4 | 4 | 3 | 3 | 2 | 4 | 3 | The dots hide the blue region, the white bars vanish and high doses obscure the labels. | Separate the sampled molecules, colour strip and concentration bars while keeping each cell aligned. Outline white bars, name the three bands and cap the visible particles. |
+| 9 · Turing field | 4 | 4 | 4 | 3 | 3 | 3 | 4 | 3 | The field is blurred and the key disappears on phones. | Use a permanent light-to-dark scale, interpolate the field before colouring it, add pause and keyboard seeding and decouple simulation speed from refresh rate. |
+| 9 · Angelfish | 4 | 4 | 4 | 2 | 3 | 3 | 4 | 3 | Small oval fish have seams in the stripes and counts far from the comparison. | Give the pair fins, gills and continuous stripe edges, count stripes beside each fish and reuse simulation buffers. Only the lower pattern is recomputed. |
+| 9 · Hox | 3 | 3 | 4 | 2 | 2 | 3 | 4 | 2 | Wing pairs overlap and the gene names are tiny. | Space out the anatomy, fan the two pairs of veined wings apart, mark changes to the genes and give new ribs stronger outlines. Stop redrawing when the switch settles. |
+| 9 · Digits | 3 | 4 | 3 | 3 | 3 | 3 | 4 | 3 | Dots at the wrist also disappear. The same drawing could imply five duck toes. | Batch stationary cells, keep the wrist and show shrinking cells breaking into packets. Compare webbing at the same stage and identify the five rays as a common diagram. |
+| 10 · Beetle | 3 | 3 | 2 | 2 | 2 | 3 | 5 | 3 | Overlapping tubes leave a pink ring at 100%. The cut is detached from the leg. | Trace a leg to an enlarged section with one equal-area circle for all the air tubes. Its radius scales with the square root of the fraction, all the way to 100%. |
+| 10 · Scaling | 3 | 3 | 3 | 2 | 3 | 3 | 5 | 3 | One silhouette stands for every mass. Lifespan text overlaps the number. | Use mass reference silhouettes and a contracting heart. Mark the mouse value on each log scale, separate labels from values and disclose the animated rate cap. |
+| 10 · Vessels | 3 | 4 | 4 | 3 | 3 | 3 | 4 | 3 | The label covers the root, dots dominate the branches and a timer erases the result. | Draw open rings ahead of the growing tips and solid dots behind. Move the key outside the field and hold the final network with its coverage and area estimates. |
+| 10 · Blood sugar | 3 | 3 | 3 | 2 | 2 | 3 | 5 | 3 | Insulin seems to use glucose units. A future meal appears early. English controls overflow by 17 px. | Align separate sugar and insulin traces to the meal time. Bound history, show the current values and place both sliders together. Meals come from the reader. |
+| 11 · V(D)J | 2 | 3 | 3 | 2 | 2 | 2 | 5 | 3 | Blank start, floating loops and a collision between descending pieces and text. | Connect each library to its chosen piece. Let the reader step through the two loops, edits and reading-frame check, then count and collect successful joins. |
+| 11 · Germinal centre | 3 | 3 | 3 | 3 | 3 | 3 | 5 | 3 | Selection is hard to follow. Round 60 freezes before the winners settle. | Separate the daughters, mark mutations and fit positions, and settle 50 winners before updating the curves. Add one-round stepping and stop after round 60. |
+| 11 · Nerve impulse | 3 | 3 | 2 | 2 | 2 | 3 | 4 | 3 | The probe falls under a sheath. Arrival depends on screen width. | Use the same six internodes on every screen. Show the current under the wraps, distinguish ion directions by shape and name the peaks beside their traces. |
+| 11 · Bell and food | 3 | 3 | 4 | 2 | 3 | 3 | 4 | 3 | Labels break the connections and the threshold is only a number. | Move weights off the curved paths, draw the two stimuli and show the actual received sum against the firing threshold, separate from the newly learned weight. |

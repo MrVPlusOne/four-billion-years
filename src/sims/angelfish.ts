@@ -36,6 +36,7 @@ export function mount(el: HTMLElement): void {
   let v: number[] = [];
   let young: number[] = [];
   let clock = 0;
+  let carry = 0;
   let un: number[] = [];
   let vn: number[] = [];
   let last = "";
@@ -64,7 +65,7 @@ export function mount(el: HTMLElement): void {
     un.length = vn.length = START;
     relax(12000);
     young = u.slice();
-    clock = 0;
+    clock = carry = 0;
   }
   const body = new Path2D("M 0 -6 C 20 -18 34 -28 60 -24 Q 84 -21 96 -6 L 101 -2 L 99 0 L 101 2 C 82 25 53 34 24 17 L 0 6 Z");
   const fin = new Path2D("M 5 -8 Q 8 -21 3 -29 C 32 -27 54 -36 77 -19 L 39 -7 Z");
@@ -141,7 +142,9 @@ export function mount(el: HTMLElement): void {
       const next = i < pattern.length && pattern[i] > STRIPE;
       if (prev === next) continue;
       const k = i === 0 || i === pattern.length ? i : i - 0.5 + (STRIPE - pattern[i - 1]) / (pattern[i] - pattern[i - 1]);
-      const at = 99 * k / pattern.length;
+      // End the pattern at the gill. Even a new stripe at the rightmost
+      // cell must be visible instead of vanishing into the eye or mouth.
+      const at = 2 + 71 * k / pattern.length;
       if (next) { from = at; continue; }
       ctx.beginPath();
       ctx.moveTo(from, -26);
@@ -175,7 +178,6 @@ export function mount(el: HTMLElement): void {
   }
 
   reset();
-  let carry = 0;
   animate(host, (dt) => {
     if (!play.isPlaying()) return;
     carry += dt * STEPS_PER_SECOND;

@@ -23,6 +23,7 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.58, 450, () => draw(), 1.36);
   const ctl = row(host);
+  ctl.style.columnGap = "6px";
   const play = playButton(ctl, true);
   let lenCm = 2;
   let o2 = 21;
@@ -99,7 +100,7 @@ export function mount(el: HTMLElement): void {
     ctx.beginPath();
     ctx.moveTo(px, py);
     if (narrow) {
-      ctx.lineTo(jx + R + 16, h * 0.55);
+      ctx.lineTo(jx + R + 41, py + 11);
       ctx.lineTo(jx + R * 0.79, jy - R * 0.65);
     } else ctx.lineTo(jx - R * 0.72, jy + R * 0.72);
     ctx.stroke();
