@@ -767,6 +767,18 @@ strong {
   position: relative;
 }
 
+/* Touch screens: every figure control is at least 40 px tall (docs/VISUAL-STYLE.md). */
+@media (pointer: coarse) {
+  .sim .btn,
+  .sim .segmented button,
+  .sim .pi-ep {
+    min-height: 40px;
+  }
+  .sim .slider input {
+    height: 40px;
+  }
+}
+
 .readout {
   margin-top: 8px;
   font-size: 14px;
