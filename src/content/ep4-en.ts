@@ -99,7 +99,7 @@ ${bet(
     { label: "All three", reply: "You called it. Even when the amino acid changes, the negative charge survives." },
   ],
   `<p>All three. GAG still calls for glutamate, changing nothing at all. GAC and GAU call for aspartate, whose side chain is slightly shorter than glutamate's, yet still negatively charged.</p>
-${sim("codonneighbours", "The small labels name the amino acids. For now, compare just one property, the charge on each side chain (+, − or 0). A square means stop.")}`,
+${sim("codonneighbours", "The small labels name the amino acids. You don't need to remember them. For now, compare just one property, the charge on each side chain (+, − or 0). A square means stop.")}`,
 )}
 <p>Across the standard genetic code, this kind of cushion shows up again and again. Changing the third letter often gives the exact same amino acid; even when the amino acid changes, neighbouring codons tend to code for amino acids of similar size or chemical character. That often softens the blow of a single-letter slip. It is not foolproof, of course: changing the first or second letter can flip a charge from negative to positive or turn a codon into a stop signal that cuts the chain short, and even a tiny change in side-chain length can ruin a tight spot inside a protein.</p>
 <p>How unusual is this layout? In 1998, the British biologists Stephen Freeland and Laurence Hurst shuffled the table at random into a million fake codes and compared the average damage each one suffered from a one-letter misreading. Under their scoring method, only about one fake table in a million buffered errors better than the real genetic code.</p>
@@ -131,7 +131,7 @@ ${sim("trnaproof", "A hundred matches (circles) and a hundred near-matches (squa
       title: "Inside a machine that makes protein",
       html: `
 <p>Look inside the ribosome as it reads UAU, the third word on our original strip. Two ${adaptor()}s sit side by side. The one on the left holds a short chain of methionine (Met) and alanine (Ala). The one on the right has just brought tyrosine (Tyr).</p>
-${sim("ribosomereader", "Inside the ribosome, follow the two blue carriers up from the messenger RNA to where the chain meets the new amino acid.", { view: "interior" })}
+${sim("ribosomereader", "A schematic cutaway of the ribosome. Follow the two blue carriers up from the messenger RNA to where the chain meets the new amino acid.", { view: "interior" })}
 <p>When the two tips meet, a ${peptide()} forms between alanine and tyrosine. Now the whole chain hangs from the right carrier, and the left one is empty.</p>
 <p>In a cell, almost every enzyme that speeds up a chemical reaction is a protein. Now look right at the tiny pocket where those two ends meet.</p>
 ${bet(
