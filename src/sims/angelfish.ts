@@ -70,7 +70,29 @@ export function mount(el: HTMLElement): void {
   const body = new Path2D("M 0 -6 C 20 -18 34 -28 60 -24 Q 84 -21 96 -6 L 101 -2 L 99 0 L 101 2 C 82 25 53 34 24 17 L 0 6 Z");
   const fin = new Path2D("M 5 -8 Q 8 -21 3 -29 C 32 -27 54 -36 77 -19 L 39 -7 Z");
   const tail = new Path2D("M 3 -5 Q -5 -8 -19 -18 Q -24 0 -19 18 Q -5 8 3 5 Z");
-  const back = mix(C.ink, C.membrane, 0.53);
+  const back = s.ctx.createLinearGradient(0, -26, 0, 26);
+  back.addColorStop(0, C.ink);
+  back.addColorStop(0.22, mix(C.ink, C.membrane, 0.75));
+  back.addColorStop(0.5, C.membrane);
+  back.addColorStop(0.77, mix(C.membrane, C.ink, 0.35));
+  back.addColorStop(1, mix(C.membrane, C.water, 0.53));
+  const rays = s.ctx.createLinearGradient(0, -30, 0, -8);
+  rays.addColorStop(0, C.energy);
+  rays.addColorStop(0.13, C.membrane);
+  rays.addColorStop(1, C.ink);
+  const scales = new Path2D();
+  for (let j = -5; j <= 5; j++) {
+    for (let i = 0; i < 15; i++) {
+      const x = i * 5.2 + (j % 2) * 2.6;
+      scales.moveTo(x + 2, j * 4 - 2);
+      scales.quadraticCurveTo(x - 1, j * 4, x + 2, j * 4 + 2);
+    }
+  }
+  const sheen = s.ctx.createRadialGradient(42, -12, 1, 49, 0, 37);
+  sheen.addColorStop(0, "rgba(255,255,255,.26)");
+  sheen.addColorStop(0.65, "rgba(255,255,255,.03)");
+  sheen.addColorStop(1, "rgba(31,35,40,.10)");
+  const pectoral = new Path2D("M 71 2 Q 64 15 48 13 Q 54 4 69 0 Z");
   const pale = mix(C.water, C.membrane, 0.13);
   function draw() {
     const { ctx, w, h } = s;
@@ -102,6 +124,10 @@ export function mount(el: HTMLElement): void {
     ctx.lineJoin = "round";
     ctx.strokeStyle = C.ink;
     ctx.lineWidth = Math.min(1.1, 135 / L);
+    ctx.save();
+    // The tail folds towards and away from the viewer as the body grows.
+    const phase = (u.length - START + clock / GROW_EVERY) * 1.1;
+    ctx.scale(0.91 + 0.09 * Math.cos(phase), 1);
     ctx.fillStyle = C.membrane;
     ctx.fill(tail);
     ctx.stroke(tail);
@@ -113,6 +139,8 @@ export function mount(el: HTMLElement): void {
       ctx.lineTo(-19, i * 4.8);
       ctx.stroke();
     }
+    ctx.restore();
+    ctx.fillStyle = rays;
     for (const side of [1, -1]) {
       ctx.save();
       ctx.scale(1, side);
@@ -120,6 +148,7 @@ export function mount(el: HTMLElement): void {
       ctx.strokeStyle = C.ink;
       ctx.stroke(fin);
       ctx.strokeStyle = pale;
+      ctx.lineWidth = 0.5;
       ctx.beginPath();
       for (let i = 0; i < 10; i++) {
         ctx.moveTo(8 + i * 5, -27);
@@ -153,6 +182,16 @@ export function mount(el: HTMLElement): void {
       ctx.quadraticCurveTo(at + 4, 0, at, -26);
       ctx.fill();
     }
+    ctx.lineWidth = 0.44;
+    ctx.strokeStyle = "rgba(255,255,255,.30)";
+    ctx.stroke(scales);
+    ctx.fillStyle = sheen;
+    ctx.fill(body);
+    ctx.lineWidth = 0.5;
+    ctx.fillStyle = "rgba(238,245,248,.28)";
+    ctx.strokeStyle = "rgba(238,245,248,.62)";
+    ctx.fill(pectoral);
+    ctx.stroke(pectoral);
     ctx.strokeStyle = C.energy;
     ctx.lineWidth = 2;
     ctx.stroke(body);
@@ -164,6 +203,11 @@ export function mount(el: HTMLElement): void {
     ctx.moveTo(78, -10);
     ctx.quadraticCurveTo(71, 3, 81, 9);
     ctx.strokeStyle = pale;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(95, 1);
+    ctx.lineTo(100, 0);
+    ctx.strokeStyle = C.ink;
     ctx.stroke();
     ctx.fillStyle = C.energy;
     circle(ctx, 88, -5, 4);

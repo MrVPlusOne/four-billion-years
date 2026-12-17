@@ -6,6 +6,7 @@
 import { C, circle, stepText, label, legend, mix, readout, stage } from "./lib";
 import { sequence } from "./development-sequence";
 import { tr } from "../i18n";
+import { cellStamp } from "./cell-stamp";
 
 const CORE = mix(C.ink, C.proton, 0.65);
 const WEB = mix(C.paper, C.proton, 0.29);
@@ -61,6 +62,10 @@ export function mount(el: HTMLElement): void {
 
   const web = cells.filter((c) => c.kind === 0).length;
   let last = "";
+  const tiles = [WEB, SKIN, CORE, SKIN].map(cellStamp);
+  const fixed = document.createElement("canvas");
+  const focus = cells.filter((c) => c.kind === 0).reduce((a, b) =>
+    Math.hypot(a.x - 0.5, a.y + 0.54) < Math.hypot(b.x - 0.5, b.y + 0.54) ? a : b);
   function draw(time: number, control: boolean) {
     T = time;
     duck = control;
@@ -73,23 +78,28 @@ export function mount(el: HTMLElement): void {
     const cr = scale * 0.026;
     let dead = 0;
     let dying = 0;
-    // Batch the stationary cells by tissue. Only the thin clearing front moves.
-    for (let kind = 0; kind <= 3; kind++) {
-      ctx.beginPath();
-      for (const c of cells) {
-        if (c.kind !== kind || T > (duck ? c.duckDies : c.dies)) continue;
-        const x = ox + c.x * scale;
-        const y = oy + c.y * scale;
-        ctx.moveTo(x + cr, y);
-        ctx.arc(x, y, cr, 0, Math.PI * 2);
-      }
-      ctx.fillStyle = kind === 2 ? CORE : kind === 0 ? WEB : SKIN;
-      ctx.fill();
+    // Cache the structures that remain when the web disappears.
+    const dpr = s.canvas.width / w;
+    if (fixed.width !== s.canvas.width || fixed.height !== s.canvas.height) {
+      fixed.width = s.canvas.width;
+      fixed.height = s.canvas.height;
+      const base = fixed.getContext("2d")!;
+      base.scale(dpr, dpr);
+      for (const c of cells) if (c.kind !== 0) stamp(base, c);
+    }
+    ctx.drawImage(fixed, 0, 0, w, h);
+    function stamp(c: CanvasRenderingContext2D, cell: Cell) {
+      const r = cr * (1.07 + 0.085 * Math.sin(cell.jitter));
+      c.drawImage(tiles[cell.kind], ox + cell.x * scale - r, oy + cell.y * scale - r, 2 * r, 2 * r);
     }
     ctx.fillStyle = C.inkSoft;
     for (const c of cells) {
+      if (c.kind !== 0) continue;
       const p = (T - (duck ? c.duckDies : c.dies)) / 0.14;
-      if (p <= 0) continue;
+      if (p <= 0) {
+        stamp(ctx, c);
+        continue;
+      }
       if (p >= 1) {
         dead++;
         continue;
@@ -108,6 +118,37 @@ export function mount(el: HTMLElement): void {
         ctx.fill();
       }
     }
+    // Keep a single cell in view at a useful scale while the wave passes it.
+    const mag = Math.min(42, w * 0.095);
+    const mx = w * 0.847;
+    const my = h * 0.755;
+    const fx = ox + focus.x * scale;
+    const fy = oy + focus.y * scale;
+    const q = Math.max(0, Math.min(1, (T - (duck ? focus.duckDies : focus.dies)) / 0.14));
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = C.inkSoft;
+    ctx.beginPath();
+    ctx.moveTo(fx + cr * 1.5, fy);
+    ctx.lineTo(mx, my);
+    ctx.stroke();
+    circle(ctx, fx, fy, cr * 1.65);
+    ctx.stroke();
+    circle(ctx, mx, my, mag);
+    ctx.fillStyle = C.paper;
+    ctx.fill();
+    ctx.stroke();
+    if (q < 0.38) {
+      const r = mag * 0.76 * (1 - q);
+      ctx.drawImage(tiles[0], mx - r, my - r, 2 * r, 2 * r);
+    } else if (q < 1) {
+      const k = (q - 0.38) / 0.62;
+      for (let i = 0; i < 3; i++) {
+        const a = focus.jitter + i * Math.PI * 2 / 3;
+        const r = mag * 0.24 * (1 - k * k);
+        const d = mag * (0.32 + k * 0.62);
+        ctx.drawImage(tiles[0], mx + Math.cos(a) * d - r, my + Math.sin(a) * d - r, 2 * r, 2 * r);
+      }
+    } else label(ctx, tr("已清除", "Gone"), mx, my, { align: "center", size: 11 });
     legend(ctx, [{ color: CORE, label: tr("未来的指骨", "Future bones") }, { color: WEB, label: tr("指间细胞", "Web cells") }], 14, 19, w - 28);
     const stage = T < 0.1 ? 0 : T < 0.4 ? 1 : T < 0.8 ? 2 : 3;
     const phase = stage === 0 ? tr("指间还是一整片", "A continuous web")

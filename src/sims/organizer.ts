@@ -3,6 +3,7 @@
 import { C, FONT, circle, stepText, label, stepDots, easeInOut, mix, readout, stage } from "./lib";
 import { sequence } from "./development-sequence";
 import { tr } from "../i18n";
+import { cellStamp } from "./cell-stamp";
 
 const HOST = mix(C.ink, C.machine, 0.84);
 const EDGE = C.inkSoft;
@@ -19,6 +20,9 @@ export function mount(el: HTMLElement): void {
   const out = readout(host);
   let last = "";
   const { ctx } = s;
+  const donorImage = egg(true);
+  const hostImage = egg(false);
+  const headImage = cellStamp(HOST);
   function draw(t: number, belly: boolean) {
     time = t;
     control = belly;
@@ -118,26 +122,8 @@ export function mount(el: HTMLElement): void {
       label(ctx, text, lx, ly - 4, { align: "center", halo: false });
     }
     function embryo(cx: number, rx: number, ry: number, donor: boolean) {
-      ctx.fillStyle = donor ? PALE : HOST;
+      ctx.drawImage(donor ? donorImage : hostImage, cx - rx, y - ry, rx * 2, ry * 2);
       ctx.strokeStyle = donor ? LIP : EDGE;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(cx, y, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.save();
-      ctx.globalAlpha *= 0.24;
-      ctx.fillStyle = donor ? LIP : C.paper;
-      ctx.beginPath();
-      for (let i = 0; i < 100; i++) {
-        const d = Math.sqrt(i / 100) * 0.91;
-        const px = cx + rx * d * Math.cos(i * 2.4);
-        const py = y + ry * d * Math.sin(i * 2.4);
-        ctx.moveTo(px + r * 0.034, py);
-        ctx.arc(px, py, r * 0.034, 0, 2 * Math.PI);
-      }
-      ctx.fill();
-      ctx.restore();
       if (donor || !grow) {
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -166,9 +152,15 @@ export function mount(el: HTMLElement): void {
         ctx.fill();
         ctx.stroke();
       }
-      circle(ctx, head, b * 0.48, hr);
-      ctx.fill();
+      ctx.drawImage(headImage, head - hr, b * 0.48 - hr, hr * 2, hr * 2);
+      // A translucent fin fold and the darker, segmented muscle beneath it.
+      ctx.strokeStyle = C.water;
+      ctx.globalAlpha = 0.48;
+      ctx.beginPath();
+      ctx.moveTo(head - hr * 0.69, b * 0.59);
+      ctx.quadraticCurveTo(head - hr * 0.82, b * 0.41, head - hr * 0.48, b * 0.29);
       ctx.stroke();
+      ctx.globalAlpha = 1;
       ctx.fillStyle = C.ink;
       circle(ctx, head + hr * 0.24, b * 0.56, hr * 0.21);
       ctx.fill();
@@ -179,16 +171,19 @@ export function mount(el: HTMLElement): void {
         const q = 0.55 - i * 0.1;
         const my = b * (0.57 - q * q * 0.39);
         ctx.strokeStyle = EDGE;
-        ctx.lineWidth = a * 0.046;
+        ctx.lineWidth = a * 0.057;
         ctx.beginPath();
         ctx.moveTo(a * q, my - b * 0.1);
         ctx.lineTo(a * (q - 0.03), my);
         ctx.lineTo(a * q, my + b * 0.08);
         ctx.stroke();
+        ctx.strokeStyle = C.machine;
+        ctx.lineWidth = a * 0.026;
+        ctx.stroke();
       }
       // The grafted rod lengthens from the belly patch in both directions.
       for (const inset of side === 1 ? [0.91, 0.76] : [0.91]) {
-        ctx.strokeStyle = inset === 0.76 ? PALE : EDGE;
+        ctx.strokeStyle = inset === 0.76 ? LIP : EDGE;
         ctx.lineWidth = b * 0.085 * full;
         ctx.beginPath();
         for (let i = -12; i <= 12; i++) {
@@ -196,9 +191,64 @@ export function mount(el: HTMLElement): void {
           ctx.lineTo(a * q, b * inset * Math.sqrt(1 - q * q));
         }
         ctx.stroke();
+        if (inset === 0.76) {
+          ctx.strokeStyle = PALE;
+          ctx.lineWidth = b * 0.067 * full;
+          ctx.stroke();
+        }
       }
       ctx.restore();
     }
   }
   draw(0, false);
+}
+
+// A curved sheet of small blastomeres. The outer cells appear compressed
+// because we are looking across the surface of the embryo at its rim.
+function egg(pale: boolean) {
+  const layer = document.createElement("canvas");
+  layer.width = layer.height = 480;
+  const c = layer.getContext("2d")!;
+  const tissue = pale ? PALE : HOST;
+  const edge = pale ? LIP : EDGE;
+  const tile = cellStamp(tissue);
+  circle(c, 240, 240, 237);
+  c.fillStyle = edge;
+  c.fill();
+  c.save();
+  c.clip();
+  for (let i = 0; i < 390; i++) {
+    const d = Math.sqrt((i + 0.5) / 390);
+    const a = i * 2.4 + 0.017 * Math.sin(i * 9.31);
+    const size = 32 - 9 * d ** 5;
+    c.save();
+    c.translate(240 + 238 * d * Math.cos(a), 240 + 238 * d * Math.sin(a));
+    c.rotate(a);
+    c.scale(1 - 0.3 * d ** 4, 1);
+    c.drawImage(tile, -size / 2, -size / 2, size, size);
+    c.restore();
+  }
+  c.globalAlpha = 0.31;
+  c.fillStyle = tissue;
+  c.fillRect(0, 0, 480, 480);
+  c.globalAlpha = 1;
+  const depth = c.createRadialGradient(165, 140, 18, 240, 240, 240);
+  depth.addColorStop(0, "rgba(255,255,255,.45)");
+  depth.addColorStop(0.51, "rgba(255,255,255,.05)");
+  depth.addColorStop(0.86, pale ? "rgba(130,93,25,.21)" : "rgba(18,33,49,.39)");
+  depth.addColorStop(0.96, "rgba(255,255,255,.38)");
+  depth.addColorStop(1, "rgba(31,35,40,.47)");
+  c.fillStyle = depth;
+  c.fillRect(0, 0, 480, 480);
+  c.restore();
+  c.strokeStyle = edge;
+  c.lineWidth = 4;
+  c.stroke();
+  c.strokeStyle = "rgba(255,255,255,.72)";
+  c.lineWidth = 6;
+  c.lineCap = "round";
+  c.beginPath();
+  c.arc(240, 240, 220, -2.5, -1.85);
+  c.stroke();
+  return layer;
 }

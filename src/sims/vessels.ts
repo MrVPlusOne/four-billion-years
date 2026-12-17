@@ -5,8 +5,9 @@
 // Vessel thickness follows Murray's law: a parent's radius cubed equals the
 // sum of its children's.
 
-import { C, NARROW, animate, button, circle, label, legend, mix, playButton, readout, row, stage } from "./lib";
+import { C, NARROW, animate, button, label, legend, mix, playButton, readout, row, stage } from "./lib";
 import { tr } from "../i18n";
+import { cellStamp } from "./cell-stamp";
 
 interface Node {
   x: number;
@@ -42,7 +43,9 @@ export function mount(el: HTMLElement): void {
   let front = 0;
   let last = "";
   const supplied = mix(C.proton, C.paper, 0.56);
-  const blood = mix(C.proton, C.ink, 0.22);
+  const blood = mix(C.proton, C.ink, 0.35);
+  const filled = cellStamp(supplied);
+  const tip = cellStamp(C.proton);
   const key = [
     { color: C.dead, label: tr("缺氧", "Low O₂") },
     { color: supplied, label: tr("氧气够了", "Supplied") },
@@ -108,7 +111,6 @@ export function mount(el: HTMLElement): void {
       const y = n.y + (dy / len) * seg;
       if (x < 12 || y < 40 || x > s.w - 12 || y > s.h - 33) continue;
       nodes.push({ x, y, parent: i, r: 1 });
-
     }
     done = nodes.length === front;
     updateNearest();
@@ -139,42 +141,42 @@ export function mount(el: HTMLElement): void {
     ctx.stroke();
     ctx.globalAlpha = 1;
     let served = 0;
-    for (const on of [false, true]) {
-      ctx.beginPath();
-      const r = spacing * (on ? 0.215 : 0.24);
-      for (const c of cells) {
-        if (c.served !== on) continue;
-        if (on) served++;
-        ctx.moveTo(c.x + r, c.y);
-        ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+    const r = spacing * 0.275;
+    ctx.beginPath();
+    for (const c of cells) {
+      if (c.served) {
+        served++;
+        ctx.drawImage(filled, c.x - r, c.y - r, r * 2, r * 2);
+        continue;
       }
-      if (on) {
-        ctx.fillStyle = supplied;
-        ctx.fill();
-      } else {
-        ctx.strokeStyle = C.dead;
-        ctx.lineWidth = 1.5;
+      ctx.moveTo(c.x + r, c.y);
+      ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+    }
+    ctx.strokeStyle = C.dead;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.lineCap = "round";
+    let area = 0;
+    // The outer wall defines the measured width. Run the highlight through
+    // all junctions in a second pass so the parent and daughters stay joined.
+    for (const wall of [true, false]) {
+      ctx.strokeStyle = wall ? blood : supplied;
+      for (let i = 1; i < nodes.length; i++) {
+        const n = nodes[i];
+        const p = nodes[n.parent];
+        const width = 2.05 * n.r;
+        if (wall) area += seg * width;
+        const offset = wall ? 0 : width * 0.09;
+        ctx.lineWidth = width * (wall ? 1 : 0.36);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - offset);
+        ctx.lineTo(n.x, n.y - offset);
         ctx.stroke();
       }
     }
-    ctx.lineCap = "round";
-    ctx.strokeStyle = blood;
-    let area = 0;
-    for (let i = 1; i < nodes.length; i++) {
-      const n = nodes[i];
-      const p = nodes[n.parent];
-      const width = 1.75 * n.r;
-      area += seg * width;
-      ctx.lineWidth = width;
-      ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
-      ctx.lineTo(n.x, n.y);
-      ctx.stroke();
-    }
-    ctx.fillStyle = blood;
     for (let i = front; i < nodes.length; i++) {
-      circle(ctx, nodes[i].x, nodes[i].y, 3.1);
-      ctx.fill();
+      const n = nodes[i];
+      ctx.drawImage(tip, n.x - 4, n.y - 4, 8, 8);
     }
     const pct = Math.floor((served / cells.length) * 100);
     const vol = 100 * area / ((w - 24) * (h - 73));

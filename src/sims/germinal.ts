@@ -9,6 +9,7 @@ import { C, NARROW, animate, button, circle, easeInOut, label, mix, reducedMotio
 import { FULL, GRIP, LEN, founders, meanGrip, randomLock, round } from "./germinal-kit";
 import type { Cell } from "./germinal-kit";
 import { tr } from "../i18n";
+import { cellStamp } from "./cell-stamp";
 
 const LINES = 10;
 const CAP = 50;
@@ -65,6 +66,11 @@ export function mount(el: HTMLElement): void {
   let mean: number[] = [];
   let best: number[] = [];
 
+  const ink = COLORS.map(cellStamp);
+  const bed = s.ctx.createRadialGradient(-0.28, -0.33, 0.1, 0, 0, 1);
+  bed.addColorStop(0, C.card);
+  bed.addColorStop(0.83, C.water);
+  bed.addColorStop(1, mix(C.water, C.machine, 0.35));
   let dividing = false;
   let last = "";
   let strongest: Cell;
@@ -151,9 +157,14 @@ export function mount(el: HTMLElement): void {
     const cy = narrow ? R + 39 : h * 0.53;
     const title = !dividing ? tr("生发中心", "Germinal centre") : phase < 0.37 ? tr("分裂和突变", "Division and mutation") : tr("竞争有限的位置", "Competition for places");
     label(ctx, title, cx, cy - R - 22, { size: 14, weight: 600, align: "center" });
-    circle(ctx, cx, cy, R + 4);
-    ctx.fillStyle = C.water;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(R + 4, R + 4);
+    circle(ctx, 0, 0, 1);
+    ctx.fillStyle = bed;
     ctx.fill();
+    ctx.restore();
+    circle(ctx, cx, cy, R + 4);
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = C.machine;
     ctx.stroke();
@@ -171,9 +182,7 @@ export function mount(el: HTMLElement): void {
         ctx.lineWidth = 1.3;
         ctx.stroke();
       }
-      ctx.fillStyle = COLORS[d.cell.line];
-      circle(ctx, x, y, r);
-      ctx.fill();
+      ctx.drawImage(ink[d.cell.line], x - r, y - r, 2 * r, 2 * r);
       ctx.globalAlpha = 1;
     }
     const x = narrow ? 15 : cx + R + 32;
