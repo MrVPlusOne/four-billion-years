@@ -33,7 +33,7 @@ ${sim("folding-chain", "Solid lines link successive beads. A dash appears when t
 <p>In episode 1, whole populations climbed a landscape over generations. Here we have one chain. Draw the forms it occupies most readily lower down, and you get a landscape with a wide, bumpy rim and many routes downhill, rather like the inside of a battered funnel. <strong>Heat supplies the bends to try; the chemistry of the chain and the water makes some bends last.</strong> What can a bend save you in the way of time?</p>`,
     },
     {
-      title: "A wait to outlast the dinosaurs",
+      title: "Without an enzyme",
       html: `
 <p>A sheet of paper will burn in air. Yet there it sat on your desk all night, in intimate contact with oxygen. A reaction can have a perfectly good destination and still struggle to get started. Old bonds must loosen before new ones can take hold. Heat occasionally throws molecules into just the right strained arrangement, but the more energy it takes, the rarer that throw.</p>
 <p>On the way to making one of the building blocks of RNA, cells take carbon dioxide off a small molecule. Anna Radzicka and Richard Wolfenden asked what seems an admirably patient question: how long would chemistry take to do that job in water without an enzyme?</p>
@@ -62,7 +62,7 @@ ${sim("haemoglobin-fibre", "Select low oxygen with sickle haemoglobin. Watch a s
 <p><strong>One letter changes a molecular surface, and enough neighbours with matching surfaces can change the flow of blood.</strong> Why should a change like this persist? Save a clue for episode 8. Someone who inherits the variant from just one parent is less likely to get severe malaria where the disease is common. We'll do that arithmetic when we have two copies to play with.</p>`,
     },
     {
-      title: "A crease you can copy",
+      title: "One chain, two ways to fold",
       html: `
 <p>It took a change in DNA to put that oily bump on haemoglobin. This time leave the letters alone. Imagine that one chain in a crowd happens to settle into a different, long-lived shape. Anfinsen's scissors might lead you to expect a bad fold to be the private misfortune of that one molecule. But it has neighbours.</p>
 ${bet("copy-crease", "All the neighbours still have their original letters. What could pass down a line of encounters?", [

@@ -20,7 +20,7 @@ export const ep12En: Episode = {
   minutes: 48,
 
   opening: {
-    title: "A cancer you can catch",
+    title: "The Tasmanian devil",
     html: `
 <p>The last episode ended by asking: what if the body's own cells stop cooperating? Let's start with a case that went all the way.</p>
 <p>On the island of Tasmania, south of Australia, lives a black marsupial about the size of a small dog: the Tasmanian devil, named for its blood-curdling screams at night and its ferocious fights. In 1996 a strange disease was first recorded in the island's north-east: devils with great lumps of tumour on their faces and around their mouths, which within months left them unable to eat, and they starved. The disease then spread steadily west and south.</p>
@@ -81,7 +81,7 @@ ${sim("tissue", "A schematic model. Each small square is a cell, coloured by how
 <p>Once a cancer appears, evolution doesn't stop: it reruns episode 1 inside the patient. A drug kills the vast majority of the cancer cells, but if a single cell happens to carry a mutation that resists it, it grows back, and this time all of it resists.</p>`,
     },
     {
-      title: "Why elephants rarely get cancer",
+      title: "Doing the elephant's sums",
       html: `
 <p>If cancer is built up from copying mistakes one at a time, then the more cells an animal has and the longer it lives, the more cancer it should get.</p>
 ${bet(

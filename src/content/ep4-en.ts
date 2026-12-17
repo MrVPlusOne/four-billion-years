@@ -54,7 +54,7 @@ ${sim("ribosomereader", "Play to watch a blue transfer RNA approach the triplet 
 <p><strong>To turn writing into a part, a reader needs the meaning of each triplet and a place to start counting.</strong> One insertion can upset the rest of the message. How much damage does one substitution usually do if the boundaries stay put?</p>`,
     },
     {
-      title: "A different word, sometimes the same delivery",
+      title: "Change one letter",
       html: `
 <p>Stop the strip on GAA. Its delivery is glutamate. The part that sticks out to the side of this amino acid has a negative charge under ordinary conditions in a cell. Pick one of the three letters, then replace it with any of the other three. That gives nine immediate neighbours of GAA. Here's a small bet you can settle with a fingertip.</p>
 ${bet("wordneighbours", "Change only the last A in GAA. How many of the three possible substitutions keep that negative charge?", [

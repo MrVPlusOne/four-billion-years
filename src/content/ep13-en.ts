@@ -17,7 +17,7 @@ export const ep13En: Episode = {
   minutes: 35,
 
   opening: {
-    title: "A vaccine written in two days",
+    title: "Before the first dose",
     html: `
 <p>On 11 January 2020, the complete genetic sequence of a new coronavirus was posted online: about thirty thousand letters. A few days earlier, nobody had ever seen this virus.</p>
 ${bet(
@@ -46,16 +46,16 @@ ${bet(
   "lifetime",
   "Once injected, how long does the mRNA stay in the body?",
   [
-    { label: "Days, a few weeks at most", reply: "You called it." },
+    { label: "Days to weeks", reply: "You called it." },
     { label: "Several years", reply: "If it were that sturdy, the vaccines wouldn't need freezers at tens of degrees below zero." },
     { label: "For good: it gets written into your DNA", reply: "That's the most common worry, and it deserves a proper answer." },
   ],
-  `<p>Days, a few weeks at most. mRNA is a delicate molecule, and cells are full of enzymes whose job is to break it down: exactly what you'd expect of the working copy in episode 4. Most of it is gone within days; one study still found small traces weeks later in lymph nodes, which is where the immune system does its learning.</p>
+  `<p>Days to weeks. mRNA is a delicate molecule, and cells are full of enzymes whose job is to break it down: exactly what you'd expect of the working copy in episode 4. Most of it is gone within days; one study still found small traces in lymph nodes a month or two later, which is where the immune system does its learning.</p>
 <p>Nor does it get written into your DNA. To change DNA, it would have to get into the nucleus and be copied back into DNA by an enzyme that turns RNA into DNA. Vaccine mRNA stays outside the nucleus and is broken down once read. It is a sticky note, not a renovation.</p>`,
 )}
 <p>For the note to work, it has to clear three hurdles, and each one uses a rule from an earlier episode.</p>
 <ul>
-<li><strong>It has to get in.</strong> Naked mRNA is shredded within minutes and can't cross a cell membrane. So it is packed into tiny fat bubbles that merge with the cell membrane on contact and release the mRNA inside. That skin is made of the same kind of molecules as episode 2's, with a water-loving head and an oily tail, arranging themselves.</li>
+<li><strong>It has to get in.</strong> Naked mRNA is shredded within minutes and can't cross a cell membrane. So it is packed into tiny fat bubbles. The cell swallows a bubble whole, wrapped in a little pouch of membrane; only a small share of the mRNA escapes from the pouch into the cell to be read, and the rest is broken down inside it. That skin is made of the same kind of molecules as episode 2's, with a water-loving head and an oily tail, arranging themselves.</li>
 <li><strong>It mustn't alarm the cell.</strong> A cell that sees foreign RNA takes it for a viral invasion, sounds the alarm and destroys it (as episode 11 said, telling self from other is the immune system's first job). The fix is to swap one of the mRNA's letters for a slightly modified version, and the cell stops panicking.</li>
 <li><strong>It has to be the right shape.</strong> The ${SPIKE()} changes shape violently at the moment it breaks into a cell, and what the immune system needs to learn is its shape before the change. Researchers changed two amino acids in the sequence, like a pin in a folding knife, to lock it in the "before" shape. Episode 5: shape is function.</li>
 </ul>
@@ -69,16 +69,6 @@ ${story(
       title: "Bacteria remember",
       html: `
 <p>Episode 12 said viruses are pure information, replicators that only ever get others to copy them. Bacteria have been hunted by viruses for billions of years, and they have long had an immune system of their own.</p>
-${bet(
-  "origin",
-  "Where did today's most precise gene-editing tool originally come from?",
-  [
-    { label: "Scientists designed it from scratch", reply: "People are good at design. This time, though…" },
-    { label: "A bacterial immune system against viruses", reply: "You called it." },
-    { label: "A human DNA-repair enzyme", reply: "DNA repair enzymes do play a part, but the scissors didn't come from us." },
-  ],
-  `<p>A bacterial immune system against viruses.</p>`,
-)}
 ${story(
   "Salt pans and yoghurt",
   `<p>In the early 1990s the Spanish microbiologist Francisco Mojica was studying a salt-loving microbe from the salt pans near his home town when he noticed something odd in its DNA: the same short sequence repeated dozens of times, with a different "spacer" between each repeat. For more than a decade almost nobody cared. Around 2005 he found that the spacers matched the DNA of certain viruses exactly.</p>
@@ -119,13 +109,13 @@ ${bet(
 ${sim("megaplate", "A schematic model after the experiment by Baym and colleagues (2016). The darker a colony, the more resistance mutations it has collected.")}
 <p>Now switch "How the drug is laid out" to "full strength at once". With no steps in between, the bacteria can't get across at all: they would need several mutations at the same time, which is so unlikely it practically never happens. <strong>Resistance climbs one step at a time.</strong> It is episode 1's landscape: selection can only climb in small steps.</p>`,
 )}
-<p>The same logic can be turned around. HIV copies itself very sloppily (episode 1: living on the edge of the error threshold), so against a single drug it soon produces a variant that dodges it. From 1996, doctors gave three drugs at once: to escape, the virus must collect three unrelated mutations in the same copy at the same time, and the chance is three small numbers multiplied together. That is how HIV went from a death sentence to a long-term, manageable condition.</p>`,
+<p>The same logic can be turned around. HIV copies itself very sloppily (episode 1: living on the edge of the error threshold), so against a single drug it soon produces a variant that dodges it. From 1996, doctors gave three drugs at once: to escape, the virus has to collect mutations against all three drugs in the same copy, and that is far harder. That is how HIV went from a death sentence to a long-term, manageable condition.</p>`,
     },
     {
       title: "Reading the news yourself",
       html: `
 <p>Two more, quickly.</p>
-<p><strong>Predicting protein shapes.</strong> Episode 5 said a ${PROTEIN()}'s shape is almost entirely written in its sequence, and that evolution has left a record, across thousands of related sequences, of which positions change together. Today's programs read that record and have predicted the rough shapes of more than two hundred million ${PROTEIN()}s. They don't get around biology; they read the notes evolution wrote.</p>
+<p><strong>Predicting protein shapes.</strong> Episode 5 said a ${PROTEIN()}'s shape is almost entirely written in its sequence, and that evolution has left a record, across thousands of related sequences, of which positions change together. Today's programs, such as AlphaFold, which burst onto the scene in 2020, read exactly that record, and have predicted the rough shapes of more than two hundred million ${PROTEIN()}s. They don't get around biology; they read the notes evolution wrote.</p>
 <p><strong>Weight-loss drugs.</strong> After you eat, your gut releases a hormone that tells the pancreas and brain "food has arrived": a signal in episode 10's control loops. The body's own version is broken down in the blood within minutes. The new drugs change a few of its parts and hang an oily tail on it so it clings to a large protein in the blood (episode 2: water-fearing things stick together), and one injection lasts a week. A signal that used to ring for a few minutes now rings all week, and the loop changes with it.</p>
 <p>Next time you meet an unfamiliar biological term in the news, try asking it four questions:</p>
 <ol>
@@ -134,7 +124,7 @@ ${sim("megaplate", "A schematic model after the experiment by Baym and colleague
 <li><strong>Where is the information written, and where are the switches?</strong> (episodes 4 to 6, and 9)</li>
 <li><strong>Which level is at odds with which?</strong> (episodes 7, 8, 11 and 12)</li>
 </ol>
-<p>Give it a go. Below are some things this course never covered. Pick an episode to hang each one on.</p>
+<p>Give it a go. The terms below are a mix of old and new: some came up earlier, some never did. Pick an episode to hang each one on.</p>
 ${sim("placeit", "Nothing is scored: plenty of things fit on more than one episode.")}`,
     },
   ],
@@ -151,7 +141,7 @@ ${sim("placeit", "Nothing is scored: plenty of things fit on more than one episo
 
   keep: "Today's biotechnology all runs on the same old rules: copying and selection, jostling and membranes, lookup tables and folding, switches and levels. Understand the rules and the news stops being a foreign language.",
   caveats: [
-    { kind: "estimate", text: "Where vaccine mRNA goes: most of it breaks down within days at the injection site and in nearby lymph nodes; one study found small amounts in lymph-node germinal centres weeks after vaccination. How long exactly varies from person to person and with the detection method." },
+    { kind: "estimate", text: "Where vaccine mRNA goes: most of it breaks down within days at the injection site and in nearby lymph nodes; one study found small amounts in lymph-node germinal centres up to about two months after vaccination. How long exactly varies from person to person and with the detection method." },
     { kind: "mainstream", text: "Vaccine mRNA does not change human DNA: it does not enter the nucleus, and normal cells have no route for copying it back into DNA and inserting it into the genome. One cell-line experiment reported signs of reverse transcription in a dish, but there is no evidence of this happening in the body or of integration into the genome." },
     { kind: "estimate", text: "A few hours for Cas9 to find a single target was measured in E. coli with single-molecule methods; it varies a lot between cells and conditions." },
     { kind: "simplified", text: "The giant-dish animation is an illustration: in the real experiment the bacteria also move and compete, and many resistance mutations with different costs appear; \"about ten days\" is the adaptation time the paper reports for trimethoprim." },

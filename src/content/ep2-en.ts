@@ -124,7 +124,7 @@ ${story(
 )}`,
     },
     {
-      title: "A skin saves the helpers",
+      title: "Giving the soup some rooms",
       html: `
 <p>Now back to the end of the last episode. In an open soup the free riders always win: everyone can use the ${CATALYST()} the helpers make, and since free riders pay nothing, they copy a bit faster than the helpers at every step. But now we have ${MEMBRANE()}s.</p>
 ${bet(

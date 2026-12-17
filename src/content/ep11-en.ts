@@ -85,7 +85,7 @@ ${bet(
 )}`,
     },
     {
-      title: "Evolution in a lymph node",
+      title: "Week 2 and week 8",
       html: `
 <p>The first ${BCELL()}s to be chosen usually wear antibodies that only just manage to hold on. But in the weeks after an infection or a vaccine, the antibodies in the blood grip tighter and tighter.</p>
 ${bet(

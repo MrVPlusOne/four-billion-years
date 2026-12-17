@@ -19,7 +19,7 @@ export const ep9En: Episode = {
   minutes: 45,
 
   opening: {
-    title: "A second body",
+    title: "A small piece of a newt embryo",
     html: `
 <p>The last episode ended on a puzzle: a fertilized egg carries a full ${GENOME()}, but no drawing of a body. No stretch of DNA shows where the nose goes or how many fingers there are. So how do a head, fingers and toes come about?</p>
 <p>In 1921, in Freiburg in Germany, a 22-year-old graduate student called Hilde Mangold was doing something that took enormous patience in the lab of her supervisor, Hans Spemann. She was working with newt ${EMBRYO()}s, each about two millimetres across, like tiny beads. On the surface of each bead was a freshly formed curved groove where cells were starting to roll inwards, called the lip. With glass needles and a loop made from a fine hair, she cut a small piece from the lip of one embryo and pushed it into the belly side of another, the side furthest from that embryo's own lip.</p>
@@ -164,7 +164,7 @@ ${bet(
   ],
 
   ending: {
-    title: "Forty-five doublings",
+    title: "From one to thirty trillion",
     html: `
 <p>Back to the opening question: how does a single cell, with no blueprint, grow a head, fingers and toes?</p>
 <p>With a few local rules used over and over: put down a source, and let the level tell cells where they are; use two molecules, one fast and one slow, to break an even sheet into a pattern; use an ancient set of switches to tell each segment which segment it is; and finally, have the cells that should go die on cue. No cell sees the whole body; each one reads only the signals around it and does its own job, and a body comes out. Like ants building an anthill: the plan isn't in any one ant's head.</p>
