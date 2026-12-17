@@ -38,7 +38,7 @@ interface Drop {
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.56, 440, () => draw(), 1.2);
+  const s = stage(host, 0.56, 440, () => draw(), 1.4);
   const ctl = row(host);
   const play = playButton(ctl, true);
   let good = 2;
@@ -145,8 +145,8 @@ export function mount(el: HTMLElement): void {
 
     // The seed.
     const cx = narrow ? w / 2 : w * 0.36;
-    const cy = narrow ? 80 + (h - 80) * 0.45 : 70 + (h - 70) * 0.5;
-    const R0 = Math.min(narrow ? w * 0.3 : w * 0.2, (h - 80) * (narrow ? 0.3 : 0.36));
+    const cy = narrow ? 80 + (h - 80) * 0.4 : 70 + (h - 70) * 0.5;
+    const R0 = Math.min(narrow ? w * 0.28 : w * 0.2, (h - 80) * (narrow ? 0.24 : 0.36));
     const dryK = t > SWELL ? ease((t - SWELL) / (DRY - SWELL)) : 0;
     const contents = R0 * (1 + 0.32 * swell);
     const coat = R0 * (1 + 0.32 * maxSwell);
@@ -227,7 +227,7 @@ export function mount(el: HTMLElement): void {
       : t < SWELL ? tr("② 散着的糖把水吸进来，种子胀大", "② Loose sugar draws water in, and the seed swells")
       : tr("③ 种子成熟、变干：水走了，撑大的种皮皱了起来", "③ The seed ripens and dries: the water leaves, and a stretched coat wrinkles");
     const lx = narrow ? 14 : w * 0.62;
-    const ly = narrow ? h - 70 : 90;
+    const ly = narrow ? h - 44 : 90;
     const legendW = narrow ? w - 28 : w * 0.36;
     ctx.font = `600 ${fs}px ${FONT}`;
     ctx.textAlign = "left";
