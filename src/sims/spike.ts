@@ -51,7 +51,7 @@ export function mount(el: HTMLElement): void {
     const nodes: number[] = [];
     for (let x = x0; x <= x1 + 0.1; x += gapEvery) nodes.push(x);
     const laneY = narrow ? [64, 166] : [72, 186];
-    const traceTop = laneY[1] + (narrow ? 62 : 68);
+    const traceTop = laneY[1] + (narrow ? 70 : 68);
     return { narrow, x0, x1, nodes, gapEvery, laneY, traceTop, h, w };
   }
 
@@ -72,7 +72,7 @@ export function mount(el: HTMLElement): void {
     const { w, h, narrow } = g;
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = css("--water");
-    ctx.fillRect(0, 0, w, g.traceTop - 26);
+    ctx.fillRect(0, 0, w, g.traceTop - 24);
     const tube = 12;
     const probeX = g.x0 + (g.x1 - g.x0) * 0.82;
     for (const lane of [0, 1]) {
@@ -95,8 +95,8 @@ export function mount(el: HTMLElement): void {
       ctx.stroke();
       if (wrapped) {
         for (let i = 0; i + 1 < g.nodes.length; i++) {
-          const a = g.nodes[i] + 4;
-          const b = g.nodes[i + 1] - 4;
+          const a = g.nodes[i] + 5;
+          const b = g.nodes[i + 1] - 5;
           ctx.fillStyle = "#efe3c8";
           ctx.strokeStyle = "#cdb98c";
           ctx.lineWidth = 1.5;
@@ -116,6 +116,12 @@ export function mount(el: HTMLElement): void {
       ctx.beginPath();
       ctx.arc(probeX, y - 2, 2.5, 0, Math.PI * 2);
       ctx.fill();
+      if (!wrapped) {
+        ctx.font = `11px ${FONT}`;
+        ctx.textAlign = "right";
+        ctx.fillStyle = css("--muted");
+        ctx.fillText(tr("电极", "electrode"), probeX - 5, y - tube - 12);
+      }
       ctx.font = `12px ${FONT}`;
       ctx.textAlign = "left";
       ctx.fillStyle = css("--ink-soft");
@@ -140,11 +146,11 @@ export function mount(el: HTMLElement): void {
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    // Legend.
+    // Legend: above the fibres on wide screens, below them on phones.
     ctx.font = `11px ${FONT}`;
     ctx.textAlign = "right";
     const lx = w - 14;
-    const ly = narrow ? 18 : 20;
+    const ly = narrow ? y1 + tube + 22 : 20;
     ctx.fillStyle = css("--gold");
     ctx.fillText(tr("● 钠离子冲进来", "● sodium rushing in"), lx, ly);
     ctx.fillStyle = "#8d5fb5";

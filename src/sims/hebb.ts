@@ -127,9 +127,17 @@ export function mount(el: HTMLElement): void {
       ctx.font = `12px ${FONT}`;
       ctx.fillStyle = css("--ink-soft");
       ctx.textAlign = "center";
-      const mx = (a.x + b.x) / 2;
-      const my = (a.y + b.y) / 2 + (name === "bell" ? -14 : 22);
-      ctx.fillText(tr(`强度 ${wt.toFixed(2)}`, `strength ${wt.toFixed(2)}`), mx, my);
+      // The label sits on the wire, on a small card so the wire doesn't cut through it.
+      const text = tr(`强度 ${wt.toFixed(2)}`, `strength ${wt.toFixed(2)}`);
+      const lx = a.x + (b.x - a.x) * 0.45;
+      const ly = a.y + (b.y - a.y) * 0.45;
+      const tw = ctx.measureText(text).width;
+      ctx.fillStyle = css("--card");
+      ctx.fillRect(lx - tw / 2 - 4, ly - 9, tw + 8, 18);
+      ctx.fillStyle = css("--ink-soft");
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, lx, ly);
+      ctx.textBaseline = "alphabetic";
     }
     // The output's own axon, towards the salivary gland.
     const ex = Math.min(w - 20, L.out.x + L.r + (L.narrow ? 60 : 120));
