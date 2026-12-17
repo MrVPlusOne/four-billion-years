@@ -29,13 +29,14 @@ ${bet(
   "twofold",
   "A population of a thousand animals, half female and half male, all of which mate to have young. Suddenly one female learns to have young on her own, and all of them are daughters who can do the same. Everything else is equal: every female has the same number of young, with the same chance of surviving. After ten generations, roughly what share of the population are her clone descendants?",
   [
-    { label: "Under 1%", reply: "One in a thousand does look as if it could never amount to much. Press Play and see." },
-    { label: "About 5%", reply: "That would already be fifty times more than at the start. In fact… press Play and see." },
-    { label: "About half", reply: "You called it. Press Play and see." },
-    { label: "Nearly all", reply: "Exactly the right direction, just a bit too fast. Press Play and see." },
+    { label: "Under 1%", reply: "One in a thousand does look like a small start. Count the daughters in each generation." },
+    { label: "About 5%", reply: "That would already be fifty times more than at the start. Look how fast the daughters add up." },
+    { label: "About half", reply: "You called it. The family tree shows why." },
+    { label: "Nearly all", reply: "Exactly the right direction, just a bit too fast. Follow the daughters down the tree." },
   ],
-  `${sim("twofold", "Gold dots are the founder and her clone daughters, blue dots ordinary females, and squares males. Each of 1,000 newborns draws a mother at random. Ordinary mothers have sons about half the time, while clones have only daughters.")}
-<p>About half by the simple calculation, and five generations later almost all. The drawing actually samples mothers, so a lone founder can leave no daughters and disappear in the first few rounds. There is just one reason: half of an ordinary female's young are sons, and sons can't have young themselves; all of hers are daughters who can. Every generation her line doubles relative to everyone else's. Ten doublings make more than a thousandfold: one in a thousand becomes as many as all the rest. This is known as the twofold cost of sex.</p>`,
+  `${sim("twofold", "Follow one mother on each side for three generations, allowing two young per mother. The bar below is for the whole group in the question, ten generations on.")}
+<p>About half, and five generations later almost all. Count the daughters. On average a mother who mates has one daughter and one son for every two young. Her son can father young, but only her daughter can give birth. The cloning mother has two daughters, and each of them has two more.</p>
+<p>Every generation her line doubles relative to everyone else's. Ten doublings make more than a thousandfold. One in a thousand becomes as many as all the rest. This is known as the twofold cost of sex.</p>`,
 )}
 <p>Look at it another way and you get the same cost. A mother who mates passes on only half of her ${GENE("genes")} in each child; a clone mother passes all of hers on, untouched. For the selfish replicators of episode 1, sex is a losing deal.</p>
 <p>Yet look around and almost every complex living thing is taking that losing deal. There are plenty of species that only clone, but on the tree of life most of them are young twigs; very few are old branches.</p>
@@ -57,9 +58,9 @@ ${bet(
     { label: "About a quarter", reply: "You called it." },
     { label: "About half", reply: "Two versions, half each, sounds fair. But…" },
   ],
-  `<p>About a quarter. Make some peas yourself:</p>
+  `<p>About a quarter. Each plant grown from that first cross is a hybrid, with one R and one r. Try crossing two of them.</p>
 ${sim("peas", "Each plant gives a random copy, working (R) or broken (r). The colours mark seed shape here, so look for the two copies a wrinkled pea receives.")}
-<p>Each plant has one R and one r, and whether it gives R or r is a coin toss. The chance that both give r is a half times a half, a quarter; in the other three quarters there is at least one R, and the seed is round. You don't need to memorize "3 : 1": two copies and one given at random, and out it comes.</p>
+<p>Which copy each plant passes on is a coin toss. The chance that both give r is a half times a half, a quarter; in the other three quarters there is at least one R, and the seed is round. You don't need to memorize "3 : 1": two copies and one given at random, and out it comes.</p>
 <p>Mendel published these results in 1866. Almost nobody understood what they meant. More than thirty years later, in 1900, three botanists rediscovered them at almost the same time; Mendel had been dead for sixteen years.</p>`,
 )}
 <p>One question is left: why is one R enough? For Mendel this was just a rule, called dominance. But today a wrinkled pea can be followed all the way from its DNA to its wrinkles.</p>
@@ -76,7 +77,9 @@ ${sim("peachain", "A transposon interrupts each broken copy of the gene. Switch 
     {
       title: "What shuffling buys",
       html: `
-<p>What sex does, in the end, is shuffle. When sperm and eggs are made, the two sets of ${GENE("genes")} you got from your father and your mother are cut up and mixed, so every sperm or egg holds a freshly shuffled hand. Put that together with another person's hand, and every child is a combination never seen before.</p>
+<p>What sex does, in the end, is shuffle. Your ${GENE("genes")} lie along lengths of DNA. Each length, packed with proteins, forms a chromosome. Take a pair of chromosomes in one man. One copy came from his mother, the other from his father. When he makes sperm, the two can line up and swap matching stretches.</p>
+${sim("shuffle", "Follow two pairs into a single sperm. Shuffle again to change where the copies swap stretches and which copy the sperm gets. The grey chromosomes come from the egg.")}
+<p>An egg gets its own shuffled hand in much the same way. Put the two hands together and the child has a pair again, one copy from each parent.</p>
 <p>Why would that be worth a twofold cost? Start with something a clone can't do.</p>
 <p>New ${MUTATION()} occur in every generation. For this pond, follow only the mildly harmful changes and suppose none is reversed. In a pond of clones, each child is a copy of its mother: her damage is passed on untouched, plus the child's own new damage. At any time the pond has a batch of "cleanest" individuals, with the least damage. Selection favours them, but there aren't many of them.</p>
 ${bet(
@@ -88,13 +91,15 @@ ${bet(
     { label: "Yes, sooner or later a mutation will repair the damage", reply: "In principle, yes, but changing a wrong letter back at exactly the same spot is very unlikely." },
   ],
   `<p>Almost never. A child is just a copy of its mother, and nobody can produce offspring cleaner than themselves. Once the cleanest class is lost, it is lost for good; the next class becomes the new "cleanest", and sooner or later meets the same bad luck. The damage can only go up, step by step, like a ratchet that turns only one way. This is called Muller's ratchet.</p>
-${sim("ratchet", "Watch a child escape both marks, then compare two equally large ponds with the same average damage added per birth. Each strip shows one individual’s damage in red with a count above it. The graph tracks the minimum in each pond, boxed at top left.")}
-<p>The picture pauses when the asexual pond loses its last “0”. Press Play again. Each click takes the orange line up a step it can never come back down. In the sexual pond, two parents marked “1” can have a child marked “0”, so the blue line can come back down.</p>
-<p>In episode 7, keeping related mitochondria together made it harder for a selfish one to jump to another family. Here it’s DNA that gets shuffled, and a child can escape both marks by inheriting a clean stretch from each parent.</p>`,
+${sim("ratchet", "Watch a sperm miss both red marks. Then compare two equally large ponds with the same average damage added per birth. Each strip counts the damage in one individual. The graph follows the least damaged, boxed at the top left.")}
+<p>For the ponds we keep just one strip per individual. A clone gets its mother's whole strip. In the sexual pond each position on the new strip comes at random from one of two parents. Two strips marked “1” can make a “0” if the marks are in different places.</p>
+<p>The picture pauses when the asexual pond loses its last “0”. Press Play again. Each click takes the red line up a step it can never come back down. The blue line can come back down.</p>
+<p>In episode 7, keeping related mitochondria together made it harder for a selfish one to jump to another family. Here it’s DNA that gets shuffled, and two clean stretches can end up together on the same chromosome.</p>`,
 )}
 <p>The DNA inside ${t("mitochondria", "The cell's power stations, from the last episode: descendants of bacteria that moved into cells. They carry their own small piece of DNA, usually passed down the mother's line in humans, without the routine shuffling of nuclear chromosomes.")} behaves much like the DNA in the asexual pond, and this may be one reason their ${GENE("genes")} moved one after another into the nucleus.</p>
 <p>Shuffling has a second benefit, and it may be the bigger one.</p>
-<p>Your enemies are evolving too, and much faster than you. A bacterium can manage a generation in twenty minutes; you take twenty or thirty years. What ${PARASITE()} are best at is attacking whatever kind of host is most common right now: whichever lock is most common, that is the key they cut. In a family of clones every member is identical, and one key opens the whole family. Sex gives every child a new lock, and the ${PARASITE()} are forever chasing a moving target.</p>
+<p>Your enemies are evolving too, often much faster than you. A bacterium can manage a generation in twenty minutes. You take twenty or thirty years. Think of a host as a lock and a ${PARASITE("parasite")} as a key. If one lock is common, parasites with a key that fits can infect more hosts and leave more offspring.</p>
+<p>Now that common lock is a liability. A rare lock can spread until the parasites catch up with it too. In a family of clones, one key can open every lock. With sex, the two halves of a lock can turn up in new combinations.</p>
 <p>This is called the Red Queen hypothesis, after the Red Queen in <i>Through the Looking-Glass</i>: "it takes all the running you can do, to keep in the same place."</p>
 ${story(
   "Snails in the lakes",
@@ -108,7 +113,9 @@ ${bet(
     { label: "The self-fertilizers did a little worse", reply: "Right direction. In fact it was a lot more than a little…" },
     { label: "The self-fertilizers all died out", reply: "You called it." },
   ],
-  `<p>Self-fertilisation still involves eggs and sperm, but does not bring in genes from a second individual. In this experiment every population that could only self-fertilize was extinct within twenty generations; the populations that could mate all survived. When the bacterium was not allowed to evolve, not one self-fertilizing population died out. What killed them wasn't the bacterium itself, but an enemy that kept changing to follow them.</p>`,
+  `<p>Self-fertilisation still involves eggs and sperm, but does not bring in genes from a second individual. In this experiment every population that could only self-fertilize was extinct within twenty generations; the populations that could mate all survived. When the bacterium was not allowed to evolve, not one self-fertilizing population died out. What killed them wasn't the bacterium itself, but an enemy that kept changing to follow them.</p>
+<p>Here is one way such a chase can play out.</p>
+${sim("redqueen", "In this example each host has a lock with two slots. Watch the red keys catch up, then try the same chase in a pond of clones.")}`,
 )}
 <p>The ratchet and the Red Queen are both still hypotheses; each has experiments and observations behind it, and each has its doubters. Most likely they each deserve some of the credit. The common thread: <strong>shuffling doesn't guarantee better children, but it makes children differ from each other,</strong> so good combinations can be assembled, bad ones can be shed, and no enemy can open them all with one key.</p>`,
     },
@@ -177,6 +184,8 @@ ${bridge(
   caveats: [
     { kind: "simplified", text: "The \"twofold cost\" assumes the two kinds of female have the same number of young, and that males don't help raise them. In hermaphrodites, and in species where males help with the young, the cost is smaller, though usually still large." },
     { kind: "mainstream", text: "That asexual species are mostly young twigs on the tree of life is an observation most researchers accept. Bdelloid rotifers are the famous exception: no males have been documented in this ancient lineage, but they take up DNA from other organisms in their surroundings, and whether they exchange none at all among themselves is still debated." },
+    { kind: "simplified", text: "The shuffle shows two pairs and one possible exchange per pair. Each chromosome is copied first, making four copies in all per pair. Only two take part in any one exchange, one from each side of the pair. We follow one sperm and leave out the other products of cell division. The ratchet ponds simplify inheritance further by tracking just one strip per individual." },
+    { kind: "simplified", text: "The locks and keys illustrate one possible chase. In both ponds five out of six hosts whose locks fit the common key are lost in one attack. These numbers are illustrative. Clone populations can survive, and sex does not guarantee escape. Self-fertilisation in the worm experiment still involves shuffling, unlike cloning." },
     { kind: "hypothesis", text: "Muller's ratchet and the Red Queen are the two main hypotheses for why sex pays; others include beneficial mutations coming together faster, and harmful mutations being purged in batches. Which matters most is unsettled; probably more than one is at work." },
     { kind: "simplified", text: "The two versions at one site separate when a plant makes pollen or eggs. For two different sites, distance also matters: sites on different chromosomes generally assort independently, while close neighbours on one chromosome are often inherited together. Real crosses also stray from 3 : 1 by chance. In 1936 Fisher also pointed out that Mendel's numbers as a whole fit \"too well\", and why is still argued over." },
     { kind: "mainstream", text: "The cause of the wrinkled pea (an insertion of about 800 letters, like a transposon, in the gene for a starch-branching enzyme, leading to more sugar, more water taken up, and wrinkling on drying) comes from studies in 1990 and 1993 and is the accepted explanation. The quantities in the animation are illustrative." },
