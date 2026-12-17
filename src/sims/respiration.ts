@@ -1,5 +1,7 @@
 import { tr } from "../i18n";
-import { animate, arrow, C, playButton, readout, row, segmented } from "./lib";
+import { animate, arrow, C, label, mix, playButton, readout, row, segmented } from "./lib";
+import { bilayer, pumpBody, turbine } from "./crista";
+import { proteinSurface, sphere } from "./protein-surface";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 type State = "coupled" | "blocked" | "leaky";
@@ -7,7 +9,7 @@ const PUMP = 2, ROTOR = 0.6, LEAK = 5;
 const INTACT = PUMP / (PUMP + ROTOR);
 
 export function mount(el: HTMLElement) {
-  const f = molecularFigure(el, 325, tr("泵将质子往外送，质子经涡轮或旁路返回。下方四个表上的竖线标出正常值。", "Protons are pumped out and return through a turbine or bypass. Ticks mark the normal readings on the four gauges."));
+  const f = molecularFigure(el, 374, tr("泵将质子往外送，质子经涡轮或旁路返回。下方四个表上的竖线标出正常值。", "Protons are pumped out and return through a turbine or bypass. Ticks mark the normal readings on the four gauges."));
   const { ctx } = f;
   ctx.canvas.style.background = C.paper;
   let state: State = "coupled", gradient = INTACT;
@@ -41,22 +43,24 @@ export function mount(el: HTMLElement) {
   const equilibrium = () => pumpRate() / (pumpRate() + ROTOR + leakRate());
   // Disperse the first few protons widely, filling in the gaps as pressure builds.
   const cloud = Array.from({ length: 54 }, (_, i) => ({
-    x: 25 + (i * 119) % 294, y: 47 + 10 * Math.sin(i * i * 2.1),
+    x: 25 + (i * 119) % 294, y: 51 + 14 * Math.sin(i * i * 2.1),
   }));
-  const lipids = new Path2D();
-  for (let x = 16; x <= 324; x += 7) {
-    lipids.moveTo(x - 1, 77); lipids.lineTo(x - 1, 92);
-    lipids.moveTo(x + 1, 77); lipids.lineTo(x + 1, 92);
-    for (const y of [77, 92]) {
-      lipids.moveTo(x + 2.3, y); lipids.arc(x, y, 2.3, 0, Math.PI * 2);
-    }
-  }
+  const membrane = bilayer(), pumpShape = pumpBody(), rotorHead = turbine();
+  const pore = proteinSurface(24, 55, [[12,18,10,16], [10,32,9,20], [16,37,7,13], [16,11,7,10]]);
+  const proton = sphere(C.proton);
+  const bath = ctx.createLinearGradient(0, 5, 0, 186);
+  bath.addColorStop(0, C.water); bath.addColorStop(0.46, mix(C.membrane, C.water, 0.76));
+  bath.addColorStop(0.66, C.water); bath.addColorStop(1, C.paper);
   function crossing(x: number, phase: number, up: boolean, flux: number) {
     if (flux < 0.018) return;
-    const guide = up ? 28 : x < 200 ? 201 : 310;
-    arrow(ctx, guide, up ? 108 : 63, guide, up ? 63 : 108, C.proton);
-    const y = up ? 119 - (phase % 1) * 68 : 51 + (phase % 1) * 68;
-    f.dot(x, y, 6, C.card); f.dot(x, y, 4.5, C.proton);
+    const guide = up ? 26 : x < 200 ? 213 : 315;
+    f.line([[guide, 69], [guide, 134]], C.paper, 4);
+    arrow(ctx, guide, up ? 134 : 69, guide, up ? 69 : 134, C.proton, 2);
+    const t = phase % 1;
+    const y = up ? 138 - t * 77 : 61 + t * 77;
+    const dx = Math.sin(t * Math.PI * 2) * 2;
+    f.dot(x + dx, y, 7.5, C.card);
+    ctx.drawImage(proton, x + dx - 6.5, y - 6.5, 13, 13);
   }
   function gauge(y: number, name: string, amount: number, normal: number, color: string) {
     f.text(name, 13, y, 12, "left");
@@ -71,50 +75,61 @@ export function mount(el: HTMLElement) {
 
   f.drawWith(() => {
     const pump = pumpRate() * (1 - gradient), rotor = ROTOR * gradient, leak = leakRate() * gradient;
-    f.box(12, 10, 316, 78, C.water, 10);
-    f.text(tr("膜外侧 · 质子", "Outer side · protons"), 21, 23, 12, "left");
+    ctx.fillStyle = bath;
+    ctx.beginPath(); ctx.roundRect(11, 8, 318, 181, 14); ctx.fill();
+    label(ctx, tr("膜外侧 · 质子", "Outer side · protons"), 21, 22, { size: 12, halo: false });
     for (let i = 0; i < Math.round(cloud.length * gradient); i++) {
-      const x = cloud[i].x + 1.5 * Math.cos(time * 0.8 + i);
+      const x = cloud[i].x + 2 * Math.cos(time * 0.8 + i);
       const y = cloud[i].y + 2 * Math.sin(time + i);
-      f.dot(x, y, 2.6, C.proton);
+      ctx.drawImage(proton, x - 3.3, y - 3.3, 6.6, 6.6);
     }
-    ctx.strokeStyle = ctx.fillStyle = C.membrane;
-    ctx.lineWidth = 0.9; ctx.stroke(lipids); ctx.fill(lipids);
-    // The pump and turbine use the same silhouettes as the locator.
+    ctx.drawImage(membrane, 12, 67, 316, 54);
+    // The pump's two sides rock apart around the transported proton.
     const active = state !== "blocked";
-    f.box(40, 64, 35, 41, active ? C.machine : C.dead, 11);
-    f.box(54, 93, 35, 18, active ? C.machine : C.dead, 7);
-    if (active) f.box(54, 64, 7, 41, C.water, 3);
+    const open = active ? 1.6 * Math.sin(pumpTurns * 2 * Math.PI) : 0;
+    ctx.globalAlpha = active ? 1 : 0.53;
+    ctx.drawImage(pumpShape, 31, 68 - open, 86, 79);
+    ctx.globalAlpha = 1;
+    if (active) {
+      f.line([[59, 74], [57 + open, 94], [61, 107], [59, 123]], C.inkSoft, 9);
+      f.line([[59, 74], [57 + open, 94], [61, 107], [59, 123]], C.water, 5.5);
+    } else {
+      f.dot(59, 96, 14, C.paper);
+      f.line([[52, 89], [66, 103]], C.ink, 3);
+      f.line([[52, 103], [66, 89]], C.ink, 3);
+    }
+    rotorHead(ctx, 170, 96, turbineTurns * Math.PI * 0.65);
+    const bypass = state === "leaky";
+    const gap = bypass ? 5 : -1;
+    ctx.drawImage(pore, 280 - gap - 24, 70, 24, 55);
+    ctx.drawImage(pore, 280 + gap, 70, 24, 55);
+    if (bypass) f.box(275, 72, 10, 52, C.water, 4);
     else {
-      f.line([[50, 77], [66, 93]], C.ink, 3);
-      f.line([[50, 93], [66, 77]], C.ink, 3);
+      f.box(267, 92, 26, 10, C.paper, 5);
+      f.line([[272, 97], [288, 97]], C.inkSoft, 4);
     }
-    f.box(163, 91, 7, 25, C.inkSoft);
-    f.box(146, 69, 41, 29, C.machine, 8);
-    for (let i = 0; i < 4; i++) {
-      const x = 150 + (i * 9 + turbineTurns * 9) % 36;
-      f.line([[x, 74], [x, 93]], C.water, 2);
-    }
-    for (let i = -1; i <= 1; i++) {
-      f.dot(166.5 + 11 * i, 118, 11, C.paper);
-      f.dot(166.5 + 11 * i, 118, 9.5, C.machine);
-    }
-    f.box(265, 69, 31, 31, C.machine, 9);
-    f.box(275, 68, 11, 33, C.water, 2);
-    if (state !== "leaky") f.box(266, 81, 29, 7, C.inkSoft);
-    crossing(57, pumpTurns, true, pump);
+    crossing(59, pumpTurns, true, pump);
     crossing(151, turbineTurns, false, rotor);
     crossing(280, leakTurns, false, leak);
-    f.text(tr("质子泵", "Pump"), 59, 145, 13);
-    f.text(tr("涡轮", "Turbine"), 167, 145, 13);
-    f.text(tr("旁路", "Bypass"), 280, 145, 13);
-    f.line([[12, 164], [328, 164]], f.pale, 1.5);
-    gauge(188, tr("耗氧速度", "Oxygen use"), pump / PUMP, 1 - INTACT, f.blue);
-    gauge(218, tr("质子梯度", "Proton gradient"), gradient, INTACT, C.proton);
-    gauge(248, tr("每秒产生的 ATP", "ATP per second"), rotor / ROTOR, INTACT, C.energy);
-    gauge(278, tr("旁路散热", "Heat via bypass"), leak * gradient / 0.55, 0, C.proton);
-    f.line([[134, 300], [134, 314]], C.ink, 1.5);
-    f.text(tr("正常读数", "Normal reading"), 144, 307, 12, "left");
+    if (rotor > 0.01) {
+      // ATP release follows rotor speed. The symbols do not count stoichiometry.
+      const u = (turbineTurns / 1.8) % 1;
+      const x = 207 + 35 * u, y = 148 - 6 * Math.sin(Math.PI * u);
+      ctx.globalAlpha = Math.min(1, u * 7, (1 - u) * 6);
+      f.box(x - 16, y - 9, 32, 18, C.energy, 9);
+      label(ctx, "ATP", x, y, { size: 12, weight: 600, align: "center", halo: false });
+      ctx.globalAlpha = 1;
+    }
+    f.text(tr("质子泵", "Pump"), 65, 181, 13);
+    f.text(tr("涡轮", "Turbine"), 170, 181, 13);
+    f.text(tr("旁路", "Bypass"), 280, 181, 13);
+    f.line([[12, 198], [328, 198]], f.pale, 1.5);
+    gauge(228, tr("耗氧速度", "Oxygen use"), pump / PUMP, 1 - INTACT, f.blue);
+    gauge(258, tr("质子梯度", "Proton gradient"), gradient, INTACT, C.proton);
+    gauge(288, tr("每秒产生的 ATP", "ATP per second"), rotor / ROTOR, INTACT, C.energy);
+    gauge(318, tr("旁路散热", "Heat via bypass"), leak * gradient / 0.55, 0, C.proton);
+    f.line([[134, 342], [134, 356]], C.ink, 1.5);
+    f.text(tr("正常读数", "Normal reading"), 144, 349, 12, "left");
   });
   animate(f.host, dt => {
     if (!play.isPlaying()) return;

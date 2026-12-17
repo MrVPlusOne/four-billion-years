@@ -1,5 +1,6 @@
 import { tr } from "../i18n";
 import { animate, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, stepText } from "./lib";
+import { proteinSurface, sphere } from "./protein-surface";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 const words: Record<string, [string, string, string]> = {
@@ -44,6 +45,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     play.set(false);
     f.redraw();
   }
+  const shell = ribosome(f);
   let last = "";
   const out = readout(f.host);
   out.setAttribute("aria-live", "polite");
@@ -56,15 +58,15 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     const exit = ease(t, 0.82, 1);
     const joined = step + (!stop && (step ? transfer > 0 : arrival === 1) ? 1 : 0);
     const currentX = step ? right - 3 * pitch * shift : left;
-    ribosome(f);
+    shell(Math.sin(Math.PI * shift), Math.sin(Math.PI * transfer));
     strip(f, seq, step, currentX, inserted);
     if (step) {
       f.ctx.globalAlpha = 1 - exit;
       carrier(f, left - 3 * pitch * shift - 54 * exit, -30 * exit, 10, codons[step - 1], transfer === 0);
       f.ctx.globalAlpha = 1;
     }
-    const dx = step ? 86 * (1 - arrival) : -54 * (1 - arrival);
-    const dy = -36 * (1 - arrival);
+    const dx = step ? 86 * (1 - arrival) : -19 * (1 - arrival);
+    const dy = (step ? -32 : -13) * (1 - arrival) - 8 * Math.sin(Math.PI * arrival);
     const incomingTip = step ? -10 + 20 * shift : 10;
     if (!stop) carrier(f, currentX + dx, dy, incomingTip, word, true);
     if (step) {
@@ -112,26 +114,39 @@ function ease(t: number, start: number, end: number) {
   return easeInOut((t - start) / (end - start));
 }
 
-const large = new Path2D("M52 192 Q28 170 53 136 C29 100 69 53 112 67 Q148 32 181 59 C218 30 273 69 261 102 Q315 123 291 178 Q284 196 259 191 Q174 178 52 192Z");
-const cavity = new Path2D("M84 189 Q77 143 111 131 Q118 84 158 90 Q214 66 226 128 Q261 138 256 190Z");
-const small = new Path2D("M49 220 Q142 210 293 220 Q287 249 242 249 Q197 261 165 248 C124 260 49 252 49 220Z");
-const lobe = mix(C.machine, C.paper, 0.65), base = mix(C.machine, C.paper, 0.48);
-const beadFill = mix(C.ok, C.paper, 0.72);
-
+// Show a cut through the chamber. The upper lobe rocks during translocation,
+// leaving a channel for the new chain and a continuous slot for the message.
 function ribosome(f: Figure) {
   const { ctx } = f;
-  ctx.strokeStyle = C.machine;
-  ctx.lineWidth = 1.5;
-  ctx.fillStyle = lobe;
-  ctx.fill(large); ctx.stroke(large);
-  ctx.fillStyle = C.paper;
-  ctx.fill(cavity);
-  ctx.fillStyle = base;
-  ctx.fill(small); ctx.stroke(small);
-  f.line([[242, 64], [260, 30], [316, 30]], f.ink, 1);
-  f.text(tr("大亚基", "Large subunit"), 321, 18, 12, "right");
-  f.text(tr("小亚基", "Small subunit"), 170, 235);
-  label(ctx, tr("信使 RNA", "mRNA"), 13, 235, { color: f.blue });
+  const large = proteinSurface(302, 165, [
+    [39,130,33,32], [43,99,35,42], [57,64,38,34], [82,51,29,34],
+    [102,41,32,28], [138,30,49,23], [167,33,35,25], [206,40,38,32],
+    [235,55,29,30], [244,80,32,41], [263,106,30,35], [253,135,39,27],
+    [39,145,20,16], [21,110,17,19], [40,79,24,24,39], [62,119,18,32,31],
+    [80,76,15,22,24], [94,55,19,17,36], [147,47,24,15,33],
+    [174,28,17,17,35], [199,56,30,15], [227,48,23,25,36],
+    [215,84,19,24,30], [254,91,16,19,40], [239,122,20,28,34], [276,126,19,21],
+  ]);
+  const small = proteinSurface(276, 49, [
+    [35,16,31,14], [68,23,46,20], [95,20,32,19], [147,22,62,23], [211,19,42,18],
+    [242,14,29,13], [223,28,27,13], [73,18,22,14,24], [178,16,24,13,29], [44,28,21,10],
+  ]);
+  const chamber = ctx.createRadialGradient(166, 158, 12, 166, 160, 103);
+  chamber.addColorStop(0, C.paper); chamber.addColorStop(0.66, C.water);
+  chamber.addColorStop(1, mix(C.machine, C.water, 0.58));
+  const inside = new Path2D("M69 192 Q52 94 105 87 Q158 48 222 87 Q282 96 269 192Z");
+  return (shift: number, bind: number) => {
+    ctx.fillStyle = chamber; ctx.fill(inside);
+    ctx.save();
+    ctx.translate(170, 190 + 3 * bind); ctx.rotate(-0.039 * shift); ctx.translate(-170, -190);
+    ctx.drawImage(large, 19, 10, 302, 186);
+    ctx.restore();
+    ctx.drawImage(small, 32 + shift * 4, 212, 276, 44);
+    f.line([[246, 42], [265, 30], [316, 30]], C.inkSoft, 1.3);
+    f.text(tr("大亚基", "Large subunit"), 321, 18, 12, "right");
+    label(ctx, tr("小亚基", "Small subunit"), 170, 235, { align: "center", weight: 600 });
+    label(ctx, tr("信使 RNA", "mRNA"), 13, 235, { color: f.blue });
+  };
 }
 
 function strip(f: Figure, seq: string, step: number, x: number, inserted: boolean) {
@@ -160,29 +175,53 @@ function strip(f: Figure, seq: string, step: number, x: number, inserted: boolea
   }
 }
 
-function carrier(f: Figure, x: number, dy: number, offset: number, word: string, loaded: boolean) {
-  const y = tipY + dy;
-  if (loaded) f.line([[x + offset, y], [x + offset, y + 21]], f.blue, 3);
-  const arm = [[x + offset, y + 20], [x - 1.7 * offset, y + 35], [x, y + 48], [x, y + 64]];
-  f.line(arm, f.blue, 9);
-  f.line(arm, C.water, 2.5);
-  f.box(x - 29, y + 60, 58, 24, f.blue, 9);
-  for (let j = 0; j < 3; j++) f.text(complement[word[j]], x + (j - 1) * pitch, y + 72, 13, "center", "white");
+// Two paired stems meet at the elbow of the carrier. Keep the three
+// anticodon positions directly over the three bases they recognise.
+const elbow = new Path2D("M10 17 L-16 30 Q-23 34 -15 39 L-2 45 Q2 47 1 60");
+const loop = new Path2D("M-10 27 C-20 11 -33 34 -18 35 M-10 42 C-19 49 -12 58 -3 53");
+function stem(ctx: CanvasRenderingContext2D, path: Path2D) {
+  ctx.lineCap = ctx.lineJoin = "round";
+  ctx.lineWidth = 11; ctx.strokeStyle = C.membrane; ctx.stroke(path);
+  ctx.lineWidth = 6.2; ctx.strokeStyle = C.water; ctx.stroke(path);
+  ctx.lineCap = "butt"; ctx.setLineDash([1.6, 3.1]);
+  ctx.lineWidth = 5; ctx.strokeStyle = C.membrane; ctx.stroke(path); ctx.setLineDash([]);
 }
 
-function bead(f: Figure, x: number, y: number, label: string) {
-  f.box(x - 17, y - 10.5, 34, 21, f.green, 10);
-  f.box(x - 15, y - 8.5, 30, 17, beadFill, 9);
-  f.text(label, x, y, 12, "center", C.ink);
+function carrier(f: Figure, x: number, dy: number, offset: number, word: string, loaded: boolean) {
+  const { ctx } = f;
+  const y = tipY + dy;
+  ctx.save(); ctx.translate(x, y);
+  // Fold the elbow through the centre as the carrier changes binding sites.
+  if (loaded) f.line([[offset, 0], [offset, 19]], f.blue, 3);
+  const tilt = (10 - offset) / 43;
+  ctx.transform(1, 0, tilt, 1, -60 * tilt, 0);
+  ctx.lineWidth = 4; ctx.strokeStyle = f.blue; ctx.stroke(loop);
+  stem(ctx, elbow);
+  ctx.restore();
+  f.box(x - 31, y + 58, 62, 26, C.water, 11);
+  for (let j = 0; j < 3; j++) {
+    const bx = x + (j - 1) * pitch;
+    f.box(bx - 10, y + 60, 20, 23, f.blue, 7);
+    f.text(complement[word[j]], bx, y + 71, 13, "center", C.card);
+    if (dy === 0) f.line([[bx, y + 84], [bx, y + 87]], C.machine, 1.5);
+  }
+}
+
+const amino = sphere(C.ok);
+const aminoLight = mix(C.ok, C.paper, 0.83);
+function bead(f: Figure, x: number, y: number, name: string) {
+  f.ctx.drawImage(amino, x - 18, y - 11.5, 36, 23);
+  f.box(x - 14.5, y - 8, 29, 16, aminoLight, 8);
+  label(f.ctx, name, x, y, { size: 12, align: "center", weight: 600, halo: false });
 }
 
 function bond(f: Figure, x: number, y: number, bx: number, by: number) {
+  f.line([[x, y], [bx, by]], C.paper, 7);
   f.line([[x, y], [bx, by]], f.accent, 4);
-  f.ctx.strokeStyle = f.accent;
-  f.ctx.lineWidth = 1.5;
   f.ctx.beginPath();
   f.ctx.arc((x + bx) / 2, (y + by) / 2, 8, 0, 2 * Math.PI);
-  f.ctx.stroke();
+  f.ctx.strokeStyle = C.paper; f.ctx.lineWidth = 4; f.ctx.stroke();
+  f.ctx.strokeStyle = f.accent; f.ctx.lineWidth = 2; f.ctx.stroke();
 }
 
 // Zoom in on the first handover before the carriers slide along the strip.
@@ -206,11 +245,17 @@ function centre(el: HTMLElement) {
       : tr("两颗珠子各自挂在一个搬运工上。", "Each bead is still attached to its own carrier.");
   }
   describe();
+  const rnaFold = proteinSurface(332, 133, [
+    [28,62,23,33], [42,87,26,22], [62,44,32,33], [87,28,23,22],
+    [121,38,30,22], [154,24,27,22], [189,42,25,28], [216,54,25,25],
+    [244,42,32,27], [267,65,24,35], [298,84,22,29], [312,68,14,23],
+  ]);
   const rna = new Path2D("M23 79 C22 119 59 119 62 92 S26 47 68 34 S105 75 129 62 S149 19 180 30 S181 74 219 79 S217 36 262 48 S268 106 292 118 Q321 131 317 92");
   f.drawWith(() => {
     joined = from + (to - from) * easeInOut(t);
+    ctx.drawImage(rnaFold, 4, 9, 332, 133);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.strokeStyle = C.machine; ctx.lineWidth = 18; ctx.stroke(rna);
+    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 17; ctx.stroke(rna);
     ctx.strokeStyle = C.water; ctx.lineWidth = 11; ctx.stroke(rna);
     ctx.lineCap = "butt"; ctx.setLineDash([1.8, 5]); ctx.strokeStyle = C.machine;
     ctx.lineWidth = 8; ctx.stroke(rna); ctx.setLineDash([]);
@@ -219,8 +264,8 @@ function centre(el: HTMLElement) {
     const x = 112 + 41 * joined, y = 144 - 46 * joined;
     for (const side of [-1, 1]) {
       const cx = 170 + side * 58;
-      const arm = [[cx, 175], [cx + side * 30, 194], [cx + side * 12, 209]];
-      f.line(arm, f.blue, 14); f.line(arm, C.water, 4);
+      ctx.save(); ctx.translate(cx + side * 13, 160); ctx.scale(-side * 1.3, 0.89);
+      stem(ctx, elbow); ctx.restore();
       if (side > 0 || joined === 0) f.line([[cx, 145], [cx, 175]], f.blue, 4);
     }
     if (joined > 0) {
