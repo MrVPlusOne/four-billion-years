@@ -90,3 +90,12 @@ function poisson(mean: number): number {
   }
   return k;
 }
+
+/** Damage marks as fractions of the way along an individual's strip. */
+export function damagePositions(genome: Uint32Array): number[] {
+  const marks: number[] = [];
+  for (let i = 0; i < SITES; i++) {
+    if (genome[i >> 5] & (1 << (i & 31))) marks.push((i + 0.5) / SITES);
+  }
+  return marks;
+}
