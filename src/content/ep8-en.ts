@@ -101,7 +101,6 @@ ${sim("ratchet", "Watch a sperm miss both red marks. Then compare two equally la
 <p>Your enemies are evolving too, often much faster than you. A bacterium can manage a generation in twenty minutes. You take twenty or thirty years. Think of a host as a lock and a ${PARASITE("parasite")} as a key. If one lock is common, parasites with a key that fits can infect more hosts and leave more offspring.</p>
 <p>Now that common lock is a liability. A rare lock can spread until the parasites catch up with it too. In a family of clones, one key can open every lock. With sex, the two halves of a lock can turn up in new combinations.</p>
 <p>This is called the Red Queen hypothesis, after the Red Queen in <i>Through the Looking-Glass</i>: "it takes all the running you can do, to keep in the same place."</p>
-${sim("redqueen", "In this example each host has a lock with two slots. Watch the red keys catch up, then try the same chase in a pond of clones.")}
 ${story(
   "Snails in the lakes",
   `<p>The lakes and streams of New Zealand are home to a small snail whose populations, within the same species, reproduce in different ways: some by mating, some made up entirely of cloning females. In the 1980s, the American biologist Curtis Lively surveyed dozens of lakes and streams, counting in each how many snails were male (where there are males, there is sex) and how many were infected by a parasitic worm. The result: the more parasites, the more males.</p>`,
@@ -114,7 +113,9 @@ ${bet(
     { label: "The self-fertilizers did a little worse", reply: "Right direction. In fact it was a lot more than a little…" },
     { label: "The self-fertilizers all died out", reply: "You called it." },
   ],
-  `<p>Self-fertilisation still involves eggs and sperm, but does not bring in genes from a second individual. In this experiment every population that could only self-fertilize was extinct within twenty generations; the populations that could mate all survived. When the bacterium was not allowed to evolve, not one self-fertilizing population died out. What killed them wasn't the bacterium itself, but an enemy that kept changing to follow them.</p>`,
+  `<p>Self-fertilisation still involves eggs and sperm, but does not bring in genes from a second individual. In this experiment every population that could only self-fertilize was extinct within twenty generations; the populations that could mate all survived. When the bacterium was not allowed to evolve, not one self-fertilizing population died out. What killed them wasn't the bacterium itself, but an enemy that kept changing to follow them.</p>
+<p>Here is one way such a chase can play out.</p>
+${sim("redqueen", "In this example each host has a lock with two slots. Watch the red keys catch up, then try the same chase in a pond of clones.")}`,
 )}
 <p>The ratchet and the Red Queen are both still hypotheses; each has experiments and observations behind it, and each has its doubters. Most likely they each deserve some of the credit. The common thread: <strong>shuffling doesn't guarantee better children, but it makes children differ from each other,</strong> so good combinations can be assembled, bad ones can be shed, and no enemy can open them all with one key.</p>`,
     },

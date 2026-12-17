@@ -95,7 +95,9 @@ export function mount(el: HTMLElement) {
       tr("能开这种锁的寄生虫繁殖得快。这把钥匙能打开全家。", "Parasites with a matching key spread. That key fits the whole family."),
       tr("这一次，十二只里只剩两只，它们的锁还是一样。", "Only two of the twelve hosts remain this time. Both still have the same lock."),
     ] : [
-      tr(`“${type}”的锁最多，最常见的钥匙还停在上一轮。`, `The commonest lock has ${type}. Most keys still fit last round’s lock.`),
+      round === 0
+        ? tr(`“${type}”的锁最多，最常见的钥匙还只能开一种少见的锁。`, `The commonest lock has ${type}. The most common key still fits a rarer lock.`)
+        : tr(`“${type}”的锁最多，最常见的钥匙还只能开上一轮最常见的锁。`, `The commonest lock has ${type}. The most common key still fits last round’s lock.`),
       tr("能打开这种锁的寄生虫留下更多后代，合适的钥匙多了起来。", "Parasites whose key fits leave more offspring. Their key becomes common."),
       tr("六只带这种锁的宿主少了五只。别的锁暂时占了便宜。", "Five of the six hosts with that lock are gone. Other locks have an advantage for now."),
       tr("看两把锁各传下一半。新一代里，另一种锁多了起来。", "Follow one half from each of two locks. A different combination spreads in the next generation."),
