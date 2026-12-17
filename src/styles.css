@@ -19,6 +19,7 @@
   --act2: #2f6db5;
   --act3: #3d8b5a;
   --act4: #c97a1e;
+  --act5: #1f7f8a;
   --sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", serif;
 }
@@ -142,6 +143,23 @@ strong {
   stroke: #d8cfbd;
 }
 
+/* Beyond today: the strand thins out into a dotted guess. */
+.cmap-future {
+  fill: none;
+  stroke: var(--act5);
+  stroke-width: 2.2;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+
+.cmap-bonus-ring {
+  fill: none;
+  stroke: var(--act5);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 4;
+  opacity: 0.7;
+}
+
 .cmap-rung {
   stroke: #d6cdbb;
   stroke-width: 1.4;
@@ -197,6 +215,11 @@ strong {
 
 .cmap-arc.on {
   opacity: 0.85;
+}
+
+.cmap-then {
+  fill: var(--act5);
+  font-style: italic;
 }
 
 .cmap-note {
@@ -268,6 +291,10 @@ strong {
 }
 .el-num.act4 {
   border-color: var(--act4);
+}
+.el-num.act5 {
+  border-color: var(--act5);
+  border-style: dashed;
 }
 
 .el-title {

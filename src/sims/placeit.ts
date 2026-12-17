@@ -116,7 +116,7 @@ export function mount(el: HTMLElement): void {
       <div class="pi-count">${tr(`第 ${(k % order.length) + 1} 个，共 ${order.length} 个`, `${(k % order.length) + 1} of ${order.length}`)}</div>
       <div class="pi-term">${name}</div>
       <div class="pi-line">${line}</div>
-      <div class="pi-eps">${PLAN.map((p) => `<button type="button" class="pi-ep" data-n="${p.number}"><b>${p.number}</b> ${p.title[l]}</button>`).join("")}</div>
+      <div class="pi-eps">${PLAN.filter((p) => p.act !== 5).map((p) => `<button type="button" class="pi-ep" data-n="${p.number}"><b>${p.number}</b> ${p.title[l]}</button>`).join("")}</div>
       <div class="pi-reply" hidden></div>`;
     const reply = box.querySelector<HTMLElement>(".pi-reply")!;
     box.querySelectorAll<HTMLButtonElement>(".pi-ep").forEach((b) =>

@@ -251,9 +251,9 @@ over with the line given below.
   syncytin, which builds the placenta, came from a virus.
 - **Why we age:** selection weakens with age (Medawar; Williams's antagonistic
   pleiotropy; the disposable soma). Figure: the strength of selection falling with age.
-- **Hand-over:** "复制、扩散、电池、查表、折叠、开关、合并、洗牌、并行的局部规则、学习：这些原语，今天的人已经学会拿来当工具了。最后一集：**用原语读懂今天**。"
+- **Hand-over:** "复制、扩散、电池、查表、折叠、开关、合并、洗牌、并行的局部规则、学习：这些规律，今天的人已经学会拿来当工具了。下一集：**用这几条规律读懂今天**。"
 
-## 13 · 用原语读懂今天 / Reading Today from First Principles
+## 13 · 用这几条规律读懂今天 / Reading Today with a Few Old Rules
 
 *CRISPR、mRNA 疫苗、AlphaFold.* ~35 min. Written by the owner.
 
@@ -264,3 +264,15 @@ over with the line given below.
 - The closing: the whole map lit up; a final game where the reader places unfamiliar
   terms (telomeres, prions, C4 plants, …) on the map, and the thread from the first
   replicator to the reader, retold in a few lines.
+- **Hand-over:** the course ends but the thread doesn't; the tools that read and write it
+  keep getting smarter. "番外篇里，我们带着这些老规矩，放开胆子往前猜一猜。"
+
+## 番外 · 接下来的四十亿年 / The Next Four Billion Years
+
+*当 AI 加速生物学，这些老规矩会长出什么.* Episode number 14 in the code (`ep14.ts`,
+`ep14-en.ts`, `act: 5` in `PLAN`), shown everywhere as 番外篇 / Bonus episode. On the home
+map it sits beyond "today", at the end of a dotted line. An inspiring, partly
+science-fiction look ahead: what the course's rules could grow into if AI that outdoes
+human experts speeds up biotech research. Keeps what exists today, what is plausible and
+what is daydream clearly apart. It is the course's last chapter, so it holds the
+finale: the whole strand lighting up.

@@ -181,7 +181,7 @@ ${bridge(
     html: `
 <p>Look back over this episode: viruses inside cells, jumping DNA inside genomes, rogue cells inside bodies, ageing between a body and its offspring. At every level some members want to copy themselves a little more, and at every level there are ways to rein them in: a membrane, mitochondria passed down only from the mother, checkpoints, self-destruct programmes, an immune system. None of them settles things for good. The conflict never ends; it is only kept in check. Now and then it isn't, and you get a devil with a tumour on its face.</p>
 <p>From that soup four billion years ago to here, this course has used only a dozen or so building blocks, adding one per episode. The newest-sounding techniques of today, cutting DNA, delivering messenger RNA, predicting a protein's shape, also come apart into these same blocks.</p>
-<p>Copying, diffusion, batteries, lookup tables, folding, switches, mergers, shuffling, parallel local rules, learning: today people have learned to use these primitives as tools. The last episode: <strong>Reading Today from First Principles</strong>.</p>`,
+<p>Copying, diffusion, batteries, lookup tables, folding, switches, mergers, shuffling, parallel local rules, learning: today people have learned to use these rules as tools. Next: <strong>Reading Today with a Few Old Rules</strong>.</p>`,
   },
 
   keep: "Every level has to keep in check the members that want to copy themselves a little more: viruses, jumping DNA and cancer cells are all one side of a conflict; and ageing is what's left when selection can't see late in life and the body is repaired only as well as it needs to be.",

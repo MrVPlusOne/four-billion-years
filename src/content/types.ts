@@ -36,7 +36,8 @@ export interface PlannedEpisode {
   number: number;
   title: Record<Lang, string>;
   line: Record<Lang, string>;
-  act: 1 | 2 | 3 | 4;
+  /** The course's four parts; 5 is the bonus episode after the course, a look at the future. */
+  act: 1 | 2 | 3 | 4 | 5;
 }
 
 export const PLAN: PlannedEpisode[] = [
@@ -52,5 +53,9 @@ export const PLAN: PlannedEpisode[] = [
   { number: 10, title: { zh: "身体", en: "Bodies" }, line: { zh: "对扩散极限的工程解", en: "Engineering around the diffusion limit" }, act: 3 },
   { number: 11, title: { zh: "体内的两台学习机", en: "Two Learning Machines Inside You" }, line: { zh: "神经与免疫", en: "Nerves and immunity" }, act: 4 },
   { number: 12, title: { zh: "层级之间的冲突", en: "Conflict Between Levels" }, line: { zh: "病毒、癌症、衰老", en: "Viruses, cancer, ageing" }, act: 4 },
-  { number: 13, title: { zh: "用原语读懂今天", en: "Reading Today from First Principles" }, line: { zh: "CRISPR、mRNA 疫苗、AlphaFold", en: "CRISPR, mRNA vaccines, AlphaFold" }, act: 4 },
+  { number: 13, title: { zh: "用这几条规律读懂今天", en: "Reading Today with a Few Old Rules" }, line: { zh: "CRISPR、mRNA 疫苗、AlphaFold", en: "CRISPR, mRNA vaccines, AlphaFold" }, act: 4 },
+  { number: 14, title: { zh: "接下来的四十亿年", en: "The Next Four Billion Years" }, line: { zh: "当 AI 加速生物学，这些老规矩会长出什么", en: "What the old rules could grow into when AI speeds up biology" }, act: 5 },
 ];
+
+/** The bonus episode: after the course, beyond today. */
+export const BONUS = 14;
