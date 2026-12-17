@@ -33,7 +33,7 @@ export function mount(el: HTMLElement): void {
   ], 4, (v) => (speed = v));
   let mutate = true;
   segmented(ctl, "", [
-    { label: tr("偶尔抄错", "errors"), value: true },
+    { label: tr("偶尔抄错", "can err"), value: true },
     { label: tr("永不出错", "never wrong"), value: false },
   ], true, (v) => (mutate = v));
   const out = readout(host);
@@ -106,7 +106,8 @@ export function mount(el: HTMLElement): void {
     const cell = Math.min((w - 22) / COLS, (h - 164) / ROWS);
     const gx = (w - cell * COLS) / 2;
     const gy = 36;
-    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = C.water;
     ctx.fillRect(0, 0, w, gy + cell * ROWS + 8);
     label(ctx, tr("复制速度", "Copy speed"), 12, 17, { weight: 600, halo: false });

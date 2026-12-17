@@ -77,6 +77,17 @@ export function protein(ink: string) {
     ctx.lineWidth = 2;
     ctx.fill(body);
     ctx.stroke(body);
+    ctx.save();
+    ctx.clip(body);
+    ctx.strokeStyle = C.ink + "54";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = -32; i < 48; i += 5) {
+      ctx.moveTo(i, 54);
+      ctx.quadraticCurveTo(i + 18, 36, i + 18, 12 + 8 * Math.cos(i * 0.12));
+    }
+    ctx.stroke();
+    ctx.restore();
     ctx.strokeStyle = C.card + "8c";
     ctx.lineWidth = 4;
     ctx.stroke(new Path2D("M-33-18Q-33-31-20-29Q-10-44 5-37M-37 5Q-31-7-19-6M5 14Q15 6 26 9"));

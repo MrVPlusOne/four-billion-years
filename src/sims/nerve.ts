@@ -18,6 +18,7 @@ export function mount(el: HTMLElement): void {
   heart.addColorStop(0.7, C.selfish);
   heart.addColorStop(1, mix(C.selfish, C.ink, 0.28));
   const ctl = row(host);
+  ctl.style.columnGap = "7px";
   let t = 0;
   let last = "";
   const play = playButton(ctl, false, (on) => {
@@ -25,7 +26,7 @@ export function mount(el: HTMLElement): void {
   });
   const names = [tr("鱼一样的祖先", "Fish-like ancestor"), tr("短颈", "Short neck"), tr("长颈鹿", "Giraffe")];
   for (const [i, v] of [0, 0.38, 1].entries()) {
-    button(ctl, [tr("鱼形祖先", "Fish"), tr("短颈", "Neck"), tr("长颈鹿", "Giraffe")][i], () => {
+    button(ctl, [tr("鱼形祖先", "Fish"), tr("短颈", "Short neck"), tr("长颈鹿", "Giraffe")][i], () => {
       play.set(false);
       sl.set(v);
     });
@@ -40,7 +41,8 @@ export function mount(el: HTMLElement): void {
 
   function draw() {
     const { ctx, w, h } = s;
-    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
     const vy = 145 + 182 * t;
     const scale = Math.min((h - 46) / 400, w / 335);
     const ox = w / 2 - 168 * scale;
@@ -91,6 +93,22 @@ export function mount(el: HTMLElement): void {
       Q30 ${vy - 1} 29 ${vy + 56} Q97 ${vy + 74} 176 ${vy + 64}
       Q213 ${vy + 57} 202 ${vy + 18} L195 98Z`;
     shape(body, skin);
+    ctx.save();
+    ctx.clip(new Path2D(body));
+    // Contour hatching at the shoulder and neck, outside the nerve path.
+    ctx.strokeStyle = C.inkSoft + "43";
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    for (let x = 23; x <= 198; x += 4) {
+      ctx.moveTo(x, vy + 72);
+      ctx.lineTo(x + 11, vy + 51 + 5 * Math.sin(x * 0.08));
+    }
+    for (let y = 119; y < vy - 14; y += 4) {
+      ctx.moveTo(189 + (y - 119) * 0.02, y + 3);
+      ctx.lineTo(203, y - 5);
+    }
+    ctx.stroke();
+    ctx.restore();
     if (giraffe > 0) {
       ctx.globalAlpha = giraffe;
       // Keep both paths legible through the unpatterned cutaway.
@@ -99,12 +117,13 @@ export function mount(el: HTMLElement): void {
       ctx.fillStyle = coat;
       ctx.fillRect(23, 70, 116, vy);
       ctx.fillStyle = mix(C.energy, C.ink, 0.5);
+      const patch = new Path2D("M0-8L-6-13L-16-9L-15 5L-6 10L0 6Z");
       for (let row = 0; row < 12; row++) {
         const y = 92 + row * 24;
         ctx.save();
         ctx.translate(141 - row * 0.54, y);
         ctx.scale(1, row % 2 ? -1 : 1);
-        ctx.fill(new Path2D("M0-8L-6-13L-16-9L-15 5L-6 10L0 6Z"));
+        ctx.fill(patch);
         ctx.restore();
       }
       for (let i = 0; i < 4; i++) {
@@ -122,9 +141,40 @@ export function mount(el: HTMLElement): void {
       ctx.stroke(new Path2D("M136 51Q115 34 105 36M194 50Q212 36 223 38"));
       ctx.globalAlpha = 1;
     }
+    // Scale rows behind the gill arches fade with the paired fins.
+    if (t < 0.25) {
+      ctx.save();
+      ctx.clip(new Path2D(body));
+      ctx.strokeStyle = C.machine;
+      ctx.lineWidth = 0.85;
+      ctx.globalAlpha = 0.58 * (1 - t * 4);
+      ctx.beginPath();
+      for (let i = 0; i < 26; i++) {
+        const x = 30 + (i % 9) * 10 + (i > 8 && i < 18 ? 5 : 0);
+        const y = vy + 3 + Math.floor(i / 9) * 10;
+        ctx.moveTo(x + 4, y - 5);
+        ctx.quadraticCurveTo(x - 3, y, x + 4, y + 5);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
     const nose = 222 + 30 * giraffe;
     shape(`M134 88 C103 52 146 29 178 39 Q201 40 208 61
       L${nose} 84 Q${nose + 5} 106 ${nose - 12} 106 L199 102 Q183 121 153 100`, skin);
+    ctx.strokeStyle = C.inkSoft + "82";
+    ctx.lineWidth = 1.1;
+    ctx.stroke(new Path2D("M187 61Q193 53 201 60 M186 66Q190 74 196 72 M182 91Q190 98 202 98"));
+    if (giraffe > 0) {
+      ctx.globalAlpha = giraffe;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      for (let i = 0; i < 9; i++) {
+        ctx.moveTo(213 + i * 2.8, 96 + i * 0.65);
+        ctx.lineTo(218 + i * 2.8, 92 + i * 0.5);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     ctx.fillStyle = C.ink;
     circle(ctx, 195, 65, 4.2);
     ctx.fill();
@@ -152,6 +202,14 @@ export function mount(el: HTMLElement): void {
     ctx.stroke(new Path2D("M147 53Q152 56 148 61T152 70 M158 52Q155 60 161 59T168 69 M138 60Q143 57 144 65 M165 55Q162 60 171 63"));
     shape("M181 102L195 104L193 120L184 120Z", C.card, C.machine);
     shape(`M160 ${vy + 39}q-19 -26 -29 -6t28 31q18 -6 18 -27q-3 -10 -17 2Z`, heart, C.selfish);
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = C.paper + "9c";
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      ctx.moveTo(136 + i * 4, vy + 37);
+      ctx.quadraticCurveTo(136 + i * 4, vy + 47, 148 + i * 3, vy + 53);
+    }
+    ctx.stroke();
     ctx.strokeStyle = C.selfish;
     ctx.lineWidth = 8;
     ctx.beginPath();
@@ -194,7 +252,7 @@ export function mount(el: HTMLElement): void {
       ctx.moveTo(ax, ay);
       ctx.lineTo(end, ay);
       ctx.stroke();
-      label(ctx, name, end + (right ? 6 : -6), ay, { align: right ? "left" : "right", halo: C.card });
+      label(ctx, name, end + (right ? 6 : -6), ay, { align: right ? "left" : "right", halo: C.paper });
     };
     note(tr("脑", "Brain"), 135, 61, false);
     note(t < 0.15 ? tr("咽喉", "Throat") : tr("喉", "Voice box"), 196, 114, true);

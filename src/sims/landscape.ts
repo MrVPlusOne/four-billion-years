@@ -26,7 +26,6 @@ export function mount(el: HTMLElement): void {
     { label: tr("乱跳", "wild jumps"), value: 0.25 },
   ], stepSize, (v) => (stepSize = v));
   const out = readout(host);
-  out.innerHTML = tr("点击曲线上任意位置，把种群放在那里。", "Click anywhere on the curve to drop the population there.");
 
   const pad = 18;
   let leap: { from: number; to: number; t: number } | null = null;
@@ -78,7 +77,8 @@ export function mount(el: HTMLElement): void {
   const curve = Array.from({ length: 201 }, (_, i) => fitness(i / 200));
   function draw() {
     const { ctx, w, h } = s;
-    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
     const X = (x: number) => pad + x * (w - 2 * pad);
     const Y = (f: number) => h - 36 - f * (h - 110);
     const base = Y(0);
@@ -146,10 +146,10 @@ export function mount(el: HTMLElement): void {
     }
     label(ctx, tr("↑ 后代数量", "↑ Offspring"), 12, 17, { halo: false });
     label(ctx, tr("各种可能的设计 →", "Possible designs →"), w - 12, h - 17, { align: "right", halo: false });
-    const centre = { align: "center", weight: 600, size: 14, halo: C.card } as const;
+    const centre = { align: "center", weight: 600, size: 14, halo: C.paper } as const;
     label(ctx, tr(`低山 · ${POP - right}`, `Lower · ${POP - right}`), X(0.24), Y(0.6) - 38, centre);
     label(ctx, tr(`高山 · ${right}`, `Higher · ${right}`), X(0.74), Y(1) - 38, centre);
-    label(ctx, tr("山谷", "Valley"), X(0.47), Y(0.24), { align: "center", halo: C.card });
+    label(ctx, tr("山谷", "Valley"), X(0.47), Y(0.24), { align: "center", halo: C.paper });
     if (last === gen) return;
     last = gen;
     out.innerHTML = tr(
