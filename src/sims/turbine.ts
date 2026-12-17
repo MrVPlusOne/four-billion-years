@@ -1,240 +1,370 @@
-// ATP synthase. Derive every view from one position, measured in proton
-// steps. Eight steps turn the rotor once and drive three catalytic sites.
-import { C, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
-import { bead, protein, sprite, wash } from "./molecular-art";
+// Two cuts through the same turbine, first along the rotor axis and then
+// through the fixed head. The two water channels are unfolded into the page.
 import { tr } from "../i18n";
+import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, stepDots, stepText } from "./lib";
+import { bilayer, turbine } from "./crista";
+import { molecularFigure } from "./molecular-drawing-kit";
+import { proteinSurface, sphere } from "./protein-surface";
 
-const SITES = 8;
-const TAU = 2 * Math.PI;
-const DARK = mix(C.machine, C.ink, 0.38);
-const LIGHT = mix(C.machine, C.paper, 0.5);
-// A repeated pair of phospholipids. A second, recessed row gives the
-// bilayer thickness without competing with protons at the surface.
-function lipidPair() {
-  const head = bead(C.membrane);
-  return sprite(96, (ctx) => {
-    ctx.scale(3.8, 1);
-    ctx.fillStyle = mix(C.paper, C.energy, 0.27);
-    ctx.fillRect(-13, -37, 26, 74);
-    for (const dir of [-1, 1]) {
-      ctx.strokeStyle = mix(C.energy, C.paper, 0.2);
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      for (const dx of [-5, 5]) {
-        ctx.moveTo(dx, dir * 33);
-        ctx.lineTo(dx + 1, dir * 18);
-        ctx.lineTo(dx - 2, dir * 12);
-        ctx.lineTo(dx + 1, dir * 3);
-      }
-      ctx.stroke();
-      head(ctx, 0, dir * 39, 21, 21);
-    }
+type Figure = ReturnType<typeof molecularFigure>;
+type View = "rotor" | "equal" | "head";
+const pitch = Math.PI / 4;
+const third = 2 * Math.PI / 3;
+
+/** Episode 2 follows a slot. Episode 3 starts at the other end of the shaft. */
+export function mount(el: HTMLElement, data: DOMStringMap) {
+  const withHead = data.view === "head";
+  const f = molecularFigure(el, 380, el.querySelector("figcaption")!.textContent!);
+  f.ctx.canvas.style.background = C.paper;
+  const still = reducedMotion();
+  const rotor = drawRotor(f);
+  const head = withHead ? drawHead(f) : undefined;
+  const controls = row(f.host);
+  let view: View = withHead ? "head" : "rotor";
+  let step = 0, progress = 1, manual = false;
+  const scenes = {
+    rotor: [
+      [tr("为什么更容易往一边转？", "Why favour one direction?"), tr("盯住黑圈里的空槽。两条通道各通膜的一侧，彼此不通。", "Watch the slot circled in black. The two channels lead to opposite sides and never meet."), 0],
+      [tr("空槽带负电", "An empty slot is negative"), tr("乱撞让转子来回晃，带负电的空槽却很难转进膜的油层。", "Jostling rocks the rotor both ways. A negative slot can hardly enter the oily part of the membrane."), 2.5],
+      [tr("接住一个质子", "A proton binds"), tr("外侧质子多，空槽很容易接到一个，正负电荷刚好抵消。", "With so many protons outside, one soon lands in the slot and cancels its charge."), 2.6],
+      [tr("转过一格", "One step forward"), tr("这个槽能转进油层了。看出口，另一个槽正带着质子过来。", "The neutral slot can swing into the oil. Another slot brings a proton to the exit."), 2.5],
+      [tr("放走一个质子", "A proton leaves"), tr("内侧质子少，出口的空槽很难再接到一个，也就很难退回油层。", "Few protons reach the exit from inside. The empty slot is unlikely to refill and swing back into the oil."), 3.3],
+      [tr("跟着黑圈转", "Follow the black ring"), tr("每一格都这样接一个、放一个。黑圈里的质子转了将近一圈，才从出口离开。", "Each step takes in one proton and lets one go. The marked slot carries its proton almost a full turn before letting go."), 9],
+      [tr("转满一圈", "One full turn"), tr("空槽沿着固定部分回到入口。这一圈共送过 8 个质子，放出 3 个 ATP。", "The empty slot returns to the entry along the fixed part. In one turn, 8 protons cross and 3 ATP are released."), 2.7],
+    ],
+    equal: [
+      [tr("两边一样多", "Equal on both sides"), tr("两边的槽接到质子的机会一样大。看一来一回。", "A slot can pick up a proton just as easily on either side. Watch a pair of steps."), 0],
+      [tr("从外侧接", "From outside"), tr("这个槽从外侧接到质子，转子往前转了一格，另一个槽向内侧放出质子。", "A proton binds from outside. The rotor steps forward and releases another proton inside."), 3],
+      [tr("从内侧接", "From inside"), tr("这回内侧也能轻易补上一个质子，刚空出来的槽又能往回转了。", "Now a proton from inside readily refills the empty slot, so it can turn back."), 2.6],
+      [tr("来回晃，没有偏向", "No favoured direction"), tr("退一格，向外侧放出一个质子。来来回回，平均下来不往哪边转。", "One step back releases a proton outside. Over time, neither direction wins."), 2.8],
+    ],
+    head: [
+      [tr("头部不转，轴在转", "The shaft turns, the head stays still"), tr("认准上方圈出的口袋。三个口袋各差一步，转轴每转三分之一圈，就有一个放出 ATP。", "Follow the top pocket. The three pockets are one step apart, so one releases ATP every third of a turn."), 0],
+      [tr("第一步，接住原料", "Step 1: take in ADP"), tr("上方的口袋接住 ADP 和磷酸。左下方的口袋张开，放出 ATP。", "The top pocket takes in ADP and phosphate. The lower left pocket opens and releases ATP."), 3],
+      [tr("第二步，合拢", "Step 2: close"), tr("上方的口袋合拢，ADP 和磷酸结合成 ATP，还被紧紧抓在里面。", "The top pocket clamps shut. ADP and phosphate join to form ATP, still held tight."), 3],
+      [tr("第三步，撬开", "Step 3: pry open"), tr("转轴把上方的口袋撬开，ATP 才能脱身。轴转了一圈，三个口袋各放出一个 ATP。", "The shaft pries the top pocket open, freeing its ATP. In one turn all three pockets have released one ATP each."), 3],
+    ],
+  } as const;
+  const play = playButton(controls, false, on => {
+    if (on) manual = false;
+    if (on && progress === 1) start(step === scenes[view].length - 1 ? 1 : step + 1);
   });
-}
-
-function rotorSite(tone: number) {
-  const tint = (v: number) => mix(C.machine, tone + v > 0 ? C.paper : C.ink, Math.abs(tone + v));
-  return sprite(116, (ctx) => {
-    const shade = ctx.createLinearGradient(-48, 0, 45, 0);
-    shade.addColorStop(0, tint(-0.25));
-    shade.addColorStop(0.36, tint(0.42));
-    shade.addColorStop(1, tint(-0.35));
-    ctx.fillStyle = shade;
-    ctx.strokeStyle = C.water;
-    ctx.lineWidth = 3;
-    const body = new Path2D("M-43-30 Q-46-47-16-45 Q28-51 40-38 Q49-20 40-5 L44 31 Q46 48 19 45 Q-37 51-42 36 L-38 10 Z");
-    ctx.fill(body);
-    ctx.stroke(body);
-    ctx.strokeStyle = wash(C.ink, 0.25);
-    ctx.lineWidth = 3;
-    ctx.stroke(new Path2D("M-39 5Q4 16 40 5 M-40 14Q4 25 42 14 M-41 23Q2 34 42 23"));
-  });
-}
-
-export function mount(el: HTMLElement): void {
-  const host = document.createElement("div");
-  el.prepend(host);
-  const s = stage(host, 0.76, 510, draw, 1.28);
-  const proton = bead(C.proton);
-  const energy = bead(C.energy);
-  const lipid = lipidPair();
-  const darkSite = rotorSite(-0.32);
-  const frontSite = rotorSite(0);
-  const backSite = rotorSite(0.38);
-  const lobe = protein(C.machine);
-  const activeLobe = protein(C.energy);
-  const neighbour = protein(C.line);
-  const ctl = row(host);
-  let gradient = 0.7;
-  let position = 0;
-  let target = 0;
-  let last = "";
-  const play = playButton(ctl, true, () => { target = 0; });
-  const one = button(ctl, tr("放入一个质子", "One proton"), () => {
+  const back = button(controls, tr("上一步", "Back"), () => jump(step - 1));
+  const next = button(controls, tr("下一步", "Next"), () => {
     play.set(false);
-    target = Math.floor(position) + 1;
-    if (reducedMotion()) {
-      position = target;
-      draw();
-    }
+    if (still) jump(step + 1);
+    else { manual = true; start(step + 1); }
   });
-  button(ctl, "↺", () => {
-    position = target = 0;
-    draw();
-  }).setAttribute("aria-label", tr("重来", "Restart"));
-  slider(ctl, {
-    label: tr("质子落差", "H⁺ gradient"), min: 0, max: 1, step: 0.05, value: gradient,
-    fmt: (v) => v === 0 ? tr("没有", "none") : v < 0.4 ? tr("小", "small") : v < 0.75 ? tr("中", "medium") : tr("大", "large"),
-    onInput: (v) => {
-      gradient = v;
-      one.disabled = !v;
-      if (!v) target = 0;
-      draw();
-    },
-  });
-  const out = readout(host);
+  button(controls, tr("重来", "Reset"), () => jump(0));
+  const choices = segmented<View>(row(f.host), "", [
+    { label: tr("外侧质子多", "More outside"), value: "rotor" },
+    { label: tr("两侧一样多", "Equal sides"), value: "equal" },
+    ...(withHead ? [{ label: tr("固定的头部", "Fixed head"), value: "head" as const }] : []),
+  ], view, v => { view = v; jump(0); });
+  const out = readout(f.host);
+  out.setAttribute("aria-live", "polite");
 
-  function draw() {
-    const { ctx, w, h } = s;
-    const n = Math.floor(position);
-    const phase = position - n;
-    const turn = n + easeInOut((phase - 0.43) / 0.57);
-    const angle = (turn * TAU) / SITES;
-    const atp = Math.floor((turn * 3) / SITES + 1e-9);
-    const made = (turn * 3) / SITES - atp;
-    const cx = w * 0.37;
-    const mid = h * 0.355;
-    const rx = Math.min(77, w * 0.15);
-    const top = mid - 18;
-    const bottom = mid + 18;
-    const headY = h * 0.655;
-    const inlet = cx + rx + 17;
-    const r = Math.min(52, w * 0.119);
+  function describe() {
+    const n = scenes[view].length - 1;
+    back.disabled = !step;
+    next.disabled = step === n;
+    choices.buttons.forEach(b => b.setAttribute("aria-pressed", String(b.classList.contains("on"))));
+    out.textContent = (step ? stepText(step, n) + " · " : "") + scenes[view][step][1];
+    f.ctx.canvas.setAttribute("aria-label", scenes[view][step][0] + ". " + out.textContent);
+    f.redraw();
+  }
+  function jump(i: number) {
+    play.set(false);
+    manual = false;
+    step = i; progress = 1;
+    describe();
+  }
+  function start(i: number) {
+    step = i; progress = 0;
+    describe();
+  }
+  f.drawWith(() => {
+    const { ctx } = f;
     ctx.lineJoin = ctx.lineCap = "round";
-    ctx.fillStyle = C.water;
-    ctx.fillRect(0, 0, w, h);
+    label(ctx, scenes[view][step][0], 13, 17, { weight: 600, size: 15 });
+    stepDots(ctx, step, scenes[view].length - 1, 291, 17);
+    const p = still ? 1 : progress;
+    if (view === "head" && head) head(step ? step - 1 + easeInOut(p / 0.55) : 0);
+    else rotor(view === "equal", step, p);
+  });
+  describe();
+  animate(f.host, dt => {
+    if (!manual && !play.isPlaying()) return;
+    if (progress === 1) {
+      if (play.isPlaying()) start(step + 1);
+      return;
+    }
+    const seconds = manual ? (view === "rotor" && step === 5 ? 6 : 1.05) : scenes[view][step][2];
+    progress = Math.min(1, progress + dt / seconds);
+    if (progress === 1) {
+      manual = false;
+      if (step === scenes[view].length - 1) play.set(false);
+    }
+    if (!still) f.redraw();
+  });
+}
 
-    // Equal-sized bands make the zero-gradient state directly comparable.
-    const dots = (count: number, y: number) => {
-      for (let i = 0; i < count; i++) {
-        const x = 16 + (w - 32) * ((0.618034 * i + 0.18) % 1) + 2.5 * Math.sin(position * 2.1 + i);
-        const py = y + ((i * 7) % 5) * 8 + 2.5 * Math.cos(position * 2.7 + i * 4);
-        proton(ctx, x, py, 8);
+// One exchange has three distinct phases: bind, turn, release. Running the
+// same exchange backwards swaps the two mouths, including the proton tracks.
+function drawRotor(f: Figure) {
+  const { ctx } = f;
+  const proton = sphere(C.proton), lipid = sphere(C.membrane);
+  const fixed = proteinSurface(110, 204, [
+    [54, 98, 44, 76], [56, 47, 40, 44], [56, 157, 40, 44], [33, 84, 31, 40],
+    [31, 128, 29, 34], [79, 99, 27, 40], [81, 42, 20, 28], [80, 163, 22, 30],
+  ]);
+  const site = proteinSurface(46, 50, [
+    [22, 24, 21, 23], [31, 26, 13, 19], [12, 17, 11, 12], [17, 37, 12, 10], [30, 10, 10, 9],
+  ]);
+  const core = mix(C.paper, C.line, 0.45);
+  const shade = mix(C.machine, C.ink, 0.43);
+  const x = 106, y = 177, radius = 67;
+  const lipX = x + radius * Math.cos(pitch / 2), offset = radius * Math.sin(pitch / 2);
+  const channel = new Path2D();
+  for (const side of [-1, 1]) {
+    channel.moveTo(lipX, y + side * offset);
+    channel.quadraticCurveTo(230, y + side * offset, 230, y + side * 102);
+  }
+  const wash = ctx.createRadialGradient(x, y, 80, x, y, 205);
+  wash.addColorStop(0, core); wash.addColorStop(1, C.paper);
+  // A single pair of leaflets encloses the oil. Paint this texture once.
+  const layer = document.createElement("canvas");
+  layer.width = 960; layer.height = 600;
+  const oil = layer.getContext("2d")!;
+  oil.scale(3, 3);
+  oil.translate(-10, -77);
+  oil.fillStyle = wash; oil.fillRect(10, 85, 320, 184);
+  oil.lineCap = "round";
+  oil.strokeStyle = mix(C.membrane, C.paper, 0.66);
+  oil.lineWidth = 1.6;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 32; i++) {
+      const px = 15 + i * 10, py = y + side * (92 + Math.sin(0.5 * i));
+      for (const d of [-2, 2]) {
+        oil.beginPath(); oil.moveTo(px + d, py);
+        for (let k = 1; k <= 4; k++) oil.lineTo(px + d + Math.sin(i + k * 3), py - side * (k * 4 + Math.cos(i * 2)));
+        oil.stroke();
       }
-    };
-    dots(8 + Math.round(64 * gradient), 40);
-    dots(8, h - 73);
-    label(ctx, gradient ? tr("上方质子多", "More protons above") : tr("两侧一样多", "Equal on both sides"), 13, 18, { weight: 600, halo: false });
-    label(ctx, gradient ? tr("下方质子少", "Fewer protons below") : tr("没有落差，转子停下", "No difference · rotor stopped"), 13, h - 17, { weight: 600, halo: false });
-    label(ctx, tr(`已合成 ${atp} 个 ATP`, `${atp} ATP made`), w - 13, h - 17, { weight: 600, align: "right", halo: false });
-
-    // Lipid tails face each other. The fixed housing bridges the two halves.
-    for (let x = 15; x <= w - 14; x += 10) {
-      if (x > cx - rx - 15 && x < inlet + 16) continue;
-      const wave = 1.6 * Math.sin(0.075 * x);
-      ctx.globalAlpha = 0.43;
-      lipid(ctx, x + 4, mid + wave - 3, 10, 38);
-      ctx.globalAlpha = 1;
-      lipid(ctx, x, mid + wave, 10, 38);
+      oil.drawImage(lipid, px - 5, py - 5, 10, 10);
     }
-    label(ctx, tr("膜", "Membrane"), w - 12, top - 15, { align: "right", halo: C.water });
-    ctx.strokeStyle = LIGHT;
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(inlet + 4, mid);
-    ctx.bezierCurveTo(inlet + 5, headY - 39, inlet + 3, headY - 24, cx + r * 0.6, headY - 22);
-    ctx.stroke();
-    ctx.strokeStyle = wash(C.card, 0.69);
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    backSite(ctx, inlet + 3, mid, 36, 68);
-    if (gradient) {
-      arrow(ctx, inlet + 3, top - 26, inlet + 3, top - 2, C.proton);
-      arrow(ctx, inlet + 3, bottom + 1, inlet + 3, bottom + 25, C.proton);
-    }
-    // Draw the eight binding sites around the shaft, back first. Site zero
-    // carries a white index stripe to make one full turn easy to follow.
-    for (const front of [false, true]) {
-      if (front) {
-        ctx.fillStyle = DARK;
-        ctx.fillRect(cx - 6, mid, 12, headY - mid);
-        ctx.fillStyle = LIGHT;
-        ctx.fillRect(cx + 3.5 * Math.sin(angle) - 1.5, mid, 3, headY - mid);
-      }
-      for (let i = 0; i < SITES; i++) {
-        const a = angle + (i * TAU) / SITES;
-        const depth = Math.sin(a);
-        if ((depth >= 0) !== front) continue;
-        const x = cx + Math.cos(a) * rx;
-        const y = mid + depth * 15;
-        const rw = rx * 0.21;
-        const site = i === 0 ? darkSite : front ? frontSite : backSite;
-        site(ctx, x, y, 2.55 * rw, 49);
-        ctx.fillStyle = C.card;
-        if (i === 0) ctx.fillRect(x - rw + 3, y + 10, 2 * rw - 6, 2);
-        const age = (n + i) % SITES;
-        const loaded = age === 0 ? phase >= 0.43 : age <= n;
-        circle(ctx, x, y - 7, 5.3);
-        ctx.fill();
-        if (loaded) proton(ctx, x, y - 7, 9);
-      }
-    }
-    if (gradient && phase < 0.43) {
-      const t = easeInOut(phase / 0.43);
-      proton(ctx, inlet + 3 - t * 20, mid - 7 - (mid - 72) * (1 - t), 10);
-    }
-    if (gradient && n >= SITES && phase < 0.72) {
-      const t = easeInOut(phase / 0.72);
-      proton(ctx, inlet - 14 + t * 36, mid - 7 + t * 66, 10);
-    }
-    label(ctx, tr("转子", "Rotor"), cx - rx, top - 34, { align: "center", weight: 600, halo: C.water });
-    label(ctx, tr("转轴", "Shaft"), cx - 14, (bottom + headY) / 2 + 2, { align: "right", halo: C.water });
-
-    // Three fixed sites in side view and in the matching end-on view.
-    const flash = atp > 0 && made < 0.31 ? atp % 3 : -1;
-    const bx = w * 0.795;
-    const by = headY;
-    circle(ctx, bx, by, r + 6);
-    ctx.fillStyle = C.card;
-    ctx.fill();
-    for (let i = 0; i < 6; i++) {
-      const a = i * TAU / 6 - Math.PI / 2;
-      const active = i % 2 === 0;
-      const drawDomain = !active ? neighbour : flash === i / 2 ? activeLobe : lobe;
-      drawDomain(ctx, bx + Math.cos(a) * r * 0.61, by + Math.sin(a) * r * 0.61, r * 0.74);
-      if (active) drawDomain(ctx, cx + Math.cos(a) * r * 0.76, headY, r * 0.82, r * 1.45);
-    }
-    // The moving pointer in the end view is attached to the central shaft.
-    circle(ctx, bx, by, r * 0.28);
-    ctx.fillStyle = C.card;
-    ctx.fill();
-    arrow(ctx, bx, by, bx + Math.sin(angle) * r * 0.56, by - Math.cos(angle) * r * 0.56, C.ink, 2.5);
-    label(ctx, tr("从下方看", "From below"), bx, by - r - 19, { align: "center", halo: C.water });
-    label(ctx, tr("固定的头部", "Fixed head"), cx, headY + 0.7 * r + 16, { align: "center", halo: C.water });
-    if (atp > 0 && made < 0.85 && gradient) {
-      const t = easeInOut(made / 0.85);
-      const direction = atp % 3 === 1 ? 1 : -1;
-      const x = cx + direction * ((atp % 3 === 0 ? 0.2 : 0.7) + t) * r;
-      const y = headY + t * r * 0.57;
-      energy(ctx, x, y, 17);
-      label(ctx, "ATP", x, y - 17, { weight: 700, align: "center", halo: C.water });
-    }
-    const cycle = Math.ceil(n / SITES);
-    const summary = !gradient
-      ? tr("两边质子一样多，转子停下来，也就不再合成 ATP。", "With equal numbers of protons on both sides, the rotor stops making ATP.")
-      : n === 0
-        ? tr("每进来一个质子，转子就转 <b>1/8</b> 圈。", "Each proton turns the rotor <b>⅛</b> of a turn.")
-        : tr(`第 <b>${cycle}</b> 圈`, `Turn <b>${cycle}</b>`) + " · " + stepText((n - 1) % SITES + 1, SITES)
-          + tr(` · 共合成 <b>${atp}</b> 个 ATP。`, ` · <b>${atp}</b> ATP made`);
-    if (summary !== last) out.innerHTML = last = summary;
   }
 
-  animate(host, (dt) => {
-    if (!gradient) return;
-    if (play.isPlaying()) position += dt * gradient * 2.8;
-    else if (position < target) position = Math.min(target, position + dt / 0.68);
-    else return;
-    draw();
-  });
-  draw();
+  function particle(px: number, py: number, size: number, charged = false) {
+    ctx.drawImage(proton, px - size / 2, py - size / 2, size, size);
+    if (charged) {
+      f.line([[px - 4, py], [px + 4, py]], C.card, 2);
+      f.line([[px, py - 4], [px, py + 4]], C.card, 2);
+    }
+  }
+  function slot(px: number, py: number, loaded: boolean) {
+    f.dot(px, py, 12, shade); f.dot(px, py, 10, C.card);
+    if (loaded) particle(px, py, 17);
+    else f.line([[px - 5, py], [px + 5, py]], C.ink, 2.6);
+  }
+  function bath(equal: boolean) {
+    f.box(10, 34, 320, 286, C.water, 12);
+    ctx.drawImage(layer, 10, 77, 320, 200);
+    for (const side of [-1, 1]) {
+      const n = equal ? 7 : side < 0 ? 14 : 2;
+      const by = y + side * 119;
+      const title = side < 0 ? tr("膜外侧", "Outside") : tr("膜内侧", "Inside");
+      label(ctx, title, 20, by, { size: 14, weight: 600, halo: false });
+      for (let i = 0; i < n; i++) {
+        const px = 96 + (i * 47 % 211);
+        particle(px + (px > 214 ? 25 : 0), by + side * (i % 2 ? 9 : -7), 11);
+      }
+    }
+    ctx.drawImage(fixed, 160, 75, 110, 204);
+    ctx.lineCap = "butt";
+    ctx.strokeStyle = shade; ctx.lineWidth = 26; ctx.stroke(channel);
+    ctx.strokeStyle = C.water; ctx.lineWidth = 22; ctx.stroke(channel);
+    ctx.lineCap = "round";
+    label(ctx, equal ? tr("外侧", "Outer") : tr("入口", "Entry"), 273, 119, { weight: 600, halo: false });
+    label(ctx, equal ? tr("内侧", "Inner") : tr("出口", "Exit"), 273, 235, { weight: 600, halo: false });
+    label(ctx, tr("固定部分", "Fixed part"), 322, 177, { align: "right", halo: C.water });
+    f.line([[268, 119], [242, 119]], C.inkSoft, 1.4);
+    f.line([[268, 235], [242, 235]], C.inkSoft, 1.4);
+    label(ctx, tr("油层", "Oil"), 17, 110, { halo: core });
+    for (const side of [-1, 1]) {
+      const start = y + side * 90, end = y + side * 63;
+      if (side === -1 || equal) arrow(ctx, equal ? 225 : 230, start, equal ? 220 : 225, end, C.proton, 2);
+      if (side === 1 || equal) arrow(ctx, equal ? 231 : 225, end, equal ? 236 : 230, start, C.proton, 2);
+    }
+  }
+
+  return (equal: boolean, step: number, p: number) => {
+    // Seven forward steps take the marked slot from the entry to the exit.
+    // The eighth returns it empty along the water-facing, fixed interface.
+    const t = Math.min(1, p / 0.65);
+    const phases = equal ? [0, 3 * t, 3 - t, 2 - 2 * t] : [0, 0, t, 1 + t, 2 + t, 3 + 18 * p, 21 + 3 * t];
+    const time = phases[step], count = Math.max(0, Math.ceil(time / 3) - 1), phase = time - 3 * count;
+    const blocked = !equal && (step === 1 || step === 4 && phase > 2.6);
+    const jitter = equal || blocked && step === 4 ? Math.max(0, (p - 0.65) / 0.35) : blocked ? p : 0;
+    const rock = (0.13 * Math.sin(17 * jitter) + 0.05 * Math.sin(31 * jitter)) * Math.sin(Math.PI * jitter);
+    const turn = count + easeInOut(phase - 1) + rock;
+    bath(equal);
+    f.dot(x, y + 3, 82, shade); f.dot(x, y, 81, C.machine);
+    f.dot(x, y, 46, shade); f.dot(x, y, 41, C.water);
+    for (let i = 0; i < 8; i++) {
+      const angle = -(i + turn + 0.5) * pitch;
+      const px = x + radius * Math.cos(angle), py = y + radius * Math.sin(angle);
+      ctx.drawImage(site, px - 22, py - 23, 44, 46);
+      const index = (i + count) % 8;
+      const filled = index === 0 ? phase >= 1 : index !== 7 && (index !== 6 || phase <= 2);
+      slot(px, py, filled);
+      if (i === 0) {
+        ctx.beginPath(); ctx.arc(px, py, 16, 0, 2 * Math.PI);
+        ctx.strokeStyle = C.card; ctx.lineWidth = 5; ctx.stroke();
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 2.6; ctx.stroke();
+      }
+    }
+    label(ctx, tr("转子", "Rotor"), x, y, { size: 15, weight: 600, align: "center", halo: false });
+    ctx.beginPath(); ctx.arc(x, y, 30, -0.36, -2.76, true);
+    ctx.lineWidth = 2; ctx.strokeStyle = C.inkSoft; ctx.stroke();
+    arrow(ctx, x - 24, y - 18, x - 29, y - 9, C.inkSoft, 2);
+    if (equal || step === 1) arrow(ctx, x + 24, y - 18, x + 29, y - 9, C.inkSoft, 2);
+    // Mark the oil boundary, first on entry and then on the return path.
+    if (blocked) {
+      const side = step === 1 ? -1 : 1;
+      const bar = [[147, y + side * 39], [173, y + side * 57]];
+      f.line(bar, C.card, 6);
+      f.line(bar, C.ink, 2.6);
+    }
+    // Follow the same quadratic paths as the two channels.
+    for (const side of [-1, 1]) {
+      const u = side < 0 ? 1 - easeInOut(phase) : easeInOut(phase - 2);
+      if (!u) {
+        if (equal) particle(230, y + side * 119, 11);
+        continue;
+      }
+      const px = lipX + (230 - lipX) * u * (2 - u);
+      const py = y + side * (offset + (119 - offset) * u * u);
+      particle(px, py, 17, u > 0.15);
+    }
+    slot(27, 339, false); slot(178, 339, true);
+    label(ctx, tr("空槽，带负电", "Empty · negative"), 46, 339, { halo: false });
+    label(ctx, tr("带质子，不带电", "With proton · neutral"), 197, 339, { halo: false });
+    const atp = equal ? 0 : Math.floor((count + easeInOut(phase - 1)) * 3 / 8);
+    label(ctx, tr(`净转过 ${Math.round(turn)} 格`, `Net steps  ${Math.round(turn)}`), 16, 365, { weight: 600, size: 14 });
+    label(ctx, tr(`放出 ${atp} 个 ATP`, `ATP released  ${atp}`), 324, 365, { align: "right", weight: 600, size: 14 });
+  };
+}
+
+// Viewed along the same shaft, each pocket stays put. The offset tip
+// opens one pair of jaws while the other two admit or close on the cargo.
+function drawHead(f: Figure) {
+  const { ctx } = f;
+  const machine = turbine(), membrane = bilayer();
+  const jaw = proteinSurface(39, 69, [
+    [23, 37, 15, 26], [18, 18, 16, 16], [20, 54, 16, 13],
+    [10, 27, 9, 12], [26, 10, 8, 8], [11, 47, 8, 11],
+  ]);
+  const shaft = proteinSurface(44, 66, [
+    [22, 44, 20, 20], [25, 25, 14, 23], [14, 19, 10, 14], [14, 47, 11, 15],
+  ]);
+  const phosphate = sphere(C.energy);
+  const gold = mix(C.energy, C.paper, 0.35);
+  const dark = mix(C.ink, C.energy, 0.46);
+  const x = 170, y = 235;
+  const states = [tr("张开", "Open"), tr("ADP 和磷酸", "ADP + phosphate"), tr("合拢", "Closed")];
+  const rim = ctx.createRadialGradient(x - 6, y - 6, 35, x, y, 90);
+  rim.addColorStop(0, C.machine);
+  rim.addColorStop(0.32, C.water);
+  rim.addColorStop(0.82, mix(C.machine, C.water, 0.64));
+  rim.addColorStop(1, C.machine);
+
+  function token(px: number, py: number, atp: boolean) {
+    f.box(px - 16, py - 10, 32, 20, dark, 9);
+    f.box(px - 15, py - 9, 30, 17, atp ? gold : C.card, 8);
+    label(ctx, atp ? "ATP" : "ADP", px, py, { align: "center", size: 12, weight: 700, halo: false });
+  }
+
+  function pocket(i: number, turn: number) {
+    const angle = -Math.PI / 2 - i * third;
+    const ux = Math.cos(angle), uy = Math.sin(angle);
+    const phase = (turn - i + 3) % 3;
+    const closing = easeInOut((phase - 1.15) / 0.6);
+    const opening = easeInOut((phase - 2.22) / 0.53);
+    const gap = 10 + 10 * (1 - closing) + 10 * (1 - easeInOut(phase)) + 20 * opening;
+    const px = x + ux * 63, py = y + uy * 63;
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(angle + Math.PI / 2);
+      ctx.scale(side, 1);
+      ctx.translate(gap + 11, 0);
+      ctx.rotate((gap - 12) / 65);
+      ctx.drawImage(jaw, -17, -32, 34, 64);
+      ctx.restore();
+    }
+    if (!i) {
+      ctx.beginPath(); ctx.ellipse(px, py, 61, 39, 0, 0, 2 * Math.PI);
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    const travel = i ? 48 : 56;
+    if (phase < 1.55) {
+      const uptake = easeInOut((phase - 0.15) / 0.78);
+      const dist = 45 * (1 - uptake);
+      if (uptake > 0) {
+        ctx.globalAlpha = Math.min(1, uptake * 3);
+        token(px + ux * dist - 6 * (1 - closing), py + uy * dist, false);
+        ctx.drawImage(phosphate, px + ux * dist + 11 - 15 * closing, py + uy * dist - 6, 12, 12);
+        ctx.globalAlpha = 1;
+      }
+    } else {
+      const dist = travel * easeInOut((phase - 2.53) / 0.46);
+      token(px + ux * dist, py + uy * dist, true);
+    }
+    // Keep the product just beyond the opened jaws at the end of each step.
+    if (turn >= 1 && phase < 0.24) {
+      ctx.globalAlpha = 1 - easeInOut(phase / 0.24);
+      token(px + travel * ux, py + travel * uy, true);
+      ctx.globalAlpha = 1;
+    }
+    const caption = states[Math.round(phase) % 3];
+    if (i === 0) {
+      f.line([[228, 156], [244, 138], [272, 138]], C.inkSoft, 1.3);
+      label(ctx, caption, 271, 126, { weight: 600, align: "center", halo: C.water });
+    } else {
+      label(ctx, caption, i === 1 ? 83 : 257, 331, { weight: 600, align: "center", halo: C.water });
+    }
+  }
+
+  return (turn: number) => {
+    f.box(10, 34, 320, 313, C.water, 12);
+    ctx.drawImage(membrane, 18, 38, 130, 32);
+    machine(ctx, 73, 54, -turn * third);
+    label(ctx, tr("转子", "Rotor"), 163, 51, { size: 13, weight: 600, halo: false });
+    label(ctx, tr("转轴", "Shaft"), 163, 79, { size: 13, weight: 600, halo: false });
+    label(ctx, tr("固定的头部", "Fixed head"), 163, 96, { size: 13, weight: 600, halo: false });
+    for (const [sx, sy] of [[85, 51], [78, 79], [98, 96]]) {
+      f.line([[sx, sy], [155, sy]], C.water, 3);
+      f.line([[sx, sy], [155, sy]], C.inkSoft, 1);
+    }
+    ctx.setLineDash([3, 4]);
+    f.line([[49, 116], [82, 259]], C.machine, 1);
+    f.line([[96, 116], [158, 145]], C.machine, 1);
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(x, y, 89, 0, 2 * Math.PI);
+    ctx.fillStyle = rim; ctx.fill();
+    ctx.strokeStyle = C.machine; ctx.lineWidth = 1.3; ctx.stroke();
+    f.dot(x, y, 33, C.water);
+    for (let i = 0; i < 3; i++) pocket(i, turn);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-third * turn);
+    ctx.drawImage(shaft, -22, -47, 44, 68);
+    arrow(ctx, 0, 5, 0, -31, C.card, 2.5);
+    ctx.restore();
+    const n = Math.floor(turn);
+    const turns = ["0", "⅓", "⅔", "1"][n];
+    label(ctx, tr(`转轴转了 ${turns} 圈`, `Shaft  ${turns} turn`), 16, 365, { weight: 600, size: 14 });
+    label(ctx, tr(`放出 ${n} 个 ATP`, `ATP released  ${n}`), 324, 365, { align: "right", weight: 600, size: 14 });
+  };
 }

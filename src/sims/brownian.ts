@@ -158,7 +158,7 @@ export function mount(el: HTMLElement): void {
     ctx.restore();
     const text = showWater
       ? tr("蓝弧标出水分子撞到的地方", "Blue arc marks a collision")
-      : tr("颗粒直径约 1 微米", "Grain diameter ≈ 1 µm");
+      : tr("颗粒直径约为一毫米的千分之一", "About a thousandth of a millimetre across");
     label(ctx, text, 14, 17, { weight: 600, halo: false });
     if (previous === text) return;
     previous = text;

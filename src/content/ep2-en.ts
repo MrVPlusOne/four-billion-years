@@ -68,8 +68,9 @@ ${sim("diffusion", "Each small tick multiplies distance by ten. The time estimat
 <li>Over 1 metre, oxygen takes several years, and a ${PROTEIN()} several hundred.</li>
 </ul>
 <p>Some of your nerve cells reach all the way from your spinal cord to your toes, about a metre. A ${PROTEIN()} made in the cell body would take centuries to wander down to the toe. So nerve cells are laid with tracks, and motor ${PROTEIN()}s carry cargo along them step by step, covering tens to hundreds of millimetres a day. This is one of the few real conveyor belts in a cell, and it only appears where ${DIFFUSION()} really can't cope.</p>
+<p>Watch the motor’s front foot. Before each step it waits for a molecule of ${ATP()}, the cell’s energy currency, to bump into it and power the step.</p>
 ${sim("motor", "A schematic animation, slowed down a lot. The motor has two feet and steps forward with them in turn, the way you walk. The two lanes at the bottom show how far the same cargo gets from the start when a motor pulls it, and when it is left to wander.")}
-<p>Notice that before every step the motor waits: for a molecule of ${ATP()} to happen to bump into its front foot and power the step. Set ATP to "scarce" and it stops and starts. Even this conveyor belt gets its supplies by random collisions.</p>`,
+<p>Set ATP to "scarce" and it stops and starts. Even this conveyor belt gets its supplies by random collisions.</p>`,
     },
     {
       title: "How big is too big",
@@ -158,9 +159,11 @@ ${story(
 <p>Once there is a skin, there is an inside and an outside. That brings a new problem, and a new opportunity.</p>
 <p>The problem: whatever is inside the bubble needs to eat and drink. Raw materials have to come in and waste has to go out, but the ${MEMBRANE()} won't let most things through. So real cell ${MEMBRANE()}s are studded with all kinds of gates and pumps, all of them ${PROTEIN()}s, that let things in and out selectively.</p>
 <p>The opportunity: the two sides of a wall can be different. If there is more of something on one side than the other, that difference itself stores energy, like water held behind a dam.</p>
-<p>Nearly all life on Earth does the same strange thing: it keeps pumping tiny particles called protons to one side of a ${MEMBRANE()}, then lets them flow back through a little turbine sitting in the ${MEMBRANE()}, which they push round as they go. Every full turn of the turbine makes 3 molecules of ${ATP()}, the cell's universal energy currency.</p>
-${sim("turbine", "A schematic animation. Protons (red dots) squeeze into the rotor from the crowded side; each one turns it by an eighth of a turn, and after a full turn it leaves on the other side. The shaft in the middle turns with the rotor; the head below stays still, and every third of a turn of the shaft it presses out one ATP.")}
-<p>Drag the proton difference down to none: with the same number on both sides, the turbine stops. What drives it is not the protons themselves, but the difference across the wall.</p>
+<p>Nearly all life on Earth does the same strange thing. It pumps tiny, positively charged particles called protons to one side of a ${MEMBRANE()}, then lets them come back through a little turbine. Every full turn releases three molecules of ${ATP()}.</p>
+<p>Remember the random battering we started with? It rocks the turbine’s ring, the rotor, both ways. Around the rim are slots, each able to hold one proton. An empty slot carries a negative charge, so it can hardly move into the oily middle of the membrane. A proton cancels that charge. Now the slot can swing right in.</p>
+<p>Here’s the trick. A fixed part beside the rotor has two separate channels. At the entry, open to the crowded outside, a slot soon picks up a proton. At the exit, open to the sparser inside, it lets go and rarely picks up another. Which way can it turn now?</p>
+${sim("turbine", "Looking down on the rotor, with the two channels drawn out to the side. Follow the slot circled in black as it carries an orange proton.")}
+<p>Try “Equal sides”. The rotor still jiggles, but now it’s just as likely to step back as forward. The difference across the wall is what keeps it turning one way.</p>
 <p>The ${ATP()} you make in a day adds up to about your own body weight. Yet at any moment your body holds only a few tens to a few hundred grams of ${ATP()}: it is spent within minutes of being made.</p>
 <p>Every breath you take is to keep these dams full. Next episode: <strong>why you breathe</strong>.</p>`,
   },
@@ -175,6 +178,7 @@ ${sim("turbine", "A schematic animation. Protons (red dots) squeeze into the rot
     { kind: "hypothesis", text: "That bubbles containing RNA steal membrane material from empty bubbles is shown by experiment; that replicators therefore drove the growth of early cells is an inference drawn by the authors." },
     { kind: "estimate", text: "The ATP turned over each day is about your body weight; the total ATP in the body at any one time is given as anywhere from 50 to 250 g, depending on the source." },
     { kind: "simplified", text: "The membrane on this page is a two-dimensional bead model: the water isn't drawn, and its effect is simplified to \"water-fearing beads attract each other\" plus random collisions. The helper model in the bubbles is also an illustration, with settings chosen to make the effect easy to see." },
+    { kind: "simplified", text: "The drawing uses the eight slots of an animal mitochondrial rotor. Other rotors can have different numbers. It isolates the effect of proton concentration, leaving out the voltage across the membrane and the possibility of running the turbine backwards by spending ATP." },
   ],
   sources: [
     "Brown R (1828). A brief account of microscopical observations made in the months of June, July and August 1827, on the particles contained in the pollen of plants. <i>Philosophical Magazine</i> 4:161–173. (The pollen particles, and the stone from the Sphinx)",
@@ -190,6 +194,8 @@ ${sim("turbine", "A schematic animation. Protons (red dots) squeeze into the rot
     "Zhu TF, Szostak JW (2009). Coupled growth and division of model protocell membranes. <i>Journal of the American Chemical Society</i> 131:5705–5713.",
     "Chen IA, Roberts RW, Szostak JW (2004). The emergence of competition between model protocells. <i>Science</i> 305:1474–1476.",
     "Matsumura S et al. (2016). Transient compartmentalization of RNA replicators prevents extinction due to parasites. <i>Science</i> 354:1293–1296. (Helpers in droplets)",
+    "Watt IN et al. (2010). Bioenergetic cost of making an adenosine triphosphate molecule in animal mitochondria. <i>PNAS</i> 107:16823–16827. (Eight protons and three ATP per turn)",
+    "Kühlbrandt W (2019). Structure and mechanisms of F-type ATP synthases. <i>Annual Review of Biochemistry</i> 88:515–549. (The rotor and its two channels)",
     "Noji H, Yasuda R, Yoshida M, Kinosita K (1997). Direct observation of the rotation of F1-ATPase. <i>Nature</i> 386:299–302. (The membrane's little turbine really turns)",
   ],
 };
