@@ -62,7 +62,7 @@ export function mount(el: HTMLElement): void {
   let G = 5;
   let I = 1;
   let Ie = 1;
-  const meals: number[] = [30];
+  const meals: number[] = [WINDOW + 20];
   /** Glucose and active insulin, one sample per DT minutes. */
   const gHist: number[] = [];
   const iHist: number[] = [];
@@ -160,6 +160,8 @@ export function mount(el: HTMLElement): void {
       (body === "type1" ? tr(" · 没有胰岛素，糖收不进去", " · with no insulin, the sugar can't be stored away") : "");
   }
 
+  // Six quiet hours before the page opens, so the chart starts full.
+  while (t < WINDOW) step();
   animate(host, (dt) => {
     carry += dt * SPEED;
     while (carry >= DT) {

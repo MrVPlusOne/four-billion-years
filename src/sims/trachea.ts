@@ -77,8 +77,8 @@ export function mount(el: HTMLElement): void {
     const f = share();
     const full = f >= MAX_SHARE;
     // ---- the beetle ----
-    const bw = narrow ? w * 0.82 : w * 0.5;
-    const bh = bw * 0.36;
+    const bw = narrow ? Math.min(w * 0.72, h * 0.42) : Math.min(w * 0.46, h * 0.75);
+    const bh = bw * 0.3;
     const bx = narrow ? (w - bw) / 2 : w * 0.05;
     const by = narrow ? h * 0.27 : h * 0.48;
     const P = (x: number, y: number) => [bx + x * bw, by + y * bh] as const;
@@ -131,7 +131,7 @@ export function mount(el: HTMLElement): void {
     for (const p of puffs) {
       const [x, y] = along(tubes[p.tube], p.s);
       ctx.beginPath();
-      ctx.arc(...P(x, y), 2, 0, Math.PI * 2);
+      ctx.arc(...P(x, y), 3, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.font = `12px ${FONT}`;
@@ -176,7 +176,7 @@ export function mount(el: HTMLElement): void {
   }
 
   function tick(dt: number) {
-    owed += 30 * (o2 / 21) * dt;
+    owed += 45 * (o2 / 21) * dt;
     for (; owed >= 1; owed--) puffs.push({ tube: Math.floor(Math.random() * tubes.length), s: 0 });
     for (let i = puffs.length - 1; i >= 0; i--) {
       const p = puffs[i];

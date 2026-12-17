@@ -150,9 +150,12 @@ export function mount(el: HTMLElement): void {
       ctx.stroke();
     }
     ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = css("--ink-soft");
     ctx.textAlign = "left";
-    ctx.fillText(tr("动脉从这里进来 →", "artery enters here →"), 6, h / 2 - 12);
+    const label = tr("动脉从这里进来", "artery enters here");
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillRect(2, h / 2 - 30, ctx.measureText(label).width + 10, 20);
+    ctx.fillStyle = css("--ink-soft");
+    ctx.fillText(label, 7, h / 2 - 15);
     const pct = Math.round((served / cells.length) * 100);
     const vol = Math.max(1, Math.round((area / (w * h)) * 100));
     out.innerHTML = tr(
