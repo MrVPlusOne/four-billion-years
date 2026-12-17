@@ -3,7 +3,7 @@
 // edges into bands with 3, 30, 300 and 3,000 times the lethal dose. Each band
 // stops them until a mutant that can take it turns up at the front.
 
-import { FONT, animate, button, css, playButton, readout, row, segmented, stage } from "./lib";
+import { C, animate, button, label, mix, playButton, readout, row, segmented, stage } from "./lib";
 import { tr } from "../i18n";
 
 /** Drug levels of the bands, from the edge to the middle and back, in multiples of the lethal dose (0 = none). */
@@ -13,14 +13,24 @@ const BAND_ORDER = [0, 1, 2, 3, 4, 3, 2, 1, 0];
 const MUTATION = 0.0025;
 /** Steps of the model per animated day (the real plate took about 10 days to reach the middle). */
 const STEPS_PER_DAY = 30;
-const COLORS = ["#d9d4c7", "#e8c15a", "#e0913a", "#c95a2e", "#8e2f55"];
+const COLORS = [mix(C.energy, C.paper, 0.38), C.energy, mix(C.energy, C.selfish, 0.66), C.selfish, mix(C.selfish, C.ink, 0.52)];
+const BANDS = LEVELS.map((_, i) => mix(C.water, C.machine, i * 0.145));
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.42, 380, () => draw(), 0.95);
+  const s = stage(host, 0.58, 370, () => draw(), 1.03);
+  const fleck = C.card + "47";
+  const shadow = C.ink + "1a";
+  const glass = s.ctx.createLinearGradient(0, 0, 0, 1);
+  glass.addColorStop(0, C.ink + "30");
+  glass.addColorStop(0.025, C.card + "42");
+  glass.addColorStop(0.08, C.card + "00");
+  glass.addColorStop(0.94, C.card + "00");
+  glass.addColorStop(1, C.ink + "36");
   const ctl = row(host);
   const play = playButton(ctl);
+  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
   let steep = false;
   segmented(ctl, tr("药怎么摆", "How the drug is laid out"), [
     { label: tr("一级一级加浓", "step by step"), value: false },
@@ -29,7 +39,6 @@ export function mount(el: HTMLElement): void {
     steep = v;
     reset();
   });
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
   const out = readout(host);
 
   let cols = 0;
@@ -37,6 +46,7 @@ export function mount(el: HTMLElement): void {
   /** Resistance level of the colony in each cell, or -1 for empty. */
   let grid = new Int8Array(0);
   let steps = 0;
+  let acc = 0;
 
   const band = (c: number) => {
     const b = BAND_ORDER[Math.min(BAND_ORDER.length - 1, Math.floor((c / cols) * BAND_ORDER.length))];
@@ -52,6 +62,7 @@ export function mount(el: HTMLElement): void {
       grid[r * cols + cols - 1] = 0;
     }
     steps = 0;
+    acc = 0;
     draw();
   };
 
@@ -75,57 +86,89 @@ export function mount(el: HTMLElement): void {
     grid = next;
   };
 
+  let previous = "";
   function draw() {
-    const { ctx, w, h } = s;
-    ctx.clearRect(0, 0, w, h);
-    const top = 22;
-    const cw = w / cols;
-    const ch = (h - top) / rows;
-    // Bands: darker with more drug.
+    const { ctx: c, w, h } = s;
+    const left = 13;
+    const top = 69;
+    const width = w - left * 2;
+    const height = h - top - 48;
+    const cw = width / cols;
+    const ch = height / rows;
+    const bandWidth = width / BAND_ORDER.length;
+    const days = (steps / STEPS_PER_DAY).toFixed(1);
+    c.fillStyle = C.paper;
+    c.fillRect(0, 0, w, h);
+    label(c, tr("药物浓度（倍）", "Drug level (×)"), left, 21, { weight: 600, size: 14 });
+    label(c, tr(`第 ${days} 天`, `Day ${days}`), w - left, 21, { weight: 600, size: 14, align: "right" });
+    c.strokeStyle = C.machine;
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.roundRect(left - 4, top - 4, width + 8, height + 8, 6);
+    c.stroke();
+    // Keep the band scale visible above the colonies on both halves.
     for (let k = 0; k < BAND_ORDER.length; k++) {
-      const x0 = (k / BAND_ORDER.length) * w;
+      const x = left + k * bandWidth;
       const lvl = steep && BAND_ORDER[k] > 0 ? 4 : BAND_ORDER[k];
-      ctx.fillStyle = `rgba(47,62,80,${0.04 + lvl * 0.06})`;
-      ctx.fillRect(x0, top, w / BAND_ORDER.length, h - top);
-      // On narrow screens the mirrored half goes unlabelled, so the labels fit.
-      if (w < 520 && k > 4) continue;
-      ctx.font = `${w < 520 ? 10 : 11}px ${FONT}`;
-      ctx.fillStyle = css("--muted");
-      ctx.textAlign = "center";
-      ctx.fillText(lvl === 0 ? tr("无药", "none") : `${LEVELS[lvl].toLocaleString("en")}×`, x0 + w / BAND_ORDER.length / 2, 14);
-    }
-    for (let i = 0; i < grid.length; i++) {
-      if (grid[i] < 0) continue;
-      const c = i % cols;
-      const r = (i - c) / cols;
-      ctx.fillStyle = COLORS[grid[i]];
-      ctx.fillRect(c * cw, top + r * ch, cw + 0.5, ch + 0.5);
+      c.fillStyle = BANDS[lvl];
+      c.fillRect(x, top, bandWidth + 0.4, height);
+      if (steep && k > 0 && k < 8 && k !== 4) continue;
+      const y = w < 520 && !steep && k % 2 ? 56 : 44;
+      label(c, String(LEVELS[lvl]), x + bandWidth / 2, y, { size: 12, align: "center", weight: k === 4 ? 600 : 400 });
+      c.fillStyle = C.machine;
+      c.fillRect(x + bandWidth / 2 - 0.5, y + 8, 1, top - y - 8);
     }
     let best = 0;
-    for (let i = 0; i < grid.length; i++) best = Math.max(best, grid[i]);
-    const days = (steps / STEPS_PER_DAY).toFixed(1);
-    const reached = Math.max(...Array.from({ length: cols }, (_, c) => (gridCol(c) ? band(c) : 0)));
-    const dose = (lvl: number) => (lvl === 0 ? tr("无药", "drug-free") : `${LEVELS[lvl].toLocaleString("en")}×`);
-    out.innerHTML = tr(
-      `第 <b>${days}</b> 天 · 最耐药的一支扛得住 <b>${dose(best)}</b> 的药 · 已经长进了 <b>${dose(reached)}</b> 的地带`,
-      `Day <b>${days}</b> · the most resistant line survives <b>${dose(best)}</b> · colonies have reached the <b>${dose(reached)}</b> band`,
-    );
-  }
-
-  const gridCol = (c: number) => {
-    for (let r = 0; r < rows; r++) if (grid[r * cols + c] >= 0) return true;
-    return false;
-  };
-
-  let acc = 0;
-  animate(host, (dt) => {
-    if (play.isPlaying()) {
-      acc += dt * STEPS_PER_DAY * 0.6;
-      while (acc > 1) {
-        acc -= 1;
-        step();
+    let reached = 0;
+    for (let i = 0; i < grid.length; i++) {
+      const lvl = grid[i];
+      if (lvl < 0) continue;
+      const col = i % cols;
+      best = Math.max(best, lvl);
+      reached = Math.max(reached, band(col));
+      const x = left + col * cw;
+      const y = top + Math.floor(i / cols) * ch;
+      c.fillStyle = COLORS[lvl];
+      c.fillRect(x, y, cw + 0.4, ch + 0.4);
+      // Fixed grain follows the colony as its outline advances.
+      const grain = i * 73 % 41;
+      if (grain < 23) {
+        c.fillStyle = grain < 13 ? fleck : shadow;
+        c.fillRect(x + cw * (i % 5) / 10, y + ch * (grain % 5) / 10, cw * 0.4, ch * 0.35);
       }
     }
+    c.save();
+    c.translate(left, top);
+    c.scale(width, height);
+    c.fillStyle = glass;
+    c.fillRect(0, 0, 1, 1);
+    c.restore();
+    c.lineWidth = 1;
+    c.strokeStyle = C.machine;
+    c.strokeRect(left, top, width, height);
+    const y = h - 23;
+    label(c, tr("耐药突变数", "Resistance mutations"), left, y, { weight: 600 });
+    const gap = w < 520 ? 27 : 39;
+    for (let i = 0; i <= 4; i++) {
+      const x = w - left - gap * (5 - i);
+      c.fillStyle = COLORS[i];
+      c.fillRect(x, y - 5, 10, 10);
+      label(c, String(i), x + 13, y, { size: 11, halo: false });
+    }
+    const dose = (lvl: number) => (lvl === 0 ? tr("无药", "drug-free") : `${LEVELS[lvl].toLocaleString("en")}×`);
+    const text = tr(
+      `第 ${days} 天 · 最耐药的一支有 ${best} 个耐药突变（${best ? "能耐受 " + dose(best) : "只在无药区存活"}）。菌落到达${dose(reached)}区。`,
+      `Day ${days} · Most resistant line: ${best} ${best === 1 ? "mutation" : "mutations"} (${best ? "tolerates " + dose(best) : "drug-free only"}). Furthest band reached: ${dose(reached)}.`,
+    );
+    if (text !== previous) out.textContent = previous = text;
+  }
+
+  animate(s.canvas, (dt) => {
+    if (!play.isPlaying()) return;
+    acc += dt * STEPS_PER_DAY * 0.6;
+    if (acc < 1) return;
+    acc--;
+    step();
     draw();
   });
   reset();

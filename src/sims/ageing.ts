@@ -1,153 +1,143 @@
-// Medawar's test tubes. A rack of a hundred tubes that never wear out: each
-// year some break by accident and are replaced with new ones. Even without
-// ageing, old tubes are rare, simply because they have had more chances to
-// break. Below, the age distribution that results, and a harmful gene that
-// strikes at an age you choose: the share of the population's future
-// offspring born after that age is all that selection can "see" of the harm.
-
-import { FONT, NARROW, animate, css, readout, row, segmented, slider, stage } from "./lib";
+// Medawar's tubes never wear out. The rack shows one random history while
+// the bars show the theoretical survival of a cohort under the chosen risk.
+import { C, NARROW, animate, label, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
 import { tr } from "../i18n";
 
 const TUBES = 100;
-const YEARS_PER_S = 2;
 const MAX_AGE = 30;
+const RATE = 2; // years per second
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.55, 440, () => draw(), 1.25);
+  const s = stage(host, 0.52, 360, () => draw(), 1.22);
   const ctl = row(host);
+  const play = playButton(ctl, true);
   let hazard = 0.2;
-  segmented(ctl, tr("每年意外损失", "Lost each year"), [
-    { label: tr("一半", "1/2"), value: 0.5 },
-    { label: tr("五分之一", "1/5"), value: 0.2 },
-    { label: tr("二十分之一", "1/20"), value: 0.05 },
-  ], hazard, (v) => (hazard = v));
   let lateAge = 10;
+  segmented(ctl, tr("每年损失", "Lost yearly"), [
+    { label: "1/2", value: 0.5 },
+    { label: "1/5", value: 0.2 },
+    { label: "1/20", value: 0.05 },
+  ], hazard, (v) => {
+    hazard = v;
+    update();
+  });
   slider(ctl, {
-    label: tr("坏基因几岁发作", "Harmful gene strikes at age"),
-    min: 1,
-    max: 25,
-    step: 1,
-    value: lateAge,
-    fmt: (v) => tr(`${v} 岁`, `${v}`),
-    onInput: (v) => (lateAge = v),
+    label: tr("坏基因发作", "Onset age"),
+    min: 1, max: 25, step: 1, value: lateAge,
+    fmt: (v) => tr(`${v} 岁`, String(v)),
+    onInput: (v) => {
+      lateAge = v;
+      update();
+    },
   });
   const out = readout(host);
-
-  // Start from the steady state so the rack looks lived-in.
-  const ages = Array.from({ length: TUBES }, () => Math.min(MAX_AGE, -Math.log(1 - Math.random()) / -Math.log(1 - 0.2)));
+  const ages = Array.from({ length: TUBES }, () => Math.log(1 - Math.random()) / Math.log(1 - hazard));
   const flash = new Float32Array(TUBES);
+  const shades = Array.from({ length: 16 }, (_, i) => mix(C.water, C.machine, i / 15));
+  // Draw the rack's common lighting in local tube coordinates, once.
+  const glass = s.ctx.createLinearGradient(-1, 0, 1, 0);
+  glass.addColorStop(0, C.ink + "29");
+  glass.addColorStop(0.26, C.card + "a6");
+  glass.addColorStop(0.45, C.card + "0a");
+  glass.addColorStop(1, C.ink + "1a");
+  const survive = (a: number) => (1 - hazard) ** a;
 
-  function draw() {
-    const { ctx, w, h } = s;
-    const narrow = w < NARROW;
-    ctx.clearRect(0, 0, w, h);
-    // ---- the rack ----
-    const cols = 20;
-    const rows = TUBES / cols;
-    const rackW = narrow ? w - 24 : w * 0.5;
-    const tw = rackW / cols;
-    const th = tw * (narrow ? 1.9 : 3);
-    const rx = 12;
-    const ry = 22;
-    ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "left";
-    ctx.fillText(tr("一百支不会变老的试管（颜色越深，越老）", "A hundred tubes that never wear out (darker = older)"), rx, ry - 8);
-    for (let i = 0; i < TUBES; i++) {
-      const x = rx + (i % cols) * tw;
-      const y = ry + Math.floor(i / cols) * (th + 4);
-      const k = Math.min(1, ages[i] / 15);
-      ctx.fillStyle = `rgb(${Math.round(225 - 150 * k)},${Math.round(232 - 140 * k)},${Math.round(240 - 110 * k)})`;
-      roundTube(ctx, x + tw * 0.2, y, tw * 0.6, th);
-      ctx.fill();
-      if (flash[i] > 0) {
-        ctx.strokeStyle = `rgba(194,86,43,${flash[i]})`;
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-      }
-    }
-    // ---- the age distribution and the harmful gene ----
-    const cx = narrow ? 40 : w * 0.5 + 46;
-    const cy = narrow ? ry + rows * (th + 4) + 30 : 30;
-    const cw = narrow ? w - cx - 14 : w - cx - 16;
-    const ch = narrow ? h - cy - 34 : h - cy - 40;
-    const survive = (a: number) => (1 - hazard) ** a;
-    const bw = cw / MAX_AGE;
-    for (let a = 0; a < MAX_AGE; a++) {
-      const v = survive(a);
-      ctx.fillStyle = a >= lateAge ? css("--accent") : css("--line");
-      ctx.globalAlpha = a >= lateAge ? 0.75 : 1;
-      ctx.fillRect(cx + a * bw + 0.5, cy + ch * (1 - v), bw - 1, ch * v);
-      ctx.globalAlpha = 1;
-    }
-    // Each tube's current age, as a tick under the axis.
-    ctx.strokeStyle = css("--ink-soft");
-    ctx.lineWidth = 1;
-    for (const a of ages) {
-      const x = cx + Math.min(MAX_AGE - 0.01, a) * bw;
-      ctx.beginPath();
-      ctx.moveTo(x, cy + ch + 3);
-      ctx.lineTo(x, cy + ch + 9);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = css("--muted");
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx, cy + ch);
-    ctx.lineTo(cx + cw, cy + ch);
-    ctx.stroke();
-    ctx.fillStyle = css("--muted");
-    ctx.font = `11px ${FONT}`;
-    ctx.textAlign = "right";
-    ctx.fillText(tr(`年龄 →（${MAX_AGE} 岁）`, `age → (${MAX_AGE})`), cx + cw, cy + ch + 22);
-    ctx.textAlign = "left";
-    ctx.fillText(tr("活到这个年龄的比例", "share still alive at each age"), cx + 4, cy - 6);
-    const line = cx + lateAge * bw;
-    ctx.strokeStyle = css("--accent");
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(line, cy + 10);
-    ctx.lineTo(line, cy + ch);
-    ctx.stroke();
-    const seen = survive(lateAge);
-    ctx.fillStyle = css("--accent");
-    const lab = tr(`${lateAge} 岁才发作的坏基因`, `harmful gene at age ${lateAge}`);
-    const lw = ctx.measureText(lab).width;
-    ctx.fillText(lab, Math.min(line + 5, cx + cw - lw), cy + 22);
-    out.innerHTML = tr(
-      `活过 ${lateAge} 岁的只剩 <b>${pct(seen)}</b>，往后生的后代也只占这么多。一个 ${lateAge} 岁才发作的坏基因，选择只“看见”它 <b>${pct(seen)}</b> 的害处；同样的基因要是 1 岁发作，看见的是 <b>${pct(survive(1))}</b>。`,
-      `Only <b>${pct(seen)}</b> live past ${lateAge}, so only that share of all offspring is born after that age. Selection "sees" just <b>${pct(seen)}</b> of the harm of a gene that strikes at ${lateAge}; if the same gene struck at age 1, it would see <b>${pct(survive(1))}</b>.`,
+  function update() {
+    const seen = pct(survive(lateAge));
+    out.textContent = tr(
+      `能活到 ${lateAge} 岁的占 ${seen}，往后生的后代也只占这么多。选择能“看见”坏基因 ${seen} 的害处。若在 1 岁发作，就是 ${pct(survive(1))}。`,
+      `${seen} reach age ${lateAge}, so ${seen} of offspring are born from that age on. Selection “sees” ${seen} of the harm, compared with ${pct(survive(1))} at age 1.`,
     );
+    draw();
   }
 
-  animate(host, (dt) => {
-    const years = dt * YEARS_PER_S;
-    const pBreak = 1 - (1 - hazard) ** years;
+  function draw() {
+    const { ctx: c, w, h } = s;
+    const narrow = w < NARROW;
+    const rackW = narrow ? w : w * 0.47;
+    const rackH = narrow ? h * 0.47 : h;
+    const dx = (rackW - 24) / 20;
+    const dy = (rackH - 45) / 5;
+    const r = dx * 0.29;
+    c.fillStyle = C.paper;
+    c.fillRect(0, 0, w, h);
+    label(c, tr("100 支试管 · 颜色越深越老", "100 tubes · darker means older"), 13, 20, { size: 14, weight: 600 });
+    c.lineCap = "round";
+    for (let j = 0; j < 5; j++) {
+      c.fillStyle = C.line;
+      c.fillRect(11, 39 + j * dy + (dy - 7) * 0.65, rackW - 22, 4);
+    }
     for (let i = 0; i < TUBES; i++) {
-      ages[i] += years;
-      flash[i] = Math.max(0, flash[i] - dt * 1.5);
+      const x = 12 + (i % 20 + 0.5) * dx;
+      const y = 39 + Math.floor(i / 20) * dy;
+      c.fillStyle = shades[Math.min(15, Math.floor(ages[i]))];
+      c.strokeStyle = flash[i] > 0 ? C.selfish : C.machine;
+      c.lineWidth = flash[i] > 0 ? 2.5 : 1;
+      c.beginPath();
+      c.moveTo(x - r, y);
+      c.arc(x, y + dy - r - 7, r, Math.PI, 0, true);
+      c.lineTo(x + r, y);
+      c.fill();
+      c.save();
+      c.translate(x, y);
+      c.scale(r, 1);
+      c.fillStyle = glass;
+      c.fill();
+      c.restore();
+      c.stroke();
+      c.beginPath();
+      c.moveTo(x - r - 1.1, y);
+      c.lineTo(x + r + 1.1, y);
+      c.stroke();
+    }
+    const cx = (narrow ? 0 : rackW) + 48;
+    const cy = (narrow ? rackH : 0) + 47;
+    const base = h - 36;
+    const ch = base - cy;
+    const bw = (w - cx - 17) / MAX_AGE;
+    label(c, tr("活到各年龄的比例", "Surviving share"), cx - 34, cy - 26, { size: 14, weight: 600 });
+    label(c, tr(`${lateAge} 岁 · ${pct(survive(lateAge))}`, `Age ${lateAge} · ${pct(survive(lateAge))}`), w - 14, cy - 26, { size: 14, weight: 600, align: "right" });
+    for (const f of [0, 0.5, 1]) {
+      const y = base - ch * f;
+      c.fillStyle = C.line;
+      c.fillRect(cx, y, bw * MAX_AGE, 1);
+      label(c, `${f * 100}%`, cx - 5, y, { align: "right", size: 11 });
+    }
+    for (let a = 0; a < MAX_AGE; a++) {
+      const height = ch * survive(a);
+      c.fillStyle = a >= lateAge ? C.selfish : C.machine;
+      c.fillRect(cx + a * bw + 0.5, base - height, bw - 1, height);
+    }
+    const line = cx + lateAge * bw;
+    c.fillStyle = C.ink;
+    c.fillRect(line - 1, cy - 3, 2, ch + 4);
+    for (let age = 0; age <= MAX_AGE; age += 5) {
+      label(c, String(age), cx + age * bw, base + 17, { align: "center", size: 11 });
+    }
+  }
+  let elapsed = 0;
+  animate(s.canvas, (dt) => {
+    if (!play.isPlaying()) return;
+    elapsed += dt;
+    if (elapsed < 0.1) return;
+    elapsed -= 0.1;
+    const pBreak = 1 - survive(RATE * 0.1);
+    for (let i = 0; i < TUBES; i++) {
+      ages[i] += RATE * 0.1;
+      flash[i] = Math.max(0, flash[i] - 0.1);
       if (Math.random() < pBreak) {
         ages[i] = 0;
-        flash[i] = 1;
+        flash[i] = 0.45;
       }
     }
     draw();
   });
-  draw();
+  update();
 }
 
 function pct(p: number): string {
+  if (p < 0.0001) return "<0.01%";
   return p < 0.01 ? `${(p * 100).toFixed(2)}%` : `${Math.round(p * 100)}%`;
-}
-
-function roundTube(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
-  const r = w / 2;
-  ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.lineTo(x, y + h - r);
-  ctx.arc(x + r, y + h - r, r, Math.PI, 0, true);
-  ctx.lineTo(x + w, y);
-  ctx.closePath();
 }

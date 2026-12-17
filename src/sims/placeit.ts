@@ -3,6 +3,8 @@
 // it and why. Nothing is scored; several answers can be reasonable. After
 // the last term the deck ends with every term where the reader put it.
 
+import "./placeit.css";
+import { button, reducedMotion } from "./lib";
 import { lang, tr } from "../i18n";
 import { PLAN } from "../content/types";
 
@@ -107,6 +109,7 @@ export function mount(el: HTMLElement): void {
   const box = document.createElement("div");
   box.className = "placeit";
   el.prepend(box);
+  const behavior = reducedMotion() ? "instant" : "smooth";
   const episodes = PLAN.filter((p) => p.act !== 5);
   let order: number[] = [];
   let k = 0;
@@ -126,12 +129,15 @@ export function mount(el: HTMLElement): void {
     const term = TERMS[t];
     const [name, line] = term[l];
     box.innerHTML = `
-      <div class="pi-count">${tr(`第 ${k + 1} 个，共 ${order.length} 个`, `${k + 1} of ${order.length}`)}</div>
-      <div class="pi-term">${name}</div>
+      <div class="pi-count">${tr(`第 ${k + 1} 个，共 ${order.length} 个`, `${k + 1} of ${order.length}`)}
+        <span class="pi-progress" aria-hidden="true">${order.map((t, j) => `<i class="${j === k ? "here" : ""}" style="${j < k ? `background:var(--act${episodes[placed[t] - 1].act})` : ""}"></i>`).join("")}</span>
+      </div>
+      <div class="pi-term" tabindex="-1">${name}</div>
       <div class="pi-line">${line}</div>
-      <div class="pi-eps">${episodes.map((p) => `<button type="button" class="pi-ep" data-n="${p.number}"><b>${p.number}</b> ${p.title[l]}</button>`).join("")}</div>`;
+      <div class="pi-eps">${episodes.map((p) => `<button type="button" class="pi-ep" style="--part:var(--act${p.act})" data-n="${p.number}" aria-pressed="false"><b>${p.number}</b> ${p.title[l]}</button>`).join("")}</div>`;
     const reply = document.createElement("div");
     reply.className = "pi-reply";
+    reply.setAttribute("aria-live", "polite");
     const buttons = [...box.querySelectorAll<HTMLButtonElement>(".pi-ep")];
     buttons.forEach((b) =>
       b.addEventListener("click", () => {
@@ -140,6 +146,7 @@ export function mount(el: HTMLElement): void {
         for (const o of buttons) {
           const m = Number(o.dataset.n);
           o.classList.toggle("picked", m === n);
+          o.setAttribute("aria-pressed", String(m === n));
           o.classList.toggle("pi-home", m === term.home);
           o.classList.toggle("pi-also", term.also.includes(m));
         }
@@ -150,17 +157,19 @@ export function mount(el: HTMLElement): void {
               ? tr(`也说得通。我们会挂在第 ${term.home} 集：`, `That works too. We'd hang it on episode ${term.home}:`)
               : tr(`我们会挂在第 ${term.home} 集：`, `We'd hang it on episode ${term.home}:`);
         const last = k === order.length - 1;
-        reply.innerHTML = `<p><b>${verdict}</b> ${term.why[l === "zh" ? 0 : 1]}</p><button type="button" class="btn pi-next">${last ? tr("看看你挂成了什么样 →", "See your map →") : tr("下一个 →", "Next →")}</button>`;
-        // The reply goes right under the row of the button just picked, so on
-        // a phone it appears where the reader is looking.
-        const rowEnd = buttons.filter((o) => o.offsetTop === b.offsetTop).pop()!;
-        rowEnd.after(reply);
-        reply.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        reply.querySelector(".pi-next")!.addEventListener("click", () => {
+        const choice = tr(`你选了第 ${n} 集。`, `You chose episode ${n}.`);
+        reply.innerHTML = `<p><b>${choice} ${verdict}</b> ${term.why[l === "zh" ? 0 : 1]}</p>`;
+        const next = button(reply, last ? tr("看看你挂成了什么样 →", "See your map →") : tr("下一个 →", "Next →"), () => {
           k++;
           show();
-          if (box.getBoundingClientRect().top < 60) box.scrollIntoView({ block: "start", behavior: "smooth" });
-        });
+          box.querySelector<HTMLElement>(".pi-term")!.focus({ preventScroll: true });
+          if (box.getBoundingClientRect().top < 60) box.scrollIntoView({ block: "start", behavior });
+        }, "pi-next");
+        // Put the answer directly below the chosen row without reshuffling the grid.
+        const rowEnd = buttons.filter((o) => o.offsetTop === b.offsetTop).pop()!;
+        rowEnd.after(reply);
+        if (b.matches(":focus-visible")) next.focus({ preventScroll: true });
+        reply.scrollIntoView({ block: "nearest", behavior });
       }),
     );
   };
@@ -170,15 +179,18 @@ export function mount(el: HTMLElement): void {
     const rows = episodes
       .map((p) => {
         const here = order.filter((t) => placed[t] === p.number).map((t) => `<span class="pi-chip">${TERMS[t][l][0]}</span>`);
-        return `<li class="${here.length ? "" : "empty"}"><b>${p.number}</b> ${p.title[l]}<span class="pi-chips">${here.join("")}</span></li>`;
+        return `<li style="--part:var(--act${p.act})" class="${here.length ? "" : "empty"}"><b>${p.number}</b> ${p.title[l]}<span class="pi-chips">${here.join("")}</span></li>`;
       })
       .join("");
     box.innerHTML = `
-      <div class="pi-term">${tr("十二个都挂好了", "All twelve are on the map")}</div>
+      <div class="pi-term" tabindex="-1">${tr("十二个都挂好了", "All twelve are on the map")}</div>
       <div class="pi-line">${tr("这是你挂出来的地图。挂在哪儿没有标准答案：能说出为什么挂在那儿，就够了。", "Here is the map you made. There's no answer key: being able to say why each one belongs where you put it is the point.")}</div>
-      <ol class="pi-map">${rows}</ol>
-      <button type="button" class="btn pi-again">${tr("↺ 换个顺序再玩一遍", "↺ Shuffle and play again")}</button>`;
-    box.querySelector(".pi-again")!.addEventListener("click", start);
+      <ol class="pi-map">${rows}</ol>`;
+    button(box, tr("↺ 换个顺序再玩一遍", "↺ Shuffle and play again"), () => {
+      start();
+      box.querySelector<HTMLElement>(".pi-term")!.focus({ preventScroll: true });
+      box.scrollIntoView({ block: "start", behavior });
+    }, "pi-again");
   };
 
   start();
