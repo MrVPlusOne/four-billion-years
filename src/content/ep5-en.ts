@@ -61,6 +61,18 @@ ${sim("haemoglobin-fibre", "Select low oxygen with sickle haemoglobin. Watch a s
 <p>Turn the oxygen back up and watch the fibre come apart. There's a race in real blood: a cell can sometimes slip through the narrow passage before a fibre even gets started. Repeated sickling can also leave lasting damage. A still picture of a red crescent misses both the race and the wear and tear.</p>
 <p><strong>One letter changes a molecular surface, and enough neighbours with matching surfaces can change the flow of blood.</strong> Why should a change like this persist? Save a clue for episode 8. Someone who inherits the variant from just one parent is less likely to get severe malaria where the disease is common. We'll do that arithmetic when we have two copies to play with.</p>`,
     },
+    {
+      title: "A crease you can copy",
+      html: `
+<p>It took a change in DNA to put that oily bump on haemoglobin. This time leave the letters alone. Imagine that one chain in a crowd happens to settle into a different, long-lived shape. Anfinsen's scissors might lead you to expect a bad fold to be the private misfortune of that one molecule. But it has neighbours.</p>
+${bet("copy-crease", "All the neighbours still have their original letters. What could pass down a line of encounters?", [
+  { label: "Only a momentary dent", reply: "That would usually be a fair guess. Some proteins, though, can hold a different fold for a long time." },
+  { label: "A new spelling written back into DNA", reply: "There's no new spelling to write back. The two forms can have exactly the same order of amino acids." },
+  { label: "A shape that another chain takes on", reply: "You called it. Something can be copied without copying a single letter." },
+], `<p>A shape can serve as a template. For certain proteins, an abnormal fold makes it easier for another molecule of the same protein to take on a similar form when the two meet. Those newly changed molecules can pass on the form as well. The cell goes on making the original chain from the original DNA.</p>`)}
+<p>That's the unsettling idea behind a ${t("prion", "An infectious agent whose information is carried in the form of a protein.")}. Bovine spongiform encephalopathy, or mad cow disease, belongs to this family of illnesses. The host already makes the protein. An abnormal form can have its shape copied repeatedly, with devastating consequences for brain tissue. Keep two jobs apart in your head: supplying the chain, which the host does, and handing on a particular fold, which a neighbour can do.</p>
+<p>Episode 1 set a very low bar for a replicator. A difference that can bring more copies of itself into the world has crossed it. <strong>Sometimes the piece of information that gets copied is a shape.</strong> Follow the sickle-cell story back through a family and you find an inherited version of a gene. Follow this story back and you're tracing a crease through a series of encounters. Could we recover a crease from history even after the original protein is long gone?</p>`,
+    },
   ],
   ending: {
     title: "A shelf full of scissors",
