@@ -5,7 +5,7 @@
 // the liver releases glucose (glucagon's job). Strong and late responses
 // overshoot and swing.
 
-import { FONT, NARROW, animate, button, css, readout, row, segmented, slider, stage } from "./lib";
+import { C, animate, button, circle, label, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
 import { tr } from "../i18n";
 
 /** Model minutes per second of animation. */
@@ -20,26 +20,31 @@ const MEAL = 13;
 const MEAL_TAU = 25;
 const T_SECRETE = 5;
 const T_ACT = 15;
-const YMAX = 20;
+const SAMPLES = WINDOW / DT;
 
 type Body = "healthy" | "type1" | "type2";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.5, 380, () => draw(), 0.95);
+  const s = stage(host, 0.59, 432, () => draw(), 1.08);
   const ctl = row(host);
+  const play = playButton(ctl, true);
   let gain = 1;
   let delay = 0;
   let body: Body = "healthy";
-  button(ctl, tr("吃一顿饭（一罐可乐的糖）", "Have a meal (a can of cola's sugar)"), () => meals.push(t), "btn-primary");
+  button(ctl, tr("加餐", "Eat"), () => {
+    meals.push(t);
+    play.set(true);
+    draw();
+  }, "btn-primary");
   segmented(ctl, "", [
-    { label: tr("健康", "healthy"), value: "healthy" as Body },
-    { label: tr("1 型糖尿病", "type 1 diabetes"), value: "type1" as Body },
-    { label: tr("2 型糖尿病", "type 2 diabetes"), value: "type2" as Body },
-  ], body, (v) => (body = v));
+    { label: tr("健康", "Healthy"), value: "healthy" as Body },
+    { label: tr("1 型", "Type 1"), value: "type1" as Body },
+    { label: tr("2 型", "Type 2"), value: "type2" as Body },
+  ], body, (v) => { body = v; draw(); });
   slider(ctl, {
-    label: tr("胰岛素反应的力度", "Strength of the insulin response"),
+    label: tr("力度", "Strength"),
     min: 0.3,
     max: 3,
     step: 0.1,
@@ -48,7 +53,7 @@ export function mount(el: HTMLElement): void {
     onInput: (v) => (gain = v),
   });
   slider(ctl, {
-    label: tr("反应的延迟", "Delay before responding"),
+    label: tr("延迟", "Delay"),
     min: 0,
     max: 40,
     step: 5,
@@ -62,15 +67,14 @@ export function mount(el: HTMLElement): void {
   let G = 5;
   let I = 1;
   let Ie = 1;
-  const meals: number[] = [WINDOW + 20];
+  const meals: number[] = [];
   /** Glucose and active insulin, one sample per DT minutes. */
-  const gHist: number[] = [];
-  const iHist: number[] = [];
+  const gHist: number[] = new Array(SAMPLES).fill(5);
+  const iHist: number[] = new Array(SAMPLES).fill(1);
   let carry = 0;
 
   function step() {
-    gHist.push(G);
-    iHist.push(Ie);
+
     const lagG = gHist[Math.max(0, gHist.length - 1 - Math.round(delay / DT))];
     const sens = body === "type2" ? 0.3 : 1;
     const secrete = body === "type1" ? 0.05 : Math.max(0, 1 + gain * (lagG - 5));
@@ -86,85 +90,93 @@ export function mount(el: HTMLElement): void {
     const uptake = (KU * Ie * sens + KN) * G;
     G = Math.max(0.5, G + (liver + meal - uptake) * DT);
     t += DT;
+    gHist.push(G);
+    iHist.push(Ie);
+    gHist.shift();
+    iHist.shift();
+    while (meals.length && meals[0] < t - WINDOW) meals.shift();
   }
 
+  const sugar = mix(C.energy, C.ink, 0.3);
+  const normal = mix(C.ok, C.paper, 0.84);
+  let last = "";
   function draw() {
     const { ctx, w, h } = s;
-    const narrow = w < NARROW;
-    ctx.clearRect(0, 0, w, h);
-    const r = { x: narrow ? 30 : 44, y: 24, w: w - (narrow ? 40 : 60), h: h - 52 };
-    const n = WINDOW / DT;
-    const start = Math.max(0, gHist.length - n);
-    const X = (i: number) => r.x + ((i - start) / n) * r.w;
-    const Y = (v: number) => r.y + r.h - (Math.min(YMAX, v) / YMAX) * r.h;
-    // Normal range.
-    ctx.fillStyle = "rgba(61,139,90,0.12)";
-    ctx.fillRect(r.x, Y(7.8), r.w, Y(3.9) - Y(7.8));
-    ctx.font = `11px ${FONT}`;
-    ctx.fillStyle = css("--green");
-    ctx.textAlign = "left";
-    ctx.fillText(tr("正常范围", "normal range"), r.x + 6, Y(7.8) + 13);
-    // Axes and ticks.
-    ctx.strokeStyle = css("--line");
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
+    const left = 36;
+    const right = w - 15;
+    const width = right - left;
+    const top = 41;
+    const bottom = h * 0.59;
+    const maxG = Math.max(15, Math.ceil(Math.max(...gHist) / 5) * 5);
+    const Y = (v: number) => bottom - v / maxG * (bottom - top);
+    label(ctx, tr("血糖", "Blood sugar"), 13, 19, { size: 14, weight: 600 });
+    label(ctx, `${G.toFixed(1)} mmol/L`, right, 19, { size: 15, weight: 600, align: "right" });
+    ctx.fillStyle = normal;
+    ctx.fillRect(left, Y(7.8), width, Y(3.9) - Y(7.8));
+    ctx.strokeStyle = C.line;
     ctx.lineWidth = 1;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "right";
-    for (const v of [0, 5, 10, 15, 20]) {
+    for (let v = 0; v <= maxG; v += maxG > 20 ? 10 : 5) {
       ctx.beginPath();
-      ctx.moveTo(r.x, Y(v));
-      ctx.lineTo(r.x + r.w, Y(v));
+      ctx.moveTo(left, Y(v));
+      ctx.lineTo(right, Y(v));
       ctx.stroke();
-      ctx.fillText(String(v), r.x - 5, Y(v) + 4);
+      label(ctx, String(v), left - 7, Y(v), { size: 11, align: "right" });
     }
-    ctx.textAlign = "left";
-    ctx.fillText(tr("血糖（毫摩尔/升）", "Blood sugar (mmol/L)"), r.x, 14);
-    ctx.textAlign = "right";
-    ctx.fillText(tr("过去 6 小时 →  现在", "last 6 hours →  now"), r.x + r.w, r.y + r.h + 16);
-    // Meals.
-    ctx.fillStyle = css("--accent");
-    ctx.textAlign = "center";
+    const lower = h - 33;
+    const insTop = bottom + 43;
+    label(ctx, tr("起作用的胰岛素 · 相对量", "Active insulin · relative"), 13, bottom + 24, { weight: 600 });
+    ctx.strokeStyle = C.machine;
+    ctx.setLineDash([3, 4]);
     for (const m of meals) {
-      const i = m / DT;
-      if (i < start) continue;
-      ctx.fillText("▲", X(i), r.y + r.h - 3);
+      const x = right - (t - m) / WINDOW * width;
+      ctx.beginPath();
+      ctx.moveTo(x, top + 6);
+      ctx.lineTo(x, bottom);
+      ctx.moveTo(x, insTop);
+      ctx.lineTo(x, lower);
+      ctx.stroke();
+      ctx.fillStyle = C.inkSoft;
+      ctx.beginPath();
+      ctx.moveTo(x, top + 6);
+      ctx.lineTo(x - 4, top - 2);
+      ctx.lineTo(x + 4, top - 2);
+      ctx.fill();
     }
-    // Active insulin, scaled to the same height for its shape only.
-    ctx.strokeStyle = css("--gold");
-    ctx.lineWidth = 1.5;
-    ctx.globalAlpha = 0.8;
-    ctx.beginPath();
-    for (let i = start; i < iHist.length; i++) {
-      const y = r.y + r.h - Math.min(1, iHist[i] / 8) * r.h;
-      if (i === start) ctx.moveTo(X(i), y);
-      else ctx.lineTo(X(i), y);
+    ctx.setLineDash([]);
+    ctx.lineCap = ctx.lineJoin = "round";
+    function trace(series: number[], max: number, y0: number, y1: number, color: string) {
+      let y = y0;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i < SAMPLES; i++) {
+        y = y1 - (series[i] / max) * (y1 - y0);
+        ctx.lineTo(left + i / (SAMPLES - 1) * width, y);
+      }
+      ctx.stroke();
+      circle(ctx, right, y, 4);
+      ctx.fillStyle = color;
+      ctx.fill();
     }
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    // Glucose.
-    ctx.strokeStyle = css("--accent");
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    for (let i = start; i < gHist.length; i++) {
-      if (i === start) ctx.moveTo(X(i), Y(gHist[i]));
-      else ctx.lineTo(X(i), Y(gHist[i]));
-    }
-    ctx.stroke();
-    ctx.textAlign = "right";
-    ctx.fillStyle = "#8a6a10";
-    ctx.fillText(tr("黄线：起作用的胰岛素", "gold: insulin at work"), r.x + r.w, 14);
-    const low = G < 3.9;
-    const high = G > 7.8;
-    out.innerHTML =
-      tr(`此刻血糖 <b>${G.toFixed(1)}</b> 毫摩尔/升`, `Blood sugar now <b>${G.toFixed(1)}</b> mmol/L`) +
-      (low ? tr(" · <b>太低了</b>：头晕、出汗，再低会昏迷", " · <b>too low</b>: dizzy, sweaty; lower still means passing out") : high ? tr(" · 偏高", " · high") : "") +
-      (body === "type1" ? tr(" · 没有胰岛素，糖收不进去", " · with no insulin, the sugar can't be stored away") : "") +
-      (body === "type2" ? tr(" · 身体对胰岛素“听不见”，只有平时的三成", " · the body hears insulin at only a third of the usual strength") : "");
+    trace(gHist, maxG, top, bottom, sugar);
+    trace(iHist, Math.max(5, Math.ceil(Math.max(...iHist))), insTop, lower, C.membrane);
+    label(ctx, tr("6 小时前", "6 h ago"), left, h - 14, { size: 11 });
+    label(ctx, tr("现在", "Now"), right, h - 14, { align: "right", size: 11 });
+    const state = G < 3.9 ? tr("低于绿带", "below the band") : G > 7.8 ? tr("高于绿带", "above the band") : tr("在绿带内", "in the band");
+    const action = body === "type1" ? tr("胰岛素分泌极少", "Very little insulin is released")
+      : body === "type2" ? tr("胰岛素敏感度只有平时的三成", "Insulin sensitivity is 30% of normal")
+      : t === meals[meals.length - 1] ? tr("糖开始进入血液", "Sugar starts entering the blood")
+      : G > 5.1 ? tr("胰岛素促进糖的储存", "Insulin helps store sugar") : G < 4.9 ? tr("肝脏释放糖", "The liver releases sugar") : tr("加餐，观察两条曲线", "Try a meal and watch both curves");
+    const text = `${G.toFixed(1)} mmol/L · ${state} · ${action}`;
+    if (text !== last) out.textContent = last = text;
   }
 
-  // Six quiet hours before the page opens, so the chart starts full.
-  while (t < WINDOW) step();
   animate(host, (dt) => {
+    if (!play.isPlaying()) return;
     carry += dt * SPEED;
+    if (carry < DT) return;
     while (carry >= DT) {
       step();
       carry -= DT;

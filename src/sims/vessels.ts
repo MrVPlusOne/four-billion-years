@@ -5,7 +5,7 @@
 // Vessel thickness follows Murray's law: a parent's radius cubed equals the
 // sum of its children's.
 
-import { FONT, NARROW, animate, button, css, readout, row, stage } from "./lib";
+import { C, NARROW, animate, button, circle, label, legend, mix, playButton, readout, row, stage } from "./lib";
 import { tr } from "../i18n";
 
 interface Node {
@@ -25,9 +25,11 @@ interface Cell {
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.6, 440, () => reset(), 1.0);
+  const s = stage(host, 0.64, 467, () => reset(), 1.08);
   const ctl = row(host);
-  button(ctl, tr("↺ 重新长一遍", "↺ Grow again"), () => reset());
+  let done = false;
+  const play = playButton(ctl, true, (on) => { if (on && done) reset(); });
+  button(ctl, tr("↺ 重新长一遍", "↺ Grow again"), () => { reset(); play.set(true); });
   const out = readout(host);
 
   let cells: Cell[] = [];
@@ -36,26 +38,36 @@ export function mount(el: HTMLElement): void {
   let reach = 30;
   let seg = 6;
   let checked = 0;
-  let frame = 0;
-  let stalled = 0;
+  let carry = 0;
+  let front = 0;
+  let last = "";
+  const supplied = mix(C.proton, C.paper, 0.56);
+  const blood = mix(C.proton, C.ink, 0.22);
+  const key = [
+    { color: C.dead, label: tr("缺氧", "Low O₂") },
+    { color: supplied, label: tr("氧气够了", "Supplied") },
+    { color: blood, label: tr("血管", "Vessel"), shape: "line" as const },
+  ];
 
   function reset() {
     const { w, h } = s;
-    spacing = w < NARROW ? 12 : 14;
+    spacing = w < NARROW ? 15 : 18;
     reach = spacing * 2.2;
     seg = spacing * 0.45;
     cells = [];
-    for (let y = spacing / 2; y < h; y += spacing * 0.87) {
+    for (let y = 45; y < h - 37; y += spacing * 0.87) {
       const odd = Math.round(y / (spacing * 0.87)) % 2;
-      for (let x = spacing / 2 + (odd ? spacing / 2 : 0); x < w; x += spacing) {
+      for (let x = 16 + (odd ? spacing / 2 : 0); x < w - 16; x += spacing) {
         cells.push({ x: x + (Math.random() - 0.5) * spacing * 0.5, y: y + (Math.random() - 0.5) * spacing * 0.5, served: false, near: -1, dist: Infinity });
       }
     }
     // An artery entering from the left edge.
     nodes = [];
-    for (let x = 0; x <= seg * 3; x += seg) nodes.push({ x, y: h / 2, parent: nodes.length - 1, r: 1 });
+    for (let x = 12; x <= 12 + seg * 3; x += seg) nodes.push({ x, y: h / 2, parent: nodes.length - 1, r: 1 });
     checked = 0;
-    stalled = 0;
+    done = false;
+    front = nodes.length - 1;
+    carry = 0;
     updateNearest();
     draw();
   }
@@ -87,18 +99,18 @@ export function mount(el: HTMLElement): void {
       v[1] += (c.y - n.y) / d;
       pull.set(c.near, v);
     }
-    let added = 0;
+    front = nodes.length;
     for (const [i, [dx, dy]] of pull) {
       const len = Math.hypot(dx, dy);
       if (len < 1e-6) continue;
       const n = nodes[i];
       const x = n.x + (dx / len) * seg;
       const y = n.y + (dy / len) * seg;
-      if (x < 0 || y < 0 || x > s.w || y > s.h) continue;
+      if (x < 12 || y < 40 || x > s.w - 12 || y > s.h - 33) continue;
       nodes.push({ x, y, parent: i, r: 1 });
-      added++;
+
     }
-    stalled = added ? 0 : stalled + 1;
+    done = nodes.length === front;
     updateNearest();
     // Murray's law, from the tips back to the root (children always come after parents).
     const cube = new Float64Array(nodes.length);
@@ -112,64 +124,83 @@ export function mount(el: HTMLElement): void {
 
   function draw() {
     const { ctx, w, h } = s;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#fbf3ee";
+    ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
-    // Calls from hungry cells to the vessel point nearest them.
-    ctx.strokeStyle = "rgba(122,143,168,0.25)";
+    legend(ctx, key, 13, 19, w - 26);
+    ctx.strokeStyle = C.machine;
     ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.38;
     ctx.beginPath();
     for (const c of cells) {
-      if (c.served || c.near < 0 || c.dist > spacing * 6) continue;
+      if (c.served || c.dist > spacing * 4.8) continue;
       ctx.moveTo(c.x, c.y);
       ctx.lineTo(nodes[c.near].x, nodes[c.near].y);
     }
     ctx.stroke();
+    ctx.globalAlpha = 1;
     let served = 0;
-    for (const c of cells) {
-      if (c.served) served++;
-      ctx.fillStyle = c.served ? css("--cell") : css("--dead");
+    for (const on of [false, true]) {
       ctx.beginPath();
-      ctx.arc(c.x, c.y, spacing * 0.28, 0, Math.PI * 2);
-      ctx.fill();
+      const r = spacing * (on ? 0.215 : 0.24);
+      for (const c of cells) {
+        if (c.served !== on) continue;
+        if (on) served++;
+        ctx.moveTo(c.x + r, c.y);
+        ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+      }
+      if (on) {
+        ctx.fillStyle = supplied;
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = C.dead;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
     }
-    // Vessels.
-    ctx.strokeStyle = "#b8322c";
     ctx.lineCap = "round";
+    ctx.strokeStyle = blood;
     let area = 0;
     for (let i = 1; i < nodes.length; i++) {
       const n = nodes[i];
-      if (n.parent < 0) continue;
       const p = nodes[n.parent];
-      const width = Math.min(spacing * 0.9, 1.2 * n.r);
-      area += Math.hypot(n.x - p.x, n.y - p.y) * width;
+      const width = 1.75 * n.r;
+      area += seg * width;
       ctx.lineWidth = width;
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
       ctx.lineTo(n.x, n.y);
       ctx.stroke();
     }
-    ctx.font = `12px ${FONT}`;
-    ctx.textAlign = "left";
-    const label = tr("动脉从这里进来", "artery enters here");
-    ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.fillRect(2, h / 2 - 30, ctx.measureText(label).width + 10, 20);
-    ctx.fillStyle = css("--ink-soft");
-    ctx.fillText(label, 7, h / 2 - 15);
-    const pct = Math.round((served / cells.length) * 100);
-    const vol = Math.max(1, Math.round((area / (w * h)) * 100));
-    out.innerHTML = tr(
-      `氧气够得着的细胞 <b>${pct}%</b> · 血管只占了画面的 <b>${vol}%</b>` + (pct > 97 ? " · 喊声停了，血管也不再长了" : ""),
-      `Cells within oxygen reach: <b>${pct}%</b> · vessels take up only <b>${vol}%</b> of the area` + (pct > 97 ? " · the calls have stopped, and so has the growth" : ""),
-    );
+    ctx.fillStyle = blood;
+    for (let i = front; i < nodes.length; i++) {
+      circle(ctx, nodes[i].x, nodes[i].y, 3.1);
+      ctx.fill();
+    }
+    const pct = Math.floor((served / cells.length) * 100);
+    const vol = 100 * area / ((w - 24) * (h - 73));
+    label(ctx, tr("氧气覆盖", "Within reach"), 12, h - 17, { weight: 600 });
+    label(ctx, `${pct}%`, w - 12, h - 17, { align: "right", size: 15, weight: 600 });
+    ctx.fillStyle = C.line;
+    ctx.fillRect(104, h - 20, w - 169, 6);
+    ctx.fillStyle = C.proton;
+    ctx.fillRect(104, h - 20, (w - 169) * served / cells.length, 6);
+    const text = tr(`${pct}% 的细胞得到了氧气，血管约占 ${vol.toFixed(1)}% 的面积。`,
+      `${pct}% of cells supplied · vessels cover about ${vol.toFixed(1)}% of the area.`) +
+      (done ? tr(" 生长停止了。", " Growth has stopped.") : "");
+    if (text !== last) out.textContent = last = text;
   }
 
   reset();
-  animate(host, () => {
-    frame++;
-    if (frame % 2 === 0 && stalled < 3) grow();
+  animate(host, (dt) => {
+    if (!play.isPlaying()) return;
+    // Cross the field at a comparable pace on phones and desktops.
+    carry += dt * (s.w - 24) / (seg * 6);
+    if (carry < 1) return;
+    while (carry >= 1 && !done) {
+      grow();
+      carry--;
+    }
+    if (done) play.set(false);
     draw();
-    if (stalled >= 300) reset();
-    if (stalled >= 3) stalled++;
   });
 }
