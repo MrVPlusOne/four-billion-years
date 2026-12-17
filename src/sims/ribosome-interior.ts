@@ -1,7 +1,6 @@
 import { tr } from "../i18n";
 import { animate, button, C, easeInOut, label, mix, readout, reducedMotion, row, segmented, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
-import { proteinSurface } from "./protein-surface";
 import { aminoAcid, bond, complement, foldedCarrier, original } from "./ribosome-art";
 
 type Figure = ReturnType<typeof molecularFigure>;
@@ -81,7 +80,7 @@ export function mountInterior(el: HTMLElement, view: "interior" | "centre") {
 // including the chain, the two attachment points and the new peptide bond.
 function chamber(f: Figure, close: boolean) {
   const { ctx } = f;
-  const shell = cutaway(close);
+  const shell = close ? reactionCentre() : ribosomeWall();
   const lens = new Path2D();
   lens.roundRect(6, 5, 328, 226, 16);
   return (phase: number) => {
@@ -147,79 +146,81 @@ function messenger(f: Figure, shift: number, exit: number) {
   for (let i = 0; i < original.length; i++) {
     const x = left + (i - 4) * stride / 3 - stride * shift;
     if (x < 6 || x > 334) continue;
-    const on = exit ? i >= 9 && i < 12 : i >= 3 && i < 9;
-    f.box(x - 12, 268, 24, 28, on ? f.blue : f.pale, 6);
-    f.text(original[i], x, 282, 16, "center", on ? C.card : f.ink);
+    const paired = i >= (exit ? 6 : 3) && i < 9;
+    const next = exit && i >= 9 && i < 12;
+    f.box(x - 12, 268, 24, 28, paired ? f.blue : next ? C.water : f.pale, 6);
+    f.text(original[i], x, 282, 16, "center", paired ? C.card : f.ink);
+  }
+  if (exit) {
+    ctx.beginPath();
+    ctx.roundRect(right - stride / 2 + 1, 268, stride - 2, 28, 6);
+    ctx.strokeStyle = f.blue;
+    ctx.lineWidth = 2;
+    ctx.stroke();
   }
   ctx.restore();
   label(ctx, tr("信使 RNA", "Messenger RNA"), 16, 316, { weight: 600, color: f.blue });
 }
 
-// Sculpt the back wall and two hollows once, behind the moving carriers.
-// The lower rim frames the strip where it enters the cleft.
-function cutaway(close: boolean) {
+/** Use the same neutral section in both views before the material is revealed. */
+export function ribosomeWall() {
   const wall = document.createElement("canvas");
-  // In the close-up only the top part is in frame, at higher magnification.
-  const scale = close ? 4 : 2;
-  const height = close ? 185 : 270;
-  wall.width = 340 * scale;
-  wall.height = height * scale;
+  wall.width = 680;
+  wall.height = 540;
   const ctx = wall.getContext("2d")!;
-  ctx.scale(scale, scale);
-  const rim = proteinSurface(330, 238, [
-    [43,175,36,60], [27,132,24,52], [54,93,45,52], [67,60,40,41], [100,40,54,34],
-    [147,38,47,33], [193,31,43,29], [230,47,50,38], [275,67,39,42], [297,114,29,58],
-    [294,180,31,50], [303,207,19,27], [35,208,22,28], [24,166,18,33,33], [70,121,15,33,32],
-    [47,75,36,23,39], [97,59,36,22,25], [152,63,35,21,28], [189,60,23,21,37],
-    [235,65,27,28,39], [277,121,20,40,43], [281,182,16,45,32], [260,76,33,19,41],
-  ]);
-  const rail = proteinSurface(320, 52, [
-    [34,18,32,15], [83,24,55,21], [134,17,51,14], [166,30,44,19],
-    [219,20,49,18], [266,27,40,18], [293,16,25,13], [101,30,21,15], [220,28,28,15],
-  ]);
-  const cave = new Path2D("M44 265 Q23 86 88 78 Q173 23 260 85 Q306 119 308 265Z");
-  const depth = ctx.createLinearGradient(0, 76, 0, 268);
-  depth.addColorStop(0, C.machine);
-  depth.addColorStop(0.46, mix(C.machine, C.water, 0.56));
+  ctx.scale(2, 2);
+  const rim = new Path2D("M13 222 C8 173 16 114 51 80 Q82 46 136 39 Q216 23 277 74 C320 106 336 177 325 237 C322 270 282 275 273 241 L259 170 Q249 126 204 118 Q177 110 134 114 C93 118 79 146 75 182 L67 238 C62 277 16 270 13 222Z");
+  const cavity = new Path2D("M40 267 Q24 65 174 69 Q314 70 304 267Z");
+  const shade = mix(C.machine, C.line, 0.58);
+  const depth = ctx.createLinearGradient(0, 95, 0, 268);
+  depth.addColorStop(0, shade);
   depth.addColorStop(1, C.water);
-  const hollows = [left, right].map(x => {
-    const g = ctx.createRadialGradient(x - 5, 177, 3, x, 187, 52);
-    g.addColorStop(0, C.paper);
-    g.addColorStop(0.6, C.water);
-    g.addColorStop(0.87, mix(C.water, C.machine, 0.3));
-    g.addColorStop(1, C.machine + "00");
-    return g;
-  });
-  const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 33);
-  shade.addColorStop(0, C.ink + "bb");
-  shade.addColorStop(1, C.ink + "00");
-  ctx.fillStyle = depth; ctx.fill(cave);
+  ctx.fillStyle = depth;
+  ctx.fill(cavity);
+  // Two shallow recesses suggest where the carriers sit without giving
+  // the surrounding material a molecular texture.
   ctx.save();
-  ctx.translate(0, 187); ctx.scale(1, 1.58); ctx.translate(0, -187);
-  for (let i = 0; i < 2; i++) {
-    ctx.fillStyle = hollows[i];
-    ctx.fillRect((i ? right : left) - 52, 135, 104, 102);
+  ctx.translate(0, 187); ctx.scale(1, 1.58);
+  for (const x of [left, right]) {
+    const glow = ctx.createRadialGradient(x - 5, -8, 3, x, 0, 52);
+    glow.addColorStop(0, C.paper);
+    glow.addColorStop(0.68, C.water);
+    glow.addColorStop(1, C.water + "00");
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 52, -52, 104, 102);
   }
   ctx.restore();
-  ctx.drawImage(rim, 5, 31, 330, 238);
-  ctx.save();
-  ctx.translate(94, 80); ctx.rotate(0.55); ctx.scale(1.55, 0.82);
-  ctx.fillStyle = shade; ctx.fillRect(-33, -33, 66, 66);
-  ctx.restore();
-  if (close) {
-    // In the bet reveal the two arms stay put. Bake the folds and their
-    // shadows into the wall so only the attachment and chain need to move.
-    foldedRNA(ctx);
-    foldedCarrier(ctx, left, 235, left + reach, 156, 1.52);
-    foldedCarrier(ctx, right, 235, right - reach, 156, -1.52);
-  }
+  const face = ctx.createLinearGradient(0, 32, 15, 257);
+  face.addColorStop(0, mix(C.line, C.paper, 0.37));
+  face.addColorStop(1, shade);
+  ctx.fillStyle = face;
+  ctx.fill(rim);
+  ctx.strokeStyle = shade; ctx.lineWidth = 1.5; ctx.stroke(rim);
+  const rail = new Path2D("M16 294 Q34 335 106 332 Q167 329 210 333 C259 336 315 324 324 294Z");
   return (scene: CanvasRenderingContext2D, rock: number) => {
     scene.save();
     scene.translate(170, 246); scene.rotate(-0.035 * rock);
-    scene.drawImage(wall, -170, -246, 340, height);
+    scene.drawImage(wall, -170, -246, 340, 270);
     scene.restore();
-    if (!close) scene.drawImage(rail, 10 + 3 * rock, 290, 320, 46);
+    scene.save();
+    scene.translate(3 * rock, 0);
+    scene.fillStyle = shade; scene.fill(rail);
+    scene.restore();
   };
+}
+
+// Magnifying the two fixed tips removes the wall altogether. Only the
+// folded ribosomal RNA surrounds them in the answer to the bet.
+function reactionCentre() {
+  const layer = document.createElement("canvas");
+  layer.width = 340 * 4;
+  layer.height = 185 * 4;
+  const ctx = layer.getContext("2d")!;
+  ctx.scale(4, 4);
+  foldedRNA(ctx);
+  foldedCarrier(ctx, left, 235, left + reach, 156, 1.52);
+  foldedCarrier(ctx, right, 235, right - reach, 156, -1.52);
+  return (scene: CanvasRenderingContext2D) => scene.drawImage(layer, 0, 0, 340, 185);
 }
 
 const rna = new Path2D("M65 78 C86 68 117 103 112 123 S85 144 87 122 C89 104 96 68 114 55 S164 34 178 57 C189 77 194 94 209 86 C228 75 196 46 226 55 C256 65 263 147 238 146 C211 145 225 91 271 107");

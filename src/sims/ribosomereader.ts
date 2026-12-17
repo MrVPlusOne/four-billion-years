@@ -1,8 +1,7 @@
 import { tr } from "../i18n";
-import { animate, button, C, easeInOut, label, mix, readout, reducedMotion, row, segmented, stepText } from "./lib";
-import { proteinSurface } from "./protein-surface";
+import { animate, button, C, easeInOut, label, readout, reducedMotion, row, segmented, stepText } from "./lib";
 import { aminoAcid, bond, complement, foldedCarrier, original } from "./ribosome-art";
-import { mountInterior } from "./ribosome-interior";
+import { mountInterior, ribosomeWall } from "./ribosome-interior";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 const words: Record<string, [string, string, string]> = {
@@ -185,30 +184,13 @@ function annotate(f: Figure, action: Action, index: number) {
 // leaving a channel for the new chain and a continuous slot for the message.
 function ribosome(f: Figure) {
   const { ctx } = f;
-  const large = proteinSurface(302, 165, [
-    [39,130,33,32], [43,99,35,42], [57,64,38,34], [82,51,29,34],
-    [102,41,32,28], [138,30,49,23], [167,33,35,25], [206,40,38,32],
-    [235,55,29,30], [244,80,32,41], [263,106,30,35], [253,135,39,27],
-    [39,145,20,16], [21,110,17,19], [40,79,24,24,39], [62,119,18,32,31],
-    [80,76,15,22,24], [94,55,19,17,36], [147,47,24,15,33],
-    [174,28,17,17,35], [199,56,30,15], [227,48,23,25,36],
-    [215,84,19,24,30], [254,91,16,19,40], [239,122,20,28,34], [276,126,19,21],
-  ]);
-  const small = proteinSurface(276, 49, [
-    [35,16,31,14], [68,23,46,20], [95,20,32,19], [147,22,62,23], [211,19,42,18],
-    [242,14,29,13], [223,28,27,13], [73,18,22,14,24], [178,16,24,13,29], [44,28,21,10],
-  ]);
-  const chamber = ctx.createRadialGradient(166, 158, 12, 166, 160, 103);
-  chamber.addColorStop(0, C.paper); chamber.addColorStop(0.66, C.water);
-  chamber.addColorStop(1, mix(C.machine, C.water, 0.58));
-  const inside = new Path2D("M69 214 Q52 94 105 87 Q158 48 222 87 Q282 96 269 214Z");
+  const paint = ribosomeWall();
   return (shift: number) => {
-    ctx.fillStyle = chamber; ctx.fill(inside);
     ctx.save();
-    ctx.translate(170, 190); ctx.rotate(-0.039 * shift); ctx.translate(-170, -190);
-    ctx.drawImage(large, 19, 6, 302, 212);
+    ctx.translate(13.6, -22);
+    ctx.scale(0.92, 0.88);
+    paint(ctx, shift);
     ctx.restore();
-    ctx.drawImage(small, 32 + shift * 4, 234, 276, 44);
     f.line([[246, 42], [265, 30], [316, 30]], C.inkSoft, 1.3);
     label(ctx, tr("核糖体", "Ribosome"), 316, 18, { align: "right" });
   };
