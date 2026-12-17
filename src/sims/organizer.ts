@@ -47,7 +47,7 @@ export function mount(el: HTMLElement): void {
       tr("腹侧的 BMP 会催表面的细胞长成皮肤。", "BMP nudges cells on the belly’s surface towards becoming skin."),
       belly ? tr("这块组织挡不住 BMP，附近的细胞也收到了信号。", "The belly graft leaves BMP free to reach the cells beside it.") : tr("组织者放出的蛋白质抓住了附近的 BMP。", "Proteins from the organizer catch BMP close to the graft."),
       belly ? tr("这一带的表面细胞都长成了皮肤。", "Skin forms all along this stretch.") : tr("信号弱的地方长成神经组织，远处仍长成皮肤。", "Where the signal is weak, nerve tissue forms. Farther away, skin forms."),
-      belly ? tr("浅色小块只长成一片皮肤。", "The pale patch becomes skin.") : tr("浅色小块长成细棒，第二个身体大多由深色细胞搭成。", "A pale rod runs through the second body, built mostly by the dark cells."),
+      belly ? tr("浅色小块只长成普通的腹侧组织。", "The pale patch just becomes ordinary belly tissue.") : tr("浅色小块长成细棒，第二个身体大多由深色细胞搭成。", "A pale rod runs through the second body, built mostly by the dark cells."),
     ][step];
     const text = `${stepText(step + 1, titles.length)} · ${line}`;
     if (text !== last) out.textContent = last = text;
@@ -136,7 +136,7 @@ export function mount(el: HTMLElement): void {
     if (centre === 1) {
       ctx.fillStyle = C.inkSoft;
       ctx.fillText(tr("原来的身体", "Original body"), x, y - b - 16);
-      if (belly) callout(x, ty + r * 0.14, x, h - 23, tr("浅色皮肤", "Patch of pale skin"));
+      if (belly) callout(x, ty + r * 0.14, x, h - 23, tr("浅色腹侧组织", "Pale belly tissue"));
       else if (second > 0.2) {
         callout(x, y + b * 0.76, x, h - 29, tr("细棒来自浅色胚胎", "Rod from the pale embryo"));
         ctx.fillText(tr("第二个身体大多来自深色胚胎", "Most of the second body is dark"), w / 2, h - 11);

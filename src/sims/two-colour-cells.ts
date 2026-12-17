@@ -104,7 +104,7 @@ export function mount(el: HTMLElement): void {
     modes.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === Number(varied))));
     out.textContent = varied
       ? tr("大个子两色都亮，小个子两色都暗。点沿着虚线拉开了。", "Larger cells glow more in both colours. The dots stretch out along the dashed line.")
-      : tr("虚线上两色一样亮。离线越远，两份基因各自的运气差得越多。", "On the dashed line the colours are equally bright. A dot off the line means one gene had better luck.");
+      : tr("虚线上两色一样亮。离线越远，两份基因各自的运气差得越多。", "On the dashed line the colours are equally bright. The farther a dot sits from the line, the more the two genes' luck differed.");
   }
 
   function cell(x: number, y: number, width: number, a: number, b: number, ring: boolean) {
