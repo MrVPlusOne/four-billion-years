@@ -94,7 +94,7 @@ ${sim("enzyme-pass", "Drag the slider to lower the solid pass until the rate is 
       title: "From a single letter to a blood vessel",
       html: `
 <p>As a red blood cell travels through your body, it has to squeeze through capillaries narrower than itself. Normally it is a soft, dimpled disc that bends easily to slip through and springs straight back.</p>
-<p>The disc is packed with oxygen-carrying proteins called haemoglobin. Each haemoglobin molecule is a bundle of four protein chains that picks up oxygen in the lungs and drops it off in the tissues. Now swap just one ${AMINO("amino acid")} in one kind of chain (the beta chain). Where does the trouble show up?</p>
+<p>The disc is packed with oxygen-carrying proteins called haemoglobin. Each haemoglobin molecule is a bundle of four protein chains that picks up oxygen in the lungs and drops it off in the tissues. Now swap just one ${AMINO("amino acid")} in one kind of chain (the beta chain).</p>
 ${bet(
   "sickle-size",
   "Sickle-cell disease comes from that single-letter swap in haemoglobin. What is its most damaging effect?",
@@ -107,7 +107,7 @@ ${bet(
 <p>When haemoglobin drops off its oxygen, its shape shifts slightly, and that new oily bump fits neatly into a ${HYDROPHOBIC()} pocket on the surface of a neighbouring haemoglobin molecule. One molecule by itself can still carry oxygen, but pack hundreds of millions of them inside one red blood cell and the crowd behaves completely differently.</p>`,
 )}
 ${sim("haemoglobin-fibre", "Choose “Sickle” and set oxygen to “Low”. Watch scattered molecules lock together into a fibre in the magnified view, and watch the whole red blood cell stiffen. Then try “Usual” haemoglobin on the same trip.")}
-<p>Watch one loose molecule dock onto the growing chain. One sticks to the next, and soon they assemble into long, rigid fibres. If those fibres grow before the red blood cell makes it out of a narrow capillary, the soft disc fills with stiff rods and twists into a rigid crescent, or sickle.</p>
+<p>One molecule sticks to the next, and soon they assemble into long, rigid fibres. If those fibres grow before the red blood cell makes it out of a narrow capillary, the soft disc fills with stiff rods and twists into a rigid crescent, or sickle.</p>
 <p>Soft discs slip through tight vessels; stiff sickles jam. Together with other blood cells, they can block small vessels, starving tissue downstream of oxygen and causing severe pain and damage. Trace the pain a patient feels in a hospital bed all the way down, and you land on two tiny oily patches sticking together on the outside of a protein.</p>
 <p>Switch oxygen back to “High” and watch the fibre come apart. In real blood, there is a constant race: a red cell that unloads its oxygen can sometimes escape the narrow vessel and get back to the lungs before a fibre has time to start growing. Still, repeated cycles of stiffening and relaxing wear down the cell membrane, until some cells can no longer bounce back even in the lungs.</p>
 <p><strong>One letter changes a molecule's outer surface; put enough matching neighbours in the same room, and that tiny patch reshapes the flow of blood.</strong></p>

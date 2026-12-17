@@ -32,7 +32,7 @@ ${sim("tobacco", "Reconstruction of the 1986 glowing tobacco experiment. The lig
 )}
 <p>Even earlier, in 1978, researchers had done something similar with bacteria: they put the genes for the two chains of human insulin into bacteria separately, and the bacteria built both chains. Researchers then collected them and joined them into working human insulin. The bacteria didn't grow a pancreas, and the tobacco didn't grow wings, yet both could read another organism's genes.</p>
 <p>Across billions of years of evolution, from bacteria to tobacco, fireflies and humans, almost every living thing uses the same rules to read DNA. The reason is simple: this genetic code was handed down from the common ancestor of all life on Earth.</p>
-<p>Give almost any cell the same gene, with a start signal it recognises, and it builds the same part. This episode is about how that information system works. It has to solve two problems: first, how does a cell copy such a long string of letters faithfully for its children? Second, how does it read those letters into a protein?</p>`,
+<p>This episode is about how that information system works. It has to solve two problems: first, how does a cell copy such a long string of letters faithfully for its children? Second, how does it read those letters into a protein?</p>`,
   },
 
   acts: [
@@ -41,7 +41,7 @@ ${sim("tobacco", "Reconstruction of the 1986 glowing tobacco experiment. The lig
       html: `
 <p>Start with the first problem: how do you make an exact copy?</p>
 <p>DNA is written in just four letters: A, T, G and C. It is not a single thread, but two strands clipped face to face and twisted into a double helix. Straighten it out in your head and it looks like a zipper, with a row of letters along each side. One strict rule governs how the two sides pair up: A only pairs with T, and G only pairs with C.</p>
-<p>That one rule makes copying remarkably simple. Look at the top strand alone, and every letter on the bottom strand is already fixed: opposite an A there must be a T, and opposite a G there must be a C. Each strand is a complete template for the other. Unzip the two strands, and each old strand can guide the building of its missing partner.</p>
+<p>That one rule makes copying remarkably simple. Look at the top strand alone, and every letter on the bottom strand is already fixed. Each strand is a complete template for the other. Unzip the two strands, and each old strand can guide the building of its missing partner.</p>
 ${sim("dnacopies", "A short, straightened piece of DNA. Press Play or Next to watch the dark old strands separate and each guide a new blue strand. Enzymes and the real replication fork are left out so you can follow the pairing.")}
 <p>Once the two old strands separate, small molecules carrying the four letters bump into them from the boiling soup of episode 2. The matching letter fits more snugly, and a copying enzyme links it onto the growing new strand, with a chance to back up and replace mistakes. The abstract replicator of episode 1 now has a physical template you can point to.</p>
 ${bet(
@@ -66,7 +66,7 @@ ${story(
       html: `
 <p>Proteins are built from amino acids. There are 20 common kinds, linked end to end into a long chain.</p>
 <p>To make a protein, a cell doesn't haul its DNA onto the factory floor. First it copies the relevant stretch of DNA onto a working slip called messenger RNA. This slip also uses four letters, with U in place of T. The slip feeds into a machine called a ${ribosome()}, which reads the letters and joins amino acids into a chain in that exact order.</p>
-<p>Right away, that creates an arithmetic puzzle. The strip has only 4 letters, but it has to name 20 different amino acids. One letter per amino acid isn't nearly enough. If every word is the same length, how short can a word be?</p>
+<p>Right away, that creates an arithmetic puzzle. The strip has only 4 letters, but it has to name 20 different amino acids. One letter per amino acid isn't nearly enough.</p>
 ${bet(
   "wordwidth",
   "With only 4 letters, you need a distinct fixed-length word for each of 20 amino acids. What is the shortest word length that works?",
@@ -86,7 +86,7 @@ ${sim("ribosomereader", "Press “Read one” twice and watch the orange ring be
     {
       title: "Change one letter",
       html: `
-<p>Earlier we saw that 61 codons are shared among 20 amino acids, giving most amino acids multiple spellings. Were those extra spellings handed out at random, or is there a pattern? Pick one codon and test it.</p>
+<p>Were those extra spellings handed out at random, or is there a pattern? Pick one codon and test it.</p>
 <p>Look at GAA. It calls for glutamate. Every amino acid shares the same backbone; what sets them apart is the side chain sticking out from it. Under normal cell conditions, glutamate's side chain carries a negative charge. Change any one letter of GAA to one of the other three letters, and you get 9 one-letter "neighbours". Start with the last letter alone.</p>
 ${bet(
   "wordneighbours",
@@ -120,8 +120,9 @@ ${bet(
   `<p>About 1. The first gate passes 90 matches and 10 near-matches: 1 mistake for every 9 right deliveries. At the second gate, 81 of those 90 matches survive, while only 1 of the 10 near-matches makes it through. The ratio of errors to matches drops from 10∶90 to 1∶81.</p>
 ${sim("trnaproof", "A hundred matches (circles) and a hundred near-matches (squares) arrive in alternating order. Each gate filters by the ratios in the example to illustrate the principle. Switch between one check and two, replay, and compare the mistakes.")}`,
 )}
-<p>There is a subtle bit of physics hiding here: why spend a GTP at all? Couldn't the ribosome just wait a little longer for free?</p>
-<p>No. Without spending energy, the carrier can slide back and forth reversibly. Wait as long as you like, and matches and near-matches still settle into the exact same ratio dictated by how tightly they bind: one look, not two. Spending a GTP acts like a one-way door between the two gates. Once a carrier passes through, it cannot slip back to the start; the 90∶10 cut from the first gate is locked in, and the second gate sifts what remains all over again. Only then do the two filters multiply, turning 10 mistakes into 1. The price is real: some good matches get rejected at the second gate too, and the machine spends extra energy and time. Paying energy to buy accuracy like this is called kinetic proofreading.</p>
+<p>Why spend a GTP at all? If the carrier just stayed a little longer for free, wouldn't that be a second look too?</p>
+<p>No. A step that costs nothing can run both ways: a carrier that moves forward can slide back, and a near-match that slid back can push in again. However long you wait, the ratio of matches to near-matches left in the machine depends only on how tightly each one binds, which is the same as a single check.</p>
+<p>Spending a GTP makes the forward step one-way, like a door that only opens inward. The 90 matches and 10 near-matches that passed the first gate are shut in behind it, and nothing from outside can slip back in; the second gate then sifts only those 100 again by how well they fit. Two separate checks, each on its own, are what multiply, taking 10 mistakes down to about 1. The price is real: some good matches get rejected at the second gate too, and the machine spends extra energy and time. Paying energy to buy accuracy like this is called kinetic proofreading.</p>
 <p><strong>Adding a one-way gate and a second chance to reject a poor fit multiplies errors down, at a real cost in energy and time.</strong> In episode 1, a sloppy replicator hit an error threshold and lost its text; here, even if the DNA is word-perfect, reading it accurately still has to be paid for. Yet that raises one last puzzle: what is the ribosome itself built from?</p>`,
     },
     {

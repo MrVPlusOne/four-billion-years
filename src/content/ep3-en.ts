@@ -36,8 +36,7 @@ ${bet(
 ${sim("fatatoms", "As fat is broken down, its orange carbon atoms leave in carbon dioxide through your lungs. Switch below to compare the fat alone with the total once inhaled oxygen is included.")}`,
 )}
 <p>Click "Include oxygen" in the figure. Ten kilos of fat produce roughly 28 kilos of carbon dioxide and about 11 kilos of water. Where did the extra weight come from? From the roughly 29 kilos of oxygen you breathed in over those months. The carbon and hydrogen in fat changed partners with the oxygen you inhaled. Nobody puts air on the bathroom scale, so the books only balance once you count it.</p>
-<p>That settles where the atoms went, but it leaves the deeper question untouched. Those ten kilos of fat powered you up countless flights of stairs. How does a cell turn the act of taking fat molecules apart into the force that lifts your body?</p>
-<p>Episode 2 gave us the second half of the answer: your muscles spend ${atp()}, and ${atp()} is turned out by the membrane turbine driven by the proton dam. What about the first half: <strong>how do the fat you eat and the oxygen you breathe keep that dam full?</strong> Stop following carbon atoms now, and follow an electron instead.</p>`,
+<p>That settles where the atoms went. Those ten kilos of fat also powered you up countless flights of stairs, and from episode 2 you know the muscles spent ${atp()} made by the turbine on the proton dam. So: <strong>how do the fat you eat and the oxygen you breathe keep that dam full?</strong> Stop following carbon atoms now, and follow an electron instead.</p>`,
   },
 
   acts: [
@@ -65,7 +64,7 @@ ${bet(
 <p>How does an electron walk down those stairs? ${nadh()} hands electrons to the first station of the ${chain()}, which passes them along from protein to protein. Overall, each handoff lets the electron drop a little lower in energy. Three of those protein stations act as pumps: they use the electron's drop to push ${proton("protons")} from the inner side of the membrane out to the far side, even though that side is already crowded with them.</p>
 ${sim("electronsteps", "The electron's route starting from NADH. Left to right is the order of handoffs; height shows available energy. Press Play or \"One step\" to watch each drop of the blue electron drive an orange proton across the membrane.")}
 <p>At the bottom of the stairs, the spent electrons have nowhere left to go unless something with a strong pull takes them off the chain. That is oxygen's job: every oxygen molecule (O₂) takes four electrons and joins with four ${proton("protons")} to form two molecules of water. Without oxygen clearing electrons off the bottom step, the whole staircase backs up and stops.</p>
-<p><strong>Breaking the electron's fall into steps lets the cell spend part of the drop on pumping protons across the membrane, instead of losing all of it at once as heat.</strong> Now the electron is safely in water and its trip is over. Still, what good is a pile of protons outside a membrane?</p>`,
+<p><strong>Breaking the electron's fall into steps lets the cell spend part of the drop on pumping protons across the membrane, instead of losing all of it at once as heat.</strong> But what good is a pile of protons outside a membrane?</p>`,
     },
     {
       title: "The dam stays full in the dark",
@@ -73,7 +72,7 @@ ${sim("electronsteps", "The electron's route starting from NADH. Left to right i
 <p>The good is this: the membrane itself becomes a battery.</p>
 <p>The inner membrane of a ${mito()} is a tight insulator: positively charged ${proton("protons")} can hardly leak back through it on their own. As the respiratory chain keeps pumping ${proton("protons")} out, the outer side becomes both more crowded and more positively charged, while the inner side becomes sparser and more negative. Concentration pushes ${proton("protons")} back in, and voltage pulls them back in. Together, those two forces make the ${gradient()}.</p>
 <p>That is the dam from the end of episode 2. The membrane leaves ${proton("protons")} only one easy way home: through the little turbine embedded in it. As ${proton("protons")} rush back through the channel, they turn its rotor step by step. Pockets at the other end of the shaft change shape as it turns, pressing ${adp()} and phosphate together into fresh ${atp()} and releasing it. When you climb stairs, the proteins pulling filaments inside your muscles spend that freshly made ${atp()}.</p>
-<p>This two-step scheme (pump protons first, spin a turbine later) sounds roundabout. At first most biochemists didn't buy it. They assumed the falling electrons must forge some energy-rich chemical intermediate that handed energy straight to the ${atp()}-making enzyme. How could you prove the energy was stored in the whole membrane instead?</p>
+<p>This two-step scheme (pump protons first, spin a turbine later) sounds roundabout. How could you prove the energy is stored in the whole membrane, not handed over by some energy-rich molecule?</p>
 <p>Plant leaves have chloroplasts fitted with the same kind of membrane and turbine, except sunlight drives their electron flow to pump ${proton("protons")}. One quick reminder: acidity in water is simply how concentrated ${proton("protons")} are: more acidic means more ${proton("protons")}.</p>
 ${bet(
   "darkatp",
@@ -105,14 +104,13 @@ ${bet(
     { label: "It stays much the same", reply: "It would if the pump ran at one fixed speed. Until now, though, it has been pushing against a full dam." },
     { label: "It actually speeds up", reply: "You called it. Once protons leak back, the pressure drops, the pump meets less resistance, and it runs faster." },
   ],
-  `<p>Oxygen use actually speeds up. Why? Try all three states on the control desk below, watch which route the protons take, and compare the four gauges.</p>`,
+  `<p>Oxygen use actually speeds up. Why?</p>`,
 )}
 ${sim("respiration", "Three states of the same membrane: normal, the end of the chain blocked, and the proton bypass open. Vertical ticks mark the normal readings; the heat gauge counts only the extra heat from the bypass.")}
 <p>Those two faults behave in opposite ways:</p>
 <p><strong>Jamming the end of the chain (like cyanide).</strong> Click "Block chain". Electrons can no longer be handed to oxygen at the last station, so the whole chain backs up like a jammed conveyor belt and the pump halts. The ${proton("protons")} already piled up outside keep the turbine spinning for a brief moment until the dam empties, and then it stops too. That is why cyanide kills so quickly: your blood is full of oxygen, yet your cells cannot unload electrons onto it. On the gauges, oxygen use drops first and ${atp()} follows right behind.</p>
 <p><strong>Opening a proton bypass (uncoupling).</strong> Now click "Open bypass". The pump is fine, but the dam has a hole in it: ${proton("protons")} rush back inside without turning the turbine. With the outside pressure lower, the pump no longer has to push uphill against a full dam, like pumping air into a leaking tyre. Electrons race down the chain, burning fuel and oxygen even faster than normal; yet with fewer protons passing through the turbine, little ${atp()} is made and most of the energy spills straight out as heat.</p>
 <p>Splitting electron transport from ${atp()} synthesis like this is called ${uncoupling()}. In the 1930s a compound called dinitrophenol (DNP), which makes membranes leaky to ${proton("protons")}, was sold as a diet pill. It burned fat furiously, and killed people from runaway overheating.</p>
-<p>A leak sounds like pure disaster. Yet natural selection is great at repurposing a fault: what if a body needs heat right now far more than it needs ${atp()}?</p>
 ${bet(
   "brownheater",
   "A cold newborn cannot yet generate much heat by shivering. Babies carry pads of \"brown fat\" around the neck and back, packed with mitochondria. When the baby gets cold, which switch do those mitochondria flip?",
@@ -138,7 +136,7 @@ ${bet(
     { label: "In water: the leaf split water apart", reply: "You called it. Follow the tag back and both atoms come from the glass of water." },
     { label: "One from water, one from carbon dioxide", reply: "Photosynthesis uses both ingredients, but the machinery that releases oxygen draws on only one of them." },
   ],
-  `<p>Both came from water. Scientists proved this with a clever trick: oxygen has a slightly heavier isotope that behaves almost identically in chemistry but shows up clearly in an instrument. Put that heavy oxygen into the water, and the fresh oxygen gas carries the tag; put the tag on carbon dioxide instead, and the fresh oxygen gas comes out unmarked. Switch the tag below to see.</p>
+  `<p>Both came from water. Scientists proved this with a clever trick: oxygen has a slightly heavier isotope that behaves almost identically in chemistry but shows up clearly in an instrument. Put that heavy oxygen into the water, and the fresh oxygen gas carries the tag; put the tag on carbon dioxide instead, and the fresh oxygen gas comes out unmarked.</p>
 ${sim("oxygentracer", "Stars mark heavier oxygen atoms. Switch which input is tagged and watch the freshly released O₂ (ignoring later oxygen exchange between water and carbon dioxide).")}`,
 )}
 <p>Why go to the trouble of splitting water? Because a leaf needs electrons to turn carbon dioxide into sugar, and water is the most abundant electron source on Earth. The catch is that water's electrons are already sitting at the bottom of the staircase, so prising them back uphill costs a lot of energy. Sunlight pays that bill: light drives electrons back up the stairs, water gives up its electrons and ${proton("protons")}, and the leftover oxygen atoms pair off as O₂ and drift away as waste.</p>
