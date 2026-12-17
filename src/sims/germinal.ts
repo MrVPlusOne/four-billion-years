@@ -192,7 +192,7 @@ export function mount(el: HTMLElement): void {
     const X = (i: number) => left + (right - left) * i / MAX_ROUNDS;
     const low = Math.min(0, Math.floor(Math.log10(Math.min(...mean))));
     const Y = (v: number) => bottom - (bottom - top) * (Math.log10(v) - low) / (3.1 - low);
-    label(ctx, tr("握力 · 与第 1 天相比", "Grip vs day one"), x, top - 20, { weight: 600 });
+    label(ctx, tr("结合力 · 相对第 1 天", "Grip vs day one"), x, top - 20, { weight: 600 });
     for (let i = low; i <= 3; i++) {
       const y = Y(10 ** i);
       label(ctx, `${10 ** i}×`, left - 6, y, { align: "right", size: 11 });
@@ -221,7 +221,7 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr(`${rounds}/60 轮`, `${rounds}/60 rounds`), right, top - 20, { align: "right", weight: 600 });
     const g = fmt(mean[rounds]);
     const text = tr(`完成 ${rounds} 轮 · 平均结合力是第一天的 ${g} 倍 · 还剩 ${lines} 个家族。`,
-      `${rounds} rounds complete · average grip ${g}× day one · ${lines} founder lines left.`);
+      `${rounds} ${rounds === 1 ? "round" : "rounds"} complete · average grip ${g}× day one · ${lines} founder ${lines === 1 ? "line" : "lines"} left.`);
     if (text !== last) out.textContent = last = text;
   }
 
