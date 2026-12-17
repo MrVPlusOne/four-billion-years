@@ -1,330 +1,240 @@
-// The membrane's turbine (ATP synthase). Protons crowded on one side of the
-// membrane flow back through a rotor; every proton turns the ring by one of
-// its eight places, the shaft turns with it, and the head below presses out
-// one ATP every third of a turn. With no difference across the membrane, it
-// stops.
-
-import { FONT, animate, css, randn, readout, row, slider, stage } from "./lib";
+// ATP synthase. Derive every view from one position, measured in proton
+// steps. Eight steps turn the rotor once and drive three catalytic sites.
+import { C, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { bead, protein, sprite, wash } from "./molecular-art";
 import { tr } from "../i18n";
 
-/** Places on the rotor ring: animals have 8, so 8 protons per turn. */
 const SITES = 8;
-const ATP_PER_TURN = 3;
-/** Protons a second through the turbine at the steepest difference, in animation time. */
-const MAX_RATE = 7;
+const TAU = 2 * Math.PI;
+const DARK = mix(C.machine, C.ink, 0.38);
+const LIGHT = mix(C.machine, C.paper, 0.5);
+// A repeated pair of phospholipids. A second, recessed row gives the
+// bilayer thickness without competing with protons at the surface.
+function lipidPair() {
+  const head = bead(C.membrane);
+  return sprite(96, (ctx) => {
+    ctx.scale(3.8, 1);
+    ctx.fillStyle = mix(C.paper, C.energy, 0.27);
+    ctx.fillRect(-13, -37, 26, 74);
+    for (const dir of [-1, 1]) {
+      ctx.strokeStyle = mix(C.energy, C.paper, 0.2);
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (const dx of [-5, 5]) {
+        ctx.moveTo(dx, dir * 33);
+        ctx.lineTo(dx + 1, dir * 18);
+        ctx.lineTo(dx - 2, dir * 12);
+        ctx.lineTo(dx + 1, dir * 3);
+      }
+      ctx.stroke();
+      head(ctx, 0, dir * 39, 21, 21);
+    }
+  });
+}
 
-interface Dot {
-  x: number;
-  y: number;
-}
-interface Moving extends Dot {
-  /** 0..1 along its path. */
-  t: number;
-}
-interface Made {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  age: number;
+function rotorSite(tone: number) {
+  const tint = (v: number) => mix(C.machine, tone + v > 0 ? C.paper : C.ink, Math.abs(tone + v));
+  return sprite(116, (ctx) => {
+    const shade = ctx.createLinearGradient(-48, 0, 45, 0);
+    shade.addColorStop(0, tint(-0.25));
+    shade.addColorStop(0.36, tint(0.42));
+    shade.addColorStop(1, tint(-0.35));
+    ctx.fillStyle = shade;
+    ctx.strokeStyle = C.water;
+    ctx.lineWidth = 3;
+    const body = new Path2D("M-43-30 Q-46-47-16-45 Q28-51 40-38 Q49-20 40-5 L44 31 Q46 48 19 45 Q-37 51-42 36 L-38 10 Z");
+    ctx.fill(body);
+    ctx.stroke(body);
+    ctx.strokeStyle = wash(C.ink, 0.25);
+    ctx.lineWidth = 3;
+    ctx.stroke(new Path2D("M-39 5Q4 16 40 5 M-40 14Q4 25 42 14 M-41 23Q2 34 42 23"));
+  });
 }
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.66, 480, () => draw(), 1.15);
+  const s = stage(host, 0.76, 510, draw, 1.28);
+  const proton = bead(C.proton);
+  const energy = bead(C.energy);
+  const lipid = lipidPair();
+  const darkSite = rotorSite(-0.32);
+  const frontSite = rotorSite(0);
+  const backSite = rotorSite(0.38);
+  const lobe = protein(C.machine);
+  const activeLobe = protein(C.energy);
+  const neighbour = protein(C.line);
   const ctl = row(host);
   let gradient = 0.7;
+  let position = 0;
+  let target = 0;
+  let last = "";
+  const play = playButton(ctl, true, () => { target = 0; });
+  const one = button(ctl, tr("放入一个质子", "One proton"), () => {
+    play.set(false);
+    target = Math.floor(position) + 1;
+    if (reducedMotion()) {
+      position = target;
+      draw();
+    }
+  });
+  button(ctl, "↺", () => {
+    position = target = 0;
+    draw();
+  }).setAttribute("aria-label", tr("重来", "Restart"));
   slider(ctl, {
-    label: tr("膜两边的质子差", "Proton difference across the membrane"),
-    min: 0,
-    max: 1,
-    step: 0.05,
-    value: gradient,
-    fmt: (v) => (v === 0 ? tr("没有", "none") : v < 0.4 ? tr("小", "small") : v < 0.75 ? tr("中", "medium") : tr("大", "large")),
-    onInput: (v) => (gradient = v),
+    label: tr("质子落差", "H⁺ gradient"), min: 0, max: 1, step: 0.05, value: gradient,
+    fmt: (v) => v === 0 ? tr("没有", "none") : v < 0.4 ? tr("小", "small") : v < 0.75 ? tr("中", "medium") : tr("大", "large"),
+    onInput: (v) => {
+      gradient = v;
+      one.disabled = !v;
+      if (!v) target = 0;
+      draw();
+    },
   });
   const out = readout(host);
 
-  // Ring angle (radians) and where it is easing towards; one proton adds 2π/8.
-  let angle = 0;
-  let target = 0;
-  const loaded = new Array<boolean>(SITES).fill(false);
-  let protons = 0;
-  let atps = 0;
-  let nextAtp = (Math.PI * 2) / ATP_PER_TURN;
-  let clock = 0;
-  let entering: Moving | null = null;
-  let leaving: Moving[] = [];
-  let made: Made[] = [];
-  let glow = -1;
-  let glowT = 0;
-  const above: Dot[] = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random() }));
-  let below: Dot[] = Array.from({ length: 6 }, () => ({ x: Math.random(), y: Math.random() }));
-
-  /** Geometry, recomputed from the canvas size. */
-  const geo = () => {
-    const { w, h } = s;
-    const narrow = w < 520;
-    const mTop = h * (narrow ? 0.3 : 0.32);
-    const mBot = mTop + 34;
-    const cx = w * (narrow ? 0.4 : 0.36);
-    const rx = Math.min(64, w * 0.15);
-    const headY = mBot + Math.min(110, h * 0.24);
-    return { w, h, mTop, mBot, mid: (mTop + mBot) / 2, cx, rx, ry: 12, headY, headR: Math.min(54, w * 0.13) };
-  };
-
-  function tick(dt: number) {
-    clock += dt;
-    const g = geo();
-    angle += (target - angle) * Math.min(1, dt * 10);
-    // A proton steps in when one bumps into the inlet; how often depends on the difference.
-    if (!entering && Math.random() < gradient * MAX_RATE * dt && target - angle < 0.6) {
-      entering = { x: g.cx + g.rx + 30 + randn() * 20, y: g.mTop - 50 - Math.random() * 40, t: 0 };
-    }
-    if (entering) {
-      entering.t += dt / 0.35;
-      if (entering.t >= 1) {
-        entering = null;
-        loaded[siteAt(0)] = true;
-        target += (Math.PI * 2) / SITES;
-        protons++;
-      }
-    }
-    // A loaded place that has come round to just before the inlet lets its proton out below.
-    for (let i = 0; i < SITES; i++) {
-      const a = norm(angle + (i * Math.PI * 2) / SITES);
-      if (loaded[i] && a > Math.PI * 2 - (Math.PI * 2) / SITES + 0.15) {
-        loaded[i] = false;
-        leaving.push({ x: g.cx + g.rx, y: g.mBot, t: 0 });
-      }
-    }
-    for (const m of leaving) m.t += dt / 0.6;
-    for (const m of leaving.filter((m) => m.t >= 1)) below.push({ x: (m.x + 40 + randn() * 10) / g.w, y: 0.15 });
-    leaving = leaving.filter((m) => m.t < 1);
-    // Protons below drift off (to be pumped back up by breathing); the pool above is kept by the slider.
-    if (below.length > 14) below.shift();
-    // The head presses out one ATP every third of a turn.
-    while (angle >= nextAtp) {
-      nextAtp += (Math.PI * 2) / ATP_PER_TURN;
-      atps++;
-      glow = atps % 3;
-      glowT = 1;
-      const a = -Math.PI / 2 + (glow * Math.PI * 2) / 3;
-      made.push({ x: g.cx + Math.cos(a) * g.headR * 0.6, y: g.headY + 10, vx: -40 + randn() * 15, vy: 30 + randn() * 10, age: 0 });
-    }
-    glowT = Math.max(0, glowT - dt * 2);
-    for (const m of made) {
-      m.x += m.vx * dt;
-      m.y += m.vy * dt;
-      m.vx *= 0.98;
-      m.vy *= 0.98;
-      m.age += dt;
-    }
-    made = made.filter((m) => m.age < 2.2);
-  }
-
-  /** The ring place currently at angle `a` (0 is at the inlet, on the right). */
-  const siteAt = (a: number) => {
-    let best = 0;
-    let bestD = 9;
-    for (let i = 0; i < SITES; i++) {
-      const d = Math.abs(angDiff(norm(target + (i * Math.PI * 2) / SITES), a));
-      if (d < bestD) {
-        bestD = d;
-        best = i;
-      }
-    }
-    return best;
-  };
-
   function draw() {
-    const { ctx } = s;
-    const g = geo();
-    const { w, h, mTop, mBot, mid, cx, rx, headY, headR } = g;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = css("--water");
+    const { ctx, w, h } = s;
+    const n = Math.floor(position);
+    const phase = position - n;
+    const turn = n + easeInOut((phase - 0.43) / 0.57);
+    const angle = (turn * TAU) / SITES;
+    const atp = Math.floor((turn * 3) / SITES + 1e-9);
+    const made = (turn * 3) / SITES - atp;
+    const cx = w * 0.37;
+    const mid = h * 0.355;
+    const rx = Math.min(77, w * 0.15);
+    const top = mid - 18;
+    const bottom = mid + 18;
+    const headY = h * 0.655;
+    const inlet = cx + rx + 17;
+    const r = Math.min(52, w * 0.119);
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.fillStyle = C.water;
     ctx.fillRect(0, 0, w, h);
-    // Protons above: as many as the slider says.
-    const nAbove = Math.round(8 + gradient * 80);
-    ctx.fillStyle = css("--accent");
-    for (let i = 0; i < nAbove; i++) {
-      const p = above[i];
-      p.x = wrap(p.x + randn() * 0.004);
-      p.y = Math.min(1, Math.max(0, p.y + randn() * 0.006));
-      dot(ctx, p.x * w, 8 + p.y * (mTop - 18), 3.2);
-    }
-    for (const p of below) {
-      p.x = wrap(p.x + randn() * 0.004);
-      p.y = Math.min(1, Math.max(0, p.y + randn() * 0.006));
-      dot(ctx, p.x * w, mBot + 10 + p.y * (h - mBot - 20), 3.2);
-    }
-    // Back half of the ring.
-    drawRing(ctx, g, false);
-    // Membrane, with a gap where the turbine sits.
-    const gapL = cx - rx - 8;
-    const gapR = cx + rx + 34;
-    drawMembrane(ctx, 0, gapL, mTop, mBot);
-    drawMembrane(ctx, gapR, w, mTop, mBot);
-    // Stator: the fixed part beside the ring with the proton's way in and out, and the arm holding the head still.
-    ctx.fillStyle = "#9aa7b5";
-    roundRect(ctx, cx + rx + 6, mTop - 10, 24, mBot - mTop + 20, 8);
-    ctx.fill();
-    ctx.strokeStyle = "#9aa7b5";
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.moveTo(cx + rx + 18, mBot + 8);
-    ctx.quadraticCurveTo(cx + rx + 20, headY - headR * 0.4, cx + headR * 0.75, headY - headR * 0.55);
-    ctx.stroke();
-    // Shaft: turns with the ring; the bulge shows which way it points.
-    const sx = Math.sin(angle) * 7;
-    ctx.fillStyle = "#6b7f95";
-    roundRect(ctx, cx - 5, mid, 10, headY - mid, 4);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(cx + sx, headY - headR * 0.75, 7, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    drawRing(ctx, g, true);
-    // Head: three lobes where ATP is made (it does not turn).
-    for (let k = 0; k < 3; k++) {
-      const a = -Math.PI / 2 + (k * Math.PI * 2) / 3;
-      ctx.fillStyle = k === glow && glowT > 0 ? mixGold(glowT) : k % 2 ? "#c9b48a" : "#b89a63";
-      ctx.beginPath();
-      ctx.ellipse(cx + Math.cos(a + Math.PI / 2) * headR * 0.45, headY + 6, headR * 0.42, headR * 0.62, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // Protons on the move and riding the ring.
-    if (entering) {
-      const t = entering.t;
-      const ex = entering.x + (cx + rx + 18 - entering.x) * t;
-      const ey = entering.y + (mid - 4 - entering.y) * t;
-      ctx.fillStyle = css("--accent");
-      dot(ctx, ex, ey, 3.6);
-    }
-    for (const m of leaving) {
-      ctx.fillStyle = css("--accent");
-      dot(ctx, m.x + 18 + m.t * 30, m.y + 6 + m.t * 40, 3.6);
-    }
-    // ATP leaving the head.
-    ctx.font = `bold 11px ${FONT}`;
-    ctx.textAlign = "center";
-    for (const m of made) {
-      ctx.globalAlpha = Math.min(1, 2.2 - m.age);
-      ctx.fillStyle = css("--gold");
-      dot(ctx, m.x, m.y, 6);
-      ctx.fillStyle = "#8a6a10";
-      ctx.fillText("ATP", m.x, m.y - 9);
-      ctx.globalAlpha = 1;
-    }
-    drawBottomView(ctx, g);
-    // Labels.
-    ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = css("--ink-soft");
-    ctx.textAlign = "left";
-    ctx.fillText(tr("膜这一边：质子多", "this side: lots of protons"), 8, 16);
-    ctx.fillText(tr("膜那一边：质子少", "other side: few protons"), 8, h - 10);
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText(tr("膜", "membrane"), w - 8, mTop - 6);
-    ctx.textAlign = "left";
-    ctx.fillText(tr("转子", "rotor"), cx - rx - 2, mTop - 24);
-    if (w < 520) ctx.fillText(tr("头部：造 ATP 的地方", "head: where ATP is made"), cx - headR, headY + headR + 22);
-    else ctx.fillText(tr("头部：造 ATP 的地方", "head: where ATP is made"), cx + headR + 6, headY + headR * 0.8);
-    const turns = protons / SITES;
-    out.innerHTML =
-      gradient === 0
-        ? tr("两边的质子一样多，涡轮就停了：没有落差，水坝发不了电。", "With the same number of protons on both sides, the turbine stops: no drop, no power from the dam.")
-        : tr(
-            `转了 <b>${turns.toFixed(1)}</b> 圈 · 流过 <b>${protons}</b> 个质子 · 造出 <b>${atps}</b> 个 ATP`,
-            `<b>${turns.toFixed(1)}</b> turns · <b>${protons}</b> protons through · <b>${atps}</b> ATP made`,
-          );
-  }
 
-  function drawRing(ctx: CanvasRenderingContext2D, g: ReturnType<typeof geo>, front: boolean) {
-    for (let i = 0; i < SITES; i++) {
-      const a = norm(angle + (i * Math.PI * 2) / SITES);
-      const isFront = Math.sin(a) >= 0;
-      if (isFront !== front) continue;
-      const x = g.cx + Math.cos(a) * g.rx;
-      const y = g.mid + Math.sin(a) * g.ry;
-      ctx.fillStyle = i === 0 ? "#3f6fa8" : front ? "#6f9bd0" : "#a9c3e3";
-      roundRect(ctx, x - 9, y - 21, 18, 42, 8);
-      ctx.fill();
-      if (loaded[i]) {
-        ctx.fillStyle = css("--accent");
-        dot(ctx, x, y - 4, 3.6);
+    // Equal-sized bands make the zero-gradient state directly comparable.
+    const dots = (count: number, y: number) => {
+      for (let i = 0; i < count; i++) {
+        const x = 16 + (w - 32) * ((0.618034 * i + 0.18) % 1) + 2.5 * Math.sin(position * 2.1 + i);
+        const py = y + ((i * 7) % 5) * 8 + 2.5 * Math.cos(position * 2.7 + i * 4);
+        proton(ctx, x, py, 8);
+      }
+    };
+    dots(8 + Math.round(64 * gradient), 40);
+    dots(8, h - 73);
+    label(ctx, gradient ? tr("上方质子多", "More protons above") : tr("两侧一样多", "Equal on both sides"), 13, 18, { weight: 600, halo: false });
+    label(ctx, gradient ? tr("下方质子少", "Fewer protons below") : tr("没有落差，转子停下", "No difference · rotor stopped"), 13, h - 17, { weight: 600, halo: false });
+    label(ctx, tr(`已合成 ${atp} 个 ATP`, `${atp} ATP made`), w - 13, h - 17, { weight: 600, align: "right", halo: false });
+
+    // Lipid tails face each other. The fixed housing bridges the two halves.
+    for (let x = 15; x <= w - 14; x += 10) {
+      if (x > cx - rx - 15 && x < inlet + 16) continue;
+      const wave = 1.6 * Math.sin(0.075 * x);
+      ctx.globalAlpha = 0.43;
+      lipid(ctx, x + 4, mid + wave - 3, 10, 38);
+      ctx.globalAlpha = 1;
+      lipid(ctx, x, mid + wave, 10, 38);
+    }
+    label(ctx, tr("膜", "Membrane"), w - 12, top - 15, { align: "right", halo: C.water });
+    ctx.strokeStyle = LIGHT;
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(inlet + 4, mid);
+    ctx.bezierCurveTo(inlet + 5, headY - 39, inlet + 3, headY - 24, cx + r * 0.6, headY - 22);
+    ctx.stroke();
+    ctx.strokeStyle = wash(C.card, 0.69);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    backSite(ctx, inlet + 3, mid, 36, 68);
+    if (gradient) {
+      arrow(ctx, inlet + 3, top - 26, inlet + 3, top - 2, C.proton);
+      arrow(ctx, inlet + 3, bottom + 1, inlet + 3, bottom + 25, C.proton);
+    }
+    // Draw the eight binding sites around the shaft, back first. Site zero
+    // carries a white index stripe to make one full turn easy to follow.
+    for (const front of [false, true]) {
+      if (front) {
+        ctx.fillStyle = DARK;
+        ctx.fillRect(cx - 6, mid, 12, headY - mid);
+        ctx.fillStyle = LIGHT;
+        ctx.fillRect(cx + 3.5 * Math.sin(angle) - 1.5, mid, 3, headY - mid);
+      }
+      for (let i = 0; i < SITES; i++) {
+        const a = angle + (i * TAU) / SITES;
+        const depth = Math.sin(a);
+        if ((depth >= 0) !== front) continue;
+        const x = cx + Math.cos(a) * rx;
+        const y = mid + depth * 15;
+        const rw = rx * 0.21;
+        const site = i === 0 ? darkSite : front ? frontSite : backSite;
+        site(ctx, x, y, 2.55 * rw, 49);
+        ctx.fillStyle = C.card;
+        if (i === 0) ctx.fillRect(x - rw + 3, y + 10, 2 * rw - 6, 2);
+        const age = (n + i) % SITES;
+        const loaded = age === 0 ? phase >= 0.43 : age <= n;
+        circle(ctx, x, y - 7, 5.3);
+        ctx.fill();
+        if (loaded) proton(ctx, x, y - 7, 9);
       }
     }
-  }
-
-  /** A small view of the head from below: the shaft's bulge points at one lobe at a time. */
-  function drawBottomView(ctx: CanvasRenderingContext2D, g: ReturnType<typeof geo>) {
-    const r = Math.min(40, g.w * 0.1);
-    const x = g.w - r - 18;
-    const y = g.headY + 4;
-    ctx.fillStyle = css("--card");
-    ctx.beginPath();
-    ctx.arc(x, y, r + 8, 0, Math.PI * 2);
-    ctx.fill();
-    for (let k = 0; k < 6; k++) {
-      const a = -Math.PI / 2 + (k * Math.PI) / 3;
-      const lobe = k % 2 === 0 ? k / 2 : -1;
-      ctx.fillStyle = lobe >= 0 ? (lobe === glow && glowT > 0 ? mixGold(glowT) : "#b89a63") : "#d8d2c4";
-      dot(ctx, x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.36);
+    if (gradient && phase < 0.43) {
+      const t = easeInOut(phase / 0.43);
+      proton(ctx, inlet + 3 - t * 20, mid - 7 - (mid - 72) * (1 - t), 10);
     }
-    ctx.strokeStyle = "#6b7f95";
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.cos(angle - Math.PI / 2) * r * 0.45, y + Math.sin(angle - Math.PI / 2) * r * 0.45);
-    ctx.stroke();
-    ctx.font = `11px ${FONT}`;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "right";
-    ctx.fillText(tr("从下面看头部", "head, seen from below"), g.w - 6, y - r - 14);
+    if (gradient && n >= SITES && phase < 0.72) {
+      const t = easeInOut(phase / 0.72);
+      proton(ctx, inlet - 14 + t * 36, mid - 7 + t * 66, 10);
+    }
+    label(ctx, tr("转子", "Rotor"), cx - rx, top - 34, { align: "center", weight: 600, halo: C.water });
+    label(ctx, tr("转轴", "Shaft"), cx - 14, (bottom + headY) / 2 + 2, { align: "right", halo: C.water });
+
+    // Three fixed sites in side view and in the matching end-on view.
+    const flash = atp > 0 && made < 0.31 ? atp % 3 : -1;
+    const bx = w * 0.795;
+    const by = headY;
+    circle(ctx, bx, by, r + 6);
+    ctx.fillStyle = C.card;
+    ctx.fill();
+    for (let i = 0; i < 6; i++) {
+      const a = i * TAU / 6 - Math.PI / 2;
+      const active = i % 2 === 0;
+      const drawDomain = !active ? neighbour : flash === i / 2 ? activeLobe : lobe;
+      drawDomain(ctx, bx + Math.cos(a) * r * 0.61, by + Math.sin(a) * r * 0.61, r * 0.74);
+      if (active) drawDomain(ctx, cx + Math.cos(a) * r * 0.76, headY, r * 0.82, r * 1.45);
+    }
+    // The moving pointer in the end view is attached to the central shaft.
+    circle(ctx, bx, by, r * 0.28);
+    ctx.fillStyle = C.card;
+    ctx.fill();
+    arrow(ctx, bx, by, bx + Math.sin(angle) * r * 0.56, by - Math.cos(angle) * r * 0.56, C.ink, 2.5);
+    label(ctx, tr("从下方看", "From below"), bx, by - r - 19, { align: "center", halo: C.water });
+    label(ctx, tr("固定的头部", "Fixed head"), cx, headY + 0.7 * r + 16, { align: "center", halo: C.water });
+    if (atp > 0 && made < 0.85 && gradient) {
+      const t = easeInOut(made / 0.85);
+      const direction = atp % 3 === 1 ? 1 : -1;
+      const x = cx + direction * ((atp % 3 === 0 ? 0.2 : 0.7) + t) * r;
+      const y = headY + t * r * 0.57;
+      energy(ctx, x, y, 17);
+      label(ctx, "ATP", x, y - 17, { weight: 700, align: "center", halo: C.water });
+    }
+    const cycle = Math.ceil(n / SITES);
+    const summary = !gradient
+      ? tr("两边质子一样多，转子停下来，也就不再合成 ATP。", "With equal numbers of protons on both sides, the rotor stops making ATP.")
+      : n === 0
+        ? tr("每进来一个质子，转子就转 <b>1/8</b> 圈。", "Each proton turns the rotor <b>⅛</b> of a turn.")
+        : tr(`第 <b>${cycle}</b> 圈`, `Turn <b>${cycle}</b>`) + " · " + stepText((n - 1) % SITES + 1, SITES)
+          + tr(` · 共合成 <b>${atp}</b> 个 ATP。`, ` · <b>${atp}</b> ATP made`);
+    if (summary !== last) out.innerHTML = last = summary;
   }
 
   animate(host, (dt) => {
-    tick(dt);
+    if (!gradient) return;
+    if (play.isPlaying()) position += dt * gradient * 2.8;
+    else if (position < target) position = Math.min(target, position + dt / 0.68);
+    else return;
     draw();
   });
   draw();
 }
-
-function drawMembrane(ctx: CanvasRenderingContext2D, x0: number, x1: number, top: number, bot: number) {
-  ctx.strokeStyle = "#e3c27a";
-  ctx.lineWidth = 1.5;
-  for (let x = x0 + 5; x < x1 - 2; x += 9) {
-    ctx.beginPath();
-    ctx.moveTo(x - 1.5, top + 4);
-    ctx.lineTo(x + 1.5, (top + bot) / 2 - 1);
-    ctx.moveTo(x - 1.5, bot - 4);
-    ctx.lineTo(x + 1.5, (top + bot) / 2 + 1);
-    ctx.stroke();
-  }
-  ctx.fillStyle = css("--membrane");
-  for (let x = x0 + 5; x < x1 - 2; x += 9) {
-    dot(ctx, x, top + 3, 3.6);
-    dot(ctx, x, bot - 3, 3.6);
-  }
-}
-
-function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-}
-
-function mixGold(t: number): string {
-  return `rgba(${Math.round(184 + (240 - 184) * t)},${Math.round(154 + (200 - 154) * t)},${Math.round(99 - 60 * t)},1)`;
-}
-
-const norm = (a: number) => ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-const angDiff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
-const wrap = (x: number) => x - Math.floor(x);

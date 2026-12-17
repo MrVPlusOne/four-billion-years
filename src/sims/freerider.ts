@@ -5,12 +5,14 @@
 // and how close it is to splitting (the arc round it); a split sends a
 // daughter flying to burst another bubble.
 
-import { FONT, NARROW, animate, button, css, lineChart, playButton, readout, row, segmented, stage } from "./lib";
+import { C, NARROW, animate, button, easeInOut, label, legend, mix, playButton, readout, row, segmented, stage } from "./lib";
+import { populationHistory } from "./population-history";
+import { bead, vesicleRim, wash } from "./molecular-art";
 import { tr } from "../i18n";
 import { BAGS, FreeRiderWorld, Kind, SOUP_SIZE, Split, bagStep, generation, helperShare, makeFreeRider, meanRate, totalHelperShare, SPLIT_AT } from "./freerider-model";
 
-const GREEN = "#3d8b5a";
-const RED = "#c2562b";
+const GREEN = C.ok;
+const RED = C.selfish;
 /** Copying events per second among the bubbles, in slow motion and fast. */
 const SLOW_EVENTS = 25;
 const FAST_EVENTS = 300;
@@ -24,13 +26,22 @@ interface Flight extends Split {
 export function mount(el: HTMLElement, opts: DOMStringMap): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.62, 560, () => draw(), 1.25);
+  const s = stage(host, 0.74, 550, draw, 1.43);
+  const helper = bead(GREEN);
+  const rim = vesicleRim();
   const ctl = row(host);
   const play = playButton(ctl);
+  button(ctl, "↺", () => reset()).setAttribute("aria-label", tr("重来", "Restart"));
   const locked = opts.membrane === "locked";
   let bags = false;
+  let slow = true;
+  if (!locked)
+    segmented(ctl, "", [
+      { label: tr("慢放", "Slow"), value: true },
+      { label: tr("快进", "Fast"), value: false },
+    ], true, (v) => (slow = v));
   if (locked) {
-    const b = button(ctl, tr("🔒 加一层膜（下一集解锁）", "🔒 Add a membrane (unlocks next episode)"), () => {});
+    const b = button(ctl, tr("🔒 加一层膜 · 下一集", "🔒 Add a membrane next episode"), () => {});
     b.disabled = true;
   } else
     segmented(ctl, "", [
@@ -40,13 +51,6 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
       bags = v;
       reset();
     });
-  let slow = true;
-  if (!locked)
-    segmented(ctl, "", [
-      { label: tr("慢放", "Slow"), value: true },
-      { label: tr("快进", "Fast"), value: false },
-    ], true, (v) => (slow = v));
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
   const out = readout(host);
 
   let w: FreeRiderWorld = makeFreeRider(false);
@@ -57,35 +61,23 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   const landed = new Array<number>(BAGS).fill(-9);
   let richSplits = 0;
   let poorSplits = 0;
-  // Open-water positions in 0..1, one per soup slot, kept across replacements.
-  let px = new Float64Array(SOUP_SIZE);
-  let py = new Float64Array(SOUP_SIZE);
+  // Jitter one dot in each of 16 × 15 slots so that no neighbour hides a replacement.
+  const px = new Float64Array(SOUP_SIZE);
+  const py = new Float64Array(SOUP_SIZE);
   const reset = () => {
     w = makeFreeRider(bags);
     shareHist = [totalHelperShare(w)];
     rateHist = [meanRate(w)];
     flights = [];
+    landed.fill(-9);
+    acc = 0;
     richSplits = 0;
     poorSplits = 0;
     for (let i = 0; i < SOUP_SIZE; i++) {
-      px[i] = Math.random();
-      py[i] = Math.random();
+      px[i] = ((i % 16) + 0.24 + Math.random() * 0.52) / 16;
+      py[i] = (Math.floor(i / 16) + 0.24 + Math.random() * 0.52) / 15;
     }
     draw();
-  };
-
-  const step = () => {
-    if (!w.bags) {
-      // Open water is well mixed: a replaced slot reappears anywhere.
-      const before = w.soup.slice();
-      generation(w);
-      for (let i = 0; i < SOUP_SIZE; i++)
-        if (w.soup[i] !== before[i]) {
-          px[i] = Math.random();
-          py[i] = Math.random();
-        }
-    } else generation(w);
-    record();
   };
 
   const record = () => {
@@ -104,36 +96,40 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     if (gen !== w.generation) record();
     if (!sp) return;
     const parent = w.cells.find((c) => c.slot === sp.parent)!;
-    if (helperShare(parent.members) >= 0.5) richSplits++;
-    else poorSplits++;
     const daughter = w.cells.find((c) => c.slot === sp.victim)!;
+    // Reunite both halves to count the original bubble, before random partition.
+    if (helperShare(parent.members.concat(daughter.members)) >= 0.5) richSplits++;
+    else poorSplits++;
     flights.push({ ...sp, t: 0, members: daughter.members.slice() });
   };
 
   let clock = 0;
+  let last = "";
+  const key = [
+    { color: GREEN, label: tr("帮手", "Helpers") },
+    { color: RED, label: tr("搭便车者", "Free riders"), shape: "square" as const },
+  ];
   function draw() {
     const { ctx, w: W, h: H } = s;
-    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
     // Wide screens: pond on the left, charts on the right. Narrow: pond on top, charts side by side below.
     const narrow = W < NARROW;
-    const chartW = Math.min(260, W * 0.36);
-    const top = w.bags ? 34 : 0;
-    const pond = narrow ? { x: 0, y: top, w: W, h: H * 0.64 - top } : { x: 0, y: top, w: W - chartW - 24, h: H - 8 - top };
+    const chartW = Math.min(260, W * 0.35);
+    const top = 32;
+    const pond = narrow ? { x: 0, y: top, w: W, h: H - 167 } : { x: 0, y: top, w: W - chartW - 24, h: H - 44 };
+    legend(ctx, key, 12, 16, W - 24);
     const f = totalHelperShare(w);
     if (!w.bags) drawSoup(ctx, pond, f);
     else drawBags(ctx, pond);
-    const cx = W - chartW;
-    const shareBox = narrow ? { x: 30, y: H * 0.72, w: W / 2 - 44, h: H * 0.2 } : { x: cx + 10, y: 26, w: chartW - 16, h: H * 0.36 };
-    const rateBox = narrow ? { x: W / 2 + 26, y: H * 0.72, w: W / 2 - 40, h: H * 0.2 } : { x: cx + 10, y: H * 0.36 + 70, w: chartW - 16, h: H * 0.36 };
-    lineChart(ctx, shareBox, [{ data: shareHist, color: GREEN }], {
-      xmax: 300, ymin: 0, ymax: 1, yTicks: [0, 1], yFmt: (v) => `${v * 100}%`, yLabel: tr("帮手占的比例", "share of helpers"),
-    });
-    lineChart(ctx, rateBox, [{ data: rateHist, color: css("--gold") }], {
-      xmax: 300, ymin: 0, ymax: 4, yTicks: [1, 2, 3], yFmt: (v) => `${v}×`, yLabel: tr("大家的平均复制速度", "average speed"), xLabel: tr("代 →", "generations →"),
-    });
+    const x = W - chartW;
+    const shareBox = narrow ? { x: 40, y: H - 95, w: W / 2 - 53, h: 64 } : { x: x + 19, y: 55, w: chartW - 38, h: H / 2 - 92 };
+    const rateBox = narrow ? { x: W / 2 + 31, y: H - 95, w: W / 2 - 47, h: 64 } : { ...shareBox, y: H / 2 + 42 };
+    populationHistory(ctx, shareBox, shareHist, w.generation, tr("帮手占比", "Helper share"), GREEN);
+    populationHistory(ctx, rateBox, rateHist, w.generation, tr("平均复制速度", "Mean speed"), C.machine, 4);
     const pct = Math.round(f * 100);
     const rate = meanRate(w).toFixed(2);
-    out.innerHTML =
+    const summary =
       tr(
         `第 <b>${w.generation}</b> 代 · 帮手占 <b>${pct}%</b> · 平均复制速度 <b>${rate}</b> 倍`,
         `Generation <b>${w.generation}</b> · helpers <b>${pct}%</b> · average copying speed <b>${rate}×</b>`,
@@ -144,41 +140,31 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
             `<br>Splits so far: bubbles mostly helpers <b>${richSplits}</b>, bubbles mostly free riders <b>${poorSplits}</b>`,
           )
         : "");
+    if (summary !== last) out.innerHTML = last = summary;
   }
 
   function drawSoup(ctx: CanvasRenderingContext2D, r: { x: number; y: number; w: number; h: number }, f: number) {
-    ctx.fillStyle = `rgba(61,139,90,${0.05 + 0.22 * f})`;
-    roundRect(ctx, r.x, r.y, r.w, r.h, 14);
+    ctx.fillStyle = mix(C.water, C.ok, 0.04 + 0.2 * f);
+    roundRect(ctx, r.x, r.y, r.w, r.h, 12);
     ctx.fill();
-    ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "left";
-    const level = f > 0.66 ? 0 : f > 0.33 ? 1 : f > 0.05 ? 2 : 3;
-    ctx.fillText(
-      tr(`水里的催化剂：${["很浓", "变淡了", "几乎没了", "没有了"][level]}`, `Catalyst in the water: ${["plenty", "thinning", "almost gone", "none"][level]}`),
-      r.x + 12,
-      r.y + 20,
-    );
+    const level = f > 0.66 ? 0 : f > 0.33 ? 1 : f > 0 ? 2 : 3;
+    label(ctx, tr(`水里的催化剂 · ${["很浓", "变淡了", "几乎没了", "没有了"][level]}`,
+      `Catalyst · ${["plentiful", "thinning", "almost gone", "none"][level]}`), r.x + 12, r.y + 18, { weight: 600, halo: false });
     for (let i = 0; i < SOUP_SIZE; i++) {
-      px[i] = clamp01(px[i] + (Math.random() - 0.5) * 0.004);
-      py[i] = clamp01(py[i] + (Math.random() - 0.5) * 0.004);
-      dot(ctx, r.x + 10 + px[i] * (r.w - 20), r.y + 30 + py[i] * (r.h - 40), w.soup[i]);
+      dot(ctx, r.x + 10 + px[i] * (r.w - 20), r.y + 36 + py[i] * (r.h - 48), w.soup[i]);
     }
   }
 
   function drawBags(ctx: CanvasRenderingContext2D, r: { x: number; y: number; w: number; h: number }) {
-    const cols = 6;
+    const cols = r.w / r.h > 1.05 ? 6 : 5;
     const rows = Math.ceil(BAGS / cols);
-    const cw = r.w / cols;
-    const ch = r.h / rows;
-    const maxR = Math.min(cw, ch) * 0.42;
-    const centre = (slot: number): [number, number] => [r.x + (slot % cols) * cw + cw / 2, r.y + Math.floor(slot / cols) * ch + ch / 2];
-    const radius = (n: number) => maxR * Math.sqrt(0.25 + (0.75 * n) / SPLIT_AT);
-    ctx.font = `11px ${FONT}`;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "left";
-    ctx.fillText(tr("越绿＝催化剂越浓，长得越快", "greener = more catalyst"), r.x + 4, r.y - 20);
-    ctx.fillText(tr("橙色弧＝离分裂还差多少", "orange arc = progress to a split"), r.x + 4, r.y - 6);
+    const cw = (r.w - 12) / cols;
+    const ch = (r.h - 48) / rows;
+    const maxR = Math.min(cw, ch) / 2 - 6;
+    const centre = (slot: number): [number, number] => [r.x + 6 + (slot % cols + 0.5) * cw, r.y + 44 + (Math.floor(slot / cols) + 0.5) * ch];
+    const radius = (n: number) => maxR * Math.sqrt(0.32 + (0.68 * n) / SPLIT_AT);
+    label(ctx, tr("越绿，催化剂越浓", "Greener means more catalyst"), 12, r.y + 9, { halo: false });
+    label(ctx, tr("橙弧满一圈就分裂", "A full orange ring marks a split"), 12, r.y + 27, { halo: false });
     const incoming = new Map(flights.map((f) => [f.victim, f]));
     for (const bag of w.cells) {
       const [cx, cy] = centre(bag.slot);
@@ -192,45 +178,64 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
       const fh = helperShare(bag.members);
       drawBubble(ctx, cx, cy, rad, bag.members, fh, bag.slot);
       // How close to splitting.
-      ctx.strokeStyle = css("--accent");
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = C.selfish;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(cx, cy, rad + 5, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * n) / SPLIT_AT);
+      ctx.arc(cx, cy, rad + 3.5, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * n) / SPLIT_AT);
       ctx.stroke();
       const since = clock - landed[bag.slot];
       if (since < 0.6) {
-        ctx.strokeStyle = `rgba(61,139,90,${1 - since / 0.6})`;
+        ctx.strokeStyle = C.ok;
+        ctx.globalAlpha = 1 - since / 0.6;
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.arc(cx, cy, rad + 10 * since, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.globalAlpha = 1;
       }
     }
     // Daughters on their way: small bubbles flying from the parent to the bubble they replace.
     for (const f of flights) {
       const [ax, ay] = centre(f.parent);
       const [bx, by] = centre(f.victim);
-      const k = ease(f.t);
+      const k = easeInOut(f.t);
+      if (slow) {
+        ctx.strokeStyle = C.machine;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 - 22, bx, by);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
       const x = ax + (bx - ax) * k;
-      const y = ay + (by - ay) * k - Math.sin(k * Math.PI) * 30;
-      drawBubble(ctx, x, y, radius(f.members.length) * 0.8, f.members, helperShare(f.members), f.parent);
+      const y = ay + (by - ay) * k - 44 * k * (1 - k);
+      // The daughter narrows along its line of travel before rounding out.
+      const stretch = 1 + 0.28 * Math.sin(Math.PI * k);
+      ctx.save();
+      ctx.translate(x, y);
+      const direction = Math.atan2(by - ay, bx - ax);
+      ctx.rotate(direction);
+      ctx.scale(stretch, 1 / stretch);
+      ctx.rotate(-direction);
+      drawBubble(ctx, 0, 0, radius(f.members.length) * (0.78 + 0.22 * k), f.members, helperShare(f.members), f.victim);
+      ctx.restore();
     }
   }
 
   function drawBubble(ctx: CanvasRenderingContext2D, cx: number, cy: number, rad: number, members: Kind[], fh: number, seed: number) {
-    ctx.fillStyle = `rgba(61,139,90,${0.04 + 0.5 * fh * fh})`;
+    ctx.fillStyle = mix(C.paper, C.ok, 0.48 * fh * fh);
     ctx.beginPath();
     ctx.arc(cx, cy, rad, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = css("--membrane");
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    rim(ctx, cx, cy, 2 * rad);
     const n = members.length;
     members.forEach((k, i) => {
-      // Stable scatter per member index, with a little wobble.
-      const a = i * 2.39996 + seed + clock * 0.7;
+      // Keep the members still so that a new arrival is easy to spot.
+      const a = i * 2.39996 + seed;
       const d = rad * 0.72 * Math.sqrt((i + 0.5) / Math.max(n, 1));
-      dot(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d, k);
+      dot(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d, k, Math.min(3.6, rad * 0.17));
     });
   }
 
@@ -238,7 +243,7 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   function drawBurst(ctx: CanvasRenderingContext2D, cx: number, cy: number, rad: number, lost: Kind[], t: number) {
     ctx.globalAlpha = Math.max(0, 1 - t);
     drawBubble(ctx, cx, cy, rad * (1 - 0.4 * t), lost, helperShare(lost), 0);
-    ctx.strokeStyle = css("--muted");
+    ctx.strokeStyle = C.machine;
     ctx.lineWidth = 2;
     for (let k = 0; k < 8; k++) {
       const a = (k * Math.PI) / 4;
@@ -251,16 +256,17 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     ctx.globalAlpha = 1;
   }
 
-  function dot(ctx: CanvasRenderingContext2D, x: number, y: number, k: number) {
-    ctx.fillStyle = k ? GREEN : RED;
-    ctx.beginPath();
-    if (k) ctx.arc(x, y, 3.6, 0, Math.PI * 2);
-    else ctx.rect(x - 3.2, y - 3.2, 6.4, 6.4);
-    ctx.fill();
+  function dot(ctx: CanvasRenderingContext2D, x: number, y: number, k: Kind, radius = 3.5) {
+    if (k) return helper(ctx, x, y, radius * 2.2);
+    ctx.fillStyle = RED;
+    ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
+    ctx.fillStyle = wash(C.card, 0.47);
+    ctx.fillRect(x - radius * 0.72, y - radius * 0.72, radius, radius * 0.4);
   }
 
   let acc = 0;
   animate(host, (dt) => {
+    if (!play.isPlaying()) return;
     clock += dt;
     const flightTime = slow ? 0.9 : 0.25;
     for (const f of flights) {
@@ -268,34 +274,27 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
       if (f.t >= 1) landed[f.victim] = clock;
     }
     flights = flights.filter((f) => f.t < 1);
-    if (play.isPlaying()) {
-      acc += dt;
-      if (w.bags) {
-        const every = 1 / (slow ? SLOW_EVENTS : FAST_EVENTS);
-        while (acc > every) {
-          acc -= every;
-          bubbleEvent();
-        }
-      } else
-        while (acc > (slow ? 0.2 : 0.07)) {
-          acc -= slow ? 0.2 : 0.07;
-          step();
-        }
+    acc += dt;
+    if (w.bags) {
+      const every = 1 / (slow ? SLOW_EVENTS : FAST_EVENTS);
+      while (acc > every) {
+        acc -= every;
+        bubbleEvent();
+      }
+    } else {
+      if (acc <= (slow ? 0.2 : 0.07)) return;
+      while (acc > (slow ? 0.2 : 0.07)) {
+        acc -= slow ? 0.2 : 0.07;
+        generation(w);
+        record();
+      }
     }
     draw();
   });
   reset();
 }
 
-function clamp01(v: number): number {
-  return v < 0 ? 0 : v > 1 ? 1 : v;
-}
-
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
-}
-
-function ease(t: number): number {
-  return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 }

@@ -1,0 +1,101 @@
+// Small pen drawings shared by the mass and distance rulers. Each symbol occupies 32 × 32.
+import { C, FONT, Stage, circle } from "./lib";
+import { wash } from "./molecular-art";
+import { tr } from "../i18n";
+
+const person = "M16 7a3 3 0 1 0 0-6a3 3 0 1 0 0 6 M9 18l2-8h10l2 8 M13 12v7l-2 11 M19 12v7l2 11";
+const drawings = {
+  bacterium: "M6 14L16 5A7 7 0 0 1 26 15L16 24A7 7 0 0 1 6 14Z M12 14q0 5 4 1t5-4 M9 26Q5 24 3 30",
+  dust: "M10 11l6-4 8 4-1 6-7 6-8-3Z M4 10l1-1 M25 24l1 1 M14 28h1 M24 4h1 M5 23h1",
+  rice: "M5 25C2 20 19 1 26 6S11 34 5 25Z M10 23Q13 17 20 12",
+  person,
+  whale: "M2 17C5 9 15 12 19 16Q25 20 26 12L22 7L27 8L31 5Q32 10 29 12C28 28 4 28 2 17Z M3 18Q7 20 12 18 M10 16h.5 M14 9Q15 4 11 4M15 8Q17 3 20 5",
+  people: "M16 11a3 3 0 1 0 0-6a3 3 0 1 0 0 6 M7 14a2.5 2.5 0 1 0 0-5a2.5 2.5 0 1 0 0 5 M25 14a2.5 2.5 0 1 0 0-5a2.5 2.5 0 1 0 0 5 M3 25v-6q1-4 6-3 M29 25v-6q-1-4-6-3 M10 27V19a6 6 0 0 1 12 0v8Z",
+  ocean: "M2 10q3 4 7 0t7 0t7 0t7 0 M2 16q3 4 7 0t7 0t7 0t7 0 M2 22q3 4 7 0t7 0t7 0t7 0",
+  earth: "M16 2a14 14 0 1 0 .01 0 M6 6l6 4-3 5 7 3-2 4 2 7 M25 6l-6 4 1 5 6 2 1 6",
+  protein: "M3 18C12-11 25 25 15 27S14 1 25 7S23 30 9 17S9 3 15 7 M22 17l7 4",
+  cell: "M3 18C2 5 21-4 28 11S7 37 3 18Z M13 16a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M8 18l1 1 M20 9l2 1",
+  sand: "M3 17l5-9 12-4 8 8 1 10-14 6-9-3Z M8 8l6 8 14-4 M14 16l1 12",
+  finger: "M8 29V12a8 8 0 1 1 16 0v17 M11 15V11a5 5 0 0 1 10 0v4Q16 18 11 15Z M12 23q4 2 8 0",
+};
+
+export type Landmark = [number, string, string, keyof typeof drawings];
+
+/** Keep the positions logarithmic even when the phone needs labels spaced evenly. */
+export function ruler(s: Stage, marks: Landmark[], min: number, max: number, value: number, colour: string) {
+  const { ctx, w, h } = s;
+  const y = h / 2;
+  const margin = 32;
+  const x = (log: number) => margin + ((log - min) / (max - min)) * (w - margin * 2);
+  ctx.fillStyle = C.paper;
+  ctx.fillRect(0, 0, w, h);
+  ctx.lineCap = ctx.lineJoin = "round";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "center";
+  ctx.fillStyle = C.line;
+  ctx.fillRect(margin, y - 2, w - 2 * margin, 4);
+  ctx.fillStyle = colour;
+  ctx.fillRect(margin, y - 2, x(value) - margin, 4);
+  for (let p = min; p <= max; p++) {
+    ctx.fillStyle = p <= value ? colour : C.dead;
+    ctx.fillRect(x(p) - 0.5, y - 5, 1, 10);
+  }
+  marks.forEach(([v, zh, en, icon], i) => {
+    const pos = x(Math.log10(v));
+    const dir = i % 2 === 0 ? -1 : 1;
+    const passed = Math.log10(v) <= value + 1e-8;
+    const active = passed && (i === marks.length - 1 || Math.log10(marks[i + 1][0]) > value + 1e-8);
+    const slot = w / (marks.length / 2);
+    const cx = w < 540 ? slot * (Math.floor(i / 2) + 0.5) : Math.min(w - 50, Math.max(50, pos));
+    const cy = y + dir * (y - 44);
+    ctx.strokeStyle = passed ? colour : C.dead;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(pos, y + dir * 5);
+    ctx.lineTo(cx, cy - dir * 20);
+    ctx.stroke();
+    circle(ctx, pos, y, 4);
+    ctx.fillStyle = passed ? colour : C.card;
+    ctx.fill();
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (active) {
+      circle(ctx, 0, 0, 19);
+      ctx.fillStyle = colour;
+      ctx.fill();
+    }
+    const size = active ? 0.94 : 0.86;
+    ctx.scale(size, size);
+    ctx.translate(-16, -16);
+    const art = new Path2D(drawings[icon]);
+    ctx.lineWidth = active ? 2.2 : 1.8;
+    ctx.strokeStyle = active ? C.card : passed ? colour : C.inkSoft;
+    if (icon !== "person" && icon !== "people" && icon !== "protein") {
+      ctx.fillStyle = active ? wash(C.card, 0.22) : passed ? wash(colour, 0.2) : wash(C.machine, 0.16);
+      ctx.fill(art);
+      ctx.save();
+      ctx.clip(art);
+      ctx.lineWidth = 0.8;
+      ctx.globalAlpha = 0.48;
+      ctx.beginPath();
+      for (let j = -3; j < 28; j += 3.2) {
+        ctx.moveTo(j, 30);
+        ctx.lineTo(j + 13, 16);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.stroke(art);
+    ctx.restore();
+    ctx.font = `${active ? 650 : 450} 12px ${FONT}`;
+    ctx.fillStyle = active ? C.ink : C.inkSoft;
+    ctx.fillText(tr(zh, en), cx, cy + dir * 28, slot - 4);
+  });
+  circle(ctx, x(value), y, 7);
+  ctx.fillStyle = colour;
+  ctx.fill();
+  ctx.strokeStyle = C.card;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}

@@ -1,7 +1,8 @@
 // No foresight: a population climbing a fitness landscape by small random
 // steps. It climbs whichever hill it starts on and cannot cross the valley.
 
-import { FONT, NARROW, animate, css, randn, readout, row, segmented, stage, button } from "./lib";
+import { C, animate, circle, easeInOut, label, mix, playButton, randn, readout, reducedMotion, row, segmented, stage, button } from "./lib";
+import { wash } from "./molecular-art";
 import { tr } from "../i18n";
 
 const POP = 60;
@@ -14,26 +15,33 @@ function fitness(x: number): number {
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.46, 360, () => draw(), 0.75);
+  const s = stage(host, 0.51, 390, draw, 0.88);
   const ctl = row(host);
+  const play = playButton(ctl, true);
+  const instant = reducedMotion();
+  button(ctl, tr("↺ 从左边开始", "↺ Start on left"), () => start(0.08));
   let stepSize = 0.012;
-  segmented(ctl, tr("每次变异的步子", "Size of each change"), [
+  segmented(ctl, tr("步子", "Changes"), [
     { label: tr("小步", "small"), value: 0.012 },
     { label: tr("大步", "large"), value: 0.05 },
     { label: tr("乱跳", "wild jumps"), value: 0.25 },
   ], stepSize, (v) => (stepSize = v));
-  button(ctl, tr("↺ 从左边重新开始", "↺ Start again on the left"), () => start(0.08));
   const out = readout(host);
-  out.innerHTML = tr("点击曲线上任意位置，把种群放在那里。", "Click anywhere on the curve to drop the population there.");
 
-  const pad = 24;
+  const pad = 18;
+  let leap: { from: number; to: number; t: number } | null = null;
+  let cursor = 0.08;
   let xs: number[] = [];
   let gen = 0;
+  let last = -1;
   const start = (x: number) => {
     xs = Array.from({ length: POP }, () => Math.max(0, Math.min(1, x + randn() * 0.01)));
     gen = 0;
+    last = -1;
+    cursor = x;
+    leap = null;
+    draw();
   };
-  start(0.08);
 
   s.canvas.addEventListener("click", (e) => {
     const r = s.canvas.getBoundingClientRect();
@@ -41,6 +49,12 @@ export function mount(el: HTMLElement): void {
     if (x >= 0 && x <= 1) start(x);
   });
   s.canvas.style.cursor = "crosshair";
+  s.canvas.tabIndex = 0;
+  s.canvas.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    start(Math.max(0, Math.min(1, cursor + (e.key === "ArrowRight" ? 0.05 : -0.05))));
+  });
 
   const generation = () => {
     // Tournament selection of two, then a small random change.
@@ -49,68 +63,116 @@ export function mount(el: HTMLElement): void {
       const a = xs[Math.floor(Math.random() * POP)];
       const b = xs[Math.floor(Math.random() * POP)];
       const p = fitness(a) >= fitness(b) ? a : b;
-      next.push(Math.max(0, Math.min(1, p + randn() * stepSize)));
+      const child = Math.max(0, Math.min(1, p + randn() * stepSize));
+      next.push(child);
+      // Trace just one observed parent-to-offspring jump across the valley.
+      if (!leap && !instant && (p - 0.5) * (child - 0.5) < 0 && Math.abs(child - p) > 0.32) {
+        leap = { from: p, to: child, t: 0 };
+      }
     }
     xs = next;
     gen++;
   };
 
+  const shades = [0.48, 0.39, 0.31, 0.22, 0.14, 0.07].map((v) => mix(C.paper, C.ok, v));
+  const curve = Array.from({ length: 201 }, (_, i) => fitness(i / 200));
   function draw() {
     const { ctx, w, h } = s;
-    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
     const X = (x: number) => pad + x * (w - 2 * pad);
-    const Y = (f: number) => h - 28 - (f / 1.05) * (h - 60);
-    ctx.beginPath();
-    for (let i = 0; i <= 200; i++) {
-      const x = i / 200;
-      if (i === 0) ctx.moveTo(X(x), Y(fitness(x)));
-      else ctx.lineTo(X(x), Y(fitness(x)));
-    }
-    ctx.lineTo(X(1), h - 28);
-    ctx.lineTo(X(0), h - 28);
-    ctx.closePath();
-    ctx.fillStyle = css("--hill");
-    ctx.fill();
-    ctx.strokeStyle = css("--green");
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "center";
-    ctx.fillText(tr("眼前的小山", "the hill you are on"), X(0.24), Y(0.6) - 12);
-    ctx.fillText(tr("远处更高的山", "a higher hill, far off"), X(0.74), Y(1.0) - 12);
-    // On narrow screens the valley label goes on two lines so it fits between the hills.
-    const [valley, worse] = [tr("山谷：", "valley:"), tr("中间状态都更差", "worse in between")];
-    if (w < NARROW) {
-      ctx.fillText(valley, X(0.47), Y(0.3) - 14);
-      ctx.fillText(worse, X(0.47), Y(0.3));
-    } else ctx.fillText(`${valley}${tr("", " ")}${worse}`, X(0.49), Y(0.3));
-    ctx.textAlign = "left";
-    ctx.fillText(tr("↑ 能留下多少后代", "↑ offspring left behind"), 4, 14);
-    ctx.textAlign = "right";
-    ctx.fillText(tr("各种可能的设计 →", "possible designs →"), w - 4, h - 8);
-    ctx.fillStyle = css("--accent");
-    for (const x of xs) {
+    const Y = (f: number) => h - 36 - f * (h - 110);
+    const base = Y(0);
+    ctx.lineJoin = "round";
+    shades.forEach((fill, j) => {
       ctx.beginPath();
-      ctx.arc(X(x), Y(fitness(x)) - 4, 3.2, 0, Math.PI * 2);
+      for (let i = 0; i < curve.length; i++) {
+        const y = Y(curve[i] * (1 - j * 0.18));
+        if (!i) ctx.moveTo(X(0), y);
+        else ctx.lineTo(X(i / 200), y);
+      }
+      ctx.strokeStyle = j ? C.card : C.ok;
+      ctx.lineWidth = j ? 1.5 : 2.5;
+      ctx.stroke();
+      ctx.lineTo(X(1), base);
+      ctx.lineTo(X(0), base);
+      ctx.fillStyle = fill;
       ctx.fill();
+    });
+    // Fine slope marks run downhill, with the ridgeline left exact.
+    ctx.strokeStyle = wash(C.ok, 0.42);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 1; i < curve.length - 1; i += 2) {
+      const slope = curve[i + 1] - curve[i - 1];
+      const x = X(i / 200);
+      const y = Y(curve[i]);
+      const run = -Math.sign(slope) * Math.min(5, Math.abs(slope) * 63);
+      if (Math.abs(run) < 1) continue;
+      ctx.moveTo(x, y + 3);
+      ctx.lineTo(x - run, y + Math.min(12, curve[i] * (h - 110) * 0.15));
     }
-    const right = xs.filter((x) => x > 0.5).length;
-    if (gen > 0)
-      out.innerHTML = tr(
-        `第 <b>${gen}</b> 代 · 在左边小山上 <b>${POP - right}</b> 个，在右边高山上 <b>${right}</b> 个`,
-        `Generation <b>${gen}</b> · <b>${POP - right}</b> on the left hill, <b>${right}</b> on the higher right hill`,
-      );
+    ctx.stroke();
+    if (leap) {
+      const ax = X(leap.from), bx = X(leap.to);
+      const ay = Y(fitness(leap.from)) - 7, by = Y(fitness(leap.to)) - 7;
+      const midY = Math.min(ay, by) - 52;
+      ctx.setLineDash([3, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = C.inkSoft;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.quadraticCurveTo((ax + bx) / 2, midY, bx, by);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const t = easeInOut(leap.t);
+      const y = ay * (1 - t) ** 2 + 2 * midY * t * (1 - t) + by * t * t;
+      circle(ctx, ax + (bx - ax) * t, y, 5.5);
+      ctx.fillStyle = C.selfish;
+      ctx.fill();
+      ctx.strokeStyle = C.card;
+      ctx.stroke();
+    }
+    let right = 0;
+    for (let i = 0; i < POP; i++) {
+      const x = xs[i];
+      if (x > 0.5) right++;
+      // Stagger the markers vertically without moving their trait on the x-axis.
+      circle(ctx, X(x), Y(fitness(x)) - 4 - (i % 5) * 3.5, 3);
+      ctx.fillStyle = C.selfish;
+      ctx.fill();
+      ctx.strokeStyle = C.card;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+    label(ctx, tr("↑ 后代数量", "↑ Offspring"), 12, 17, { halo: false });
+    label(ctx, tr("各种可能的设计 →", "Possible designs →"), w - 12, h - 17, { align: "right", halo: false });
+    const centre = { align: "center", weight: 600, size: 14, halo: C.paper } as const;
+    label(ctx, tr(`低山 · ${POP - right}`, `Lower · ${POP - right}`), X(0.24), Y(0.6) - 38, centre);
+    label(ctx, tr(`高山 · ${right}`, `Higher · ${right}`), X(0.74), Y(1) - 38, centre);
+    label(ctx, tr("山谷", "Valley"), X(0.47), Y(0.24), { align: "center", halo: C.paper });
+    if (last === gen) return;
+    last = gen;
+    out.innerHTML = tr(
+      `第 <b>${gen}</b> 代 · 左边低山 <b>${POP - right}</b> 个，右边高山 <b>${right}</b> 个。`,
+      `Generation <b>${gen}</b> · <b>${POP - right}</b> on the left hill and <b>${right}</b> on the higher right hill.`,
+    );
   }
 
   let acc = 0;
   animate(host, (dt) => {
+    if (!play.isPlaying()) return;
     acc += dt;
-    while (acc > 0.06) {
-      acc -= 0.06;
+    if (!leap && acc < 0.15) return;
+    if (leap) {
+      leap.t += dt / 0.66;
+      if (leap.t >= 1) leap = null;
+    }
+    if (acc >= 0.15) {
+      acc -= 0.15;
       generation();
     }
     draw();
   });
-  draw();
+  start(0.08);
 }
