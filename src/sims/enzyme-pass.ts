@@ -76,7 +76,7 @@ export function mount(el: HTMLElement): void {
     if (low - high > 15) arrow(ctx, middle, high, middle, low - 5, C.inkSoft);
     if (low - high > 39) label(ctx, `−${lower.toFixed(1)} RT`, middle + 10, (high + low) / 2, { size: 12, weight: 600 });
     label(ctx, tr("有酶", "With enzyme"), middle, low + 34, { align: "center", color: C.ink, halo: C.water, weight: 600, size: 14 });
-    label(ctx, tr("原料", "Reactants"), left - 6, base + 21, { halo: false });
+    label(ctx, tr("原料", "Reactants"), left - 6, base + 21);
     label(ctx, tr("产物", "Products"), right + 6, end + 21, { align: "right" });
     const ratio = Math.exp(lower).toLocaleString(undefined, { maximumFractionDigits: lower < 1 ? 2 : 1 });
     label(ctx, `×${ratio}`, middle, low + 56, { align: "center", weight: 600, size: 16, color: C.ink, halo: C.water });
