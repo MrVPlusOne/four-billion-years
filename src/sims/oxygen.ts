@@ -3,6 +3,7 @@
 // same amount of tissue into a sheet keeps every cell close to the surface.
 
 import { FONT, css, readout, row, segmented, slider, stage } from "./lib";
+import { tr } from "../i18n";
 
 /** Rough oxygen reach into respiring tissue, in millimetres. */
 const REACH_MM = 0.15;
@@ -16,20 +17,20 @@ export function mount(el: HTMLElement): void {
   let radius = 0.15;
   let flat = false;
   slider(ctl, {
-    label: "这团细胞的半径",
+    label: tr("这团细胞的半径", "Radius of the lump"),
     min: 0.04,
     max: 0.8,
     step: 0.01,
     value: radius,
-    fmt: (v) => `${v.toFixed(2)} 毫米`,
+    fmt: (v) => `${v.toFixed(2)} ${tr("毫米", "mm")}`,
     onInput: (v) => {
       radius = v;
       draw();
     },
   });
-  segmented(ctl, "形状", [
-    { label: "一个球", value: false },
-    { label: "同样多的细胞压成薄片", value: true },
+  segmented(ctl, tr("形状", "Shape"), [
+    { label: tr("一个球", "a ball"), value: false },
+    { label: tr("同样多的细胞压成薄片", "the same cells pressed into a sheet"), value: true },
   ], false, (v) => {
     flat = v;
     draw();
@@ -88,9 +89,13 @@ export function mount(el: HTMLElement): void {
     ctx.font = `11px ${FONT}`;
     ctx.fillStyle = css("--ink");
     ctx.textAlign = "left";
-    ctx.fillText("0.2 毫米", 16, h - 22);
+    ctx.fillText(tr("0.2 毫米", "0.2 mm"), 16, h - 22);
     const pct = total ? Math.round((alive / total) * 100) : 100;
-    out.innerHTML = `直径 <b>${(radius * 2).toFixed(2)} 毫米</b> · 氧气够得着的细胞 <b>${pct}%</b>` + (pct < 100 ? ` · 灰色的那些会慢慢饿死` : "");
+    const d = (radius * 2).toFixed(2);
+    out.innerHTML = tr(
+      `直径 <b>${d} 毫米</b> · 氧气够得着的细胞 <b>${pct}%</b>` + (pct < 100 ? ` · 灰色的那些会慢慢饿死` : ""),
+      `Diameter <b>${d} mm</b> · cells the oxygen reaches: <b>${pct}%</b>` + (pct < 100 ? ` · the grey ones slowly starve` : ""),
+    );
   }
   draw();
 }

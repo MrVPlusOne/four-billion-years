@@ -23,6 +23,16 @@
   --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", serif;
 }
 
+/* English reads better in Latin faces and a slightly tighter line. */
+html[lang="en"] {
+  --sans: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+html[lang="en"] body {
+  line-height: 1.7;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -345,6 +355,29 @@ a:hover .m-dot + .m-num {
 .tb-acts a.here {
   background: var(--accent);
   border-color: var(--accent);
+}
+
+.lang-switch {
+  font: inherit;
+  font-size: 13px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lang-switch:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.home-lang {
+  position: absolute;
+  top: 16px;
+  right: 20px;
 }
 
 .tb-progress {
@@ -817,7 +850,7 @@ a:hover .m-dot + .m-num {
   vertical-align: 2px;
 }
 
-.cv-hypo {
+.cv-hypothesis {
   color: #7b5ea7;
   border-color: #c4b3df;
 }
@@ -825,12 +858,12 @@ a:hover .m-dot + .m-num {
   color: #9a5b10;
   border-color: #e2bd85;
 }
-.cv-main {
+.cv-mainstream {
   color: #2f5f96;
   border-color: #a3bfdf;
 }
-.cv-est,
-.cv-simple {
+.cv-estimate,
+.cv-simplified {
   color: #6b6f76;
   border-color: #c9c5bd;
 }

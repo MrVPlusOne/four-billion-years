@@ -2,6 +2,7 @@
 // original copies fast. Raise the error rate and the original "melts".
 
 import { FONT, animate, css, lineChart, playButton, readout, row, slider, stage, button } from "./lib";
+import { tr } from "../i18n";
 
 const N = 300;
 const ADVANTAGE = 5;
@@ -31,7 +32,7 @@ export function mount(el: HTMLElement): void {
     draw();
   };
   slider(ctl, {
-    label: "每个字母抄错的概率",
+    label: tr("每个字母抄错的概率", "Error rate per letter"),
     min: 0,
     max: 0.15,
     step: 0.005,
@@ -43,7 +44,7 @@ export function mount(el: HTMLElement): void {
     },
   });
   slider(ctl, {
-    label: "长度（字母数）",
+    label: tr("长度（字母数）", "Length (letters)"),
     min: 8,
     max: 40,
     step: 1,
@@ -54,7 +55,7 @@ export function mount(el: HTMLElement): void {
       reset();
     },
   });
-  button(ctl, "↺ 重来", () => reset());
+  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
   const out = readout(host);
 
   const isMaster = (k: number) => {
@@ -120,10 +121,10 @@ export function mount(el: HTMLElement): void {
       }
       ctx.globalAlpha = 1;
     };
-    drawRow((i) => master[i], 0, "原版", true);
+    drawRow((i) => master[i], 0, tr("原版", "original"), true);
     for (let r = 0; r < SHOWN; r++) {
       const k = Math.floor((r * N) / SHOWN);
-      drawRow((i) => pop[k * L + i], (r + 1.6) * cellH, r === 0 ? "抽查" : "", isMaster(k));
+      drawRow((i) => pop[k * L + i], (r + 1.6) * cellH, r === 0 ? tr("抽查", "sample") : "", isMaster(k));
     }
     const top = h - chartH + 14;
     lineChart(ctx, { x: 40, y: top, w: w - 56, h: chartH - 30 }, [{ data: history, color: css("--blue") }], {
@@ -132,10 +133,14 @@ export function mount(el: HTMLElement): void {
       ymax: 1,
       yTicks: [0, 0.5, 1],
       yFmt: (v) => `${Math.round(v * 100)}%`,
-      xLabel: "代 →",
-      yLabel: "和原版一字不差的比例",
+      xLabel: tr("代 →", "generations →"),
+      yLabel: tr("和原版一字不差的比例", "share that exactly match the original"),
     });
-    out.innerHTML = `第 <b>${gen}</b> 代 · 每抄一份平均错 <b>${(mu * L).toFixed(2)}</b> 个字母 · 原版占 <b>${Math.round(history[history.length - 1] * 100)}%</b>`;
+    const share = Math.round(history[history.length - 1] * 100);
+    out.innerHTML = tr(
+      `第 <b>${gen}</b> 代 · 每抄一份平均错 <b>${(mu * L).toFixed(2)}</b> 个字母 · 原版占 <b>${share}%</b>`,
+      `Generation <b>${gen}</b> · <b>${(mu * L).toFixed(2)}</b> wrong letters per copy on average · originals: <b>${share}%</b>`,
+    );
   }
 
   let acc = 0;

@@ -2,6 +2,7 @@
 // Blue may carry a small copying advantage; the pond may be small or large.
 
 import { binomial, css, lineChart, readout, row, segmented, stage, button, animate } from "./lib";
+import { tr } from "../i18n";
 
 const RUNS = 10;
 const GENS = 200;
@@ -13,24 +14,24 @@ export function mount(el: HTMLElement): void {
   const ctl = row(host);
   let N = 20;
   let adv = 0;
-  segmented(ctl, "池子里有", [
-    { label: "20 个", value: 20 },
-    { label: "200 个", value: 200 },
-    { label: "2000 个", value: 2000 },
-    { label: "20000 个", value: 20000 },
+  segmented(ctl, tr("池子里有", "Pond size"), [
+    { label: tr("20 个", "20"), value: 20 },
+    { label: tr("200 个", "200"), value: 200 },
+    { label: tr("2000 个", "2,000"), value: 2000 },
+    { label: tr("20000 个", "20,000"), value: 20000 },
   ], 20, (v) => {
     N = v;
     replay();
   });
-  segmented(ctl, "蓝色的优势", [
-    { label: "没有", value: 0 },
+  segmented(ctl, tr("蓝色的优势", "Blue's advantage"), [
+    { label: tr("没有", "none"), value: 0 },
     { label: "+2%", value: 0.02 },
     { label: "+10%", value: 0.1 },
   ], 0, (v) => {
     adv = v;
     replay();
   });
-  button(ctl, "↻ 再重播 10 次", () => replay(), "btn-primary");
+  button(ctl, tr("↻ 再重播 10 次", "↻ Replay 10 times"), () => replay(), "btn-primary");
   const out = readout(host);
 
   let runs: number[][] = [];
@@ -62,15 +63,18 @@ export function mount(el: HTMLElement): void {
       ymax: 1,
       yTicks: [0, 0.5, 1],
       yFmt: (v) => `${Math.round(v * 100)}%`,
-      xLabel: `${GENS} 代 →`,
-      yLabel: "蓝色占的比例",
+      xLabel: tr(`${GENS} 代 →`, `${GENS} generations →`),
+      yLabel: tr("蓝色占的比例", "share of blue"),
     });
     if (k >= GENS) {
       const ahead = runs.filter((f) => f[GENS] > 0.5).length;
       const won = runs.filter((f) => f[GENS] === 1).length;
       const lost = runs.filter((f) => f[GENS] === 0).length;
-      out.innerHTML = `10 次重播里，蓝色最后占上风 <b>${ahead}</b> 次（其中占满整个池子 <b>${won}</b> 次），彻底消失 <b>${lost}</b> 次`;
-    } else out.innerHTML = "重播中……";
+      out.innerHTML = tr(
+        `10 次重播里，蓝色最后占上风 <b>${ahead}</b> 次（其中占满整个池子 <b>${won}</b> 次），彻底消失 <b>${lost}</b> 次`,
+        `Out of 10 replays, blue ended ahead <b>${ahead}</b> times (taking over the whole pond <b>${won}</b> times) and died out <b>${lost}</b> times`,
+      );
+    } else out.innerHTML = tr("重播中……", "Replaying…");
   }
 
   animate(host, (dt) => {

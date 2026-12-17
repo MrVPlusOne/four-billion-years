@@ -1,6 +1,7 @@
 // Membranes that build themselves: the interactive view of assembly-model.
 
 import { FONT, animate, button, css, readout, row, segmented, slider, stage } from "./lib";
+import { tr } from "../i18n";
 import { AssemblyMode, AssemblyWorld, assembledFraction, makeVesicle, makeWorld, scatterMolecule, step } from "./assembly-model";
 
 const W = 64;
@@ -15,35 +16,35 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   let mode: AssemblyMode = (opts.start as AssemblyMode) ?? "oil";
   let kT = 0.7;
   let world: AssemblyWorld = makeWorld(mode, COUNTS[mode], W, H, kT);
-  segmented(ctl, "撒进水里的是", [
-    { label: "油", value: "oil" as AssemblyMode },
-    { label: "一头亲水、一头亲油的分子", value: "lipid" as AssemblyMode },
+  segmented(ctl, tr("撒进水里的是", "Sprinkled into the water"), [
+    { label: tr("油", "oil"), value: "oil" as AssemblyMode },
+    { label: tr("一头亲水、一头亲油的分子", "molecules with a water-loving head and an oily tail"), value: "lipid" as AssemblyMode },
   ], mode, (v) => {
     mode = v;
     world = makeWorld(mode, COUNTS[mode], W, H, kT);
   });
   slider(ctl, {
-    label: "热运动",
+    label: tr("热运动", "Heat"),
     min: 0.3,
     max: 2.2,
     step: 0.05,
     value: kT,
-    fmt: (v) => (v < 0.5 ? "冷" : v < 1.0 ? "常温" : v < 1.5 ? "热" : "很热"),
+    fmt: (v) => (v < 0.5 ? tr("冷", "cold") : v < 1.0 ? tr("常温", "mild") : v < 1.5 ? tr("热", "hot") : tr("很热", "very hot")),
     onInput: (v) => {
       kT = v;
       world.kT = v;
     },
   });
   const ctl2 = row(host);
-  button(ctl2, "↺ 重新撒开", () => {
+  button(ctl2, tr("↺ 重新撒开", "↺ Scatter again"), () => {
     for (let m = 0; m < world.x.length / world.per; m++) scatterMolecule(world, m);
   });
-  const vesicleBtn = button(ctl2, "直接摆成一个小泡", () => {
+  const vesicleBtn = button(ctl2, tr("直接摆成一个小泡", "Arrange them into a bubble"), () => {
     if (world.per === 1) return;
     makeVesicle(world, 9);
   });
   const out = readout(host);
-  out.innerHTML = "提示：在水里点一下，可以把那里的分子戳散。";
+  out.innerHTML = tr("提示：在水里点一下，可以把那里的分子戳散。", "Tip: click in the water to poke apart the molecules there.");
 
   s.canvas.style.cursor = "pointer";
   s.canvas.addEventListener("click", (e) => {
@@ -117,8 +118,8 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     ctx.font = `11px ${FONT}`;
     ctx.fillStyle = css("--muted");
     ctx.textAlign = "right";
-    if (per > 1) ctx.fillText("蓝：亲水的头　黄：怕水的尾巴", w - 8, h - 8);
-    else ctx.fillText("黄：油分子　背景：水（没有画出来）", w - 8, h - 8);
+    if (per > 1) ctx.fillText(tr("蓝：亲水的头　黄：怕水的尾巴", "blue: water-loving heads · yellow: water-fearing tails"), w - 8, h - 8);
+    else ctx.fillText(tr("黄：油分子　背景：水（没有画出来）", "yellow: oil molecules · the water is not drawn"), w - 8, h - 8);
   }
 
   let frames = 0;
@@ -128,7 +129,10 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     vesicleBtn.disabled = world.per === 1;
     if (++frames % 20 === 0) {
       const f = assembledFraction(world);
-      out.innerHTML = `抱成团的分子 <b>${Math.round(f * 100)}%</b> · 在水里点一下，可以把那里的分子戳散`;
+      out.innerHTML = tr(
+        `抱成团的分子 <b>${Math.round(f * 100)}%</b> · 在水里点一下，可以把那里的分子戳散`,
+        `Molecules in clumps: <b>${Math.round(f * 100)}%</b> · click in the water to poke them apart`,
+      );
     }
     draw();
   });

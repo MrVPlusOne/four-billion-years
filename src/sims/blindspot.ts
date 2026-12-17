@@ -3,13 +3,15 @@
 // when it is far from the cross: on narrow screens (phones) both move to the
 // edges of a full-width figure.
 
+import { tr } from "../i18n";
+
 export function mount(el: HTMLElement): void {
   const box = document.createElement("div");
   box.className = "blindspot";
   el.prepend(box);
   const modes = [
-    { key: "dot", label: "消失的圆点" },
-    { key: "line", label: "被补上的线" },
+    { key: "dot", label: tr("消失的圆点", "The vanishing dot") },
+    { key: "line", label: tr("被补上的线", "The filled-in line") },
   ];
   const svg = (mode: string, narrow: boolean) => {
     const cross = narrow ? 34 : 68;
@@ -19,7 +21,7 @@ export function mount(el: HTMLElement): void {
         ? `<circle cx="${dot}" cy="90" r="${narrow ? 22 : 16}" fill="#c2562b"/>`
         : `<line x1="${dot - 220}" y1="90" x2="${dot - 18}" y2="90" stroke="#2f6db5" stroke-width="${narrow ? 12 : 8}"/><line x1="${dot + 18}" y1="90" x2="${Math.min(676, dot + 140)}" y2="90" stroke="#2f6db5" stroke-width="${narrow ? 12 : 8}"/>`;
     const arm = narrow ? 26 : 18;
-    return `<svg viewBox="0 0 680 180" role="img" aria-label="盲点测试">
+    return `<svg viewBox="0 0 680 180" role="img" aria-label="${tr("盲点测试", "Blind spot test")}">
       <rect x="0" y="0" width="680" height="180" fill="#fff"/>
       <g stroke="#1f2328" stroke-width="${narrow ? 7 : 5}" stroke-linecap="round"><line x1="${cross - arm}" y1="90" x2="${cross + arm}" y2="90"/><line x1="${cross}" y1="${90 - arm}" x2="${cross}" y2="${90 + arm}"/></g>
       ${target}</svg>`;

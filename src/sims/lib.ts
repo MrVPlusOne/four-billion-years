@@ -2,6 +2,8 @@
 // follows its container's width, an animation loop that sleeps while the
 // figure is off screen, small controls, a line chart, and random numbers.
 
+import { lang, tr } from "../i18n";
+
 /** Below this width (CSS pixels, roughly a phone held upright) figures switch to a taller shape. */
 export const NARROW = 520;
 
@@ -99,7 +101,7 @@ export function playButton(parent: HTMLElement, startPlaying = false, onChange?:
   const b = button(parent, "", () => set(!playing), "btn-play");
   const set = (p: boolean) => {
     playing = p;
-    b.innerHTML = p ? "❚❚ 暂停" : "▶ 播放";
+    b.innerHTML = p ? tr("❚❚ 暂停", "❚❚ Pause") : tr("▶ 播放", "▶ Play");
     b.classList.toggle("on", p);
     onChange?.(p);
   };
@@ -295,8 +297,9 @@ export function binomial(n: number, p: number): number {
 
 // ---------- formatting ----------
 
-/** A duration in seconds as plain Chinese, e.g. 「约 3 分钟」. */
+/** A duration in seconds in plain words, e.g. 「3 分钟」 or "3 minutes". */
 export function fmtDuration(s: number): string {
+  if (lang() === "en") return fmtDurationEn(s);
   const units: [number, string][] = [
     [3.156e7 * 1e4, "万年"],
     [3.156e7, "年"],
@@ -314,13 +317,37 @@ export function fmtDuration(s: number): string {
   return `${round2(s / 1e-12)} 皮秒`;
 }
 
-/** A length in metres as 纳米/微米/毫米/厘米/米. */
+function fmtDurationEn(s: number): string {
+  const units: [number, string][] = [
+    [3.156e7, "year"],
+    [86400, "day"],
+    [3600, "hour"],
+    [60, "minute"],
+    [1, "second"],
+  ];
+  for (const [u, name] of units) {
+    if (s < u) continue;
+    const v = s / u;
+    const n = v >= 1000 ? Number(v.toPrecision(2)).toLocaleString("en") : round2(v);
+    return `${n} ${name}${n === "1" ? "" : "s"}`;
+  }
+  const small: [number, string][] = [
+    [1e-3, "ms"],
+    [1e-6, "µs"],
+    [1e-9, "ns"],
+  ];
+  for (const [u, name] of small) if (s >= u) return `${round2(s / u)} ${name}`;
+  return `${round2(s / 1e-12)} ps`;
+}
+
+/** A length in metres, in the unit that reads best (nm up to m). */
 export function fmtLength(m: number): string {
-  if (m >= 1) return `${round2(m)} 米`;
-  if (m >= 0.01) return `${round2(m * 100)} 厘米`;
-  if (m >= 1e-3) return `${round2(m * 1e3)} 毫米`;
-  if (m >= 1e-6) return `${round2(m * 1e6)} 微米`;
-  return `${round2(m * 1e9)} 纳米`;
+  const [metre, cm, mm, um, nm] = lang() === "zh" ? ["米", "厘米", "毫米", "微米", "纳米"] : ["m", "cm", "mm", "µm", "nm"];
+  if (m >= 1) return `${round2(m)} ${metre}`;
+  if (m >= 0.01) return `${round2(m * 100)} ${cm}`;
+  if (m >= 1e-3) return `${round2(m * 1e3)} ${mm}`;
+  if (m >= 1e-6) return `${round2(m * 1e6)} ${um}`;
+  return `${round2(m * 1e9)} ${nm}`;
 }
 
 function round2(x: number): string {
