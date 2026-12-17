@@ -27,7 +27,7 @@ interface Making {
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.56, 440, () => draw(), 1.2);
+  const s = stage(host, 0.72, 460, () => draw(), 1.25);
   const ctl = row(host);
   let parents: [[Copy, Copy], [Copy, Copy]] = [[true, false], [true, false]];
   segmented(ctl, "", [
@@ -74,7 +74,7 @@ export function mount(el: HTMLElement): void {
     ctx.clearRect(0, 0, w, h);
     const fs = narrow ? 11 : 12.5;
     const pr = narrow ? 20 : 24;
-    const py = 40;
+    const py = 50;
     const px = [w * 0.22, w * 0.78];
     const cardW = narrow ? 34 : 40;
     const cardH = narrow ? 22 : 24;
@@ -113,7 +113,16 @@ export function mount(el: HTMLElement): void {
         const grow = ease((making.t - 1.05) / 0.4);
         pea(ctx, cx, cy, cr * grow, !(copies[0] || copies[1]), 7);
       }
-    } else if (last) {
+    } else if (!last) {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = css("--line");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else {
       pea(ctx, cx, cy, cr, !(last.a || last.b), 7);
       card(ctx, cx - cardW - 3, cy + cr + 10, cardW, cardH, last.a, fs, 0, 1);
       card(ctx, cx + 3, cy + cr + 10, cardW, cardH, last.b, fs, 0, 1);

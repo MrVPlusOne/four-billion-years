@@ -97,11 +97,11 @@ export function mount(el: HTMLElement): void {
     });
     const chartTop = narrow ? 2 * pondH + 40 : pondH + 34;
     const chart = { x: 40, y: chartTop, w: w - 56, h: h - chartTop - 30 };
-    const ymax = Math.max(6, ...bestHist.flat()) + 1;
+    const ymax = 2 * Math.ceil((Math.max(6, ...bestHist.flat()) + 1) / 2);
     lineChart(ctx, chart, [
       { data: bestHist[0], color: ASEX, width: 2.5 },
       { data: bestHist[1], color: SEX, width: 2.5 },
-    ], { xmax: HIST, ymin: 0, ymax, yTicks: [0, Math.round(ymax / 2), ymax], xLabel: tr("代 →", "generations →"), yLabel: tr("池里最干净的那个，带着几处损伤", "damage carried by the cleanest individual") });
+    ], { xmax: HIST, ymin: 0, ymax, yTicks: [0, ymax / 2, ymax], xLabel: tr("代 →", "generations →"), yLabel: tr("池里最干净的那个，带着几处损伤", "damage carried by the cleanest individual") });
 
     const [a, b] = ponds;
     out.innerHTML = tr(
