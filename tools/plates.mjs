@@ -9,6 +9,7 @@ mkdirSync("src/plates", { recursive: true });
 const names = [
   "paper",
   "jellyfish",
+  "jellyfish-streamers",
   "jellyfish-narrow",
   "iris",
   "pollen",
@@ -200,6 +201,15 @@ function engrave(name) {
         0.7,
         0.85,
       );
+    }
+    // On wide screens the bell and trailing filaments need different
+    // resolutions to keep their fine strokes. The phone uses a single plate.
+    if (name === "jellyfish-streamers") return;
+    if (!narrow) {
+      ctx.save();
+      ctx.resetTransform();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
     }
     // Bell, engraved from pole to scalloped margin.
     const dome = (q) => (q < 0.25 ? F(PI, 1 - 4 * q) : q < 0.5 ? F(0, 4 * q - 1) : F(2 * PI * (q - 0.5), 1));
