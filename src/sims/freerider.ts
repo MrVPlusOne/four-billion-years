@@ -147,7 +147,6 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     label(ctx, tr(`水里的催化剂 · ${["很浓", "变淡了", "几乎没了", "没有了"][level]}`,
       `Catalyst · ${["plentiful", "thinning", "almost gone", "none"][level]}`), r.x + 12, r.y + 18, { weight: 600, halo: false });
     for (let i = 0; i < SOUP_SIZE; i++) {
-
       dot(ctx, r.x + 10 + px[i] * (r.w - 20), r.y + 36 + py[i] * (r.h - 48), w.soup[i]);
     }
   }
@@ -290,4 +289,3 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }
-

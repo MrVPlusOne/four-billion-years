@@ -16,7 +16,7 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.72, 560, draw, 0.99);
   const ctl = row(host);
   const play = playButton(ctl);
-  button(ctl, "↺", () => reset()).setAttribute("aria-label", tr("重来", "Restart"));
+  button(ctl, tr("重来", "Restart"), () => reset());
   let speed = 4;
   segmented(ctl, "", [
     { label: "1×", value: 1 },
