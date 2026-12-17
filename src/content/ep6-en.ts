@@ -56,7 +56,6 @@ ${bet(
 <p>In 1961 François Jacob and Jacques Monod published the classic model of this switch (the helper's half was worked out later). The bacterium lines up the ${GENE("genes")} for importing and splitting lactose right next to each other on its DNA, behind a single copying entrance. That stretch of DNA is the ${OPERON()}. The bacterium has no brain and never tastes its lunch to make a decision; everything comes down to which two proteins are standing by the entrance.</p>`,
 )}
 <p>The first protein is a blocker. When there is no lactose, it grips the DNA right at the entrance and gets in the way of the copying enzyme (RNA polymerase), so almost no RNA is made. Still, a trickle of lactose-handling gear is always around. Once lactose enters the cell, a small fraction is rearranged into a close relative called allolactose. When allolactose bumps into the blocker, it changes the blocker's shape, just like the folded machines of episode 5. Reshaped, the blocker loses its grip on the DNA and drifts away.</p>
-<p>Try the switch below. Turn on lactose by itself first, and watch the blocker lift off with a sugar attached while the copying enzyme moves down the DNA. Then turn on glucose as well and see how much longer the next RNA takes to start.</p>
 ${sim("lactose-switch", "Try all four combinations: turn lactose on alone to watch the blocker leave and copying speed up; add glucose too and the helper leaves, making starts rare. Timescale is compressed.")}
 <p>The second protein is the blue helper. When glucose runs low, a small signal molecule usually builds up inside the cell. Bound to that signal, the helper settles beside the entrance and lends the copying enzyme a hand, making it much easier to latch on and start.</p>
 <p>Put the two proteins together, and all four lunches fall straight out:</p>
@@ -86,7 +85,6 @@ ${bet(
   `<p>A state with plenty of B keeps itself going. Follow the loop once round: as long as the mutual suppression is strong enough, today's B keeps A very low; because A is low, the gate for making fresh B stays wide open. Today's B molecules die, but before they go they leave the room ready for tomorrow's B.</p>
 <p>A change that goes round a loop and comes back to reinforce itself is ${FEEDBACK()}. Two acts of suppression chained together cancel out into encouragement, making a ${FEEDBACK()} loop too.</p>`,
 )}
-<p>Try the circuit below. Keep noise low and press “Pulse B”. The shaded band shows how long the push lasts. Once the band ends and the push is gone, see whether the curves still remember which side you pushed.</p>
 ${sim("cell-toggle", "Give the scarcer protein a pulse at low noise; the shaded band marks how long the push lasts. After it ends, see whether the curves remember which side you pushed, then try high noise.")}
 <p>Even if you missed the button press, the end of the curves alone tells you which side was pushed last. Swap the names A and B and the same logic holds, so as long as the suppression is strong enough, this tiny loop has two stable resting states. In 2000 Timothy Gardner, Charles Cantor and James Collins built just such a toggle switch in <i>E. coli</i>: give the bacteria one brief signal, take it away, and the cells stay locked in the new state.</p>
 <p>Now think of a cell in your own body. Yesterday's proteins wear out, and DNA has to be copied every time a cell divides. No single gatekeeper could stand guard for decades. Instead, cells pass the same reading pattern along like a relay baton, using interlocking regulatory loops like this one, the way proteins package DNA, and steady signals from neighbouring cells.</p>
@@ -110,7 +108,6 @@ ${bet(
   ],
   `<p>Just four. Delivering those four regulatory factors coaxed a small fraction of fibroblasts into colonies that could keep dividing and turn into many different tissues. They became known as ${IPS()}. That first 2006 crop resembled embryonic stem cells in many ways, though not in every detail.</p>`,
 )}
-<p>Try Waddington's slope below. First give the cell a cue for the other valley while it sits deep in its groove, and watch feedback pull it back. Then press “Back to fork” and give the same cue at the fork to see how differently it behaves.</p>
 ${sim("fate-valleys", "The ball’s position represents the cell’s state, with the two valleys like high A and high B in the last act. Try the same cue deep in a valley and back at the fork, and compare.")}
 ${story(
   "From 24 down to 4",
@@ -136,7 +133,6 @@ ${bet(
 )}
 <p>Those differences actually have two distinct sources. One belongs to the whole cell: one bacterium may be slightly bigger, with more ribosomes, so it makes more of everything at once. The other belongs to each individual ${GENE()}: even inside the same cell, which copy of a ${GENE()} gets bumped first is still a roll of the dice.</p>
 <p>In 2002 Michael Elowitz and colleagues found a clean way to separate the two. They put two identical ${GENE("genes")} into each bacterium, governed by the same switch, except that one glowed cyan and the other yellow. The readout split the two causes right apart: if both colours brighten and dim together, the whole cell is fluctuating; if one colour shines bright while the other stays dim inside the same cell, each ${GENE()} is getting its own luck.</p>
-<p>Watch that happen one molecule at a time below. Each press of “One event” adds a single molecule (circled) or removes one (crossed out). Under “Equal capacity”, look for a cell that leans strongly toward one colour; then switch to “Capacity varies” and find a cell rich in both.</p>
 ${sim("two-colour-cells", "Each step adds one molecule (circled) or removes one (crossed out). Under “Equal capacity”, find a cell leaning to one colour; then switch to “Capacity varies” and spot one packed with both.")}
 <p>Pick one cell and stare only at its right half. Press “One event” several times and nothing may happen there at all, because those events happened to land in other cells. Zoom out to the whole drop and the random swings cancel out, leaving a steady average brightness. If what you care about is whether one particular cell tips into another valley at a fork, the average for the drop won't tell you.</p>
 <p>That tiny dose of chance can decide who lives and who dies.</p>

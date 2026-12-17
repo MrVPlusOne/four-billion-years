@@ -78,7 +78,6 @@ ${bet(
   `<p>Three letters will do. Two slots give only 4 × 4 = 16 combinations, not enough for 20 amino acids; three slots give 4 × 4 × 4 = 64. In the standard genetic code, 61 of those words specify an amino acid, and the remaining 3 mean "stop here". With 61 words shared among 20 amino acids, most amino acids have several spellings. Each three-letter word is called a ${codon()}.</p>`,
 )}
 <p>There is no printed lookup table sitting inside the ribosome. Instead, the cell uses a set of molecular carriers called ${adaptor()}s. Each carrier has two ends: one end has three letters that can pair with a ${codon()} on the messenger RNA, and the other end carries a specific amino acid. Before the carrier ever arrives, a dedicated enzyme has already loaded it with the right cargo. Inside the ribosome, the machine checks just one thing: do the carrier's three letters match the ${codon()} in the window?</p>
-<p>Watch the machine at work below. Press "Read one" once: the first carrier brings in a green bead (methionine), which stays attached to it. Press "Read one" a second time: the next carrier arrives with the second bead. Watch the orange ring between the two beads, and see which carrier leaves empty.</p>
 ${sim("ribosomereader", "Press “Read one” twice and watch the orange ring between the green beads. The full messenger RNA strip below highlights the current triplet in blue.")}
 <p>Now look closely at the strip at the bottom: the letters run straight into each other, <em>with no spaces between words</em>. The ribosome finds a starting point and simply counts off three letters at a time.</p>
 <p>That has a drastic consequence. Swap just the fourth letter for another, and at most you change one amino acid; every word boundary after it stays intact. Now switch to "Insert U at position 4" and press Play: the letters of GCU, UAU and GGA are all still sitting right there in order, yet the three-letter window frames them completely wrong. Every amino acid downstream turns to gibberish, and even the original stop signal disappears.</p>
@@ -97,7 +96,7 @@ ${bet(
     { label: "Only one, since exact synonyms are rare", reply: "Only one still gives glutamate. But look at what the other two amino acids have in common with it." },
     { label: "All three", reply: "You called it. Even when the amino acid changes, the negative charge survives." },
   ],
-  `<p>All three. GAG still calls for glutamate, changing nothing at all. GAC and GAU call for aspartate, whose side chain is slightly shorter than glutamate's, yet still negatively charged. Now switch to "1st" and "2nd" in the figure below to see what happens to the charge, and spot which branch suddenly triggers a stop signal and cuts the chain short.</p>
+  `<p>All three. GAG still calls for glutamate, changing nothing at all. GAC and GAU call for aspartate, whose side chain is slightly shorter than glutamate's, yet still negatively charged.</p>
 ${sim("codonneighbours", "The underline marks the letter you chose to change. Follow the three branches to see each amino acid's side-chain charge, and notice where Stop appears. Charge is only one property among many.")}`,
 )}
 <p>Across the standard genetic code, this kind of cushion shows up again and again. Changing the third letter often gives the exact same amino acid; even when the amino acid changes, neighbouring codons tend to code for amino acids of similar size or chemical character. That often softens the blow of a single-letter slip. It is not foolproof, of course: changing the first or second letter can flip a charge from negative to positive or halt the chain early, and even a tiny change in side-chain length can ruin a tight spot inside a protein.</p>
@@ -118,7 +117,7 @@ ${bet(
     { label: "1", reply: "You called it. Ten pass the first gate, and about one of those survives the second." },
     { label: "0, because a second check guarantees accuracy", reply: "Getting lucky twice in a row is rare, but the odds never drop to zero." },
   ],
-  `<p>About 1. The first gate passes 90 matches and 10 near-matches: 1 mistake for every 9 right deliveries. At the second gate, 81 of those 90 matches survive, while only 1 of the 10 near-matches makes it through. The ratio of errors to matches drops from 10∶90 to 1∶81. Press Play, then switch between "One check" and "Two checks + GTP" to watch the squares drop out at the second gate.</p>
+  `<p>About 1. The first gate passes 90 matches and 10 near-matches: 1 mistake for every 9 right deliveries. At the second gate, 81 of those 90 matches survive, while only 1 of the 10 near-matches makes it through. The ratio of errors to matches drops from 10∶90 to 1∶81.</p>
 ${sim("trnaproof", "A hundred matches (circles) and a hundred near-matches (squares) arrive in alternating order. Each gate filters by the ratios in the example to illustrate the principle. Switch between one check and two, replay, and compare the mistakes.")}`,
 )}
 <p>There is a subtle bit of physics hiding here: why spend a GTP at all? Couldn't the ribosome just wait a little longer for free?</p>
