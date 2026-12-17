@@ -1,4 +1,5 @@
 import "./styles.css";
+import { arrow, clock, contents, displayTitle, plate, rosette, specimen } from "./book";
 import type { Caveat, Episode } from "./content/types";
 import { BONUS, PLAN } from "./content/types";
 import { COURSE, HOME } from "./content/home";
@@ -63,82 +64,141 @@ function route(): void {
   window.scrollTo(0, 0);
   document.querySelector(".resume")?.remove();
   if (ep) renderEpisode(ep);
-  else renderHome();
+  else {
+    renderHome();
+    if (location.hash === "#/index") openIndex();
+  }
+}
+
+function openIndex(): void {
+  const index = document.getElementById("index")!;
+  index.focus({ preventScroll: true });
+  index.scrollIntoView();
 }
 
 function renderHome(): void {
   const l = lang();
-  document.title = `${COURSE[l]} · ${HOME[l].kicker}`;
+  const home = HOME[l];
+  document.title = `${COURSE[l]} · ${home.kicker}`;
   const eps = episodes();
   const available = new Set(eps.map((e) => e.number));
   const done = doneSet();
   const next = eps.find((e) => !done.has(e.number)) ?? eps[0];
+  const start = done.size ? tr(`接着看${epName(next.number)}`, `Continue · ${epName(next.number)}`) : tr("开始第一集", "Start episode 1");
   app.innerHTML = `
-${langSwitch("home-lang")}
 <main class="home">
-  <header class="home-hero">
-    <div class="kicker">${HOME[l].kicker}</div>
-    <h1>${COURSE[l]}</h1>
-    ${HOME[l].intro}
-    <a class="btn btn-primary btn-big" href="#/ep/${next.number}">${done.size ? tr("接着看", "Continue") : tr("从这里开始", "Start here")}${tr("：", ": ")}${epName(next.number)} · ${next.title}</a>
-    <div class="home-meta">${HOME[l].meta(eps.length, PLAN.length)}</div>
+  <div class="masthead">
+    <div class="brand">${rosette}${home.kicker}</div>
+    <button class="contents" type="button">${contents}<span>${tr("课程目录", "Episodes")}</span></button>
+    ${langSwitch("home-lang")}
+  </div>
+  <header class="cover">
+    <div class="cover-page">
+      <picture>
+        <source media="(max-width: 820px)" srcset="${plate("jellyfish-narrow")}">
+        <img src="${plate("jellyfish")}" width="1280" height="660" fetchpriority="high" alt="${tr("橙红色的钵水母，细长的触手随水飘动", "A vermilion jellyfish trailing long, fine tentacles")}">
+      </picture>
+      <div class="intro">
+        <div class="eyebrow" lang="en">${tr("Four Billion Years", "An interactive course")}</div>
+        <h1>${tr(COURSE.zh, "Four Billion <br>Years")}</h1>
+        <p>${home.pitch}</p>
+        <div class="actions">
+          <a class="start" href="#/ep/${next.number}" title="${next.title}">${start}${arrow}</a>
+          <span>${home.meta}</span>
+        </div>
+      </div>
+      <div class="plate-label">${tr("钵水母", "Jellyfish")}<i lang="la">Scyphozoa</i></div>
+    </div>
   </header>
-  <section class="home-map">
+  <section class="prologue">
+    <div class="foreword">${tr("引子", "Prologue")}</div>
+    ${home.intro}
+  </section>
+  <section class="home-map" id="index" tabindex="-1">
+    <h2>${tr("课程地图", "Course map")}</h2>
     ${courseMap(available, done)}
   </section>
-  <section class="home-list">${episodeList(available, done)}</section>
+  <nav class="home-list" aria-label="${tr("课程目录", "Episodes")}">${episodeList(available, done)}</nav>
 </main>`;
+  app.querySelector(".contents")!.addEventListener("click", openIndex);
   wireMap(app);
 }
 
 function renderEpisode(ep: Episode): void {
   const l = lang();
-  document.title = `${epName(ep.number)} · ${ep.title} · ${COURSE[l]}`;
+  const title = `${epName(ep.number)} · ${ep.title}`;
+  document.title = `${title} · ${COURSE[l]}`;
   const sections = [ep.opening, ...ep.acts, ep.ending];
   const label = (i: number) =>
     i === 0 ? tr("开场", "Opening") : i === sections.length - 1 ? tr("尾声", "Ending") : tr(`第${ZH_NUM[i]}幕`, `Act ${i}`);
+  const toc = tr("本集目录", "This episode");
+  const links = (compact: boolean) => sections.map((s, i) =>
+    `<a href="#a${i}" data-i="${i}" title="${s.title.replaceAll('"', "&quot;")}"><span>${label(i)}</span>${compact ? "" : s.title}</a>`).join("");
+  const previous = episodes().find((e) => e.number === ep.number - 1);
   const nextPlan = PLAN.find((p) => p.number === ep.number + 1);
   const nextEp = episodes().find((e) => e.number === ep.number + 1);
-  const nextKicker = (n: number) => (n === BONUS ? tr("还有一集番外", "One more: the bonus episode") : `${tr("下一集", "Next")} · ${epName(n)}`);
+  const nextKicker = (n: number) => (n === BONUS ? tr("还有一集番外", "One more episode · Bonus") : `${tr("下一集", "Next")} · ${epName(n)}`);
   const nextCard = nextEp
-    ? `<a class="next-card" href="#/ep/${nextEp.number}"><span class="next-kicker">${nextKicker(nextEp.number)}</span><span class="next-title">${nextEp.title}</span><span class="next-line">${nextEp.subtitle}</span><span class="next-go">${tr("继续", "Go on")} →</span></a>`
+    ? `<a class="next-card" href="#/ep/${nextEp.number}">
+        <span class="next-kicker">${nextKicker(nextEp.number)}</span><span class="next-title">${nextEp.title}</span>
+        <span class="next-line">${nextEp.subtitle}</span><span class="next-go">${tr("继续", "Go on")}${arrow}</span>
+        ${specimen(nextEp.number, true)}
+      </a>`
     : nextPlan
       ? `<div class="next-card later"><span class="next-kicker">${nextKicker(nextPlan.number)}</span><span class="next-title">${nextPlan.title[l]}</span><span class="next-line">${nextPlan.line[l]}</span><span class="next-go">${tr("还在制作", "Still in the works")}</span></div>`
       : "";
   app.innerHTML = `
-<div class="topbar">
-  <a href="#/" class="tb-home" title="${tr("回到课程地图", "Back to the course map")}">${COURSE[l]}</a>
-  <span class="tb-ep">${epName(ep.number)} · ${ep.title}</span>
-  <nav class="tb-acts">${sections.map((s, i) => `<a href="#a${i}" data-i="${i}" title="${label(i)} · ${s.title}"></a>`).join("")}</nav>
-  ${langSwitch("tb-lang")}
+<header class="topbar">
+  <div class="masthead">
+    <a href="#/" class="brand tb-home" title="${tr("回到首页", "Home")}">${rosette}${COURSE[l]}</a>
+    <span class="tb-ep">${title}</span>
+    <button type="button" class="contents" popovertarget="chapters">${contents}<span>${toc}</span></button>
+    <nav popover id="chapters" class="tb-acts" aria-label="${toc}">
+      <div class="menu-title">${title}</div>
+      ${links(false)}
+      <a href="#notes">${tr("注释与参考文献", "Notes and references")}</a>
+      <a href="#/index">${tr("课程地图", "Course map")} ${arrow}</a>
+    </nav>
+    ${langSwitch("tb-lang")}
+  </div>
   <div class="tb-progress"><div></div></div>
-</div>
+</header>
+<header class="ep-hero">
+  <div class="title-page">
+    <div class="book">
+      <div class="number">${epName(ep.number)}<span>${clock}${ep.minutes} ${tr("分钟", "min")}</span></div>
+      <h1>${displayTitle(ep)}</h1>
+      <div class="ep-sub">${ep.subtitle.replaceAll("、", "、<wbr>")}</div>
+    </div>
+    ${specimen(ep.number)}
+  </div>
+</header>
 <main class="episode">
-  <header class="ep-hero">
-    <div class="kicker">${epName(ep.number)}</div>
-    <h1>${ep.title}</h1>
-    <div class="ep-sub">${ep.subtitle}</div>
-    <div class="ep-meta">${tr(`约 ${ep.minutes} 分钟 · 带下划线的词，指上去（手机上点一下）就能看到解释`, `About ${ep.minutes} minutes · Point at an underlined word (or tap it on a phone) to see what it means`)}</div>
-  </header>
+  <nav class="tb-acts rail" aria-label="${toc}">${links(true)}</nav>
+  <article>
   ${sections
     .map(
-      (s, i) => `<section class="act" id="a${i}" data-i="${i}">
+      (s, i) => `<section class="act" id="a${i}" data-i="${i}" tabindex="-1">
     <h2><span class="act-label">${label(i)}</span>${s.title}</h2>
     ${s.html}
   </section>`,
     )
     .join("")}
-  <section class="ep-close">
-    <div class="keep"><div class="keep-label">${tr("如果这一集只留下一句话", "If you keep one sentence from this episode")}</div><p>${ep.keep}</p></div>
-    <details class="refs"><summary>${tr("出处，以及哪些地方要打个问号", "Sources, and where to add a question mark")}</summary>
+  <footer class="ep-close">
+    <div class="keep">${rosette}<div class="keep-label">${tr("如果这一集只留下一句话", "If you keep one sentence from this episode")}</div><p>${ep.keep}</p></div>
+    <details class="refs" id="notes"><summary>${tr("出处，以及哪些地方要打个问号", "Sources, and where to add a question mark")}</summary>
       <h3>${tr("哪些地方要打个问号", "Where to add a question mark")}</h3>
       <ul class="caveats">${ep.caveats.map((c) => `<li><span class="cv cv-${c.kind}">${tr(...CAVEAT_LABEL[c.kind])}</span>${c.text}</li>`).join("")}</ul>
       <h3>${tr("参考文献", "References")}</h3>
       <ol class="sources">${ep.sources.map((r) => `<li>${r}</li>`).join("")}</ol>
     </details>
     ${nextCard}
-    <a class="back-map" href="#/">← ${tr("回到课程地图", "Back to the course map")}</a>
-  </section>
+    <nav class="back-links">
+      ${previous ? `<a href="#/ep/${previous.number}">← ${tr("上一集", "Previous")} · ${previous.title}</a>` : ""}
+      <a class="back-map" href="#/index">${contents}${tr("课程地图", "Course map")}</a>
+    </nav>
+  </footer>
+  </article>
 </main>`;
   wireEpisode(ep);
 }
@@ -147,7 +207,10 @@ function renderEpisode(ep: Episode): void {
 
 /** A button that switches to the other language. */
 function langSwitch(cls: string): string {
-  return `<button type="button" class="lang-switch ${cls}" lang="${tr("en", "zh-CN")}" title="${tr("Read in English", "切换到中文")}">${tr("EN", "中文")}</button>`;
+  const action = tr("Read in English", "切换到中文");
+  return `<button type="button" class="lang-switch ${cls}" lang="${tr("en", "zh-CN")}" aria-label="${action}" title="${action}">
+    <span lang="zh-CN">中</span><span lang="en">EN</span>
+  </button>`;
 }
 
 /** Re-renders the page in the other language and keeps the reader's place. */
@@ -233,11 +296,17 @@ function wireEpisode(ep: Episode): void {
     store.set("done", [...done]);
     obs.disconnect();
   }).observe(close);
-  // Act links jump without changing the route.
-  app.querySelectorAll<HTMLAnchorElement>(".tb-acts a").forEach((a) =>
+  // Local links must not replace the episode route in the URL.
+  app.querySelectorAll<HTMLAnchorElement>('.tb-acts a:not([href^="#/"])').forEach((a) =>
     a.addEventListener("click", (e) => {
       e.preventDefault();
-      document.getElementById(`a${a.dataset.i}`)?.scrollIntoView({ behavior: "smooth" });
+      a.closest<HTMLElement>("[popover]")?.hidePopover();
+      const target = document.getElementById(a.hash.slice(1))!;
+      if (target instanceof HTMLDetailsElement) {
+        target.open = true;
+        target.querySelector("summary")!.focus({ preventScroll: true });
+      } else target.focus({ preventScroll: true });
+      target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }),
   );
   const saved = store.get<Place | null>(`place.${ep.number}`, null);
@@ -312,25 +381,32 @@ function mountSimsLazily(root: HTMLElement): void {
 
 function wireProgress(ep: Episode): void {
   const bar = app.querySelector<HTMLElement>(".tb-progress div")!;
-  const dots = [...app.querySelectorAll<HTMLElement>(".tb-acts a")];
+  const dots = [...app.querySelectorAll<HTMLElement>(".tb-acts a[data-i]")];
   const acts = [...app.querySelectorAll<HTMLElement>(".act")];
   let saveTimer = 0;
+  let currentAct = -1;
   const update = (save: boolean) => {
     const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.width = `${Math.min(100, (scrollY / Math.max(1, max)) * 100)}%`;
+    const progress = Math.min(1, scrollY / Math.max(1, max));
     let cur = 0;
     acts.forEach((a, i) => {
       if (a.getBoundingClientRect().top < innerHeight * 0.4) cur = i;
     });
-    dots.forEach((d, i) => {
-      d.classList.toggle("here", i === cur);
-      d.classList.toggle("past", i < cur);
-    });
+    bar.style.transform = `scaleX(${progress})`;
+    if (cur !== currentAct) {
+      currentAct = cur;
+      for (const d of dots) {
+        const i = Number(d.dataset.i);
+        if (i === cur) d.setAttribute("aria-current", "location");
+        else d.removeAttribute("aria-current");
+        d.classList.toggle("past", i < cur);
+      }
+    }
     if (!save) return;
     clearTimeout(saveTimer);
     saveTimer = window.setTimeout(() => {
       // The top of the page is where every visit starts, so it never replaces a bookmark.
-      if (scrollY < 200) return;
+      if (!bar.isConnected || scrollY < 200) return;
       const place = readingPlace();
       if (place) store.set(`place.${ep.number}`, place);
     }, 400);
@@ -349,10 +425,14 @@ function wireNotes(): void {
   const tip = document.createElement("div");
   tip.className = "tip";
   tip.hidden = true;
+  tip.id = "gloss";
+  tip.role = "tooltip";
   document.body.appendChild(tip);
   let owner: HTMLElement | null = null;
   const show = (el: HTMLElement) => {
+    owner?.removeAttribute("aria-describedby");
     owner = el;
+    el.setAttribute("aria-describedby", tip.id);
     tip.textContent = el.dataset.note ?? "";
     tip.hidden = false;
     const r = el.getBoundingClientRect();
@@ -360,10 +440,11 @@ function wireNotes(): void {
     tip.style.width = `${w}px`;
     const left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2));
     tip.style.left = `${left + scrollX}px`;
-    const below = r.top < tip.offsetHeight + 16;
+    const below = r.top < tip.offsetHeight + 80;
     tip.style.top = `${(below ? r.bottom + 8 : r.top - tip.offsetHeight - 8) + scrollY}px`;
   };
   const hide = () => {
+    owner?.removeAttribute("aria-describedby");
     owner = null;
     tip.hidden = true;
   };
@@ -381,6 +462,11 @@ function wireNotes(): void {
     if (el) show(el);
   });
   document.addEventListener("focusout", hide);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") hide();
+  });
+  window.addEventListener("hashchange", hide);
+  window.addEventListener("resize", hide);
   document.addEventListener("click", (e) => {
     const el = target(e);
     if (el && el !== owner) show(el);
