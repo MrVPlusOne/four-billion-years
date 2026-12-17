@@ -20,6 +20,7 @@ export function mount(el: HTMLElement): void {
   const end = last * step + 2.2;
   let time = reducedMotion() ? end : 0;
   let current = -1;
+  let connected = -1;
   const play = playButton(ctl, true, (running) => {
     if (running && time === end) time = 0;
   });
@@ -32,13 +33,23 @@ export function mount(el: HTMLElement): void {
 
   function draw() {
     const n = time >= end ? PLAN.length : Math.min(last, 1 + Math.floor(time / step));
+    // At the present, let earlier connections return in reading order.
+    // The same clock as the beads keeps this sweep pausable, even halfway through.
+    const through = n === PLAN.length ? n : n < last ? 0
+      : Math.min(last, 2 + Math.floor((time - (last - 1) * step) / 0.15));
+    if (through !== connected) {
+      connected = through;
+      arcs.forEach((arc) => arc.classList.toggle("on", Number(arc.dataset.b) <= through));
+    }
     if (n === current) return;
     current = n;
     const p = PLAN[n - 1];
-    beads.forEach((pair, i) => pair.forEach((g) => g.classList.toggle("lit", i < n)));
+    beads.forEach((pair, i) => pair.forEach((g) => {
+      g.classList.toggle("lit", i < n);
+      g.classList.toggle("current", i === n - 1);
+    }));
     joins.forEach((g) => g.classList.toggle("lit", Number(g.dataset.join) <= n));
     map.classList.toggle("reached", n === PLAN.length);
-    arcs.forEach((arc) => arc.classList.toggle("on", n === PLAN.length || (n === last && Number(arc.dataset.b) <= last)));
     out.textContent = n === PLAN.length ? tr("再往前一步。", "One step further.")
       : n === last ? tr("今天，读着这行字的你。", "Today, you, reading this.")
       : `${n} · ${p.title[lang()]}`;
