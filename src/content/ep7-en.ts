@@ -3,7 +3,7 @@ import { markup } from "./markup";
 
 const { bet, sim, story, t } = markup("en");
 
-// Words with hover notes, reused at every occurrence.
+// Hover notes.
 const MITO = (w = "mitochondria") => t(w, "Small bodies inside many cells. Their number varies; a liver cell can house over a thousand. The battery of episode 3 sits in their membranes. One is a mitochondrion.");
 const MTDNA = (w = "mitochondrial DNA") => t(w, "The small piece of DNA that mitochondria carry, joined end to end into a ring, separate from the DNA in the nucleus.");
 const GENE = (w = "genes") => t(w, "Stretches of DNA that each carry one piece of information, usually the recipe for one protein or RNA.");
@@ -32,7 +32,7 @@ ${sim("motherline", "The gold line runs from mother to child, never broken. Phil
 <p>This DNA has two features that make it ideal for identifying bones. First, children generally inherit it from their mothers, so relatives several generations apart along the same maternal line can still match. Second, many cells hold hundreds or thousands of copies. That gives it a chance of being readable after seventy years in the ground. In the 1994 paper, the stretch of ${MTDNA()} read from the Tsarina and three children matched Philip's exactly. Identifying the Tsar himself took relatives from his own maternal line.</p>
 ${bet(
   "mtgenes",
-  `The DNA in the ${NUCLEUS()} has about twenty thousand protein-coding ${GENE()} alone. How many ${GENE("genes")} are on this small piece of DNA that belongs to the ${MITO()}?`,
+  `The DNA in the ${NUCLEUS()} has about twenty thousand protein-coding ${GENE()} alone. How many ${GENE("genes")} are on this small piece of DNA that belongs to the mitochondria?`,
   [
     { label: "Three or four", reply: "Very few, yes. But a few more than that…" },
     { label: "A few dozen", reply: "You called it." },
@@ -66,7 +66,7 @@ ${bet(
     { label: "Their mitochondria are more like bacteria", reply: "You called it." },
     { label: "They were given too high a dose", reply: "Too high a dose can certainly harm the ears. But these people had ordinary doses…" },
   ],
-  `<p>Their ${MITO()} are more like bacteria. These people have one letter changed in their ${MTDNA()} (at position 1555), which makes their mitochondrial ${RIBOSOME()} look more like a bacterium's at exactly the spot where the drug binds. So a drug aimed at bacteria also wrecks the ${MITO()} in the cells of the inner ear that detect sound. And because ${MTDNA()} comes only from the mother, the change travels down the mother's line.</p>
+  `<p>Their mitochondria are more like bacteria. These people have one letter changed in their ${MTDNA()} (at position 1555), which makes their mitochondrial ${RIBOSOME()} look more like a bacterium's at exactly the spot where the drug binds. So a drug aimed at bacteria also wrecks the mitochondria in the cells of the inner ear that detect sound. And because ${MTDNA()} comes only from the mother, the change travels down the mother's line.</p>
 <p>In one survey of British children, about one in five hundred carried it, with perfectly normal hearing and no idea they had it.</p>`,
 )}
 <p>Margulis's evidence was all circumstantial. The decisive step came in the 1980s, when researchers began comparing the RNA of ${RIBOSOME()} from different living things letter by letter and using it to draw family trees. The mitochondrial sequences didn't sit with animals or plants. They landed inside one group of bacteria, the alphaproteobacteria. Today that group includes the bacteria that live in the root nodules of peas and beans, fixing nitrogen for them, and the rickettsias that cause typhus and can only live inside other cells.</p>
@@ -78,7 +78,7 @@ ${story(
 <p>The researchers proposed a guess: perhaps the merger two billion years ago began like this. An ${ARCHAEA()} and the bacteria beside it came to depend on each other, its arms wound round them ever more tightly, and in the end it wrapped a partner inside its body.</p>`,
 )}
 ${sim("merger", "A schematic animation; sizes and times are not to scale. Press a circled number to jump to a scene.")}
-<p>This is only one account of how the merger happened, and the details are still argued over. But two things are clear by now: the host was an ${ARCHAEA()}, and the guest was an alphaproteobacterium. And it probably happened only once. The ${MITO()} of every animal, plant, fungus and amoeba alive today come from one and the same ancestor. Even the few single-celled creatures that have no ${MITO()} carry traces of once having had them.</p>`,
+<p>This is only one account of how the merger happened, and the details are still argued over. But two things are clear by now: the host was an ${ARCHAEA()}, and the guest was an alphaproteobacterium. And it probably happened only once. The mitochondria of every animal, plant, fungus and amoeba alive today come from one and the same ancestor. Even the few single-celled creatures that have no mitochondria carry traces of once having had them.</p>`,
     },
     {
       title: "How much power each gene gets",
@@ -100,16 +100,15 @@ ${bet(
 <p>Why do that? A popular explanation is that each small patch of battery membrane needs a few ${GENE()} close by, keeping watch and adjusting the number of parts to suit the moment. Too far away and the messages don't get through (remember episode 2: inside a cell, a ${PROTEIN("protein")} takes a few seconds to wander a few tens of micrometres, and much longer to go further). So a big bacterium that wants power everywhere has to keep a whole set of ${GENE()} everywhere, and every extra patch of battery means maintaining another full set of thousands of ${GENE()}.</p>
 <p>${EUKARYOTE("Eukaryotic cells")} took a different route. They moved the battery from the skin into the body of the cell, spread over hundreds or thousands of ${MITO()}, and each mitochondrion carries only a crib sheet of a few dozen ${GENE()}, just enough to manage its own battery on the spot. The full instruction manual is kept centrally, in the ${NUCLEUS()}. Drag the slider below and grow both kinds of cell together:</p>
 ${sim("powergene", "A schematic model, not to scale. Left: bacterium style, with the battery (orange) in the skin and a whole genome (blue ring) beside each patch of battery. Right: the battery sits in mitochondria, each carrying a small ring of 37 genes, and the model puts the big genome in one central nucleus. The numbers come from rough assumptions; only the trend matters.")}
-<p>Slide it to about 20 micrometres and the right-hand cell is an ordinary cell from your body, a liver cell say, which holds well over a thousand ${MITO()}. In a heart muscle cell, ${MITO()} take up about a third of the volume.</p>
+<p>Slide it to about 20 micrometres and the right-hand cell is an ordinary cell from your body, a liver cell say, which holds well over a thousand mitochondria. In a heart muscle cell, mitochondria take up about a third of the volume.</p>
 <p><strong>The battery moved inside, but the genes didn't have to be copied along with it.</strong> In 2010, Nick Lane and William Martin used this to do a rough sum: their model suggested that spreading respiration across internal membranes might increase the number of genes a cell could afford to express by as much as 200,000-fold. This was an estimate of potential capacity, not a count of the genes in real genomes. Spare energy can pay for a much bigger genome, many more kinds of ${PROTEIN()}, a skeleton that can change shape, a mouth that can swallow other cells: what we call complexity.</p>
 <p>Not everyone accepts the sum. Other researchers have done it differently and concluded that the gap is nowhere near that large. So this is a powerful hypothesis that is still being argued over. But it explains something that is otherwise hard to explain: in all that time, and in those numbers, all known eukaryotes share a common ancestor with mitochondria, despite the huge range of cell sizes and ways of life that bacteria have explored. Which features came first in that ancestor is still open.</p>`,
     },
     {
       title: "Taming a lodger",
       html: `
-<p>When the bacterium that moved in lived on its own, it must have had thousands of ${GENE()}. Today your ${MTDNA()} has just 37. Where did the rest go?</p>
-<p>Some were lost: living inside a cell that provides everything, many old skills were no longer needed. And a great many moved house, into the host's ${NUCLEUS()}. About 1,100 different ${PROTEIN()} work in your ${MITO()} today, and only 13 of them are made inside; the rest are made outside from ${GENE()} in the ${NUCLEUS()}, carry a short address label, and are let in through doors in the mitochondrial membrane.</p>
-<p>How did ${GENE()} get from the ${MITO()} into the ${NUCLEUS()}? Nobody carried them. ${MITO("Mitochondria")} break open now and then, and the bits of DNA that leak out are occasionally taken by the ${NUCLEUS()} for broken DNA of its own and stitched into a chromosome.</p>
+<p>The bacterium that moved in probably had thousands of ${GENE()}. Your ${MTDNA()} has just 37. Where did the rest go? Some were lost as old skills fell out of use. Others turned up in the host's ${NUCLEUS()}.</p>
+<p>Now and then one of the ${MITO()} breaks open, spilling bits of DNA. If a chromosome in the nucleus happens to break too, a stray piece can get stitched in during the repair. Would you have to wait a few hundred million years to catch that happening?</p>
 ${bet(
   "transfer",
   `A plant's ${CHLOROPLAST()} also carries its own small piece of DNA. In 2003 someone measured, in tobacco, how often ${CHLOROPLAST()} DNA moves into the ${NUCLEUS()} and gets passed on to the next generation. How often?`,
@@ -121,11 +120,13 @@ ${bet(
   `<p>About once in every sixteen thousand pollen grains. The researchers put a drug-resistance gene into the ${CHLOROPLAST()} DNA that could only work once it was in the ${NUCLEUS()}, then counted how many offspring could resist the drug. And that only counts the moves they could detect.</p>
 <p>It is the same in you. Your ${NUCLEUS()} is littered with several hundred old fragments of ${MTDNA()}, and a 2022 study found that roughly one newborn in ten thousand has a new fragment in the ${NUCLEUS()} that neither parent has. The house move that began two billion years ago is still going on today.</p>`,
 )}
-<p>Most fragments that land in the ${NUCLEUS()} do nothing there; they are just debris, like the dead transposons of episode 1. But once in a while a whole gene lands, happens to get switched on, and the ${PROTEIN("protein")} it makes happens to carry the label that sends it back to the ${MITO()}. From that moment the copy left in the ${MITO()} is spare: it can break without harm, and sooner or later it is lost. Press Play and watch this happen again and again:</p>
-${sim("genetransfer", "A schematic animation, hugely sped up. The ancestral bacterium's thousands of genes are drawn as just 60, and every mitochondrion carries the same set. Coloured pieces fly from a broken mitochondrion to the nucleus: most land and become grey debris; once in a while a gene starts working there (turning coloured), its protein (little squares) is shipped into the mitochondria from outside, and the copy in the mitochondria then disappears.")}
-<p>Why are 13 left, rather than none? One possible explanation is the one from the last act: they make the very core of the battery, which needs adjusting on the spot and at any moment, so it suits the ${MITO()} to keep those few ${GENE()} themselves. Some of the parts are also so oily that once made in the watery cell they are hard to ship in. And why move at all? One possible reason is that the DNA in ${MITO()} is copied without any shuffling, so broken letters can only pile up, while ${GENE()} that move into the ${NUCLEUS()} get shuffled and repaired along with everything else there. What shuffling is, and why it helps, is what the next episode is about.</p>
-<p>Once its ${GENE()} have moved out, the guest can never leave its host. But it is still a ${t("replicator", "Anything that gets itself copied. The protagonist of episode 1.")}.</p>
-<p>Suppose a mitochondrion picks up a change that makes it copy itself faster while doing nothing useful for the cell, or even harm. Inside that cell it will become more and more common, like the free riders in the soup of episode 1. This is not hypothetical: baker's yeast has a kind of mutant called "petite", whose ${MTDNA()} has lost a large chunk and can no longer produce power properly. Mate it with normal yeast and most of the offspring turn petite.</p>
+<p>Getting stitched in is one thing. Being useful is quite another. Most of those scraps lie silent. Pick a rare one that carries a whole gene, the instructions for a part a mitochondrion needs.</p>
+<p>Suppose the gene acquires a switch that works in the nucleus. An RNA copy goes out into the cell, where a ${RIBOSOME("ribosome")} reads it and builds the part. There’s a snag. The ${PROTEIN("protein")} is now <em>outside</em> the mitochondrion. How does it get back in?</p>
+<p>It needs an address. A short stretch of the protein itself can serve as a label that a gate in the mitochondrial membrane recognises. Through it goes. The gene stays in the nucleus, and the part goes back to work where it used to.</p>
+${sim("genetransfer", "Find a dot that keeps its colour in the nucleus. Now look for a little square of the same colour. The dot is a gene, the square its protein on the way back. Here 60 genes stand in for thousands, and ages pass in seconds.")}
+<p>Now the mitochondria can lose their own copy of that gene and still get the part. Of the roughly 1,100 kinds of protein at work in your mitochondria today, just 13 are made inside. All the rest have to come in from outside.</p>
+<p>The lodger can no longer live without the landlord. But it’s still a ${t("replicator", "Anything that gets itself copied. The protagonist of episode 1.")}. When the cell has offspring, which mitochondria get to move in with them?</p>
+<p>Baker’s yeast has a particularly troublesome lodger. A large chunk of its DNA is missing and it’s hopeless at supplying power. Yet put it in a cell with ordinary mitochondria and its cut-down DNA can take over. What if every birth gave this free rider a lift into another family?</p>
 ${bet(
   "mitoline",
   "Below is a population of cells, each with ten mitochondria; at the start, a few cells have one selfish mitochondrion (red) mixed in. If, when cells have offspring, each child gets half its mitochondria from its father and half from its mother, what happens after a few dozen generations?",
@@ -135,15 +136,16 @@ ${bet(
     { label: "They stay rare", reply: "They do start rare. Press Play and see." },
   ],
   `${sim("mitoline", "Follow the red one in the father’s cell. Switch to “All from the mother” to see the same family again. Each circle is a cell. The selfish mitochondria (red) copy faster than ordinary ones (green) but weaken the cell. Healthier cells are more likely to leave offspring.")}
-<p>Start with "Half from each parent": after a few dozen generations the selfish ${MITO()} are the majority, and the cells' average health keeps sliding. Every cell hands half of its ${MITO()} to someone else's offspring, so the selfish ones keep jumping into clean families, and no family can shake them off.</p>
-<p>Now switch to "All from the mother": selfish ones appear and pile up within one family, that family gets sick, has fewer offspring, and soon disappears, taking the selfish ones with it. <strong>When ${MITO()} are passed on by one parent only, the ${MITO()} in a cell are one family, and their fate is tied to the cell's.</strong> It is the lesson of episode 2's bubbles: keep the helpers shut in with their relatives, and don't let free riders go visiting.</p>`,
+<p>Start with "Half from each parent": after a few dozen generations the selfish mitochondria are the majority, and the cells' average health keeps sliding. Every cell hands half of its mitochondria to someone else's offspring, so the selfish ones keep jumping into clean families, and no family can shake them off.</p>
+<p>Now switch to "All from the mother": selfish ones appear and pile up within one family, that family gets sick, has fewer offspring, and soon disappears, taking the selfish ones with it. <strong>When mitochondria are passed on by one parent only, the mitochondria in a cell are one family, and their fate is tied to the cell's.</strong> It is the lesson of episode 2's bubbles: keep the helpers shut in with their relatives, and don't let free riders go visiting.</p>`,
 )}
-<p>That is how it works in you. An egg holds hundreds of thousands of copies of ${MTDNA()}; a sperm carries only a few dozen ${MITO()}, and once inside the egg they are tagged and taken apart. So all your ${MITO()} came from your mother, hers from her mother, and so on back.</p>
-${story(
-  "Mitochondria that make males sterile",
-  `<p>This rule has a price. Since ${MITO()} travel only through mothers, from their point of view a male is a dead end. And so, in many kinds of plant, ${MITO()} have turned up that ruin the plant's pollen and send the resources saved into seeds instead. For the plant, it is like cutting off one of its own arms; for the ${MITO()}, it is just putting everything into the only road they can travel. The ${GENE()} in the ${NUCLEUS()} fight back, evolving "restorer" ${GENE()} that rescue the pollen. Replicators at two levels, playing tug of war inside the same plant.</p>
-<p>Plant breeders found a use for it. To produce hybrid maize, workers used to have to pull the male flowers off row after row of mother plants by hand; with these ${MITO()}, that step disappeared. By 1970, more than 85% of hybrid maize in the United States carried the same kind of these ${MITO()}. Unluckily, the ${PROTEIN("protein")} they made to ruin the pollen also left a door open for a fungal toxin. That summer, southern corn leaf blight swept across the country, cutting the US maize harvest by about 15% and costing about a billion dollars.</p>`,
-)}`,
+<p>Look back at the family tree we started with. An egg carries hundreds of thousands of copies of mitochondrial DNA. Sperm carry mitochondria too, but children normally inherit theirs from the egg. Prince Philip could help identify the Tsarina’s bones. His son Charles got his mitochondria from Elizabeth.</p>
+<details class="story">
+<summary style="cursor:pointer">Why would a maize breeder welcome a plant with no pollen?</summary>
+<p>Maize mitochondria travel in the egg. Pollen is usually a dead end for them. Some carry a gene that stops pollen developing, while the plant can still set seed. Genes in the nucleus have evolved that restore pollen fertility. Two sets of genes, playing tug of war in one plant.</p>
+<p>To grow hybrid seed, breeders need the mother plants to receive pollen only from the chosen fathers. Workers used to walk the rows pulling off the mothers’ tassels by hand. A mother plant that made no pollen saved them the job.</p>
+<p>By 1970 more than 85% of US hybrid maize carried the same strain of these mitochondria. The very protein that disrupted pollen development also made the plants vulnerable to a fungal toxin. That summer, southern corn leaf blight swept across the country, cutting the US maize harvest by about 15%.</p>
+</details>`,
     },
     {
       title: "A second merger",
@@ -173,7 +175,7 @@ ${bet(
     html: `
 <p>Now we can answer the question the last episode ended on. Complex cells didn't come from bacteria slowly growing bigger and more elaborate; they came from a partnership between two utterly different microbes. An ${ARCHAEA()} and a power-producing bacterium joined forces, leaving two sets of genetic instructions with different histories inside one cell. Every animal, plant and fungus descends from that pair of partners.</p>
 <p>But two replicators living together don't automatically share interests. We have seen two ways the host tamed its guest: move the guest's ${GENE()} into its own ${NUCLEUS()}, so the guest can't live without it; and pass the guest down one line only, so that the ${MITO()} in a cell are one family.</p>
-<p>Human eggs and sperm both contain ${MITO()}, yet children generally inherit their mitochondrial DNA from the egg. Some have suggested that the split into two sexes has to do with exactly this.</p>
+<p>Human eggs and sperm both contain mitochondria, yet children generally inherit their mitochondrial DNA from the egg. Some have suggested that the split into two sexes has to do with exactly this.</p>
 <p>But needing two parents at all is a great puzzle in itself. Imagine a female animal that suddenly no longer needs a male: she produces daughters by herself, and they produce daughters by themselves. Every other female has two offspring, of which only one is a daughter who can have offspring; all of hers are. Within a few generations her descendants would be alarmingly numerous.</p>
 <p>And yet the opposite is true: almost every living thing made of ${EUKARYOTE()} has sex, at least now and then; and the molecular machinery for sex was very likely already present in the common ancestor of all eukaryotic cells, appearing at around the same time as the merger.</p>
 <p>If it's such a bad deal, why does almost every complex living thing have sex? Next episode: <strong>Sex and Heredity</strong>.</p>`,
