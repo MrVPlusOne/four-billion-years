@@ -25,8 +25,11 @@ chrome); use it instead of writing your own.
 
 ## Palette and colour meanings
 
-Use the CSS variables (read them on canvas with `css("--name")`, or the `C` colours in
-`lib.ts`). The same thing has the same colour in every episode; a figure that needs
+Use the `C` colours in `lib.ts` (or `css("--name")`), never hex values. `C` follows the
+page's CSS variables (`--proton`, `--selfish`, `--green`, `--membrane`, `--blue`, `--gold`,
+`--machine`, `--water`, `--dead`, the inks, `--paper`), so when the page palette is tuned
+for the natural-history look, every figure follows. The hex values below are the
+defaults. The same thing has the same colour in every episode; a figure that needs
 another colour adds it to `lib.ts` with a meaning, not as a one-off hex.
 
 | Meaning | Colour | Variable |
@@ -56,7 +59,8 @@ Rules:
 
 ## Typography
 
-- Canvas text uses `FONT` from `lib.ts` (the page's sans stack); never a second family.
+- Canvas text uses `FONT` from `lib.ts` (the page's `--figure-font`, or the sans stack);
+  never a second family.
 - Sizes: labels 12 px, key labels and numbers that are the point 14–16 px semibold, small
   notes 11 px. Never below 11 px at 390 px width.
 - Text colour: `--ink` or `--ink-soft` for anything the reader needs; `--muted` only for
