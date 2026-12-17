@@ -1,4 +1,4 @@
-// A fixed classroom example. Each round needs the previous answer.
+// Each round needs the previous answer. Only the time spent thinking scales.
 import { FONT, NARROW, css, readout, row, segmented, stage } from "./lib";
 import { tr } from "../i18n";
 
@@ -69,7 +69,7 @@ export function mount(el: HTMLElement): void {
     c.fillText(tr("等 1 天", "Wait · 1 day"), w - 16, h - 12);
     out.textContent = tr(
       `动脑子 ${fmt(think * rounds)} 天，等细胞 ${rounds} 天。共省下 ${fmt(100 - duration)} 天。`,
-      `Days thinking: ${fmt(think * rounds)}. Days waiting for cells: ${rounds}. Days saved: ${fmt(100 - duration)}.`,
+      `${fmt(think * rounds)} ${think * rounds === 1 ? "day" : "days"} thinking, ${rounds} ${rounds === 1 ? "day" : "days"} waiting for cells. You save ${fmt(100 - duration)} days.`,
     );
     s.canvas.setAttribute("aria-label", out.textContent);
   }

@@ -47,8 +47,8 @@ export function mount(el: HTMLElement): void {
       circle(c, x, y, gap * (on ? 0.34 : 0.22));
       c.fill();
     }
-    const percent = expected < 1 ? "< 0.1%" : `${(expected / 10).toFixed(1)}%`;
-    out.textContent = tr(`还在的比例约为 ${percent}。每年都从上一年留下的人里算。`, `Share still here: ${percent}. Each year starts with the people left from the last.`);
+    const percent = expected < 1 ? tr("不到 0.1%", "Less than 0.1%") : `${(expected / 10).toFixed(1)}%`;
+    out.textContent = tr(`还在的人占 ${percent}。每年都从上一年留下的人里算。`, `${percent} remain. Each year starts with the people left from the last.`);
     s.canvas.setAttribute("aria-label", out.textContent);
   }
   draw();
