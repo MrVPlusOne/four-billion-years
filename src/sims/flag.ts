@@ -131,7 +131,7 @@ export function mount(el: HTMLElement): void {
     for (let c = 0; c < m; c++) level[c] += (counts[c] - level[c]) * a;
   }
 
-  const red = mix(C.proton, C.paper, 0.13);
+  const red = mix(C.selfish, C.paper, 0.08);
   const neutral = mix(C.paper, C.dead, 0.6);
   const surface = s.ctx.createLinearGradient(0, 0, 1, 0);
   surface.addColorStop(0, "rgba(31,35,40,.25)");
