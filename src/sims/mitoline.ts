@@ -3,6 +3,7 @@ import { NARROW, Stage, animate, button, C, circle, easeInOut as ease, label, le
 import { tr } from "../i18n";
 import { CELLS, Mode, MitoWorld, PER_CELL, fitness, makeMitoWorld, meanFitness, mitoGeneration, totalSelfish } from "./mitoline-model";
 import { COL, capsulePath, lerp } from "./cell-kit";
+import { hostSurface } from "./symbiosis-art";
 
 const WEAK = mix(COL.host, C.dead, 0.32);
 const SICK = mix(COL.host, C.dead, 0.58);
@@ -224,6 +225,18 @@ function rod(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, ang
   else capsulePath(ctx, x, y, r * 0.34, r * 0.17, angle);
   ctx.fillStyle = red ? RED : GREEN;
   ctx.fill();
+  if (r < 26) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+  ctx.strokeStyle = C.paper;
+  ctx.lineWidth = 1.25; ctx.lineCap = "round"; ctx.beginPath();
+  if (red) ctx.arc(0, 0, r * 0.09, 2.9, 4.8);
+  else {
+    for (const sign of [-1, 1]) {
+      ctx.moveTo(sign * r * 0.08, -r * 0.04);
+      ctx.quadraticCurveTo(sign * r * 0.025, r * 0.08, 0, 0);
+    }
+  }
+  ctx.stroke(); ctx.restore();
 }
 
 function outline(ctx: CanvasRenderingContext2D, cell: Cell, color: string) {
@@ -237,11 +250,13 @@ function drawCell(ctx: CanvasRenderingContext2D, cell: Cell, mitos: boolean[], d
   const { x, y, r } = cell;
   const f = mitos.length ? fitness(mitos) : 1;
   circle(ctx, x, y, r);
-  ctx.fillStyle = f > 0.7 ? COL.host : f > 0.4 ? WEAK : SICK;
-  ctx.fill();
-  ctx.strokeStyle = f > 0.4 ? COL.hostEdge : COL.dead;
-  ctx.lineWidth = 1.6;
-  ctx.stroke();
+  if (r >= 30) hostSurface(ctx, x, y, r);
+  else {
+    ctx.fillStyle = f > 0.7 ? COL.host : f > 0.4 ? WEAK : SICK;
+    ctx.fill();
+    ctx.strokeStyle = f > 0.4 ? COL.hostEdge : COL.dead;
+    ctx.lineWidth = 1.6; ctx.stroke();
+  }
   mitos.forEach((red, k) => {
     const p = position(cell, k);
     rod(ctx, p.x, p.y, r, p.angle, red);

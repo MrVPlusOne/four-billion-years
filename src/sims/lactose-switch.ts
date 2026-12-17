@@ -1,10 +1,34 @@
 import { tr } from "../i18n";
-import { animate, arrow, C, circle, easeInOut, label, playButton, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { animate, arrow, C, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, stage } from "./lib";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.42, 300, draw, 0.74);
+  const s = stage(host, 0.46, 330, draw, 0.81);
+  // A few shaded, overlapping domains give each protein a distinct silhouette.
+  const domain = (color: string) => {
+    const g = s.ctx.createRadialGradient(-0.32, -0.45, 0.05, 0, 0, 1);
+    g.addColorStop(0, mix(color, C.card, 0.67)); g.addColorStop(0.62, color);
+    g.addColorStop(1, mix(color, C.ink, 0.32));
+    return g;
+  };
+  const helper = domain(C.membrane), repressor = domain(C.selfish), polymerase = domain(C.machine);
+  function lobe(x: number, y: number, rx: number, ry: number, paint: CanvasGradient) {
+    const { ctx } = s;
+    ctx.save(); ctx.translate(x, y); ctx.scale(rx, ry);
+    circle(ctx, 0, 0, 1); ctx.fillStyle = paint; ctx.fill(); ctx.restore();
+  }
+  const helix = new Path2D(), back = new Path2D(), pairs = new Path2D();
+  // One repeating turn, with the strand in front swapping every half turn.
+  for (let i = 0; i < 2; i++) {
+    const x = i * 28;
+    helix.moveTo(x, 0); helix.bezierCurveTo(x + 8, -11, x + 20, -11, x + 28, 0);
+    back.moveTo(x, 0); back.bezierCurveTo(x + 8, 11, x + 20, 11, x + 28, 0);
+    for (let j = 1; j < 6; j++) {
+      const d = 8 * Math.sin(j * Math.PI / 6);
+      pairs.moveTo(x + 28 * j / 6, -d); pairs.lineTo(x + 28 * j / 6, d);
+    }
+  }
   const ctl = row(host);
   const play = playButton(ctl, true);
   let lactose = false, glucose = false, unbound = 0, away = 0, progress = -1, wait = 0;
@@ -29,41 +53,38 @@ export function mount(el: HTMLElement): void {
   }
   function draw() {
     const { ctx, w, h } = s;
-    const y = h * 0.61, gate = w * 0.365, end = w - 26;
+    const y = h * 0.61, gate = w * 0.365, end = w - 39;
     ctx.fillStyle = C.water;
     ctx.fillRect(0, 0, w, h);
     ctx.lineCap = ctx.lineJoin = "round";
     const names = { align: "center", size: 13, weight: 600, halo: C.water } as const;
     label(ctx, tr("细菌 DNA", "Bacterial DNA"), w * 0.18, h - 22, names);
     label(ctx, tr("分解乳糖所需的基因", "Lactose-use genes"), w * 0.71, h - 22, names);
-    // Three adjacent genes share a single entrance. Keep the ladder visible through them.
-    ctx.fillStyle = C.card;
-    ctx.fillRect(14, y - 6, w - 28, 12);
-    const span = (end - w * 0.48) / 3;
+    // Separate the three gene arrows from the helical strand above them.
+    const span = (w * 0.52 - 14) / 3;
     for (let i = 0; i < 3; i++) {
       const x = w * 0.48 + span * i;
-      ctx.fillStyle = C.dead;
-      ctx.beginPath();
-      ctx.moveTo(x, y - 8); ctx.lineTo(x + span - 8, y - 8); ctx.lineTo(x + span - 2, y);
-      ctx.lineTo(x + span - 8, y + 8); ctx.lineTo(x, y + 8); ctx.fill();
+      ctx.fillStyle = C.machine; ctx.beginPath();
+      ctx.moveTo(x, y + 20); ctx.lineTo(x + span - 9, y + 20); ctx.lineTo(x + span - 3, y + 24);
+      ctx.lineTo(x + span - 9, y + 28); ctx.lineTo(x, y + 28); ctx.fill();
     }
-    ctx.strokeStyle = C.inkSoft;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    for (const dy of [-6, 6]) {
-      ctx.moveTo(14, y + dy); ctx.lineTo(w - 14, y + dy);
+    const turns = Math.round((w - 28) / 56);
+    ctx.save(); ctx.translate(14, y); ctx.scale((w - 28) / (turns * 56), 1);
+    for (let i = 0; i < turns; i++) {
+      ctx.lineWidth = 1.4; ctx.strokeStyle = C.machine; ctx.stroke(pairs);
+      ctx.lineWidth = 3; ctx.stroke(back);
+      ctx.strokeStyle = C.inkSoft; ctx.stroke(helix);
+      ctx.translate(56, 0);
     }
-    for (let x = 16; x < w - 14; x += 8) {
-      ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 5);
-    }
-    ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(gate, y + 14); ctx.lineTo(gate, y + 24); ctx.stroke();
     arrow(ctx, gate, y + 24, gate + 20, y + 24);
     label(ctx, tr("入口", "Start"), gate - 6, y + 24, { align: "right", halo: false });
     function protein(x: number, lifted: number, blocker: boolean) {
       const dy = easeInOut(lifted);
-      const py = y - 21 - (y - 80) * dy;
+      const py = y - 22 - (y - 86) * dy;
       ctx.fillStyle = blocker ? C.selfish : C.membrane;
       ctx.beginPath();
       ctx.roundRect(x - 21, y - 9, 42, 18, 4);
@@ -75,18 +96,22 @@ export function mount(el: HTMLElement): void {
         ctx.save();
         ctx.translate(x + sign * 10, py);
         ctx.rotate(-sign * (blocker ? dy * 0.55 : 0.24));
-        ctx.beginPath();
-        ctx.roundRect(-10, -13, 20, 26, blocker ? 6 : 10);
-        ctx.roundRect(-6, 6, 12, 15, 4);
-        ctx.fill();
+        const paint = blocker ? repressor : helper;
+        lobe(sign * 2, 2, 12, 14, paint);
+        lobe(sign * 4, -5, blocker ? 10 : 8, 9, paint);
+        lobe(-sign * 4, -7, 8, blocker ? 10 : 8, paint);
+        lobe(-sign * 2, 10, 8, 7, paint);
+        lobe(-sign * 2, 17, 7, 5, paint);
         ctx.restore();
       }
       if (blocker && dy > 0) {
-        circle(ctx, x, py - 5, 6 * dy);
-        ctx.fillStyle = C.energy; ctx.fill();
+        ctx.beginPath();
+        const r = 7 * Math.min(1, dy * 3);
+        for (let i = 0; i < 6; i++) ctx.lineTo(x + r * Math.sin(i * Math.PI / 3), py - 5 + r * Math.cos(i * Math.PI / 3));
+        ctx.closePath(); ctx.fillStyle = C.energy; ctx.fill();
         ctx.lineWidth = 1.5; ctx.strokeStyle = C.paper; ctx.stroke();
       }
-      label(ctx, blocker ? tr("路障", "Blocker") : tr("帮手", "Helper"), x, py - 26, names);
+      label(ctx, blocker ? tr("路障", "Blocker") : tr("帮手", "Helper"), x, py - 30, names);
     }
     protein(w * 0.15, away, false);
     protein(gate, unbound, true);
@@ -102,19 +127,23 @@ export function mount(el: HTMLElement): void {
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(w * 0.75, 33); ctx.lineTo(x, py - 21); ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(x, py, 20, 16, -0.35, 0, Math.PI * 2);
-    ctx.fillStyle = C.machine; ctx.fill();
-    ctx.beginPath();
-    ctx.roundRect(x - 15, py - 3, 30, 7, 4);
-    ctx.fillStyle = C.water; ctx.fill();
+    // The upper and lower jaws leave a channel for the DNA.
+    ctx.save(); ctx.translate(x, py);
+    lobe(12, -4, 15, 15, polymerase);
+    lobe(-3, -10, 18, 12, polymerase);
+    lobe(-16, -8, 11, 9, polymerase);
+    lobe(0, 12, 17, 10, polymerase);
+    lobe(16, 9, 10, 8, polymerase);
+    lobe(-12, 9, 11, 6, polymerase);
+    lobe(4, -4, 11, 7, polymerase);
+    ctx.restore();
     if (copying) {
       ctx.beginPath();
-      ctx.moveTo(x - 7, py - 5);
+      ctx.moveTo(x - 12, py - 14);
       const len = progress * Math.min(90, w * 0.26);
-      for (let d = 0; d < len; d++) ctx.lineTo(x - 7 - d * 0.8, py - 5 - d * 0.68 + 3 * Math.sin(d * 0.3));
+      for (let d = 0; d < len; d++) ctx.lineTo(x - 12 - d * 0.8, py - 14 - d * 0.65 + 3 * Math.sin((d - len) * 0.3));
       ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.stroke();
-      if (progress > 0.45) label(ctx, "RNA", x - len * 0.8 - 13, py - 20 - len * 0.68, names);
+      if (progress > 0.45) label(ctx, "RNA", x - len * 0.8 - 13, py - 27 - len * 0.65, names);
     }
   }
   update();
