@@ -2,6 +2,7 @@
 // replicators. Faster copiers leave more copies; copies are sometimes wrong.
 
 import { FONT, animate, css, lineChart, mix, playButton, randn, readout, row, segmented, stage, button } from "./lib";
+import { tr } from "../i18n";
 
 const COLS = 24;
 const ROWS = 12;
@@ -21,11 +22,11 @@ export function mount(el: HTMLElement): void {
     { label: "16×", value: 16 },
   ], 4, (v) => (speed = v));
   let mutate = true;
-  segmented(ctl, "抄写", [
-    { label: "偶尔抄错", value: true },
-    { label: "永不出错", value: false },
+  segmented(ctl, tr("抄写", "Copying"), [
+    { label: tr("偶尔抄错", "makes mistakes"), value: true },
+    { label: tr("永不出错", "never wrong"), value: false },
   ], true, (v) => (mutate = v));
-  button(ctl, "↺ 重来", () => reset());
+  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
   const out = readout(host);
 
   let rates = new Float64Array(N);
@@ -97,8 +98,8 @@ export function mount(el: HTMLElement): void {
       ymax,
       yTicks: [1, ymax],
       yFmt: (v) => `${v}×`,
-      xLabel: "代 →",
-      yLabel: "平均复制速度",
+      xLabel: tr("代 →", "generations →"),
+      yLabel: tr("平均复制速度", "average copying speed"),
     });
     ctx.font = `11px ${FONT}`;
     ctx.fillStyle = css("--muted");
@@ -107,7 +108,11 @@ export function mount(el: HTMLElement): void {
     let best = 0;
     for (let i = 0; i < N; i++) best = Math.max(best, rates[i]);
     const gen = Math.floor(events / N);
-    out.innerHTML = `第 <b>${gen}</b> 代 · 平均复制速度是开始时的 <b>${history[history.length - 1].toFixed(2)}</b> 倍 · 最快的一个 <b>${best.toFixed(1)}</b> 倍`;
+    const mean = history[history.length - 1].toFixed(2);
+    out.innerHTML = tr(
+      `第 <b>${gen}</b> 代 · 平均复制速度是开始时的 <b>${mean}</b> 倍 · 最快的一个 <b>${best.toFixed(1)}</b> 倍`,
+      `Generation <b>${gen}</b> · average copying speed <b>${mean}×</b> the start · fastest <b>${best.toFixed(1)}×</b>`,
+    );
   }
 
   animate(host, (dt) => {

@@ -2,6 +2,7 @@
 // keep hitting it. Toggle the water to see the cause.
 
 import { FONT, animate, button, css, readout, row, segmented, stage } from "./lib";
+import { tr } from "../i18n";
 
 const SMALL = 420;
 const MASS = 60;
@@ -13,12 +14,12 @@ export function mount(el: HTMLElement): void {
   const ctl = row(host);
   let showWater = false;
   segmented(ctl, "", [
-    { label: "显微镜里看到的", value: false },
-    { label: "如果能看见水分子", value: true },
+    { label: tr("显微镜里看到的", "What the microscope shows"), value: false },
+    { label: tr("如果能看见水分子", "If you could see the water molecules"), value: true },
   ], false, (v) => (showWater = v));
-  button(ctl, "擦掉轨迹", () => (trail = []));
+  button(ctl, tr("擦掉轨迹", "Clear the trail"), () => (trail = []));
   const out = readout(host);
-  out.innerHTML = "这粒东西没有任何动力，也没有被风吹，却一刻不停地乱颤。";
+  out.innerHTML = tr("这粒东西没有任何动力，也没有被风吹，却一刻不停地乱颤。", "Nothing powers this grain and no current pushes it, yet it never stops jittering.");
 
   // Coordinates in a 0..1 × 0..aspect box; velocities per second.
   const bx = { x: 0.5, y: 0.28, vx: 0, vy: 0, r: 0.045 };
@@ -108,7 +109,13 @@ export function mount(el: HTMLElement): void {
     ctx.font = `11px ${FONT}`;
     ctx.fillStyle = css("--muted");
     ctx.textAlign = "right";
-    ctx.fillText(showWater ? "水分子画大了上千倍，数量少了无数倍" : "一粒约一微米的小颗粒", w - 8, h - 8);
+    ctx.fillText(
+      showWater
+        ? tr("水分子画大了上千倍，数量少了无数倍", "water molecules drawn far too big and far too few")
+        : tr("一粒约一微米的小颗粒", "a grain about one micrometre across"),
+      w - 8,
+      h - 8,
+    );
   }
 
   let tick = 0;

@@ -3,6 +3,7 @@
 // survive, because a helper's catalyst stays with its own relatives.
 
 import { FONT, animate, button, css, lineChart, playButton, readout, row, segmented, stage } from "./lib";
+import { tr } from "../i18n";
 import { BAGS, FreeRiderWorld, SOUP_SIZE, generation, helperShare, makeFreeRider, meanRate, totalHelperShare, SPLIT_AT } from "./freerider-model";
 
 const GREEN = "#3d8b5a";
@@ -17,17 +18,17 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   const locked = opts.membrane === "locked";
   let bags = false;
   if (locked) {
-    const b = button(ctl, "🔒 加一层膜（下一集解锁）", () => {});
+    const b = button(ctl, tr("🔒 加一层膜（下一集解锁）", "🔒 Add a membrane (unlocks next episode)"), () => {});
     b.disabled = true;
   } else
     segmented(ctl, "", [
-      { label: "敞开的水", value: false },
-      { label: "装进小泡", value: true },
+      { label: tr("敞开的水", "Open water"), value: false },
+      { label: tr("装进小泡", "In little bubbles"), value: true },
     ], false, (v) => {
       bags = v;
       reset();
     });
-  button(ctl, "↺ 重来", () => reset());
+  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
   const out = readout(host);
 
   let w: FreeRiderWorld = makeFreeRider(false);
@@ -80,12 +81,17 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     else drawBags(ctx, pond);
     const cx = W - chartW;
     lineChart(ctx, { x: cx + 10, y: 26, w: chartW - 16, h: H * 0.36 }, [{ data: shareHist, color: GREEN }], {
-      xmax: 300, ymin: 0, ymax: 1, yTicks: [0, 1], yFmt: (v) => `${v * 100}%`, yLabel: "帮手占的比例",
+      xmax: 300, ymin: 0, ymax: 1, yTicks: [0, 1], yFmt: (v) => `${v * 100}%`, yLabel: tr("帮手占的比例", "share of helpers"),
     });
     lineChart(ctx, { x: cx + 10, y: H * 0.36 + 70, w: chartW - 16, h: H * 0.36 }, [{ data: rateHist, color: css("--gold") }], {
-      xmax: 300, ymin: 0, ymax: 4, yTicks: [1, 2, 3], yFmt: (v) => `${v}×`, yLabel: "大家的平均复制速度", xLabel: "代 →",
+      xmax: 300, ymin: 0, ymax: 4, yTicks: [1, 2, 3], yFmt: (v) => `${v}×`, yLabel: tr("大家的平均复制速度", "average speed"), xLabel: tr("代 →", "generations →"),
     });
-    out.innerHTML = `第 <b>${w.generation}</b> 代 · 帮手占 <b>${Math.round(f * 100)}%</b> · 平均复制速度 <b>${meanRate(w).toFixed(2)}</b> 倍`;
+    const pct = Math.round(f * 100);
+    const rate = meanRate(w).toFixed(2);
+    out.innerHTML = tr(
+      `第 <b>${w.generation}</b> 代 · 帮手占 <b>${pct}%</b> · 平均复制速度 <b>${rate}</b> 倍`,
+      `Generation <b>${w.generation}</b> · helpers <b>${pct}%</b> · average copying speed <b>${rate}×</b>`,
+    );
   }
 
   function drawSoup(ctx: CanvasRenderingContext2D, r: { x: number; y: number; w: number; h: number }, f: number) {
@@ -95,7 +101,12 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     ctx.font = `12px ${FONT}`;
     ctx.fillStyle = css("--muted");
     ctx.textAlign = "left";
-    ctx.fillText(`水里的催化剂：${f > 0.66 ? "很浓" : f > 0.33 ? "变淡了" : f > 0.05 ? "几乎没了" : "没有了"}`, r.x + 12, r.y + 20);
+    const level = f > 0.66 ? 0 : f > 0.33 ? 1 : f > 0.05 ? 2 : 3;
+    ctx.fillText(
+      tr(`水里的催化剂：${["很浓", "变淡了", "几乎没了", "没有了"][level]}`, `Catalyst in the water: ${["plenty", "thinning", "almost gone", "none"][level]}`),
+      r.x + 12,
+      r.y + 20,
+    );
     for (let i = 0; i < SOUP_SIZE; i++) {
       px[i] = clamp01(px[i] + (Math.random() - 0.5) * 0.004);
       py[i] = clamp01(py[i] + (Math.random() - 0.5) * 0.004);

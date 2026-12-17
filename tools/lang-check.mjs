@@ -1,0 +1,112 @@
+// Checks the language switch: the switch works from the home page and keeps
+// the reader's place in an episode, the English pages contain no Chinese
+// (beyond the switch's own label), and every figure mounts in English.
+// node tools/lang-check.mjs [outDir]
+import { chromium } from "playwright";
+import { resolve } from "node:path";
+
+const out = process.argv[2] ?? "shots";
+const url = `file://${resolve("dist/index.html")}`;
+const CJK = /[一-鿿]/;
+const browser = await chromium.launch();
+const errors = [];
+
+async function open(viewport, extra = {}) {
+  const ctx = await browser.newContext({ viewport, ...extra });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  return page;
+}
+
+/** Reveals every bet and scrolls through so lazy figures mount and draw. */
+async function exercise(page) {
+  for (const b of await page.$$(".bet")) {
+    const opt = await b.$(".bet-opt");
+    await opt.scrollIntoViewIfNeeded();
+    await opt.click();
+  }
+  const h = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < h; y += 600) {
+    await page.evaluate((y) => window.scrollTo(0, y), y);
+    await page.waitForTimeout(120);
+  }
+  await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+}
+
+/** Visible text with Chinese in it, outside the switch button. */
+async function chineseLeft(page) {
+  return page.evaluate((src) => {
+    const re = new RegExp(src);
+    const hits = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n.parentElement.closest(".lang-switch")) continue;
+      if (re.test(n.textContent)) hits.push(n.textContent.trim().slice(0, 60));
+    }
+    for (const el of document.querySelectorAll("[data-note],[aria-label],[title]"))
+      for (const a of ["data-note", "aria-label", "title"]) if (re.test(el.getAttribute(a) ?? "") && !el.closest(".lang-switch")) hits.push(`${a}: ${el.getAttribute(a).slice(0, 60)}`);
+    return hits;
+  }, CJK.source);
+}
+
+const desk = await open({ width: 1280, height: 900 });
+await desk.goto(url);
+await desk.waitForTimeout(300);
+await desk.click(".lang-switch");
+await desk.waitForTimeout(200);
+console.log("home h1 after switch:", await desk.textContent("h1"), "| html lang:", await desk.evaluate(() => document.documentElement.lang));
+console.log("home leftovers:", await chineseLeft(desk));
+await desk.screenshot({ path: `${out}/en-home.png` });
+
+for (const n of [1, 2]) {
+  await desk.goto(`${url}#/ep/${n}`);
+  await desk.waitForTimeout(300);
+  await exercise(desk);
+  const left = await chineseLeft(desk);
+  const sims = await desk.$$eval("[data-sim]", (els) => els.map((e) => `${e.dataset.sim}:${e.querySelector("canvas,svg") ? "ok" : "MISSING"}`));
+  console.log(`ep${n} leftovers (${left.length}):`, left.slice(0, 12));
+  console.log(`ep${n} figures:`, sims.join(" "));
+}
+
+// Place keeping: switch back to Chinese halfway through episode 1 act 3.
+await desk.goto(`${url}#/ep/1`);
+await desk.waitForTimeout(300);
+await exercise(desk);
+await desk.evaluate(() => document.getElementById("a3").scrollIntoView());
+await desk.evaluate(() => window.scrollBy(0, 400));
+await desk.waitForTimeout(200);
+const before = await desk.evaluate(() => document.elementFromPoint(640, innerHeight * 0.4)?.closest(".act")?.id);
+await desk.click(".tb-lang");
+await desk.waitForTimeout(400);
+const after = await desk.evaluate(() => document.elementFromPoint(640, innerHeight * 0.4)?.closest(".act")?.id);
+console.log("act before/after switching to Chinese:", before, after, "| title:", await desk.textContent(".tb-ep"));
+
+// Phone width, English.
+const phone = await open({ width: 390, height: 844 }, { deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await phone.goto(url);
+await phone.evaluate(() => {
+  localStorage.setItem("bio.lang", "en");
+  // Bets already placed, so figures inside reveals are showing.
+  const all = (ids) => JSON.stringify(Object.fromEntries(ids.map((id) => [id, 0])));
+  localStorage.setItem("bio.bets.1", all(["octopus", "growth", "noerror", "threshold", "length", "drift", "landscape", "genome", "freerider"]));
+  localStorage.setItem("bio.bets.2", all(["hits", "meter", "lump", "lipid", "bags"]));
+});
+for (const [hash, sel, name] of [
+  ["", null, "en-phone-home"],
+  ["#/ep/1", ".retina", "en-phone-retina"],
+  ["#/ep/1", '[data-sim="threshold"]', "en-phone-threshold"],
+  ["#/ep/2", '[data-sim="assembly"]', "en-phone-assembly"],
+  ["#/ep/2", '[data-sim="freerider"]', "en-phone-bags"],
+]) {
+  await phone.goto(`${url}${hash}`);
+  await phone.waitForTimeout(300);
+  if (sel) {
+    await phone.locator(sel).first().scrollIntoViewIfNeeded();
+    await phone.evaluate(() => window.scrollBy(0, -80));
+    await phone.waitForTimeout(600);
+  }
+  await phone.screenshot({ path: `${out}/${name}.png` });
+}
+console.log("errors:", errors.length, errors.slice(0, 5));
+await browser.close();

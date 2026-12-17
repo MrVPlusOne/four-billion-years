@@ -2,7 +2,11 @@ import "./styles.css";
 import type { Caveat, Episode } from "./content/types";
 import { PLAN } from "./content/types";
 import { ep1 } from "./content/ep1";
+import { ep1En } from "./content/ep1-en";
 import { ep2 } from "./content/ep2";
+import { ep2En } from "./content/ep2-en";
+import { COURSE, HOME } from "./content/home";
+import { lang, setLang, tr } from "./i18n";
 import { courseMap, episodeList } from "./content/map";
 import * as assembly from "./sims/assembly";
 import * as blindspot from "./sims/blindspot";
@@ -16,7 +20,7 @@ import * as oxygen from "./sims/oxygen";
 import * as pool from "./sims/pool";
 import * as threshold from "./sims/threshold";
 
-const EPISODES: Episode[] = [ep1, ep2];
+const EPISODES = { zh: [ep1, ep2], en: [ep1En, ep2En] };
 const SIMS: Record<string, { mount: (el: HTMLElement, data: DOMStringMap) => void }> = {
   assembly,
   blindspot,
@@ -30,10 +34,16 @@ const SIMS: Record<string, { mount: (el: HTMLElement, data: DOMStringMap) => voi
   pool,
   threshold,
 };
-const COURSE = "四十亿年";
-const CAVEAT_CLASS: Record<Caveat["kind"], string> = { 假说: "hypo", 有争议: "debated", 主流解释: "main", 估计: "est", 简化: "simple" };
-const ORDINAL = ["开场", "第一幕", "第二幕", "第三幕", "第四幕", "第五幕", "第六幕"];
-const EP_NAME = ["", "第一集", "第二集", "第三集", "第四集", "第五集", "第六集", "第七集", "第八集", "第九集", "第十集", "第十一集", "第十二集", "第十三集"];
+const CAVEAT_LABEL: Record<Caveat["kind"], [string, string]> = {
+  hypothesis: ["假说", "hypothesis"],
+  debated: ["有争议", "debated"],
+  mainstream: ["主流解释", "mainstream view"],
+  estimate: ["估计", "estimate"],
+  simplified: ["简化", "simplified"],
+};
+const ZH_NUM = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三"];
+const epName = (n: number) => tr(`第${ZH_NUM[n]}集`, `Episode ${n}`);
+const episodes = () => EPISODES[lang()];
 
 // ---------- saved state ----------
 
@@ -62,7 +72,7 @@ const app = document.getElementById("app")!;
 
 function route(): void {
   const m = location.hash.match(/^#\/ep\/(\d+)/);
-  const ep = m ? EPISODES.find((e) => e.number === Number(m[1])) : undefined;
+  const ep = m ? episodes().find((e) => e.number === Number(m[1])) : undefined;
   window.scrollTo(0, 0);
   document.querySelector(".resume")?.remove();
   if (ep) renderEpisode(ep);
@@ -70,24 +80,21 @@ function route(): void {
 }
 
 function renderHome(): void {
-  document.title = `${COURSE} · 一门从第一性原理讲起的生物课`;
-  const available = new Set(EPISODES.map((e) => e.number));
+  const l = lang();
+  document.title = `${COURSE[l]} · ${HOME[l].kicker}`;
+  const eps = episodes();
+  const available = new Set(eps.map((e) => e.number));
   const done = doneSet();
-  const next = EPISODES.find((e) => !done.has(e.number)) ?? EPISODES[0];
+  const next = eps.find((e) => !done.has(e.number)) ?? eps[0];
   app.innerHTML = `
+${langSwitch("home-lang")}
 <main class="home">
   <header class="home-hero">
-    <div class="kicker">一门从第一性原理讲起的生物课</div>
-    <h1>${COURSE}</h1>
-    <p class="lede">你的眼睛里有一个洞，你却从没发现过。你每天造出的能量分子，加起来和你的体重一样重。你身上将近一半的 DNA，是一些只会复制自己的“寄生者”留下的。生物学里满是这样的怪事。中学课本让我们一条条背下来；这门课想讲清楚，它们为什么会是这样。</p>
-    <p class="lede">答案藏在一条线上。大约四十亿年前，地球上出现了第一个会复制自己的东西。之后的一切，细胞、呼吸、DNA、性、身体、免疫、癌症，都是沿着这条线一步步长出来的：每一步都受物理和化学的约束，也都留着历史的痕迹。顺着这条线走一遍，零散的知识点会自己归位。</p>
-    <ul class="home-points">
-      <li><b>像追剧一样连着看。</b>13 集，每集 40 到 60 分钟，每一集都接着上一集留下的问题往下走。</li>
-      <li><b>自己动手。</b>每一集都有能亲手试的小实验和可以拖动的模拟。先猜一猜，再看结果。</li>
-      <li><b>不用背。</b>讲的是“为什么”。名词只在需要时出现，指上去就有解释。</li>
-    </ul>
-    <a class="btn btn-primary btn-big" href="#/ep/${next.number}">${done.size ? "接着看" : "从这里开始"}：${EP_NAME[next.number]} · ${next.title}</a>
-    <div class="home-meta">写给学过中学理科、生物却早已忘光的人。现在可以看前两集。</div>
+    <div class="kicker">${HOME[l].kicker}</div>
+    <h1>${COURSE[l]}</h1>
+    ${HOME[l].intro}
+    <a class="btn btn-primary btn-big" href="#/ep/${next.number}">${done.size ? tr("接着看", "Continue") : tr("从这里开始", "Start here")}${tr("：", ": ")}${epName(next.number)} · ${next.title}</a>
+    <div class="home-meta">${HOME[l].meta}</div>
   </header>
   <section class="home-map">
     ${courseMap(available, done)}
@@ -97,29 +104,33 @@ function renderHome(): void {
 }
 
 function renderEpisode(ep: Episode): void {
-  document.title = `${EP_NAME[ep.number]} · ${ep.title} · ${COURSE}`;
+  const l = lang();
+  document.title = `${epName(ep.number)} · ${ep.title} · ${COURSE[l]}`;
   const sections = [ep.opening, ...ep.acts, ep.ending];
-  const label = (i: number) => (i === 0 ? "开场" : i === sections.length - 1 ? "尾声" : ORDINAL[i]);
+  const label = (i: number) =>
+    i === 0 ? tr("开场", "Opening") : i === sections.length - 1 ? tr("尾声", "Ending") : tr(`第${ZH_NUM[i]}幕`, `Act ${i}`);
   const nextPlan = PLAN.find((p) => p.number === ep.number + 1);
-  const nextEp = EPISODES.find((e) => e.number === ep.number + 1);
+  const nextEp = episodes().find((e) => e.number === ep.number + 1);
+  const nextKicker = (n: number) => `${tr("下一集", "Next")} · ${epName(n)}`;
   const nextCard = nextEp
-    ? `<a class="next-card" href="#/ep/${nextEp.number}"><span class="next-kicker">下一集 · ${EP_NAME[nextEp.number]}</span><span class="next-title">${nextEp.title}</span><span class="next-line">${nextEp.subtitle}</span><span class="next-go">继续 →</span></a>`
+    ? `<a class="next-card" href="#/ep/${nextEp.number}"><span class="next-kicker">${nextKicker(nextEp.number)}</span><span class="next-title">${nextEp.title}</span><span class="next-line">${nextEp.subtitle}</span><span class="next-go">${tr("继续", "Go on")} →</span></a>`
     : nextPlan
-      ? `<div class="next-card later"><span class="next-kicker">下一集 · ${EP_NAME[nextPlan.number]}</span><span class="next-title">${nextPlan.title}</span><span class="next-line">${nextPlan.line}</span><span class="next-go">还在制作</span></div>`
+      ? `<div class="next-card later"><span class="next-kicker">${nextKicker(nextPlan.number)}</span><span class="next-title">${nextPlan.title[l]}</span><span class="next-line">${nextPlan.line[l]}</span><span class="next-go">${tr("还在制作", "Still in the works")}</span></div>`
       : "";
   app.innerHTML = `
 <div class="topbar">
-  <a href="#/" class="tb-home" title="回到课程地图">${COURSE}</a>
-  <span class="tb-ep">${EP_NAME[ep.number]} · ${ep.title}</span>
+  <a href="#/" class="tb-home" title="${tr("回到课程地图", "Back to the course map")}">${COURSE[l]}</a>
+  <span class="tb-ep">${epName(ep.number)} · ${ep.title}</span>
   <nav class="tb-acts">${sections.map((s, i) => `<a href="#a${i}" data-i="${i}" title="${label(i)} · ${s.title}"></a>`).join("")}</nav>
+  ${langSwitch("tb-lang")}
   <div class="tb-progress"><div></div></div>
 </div>
 <main class="episode">
   <header class="ep-hero">
-    <div class="kicker">${EP_NAME[ep.number]}</div>
+    <div class="kicker">${epName(ep.number)}</div>
     <h1>${ep.title}</h1>
     <div class="ep-sub">${ep.subtitle}</div>
-    <div class="ep-meta">约 ${ep.minutes} 分钟 · 带下划线的词，指上去（手机上点一下）就能看到解释</div>
+    <div class="ep-meta">${tr(`约 ${ep.minutes} 分钟 · 带下划线的词，指上去（手机上点一下）就能看到解释`, `About ${ep.minutes} minutes · Point at an underlined word (or tap it on a phone) to see what it means`)}</div>
   </header>
   ${sections
     .map(
@@ -130,19 +141,47 @@ function renderEpisode(ep: Episode): void {
     )
     .join("")}
   <section class="ep-close">
-    <div class="keep"><div class="keep-label">如果这一集只留下一句话</div><p>${ep.keep}</p></div>
-    <details class="refs"><summary>出处，以及哪些地方要打个问号</summary>
-      <h3>哪些地方要打个问号</h3>
-      <ul class="caveats">${ep.caveats.map((c) => `<li><span class="cv cv-${CAVEAT_CLASS[c.kind]}">${c.kind}</span>${c.text}</li>`).join("")}</ul>
-      <h3>参考文献</h3>
+    <div class="keep"><div class="keep-label">${tr("如果这一集只留下一句话", "If you keep one sentence from this episode")}</div><p>${ep.keep}</p></div>
+    <details class="refs"><summary>${tr("出处，以及哪些地方要打个问号", "Sources, and where to add a question mark")}</summary>
+      <h3>${tr("哪些地方要打个问号", "Where to add a question mark")}</h3>
+      <ul class="caveats">${ep.caveats.map((c) => `<li><span class="cv cv-${c.kind}">${tr(...CAVEAT_LABEL[c.kind])}</span>${c.text}</li>`).join("")}</ul>
+      <h3>${tr("参考文献", "References")}</h3>
       <ol class="sources">${ep.sources.map((r) => `<li>${r}</li>`).join("")}</ol>
     </details>
     ${nextCard}
-    <a class="back-map" href="#/">← 回到课程地图</a>
+    <a class="back-map" href="#/">← ${tr("回到课程地图", "Back to the course map")}</a>
   </section>
 </main>`;
   wireEpisode(ep);
 }
+
+// ---------- language ----------
+
+/** A button that switches to the other language. */
+function langSwitch(cls: string): string {
+  return `<button type="button" class="lang-switch ${cls}" lang="${tr("en", "zh-CN")}" title="${tr("Read in English", "切换到中文")}">${tr("EN", "中文")}</button>`;
+}
+
+/**
+ * Re-renders the page in the other language and keeps the reader's place:
+ * the same act, the same fraction of the way through it.
+ */
+function switchLang(): void {
+  const acts = [...app.querySelectorAll<HTMLElement>(".act")];
+  const here = acts.filter((a) => a.getBoundingClientRect().top < innerHeight * 0.4).pop();
+  const r = here?.getBoundingClientRect();
+  const frac = r ? (innerHeight * 0.4 - r.top) / r.height : 0;
+  setLang(lang() === "zh" ? "en" : "zh");
+  route();
+  const act = here && document.getElementById(here.id);
+  if (!act) return;
+  const r2 = act.getBoundingClientRect();
+  window.scrollTo(0, scrollY + r2.top + frac * r2.height - innerHeight * 0.4);
+}
+
+document.addEventListener("click", (e) => {
+  if ((e.target as HTMLElement).closest?.(".lang-switch")) switchLang();
+});
 
 // ---------- behaviour ----------
 
@@ -166,11 +205,11 @@ function wireEpisode(ep: Episode): void {
       document.getElementById(`a${a.dataset.i}`)?.scrollIntoView({ behavior: "smooth" });
     }),
   );
-  const saved = store.get<number>(`scroll.${ep.number}`, 0);
+  const saved = store.get<number>(`scroll.${lang()}.${ep.number}`, 0);
   if (saved > 200) {
     const resume = document.createElement("button");
     resume.className = "resume";
-    resume.textContent = "回到上次看到的地方 ↓";
+    resume.textContent = tr("回到上次看到的地方 ↓", "Back to where you left off ↓");
     resume.addEventListener("click", () => {
       window.scrollTo({ top: saved, behavior: "smooth" });
       resume.remove();
@@ -219,7 +258,7 @@ function mountSimsLazily(root: HTMLElement): void {
           s.mount(el, el.dataset);
         } catch (err) {
           console.error(`figure ${el.dataset.sim} failed`, err);
-          el.insertAdjacentHTML("afterbegin", `<div class="sim-error">这个图出了点问题，跳过它也不影响往下读。</div>`);
+          el.insertAdjacentHTML("afterbegin", `<div class="sim-error">${tr("这个图出了点问题，跳过它也不影响往下读。", "Something went wrong with this figure. You can skip it and keep reading.")}</div>`);
         }
       }
     },
@@ -249,7 +288,7 @@ function wireProgress(ep: Episode): void {
       d.classList.toggle("past", i < cur);
     });
     clearTimeout(saveTimer);
-    saveTimer = window.setTimeout(() => store.set(`scroll.${ep.number}`, Math.round(scrollY)), 400);
+    saveTimer = window.setTimeout(() => store.set(`scroll.${lang()}.${ep.number}`, Math.round(scrollY)), 400);
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
