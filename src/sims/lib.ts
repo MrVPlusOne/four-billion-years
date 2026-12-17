@@ -25,6 +25,10 @@ export interface Stage {
 export function stage(parent: HTMLElement, aspect: number, maxH = 520, onResize?: () => void, narrowAspect?: number): Stage {
   const canvas = document.createElement("canvas");
   canvas.className = "sim-canvas";
+  // Screen readers get the figure's caption as the picture's description.
+  canvas.setAttribute("role", "img");
+  const caption = parent.closest("figure")?.querySelector("figcaption")?.textContent?.trim();
+  if (caption) canvas.setAttribute("aria-label", caption);
   parent.appendChild(canvas);
   const ctx = canvas.getContext("2d")!;
   const s: Stage = { canvas, ctx, w: 0, h: 0 };
@@ -309,6 +313,130 @@ export function lineChart(
 export function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
+}
+
+// ---------- shared drawing pieces (docs/VISUAL-STYLE.md) ----------
+
+export interface LabelOpts {
+  size?: number;
+  weight?: 400 | 600 | 700;
+  color?: string;
+  align?: CanvasTextAlign;
+  baseline?: CanvasTextBaseline;
+  /** Draw a paper-coloured halo behind the text so it stays readable over lines and dots. */
+  halo?: string | false;
+}
+
+/** A text label in the course's type: 12 px ink by default, with a halo over busy drawings. */
+export function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, o: LabelOpts = {}): number {
+  ctx.save();
+  ctx.font = `${o.weight ?? 400} ${o.size ?? 12}px ${FONT}`;
+  ctx.textAlign = o.align ?? "left";
+  ctx.textBaseline = o.baseline ?? "middle";
+  if (o.halo !== false) {
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = o.halo ?? C.paper;
+    ctx.strokeText(text, x, y);
+  }
+  ctx.fillStyle = o.color ?? C.ink;
+  ctx.fillText(text, x, y);
+  const w = ctx.measureText(text).width;
+  ctx.restore();
+  return w;
+}
+
+/** A 1.5 px arrow from (x1, y1) to (x2, y2) with a small open head. */
+export function arrow(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number, color: string = C.inkSoft, width = 1.5): void {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  const head = 4 + width * 2;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.moveTo(x2 - head * Math.cos(a - 0.45), y2 - head * Math.sin(a - 0.45));
+  ctx.lineTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(a + 0.45), y2 - head * Math.sin(a + 0.45));
+  ctx.stroke();
+  ctx.restore();
+}
+
+export interface LegendItem {
+  color: string;
+  label: string;
+  /** How the swatch is drawn: a dot (default), a short line, or a small square. */
+  shape?: "dot" | "line" | "square";
+}
+
+/**
+ * A one-line legend that wraps to more lines when it runs out of width. Draws from
+ * (x, y) (the middle of the first line) and returns the total height used, so the
+ * figure can place its drawing below it.
+ */
+export function legend(ctx: CanvasRenderingContext2D, items: LegendItem[], x: number, y: number, maxW: number, size = 12): number {
+  ctx.save();
+  ctx.font = `${size}px ${FONT}`;
+  const lineH = size + 8;
+  let cx = x;
+  let cy = y;
+  for (const it of items) {
+    const w = 14 + ctx.measureText(it.label).width + 16;
+    if (cx > x && cx + w - 16 > x + maxW) {
+      cx = x;
+      cy += lineH;
+    }
+    ctx.fillStyle = it.color;
+    ctx.strokeStyle = it.color;
+    if (it.shape === "line") {
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + 10, cy);
+      ctx.stroke();
+    } else if (it.shape === "square") ctx.fillRect(cx + 1, cy - 4, 8, 8);
+    else {
+      ctx.beginPath();
+      ctx.arc(cx + 5, cy, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = C.inkSoft;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(it.label, cx + 14, cy);
+    cx += w;
+  }
+  ctx.restore();
+  return cy - y + lineH;
+}
+
+/** "Step 3 of 5" in the reader's language, for a step-through's readout. */
+export function stepText(i: number, n: number): string {
+  return tr(`第 ${i} 步，共 ${n} 步`, `Step ${i} of ${n}`);
+}
+
+/** A row of n small dots with the current step filled, centred on (x, y). */
+export function stepDots(ctx: CanvasRenderingContext2D, i: number, n: number, x: number, y: number, color: string = C.inkSoft): void {
+  const gap = 12;
+  const x0 = x - ((n - 1) * gap) / 2;
+  ctx.save();
+  for (let k = 0; k < n; k++) {
+    ctx.beginPath();
+    ctx.arc(x0 + k * gap, y, k === i - 1 ? 4 : 3, 0, Math.PI * 2);
+    if (k < i) {
+      ctx.fillStyle = color;
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = C.muted;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 /** Mixes two #rrggbb colours; t = 0 gives a, t = 1 gives b. */
