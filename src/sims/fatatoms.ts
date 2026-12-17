@@ -1,64 +1,75 @@
-// Follow one carbon from a representative triglyceride, then weigh the products
-// with and without the atoms contributed by inhaled oxygen.
+// Trace one carbon, but weigh all the atoms originating in the fat.
 import { tr } from "../i18n";
-import { animate, readout, row, segmented } from "./lib";
+import { animate, arrow, C, easeInOut, label, legend, playButton, readout, reducedMotion, row, segmented } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 export function mount(el: HTMLElement) {
-  const f = molecularFigure(el, 225, tr("脂肪里的一个碳原子随二氧化碳呼出，下方比较两种称法。", "One carbon leaves fat in carbon dioxide. Below, weigh just the fat or all the products."));
-  let all = false;
-  let time = 0;
-  const out = readout(f.host);
+  const f = molecularFigure(el, 251, tr("脂肪里的一个碳原子随二氧化碳呼出。下方比较两种称法。", "One carbon leaves fat in carbon dioxide. Compare the mass with and without inhaled oxygen."));
+  const { ctx } = f;
+  ctx.canvas.style.background = C.paper;
+  const still = reducedMotion();
+  let all = false, time = still ? 1 : 0;
+  const play = playButton(row(f.host), true, on => { if (on && time === 1) time = 0; });
   segmented(row(f.host), "", [
-    { label: tr("只称原来的脂肪", "Weigh just the lost fat"), value: false },
-    { label: tr("连吸入的氧一起称", "Include inhaled oxygen"), value: true },
-  ], false, (value) => { all = value; tell(); f.redraw(); });
+    { label: tr("只称脂肪", "Fat alone"), value: false },
+    { label: tr("加上吸入的氧", "Include oxygen"), value: true },
+  ], false, value => { all = value; tell(); f.redraw(); });
+  const out = readout(f.host);
 
   function tell() {
     out.textContent = all
-      ? tr("10 公斤脂肪 + 约 29 公斤氧气 → 约 28 公斤二氧化碳 + 11 公斤水。", "10 kg fat + about 29 kg oxygen → about 28 kg carbon dioxide + 11 kg water.")
+      ? tr("10 公斤脂肪加上约 29 公斤氧气，变成约 28 公斤二氧化碳和 11 公斤水。", "10 kg of fat plus about 29 kg of oxygen yields roughly 28 kg of CO₂ and 11 kg of water.")
       : tr("原来的 10 公斤里，约 8.4 公斤进了二氧化碳，1.6 公斤进了水。", "Of the original 10 kg, about 8.4 kg ends up in carbon dioxide and 1.6 kg in water.");
   }
-  // The unmarked molecule is already in the breath. The traced carbon joins
-  // a second molecule, so its journey has a visible destination from the start.
-  function carbonDioxide(x: number, y: number, dx: number, dy: number, carbon: string, oxygenOpacity = 1) {
-    f.ctx.save();
-    f.ctx.globalAlpha *= oxygenOpacity;
-    f.line([[x - dx, y - dy], [x + dx, y + dy]], f.ink, 2);
-    f.dot(x - dx, y - dy, 5, f.blue);
-    f.dot(x + dx, y + dy, 5, f.blue);
-    f.ctx.restore();
-    f.dot(x, y, 5, carbon);
-  }
+  const chains = [42, 64, 86].map(y => Array.from({ length: 10 }, (_, i) => [22 + 11 * i, y + (i % 2) * 6]));
+  const route = new Path2D("M121 70 Q188 17 261 72");
+  const key = [
+    { color: f.accent, label: tr("来自脂肪", "From fat"), shape: "square" as const },
+    { color: f.blue, label: tr("来自吸入的氧", "From inhaled O₂"), shape: "square" as const },
+  ];
   tell();
   f.drawWith(() => {
-    f.text(tr("一份脂肪", "Stored fat"), 76, 15);
-    f.text(tr("呼出的气体", "In your breath"), 265, 15);
-    f.line([[29, 42], [29, 90]], f.ink, 3);
-    for (let j = 0; j < 3; j++) {
-      const y = 42 + j * 24;
-      const points = Array.from({ length: 10 }, (_, i) => [29 + 12 * i, y + (i % 2) * 5]);
-      f.line(points, f.ink, 2);
+    f.text(tr("储存的脂肪", "Stored fat"), 72, 17, 14);
+    f.text(tr("呼出的气体", "In your breath"), 269, 17, 14);
+    f.line([[22, 42], [22, 86]], f.ink, 3);
+    for (const chain of chains) {
+      f.line(chain, f.ink, 2);
+      for (const [x, y] of chain) f.dot(x, y, 2.5, f.ink);
     }
-    carbonDioxide(275, 44, 11, -4, f.ink);
-    const phase = Math.min(1, Math.max(0, (time % 4.5 - 0.6) / 2.4));
-    const x = 137 + 130 * phase;
-    const y = 71 - 22 * Math.sin(Math.PI * phase);
-    // Oxygen can exchange through body water; only the carbon is traced.
-    carbonDioxide(x, y, 11, 0, f.accent, Math.max(0, (phase - 0.65) / 0.35));
-    f.text(tr("橙点是一个碳原子", "One carbon in orange"), 86, 110);
-    f.text("CO₂", 267, 100, 14);
-    f.line([[12, 129], [328, 129]], f.pale, 1);
-    f.text(tr("二氧化碳", "Carbon dioxide"), 12, 151, 12, "left");
-    f.text(tr("水", "Water"), 12, 191, 12, "left");
-    const factor = all ? 7.3 : 24;
-    [all ? 28 : 8.4, all ? 11 : 1.6].forEach((value, i) => {
-      const y = 162 + 40 * i;
+    ctx.strokeStyle = f.accent;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 5]); ctx.stroke(route); ctx.setLineDash([]);
+    arrow(ctx, 194, 44, 209, 45, f.accent);
+    // Only carbon is traced. The oxygen atoms can exchange through body water.
+    const t = easeInOut((time - 0.1) / 0.82);
+    const x = 121 + 134 * t + 6 * t * t, y = 70 - 106 * t + 108 * t * t;
+    f.line([[275, 48], [303, 38]], f.ink, 2);
+    f.dot(275, 48, 6, C.machine); f.dot(303, 38, 6, C.machine); f.dot(289, 43, 6, f.ink);
+    ctx.globalAlpha = easeInOut((t - 0.7) / 0.3);
+    f.line([[245, 72], [277, 72]], f.ink, 2);
+    f.dot(245, 72, 7, C.machine); f.dot(277, 72, 7, C.machine);
+    ctx.globalAlpha = 1;
+    f.dot(x, y, 10, C.paper); f.dot(x, y, 8, f.accent);
+    f.text("C", x, y, 13, "center", C.card);
+    f.text(tr("追踪一个碳原子", "One carbon atom"), 85, 111, 13);
+    f.text("CO₂", 269, 111, 15);
+    f.line([[12, 130], [328, 130]], f.pale, 1.5);
+    legend(ctx, key, 13, 150, 314, 13);
+    for (let i = 0; i < 2; i++) {
+      const y = 193 + i * 39;
       const fromFat = i ? 1.6 : 8.4;
-      f.box(12, y, value * factor, 9, f.blue);
-      f.box(12, y, fromFat * factor, 9, f.accent);
-      f.text(`≈ ${value} kg`, 324, y + 4, 13, "right");
-    });
+      const value = all ? (i ? 11 : 28) : fromFat;
+      f.text(i ? tr("水", "Water") : tr("二氧化碳", "Carbon dioxide"), 13, y - 14, 13, "left");
+      f.box(13, y, 224, 10, f.pale, 2);
+      if (all) f.box(13, y, value * 8, 10, f.blue, 2);
+      f.box(13, y, fromFat * 8, 10, f.accent, 2);
+      label(ctx, `≈ ${value} kg`, 327, y + 4, { align: "right", weight: 600, size: 15 });
+    }
   });
-  animate(f.host, (dt) => { time += dt; f.redraw(); });
+  animate(f.host, dt => {
+    if (!play.isPlaying()) return;
+    time = Math.min(1, time + dt / 3.8);
+    if (time === 1) play.set(false);
+    f.redraw();
+  });
 }
