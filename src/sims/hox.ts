@@ -207,7 +207,7 @@ export function mount(el: HTMLElement): void {
     ctx.font = `11px ${FONT}`;
     ctx.fillStyle = css("--ink-soft");
     ctx.textAlign = "center";
-    const ly = y + L * 0.2;
+    const ly = y + L * 0.27;
     ctx.fillText(tr("头", "head"), head.x, ly);
     ctx.fillText(tr("胸", "thorax"), thorax[1].x, ly);
     ctx.fillText(tr("腹", "abdomen"), abdomen[4].x, ly);

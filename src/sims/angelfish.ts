@@ -7,8 +7,8 @@
 import { FONT, NARROW, animate, button, css, playButton, readout, row, stage } from "./lib";
 import { tr } from "../i18n";
 
-const START = 48;
-const END = 192;
+const START = 32;
+const END = 128;
 const DU = 1;
 const DV = 20;
 const C = 1.5;

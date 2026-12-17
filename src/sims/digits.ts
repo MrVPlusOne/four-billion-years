@@ -53,7 +53,7 @@ export function mount(el: HTMLElement): void {
       const cy = y + (Math.random() - 0.5) * step * 0.25;
       const r = Math.hypot(cx, cy);
       const ang = Math.atan2(cx, -cy);
-      const inPalm = Math.hypot(cx, (cy - 0.05) * 1.3) < 0.48;
+      const inPalm = (r < 0.5 && cy < 0.2) || (Math.abs(cx) < 0.3 && cy < 0.45);
       const inPlate = r < 1 && Math.abs(ang) < 1.2 && cy < 0.15;
       if (!inPalm && !inPlate) continue;
       let near = Infinity;

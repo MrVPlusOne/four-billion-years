@@ -115,8 +115,7 @@ export function mount(el: HTMLElement): void {
       if (lip) {
         ctx.fillText(narrow ? tr("第二个身体", "a second body") : tr("第二个身体：大多是深色细胞", "a second body: mostly dark cells"), Math.max(6, hx - a), hy + b + 18);
         ctx.fillStyle = "#8a6d2a";
-        ctx.textAlign = "right";
-        ctx.fillText(tr("浅色：移植过去的细胞", "pale: the grafted cells"), w - 6, hy + b + 36 > h - 4 ? h - 6 : hy + b + 36);
+        ctx.fillText(tr("中间浅色的细棒：移植过去的细胞", "pale rod in the middle: the grafted cells"), Math.max(6, hx - a), Math.min(h - 6, hy + b + 36));
       } else {
         ctx.fillText(tr("移植的一块只变成了一小片皮", "the graft just became a patch of skin"), Math.max(6, hx - a), hy + b + 18);
       }
