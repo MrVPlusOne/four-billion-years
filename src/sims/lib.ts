@@ -54,8 +54,12 @@ export function stage(parent: HTMLElement, aspect: number, maxH = 520, onResize?
   return s;
 }
 
-/** Calls `frame(dt)` every animation frame while `el` is on screen; dt is in seconds, capped at 0.05. */
+/**
+ * Calls `frame(dt)` every animation frame while `el` is on screen and the tab is
+ * showing; dt is in seconds, capped at 0.05.
+ */
 export function animate(el: HTMLElement, frame: (dt: number) => void): void {
+  let inView = false;
   let visible = false;
   let raf = 0;
   let last = 0;
@@ -65,13 +69,18 @@ export function animate(el: HTMLElement, frame: (dt: number) => void): void {
     frame(dt);
     raf = visible ? requestAnimationFrame(tick) : 0;
   };
-  new IntersectionObserver((entries) => {
-    visible = entries.some((e) => e.isIntersecting);
+  const update = () => {
+    visible = inView && !document.hidden;
     if (visible && !raf) {
       last = 0;
       raf = requestAnimationFrame(tick);
     }
+  };
+  new IntersectionObserver((entries) => {
+    inView = entries.some((e) => e.isIntersecting);
+    update();
   }).observe(el);
+  document.addEventListener("visibilitychange", update);
 }
 
 /** Font stack for canvas text (CSS variables do not reach canvas). */
