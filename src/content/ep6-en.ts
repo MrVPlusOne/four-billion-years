@@ -32,6 +32,20 @@ ${sim("lactose-switch", "Start with both sugars absent. Add just lactose and fol
 <p>Now look at the blue helper. When glucose is scarce, a small signal molecule usually becomes more abundant inside the bacterium. With that signal attached, the helper binds near the entrance and helps the copying enzyme settle into place. Help alone doesn't get you past a blocker. An unblocked entrance alone allows the odd start. With both conditions met, RNA after RNA starts growing.</p>
 <p>You can put any of four lunches on the table. The output is a frequency of starts on this one stretch of DNA, and nobody at the entrance has to know the whole menu. <strong>“Lactose here AND glucose scarce” is a judgement made by two proteins separately taking or leaving their seats.</strong> But it's a very obedient switch. Take away the meal and the switch follows. How can a nerve cell remember it's a nerve cell long after its first cue is gone?</p>`,
     },
+    {
+      title: "After you take your finger off",
+      html: `
+<p>Let go of a doorbell and it falls silent. Let go of the button on a retractable pen and the nib stays out. The bell follows your finger; the pen keeps a trace of that last push in the positions of its parts. Cells can keep a trace too, even though all the parts involved will eventually be replaced.</p>
+<p>Imagine two proteins, A and B. Lots of A makes it hard for the cell to make more B. Lots of B makes it hard to make more A. Here's the curious case. Give B one brief helping hand, enough to get the better of A, then walk away. Eventually every B molecule you helped into existence will be gone.</p>
+${bet("after-pulse", "After several rounds of molecular turnover, what can remain?", [
+  { label: "Equal amounts of A and B", reply: "The rules are symmetric. A push in the past can still break the symmetry of the outcome." },
+  { label: "A state with plenty of B", reply: "You called it. By holding A down, today's B makes life easier for the next crop of B." },
+  { label: "Once the original B goes, so must the memory", reply: "You've correctly predicted the fate of each molecule. A relationship can outlive every molecule that was there to begin with." },
+], `<p>If the mutual suppression is strong enough, high B and low A can sustain one another. Plenty of B keeps production of A slow. Little A leaves the gate open for fresh B. Follow the effect of an increase all the way round the loop and it comes back to reinforce itself: ${t("positive feedback", "A change that comes back round a loop and reinforces the original change.")}. Two acts of suppression can add up to encouragement.</p>`)}
+${sim("cell-toggle", "Start with low noise. Give the losing side a pulse, then take your finger off and watch the traces. Try the opposite push. The last few seconds with neither button pressed can give away which one you touched last. Turn up the noise near a crossing.")}
+<p>Cover the first half of the plot and show a friend just the end, long after your push is over. They can still guess which way you pushed. Exchange the letters A and B and the reasoning works just as well, so this little loop has two states it can hold. In 2000 Timothy Gardner, Charles Cantor and James Collins demonstrated a switch in bacteria that kept one of two states after a brief signal had passed.</p>
+<p>Think about what that means for one cell in your body. Yesterday's proteins wear out. DNA gets copied when the cell divides. A single gatekeeper can't stay on duty for years. But regulatory loops, the packaging of DNA and continuing signals from neighbours can keep the same pages in use. <strong>A cell can store a memory in a relationship that keeps itself going as the molecules change shifts.</strong> If a fully specialised cell were to take up a different trade, which shift would you try to change?</p>`,
+    },
   ],
   ending: {
     title: "The power stations moved indoors",
