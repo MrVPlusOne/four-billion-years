@@ -73,6 +73,20 @@ ${bet("copy-crease", "All the neighbours still have their original letters. What
 <p>That's the unsettling idea behind a ${t("prion", "An infectious agent whose information is carried in the form of a protein.")}. Bovine spongiform encephalopathy, or mad cow disease, belongs to this family of illnesses. The host already makes the protein. An abnormal form can have its shape copied repeatedly, with devastating consequences for brain tissue. Keep two jobs apart in your head: supplying the chain, which the host does, and handing on a particular fold, which a neighbour can do.</p>
 <p>Episode 1 set a very low bar for a replicator. A difference that can bring more copies of itself into the world has crossed it. <strong>Sometimes the piece of information that gets copied is a shape.</strong> Follow the sickle-cell story back through a family and you find an inherited version of a gene. Follow this story back and you're tracing a crease through a series of encounters. Could we recover a crease from history even after the original protein is long gone?</p>`,
     },
+    {
+      title: "Finding a bend in a family history",
+      html: `
+<p>A biologist wants the shape of a protein she's never seen, and all she has is its string of letters. You can give her one more thing. In one hand you've got ten thousand identical copies of the string from the same bacterium. In the other, a few thousand slightly different strings from distant relatives.</p>
+${bet("fold-cousins", "With nothing to read but letters, which handful is likelier to give the shape away?", [
+  { label: "Ten thousand identical copies", reply: "They'd be marvellous for catching a misprint. But each gives her exactly the same line to read." },
+  { label: "The slightly different cousins", reply: "You called it. Their working differences amount to a stack of natural experiments already done." },
+  { label: "Neither; every string is just a straight line", reply: "One line is hard to read for depth. Line the corresponding sites up underneath each other and there's a new direction to read." },
+], `<p>Choose the cousins. Imagine a narrow gap inside the folded protein. If a bulky side chain sticks into it from the left, there's room for only a small one on the right. Small on the left and large on the right could work too. The two letters are far apart along the backbone. The combinations that survived are a clue that the letters' owners once shared a very small space.</p>`)}
+${sim("fold-relatives", "Each circle stands for a side chain; size stands for the space it takes up. Cover site 7. Can you call its size just from site 2? Try placing the same bet on site 5. These relatives are invented.")}
+<p>Nothing odd about one row with a big circle next to a small one. The giveaway is what happens when you read down the page. Wherever site 2 is large in this family, site 7 is small. Site 5 follows no such rule. Selection kept whole pairs of working scissors. On paper you can read out something as local as the space between the blades.</p>
+<p>A shared ancestor can leave its spelling to a whole family, of course. Two sites can also vary together because both follow a third. Researchers compare many relatives, tease apart these effects and ask whether all the strongest contact clues can be satisfied by one plausible fold. Structure predictors such as AlphaFold draw on patterns in related sequences as well as structures already measured. Half of the 2024 Nobel Prize in Chemistry went to protein structure prediction. A picture of the folded scissors still leaves open the question of which way the blades swung into place.</p>
+<p><strong>Every working relative is a change of spelling that evolution has already tried; laid side by side, the spellings can give away a seam in three dimensions.</strong> Now consider a body in which the letters hardly vary from cell to cell. How do its cells end up with such different working machinery?</p>`,
+    },
   ],
   ending: {
     title: "A shelf full of scissors",
