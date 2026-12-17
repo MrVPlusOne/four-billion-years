@@ -14,7 +14,7 @@ export function mount(el: HTMLElement): void {
   shell.addColorStop(1, mix(C.membrane, C.water, 0.64));
   const reporters = [C.membrane, C.energy].map(color => {
     const g = s.ctx.createRadialGradient(-0.3, -0.4, 0, 0, 0, 1);
-    g.addColorStop(0, mix(C.card, color, 0.45)); g.addColorStop(0.6, color);
+    g.addColorStop(0, mix(C.paper, color, 0.45)); g.addColorStop(0.6, color);
     g.addColorStop(1, mix(color, C.ink, 0.27));
     return g;
   });
