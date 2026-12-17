@@ -19,6 +19,7 @@ ${bet("firefly", "What will the camera pick up?", [
   { label: "Light, but only in little flashes", reply: "Timing a flash takes a working light organ. What travelled here was the writing for one part." },
 ], `<p>A faintly luminous tobacco plant. Using its own materials and machinery, the plant had read the firefly's words and made working firefly luciferase. Given luciferin, oxygen and ATP, the reaction that enzyme catalyses gives off light. The writing didn't come with a tiny blinking lantern attached.</p>`)}
 <p>Back in 1978, bacteria had made the two little chains of human insulin separately. Researchers recovered the chains and put them together. The bacteria didn't grow a pancreas any more than the tobacco sprouted wings. What still worked across such distant relatives was the correspondence between groups of letters and the ingredients of a protein.</p>
+<p>All living things inherited the genetic code from a common ancestor, and nearly all still read these words the same way.</p>
 <p>Two messages can go through the same reader. Two different readers can make the same part. But before a cell can read its long message, it has to do another unlikely thing. It has to give a copy to its children.</p>`,
   },
   acts: [
