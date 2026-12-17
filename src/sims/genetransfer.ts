@@ -4,7 +4,7 @@
 // address tag, and its protein is made outside and shipped back in. The copy
 // left in the mitochondria is then spare, and is soon lost.
 
-import { C, NARROW, animate, button, circle, easeInOut as ease, label, legend, playButton, readout, row, stage } from "./lib";
+import { C, NARROW, animate, button, circle, easeInOut as ease, label, legend, mix, playButton, readout, row, stage } from "./lib";
 import { tr } from "../i18n";
 import { COL } from "./cell-kit";
 import { mito } from "./symbiosis-art";
@@ -42,6 +42,11 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.56, 440, () => draw(), 1.2);
+  const lens = s.ctx.createRadialGradient(-0.2, -0.2, 0.15, 0, 0, 1);
+  lens.addColorStop(0, C.card); lens.addColorStop(0.84, C.water);
+  lens.addColorStop(1, mix(C.membrane, C.water, 0.64));
+  const envelope = s.ctx.createLinearGradient(0, 0, 1, 1);
+  envelope.addColorStop(0, C.card); envelope.addColorStop(1, mix(COL.nucleus, C.paper, 0.32));
   const ctl = row(host);
   const play = playButton(ctl, false, onPlay);
   button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
@@ -154,12 +159,12 @@ export function mount(el: HTMLElement): void {
       { color: C.ok, label: tr("送回的蛋白质", "Protein sent back"), shape: "square" },
     ], 12, 19, w - 24);
     const nb = narrow ? { x: 16, y: 46, w: w - 32, h: h * 0.33 } : { x: 16, y: 55, w: w * 0.4, h: h - 80 };
-    ctx.fillStyle = C.paper;
-    ctx.strokeStyle = C.machine;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(nb.x, nb.y, nb.w, nb.h, 17);
-    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = C.machine; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(nb.x, nb.y, nb.w, nb.h, 17);
+    ctx.save(); ctx.translate(nb.x, nb.y); ctx.scale(nb.w, nb.h);
+    ctx.fillStyle = envelope; ctx.fill(); ctx.restore(); ctx.stroke();
+    ctx.lineWidth = 1; ctx.beginPath();
+    ctx.roundRect(nb.x + 4, nb.y + 4, nb.w - 8, nb.h - 8, 13); ctx.stroke();
     label(ctx, tr(`细胞核 · ${moved} 个基因在工作`, `Nucleus · ${moved} working genes`), nb.x + 12, nb.y + 16, { weight: 600, size: 13, halo: false });
     const rowY = (i: number) => nb.y + 28 + (i + 0.5) * ((nb.h - 36) / ROWS);
     // Compress crowded chromosomes rather than clipping older insertions.
@@ -184,11 +189,23 @@ export function mount(el: HTMLElement): void {
     const g = narrow ? { x: w / 2, y: nb.y + nb.h + (h - nb.y - nb.h) * 0.52, r: Math.min(w * 0.18, (h - nb.y - nb.h) * 0.28) } : { x: w * 0.74, y: h * 0.55, r: Math.min(w * 0.126, h * 0.25) };
     const ml = Math.max(30, g.r * 0.68);
     const mpos = MITOS.map((m) => ({ x: g.x + m.x * g.r * (narrow ? 1.85 : 1.6), y: g.y + m.y * g.r * 1.05, a: m.a }));
+    // The fan links a single DNA loop to the enlarged ring. Anchor it on
+    // the right so it does not cross the usual return path of the proteins.
+    const source = mpos[3];
+    ctx.beginPath(); ctx.moveTo(source.x, source.y);
+    ctx.lineTo(g.x, g.y + g.r); ctx.lineTo(g.x + g.r, g.y); ctx.closePath();
+    ctx.fillStyle = C.membrane; ctx.globalAlpha = 0.12; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.save(); ctx.translate(g.x, g.y); ctx.scale(g.r, g.r);
+    circle(ctx, 0, 0, 1.07); ctx.fillStyle = lens; ctx.fill(); ctx.restore();
     mpos.forEach((m, i) => {
       const b = broke.find((x) => x.mito === i);
       ctx.save();
       if (b) {
-        ctx.globalAlpha = 0.4 + 0.6 * ease(b.t / 0.7);
+        const u = ease(b.t / 0.7);
+        ctx.globalAlpha = 1 - u;
+        circle(ctx, m.x, m.y, ml * (0.5 + u * 0.25));
+        ctx.strokeStyle = C.machine; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.globalAlpha = 0.4 + 0.6 * u;
       }
       mito(ctx, m.x, m.y, ml, ml * 0.48, m.a, 0, true);
       ctx.restore();
@@ -211,9 +228,9 @@ export function mount(el: HTMLElement): void {
       ctx.globalAlpha = 1;
     });
     const left = living();
-    label(ctx, String(left), g.x, g.y - 14, { align: "center", weight: 600, size: 16, halo: C.water });
-    label(ctx, tr("线粒体基因", "mitochondrial"), g.x, g.y + 4, { align: "center", halo: C.water });
-    label(ctx, tr("放大图", "genes · zoom"), g.x, g.y + 20, { align: "center", halo: C.water });
+    label(ctx, String(left), g.x, g.y - 14, { align: "center", weight: 600, size: 16, halo: false });
+    label(ctx, tr("线粒体基因", "mitochondrial"), g.x, g.y + 4, { align: "center", halo: false });
+    label(ctx, tr("放大图", "genes · zoom"), g.x, g.y + 20, { align: "center", halo: false });
 
     // DNA pieces drifting from a broken mitochondrion to a chromosome.
     for (const f of flights) {
