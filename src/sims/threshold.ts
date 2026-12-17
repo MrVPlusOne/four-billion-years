@@ -59,6 +59,12 @@ export function mount(el: HTMLElement): void {
       reset();
     },
   });
+  // Keep both scales side by side, with each value directly above its track.
+  for (const field of ctl.querySelectorAll<HTMLElement>(".slider")) {
+    field.style.cssText = "display:grid;grid-template-columns:1fr auto;gap:0 4px;flex:1 1 140px";
+    field.querySelector("input")!.style.cssText = "grid-column:1/-1;grid-row:2;width:100%;margin:0";
+    field.querySelector<HTMLElement>(".slider-value")!.style.minWidth = "0";
+  }
   const out = readout(host);
 
   const isMaster = (k: number) => {
@@ -105,7 +111,7 @@ export function mount(el: HTMLElement): void {
     const wide = w >= 520;
     const blocks = Math.ceil(L / Math.floor((w - 46) / 12));
     const cols = Math.ceil(L / blocks);
-    const shown = blocks === 1 ? (wide ? 10 : 8) : 4;
+    const shown = blocks === 1 ? (wide ? 10 : 8) : Math.min(4, Math.floor(((h - 143) / blocks - 23) / 13) - 1);
     const dx = Math.min(36, (w - 46) / cols);
     const panel = (h - 143) / blocks;
     const dy = (panel - 23) / (shown + 1);

@@ -13,6 +13,7 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   el.prepend(host);
   const s = stage(host, 0.7, 560, draw, 0.78);
   const ctl = row(host);
+  ctl.style.columnGap = "10px";
   const play = playButton(ctl, true);
   let mode: AssemblyMode = opts.start === "lipid" ? "lipid" : "oil";
   let world = makeWorld(mode, COUNTS[mode], W, H, 0.7);
@@ -30,27 +31,37 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     poke = null;
     refresh();
   }).setAttribute("aria-label", tr("重新撒开", "Scatter again"));
-  const vesicle = button(ctl, tr("直接摆成一个小泡", "Arrange them into a bubble"), () => {
-    makeVesicle(world, 9);
-    poke = null;
-    refresh();
+  const heat = slider(ctl, {
+    label: tr("热运动", "Heat"), min: 0.3, max: 2.2, step: 0.05, value: world.kT,
+    fmt: (v) => (v < 0.5 ? tr("冷", "cold") : v < 1.0 ? tr("常温", "mild") : v < 1.5 ? tr("热", "hot") : tr("很热", "very hot")),
+    onInput: (v) => { world.kT = v; },
   });
-  vesicle.hidden = mode === "oil";
-  segmented(ctl, "", [
+
+  heat.input.style.width = "clamp(64px, 17vw, 160px)";
+  const choices = segmented(ctl, "", [
     { label: tr("油", "oil"), value: "oil" as const },
     { label: tr("一头亲水、一头亲油的分子", "molecules with a water-loving head and an oily tail"), value: "lipid" as const },
   ], mode, (v) => {
     mode = v;
     world = makeWorld(mode, COUNTS[mode], W, H, world.kT);
-    vesicle.hidden = mode === "oil";
+    toggleVesicle();
     poke = null;
     refresh();
   });
-  slider(ctl, {
-    label: tr("热运动", "Heat"), min: 0.3, max: 2.2, step: 0.05, value: world.kT,
-    fmt: (v) => (v < 0.5 ? tr("冷", "cold") : v < 1.0 ? tr("常温", "mild") : v < 1.5 ? tr("热", "hot") : tr("很热", "very hot")),
-    onInput: (v) => { world.kT = v; },
+  // Keep the full button names quoted by the lesson, wrapping within a
+  // single row on phones. The bubble is only possible in lipid mode.
+  choices.buttons[0].parentElement!.style.cssText = "flex:2 1 211px;align-items:stretch";
+  const vesicle = button(ctl, tr("直接摆成一个小泡", "Arrange them into a bubble"), () => {
+    makeVesicle(world, 9);
+    poke = null;
+    refresh();
   });
+  vesicle.style.flex = "1 1 115px";
+  function toggleVesicle() {
+    if (mode === "oil") vesicle.remove();
+    else ctl.appendChild(vesicle);
+  }
+  toggleVesicle();
 
   function disturb(px: number, py: number) {
     if (px < 0 || px > W || py < 0 || py > H) return;
@@ -104,16 +115,14 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
       ctx.stroke();
     }
     ctx.fillStyle = per === 1 ? C.energy : C.membrane;
-    ctx.beginPath();
     const radius = per === 1 ? rad : rad * 1.12;
-    for (let i = 0; i < x.length; i += per) {
-      ctx.moveTo(x[i] * sc + radius, y[i] * sc);
-      ctx.arc(x[i] * sc, y[i] * sc, radius, 0, Math.PI * 2);
-    }
-    ctx.fill();
     ctx.strokeStyle = per === 1 ? oilEdge : C.water;
     ctx.lineWidth = Math.min(1, radius * 0.24);
-    ctx.stroke();
+    for (let i = 0; i < x.length; i += per) {
+      circle(ctx, x[i] * sc, y[i] * sc, radius);
+      ctx.fill();
+      ctx.stroke();
+    }
     if (poke && poke.t < 0.6) {
       ctx.strokeStyle = C.inkSoft;
       ctx.globalAlpha = 1 - poke.t / 0.6;
@@ -135,7 +144,9 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   let elapsed = 0;
   animate(host, (dt) => {
     if (!play.isPlaying()) return;
-    steps += dt * 360;
+    // A lipid is four coupled beads. Slow the playback of this denser view
+    // while keeping the integrator and the size of each physical step fixed.
+    steps += dt * (mode === "oil" ? 180 : 90);
     const whole = Math.floor(steps);
     if (!whole) return;
     steps -= whole;
