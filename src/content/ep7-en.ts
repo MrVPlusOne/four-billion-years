@@ -123,7 +123,7 @@ ${bet(
 <p>Getting stitched in is one thing. Being useful is quite another. Most of those scraps lie silent. Pick a rare one that carries a whole gene, the instructions for a part a mitochondrion needs.</p>
 <p>Suppose the gene acquires a switch that works in the nucleus. An RNA copy goes out into the cell, where a ${RIBOSOME("ribosome")} reads it and builds the part. There’s a snag. The ${PROTEIN("protein")} is now <em>outside</em> the mitochondrion. How does it get back in?</p>
 <p>It needs an address. A short stretch of the protein itself can serve as a label that a gate in the mitochondrial membrane recognises. Through it goes. The gene stays in the nucleus, and the part goes back to work where it used to.</p>
-${sim("genetransfer", "Find a dot that keeps its colour in the nucleus. Now look for a little square of the same colour. The dot is a gene, the square its protein on the way back. Here 60 genes stand in for thousands, and ages pass in seconds.")}
+${sim("genetransfer", "Watch for a gene that stays coloured in the nucleus, then a protein of the same colour travelling back as a square. Here 60 genes stand for thousands, and ages pass in seconds.")}
 <p>Now the mitochondria can lose their own copy of that gene and still get the part. Of the roughly 1,100 kinds of protein at work in your mitochondria today, just 13 are made inside. All the rest have to come in from outside.</p>
 <p>The lodger can no longer live without the landlord. But it’s still a ${t("replicator", "Anything that gets itself copied. The protagonist of episode 1.")}. When the cell has offspring, which mitochondria get to move in with them?</p>
 <p>Baker’s yeast has a particularly troublesome lodger. A large chunk of its DNA is missing and it’s hopeless at supplying power. Yet put it in a cell with ordinary mitochondria and its cut-down DNA can take over. What if every birth gave this free rider a lift into another family?</p>
@@ -135,7 +135,7 @@ ${bet(
     { label: "The selfish ones take over and everyone gets sick", reply: "You know this soup well. Press Play and see." },
     { label: "They stay rare", reply: "They do start rare. Press Play and see." },
   ],
-  `${sim("mitoline", "Follow the red one in the father’s cell. Switch to “All from the mother” to see the same family again. Each circle is a cell. The selfish mitochondria (red) copy faster than ordinary ones (green) but weaken the cell. Healthier cells are more likely to leave offspring.")}
+  `${sim("mitoline", "The selfish mitochondria (red dots) copy faster than the ordinary ones (green rods) but weaken the cell, and healthier cells are more likely to have offspring. Switch inheritance rules and follow the father’s red dot.")}
 <p>Start with "Half from each parent": after a few dozen generations the selfish mitochondria are the majority, and the cells' average health keeps sliding. Every cell hands half of its mitochondria to someone else's offspring, so the selfish ones keep jumping into clean families, and no family can shake them off.</p>
 <p>Now switch to "All from the mother": selfish ones appear and pile up within one family, that family gets sick, has fewer offspring, and soon disappears, taking the selfish ones with it. <strong>When mitochondria are passed on by one parent only, the mitochondria in a cell are one family, and their fate is tied to the cell's.</strong> It is the lesson of episode 2's bubbles: keep the helpers shut in with their relatives, and don't let free riders go visiting.</p>`,
 )}
