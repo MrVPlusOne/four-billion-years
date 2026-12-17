@@ -6,7 +6,8 @@
 
 import { C, NARROW, label, legend, readout, row, slider, stage } from "./lib";
 import { tr } from "../i18n";
-import { COL, blobPath, mito, ring } from "./cell-kit";
+import { COL, blobPath, ring } from "./cell-kit";
+import { hostSurface, mito, nucleus } from "./symbiosis-art";
 
 const D_MIN = 1;
 const D_MAX = 40;
@@ -69,8 +70,7 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr("电池在外皮", "Battery in the skin"), bx, 20, title);
     label(ctx, tr("电池在内部", "Batteries inside"), ex, 20, title);
     blobPath(ctx, bx, y, r, 0.025);
-    ctx.fillStyle = COL.bact; ctx.fill();
-    ctx.strokeStyle = COL.battery; ctx.lineWidth = 4; ctx.stroke();
+    hostSurface(ctx, bx, y, r, COL.battery);
     const shown = Math.min(copies, Math.max(1, Math.floor((2 * Math.PI * (r - 9)) / 11)));
     for (let i = 0; i < shown; i++) {
       const a = (i / shown) * Math.PI * 2 - Math.PI / 2;
@@ -79,12 +79,8 @@ export function mount(el: HTMLElement): void {
     }
     if (eukOK) {
       blobPath(ctx, ex, y, r, 0.025, 1);
-      ctx.fillStyle = COL.host; ctx.fill();
-      ctx.strokeStyle = C.membrane; ctx.lineWidth = 3; ctx.stroke();
-      blobPath(ctx, ex, y, r * 0.32);
-      ctx.fillStyle = COL.nucleus; ctx.fill();
-      ctx.strokeStyle = COL.nucleusEdge; ctx.lineWidth = 1.5; ctx.stroke();
-      ring(ctx, ex, y, r * 0.18);
+      hostSurface(ctx, ex, y, r);
+      nucleus(ctx, ex, y, r * 0.32);
       // Tangential packing keeps every folded membrane distinct on a phone.
       const length = Math.min(21, Math.max(11, r * 0.32));
       let remaining = nMito;

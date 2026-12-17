@@ -5,7 +5,8 @@
 
 import { C, NARROW, animate, easeInOut as ease, label, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText } from "./lib";
 import { tr } from "../i18n";
-import { COL, blobPath, capsulePath, lerp, mito } from "./cell-kit";
+import { COL, blobPath, capsulePath, lerp } from "./cell-kit";
+import { hostSurface, mito, nucleus } from "./symbiosis-art";
 
 const STEP_TEXT: [string, string][] = [
   ["蓝细菌变成叶绿体，保留了自己的两层膜。", "The cyanobacterium became a chloroplast, keeping both its membranes."],
@@ -69,20 +70,11 @@ export function mount(el: HTMLElement): void {
         else ctx.lineTo(x, y);
       }
       ctx.closePath();
-      ctx.fillStyle = COL.host;
-      ctx.fill();
-      ctx.strokeStyle = COL.hostEdge;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+      hostSurface(ctx, cx + k2 * U * 0.28, cy, R);
       // Its own nucleus and mitochondrion.
       const nx = cx - U * lerp(0.7, 0.46, k2);
       const ny = cy + U * 0.21;
-      blobPath(ctx, nx, ny, U * 0.26, 0.03, clock * 0.5);
-      ctx.fillStyle = COL.nucleus;
-      ctx.fill();
-      ctx.strokeStyle = COL.nucleusEdge;
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      nucleus(ctx, nx, ny, U * 0.26);
       mito(ctx, cx - U * 0.35, cy - U * 0.6 * lerp(1, 0.8, k2), U * 0.3, U * 0.15, 0.3, 0, false);
       ctx.restore();
     }
@@ -106,20 +98,11 @@ export function mount(el: HTMLElement): void {
       ctx.save();
       ctx.globalAlpha = Math.min(1, 1.4 - k1);
       blobPath(ctx, algaX, algaY, Math.max(algaR, pl.len * 0.62), 0.03, clock * 0.7);
-      ctx.fillStyle = mix(COL.chloroFill, C.card, 0.55);
-      ctx.fill();
-      ctx.strokeStyle = COL.chloro;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+      hostSurface(ctx, algaX, algaY, Math.max(algaR, pl.len * 0.62), COL.chloro);
       // The alga's own nucleus and mitochondrion, withering away.
       const fade = 1 - k1;
       ctx.globalAlpha *= fade;
-      blobPath(ctx, algaX - U * 0.48, algaY + U * 0.3, U * 0.22 * (0.4 + 0.6 * fade), 0.03, clock * 0.6);
-      ctx.fillStyle = COL.nucleus;
-      ctx.fill();
-      ctx.strokeStyle = COL.nucleusEdge;
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      nucleus(ctx, algaX - U * 0.48, algaY + U * 0.3, U * 0.22 * (0.4 + 0.6 * fade));
       mito(ctx, algaX - U * 0.3, algaY - U * 0.52, U * 0.26, U * 0.13, -0.4, 0, false);
       ctx.restore();
     }
