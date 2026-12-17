@@ -5,7 +5,7 @@
 // Gold dots: sodium rushing in; purple dots: potassium flowing out. A trace
 // underneath records the voltage at one point on each fibre.
 
-import { FONT, NARROW, animate, button, css, readout, row, stage } from "./lib";
+import { C, animate, button, circle, label, legend, mix, playButton, readout, row, stage } from "./lib";
 import { tr } from "../i18n";
 
 /** Seconds of animation for the bare fibre's signal to cross the whole width. */
@@ -14,231 +14,159 @@ const BARE_CROSS = 7;
 const NODE_DELAY = 0.16;
 const TRACE_S = 9;
 
-interface Ion {
-  x: number;
-  y: number;
-  vy: number;
-  life: number;
-  na: boolean;
-}
+// Six identical internodes at every width. Record at the fifth gap in both
+// lanes. Pixel dimensions must never change conduction time.
+const INTERVALS = 6;
+const PROBE = 5;
+const BARE = BARE_CROSS * PROBE / INTERVALS;
+const WRAPPED = NODE_DELAY * PROBE;
+const K = mix(C.membrane, C.proton, 0.48);
+const SHEATH = mix(C.energy, C.paper, 0.31);
+const EDGE = mix(C.energy, C.ink, 0.44);
+const VOLT = Array.from({ length: 121 }, (_, i) => mix(C.water, C.proton, i / 120));
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.62, 460, () => draw(), 1.3);
+  const s = stage(host, 0.69, 500, () => draw(), 1.28);
   const ctl = row(host);
-  button(ctl, tr("⚡ 刺激", "⚡ Stimulate"), () => fire(), "btn-primary");
-  const out = readout(host);
-
   let t = -1;
-  let ions: Ion[] = [];
-  let trace: [number, number, number][] = [];
-  let arrived: [number, number] = [-1, -1];
-
-  const fire = () => {
-    t = 0;
-    ions = [];
-    trace = [];
-    arrived = [-1, -1];
-  };
-
-  function geometry() {
-    const { w, h } = s;
-    const narrow = w < NARROW;
-    const x0 = 14;
-    const x1 = w - 14;
-    const gapEvery = narrow ? 46 : 68;
-    const nodes: number[] = [];
-    for (let x = x0; x <= x1 + 0.1; x += gapEvery) nodes.push(x);
-    const laneY = narrow ? [64, 166] : [72, 186];
-    const traceTop = laneY[1] + (narrow ? 70 : 68);
-    return { narrow, x0, x1, nodes, gapEvery, laneY, traceTop, h, w };
-  }
-
-  /** When the impulse reaches position x on each fibre, in seconds since the stimulus. */
-  function arrival(x: number, wrapped: boolean): number {
-    const g = geometry();
-    const frac = (x - g.x0) / (g.x1 - g.x0);
-    if (!wrapped) return frac * BARE_CROSS;
-    const k = (x - g.x0) / g.gapEvery;
-    const n = Math.floor(k);
-    // Under the sheath the current spreads almost at once; the time is spent at the gaps.
-    return n * NODE_DELAY + (k - n) * NODE_DELAY * 0.15;
-  }
+  let last = "";
+  const play = playButton(ctl, false, (on) => {
+    if (on && (t < 0 || t >= TRACE_S)) t = 0;
+  });
+  button(ctl, tr("重新刺激", "Stimulate again"), () => { t = 0; play.set(true); draw(); });
+  const out = readout(host);
+  const ions = [
+    { color: C.energy, label: tr("钠离子进入", "Sodium in") },
+    { color: K, label: tr("钾离子流出", "Potassium out"), shape: "square" as const },
+  ];
 
   function draw() {
-    const { ctx } = s;
-    const g = geometry();
-    const { w, h, narrow } = g;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = css("--water");
-    ctx.fillRect(0, 0, w, g.traceTop - 24);
-    const tube = 12;
-    const probeX = g.x0 + (g.x1 - g.x0) * 0.82;
-    for (const lane of [0, 1]) {
-      const y = g.laneY[lane];
-      const wrapped = lane === 1;
-      // Inside of the fibre, coloured by its voltage right now.
-      const stepPx = 3;
-      for (let x = g.x0; x < g.x1; x += stepPx) {
-        const v = t < 0 ? -70 : volt(t - arrival(x, wrapped));
-        ctx.fillStyle = voltColor(v);
-        ctx.fillRect(x, y - tube, stepPx + 0.5, tube * 2);
+    const { ctx, w, h } = s;
+    const x0 = 16;
+    const x1 = w - 16;
+    const gap = (x1 - x0) / INTERVALS;
+    const px = x0 + PROBE * gap;
+    const top = Math.min(255, h * 0.63);
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.fillStyle = C.water;
+    ctx.fillRect(0, 0, w, top - 12);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, top - 12, w, h - top + 12);
+    legend(ctx, ions, 14, 17, w - 28);
+    for (const wrapped of [false, true]) {
+      const y = wrapped ? top * 0.736 : top * 0.338;
+      const color = wrapped ? C.membrane : C.proton;
+      const at = wrapped ? WRAPPED : BARE;
+      const title = wrapped ? tr("有髓鞘", "Myelinated") : tr("无髓鞘", "Bare");
+      label(ctx, title, x0, y - 34, { size: 14, weight: 600, halo: false });
+      label(ctx, t < at ? tr("电极", "Probe") : tr(`${at.toFixed(1)} 秒`, `${at.toFixed(1)} s`), px, y - 34, { align: "center", weight: 600, halo: false });
+      // The current spreads quickly under each wrap. Regeneration only takes
+      // place at exposed nodes, which have their own delay.
+      for (let x = x0; x < x1; x += 2) {
+        const k = (x - x0) / gap;
+        const arrival = wrapped ? (Math.floor(k) + (k % 1) * 0.15) * NODE_DELAY : k / INTERVALS * BARE_CROSS;
+        ctx.fillStyle = VOLT[Math.round(volt(t - arrival) + 80)];
+        ctx.fillRect(x, y - 9, 2.2, 18);
       }
-      ctx.strokeStyle = css("--membrane");
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(g.x0, y - tube);
-      ctx.lineTo(g.x1, y - tube);
-      ctx.moveTo(g.x0, y + tube);
-      ctx.lineTo(g.x1, y + tube);
-      ctx.stroke();
-      if (wrapped) {
-        for (let i = 0; i + 1 < g.nodes.length; i++) {
-          const a = g.nodes[i] + 5;
-          const b = g.nodes[i + 1] - 5;
-          ctx.fillStyle = "#efe3c8";
-          ctx.strokeStyle = "#cdb98c";
+      for (const side of [-1, 1]) {
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = C.membrane;
+        ctx.beginPath();
+        ctx.moveTo(x0, y + side * 9);
+        ctx.lineTo(x1, y + side * 9);
+        ctx.stroke();
+        if (!wrapped) continue;
+        for (let i = 0; i < INTERVALS; i++) {
+          const a = x0 + i * gap + 5;
+          const b = y + side * 13;
+          ctx.fillStyle = SHEATH;
+          ctx.strokeStyle = EDGE;
           ctx.lineWidth = 1.5;
-          roundRect(ctx, a, y - tube - 7, b - a, tube * 2 + 14, 9);
+          ctx.beginPath();
+          ctx.roundRect(a, b - 6, gap - 10, 12, 5);
           ctx.fill();
           ctx.stroke();
+          ctx.fillStyle = EDGE;
+          ctx.fillRect(a + 3, b - 0.5, gap - 16, 1);
         }
       }
-      // The recording electrode.
-      ctx.strokeStyle = css("--ink");
+      // Ions are tied to local elapsed time. No particle can cross a sheath.
+      const count = wrapped ? INTERVALS : Math.floor((x1 - x0) / 5);
+      for (let i = 0; i <= count; i++) {
+        const local = t - (wrapped ? i * NODE_DELAY : i / count * BARE_CROSS);
+        if (local < 0 || local > 0.77) continue;
+        const x = x0 + (x1 - x0) * i / count;
+        for (const side of [-1, 1]) {
+          const q = local - (side === 1 ? 0.045 : 0);
+          if (q < 0) continue;
+          if (q < 0.32) {
+            ctx.fillStyle = C.energy;
+            circle(ctx, x, y + side * (24 - q / 0.32 * 21), 2.8);
+            ctx.fill();
+          }
+          if (q >= 0.29 && q < 0.71) {
+            ctx.fillStyle = K;
+            ctx.fillRect(x - 2.5, y + side * (3 + (q - 0.29) / 0.42 * 21) - 2.5, 5, 5);
+          }
+        }
+      }
+      ctx.strokeStyle = C.ink;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(probeX, y - tube - 22);
-      ctx.lineTo(probeX, y - 2);
+      ctx.moveTo(px, y - 24);
+      ctx.lineTo(px, y);
       ctx.stroke();
-      ctx.fillStyle = css("--ink");
-      ctx.beginPath();
-      ctx.arc(probeX, y - 2, 2.5, 0, Math.PI * 2);
+      circle(ctx, px, y, 3.5);
+      ctx.fillStyle = t >= at ? color : C.ink;
       ctx.fill();
-      if (!wrapped) {
-        ctx.font = `11px ${FONT}`;
-        ctx.textAlign = "right";
-        ctx.fillStyle = css("--muted");
-        ctx.fillText(tr("电极", "electrode"), probeX - 5, y - tube - 12);
+      if (wrapped) {
+        label(ctx, tr("髓鞘", "Myelin"), x0 + gap * 1.5, y + 34, { align: "center", halo: false });
+        label(ctx, tr("缺口", "Gap"), x0 + gap * 3, y + 34, { align: "center", halo: false });
       }
-      ctx.font = `12px ${FONT}`;
-      ctx.textAlign = "left";
-      ctx.fillStyle = css("--ink-soft");
-      const name = wrapped ? tr("包着髓鞘", "wrapped in myelin") : tr("没有髓鞘", "bare");
-      ctx.fillText(name, g.x0, y - tube - (wrapped ? 14 : 8));
     }
-    // Labels on the wrapped fibre: a sheath and a gap.
-    ctx.font = `11px ${FONT}`;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "center";
-    const y1 = g.laneY[1];
-    const sheathMid = (g.nodes[1] + g.nodes[2]) / 2;
-    ctx.fillText(tr("髓鞘", "myelin"), sheathMid, y1 + tube + 22);
-    ctx.fillText(tr("缺口", "gap"), g.nodes[3], y1 + tube + 22);
-    // Ions crossing the membrane where it is flipping.
-    ctx.globalAlpha = 1;
-    for (const ion of ions) {
-      ctx.globalAlpha = Math.min(1, ion.life * 2);
-      ctx.fillStyle = ion.na ? css("--gold") : "#8d5fb5";
-      ctx.beginPath();
-      ctx.arc(ion.x, ion.y, 2.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    // Legend: above the fibres on wide screens, below them on phones.
-    ctx.font = `11px ${FONT}`;
-    ctx.textAlign = "right";
-    const lx = w - 14;
-    const ly = narrow ? y1 + tube + 22 : 20;
-    ctx.fillStyle = css("--gold");
-    ctx.fillText(tr("● 钠离子冲进来", "● sodium rushing in"), lx, ly);
-    ctx.fillStyle = "#8d5fb5";
-    ctx.fillText(tr("● 钾离子流出去", "● potassium flowing out"), lx, ly + 14);
-    // ---- the trace at the electrode ----
-    const r = { x: 44, y: g.traceTop, w: w - 58, h: h - g.traceTop - 22 };
-    ctx.font = `11px ${FONT}`;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "left";
-    ctx.fillText(tr("电极处测到的电压（毫伏）", "voltage at the electrode (mV)"), r.x, r.y - 8);
-    const V = (v: number) => r.y + r.h - ((v + 90) / 140) * r.h;
-    ctx.strokeStyle = css("--line");
-    ctx.lineWidth = 1;
-    ctx.textAlign = "right";
+    const left = 40;
+    const bottom = h - 30;
+    const X = (sec: number) => left + (x1 - left) * (sec / TRACE_S);
+    const Y = (v: number) => bottom - (v + 90) / 140 * (bottom - top - 36);
+    label(ctx, tr("电极处的电压（毫伏）", "Voltage at the probe (mV)"), 14, top + 10, { weight: 600 });
     for (const v of [-70, 0, 40]) {
-      ctx.beginPath();
-      ctx.moveTo(r.x, V(v));
-      ctx.lineTo(r.x + r.w, V(v));
-      ctx.stroke();
-      ctx.fillText(String(v), r.x - 4, V(v) + 4);
+      const y = Y(v);
+      ctx.fillStyle = C.line;
+      ctx.fillRect(left, y, x1 - left, 1);
+      label(ctx, String(v), left - 5, y, { size: 11, align: "right" });
     }
-    const colors = [css("--accent"), css("--blue")];
-    for (const lane of [0, 1]) {
-      ctx.strokeStyle = colors[lane];
-      ctx.lineWidth = 2;
+    for (const at of [BARE, WRAPPED]) {
+      if (t < 0) break;
+      const wrapped = at === WRAPPED;
+      ctx.strokeStyle = wrapped ? C.membrane : C.proton;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash(wrapped ? [5, 3] : []);
       ctx.beginPath();
-      trace.forEach(([tt, a, b], i) => {
-        const x = r.x + (tt / TRACE_S) * r.w;
-        const y = V(lane ? b : a);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
+      for (let j = 0; j <= t * 60; j++) ctx.lineTo(X(j / 60), Y(volt(j / 60 - at)));
       ctx.stroke();
-    }
-    ctx.textAlign = "right";
-    ctx.fillStyle = colors[1];
-    ctx.fillText(tr("包着髓鞘", "wrapped"), r.x + r.w, r.y + 12);
-    ctx.fillStyle = colors[0];
-    ctx.fillText(tr("没有髓鞘", "bare"), r.x + r.w, r.y + 26);
-    const done = arrived.map((a) => (a < 0 ? "…" : tr(`${a.toFixed(1)} 秒`, `${a.toFixed(1)} s`)));
-    out.innerHTML =
-      t < 0
-        ? tr("按“刺激”，从左端各发出一个信号。", "Press Stimulate to send an impulse from the left end of each fibre.")
-        : tr(
-            `信号到达电极：没有髓鞘 <b>${done[0]}</b>，包着髓鞘 <b>${done[1]}</b>（动画放慢了许多；真实的神经纤维上，一个信号只持续一两毫秒）`,
-            `Impulse reaches the electrode: bare <b>${done[0]}</b>, wrapped <b>${done[1]}</b> (slowed down a lot; on a real fibre one impulse lasts a millisecond or two)`,
-          );
-  }
-
-  function tick(dt: number) {
-    if (t < 0) return;
-    t += dt;
-    const g = geometry();
-    const probeX = g.x0 + (g.x1 - g.x0) * 0.82;
-    for (const lane of [0, 1]) {
-      const wrapped = lane === 1;
-      const y = g.laneY[lane];
-      const spots = wrapped ? g.nodes : range(g.x0, g.x1, 6);
-      for (const x of spots) {
-        const local = t - arrival(x, wrapped);
-        const rate = wrapped ? 40 : 7;
-        if (local > 0 && local < 0.12 && Math.random() < rate * dt) spawn(x, y, true);
-        if (local > 0.15 && local < 0.5 && Math.random() < rate * 0.6 * dt) spawn(x, y, false);
+      ctx.setLineDash([]);
+      if (t >= at) {
+        label(ctx, wrapped ? tr("有髓鞘", "Wrapped") : tr("无髓鞘", "Bare"), X(at) + 10, Y(35), { weight: 600, size: 11 });
       }
-      if (arrived[lane] < 0 && t >= arrival(probeX, wrapped)) arrived[lane] = arrival(probeX, wrapped);
+      ctx.fillStyle = ctx.strokeStyle;
+      circle(ctx, X(t), Y(volt(t - at)), 3);
+      ctx.fill();
     }
-    for (const ion of ions) {
-      ion.y += ion.vy * dt;
-      ion.life -= dt;
-    }
-    ions = ions.filter((i) => i.life > 0);
-    if (t <= TRACE_S) trace.push([t, volt(t - arrival(probeX, false)), volt(t - arrival(probeX, true))]);
-  }
-
-  /** An ion starts on one side of the membrane and crosses it: sodium inwards, potassium outwards. */
-  function spawn(x: number, y: number, na: boolean) {
-    const tube = 12;
-    const top = Math.random() < 0.5;
-    const sign = top ? -1 : 1;
-    const outside = y + sign * (tube + 12);
-    const inside = y + sign * (tube - 7);
-    const [from, to] = na ? [outside, inside] : [inside, outside];
-    const life = 0.55;
-    ions.push({ x: x + (Math.random() - 0.5) * 8, y: from, vy: (to - from) / life, life, na });
+    label(ctx, "0", left, h - 13, { size: 11 });
+    label(ctx, tr("动画时间 · 9 秒", "Animation time · 9 s"), x1, h - 13, { align: "right", size: 11 });
+    const elapsed = (a: number) => t < a ? "…" : tr(`${a.toFixed(1)} 秒`, `${a.toFixed(1)} s`);
+    const text = t < 0 ? tr("按播放，同时刺激两根神经纤维的左端。", "Press Play to stimulate both fibres at the left end.")
+      : tr(`到达电极 · 无髓鞘 ${elapsed(BARE)}，有髓鞘 ${elapsed(WRAPPED)}（动画时间）。`,
+        `At the probe · bare ${elapsed(BARE)} · wrapped ${elapsed(WRAPPED)} (animation time).`);
+    if (text !== last) out.textContent = last = text;
   }
 
   animate(host, (dt) => {
-    tick(dt);
+    if (!play.isPlaying()) return;
+    t = Math.min(TRACE_S, t + dt);
+    if (t === TRACE_S) play.set(false);
     draw();
   });
   draw();
@@ -253,30 +181,6 @@ function volt(tau: number): number {
   return -70;
 }
 
-function voltColor(v: number): string {
-  const k = Math.max(0, Math.min(1, (v + 80) / 120));
-  const lo = [214, 223, 233];
-  const hi = [232, 96, 52];
-  const c = lo.map((a, i) => Math.round(a + (hi[i] - a) * k));
-  return `rgb(${c[0]},${c[1]},${c[2]})`;
-}
-
 function smooth(x: number): number {
   return x * x * (3 - 2 * x);
-}
-
-function range(a: number, b: number, step: number): number[] {
-  const r: number[] = [];
-  for (let x = a; x <= b; x += step) r.push(x);
-  return r;
-}
-
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
 }

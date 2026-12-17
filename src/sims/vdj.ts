@@ -4,7 +4,7 @@
 // net change is a multiple of three keep the reading frame; the rest are
 // thrown away. Every cell that succeeds ends up with a different antibody.
 
-import { C, animate, button, circle, easeInOut, label, mix, reducedMotion, stepDots, stepText, playButton, readout, row, segmented, stage } from "./lib";
+import { C, animate, button, circle, easeInOut, label, reducedMotion, stepDots, stepText, playButton, readout, row, segmented, stage } from "./lib";
 import { tr } from "../i18n";
 
 const NV = 40;
@@ -34,7 +34,9 @@ export function mount(el: HTMLElement): void {
   const play = playButton(ctl, false);
   button(ctl, tr("下一步", "Next step"), () => {
     play.set(false);
+    // A manual step always lands on the settled pose for that operation.
     advance(1 - phase % 1);
+    phase += 0.79;
     draw();
   });
   let speed = 1;
@@ -45,7 +47,7 @@ export function mount(el: HTMLElement): void {
   const out = readout(host);
 
   let cur = newBuild();
-  let phase = 0;
+  let phase = 0.7;
   let last = "";
   let made = 0;
   let good = 0;
@@ -94,7 +96,7 @@ export function mount(el: HTMLElement): void {
     const p = still ? page : phase;
     const drop = still ? 1 : easeInOut(p / 0.66);
     const join = still ? Number(page >= 2) : easeInOut((p - 1.05) / 0.72);
-    const insert = still ? Number(page >= 2) : easeInOut((p - 1.82) / 0.61);
+    const insert = still ? Number(page >= 2) : easeInOut((p - 2) / 0.61);
     label(ctx, steps[page], 13, 20, { weight: 600, size: 14 });
     stepDots(ctx, page + 1, 4, w - 38, 20);
     const rowY = 68;
@@ -195,7 +197,7 @@ export function mount(el: HTMLElement): void {
     ctx.fillStyle = C.line;
     ctx.fillRect(12, gy - 14, w - 24, 1);
     label(ctx, tr("保留的抗体", "Antibodies kept"), 13, gy + 4, { weight: 600 });
-    label(ctx, tr(`${good} / ${made} 次`, `${good} / ${made} joins`), w - 13, gy + 4, { align: "right" });
+    label(ctx, tr(`${good} / ${made} 次`, `${good} / ${made} ${made === 1 ? "join" : "joins"}`), w - 13, gy + 4, { align: "right" });
     const slots = Math.floor((w - 24) / 34);
     for (let i = 0; i < slots; i++) {
       const b = gallery[Math.max(0, gallery.length - slots) + i];
@@ -208,7 +210,8 @@ export function mount(el: HTMLElement): void {
         ctx.stroke();
       }
     }
-    const text = `${stepText(page + 1, 4)} · ${page === 3 ? verdict : steps[page]} · ${summary}`;
+    const result = tr(`保留 ${good}，作废 ${made - good}`, `${good} kept · ${made - good} scrapped`);
+    const text = `${stepText(page + 1, 4)} · ${page === 3 ? verdict : steps[page]} · ${page === 3 ? result : summary}`;
     if (text !== last) out.textContent = last = text;
   }
 
