@@ -5,7 +5,7 @@
 
 import { C, NARROW, animate, button, circle, easeInOut as ease, label, playButton, readout, row, segmented, stage, stepDots, stepText } from "./lib";
 import { tr } from "../i18n";
-import { COL, blobPath, lerp } from "./cell-kit";
+import { blobPath, lerp } from "./cell-kit";
 import { hostSurface, mito, nucleus } from "./symbiosis-art";
 
 /** Start time of each scene, in seconds; the last entry is the end of the loop. */
@@ -99,7 +99,7 @@ export function mount(el: HTMLElement): void {
     // Food traded between neighbours (scenes 1 and 2).
     const trade = 1 - k(2);
     if (trade > 0.02) {
-      ctx.fillStyle = COL.food;
+      ctx.fillStyle = C.energy;
       ctx.globalAlpha = trade;
       for (const [i, b] of out.entries()) {
         const src = i === 0 ? caught : b;
@@ -125,7 +125,7 @@ export function mount(el: HTMLElement): void {
     // The host's arms: short and wriggling, two of them growing round the partner.
     const armA = Math.atan2(near.y - hy, near.x - hx);
     const wrapK = k(1) * (1 - k(2));
-    ctx.strokeStyle = COL.hostEdge;
+    ctx.strokeStyle = C.membrane;
     ctx.lineCap = "round";
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * Math.PI * 2 + 0.2;
@@ -160,9 +160,9 @@ export function mount(el: HTMLElement): void {
         ctx.quadraticCurveTo(lerp(bx, cx, wrapK), lerp(by, cy, wrapK), tx, ty);
         ctx.stroke();
         ctx.lineWidth = 4;
-        ctx.strokeStyle = COL.host;
+        ctx.strokeStyle = C.paper;
         ctx.stroke();
-        ctx.strokeStyle = COL.hostEdge;
+        ctx.strokeStyle = C.membrane;
       }
     }
 
@@ -191,9 +191,9 @@ export function mount(el: HTMLElement): void {
       ctx.globalAlpha = pocket;
       ctx.beginPath();
       ctx.ellipse(caught.x, caught.y, bl * 0.75, bw * 1.35, Math.atan2(caught.y - hy, caught.x - hx) + Math.PI / 2 + 0.3, 0, Math.PI * 2);
-      ctx.fillStyle = COL.host;
+      ctx.fillStyle = C.paper;
       ctx.fill();
-      ctx.strokeStyle = COL.hostEdge;
+      ctx.strokeStyle = C.membrane;
       ctx.lineWidth = 3;
       ctx.stroke();
       ctx.restore();

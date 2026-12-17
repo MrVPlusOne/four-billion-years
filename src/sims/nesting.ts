@@ -5,7 +5,7 @@
 
 import { C, NARROW, animate, easeInOut as ease, label, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText } from "./lib";
 import { tr } from "../i18n";
-import { COL, blobPath, capsulePath, lerp } from "./cell-kit";
+import { blobPath, capsulePath, lerp } from "./cell-kit";
 import { hostSurface, mito, nucleus } from "./symbiosis-art";
 
 const STEP_TEXT: [string, string][] = [
@@ -84,7 +84,7 @@ export function mount(el: HTMLElement): void {
     const algaX = lerp(cx, pl.x, k1);
     const algaY = lerp(cy, pl.y, k1);
     // Extra membranes 3 and 4 hugging the chloroplast.
-    for (const [i, col] of [[1, C.inkSoft], [2, COL.hostEdge]] as const) {
+    for (const [i, col] of [[1, C.inkSoft], [2, C.membrane]] as const) {
       const extra = i * 6 - 2;
       ctx.save();
       ctx.globalAlpha = Math.max(0, k1 * 1.3 - 0.3);
@@ -98,7 +98,7 @@ export function mount(el: HTMLElement): void {
       ctx.save();
       ctx.globalAlpha = Math.min(1, 1.4 - k1);
       blobPath(ctx, algaX, algaY, Math.max(algaR, pl.len * 0.62), 0.03, clock * 0.7);
-      hostSurface(ctx, algaX, algaY, Math.max(algaR, pl.len * 0.62), COL.chloro);
+      hostSurface(ctx, algaX, algaY, Math.max(algaR, pl.len * 0.62), C.ok);
       // The alga's own nucleus and mitochondrion, withering away.
       const fade = 1 - k1;
       ctx.globalAlpha *= fade;
@@ -108,8 +108,8 @@ export function mount(el: HTMLElement): void {
     }
 
     // The chloroplast: two membranes and stacks of light-catching discs, greying out in the parasite.
-    const fill = k2 > 0 ? mix(COL.chloroFill, C.water, k2) : COL.chloroFill;
-    const edge = k2 > 0 ? mix(COL.chloro, C.machine, k2) : COL.chloro;
+    const fill = mix(C.water, C.ok, 0.22 * (1 - k2));
+    const edge = k2 > 0 ? mix(C.ok, C.machine, k2) : C.ok;
     capsulePath(ctx, pl.x, pl.y, pl.len, pl.wid, -0.25);
     ctx.fillStyle = fill;
     ctx.fill();
@@ -121,7 +121,7 @@ export function mount(el: HTMLElement): void {
     ctx.stroke();
     ctx.save();
     ctx.globalAlpha = 1 - k2;
-    ctx.strokeStyle = COL.chloro;
+    ctx.strokeStyle = C.ok;
     ctx.lineWidth = 2.2;
     // Stacks of discs across the long axis.
     const c = Math.cos(-0.25);

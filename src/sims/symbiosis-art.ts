@@ -1,7 +1,7 @@
 // Microscope illustrations for episode 7. Rasterise the fine detail at twice
 // display size once, then clip it to each living outline as the host moves.
 import { C, circle, mix } from "./lib";
-import { COL, blobPath, capsulePath } from "./cell-kit";
+import { blobPath, capsulePath } from "./cell-kit";
 
 type Brush = CanvasRenderingContext2D;
 
@@ -20,7 +20,7 @@ function plate(w: number, h: number, paint: (ctx: Brush) => void) {
 const cytosol = plate(352, 352, ctx => {
   const g = ctx.createRadialGradient(-48, -72, 9, 0, 0, 165);
   g.addColorStop(0, C.card);
-  g.addColorStop(0.55, COL.host);
+  g.addColorStop(0.55, C.paper);
   g.addColorStop(0.87, mix(C.water, C.machine, 0.23));
   g.addColorStop(1, mix(C.membrane, C.water, 0.5));
   ctx.fillStyle = g;
@@ -71,10 +71,10 @@ export function hostSurface(ctx: Brush, x: number, y: number, r: number, edge: s
 const nuclearTexture = plate(110, 110, ctx => {
   const g = ctx.createRadialGradient(-19, -20, 3, 0, 0, 55);
   g.addColorStop(0, C.card);
-  g.addColorStop(0.65, COL.nucleus);
-  g.addColorStop(1, mix(COL.nucleusEdge, COL.nucleus, 0.28));
+  g.addColorStop(0.65, C.water);
+  g.addColorStop(1, mix(C.machine, C.water, 0.28));
   ctx.fillStyle = g; ctx.fillRect(-55, -55, 110, 110);
-  ctx.strokeStyle = COL.nucleusEdge;
+  ctx.strokeStyle = C.machine;
   for (let j = 0; j < 4; j++) {
     ctx.beginPath();
     for (let i = 0; i < 135; i++) {
@@ -85,8 +85,8 @@ const nuclearTexture = plate(110, 110, ctx => {
     ctx.globalAlpha = 0.28; ctx.lineWidth = 1.7; ctx.stroke();
   }
   ctx.globalAlpha = 0.7;
-  circle(ctx, -6, 5, 13); ctx.fillStyle = COL.nucleusEdge; ctx.fill();
-  circle(ctx, -10, 0, 5); ctx.fillStyle = COL.nucleus; ctx.fill();
+  circle(ctx, -6, 5, 13); ctx.fillStyle = C.machine; ctx.fill();
+  circle(ctx, -10, 0, 5); ctx.fillStyle = C.water; ctx.fill();
 });
 
 export function nucleus(ctx: Brush, x: number, y: number, r: number) {
@@ -94,7 +94,7 @@ export function nucleus(ctx: Brush, x: number, y: number, r: number) {
   ctx.save(); ctx.clip();
   ctx.drawImage(nuclearTexture, x - r * 1.1, y - r * 1.1, r * 2.2, r * 2.2);
   ctx.restore();
-  ctx.strokeStyle = COL.nucleusEdge; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.strokeStyle = C.machine; ctx.lineWidth = 2.2; ctx.stroke();
   if (r > 20) {
     blobPath(ctx, x, y, r - 3, 0.045);
     ctx.lineWidth = 1.1; ctx.stroke();
@@ -106,13 +106,13 @@ export function nucleus(ctx: Brush, x: number, y: number, r: number) {
 function guest(folded: boolean, ring: boolean) {
   return plate(100, 50, ctx => {
     const g = ctx.createLinearGradient(0, -24, 0, 24);
-    g.addColorStop(0, COL.bactEdge);
+    g.addColorStop(0, mix(C.proton, C.ink, 0.2));
     g.addColorStop(0.18, C.paper);
-    g.addColorStop(0.55, COL.bact);
-    g.addColorStop(1, mix(COL.bact, COL.battery, 0.58));
+    g.addColorStop(0.55, mix(C.paper, C.energy, 0.28));
+    g.addColorStop(1, mix(C.paper, C.proton, 0.58));
     capsulePath(ctx, 0, 0, 96, 46, 0);
     ctx.fillStyle = g; ctx.fill();
-    ctx.lineWidth = 3.6; ctx.strokeStyle = COL.bactEdge; ctx.stroke();
+    ctx.lineWidth = 3.6; ctx.strokeStyle = mix(C.proton, C.ink, 0.2); ctx.stroke();
     ctx.beginPath();
     for (const dir of [1, -1]) {
       ctx.arc(-dir * 25, 0, 17, dir > 0 ? Math.PI / 2 : -Math.PI / 2, dir > 0 ? 1.5 * Math.PI : Math.PI / 2);
@@ -126,7 +126,7 @@ function guest(folded: boolean, ring: boolean) {
       }
     }
     ctx.closePath();
-    ctx.strokeStyle = COL.battery; ctx.lineWidth = 2.8; ctx.stroke();
+    ctx.strokeStyle = C.proton; ctx.lineWidth = 2.8; ctx.stroke();
     if (ring) {
       ctx.beginPath(); ctx.ellipse(0, 0, folded ? 6 : 13, 8, -0.42, 0, Math.PI * 2);
       ctx.strokeStyle = C.membrane; ctx.lineWidth = 3.5; ctx.stroke();
