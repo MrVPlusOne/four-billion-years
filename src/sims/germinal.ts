@@ -190,7 +190,7 @@ export function mount(el: HTMLElement): void {
     const left = x + 44;
     const right = w - 16;
     const X = (i: number) => left + (right - left) * i / MAX_ROUNDS;
-    const low = Math.min(0, Math.floor(Math.log10(Math.min(...mean))));
+    const low = Math.min(0, Math.floor(Math.log10(Math.min(...mean)) + 1e-8));
     const Y = (v: number) => bottom - (bottom - top) * (Math.log10(v) - low) / (3.1 - low);
     label(ctx, tr("结合力 · 相对第 1 天", "Grip vs day one"), x, top - 20, { weight: 600 });
     for (let i = low; i <= 3; i++) {
@@ -243,7 +243,7 @@ export function mount(el: HTMLElement): void {
  * The invader's patch as a lock (bumps hanging down) above the antibody tip
  * (bumps standing up), placed where a perfect key would sit flush. A fitting
  * position closes exactly (dot); a tooth that is too short leaves a
- * gap; one that is too tall would clash (red).
+ * gap; one that is too tall would clash (slash).
  */
 function lockAndKey(ctx: CanvasRenderingContext2D, x: number, y: number, u: number, lock: number[], tip: number[], color: string): void {
   const step = u * 0.5;
@@ -259,9 +259,15 @@ function lockAndKey(ctx: CanvasRenderingContext2D, x: number, y: number, u: numb
     const lockBottom = lockBase + lock[i] * step;
     ctx.fillStyle = color;
     ctx.fillRect(x + i * u + 1, Math.max(top, lockBottom), u - 2, keyBase - Math.max(top, lockBottom));
-    if (top < lockBottom) {
-      ctx.fillStyle = C.proton;
+    if (tip[i] + lock[i] > FULL) {
+      ctx.fillStyle = C.inkSoft;
       ctx.fillRect(x + i * u + 1, top, u - 2, lockBottom - top);
+      ctx.strokeStyle = C.paper;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x + i * u + 3, lockBottom - 2);
+      ctx.lineTo(x + (i + 1) * u - 3, top + 2);
+      ctx.stroke();
     }
     if (tip[i] + lock[i] === FULL) {
       ctx.fillStyle = C.inkSoft;

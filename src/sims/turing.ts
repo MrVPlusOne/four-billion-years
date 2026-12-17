@@ -60,10 +60,13 @@ export function mount(el: HTMLElement): void {
   let B2 = new Float32Array(N);
   let steps = 0;
   const off = document.createElement("canvas");
-  off.width = COLS;
-  off.height = rows;
+  // Interpolate concentration before applying the ink scale. This keeps
+  // contours sharp without increasing the cost of the reaction model.
+  const zoom = 2;
+  off.width = COLS * zoom;
+  off.height = rows * zoom;
   const octx = off.getContext("2d")!;
-  const img = octx.createImageData(COLS, rows);
+  const img = octx.createImageData(off.width, off.height);
 
   function bump(cx: number, cy: number, r: number) {
     for (let y = -r; y <= r; y++)
@@ -124,13 +127,26 @@ export function mount(el: HTMLElement): void {
     const { ctx, w, h } = s;
     const d = img.data;
     let peak = 0;
+    function pigment(i: number, v: number) {
+      const k = Math.round(Math.min(1, Math.max(0, (v - 0.048) * 3.65)) * 255) * 3;
+      d[i] = colours[k];
+      d[i + 1] = colours[k + 1];
+      d[i + 2] = colours[k + 2];
+      d[i + 3] = 255;
+    }
     for (let i = 0; i < N; i++) {
-      peak = Math.max(peak, B[i]);
-      const k = Math.round(Math.min(1, Math.max(0, B[i] * 2.8)) * 255) * 3;
-      d[i * 4] = colours[k];
-      d[i * 4 + 1] = colours[k + 1];
-      d[i * 4 + 2] = colours[k + 2];
-      d[i * 4 + 3] = 255;
+      const x = i % COLS;
+      const j = x === COLS - 1 ? i - x : i + 1;
+      const a = B[i];
+      const b = B[j];
+      const c = B[(i + COLS) % N];
+      const e = B[(j + COLS) % N];
+      peak = Math.max(peak, a);
+      const pos = (i * 4 - x * 2) * 4;
+      pigment(pos, a);
+      pigment(pos + 4, (a + b) * 0.5);
+      pigment(pos + COLS * 8, (a + c) * 0.5);
+      pigment(pos + COLS * 8 + 4, (a + b + c + e) * 0.25);
     }
     octx.putImageData(img, 0, 0);
     ctx.fillStyle = C.paper;

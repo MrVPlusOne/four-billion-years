@@ -126,7 +126,7 @@ export function mount(el: HTMLElement): void {
       ctx.fillStyle = color;
       circle(ctx, x2, y2, 3.5 + 3 * wt);
       ctx.fill();
-      label(ctx, wt.toFixed(2), mid + 4, (y + y2) / 2 + sign * 25, { size: 15, weight: 600 });
+      label(ctx, (sound ? wBell : FOOD_W).toFixed(2), mid + 4, (y + y2) / 2 + sign * 25, { size: 15, weight: 600 });
       const active = arrivals.some((a) => a.from === source);
       if (active) {
         ctx.strokeStyle = C.energy;
