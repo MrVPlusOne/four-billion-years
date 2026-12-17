@@ -1,3 +1,4 @@
+import { C, readout, row, segmented } from "./lib";
 import { tr } from "../i18n";
 
 // Bovine RNase A, PDB 7RSA, chain A. Orthographic projection of the 124
@@ -32,35 +33,60 @@ export function mount(el: HTMLElement): void {
   ]);
   const arms = pocket.map(([n, x, y]) => {
     const [cx, cy] = folded[n - 1];
-    return `<path d="M${cx},${cy} L${x},${y}" stroke="${colour(n)}" stroke-width="4"/>
-      <circle cx="${x}" cy="${y}" r="4" fill="${colour(n)}" stroke="white" stroke-width="1.3"/>`;
+    return `<g data-site="${n}"><path d="M${cx},${cy} L${x},${y}" stroke="${colour(n)}" stroke-width="4"/>
+      <circle cx="${x}" cy="${y}" r="4.5" fill="${colour(n)}" stroke="var(--paper)" stroke-width="1.3"/></g>`;
   }).join("");
-  el.insertAdjacentHTML("afterbegin", `<svg role="img" aria-label="${alt}" viewBox="0 0 320 343"
-    style="display:block;width:100%;max-width:460px;margin:auto;background:var(--card);border-radius:12px;font:14px var(--sans)" fill="var(--ink-soft)">
+  const host = document.createElement("div");
+  el.prepend(host);
+  host.insertAdjacentHTML("afterbegin", `<svg role="img" aria-label="${alt}" viewBox="0 0 320 343"
+    style="display:block;width:100%;max-width:460px;margin:auto;background:var(--paper);border-radius:12px;font:14px var(--sans)" fill="var(--ink-soft)">
     <text x="13" y="21">${tr("展开的链 · 124 个氨基酸", "Unfolded · 124 amino acids")}</text>
     ${backbone(loose)}
     ${markers(loose)}
     <path d="M12 89 H308" stroke="var(--line)"/>
     <text x="13" y="111">${tr("折好的核糖核酸酶 A", "Folded ribonuclease A")}</text>
     ${backbone(folded)}
-    <circle cx="152" cy="222" r="29" fill="#fff1bc" fill-opacity=".9" stroke="var(--gold)" stroke-width="2"/>
+    <circle cx="152" cy="222" r="29" fill="var(--paper)" fill-opacity=".96" stroke="var(--ink-soft)" stroke-width="1.5" stroke-dasharray="3 3"/>
     ${arms}
     ${markers(folded)}
-    <path d="M66 158 L90 158 L132 200" fill="none" stroke="white" stroke-width="5"/>
-    <path d="M66 158 L90 158 L132 200" fill="none" stroke="var(--accent)" stroke-width="1.7"/>
-    <text x="12" y="151" fill="var(--accent)" stroke="white" stroke-width="4" paint-order="stroke">${tr("活性口袋", "Active pocket")}</text>
+    <path d="M66 158 L90 158 L132 200" fill="none" stroke="var(--paper)" stroke-width="5"/>
+    <path d="M66 158 L90 158 L132 200" fill="none" stroke="var(--ink-soft)" stroke-width="1.7"/>
+    <text x="12" y="151" fill="var(--ink)" stroke="var(--paper)" stroke-width="4" paint-order="stroke">${tr("活性口袋", "Active pocket")}</text>
   </svg>`);
+  const sites = host.querySelectorAll<SVGGElement>("[data-site]");
+  const messages = [
+    tr("沿链走相隔很远的三处，折起来围住同一个口袋。", "Three distant sites on the chain surround one pocket in the fold."),
+    tr("第 12 位是组氨酸，侧链从右下方伸向口袋。", "Histidine 12 reaches into the pocket from the lower right."),
+    tr("第 41 位是赖氨酸，侧链从左边伸向口袋。", "Lysine 41 reaches in from the left."),
+    tr("第 119 位也是组氨酸，靠近链尾，侧链从上方伸向口袋。", "Histidine 119, near the end of the chain, reaches in from above."),
+  ];
+  const positions = [0, 12, 41, 119];
+  segmented(row(host), tr("追踪", "Trace"), positions.map(n => ({
+    label: n ? String(n) : tr("全部", "All"), value: n,
+  })), 0, selected => {
+    for (const site of sites) {
+      const match = Number(site.dataset.site) === selected;
+      site.style.opacity = !selected || match ? "1" : "0.38";
+      const ring = site.querySelector("circle");
+      ring?.setAttribute("stroke", match ? C.ink : C.paper);
+    }
+    out.textContent = messages[positions.indexOf(selected)];
+  });
+  const out = readout(host);
+  out.setAttribute("aria-live", "polite");
+  out.textContent = messages[0];
+
 }
 
 function colour(n: number) {
-  return n <= 30 ? "var(--act5)" : n <= 60 ? "var(--blue)" : n <= 90 ? "var(--act1)" : "var(--accent)";
+  return n <= 30 ? "var(--green)" : n <= 60 ? "var(--blue)" : n <= 90 ? C.machine : "var(--accent)";
 }
 
 function markers(points: number[][]) {
   return pocket.map(([n]) => {
     const [x, y] = points[n - 1];
-    return `<circle cx="${x}" cy="${y}" r="${n === 119 ? 15 : 13}" fill="${colour(n)}" stroke="white" stroke-width="2"/>
-      <text x="${x}" y="${y + 4}" font-size="12" font-weight="600" text-anchor="middle" fill="white">${n}</text>`;
+    return `<g data-site="${n}"><circle cx="${x}" cy="${y}" r="${n === 119 ? 15 : 13}" fill="color-mix(in srgb,${colour(n)} 83%, var(--ink))" stroke="var(--paper)" stroke-width="2"/>
+      <text x="${x}" y="${y + 4}" font-size="12" font-weight="600" text-anchor="middle" fill="white">${n}</text></g>`;
   }).join("");
 }
 
@@ -73,7 +99,7 @@ function backbone(points: number[][]) {
     d: `M${mid(points[i - 1] ?? p, p)}Q${p[0]},${p[1]} ${mid(p, points[i + 1] ?? p)}`,
   }));
   return curves.sort((a, b) => a.depth - b.depth).map(({ d, depth, stroke }) =>
-    `<path d="${d}" fill="none" stroke="color-mix(in srgb,${stroke} ${Math.round(45 + depth * 0.55)}%,white)"
-      stroke-linecap="round" stroke-width="${5 + depth * 0.025}"/>`
+    `<path d="${d}" fill="none" stroke="color-mix(in srgb,${stroke} ${Math.round(38 + depth * 0.62)}%,white)"
+      stroke-linecap="round" stroke-width="${4.8 + depth * 0.036}"/>`
   ).join("");
 }
