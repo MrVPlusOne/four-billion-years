@@ -4,7 +4,8 @@ import type { Lang } from "../i18n";
 
 export const COURSE: Record<Lang, string> = { zh: "四十亿年", en: "Four Billion Years" };
 
-export const HOME: Record<Lang, { kicker: string; intro: string; meta: string }> = {
+/** `meta` takes how many episodes are ready, out of `PLAN.length`. */
+export const HOME: Record<Lang, { kicker: string; intro: string; meta: (ready: number, planned: number) => string }> = {
   zh: {
     kicker: "一门从第一性原理讲起的生物课",
     intro: `
@@ -15,7 +16,7 @@ export const HOME: Record<Lang, { kicker: string; intro: string; meta: string }>
       <li><b>自己动手。</b>每一集都有能亲手试的小实验和可以拖动的模拟。先猜一猜，再看结果。</li>
       <li><b>不用背。</b>讲的是“为什么”。名词只在需要时出现，指上去就有解释。</li>
     </ul>`,
-    meta: "写给学过中学理科、生物却早已忘光的人。现在可以看前两集。",
+    meta: (ready, planned) => `写给学过中学理科、生物却早已忘光的人。${ready < planned ? `现在可以看前 ${ready} 集。` : ""}`,
   },
   en: {
     kicker: "A biology course from first principles",
@@ -27,6 +28,6 @@ export const HOME: Record<Lang, { kicker: string; intro: string; meta: string }>
       <li><b>Try things yourself.</b> Every episode has small experiments you can do and simulations you can play with. Guess first, then see what happens.</li>
       <li><b>Nothing to memorize.</b> It is about the why. Terms only show up when they are needed, and pointing at one explains it.</li>
     </ul>`,
-    meta: "For anyone who did science at school and has long since forgotten the biology. The first two episodes are ready.",
+    meta: (ready, planned) => `For anyone who did science at school and has long since forgotten the biology.${ready < planned ? ` The first ${ready} episodes are ready.` : ""}`,
   },
 };

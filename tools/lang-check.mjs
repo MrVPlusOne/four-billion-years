@@ -59,7 +59,9 @@ console.log("home h1 after switch:", await desk.textContent("h1"), "| html lang:
 console.log("home leftovers:", await chineseLeft(desk));
 await desk.screenshot({ path: `${out}/en-home.png` });
 
-for (const n of [1, 2]) {
+const ready = await desk.$$eval('.home-list a[href^="#/ep/"]', (as) => [...new Set(as.map((a) => Number(a.getAttribute("href").split("/").pop())))]);
+console.log("episodes:", ready.join(" "));
+for (const n of ready) {
   await desk.goto(`${url}#/ep/${n}`);
   await desk.waitForTimeout(300);
   await exercise(desk);
