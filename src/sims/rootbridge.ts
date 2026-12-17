@@ -149,7 +149,7 @@ export function mount(el: HTMLElement): void {
   }
   draw();
   animate(s.canvas, (dt) => {
-    if (!play.isPlaying() || document.hidden) return;
+    if (!play.isPlaying()) return;
     time = Math.min(100, time + dt * 8);
     if (sliderValue !== Math.round(time)) {
       sliderValue = Math.round(time);

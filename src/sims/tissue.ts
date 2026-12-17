@@ -102,7 +102,7 @@ export function mount(el: HTMLElement): void {
   }
 
   animate(s.canvas, (dt) => {
-    if (!play.isPlaying() || document.hidden) return;
+    if (!play.isPlaying()) return;
     elapsed += dt;
     if (elapsed < 1 / 24) return;
     while (elapsed >= 1 / 24 && tissue.years < MAX_YEARS) {
