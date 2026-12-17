@@ -215,7 +215,7 @@ function bank(c: CanvasRenderingContext2D, side: number) {
     c.lineTo(tip - 15, y + 21);
     c.lineTo(x - 27, y + 15);
     c.fill();
-    c.fillStyle = "rgba(255,255,255,.13)";
+    c.fillStyle = C.card + "21";
     c.beginPath();
     c.moveTo(x - 30, y - 5);
     c.lineTo(x - 15, y - 20);
@@ -238,7 +238,7 @@ function bank(c: CanvasRenderingContext2D, side: number) {
     c.lineTo(i * 29, 35 + 10 * (i % 3));
     c.stroke();
     c.lineWidth = 2;
-    c.strokeStyle = "rgba(255,255,255,.21)";
+    c.strokeStyle = C.card + "36";
     c.stroke();
   }
   for (let i = 0; i < 14; i++) {

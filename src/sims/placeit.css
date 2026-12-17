@@ -13,7 +13,7 @@
   margin: 0;
   border-radius: 50%;
   background: var(--card);
-  background: radial-gradient(circle at 35% 20%, var(--card) 15%, color-mix(in srgb, var(--part) 21%, white));
+  background: radial-gradient(circle at 35% 20%, var(--card) 15%, color-mix(in srgb, var(--part) 21%, var(--paper)));
   border: 1.5px solid var(--part);
   color: var(--ink);
   font-size: 12px;
@@ -36,7 +36,7 @@
   background: repeating-linear-gradient(transparent 0 4px, var(--line) 4px 5.5px);
 }
 .placeit .pi-map li { display: grid; grid-template-columns: 24px 1fr; gap: 3px 10px; align-items: center; }
-.placeit .pi-map li .pi-chip { background: var(--water); background: color-mix(in srgb, var(--part) 13%, white); }
+.placeit .pi-map li .pi-chip { background: var(--water); background: color-mix(in srgb, var(--part) 13%, var(--paper)); }
 .placeit .pi-chips { grid-column: 2; margin-left: 0; }
 .placeit .pi-chips:empty { display: none; }
 .placeit .pi-map li.empty { color: var(--ink-soft); }
