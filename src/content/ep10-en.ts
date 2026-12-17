@@ -33,7 +33,7 @@ ${bet(
   ],
   `<p>Insects have no lungs, and their blood doesn't carry oxygen. Along the sides of the body is a row of small holes, and from them runs a set of ever finer air pipes, the ${TRACHEA()}, reaching every muscle. Oxygen mostly travels in along them by ${DIFFUSION()}.</p>
 <p>In air, oxygen diffuses nearly ten thousand times faster than in water, so for a small insect these pipes are more than enough. But the bigger the insect, the longer the pipes, the more oxygen they must carry, and so the wider they have to be; and wide pipes running through the leg joints and the body take up room faster than the body grows.</p>
-${sim("trachea", "Schematic. A beetle and its air tubes (blue), with red dots of oxygen travelling in; beside it, a cross-section of one of its leg joints, showing how much room the tubes take. Extrapolated from measurements of four beetle species in 2007.")}`,
+${sim("trachea", "The enlarged joint shows all the air tubes combined as one blue circle. Pink is space for muscle, nerves and blood. The estimate extrapolates from four beetle species measured in 2007.")}`,
 )}
 <p>In 2007 a team in the United States X-rayed beetles of many sizes using a synchrotron, and found that the larger the beetle, the larger the share of its body taken up by air tubes, especially in the leg joints: in the smallest beetle the tubes took 2% of the joint opening; in the largest, 18%. Extend that trend and the joint opening would be completely filled once a beetle reached about 16 centimetres. The longest beetle alive today is about 17 centimetres.</p>
 <p>Around 300 million years ago, at the end of the Carboniferous and the start of the Permian, the air may have held over 30% oxygen (today it's 21%). There were dragonfly-like insects then with wingspans of 60 to 70 centimetres, like a hawk. With richer air, the tubes could be narrower. Dragonflies raised in high-oxygen air today really do grow bigger, by up to about 15%. Later, after birds took to the air around 150 million years ago, the size of the largest insects stopped following the oxygen level, perhaps because the sky now held things that ate them.</p>
@@ -55,7 +55,7 @@ ${bet(
     { label: "About a thousand times", reply: "Right direction: big animals are much thriftier, but not quite that thrifty…" },
   ],
   `<p>About ten thousand times. In 1932 Max Kleiber in the United States compared animals from rats to steers and found that ${METABOLISM()} rises roughly as body mass to the power three-quarters. Two hundred thousand times heavier, the elephant burns only about ten thousand times as much; kilogram for kilogram, an elephant's flesh burns at one twentieth of a mouse's rate.</p>
-${sim("scaling", "Schematic. Drag the body mass and watch the heart (beating at the real rate), the energy burned per kilogram per day and the heartbeats in a lifetime. Estimated with Kleiber's rule and common rules of thumb; individual species vary.")}`,
+${sim("scaling", "Drag the mass to change the heartbeat and energy use. Each row has its own log scale and a tick for the mouse. The silhouettes are size references. Estimates use Kleiber’s rule and other rough fits. The animation caps the pulse at 600 beats/min.")}`,
 )}
 <p>A mouse's body is a small, hot, fast fire: its heart beats five or six hundred times a minute, it breathes fast, and it lives two or three years. An elephant's fire burns slowly: its heart beats about thirty times a minute, and it lives sixty or seventy years.</p>
 ${bet(
