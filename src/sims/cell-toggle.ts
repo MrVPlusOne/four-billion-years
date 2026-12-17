@@ -1,55 +1,124 @@
 import { tr } from "../i18n";
-import { animate, button, circle, css, FONT, lineChart, randn, readout, row, segmented, stage } from "./lib";
+import { animate, button, C, circle, easeInOut, label, lineChart, mix, playButton, randn, readout, row, segmented, stage } from "./lib";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.44, 335, () => draw(), 0.89);
+  const s = stage(host, 0.48, 360, draw, 0.98);
   const ctl = row(host);
-  let a = 0.98, b = 0.015, pulse = 0, target = "A", noise = false, sample = 0;
-  const as: number[] = [a], bs: number[] = [b];
-  for (const name of ["A","B"]) button(ctl,tr(`推一下 ${name}`,`Pulse ${name}`),() => { pulse = 1.5; target = name; });
+  const play = playButton(ctl, true);
+  let a = 0.98, b = 0.015, pulse = 0, target = "A", noise = false, acc = 0, sample = 0;
+  const as = [a], bs = [b], pulses = [""];
+  for (const name of ["A", "B"]) button(ctl, tr(`推一下 ${name}`, `Pulse ${name}`), () => {
+    pulse = 90;
+    target = name;
+    // A paused reader can inspect a full pulse and its aftermath without any motion.
+    if (!play.isPlaying()) for (let i = 0; i < 240; i++) step();
+    draw();
+  });
   segmented(ctl, tr("抖动", "Noise"), [
     { label: tr("小", "Low"), value: false }, { label: tr("大", "High"), value: true },
   ], noise, v => { noise = v; });
   const out = readout(host);
-  const clamp = (v: number) => Math.min(1,Math.max(0,v));
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+  const make = (other: number) => 1 / (1 + (other / 0.4) ** 4);
+  function step() {
+    const jitter = (noise ? 0.29 : 0.015) / Math.sqrt(60);
+    const da = make(b) - a + (pulse && target === "A" ? 2 : 0);
+    const db = make(a) - b + (pulse && target === "B" ? 2 : 0);
+    a = clamp(a + da / 60 + randn() * jitter);
+    b = clamp(b + db / 60 + randn() * jitter);
+    if (++sample === 6) {
+      sample = 0;
+      as.push(a); bs.push(b); pulses.push(pulse ? target : "");
+      if (as.length > 160) { as.shift(); bs.shift(); pulses.shift(); }
+    }
+    if (pulse) pulse--;
+  }
+  // Each dial is a concentration. Keep its circular area proportional to
+  // the reading and let a pulse travel along the active inhibitory link.
+  const pools = [C.membrane, C.selfish].map(color => {
+    const g = s.ctx.createRadialGradient(-0.3, -0.45, 0, 0, 0, 1);
+    g.addColorStop(0, mix(color, C.paper, 0.64)); g.addColorStop(0.66, color);
+    g.addColorStop(1, mix(color, C.ink, 0.32));
+    return g;
+  });
+  let previous = "";
   function draw() {
-    const { ctx,w,h } = s;
-    const blue=css("--blue"), red=css("--accent"), ink=css("--ink");
-    ctx.fillStyle=css("--paper"); ctx.fillRect(0,0,w,h);
-    const x1=w*0.25, x2=w*0.75, y=57, radius=18;
-    ctx.strokeStyle=css("--muted"); ctx.lineWidth=2;
-    for (const [from,to,offset] of [[x1,x2-24,-10],[x2,x1+24,10]]) {
-      const start = from + (to > from ? 22 : -22);
-      ctx.beginPath(); ctx.moveTo(start,y+offset); ctx.lineTo(to,y+offset); ctx.moveTo(to,y+offset-5); ctx.lineTo(to,y+offset+5); ctx.stroke();
+    const { ctx, w, h } = s;
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, w, h);
+    label(ctx, tr("一方越多，另一方越难生产", "Each slows production of the other"), w / 2, 20,
+      { align: "center", size: 13, halo: false });
+    ctx.lineCap = "round";
+    const plot = { x: 42, y: 145, w: w - 66, h: h - 180 };
+    const xmax = Math.max(40, as.length - 1);
+    const dx = plot.w / xmax;
+    // The same tiny bar above a shaded interval identifies which pulse was on.
+    for (const [name, v, colour, dir] of [["A", a, C.membrane, 1], ["B", b, C.selfish, -1]] as const) {
+      const x = w * (dir > 0 ? 0.2 : 0.8), y = 69;
+      const end = w - x - dir * 35, py = y - dir * 9;
+      ctx.lineWidth = 1.5 + v * 2;
+      ctx.strokeStyle = colour;
+      ctx.globalAlpha = 0.32 + v * 0.68;
+      ctx.beginPath(); ctx.moveTo(x + dir * 33, py); ctx.lineTo(end, py);
+      ctx.moveTo(end, py - 7); ctx.lineTo(end, py + 7); ctx.stroke();
+      ctx.globalAlpha = 1;
+      if (pulse && target === name) {
+        const u = easeInOut(1 - pulse / 90);
+        circle(ctx, x + dir * 33 + (end - x - dir * 33) * u, py, 4);
+        ctx.fillStyle = colour; ctx.fill();
+        ctx.strokeStyle = C.card; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.strokeStyle = colour;
+      }
+      circle(ctx, x, y, 24);
+      ctx.fillStyle = C.card; ctx.fill();
+      ctx.lineWidth = 2; ctx.stroke();
+      const radius = 21 * Math.sqrt(v);
+      if (radius > 0) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(radius, radius);
+        circle(ctx, 0, 0, 1); ctx.fillStyle = pools[dir < 0 ? 1 : 0]; ctx.fill(); ctx.restore();
+      }
+      if (pulse && target === name) {
+        circle(ctx, x, y, 29); ctx.stroke();
+      }
+      label(ctx, `${name}  ${Math.round(v * 100)}%`, x, y + 41, { align: "center", size: 14, weight: 600, halo: false });
+      for (let i = 1; i < pulses.length; i++) {
+        if (pulses[i] !== name) continue;
+        const from = i - 1;
+        while (pulses[i + 1] === name) i++;
+        ctx.fillStyle = colour;
+        ctx.globalAlpha = 0.11;
+        ctx.fillRect(plot.x + from * dx, plot.y, (i - from) * dx, plot.h);
+        ctx.globalAlpha = 1;
+        ctx.fillRect(plot.x + from * dx, plot.y - 6, (i - from) * dx, 3);
+        if ((i - from) * dx > 12) {
+          label(ctx, name, plot.x + (from + i) * dx / 2, plot.y - 15, { align: "center", size: 11, weight: 600, halo: false });
+        }
+      }
     }
-    ctx.font=`13px ${FONT}`; ctx.textAlign="center"; ctx.textBaseline="middle";
-    ctx.fillStyle=ink; ctx.fillText(tr("一方越多，对方越难再生产", "Each slows production of the other"),w/2,17);
-    for(const [x,name,v,colour] of [[x1,"A",a,blue],[x2,"B",b,red]] as const) {
-      circle(ctx,x,y,radius); ctx.strokeStyle=colour; ctx.stroke();
-      circle(ctx,x,y,3 + 13*Math.sqrt(v)); ctx.fillStyle=colour; ctx.fill();
-      ctx.fillStyle=ink; ctx.fillText(name,x,y+30);
-    }
-    const plot={x:33,y:112,w:w-50,h:h-149};
-    lineChart(ctx,plot,[{data:as,color:blue},{data:bs,color:red}],{
-      xmax:Math.max(1, as.length - 1),ymin:0,ymax:1,yTicks:[0,0.5,1],xLabel:tr("时间 →", "Time →"),yLabel:tr("相对含量", "Relative amount"),
+    lineChart(ctx, plot, [{ data: as, color: C.membrane, width: 2.5 }, { data: bs, color: C.selfish, width: 2.5 }], {
+      xmax, ymin: 0, ymax: 1, yTicks: [0, 0.5, 1], yFmt: v => `${100 * v}%`, xLabel: tr("时间 →", "Time →"),
     });
-    out.textContent = pulse>0 ? tr(`正在推 ${target}……`,`Brief pulse to ${target}…`) :
-      tr(`外力已撤 · A（蓝）${Math.round(a*100)}% · B（橙）${Math.round(b*100)}%`,
-         `Pulse off · A (blue) ${Math.round(a*100)}% · B (orange) ${Math.round(b*100)}%`);
+    const x = plot.x + (as.length - 1) * dx;
+    for (const [name, v, colour] of [["A", a, C.membrane], ["B", b, C.selfish]] as const) {
+      const y = plot.y + (1 - v) * plot.h;
+      circle(ctx, x, y, 4);
+      ctx.fillStyle = colour; ctx.fill();
+      if (Math.abs(a - b) * plot.h > 16) label(ctx, name, x + 7, y, { weight: 600, halo: C.paper });
+    }
+    const status = pulse ? tr(`正在推 ${target}`, `Pulsing ${target}`) : tr("外力已撤", "Pulse off");
+    const msg = `${status} · A ${Math.round(a * 100)}% · B ${Math.round(b * 100)}%`;
+    if (msg !== previous) out.textContent = previous = msg;
   }
   draw();
-  animate(host,dt=>{
-    const jitter=(noise ? 0.29 : 0.015)*Math.sqrt(dt);
-    const make = (other: number) => 1/(1+(other/0.4)**4);
-    const da = make(b)-a+(pulse>0 && target==="A" ? 2 : 0);
-    const db = make(a)-b+(pulse>0 && target==="B" ? 2 : 0);
-    a=clamp(a+da*dt+randn()*jitter); b=clamp(b+db*dt+randn()*jitter);
-    pulse=Math.max(0,pulse-dt); sample+=dt;
-    if(sample<0.09) return;
-    sample=0; as.push(a); bs.push(b);
-    if(as.length>160){ as.shift(); bs.shift(); }
-    draw();
+  animate(host, dt => {
+    if (!play.isPlaying()) return;
+    acc += dt;
+    let redraw = false;
+    while (acc >= 1 / 60) {
+      acc -= 1 / 60; step();
+      if (!sample) redraw = true;
+    }
+    if (redraw || pulse) draw();
   });
 }
