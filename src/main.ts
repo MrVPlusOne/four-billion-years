@@ -150,21 +150,65 @@ function langSwitch(cls: string): string {
   return `<button type="button" class="lang-switch ${cls}" lang="${tr("en", "zh-CN")}" title="${tr("Read in English", "切换到中文")}">${tr("EN", "中文")}</button>`;
 }
 
-/**
- * Re-renders the page in the other language and keeps the reader's place:
- * the same act, the same fraction of the way through it.
- */
+/** Re-renders the page in the other language and keeps the reader's place. */
 function switchLang(): void {
-  const acts = [...app.querySelectorAll<HTMLElement>(".act")];
-  const here = acts.filter((a) => a.getBoundingClientRect().top < innerHeight * 0.4).pop();
-  const r = here?.getBoundingClientRect();
-  const frac = r ? (innerHeight * 0.4 - r.top) / r.height : 0;
+  const place = app.querySelector(".episode") ? readingPlace() : null;
   setLang(lang() === "zh" ? "en" : "zh");
   route();
-  const act = here && document.getElementById(here.id);
-  if (!act) return;
-  const r2 = act.getBoundingClientRect();
-  window.scrollTo(0, scrollY + r2.top + frac * r2.height - innerHeight * 0.4);
+  if (place) goToPlace(place);
+}
+
+// ---------- reading place ----------
+
+/**
+ * Where the reader is, as a landmark that exists in both languages (an act
+ * heading, a bet or a figure) and how far they are from it towards the next
+ * one. Unlike a pixel offset, this survives reveals opening, figures
+ * mounting and a change of language.
+ */
+interface Place {
+  key: string;
+  frac: number;
+}
+
+/** The reading line: this far down the window counts as "here". */
+const READ_LINE = 0.4;
+
+function landmarks(): { key: string; el: HTMLElement }[] {
+  const seen: Record<string, number> = {};
+  return [...app.querySelectorAll<HTMLElement>(".act, .bet, [data-sim]")].map((el) => {
+    const base = el.classList.contains("act") ? `act:${el.dataset.i}` : el.classList.contains("bet") ? `bet:${el.dataset.bet}` : `sim:${el.dataset.sim}`;
+    seen[base] = (seen[base] ?? 0) + 1;
+    return { key: `${base}:${seen[base]}`, el };
+  });
+}
+
+function readingPlace(): Place | null {
+  const line = scrollY + innerHeight * READ_LINE;
+  const marks = landmarks().map((m) => ({ key: m.key, top: m.el.getBoundingClientRect().top + scrollY }));
+  let k = -1;
+  while (k + 1 < marks.length && marks[k + 1].top <= line) k++;
+  if (k < 0) return null;
+  const next = marks[k + 1]?.top ?? document.documentElement.scrollHeight;
+  return { key: marks[k].key, frac: Math.max(0, Math.min(1, (line - marks[k].top) / Math.max(1, next - marks[k].top))) };
+}
+
+/**
+ * Scrolls to a saved place. Figures mount as they come near and change the
+ * page's height above the landmark, so the jump is repeated once they settle.
+ */
+function goToPlace(place: Place): void {
+  const jump = () => {
+    const marks = landmarks();
+    const k = marks.findIndex((m) => m.key === place.key);
+    if (k < 0) return;
+    const top = marks[k].el.getBoundingClientRect().top + scrollY;
+    const next = marks[k + 1] ? marks[k + 1].el.getBoundingClientRect().top + scrollY : document.documentElement.scrollHeight;
+    window.scrollTo({ top: top + place.frac * (next - top) - innerHeight * READ_LINE, behavior: "auto" });
+  };
+  jump();
+  setTimeout(jump, 250);
+  setTimeout(jump, 700);
 }
 
 document.addEventListener("click", (e) => {
@@ -193,13 +237,13 @@ function wireEpisode(ep: Episode): void {
       document.getElementById(`a${a.dataset.i}`)?.scrollIntoView({ behavior: "smooth" });
     }),
   );
-  const saved = store.get<number>(`scroll.${lang()}.${ep.number}`, 0);
-  if (saved > 200) {
+  const saved = store.get<Place | null>(`place.${ep.number}`, null);
+  if (saved && saved.key !== "act:0:1") {
     const resume = document.createElement("button");
     resume.className = "resume";
     resume.textContent = tr("回到上次看到的地方 ↓", "Back to where you left off ↓");
     resume.addEventListener("click", () => {
-      window.scrollTo({ top: saved, behavior: "smooth" });
+      goToPlace(saved);
       resume.remove();
     });
     document.body.appendChild(resume);
@@ -209,6 +253,7 @@ function wireEpisode(ep: Episode): void {
 
 function wireBets(root: HTMLElement, ep: Episode): void {
   const picks = store.get<Record<string, number>>(`bets.${ep.number}`, {});
+  const skipped = new Set(store.get<string[]>(`skipped.${ep.number}`, []));
   root.querySelectorAll<HTMLElement>(".bet").forEach((b) => {
     const id = b.dataset.bet!;
     const opts = b.querySelector<HTMLElement>(".bet-opts")!;
@@ -230,8 +275,13 @@ function wireBets(root: HTMLElement, ep: Episode): void {
       }
     };
     b.querySelectorAll<HTMLElement>(".bet-opt").forEach((o) => o.addEventListener("click", () => choose(Number(o.dataset.i), true)));
-    skip.addEventListener("click", open);
+    skip.addEventListener("click", () => {
+      open();
+      skipped.add(id);
+      store.set(`skipped.${ep.number}`, [...skipped]);
+    });
     if (id in picks) choose(picks[id], false);
+    else if (skipped.has(id)) open();
   });
 }
 
@@ -262,11 +312,7 @@ function wireProgress(ep: Episode): void {
   const dots = [...app.querySelectorAll<HTMLElement>(".tb-acts a")];
   const acts = [...app.querySelectorAll<HTMLElement>(".act")];
   let saveTimer = 0;
-  const onScroll = () => {
-    if (!document.body.contains(bar)) {
-      window.removeEventListener("scroll", onScroll);
-      return;
-    }
+  const update = (save: boolean) => {
     const max = document.documentElement.scrollHeight - innerHeight;
     bar.style.width = `${Math.min(100, (scrollY / Math.max(1, max)) * 100)}%`;
     let cur = 0;
@@ -277,11 +323,21 @@ function wireProgress(ep: Episode): void {
       d.classList.toggle("here", i === cur);
       d.classList.toggle("past", i < cur);
     });
+    if (!save) return;
     clearTimeout(saveTimer);
-    saveTimer = window.setTimeout(() => store.set(`scroll.${lang()}.${ep.number}`, Math.round(scrollY)), 400);
+    saveTimer = window.setTimeout(() => {
+      // The top of the page is where every visit starts, so it never replaces a bookmark.
+      if (scrollY < 200) return;
+      const place = readingPlace();
+      if (place) store.set(`place.${ep.number}`, place);
+    }, 400);
+  };
+  const onScroll = () => {
+    if (!document.body.contains(bar)) window.removeEventListener("scroll", onScroll);
+    else update(true);
   };
   window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  update(false);
 }
 
 // Hover notes for terms and evidence labels: one floating card, shown on

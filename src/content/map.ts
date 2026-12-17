@@ -224,6 +224,20 @@ export function wireMap(root: HTMLElement): void {
       g.classList.toggle("linked", n > 0 && linked && m !== String(n));
     });
     map.classList.toggle("has-sel", n > 0);
+    placeNote(n);
+  };
+  // On a touch screen the note sits right under the tapped bead, where the
+  // reader is looking, with a reminder that a second tap opens the episode.
+  const placeNote = (n: number) => {
+    const bead = [...map.querySelectorAll<SVGGElement>(`.cmap-st[data-n="${n}"]`)].find((g) => g.getBoundingClientRect().height > 0);
+    const float = touch && n > 0 && !!bead;
+    note.classList.toggle("cmap-note-float", float);
+    if (!float) {
+      note.style.top = "";
+      return;
+    }
+    if (bead.closest("a")) note.insertAdjacentHTML("beforeend", `<span class="cmap-go">${tr("再点一下进入 →", "Tap again to open →")}</span>`);
+    note.style.top = `${bead.getBoundingClientRect().bottom - map.getBoundingClientRect().top + 6}px`;
   };
   // A device without hover (a phone), or a touch on a mixed device, selects on the first tap.
   let touch = matchMedia("(hover: none)").matches;
@@ -242,6 +256,7 @@ export function wireMap(root: HTMLElement): void {
     });
   });
   map.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && select(0));
+  map.addEventListener("click", (e) => touch && !(e.target as Element).closest(".cmap-st") && select(0));
 }
 
 export function episodeList(available: Set<number>, done: Set<number>): string {
