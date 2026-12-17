@@ -47,6 +47,20 @@ ${sim("enzyme-pass", "Lower the solid pass until the reaction goes ten times as 
 <p>Did you find tenfold? A drop of about 2.3 RT will do it. Another equal drop gives a hundredfold. The fleeting shape at the top is now much easier to reach. Both valleys stayed put. If molecules can go either way, that same pass speeds up the return trip. With an enzyme the mixture reaches its equilibrium sooner, in proportions that it would otherwise take ages to reach.</p>
 <p><strong>A fold brings chemical helpers to exactly the spots where they turn a fantastically rare event into an everyday one.</strong> If you change one letter in a protein, how big a dent can it make? You might expect to spoil one little pocket. There's a change you can see in the shape of an entire cell.</p>`,
     },
+    {
+      title: "From a single letter to a blood vessel",
+      html: `
+<p>Watch a red blood cell squeeze through a fine capillary. A soft disc gives at the sides, then springs back. It's packed with little bundles of haemoglobin. Four protein chains nestle together in each bundle, picking up oxygen in the lungs and letting it go in the tissues. Now change one letter in one kind of chain. Where would you look for trouble?</p>
+${bet("sickle-size", "What's the damaging trick of the single-letter change in sickle-cell disease?", [
+  { label: "It can't pick up oxygen at all", reply: "That would seem an obvious weak point for an oxygen carrier. This version can still carry oxygen." },
+  { label: "The four chains come apart", reply: "The chains still fit together rather well. You need a crowd of molecules to see what's changed." },
+  { label: "After it unloads oxygen, neighbours stick to it", reply: "You called it. The troublesome spot is on the outside, where it meets other molecules." },
+], `<p>The sixth amino acid on the surface of the mature beta chain changes from glutamate, comfortable in water, to oily valine. After oxygen comes off, the little bump can tuck into a water-shy pocket on another haemoglobin molecule. An individual molecule still carries oxygen. The behaviour of a crowd of them has changed.</p>`)}
+${sim("haemoglobin-fibre", "Select low oxygen with sickle haemoglobin. Watch a short section of fibre grow in the magnified view, then look back at the red cell. Give usual haemoglobin the same trip.")}
+<p>Follow a loose bundle as it joins its neighbours. If long fibres form before the cell gets through a narrow vessel, the soft disc acquires stiff rods inside it. It distorts and becomes harder to squeeze. These cells, along with other blood cells, can hold up traffic in small vessels. Tissue downstream runs short of oxygen and hurts. You can trace the pain someone feels in a hospital bed all the way back to those two patches meeting on a pair of molecules.</p>
+<p>Turn the oxygen back up and watch the fibre come apart. There's a race in real blood: a cell can sometimes slip through the narrow passage before a fibre even gets started. Repeated sickling can also leave lasting damage. A still picture of a red crescent misses both the race and the wear and tear.</p>
+<p><strong>One letter changes a molecular surface, and enough neighbours with matching surfaces can change the flow of blood.</strong> Why should a change like this persist? Save a clue for episode 8. Someone who inherits the variant from just one parent is less likely to get severe malaria where the disease is common. We'll do that arithmetic when we have two copies to play with.</p>`,
+    },
   ],
   ending: {
     title: "A shelf full of scissors",
