@@ -7,7 +7,7 @@
 
 import { C, NARROW, animate, button, easeInOut, label, legend, mix, playButton, readout, row, segmented, stage } from "./lib";
 import { populationHistory } from "./population-history";
-import { bead, vesicleRim } from "./molecular-art";
+import { bead, vesicleRim, wash } from "./molecular-art";
 import { tr } from "../i18n";
 import { BAGS, FreeRiderWorld, Kind, SOUP_SIZE, Split, bagStep, generation, helperShare, makeFreeRider, meanRate, totalHelperShare, SPLIT_AT } from "./freerider-model";
 
@@ -225,7 +225,7 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   }
 
   function drawBubble(ctx: CanvasRenderingContext2D, cx: number, cy: number, rad: number, members: Kind[], fh: number, seed: number) {
-    ctx.fillStyle = mix(C.card, C.ok, 0.48 * fh * fh);
+    ctx.fillStyle = mix(C.paper, C.ok, 0.48 * fh * fh);
     ctx.beginPath();
     ctx.arc(cx, cy, rad, 0, Math.PI * 2);
     ctx.fill();
@@ -260,7 +260,7 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     if (k) return helper(ctx, x, y, radius * 2.2);
     ctx.fillStyle = RED;
     ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
-    ctx.fillStyle = C.card + "78";
+    ctx.fillStyle = wash(C.card, 0.47);
     ctx.fillRect(x - radius * 0.72, y - radius * 0.72, radius, radius * 0.4);
   }
 

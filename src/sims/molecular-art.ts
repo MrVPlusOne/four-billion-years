@@ -5,6 +5,14 @@ import { C, circle, mix } from "./lib";
 
 type Context = CanvasRenderingContext2D;
 
+/** Shaded glass and ink washes use the page colour with a given opacity.
+ * CSS minification may shorten a six-digit colour to three digits. */
+export function wash(ink: string, opacity: number): string {
+  const digits = ink.slice(1);
+  const rgb = parseInt(digits.length === 3 ? digits.replace(/./g, "$&$&") : digits, 16);
+  return `rgba(${rgb >> 16},${(rgb >> 8) & 255},${rgb & 255},${opacity})`;
+}
+
 export function sprite(size: number, paint: (ctx: Context) => void) {
   const tile = document.createElement("canvas");
   tile.width = tile.height = size;
@@ -21,7 +29,7 @@ export function sprite(size: number, paint: (ctx: Context) => void) {
 export function bead(ink: string) {
   return sprite(40, (ctx) => {
     const light = ctx.createRadialGradient(-16, -22, 1, -5, -6, 54);
-    light.addColorStop(0, mix(ink, C.card, 0.56));
+    light.addColorStop(0, mix(ink, C.paper, 0.56));
     light.addColorStop(0.58, ink);
     light.addColorStop(1, mix(ink, C.ink, 0.43));
     ctx.fillStyle = light;
@@ -34,10 +42,10 @@ export function bead(ink: string) {
 export function vesicleRim() {
   return sprite(208, (ctx) => {
     const film = ctx.createRadialGradient(-9, -11, 1, 0, 0, 49);
-    film.addColorStop(0, C.card + "57");
-    film.addColorStop(0.7, C.membrane + "03");
-    film.addColorStop(0.85, C.membrane + "2a");
-    film.addColorStop(0.89, C.membrane + "b0");
+    film.addColorStop(0, wash(C.card, 0.34));
+    film.addColorStop(0.7, wash(C.membrane, 0.01));
+    film.addColorStop(0.85, wash(C.membrane, 0.16));
+    film.addColorStop(0.89, wash(C.membrane, 0.69));
     film.addColorStop(0.93, C.water);
     film.addColorStop(1, C.membrane);
     ctx.fillStyle = film;
@@ -48,7 +56,7 @@ export function vesicleRim() {
     ctx.stroke();
     for (let i = 0; i < 62; i++) {
       ctx.rotate(Math.PI / 31);
-      ctx.strokeStyle = C.membrane + "75";
+      ctx.strokeStyle = wash(C.membrane, 0.46);
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(0, -47);
@@ -67,7 +75,7 @@ export function vesicleRim() {
 export function protein(ink: string) {
   return sprite(148, (ctx) => {
     const shade = ctx.createLinearGradient(-25, -45, 26, 45);
-    shade.addColorStop(0, mix(ink, C.card, 0.6));
+    shade.addColorStop(0, mix(ink, C.paper, 0.6));
     shade.addColorStop(0.45, ink);
     shade.addColorStop(1, mix(ink, C.ink, 0.45));
     const edge = mix(ink, C.ink, 0.38);
@@ -79,7 +87,7 @@ export function protein(ink: string) {
     ctx.stroke(body);
     ctx.save();
     ctx.clip(body);
-    ctx.strokeStyle = C.ink + "54";
+    ctx.strokeStyle = wash(C.ink, 0.33);
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     for (let i = -32; i < 48; i += 5) {
@@ -88,10 +96,10 @@ export function protein(ink: string) {
     }
     ctx.stroke();
     ctx.restore();
-    ctx.strokeStyle = C.card + "8c";
+    ctx.strokeStyle = wash(C.card, 0.55);
     ctx.lineWidth = 4;
     ctx.stroke(new Path2D("M-33-18Q-33-31-20-29Q-10-44 5-37M-37 5Q-31-7-19-6M5 14Q15 6 26 9"));
-    ctx.strokeStyle = C.ink + "40";
+    ctx.strokeStyle = wash(C.ink, 0.25);
     ctx.lineWidth = 3;
     ctx.stroke(new Path2D("M-39-15Q-20-22-10-10M34-26Q17-26 17-15M-32 32Q-20 25-22 12M10 42Q16 29 34 26"));
   });

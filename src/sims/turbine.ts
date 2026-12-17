@@ -1,13 +1,13 @@
 // ATP synthase. Derive every view from one position, measured in proton
 // steps. Eight steps turn the rotor once and drive three catalytic sites.
 import { C, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
-import { bead, protein, sprite } from "./molecular-art";
+import { bead, protein, sprite, wash } from "./molecular-art";
 import { tr } from "../i18n";
 
 const SITES = 8;
 const TAU = 2 * Math.PI;
 const DARK = mix(C.machine, C.ink, 0.38);
-const LIGHT = mix(C.machine, C.card, 0.5);
+const LIGHT = mix(C.machine, C.paper, 0.5);
 // A repeated pair of phospholipids. A second, recessed row gives the
 // bilayer thickness without competing with protons at the surface.
 function lipidPair() {
@@ -33,7 +33,7 @@ function lipidPair() {
 }
 
 function rotorSite(tone: number) {
-  const tint = (v: number) => mix(C.machine, tone + v > 0 ? C.card : C.ink, Math.abs(tone + v));
+  const tint = (v: number) => mix(C.machine, tone + v > 0 ? C.paper : C.ink, Math.abs(tone + v));
   return sprite(116, (ctx) => {
     const shade = ctx.createLinearGradient(-48, 0, 45, 0);
     shade.addColorStop(0, tint(-0.25));
@@ -45,7 +45,7 @@ function rotorSite(tone: number) {
     const body = new Path2D("M-43-30 Q-46-47-16-45 Q28-51 40-38 Q49-20 40-5 L44 31 Q46 48 19 45 Q-37 51-42 36 L-38 10 Z");
     ctx.fill(body);
     ctx.stroke(body);
-    ctx.strokeStyle = C.ink + "40";
+    ctx.strokeStyle = wash(C.ink, 0.25);
     ctx.lineWidth = 3;
     ctx.stroke(new Path2D("M-39 5Q4 16 40 5 M-40 14Q4 25 42 14 M-41 23Q2 34 42 23"));
   });
@@ -144,7 +144,7 @@ export function mount(el: HTMLElement): void {
     ctx.moveTo(inlet + 4, mid);
     ctx.bezierCurveTo(inlet + 5, headY - 39, inlet + 3, headY - 24, cx + r * 0.6, headY - 22);
     ctx.stroke();
-    ctx.strokeStyle = C.card + "b0";
+    ctx.strokeStyle = wash(C.card, 0.69);
     ctx.lineWidth = 2;
     ctx.stroke();
     backSite(ctx, inlet + 3, mid, 36, 68);
