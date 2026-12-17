@@ -91,8 +91,10 @@ export const FONT =
   getComputedStyle(document.documentElement).getPropertyValue("--figure-font").trim() ||
   '"PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif';
 
+/** A CSS variable from `:root`; colours come back as "#rrggbb" whatever form the stylesheet uses. */
 export function css(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return hex6(v) ?? v;
 }
 
 /**
@@ -128,7 +130,23 @@ const MEANING = {
 export const C = {} as { readonly [K in keyof typeof MEANING]: string };
 for (const [key, [name, fallback]] of Object.entries(MEANING)) {
   let value = "";
-  Object.defineProperty(C, key, { enumerable: true, get: () => (value ||= css(name) || fallback) });
+  Object.defineProperty(C, key, { enumerable: true, get: () => (value ||= hex6(css(name)) ?? fallback) });
+}
+
+let probe: CanvasRenderingContext2D | null = null;
+/**
+ * Any CSS colour as "#rrggbb", or null when it isn't an opaque colour. Builds and
+ * minifiers shorten colours (#ffffff to #fff) and pages may use rgb() or names, but
+ * code that mixes colours or appends an alpha byte needs the six-digit form.
+ */
+function hex6(colour: string): string | null {
+  if (!colour) return null;
+  probe ??= document.createElement("canvas").getContext("2d");
+  if (!probe) return null;
+  probe.fillStyle = "#000001";
+  probe.fillStyle = colour;
+  const v = String(probe.fillStyle);
+  return /^#[0-9a-f]{6}$/i.test(v) && !(v === "#000001" && colour !== "#000001") ? v : null;
 }
 
 /** Eases a 0..1 progress in and out (cubic), for anything that changes state. */
@@ -460,10 +478,10 @@ export function stepDots(ctx: CanvasRenderingContext2D, i: number, n: number, x:
   ctx.restore();
 }
 
-/** Mixes two #rrggbb colours; t = 0 gives a, t = 1 gives b. */
+/** Mixes two colours (any CSS form, read as #rrggbb); t = 0 gives a, t = 1 gives b. */
 export function mix(a: string, b: string, t: number): string {
-  const pa = parseInt(a.slice(1), 16);
-  const pb = parseInt(b.slice(1), 16);
+  const pa = parseInt((hex6(a) ?? a).slice(1), 16);
+  const pb = parseInt((hex6(b) ?? b).slice(1), 16);
   const ch = (s: number) => Math.round((((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t));
   return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
 }

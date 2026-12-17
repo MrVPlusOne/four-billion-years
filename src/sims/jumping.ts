@@ -4,7 +4,8 @@
 // the cell's defences silence more of them the more there are, so the burst
 // burns out and leaves the genome full of dead copies.
 
-import { FONT, animate, button, css, playButton, readout, row, stage } from "./lib";
+import { C, animate, button, easeInOut, label, legend, playButton, readout, row, stage } from "./lib";
+import { wash } from "./molecular-art";
 import { tr } from "../i18n";
 
 const TE_LEN = 3;
@@ -41,9 +42,12 @@ interface Jump {
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.3, 260, () => draw(), 0.85);
+  const s = stage(host, 0.36, 280, draw, 0.96);
   const ctl = row(host);
-  const play = playButton(ctl);
+  const play = playButton(ctl, false, (on) => {
+    if (on && !jumps.length && !segs.some((g) => g.active)) reset();
+  });
+  let last = "";
   button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
   const out = readout(host);
 
@@ -113,25 +117,65 @@ export function mount(el: HTMLElement): void {
     broken = broken.filter((b) => b.t < 1.2);
   }
 
+  const key = [
+    { color: C.membrane, label: tr("基因", "Gene"), shape: "square" as const },
+    { color: C.selfish, label: tr("还能跳", "Active"), shape: "square" as const },
+    { color: C.dead, label: tr("已失活", "Inactive"), shape: "square" as const },
+  ];
+
   function draw() {
     const { ctx, w, h } = s;
-    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
     const n = total();
     const cols = w < 520 ? 30 : 60;
     const rows = Math.ceil(n / cols);
-    const top = 24;
-    const cell = Math.min((w - 16) / cols, (h - top - 30) / Math.max(rows, 12));
+    const keyH = legend(ctx, key, 14, 18, w - 28);
+    const cell = Math.min((w - 30) / cols, (h - keyH - 80) / rows);
+    const top = keyH + 20 + (h - keyH - 68 - rows * cell) / 2;
     const x0 = (w - cell * cols) / 2;
-    const at = (u: number): [number, number] => [x0 + (u % cols) * cell + cell / 2, top + Math.floor(u / cols) * cell + cell / 2];
+    // Fold one continuous strip back and forth. The hairpin at each edge
+    // connects neighbouring units even when an insertion adds another row.
+    const at = (u: number): [number, number] => {
+      const row = Math.floor(u / cols);
+      const col = row % 2 ? cols - 1 - (u % cols) : u % cols;
+      return [x0 + (col + 0.5) * cell, top + (row + 0.5) * cell];
+    };
+    ctx.strokeStyle = C.machine;
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    for (let j = 1; j < rows; j++) {
+      const x = j % 2 ? x0 + cols * cell - 1 : x0 + 1;
+      const bend = (j % 2 ? 1 : -1) * cell * 0.76;
+      const y = top + j * cell;
+      ctx.moveTo(x, y - cell / 2);
+      ctx.bezierCurveTo(x + bend, y - cell / 2, x + bend, y + cell / 2, x, y + cell / 2);
+    }
+    ctx.stroke();
     let u = 0;
     for (const g of segs) {
       const fresh = clock - g.born < 0.8;
-      ctx.fillStyle = g.kind === "gene" ? css("--blue") : g.kind === "dna" ? "#e2ddd2" : g.active ? css("--gold") : "#d8c79c";
+      ctx.fillStyle = g.kind === "gene" ? C.membrane : g.kind === "dna" ? C.line : g.active ? C.selfish : C.dead;
       for (let k = 0; k < g.len; k++, u++) {
         const [x, y] = at(u);
-        ctx.fillRect(x - cell / 2 + 0.5, y - cell / 2 + 0.5, cell - 1, cell - 1);
+        ctx.fillRect(x - cell / 2 + 0.4, y - cell * 0.43, cell - 0.8, cell * 0.86);
+        if (g.kind === "te" && !g.active) {
+          ctx.fillStyle = wash(C.ink, 0.26);
+          ctx.fillRect(x - 0.5, y - cell * 0.22, 1, cell * 0.44);
+          ctx.fillStyle = C.dead;
+        }
+        if (g.kind === "gene") {
+          ctx.fillStyle = wash(C.card, 0.4);
+          ctx.fillRect(x - cell * 0.29, y - cell * 0.28, cell * 0.58, cell * 0.13);
+          ctx.fillStyle = C.membrane;
+        }
+        if (g.active) {
+          ctx.fillStyle = C.card;
+          ctx.fillRect(x - 1, y - 1, 2, 2);
+          ctx.fillStyle = C.selfish;
+        }
         if (fresh) {
-          ctx.strokeStyle = css("--accent");
+          ctx.strokeStyle = C.inkSoft;
           ctx.lineWidth = 2;
           ctx.strokeRect(x - cell / 2 + 1, y - cell / 2 + 1, cell - 2, cell - 2);
         }
@@ -141,19 +185,29 @@ export function mount(el: HTMLElement): void {
     for (const j of jumps) {
       const [ax, ay] = at(Math.min(n - 1, j.from));
       const [bx, by] = at(Math.min(n - 1, Math.floor(j.to * n)));
-      const lift = 40 + Math.abs(bx - ax) * 0.15;
-      const x = ax + (bx - ax) * j.t;
-      const y = ay + (by - ay) * j.t - Math.sin(j.t * Math.PI) * lift;
-      ctx.fillStyle = j.active ? css("--gold") : "#d8c79c";
-      ctx.strokeStyle = "#8a6a10";
-      ctx.lineWidth = 1;
-      ctx.fillRect(x - cell * 1.5, y - cell / 2, cell * 3, cell);
+      const lift = Math.min(54, Math.min(ay, by) - keyH - 12);
+      const midY = Math.min(ay, by) - lift;
+      const t = easeInOut(j.t);
+      const x = Math.max(12 + cell * 1.5, Math.min(w - 12 - cell * 1.5, ax + (bx - ax) * t));
+      const y = ay * (1 - t) ** 2 + 2 * midY * t * (1 - t) + by * t ** 2;
+      ctx.strokeStyle = C.inkSoft;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.quadraticCurveTo((ax + bx) / 2, midY, bx, by);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = j.active ? C.selfish : C.dead;
+      // Keep the three copied units distinct, both in flight and on landing.
+      for (let k = -1; k <= 1; k++) ctx.fillRect(x + (k - 0.5) * cell, y - cell / 2, cell - 1, cell);
       ctx.strokeRect(x - cell * 1.5, y - cell / 2, cell * 3, cell);
     }
     // Copies that landed in a gene: a red cross where the gene would have broken.
     for (const b of broken) {
       const [x, y] = at(Math.min(n - 1, b.at));
-      ctx.strokeStyle = `rgba(217,83,79,${1 - b.t / 1.2})`;
+      ctx.globalAlpha = 1 - b.t / 1.2;
+      ctx.strokeStyle = C.selfish;
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(x - 7, y - 7);
@@ -162,34 +216,30 @@ export function mount(el: HTMLElement): void {
       ctx.lineTo(x - 7, y + 7);
       ctx.stroke();
     }
-    ctx.font = `11px ${FONT}`;
-    ctx.textAlign = "left";
-    const legend: [string, string][] = [
-      [css("--blue"), tr("基因", "genes")],
-      [css("--gold"), tr("还能跳的转座子", "active transposons")],
-      ["#d8c79c", tr("跳不动的残骸", "dead copies")],
-    ];
-    let lx = 8;
-    for (const [c, label] of legend) {
-      ctx.fillStyle = c;
-      ctx.fillRect(lx, 6, 10, 10);
-      ctx.fillStyle = css("--muted");
-      ctx.fillText(label, lx + 14, 15);
-      lx += 24 + ctx.measureText(label).width;
-    }
+    ctx.globalAlpha = 1;
+    const share = teLen() / n;
+    label(ctx, tr("转座子留下的序列", "DNA from transposons"), 14, h - 36, { weight: 600, halo: false });
+    label(ctx, `${Math.round(share * 100)}%`, w - 14, h - 36, { align: "right", size: 15, weight: 600, halo: false });
+    ctx.fillStyle = C.line;
+    ctx.fillRect(14, h - 21, w - 28, 7);
+    ctx.fillStyle = C.selfish;
+    ctx.fillRect(14, h - 21, share * (w - 28), 7);
     const active = segs.filter((g) => g.active).length;
     const pct = Math.round((teLen() / n) * 100);
     const fizzled = active === 0 && jumps.length === 0 && pct < 10;
-    out.innerHTML = fizzled
+    const summary = fizzled
       ? tr("这一次，它还没来得及多跳几次就被关掉了。真实的转座子也常常这样。点“重来”再试一次。", "This time it was silenced before it could jump much. Real transposons often go the same way. Press Restart to try again.")
       : tr(
           `转座子留下的序列占 <b>${pct}%</b> · 还能跳的 <b>${active}</b> 个 · 插进基因、没能留下来的 <b>${lost}</b> 次`,
           `Left by transposons: <b>${pct}%</b> · still able to jump: <b>${active}</b> · landed in a gene and were not kept: <b>${lost}</b>`,
         );
+    if (summary !== last) out.innerHTML = last = summary;
   }
 
   animate(host, (dt) => {
-    if (play.isPlaying()) step(dt);
+    if (!play.isPlaying()) return;
+    step(dt);
+    if (!jumps.length && !broken.length && !segs.some((g) => g.active)) play.set(false);
     draw();
   });
   reset();
