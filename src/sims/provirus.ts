@@ -137,12 +137,15 @@ function entry(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, n
   ctx.fill();
   ctx.fillStyle = css("--muted");
   ctx.textAlign = "left";
-  const lx = Math.min(w - (narrow ? 96 : 150), vx + R + 24);
+  const widest = Math.max(...[tr("病毒的 RNA", "viral RNA"), tr("反向抄写机", "reverse-copying enzyme")].map((l) => ctx.measureText(l).width));
+  const lx = Math.min(w - widest - 6, vx + R + 24);
   if (p < 0.4) {
-    ctx.fillText(tr("病毒", "virus"), vx - R - (narrow ? 34 : 40), 18 + R);
+    ctx.textAlign = "right";
+    ctx.fillText(tr("病毒", "virus"), vx - R - 16, vy - 4);
     ctx.fillStyle = ENV;
-    ctx.fillText(tr("外壳蛋白", "envelope protein"), lx, vy - R * 0.5);
+    ctx.fillText(tr("外壳蛋白", "envelope protein"), vx - R - 16, vy + 12);
     ctx.fillStyle = css("--muted");
+    ctx.textAlign = "left";
   }
   ctx.fillText(tr("细胞膜", "cell membrane"), 8, my - 10);
   ctx.fillText(tr("细胞里面", "inside the cell"), 8, my + 22);
