@@ -114,15 +114,15 @@ export function mount(el: HTMLElement): void {
       [`J ×${NJ}`, jx + (NJ * unit) / 2],
       [tr("底座", "constant"), cx + cW / 2],
     ];
+    // A label that would run into its left neighbour goes under the strip instead.
     let lastRight = -Infinity;
-    let lift = 0;
     for (const [text, x] of labels) {
       const tw = ctx.measureText(text).width;
       const left = Math.min(w - tw - 2, Math.max(2, x - tw / 2));
-      lift = left < lastRight + 4 ? (lift ? 0 : 13) : 0;
+      const below = left < lastRight + 4;
       ctx.textAlign = "left";
-      ctx.fillText(text, left, libY - 3 - lift);
-      lastRight = left + tw;
+      ctx.fillText(text, left, below ? libY + libH + 15 : libY - 3);
+      if (!below) lastRight = left + tw;
     }
     ctx.textBaseline = "alphabetic";
 
@@ -144,9 +144,9 @@ export function mount(el: HTMLElement): void {
     const gy = startY + (geneY - startY) * ease(drop);
     if (phase > 0.6) {
       let x = gx0;
-      const seg = (W: number, color: string, from: number) => {
-        const sx = from + (x - from) * ease(drop);
-        block(ctx, sx, gy, W, gH, color, false);
+      const seg = (W: number, color: string, from: number, fromW = unit) => {
+        const k = ease(drop);
+        block(ctx, from + (x - from) * k, gy, fromW + (W - fromW) * k, libH + (gH - libH) * k, color, false);
         x += W;
       };
       const gapPiece = (letters: string, nibble: number) => {
@@ -191,7 +191,7 @@ export function mount(el: HTMLElement): void {
       gapPiece(cur.add[1], cur.cut[1]);
       seg(pW.j, jColor(cur.j), jx + cur.j * unit);
       if (loopW > 1) x += loopW;
-      seg(pW.c, GREY, cx);
+      seg(pW.c, GREY, cx, cW);
       ctx.font = `12px ${FONT}`;
       ctx.fillStyle = css("--muted");
       ctx.textAlign = "left";
