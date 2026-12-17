@@ -15,11 +15,11 @@ const mark = (p: PlannedEpisode) => (p.act === 5 ? tr("番外", "Bonus") : Strin
  * one that picks the thread up again. Shown as arcs when an episode is pointed at.
  */
 const THREADS: { name: [string, string]; color: string; links: [number, number][] }[] = [
-  { name: ["复制者和选择", "Replicators and selection"], color: "#c2562b", links: [[1, 4], [1, 5], [1, 8], [1, 11], [1, 13]] },
-  { name: ["搭便车与层级", "Free riders and levels"], color: "#7b5ea7", links: [[1, 2], [2, 7], [7, 8], [2, 12], [11, 12]] },
-  { name: ["扩散的极限", "The diffusion limit"], color: "#2f6db5", links: [[2, 6], [2, 9], [2, 10]] },
-  { name: ["膜上的电池", "The membrane battery"], color: "#b88a1e", links: [[2, 3], [3, 7], [3, 10], [3, 11]] },
-  { name: ["信息、形状和开关", "Information, shape and switches"], color: "#3d8b5a", links: [[4, 5], [5, 8], [6, 9], [4, 12], [4, 13], [6, 13]] },
+  { name: ["复制者和选择", "Replicators and selection"], color: "#c2562b", links: [[1, 4], [1, 5], [1, 8], [1, 11], [1, 13], [1, 14]] },
+  { name: ["搭便车与层级", "Free riders and levels"], color: "#7b5ea7", links: [[1, 2], [2, 7], [7, 8], [2, 12], [11, 12], [12, 14]] },
+  { name: ["扩散的极限", "The diffusion limit"], color: "#2f6db5", links: [[2, 6], [2, 9], [2, 10], [10, 14]] },
+  { name: ["膜上的电池", "The membrane battery"], color: "#b88a1e", links: [[2, 3], [3, 7], [3, 10], [3, 11], [3, 14]] },
+  { name: ["信息、形状和开关", "Information, shape and switches"], color: "#3d8b5a", links: [[4, 5], [5, 8], [6, 9], [4, 12], [4, 13], [6, 13], [5, 14], [9, 14]] },
 ];
 
 /** A small line drawing of each episode's key object, centred on 0,0 in a 40×40 box. */
@@ -101,10 +101,13 @@ function layout(W: number, H: number, at: (i: number) => Point, vertical: boolea
               const bulge = Math.min(64, 18 + (b - a) * 6);
               return `M${xa - radius(a - 1)} ${ya} C ${xa - bulge - 20} ${ya}, ${xb - bulge - 20} ${yb}, ${xb - radius(b - 1)} ${yb}`;
             })()
-          : (() => {
-              const lift = 30 + (b - a) * 12;
-              return `M${xa} ${ya - radius(a - 1)} C ${xa} ${ya - lift * 1.3}, ${xb} ${yb - lift * 1.3}, ${xb} ${yb - radius(b - 1)}`;
-            })();
+          : b > MAIN
+            ? // Into the bonus bead from its left, clear of its title.
+              `M${xa} ${ya - radius(a - 1)} C ${xa} ${ya - 40 - (b - a) * 6}, ${xb - 160} ${yb}, ${xb - radius(b - 1)} ${yb}`
+            : (() => {
+                const lift = 30 + (b - a) * 12;
+                return `M${xa} ${ya - radius(a - 1)} C ${xa} ${ya - lift * 1.3}, ${xb} ${yb - lift * 1.3}, ${xb} ${yb - radius(b - 1)}`;
+              })();
         out += `<path class="cmap-arc" data-a="${a}" data-b="${b}" d="${d}" stroke="${th.color}"><title>${th.name[l === "zh" ? 0 : 1]}</title></path>`;
       }
     }
