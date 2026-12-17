@@ -3,94 +3,167 @@ import { markup } from "./markup";
 
 const { bet, sim, story, t } = markup("en");
 
+// Words with hover notes, reused at every occurrence.
+const NUCLEUS = (w = "nucleus") => t(w, "A membrane-wrapped room inside the cell that holds most of its DNA. Bacteria do not have one.");
+const GENE = (w = "gene") => t(w, "A stretch of DNA that usually codes for one protein or RNA.");
+const OPERON = (w = "lac operon") => t(w, "A cluster of neighbouring genes in bacterial DNA that share one control entrance and are often copied together into a single RNA.");
+const FEEDBACK = (w = "positive feedback") => t(w, "A change that travels round a loop and comes back to reinforce the original change.");
+const IPS = (w = "induced pluripotent stem cells") => t(w, "Specialised cells returned to a state where they can keep dividing and give rise to many different types of tissue.");
+
 export const ep6En: Episode = {
-  number: 6, title: "How Cells Compute", subtitle: "One genome, many switch settings", minutes: 45,
+  number: 6,
+  title: "How Cells Compute",
+  subtitle: "One genome, many switch settings",
+  minutes: 45,
+
   opening: {
     title: "Can a gut-cell nucleus swim?",
     html: `
-<p>Do the cells lining your gut and your nerve cells carry the same DNA? They make such different proteins. Perhaps a young gut cell throws away the genes it will never need? That's hard to test. A cell that has thrown away the genes for nerve proteins won't make them, and neither will a cell that keeps them but never uses them.</p>
-<p>In 1962 John Gurdon reported a way to tell the two possibilities apart. He started with tadpoles old enough to feed themselves. Cells lining the gut already had a finely bristled border facing the food, a visible sign that they had taken up their trade. Gurdon took ${t("nuclei", "Compartments enclosed in a membrane that hold most of a cell's DNA.")} from these cells and put each in a frog's egg whose own nucleus no longer worked. Each egg had an egg's stock of materials and a gut cell's library.</p>
-${bet("gut-nucleus", "In 726 first transfers of gut-cell nuclei, how many eggs made it to normal feeding tadpoles?", [
-  { label: "None; a gut is already a gut", reply: "The donor cells really had settled into a job. Their libraries still held a few surprises." },
-  { label: "Ten", reply: "You called it. An awfully small number, and ample evidence against all the other pages having been torn out." },
-  { label: "Nearly all; it's the same DNA", reply: "You've given the nuclei credit for keeping the instructions, but the egg too much credit for putting them back to work." },
-], `<p>Ten. Those few tadpoles made swimming tails, working muscles and nerves, and a new gut of their own. Each of the donor nuclei had been living in a cell specialised for absorbing food. Even one successful tadpole would have shown that such a nucleus could retain the information for the other tissues too.</p>`)}
-<p>Most attempts failed. Keeping a page on the shelf and being able to read it on demand are different accomplishments. Dolly the sheep later brought the point home in mammals: her nucleus came from a culture of mammary cells from an adult ewe. Now the question runs the other way. If the cells carry the whole library, how does each read just the pages it needs? Start with a much smaller choice than making a tadpole: two sugars are on offer for lunch. Which to eat?</p>`,
+<p>The last episode left a puzzle hanging: your liver cells, gut cells and nerve cells look nothing alike and make completely different proteins. Do they really carry the same genome?</p>
+<p>There is an obvious, tidy guess: as a cell specialises, it simply throws away the ${GENE("genes")} it will never use. A gut cell keeps the pages for digestion; a nerve cell keeps the pages for electrical signals. That guess is surprisingly hard to test. A cell that tore out the nerve pages won't make nerve proteins, and neither will a cell that kept those pages closed on the shelf.</p>
+<p>In 1962 John Gurdon found a way to tell the two ideas apart. He started with tadpoles old enough to feed themselves, and took cells from the gut lining that were already specialised for absorbing food. On the side facing the gut cavity, each cell wore a dense row of fine bristles, a visible sign that it had settled into its trade. Gurdon removed the ${NUCLEUS()} from such a cell and placed it inside a frog egg whose own nucleus had been destroyed. Now the egg held an egg's stock of materials, paired with a gut cell's DNA.</p>
+${bet(
+  "gut-nucleus",
+  "Out of 726 frog eggs that received a gut-cell nucleus on the first transfer, how many grew into normal feeding tadpoles?",
+  [
+    { label: "None; a gut is already a gut", reply: "The donor cells really had settled into a job. Their libraries still held a few surprises." },
+    { label: "Ten", reply: "You called it. A tiny number, yet plenty to overturn the idea that the other pages had been torn out." },
+    { label: "Nearly all; it's the same DNA", reply: "You're right that the manual is still there, but you're giving the frog egg too much credit for taking it over." },
+  ],
+  `<p>Ten. Those ten eggs grew into normal feeding tadpoles, complete with swimming tails, working muscles and nerves, and a brand-new gut of their own.</p>
+<p>Think about what that means. Each donor nucleus had been living inside a cell already specialised for absorbing food. Even ten successes (in fact, even one) ruled out the page-tearing theory: a gut cell's ${NUCLEUS()} still holds the genetic information needed to build other tissues.</p>`,
+)}
+<p>Yet most transfers failed. Keeping the manual on the shelf is one thing; being able to open it on demand is another. More than thirty years later, Dolly the sheep, born in 1996, brought the same lesson to mammals: her nucleus came from a culture of mammary cells from an adult ewe.</p>
+<p>So the question flips around. If every cell carries the same thick manual, <strong>how does it decide which pages to read right now and which to leave shut?</strong></p>
+<p>Building a tadpole is a big job. Start with a much smaller choice: a bacterium sits down to lunch with two sugars on the table. Which one does it eat first?</p>`,
   },
+
   acts: [
     {
       title: "Two sugars for lunch",
       html: `
-<p>Suppose you're an E. coli bacterium making a living in a gut. Glucose is ready to use. Lactose has to be brought in and taken apart first. Building the carriers and cutters costs amino acids and ties up the ribosomes that read the letters in episode 4. A lineage that spends a little less on idle equipment has a little more to put into the next bacterium.</p>
-${bet("two-sugars", "Lunch offers glucose and lactose together. How hard will the cell read its instructions for using lactose?", [
-  { label: "Flat out; eat both at once", reply: "Lactose does release a catch. But the helper that welcomes the copying enzyme hasn't clocked in." },
-  { label: "At a low level", reply: "You called it. In this simplified choice the roadblock has lifted, but the helper isn't on duty." },
-  { label: "Shut tight; no copies at all", reply: "A preference for glucose doesn't put two locks on the door. A copying enzyme can occasionally start unaided." },
-], `<p>At a low level. The instructions for handling lactose are neighbours along the DNA. Several jobs, including carrying lactose in and breaking it down, share one entrance for copying. François Jacob and Jacques Monod studied this stretch of DNA, the ${t("lac operon", "A cluster of genes that share a control region and can be copied into a single RNA.")}. Which sugar is on the table changes who stands at the entrance.</p>`)}
-<p>Watch the blocker first. A protein can sit on the DNA and stand in the way of the enzyme that copies DNA into RNA. A trickle of transport and processing machinery is already around. When lactose gets in, a little is rearranged into a related sugar called allolactose. It binds the blocker, changing its shape and loosening its grip on the DNA. Here's one of the folded machines from episode 5 using a change of shape as a switch.</p>
-${sim("lactose-switch", "Add lactose and follow the copying enzyme along the DNA as the blocker lifts away with a sugar bound to it. Add glucose too and watch how long the next start takes on this compressed timescale.")}
-<p>Now look at the blue helper. When glucose is scarce, a small signal molecule usually becomes more abundant inside the bacterium. With that signal attached, the helper binds near the entrance and helps the copying enzyme settle into place. Help alone doesn't get you past a blocker. An unblocked entrance alone allows the odd start. With both conditions met, RNA after RNA starts growing.</p>
-<p>You can put any of four lunches on the table. The output is a frequency of starts on this one stretch of DNA, and nobody at the entrance has to know the whole menu. <strong>“Lactose here AND glucose scarce” is a judgement made by two proteins separately taking or leaving their seats.</strong> But it's a very obedient switch. Take away the meal and the switch follows. How can a nerve cell remember it's a nerve cell long after its first cue is gone?</p>`,
+<p>Imagine you are an <i>E. coli</i> bacterium making a living in a gut. Glucose is your favourite meal: you can break it down straight away. If only lactose is around, you can live on that too, but it takes extra gear. You have to build proteins to haul lactose into the cell and enzymes to snip it apart. Making that gear costs amino acids and ties up the ribosomes from episode 4. By the arithmetic of episode 1, any lineage that wastes less effort on idle equipment can turn the savings into the next bacterium a little faster.</p>
+<p>So <i>E. coli</i> doesn't keep its lactose machinery running when there is no lactose. What if both glucose and lactose are on the table at once?</p>
+${bet(
+  "two-sugars",
+  "Both glucose and lactose are on the table. How hard will the bacterium read the DNA pages for handling lactose?",
+  [
+    { label: "Flat out; eat both at once", reply: "Lactose really has lifted one lock. But the helper that beckons the copying enzyme hasn't shown up." },
+    { label: "At a low level", reply: "You called it. The roadblock has moved aside, but the helper isn't on duty." },
+    { label: "Shut tight; no copies at all", reply: "Preferring glucose doesn't double-lock the door. Even without the helper, the copying enzyme occasionally starts on its own." },
+  ],
+  `<p>At a low level. Only when lactose is present and glucose is absent does the bacterium copy those ${GENE("genes")} at full speed.</p>
+<p>In 1961 François Jacob and Jacques Monod worked out how this switch operates. The bacterium lines up the ${GENE("genes")} for importing and splitting lactose right next to each other on its DNA, behind a single copying entrance. That stretch of DNA is the ${OPERON()}. The bacterium has no brain and never tastes its lunch to make a decision; everything comes down to which two proteins are standing by the entrance.</p>`,
+)}
+<p>The first protein is a blocker. When there is no lactose, it grips the DNA right at the entrance and gets in the way of the copying enzyme (RNA polymerase), so almost no RNA is made. Still, a trickle of lactose-handling gear is always around. Once lactose enters the cell, a small fraction is rearranged into a close relative called allolactose. When allolactose bumps into the blocker, it changes the blocker's shape, just like the folded machines of episode 5. Reshaped, the blocker loses its grip on the DNA and drifts away.</p>
+<p>Try the switch below. Turn on lactose by itself first, and watch the blocker lift off with a sugar attached while the copying enzyme moves down the DNA. Then turn on glucose as well and see how much longer the next RNA takes to start.</p>
+${sim("lactose-switch", "Try all four combinations: turn lactose on alone to watch the blocker leave and copying speed up; add glucose too and the helper leaves, making starts rare. Timescale is compressed.")}
+<p>The second protein is the blue helper. When glucose runs low, a small signal molecule usually builds up inside the cell. Bound to that signal, the helper settles beside the entrance and lends the copying enzyme a hand, making it much easier to latch on and start.</p>
+<p>Put the two proteins together, and all four lunches fall straight out:</p>
+<ul>
+<li>No lactose: blocker stays clamped on the entrance, so the copying enzyme cannot pass, whether glucose is there or not.</li>
+<li>Both lactose and glucose: blocker leaves, but the helper stays away, so the copying enzyme only stumbles into a start now and then.</li>
+<li>Lactose present and glucose absent: blocker leaves, helper arrives, and one RNA after another streams off the DNA.</li>
+</ul>
+<p>No molecule here knows the full menu. The blocker only responds to lactose; the helper only responds to a shortage of glucose. <strong>The judgement “lactose here AND glucose scarce” is simply what happens when two proteins independently sit down on, or leave, one stretch of DNA.</strong></p>
+<p>That is the cell's first kind of computation: live response. Yet this switch is too obedient. Take lunch away and it flips right back. A nerve cell in your body does not behave like that: the signal that told it to become a nerve cell vanished in the embryo, yet decades later it still remembers what it is. How?</p>`,
     },
     {
       title: "After you take your finger off",
       html: `
-<p>Let go of a doorbell and it falls silent. Let go of the button on a retractable pen and the nib stays out. The bell follows your finger; the pen keeps a trace of that last push in the positions of its parts. Cells can keep a trace too, even though all the parts involved will eventually be replaced.</p>
-<p>Imagine two proteins, A and B. Lots of A makes it hard for the cell to make more B. Lots of B makes it hard to make more A. Here's the curious case. Give B one brief helping hand, enough to get the better of A, then walk away. Eventually every B molecule you helped into existence will be gone.</p>
-${bet("after-pulse", "After several rounds of molecular turnover, what can remain?", [
-  { label: "Equal amounts of A and B", reply: "The rules are symmetric. A push in the past can still break the symmetry of the outcome." },
-  { label: "A state with plenty of B", reply: "You called it. By holding A down, today's B makes life easier for the next crop of B." },
-  { label: "Once the original B goes, so must the memory", reply: "You've correctly predicted the fate of each molecule. A relationship can outlive every molecule that was there to begin with." },
-], `<p>If the mutual suppression is strong enough, high B and low A can sustain one another. Plenty of B keeps production of A slow. Little A leaves the gate open for fresh B. Follow the effect of an increase all the way round the loop and it comes back to reinforce itself: ${t("positive feedback", "A change that comes back round a loop and reinforces the original change.")}. Two acts of suppression can add up to encouragement.</p>`)}
-${sim("cell-toggle", "Give the scarcer protein a pulse at low noise. The shaded band lasts as long as the push. Can you tell which side you pushed from the traces that follow?")}
-<p>Look only at the end of the curves: your push is long over, yet the end alone tells you which way you last pushed. Exchange the letters A and B and the reasoning works just as well, so this little loop has two states it can hold. In 2000 Timothy Gardner, Charles Cantor and James Collins demonstrated a switch in bacteria that kept one of two states after a brief signal had passed.</p>
-<p>Think about what that means for one cell in your body. Yesterday's proteins wear out. DNA gets copied when the cell divides. A single gatekeeper can't stay on duty for years. But regulatory loops, the packaging of DNA and continuing signals from neighbours can keep the same pages in use. <strong>A cell can store a memory in a relationship that keeps itself going as the molecules change shifts.</strong> If a fully specialised cell were to take up a different trade, which shift would you try to change?</p>`,
+<p>Take your finger off a doorbell and it falls silent. Take your finger off the button of a retractable pen and the nib stays out. The difference is simple: the bell only reflects where your finger is now, while the pen stores that brief push in the new position of its parts.</p>
+<p>A cell can pull off the pen trick too, with an extra twist. A pen's spring and plastic barrel stay put for years, whereas a cell's proteins are broken down and remade day after day. When every part is eventually replaced, how can a memory survive?</p>
+<p>Picture a tiny circuit made of just two proteins, A and B, that hold each other down: lots of A blocks the cell from making B, and lots of B blocks the cell from making A.</p>
+<p>Suppose the cell starts full of A and nearly empty of B. Now we give B one brief helping hand from outside, strong enough to overwhelm A, and then walk away. Before long, every single B molecule we helped create will be broken down and gone.</p>
+${bet(
+  "after-pulse",
+  "After several rounds of molecular turnover, once all of that original B is gone, what remains?",
+  [
+    { label: "Equal amounts of A and B", reply: "The rules are symmetric, yes, but a push in the past can break the symmetry of the outcome." },
+    { label: "A state with plenty of B", reply: "You called it. By holding A down, today's B clears the way for the next crop of B." },
+    { label: "Once the original B goes, so must the memory", reply: "You got the fate of each individual molecule right. What keeps the memory isn't a long-lived molecule, but the relationship maintained as molecules turn over." },
+  ],
+  `<p>A state with plenty of B keeps itself going. Follow the loop once round: as long as the mutual suppression is strong enough, today's B keeps A very low; because A is low, the gate for making fresh B stays wide open. Today's B molecules die, but before they go they leave the room ready for tomorrow's B.</p>
+<p>A change that goes round a loop and comes back to reinforce itself is ${FEEDBACK()}. Two acts of suppression chained together cancel out into encouragement, making a ${FEEDBACK()} loop too.</p>`,
+)}
+<p>Try the circuit below. Keep noise low and press “Pulse B”. The shaded band shows how long the push lasts. Once the band ends and the push is gone, see whether the curves still remember which side you pushed.</p>
+${sim("cell-toggle", "Give the scarcer protein a pulse at low noise; the shaded band marks how long the push lasts. After it ends, see whether the curves remember which side you pushed, then try high noise.")}
+<p>Even if you missed the button press, the end of the curves alone tells you which side was pushed last. Swap the names A and B and the same logic holds, so this tiny loop naturally has two stable resting states. In 2000 Timothy Gardner, Charles Cantor and James Collins built just such a toggle switch in <i>E. coli</i>: give the bacteria one brief signal, take it away, and the cells stay locked in the new state.</p>
+<p>Now think of a cell in your own body. Yesterday's proteins wear out, and DNA has to be copied every time a cell divides. No single gatekeeper could stand guard for decades. Instead, cells pass the same reading pattern along like a relay baton, using interlocking regulatory loops like this one, the way proteins package DNA, and steady signals from neighbouring cells.</p>
+<p><strong>A cell can store a memory in a self-sustaining relationship, even as the molecules on duty keep changing shifts.</strong></p>
+<p>That raises the next question. If a specialised cell is sitting inside such a stable resting state, can you ever flip it back to the start? And if so, which switches would you have to touch?</p>`,
     },
     {
       title: "Back to the fork",
       html: `
-<p>In episode 5 a protein chain roamed a funnel. The developmental biologist Conrad Waddington drew a different hillside. Here a ball rolls into branching grooves, and the farther it goes the harder it is to change lanes. This ball is a whole cell. A change of position represents a change in the settings of many genes. A nudge up the valley wall is followed by a slide back as feedback restores the old state. Cells in your skin keep replacing their parts without waking up from an afternoon's molecular jostling with a new career as a nerve.</p>
-<p>Gurdon used an entire frog egg to take a gut-cell nucleus back to the beginning. Decades later Kazutoshi Takahashi and Shinya Yamanaka asked whether specialised mouse cells could recover a state with many possible futures. If that meant resetting thousands of switches by hand, it was going to be a long afternoon.</p>
-${bet("fate-dials", "In the 2006 result, how many regulatory factors could start some mouse fibroblasts on the way back to a choice of many fates?", [
-  { label: "Four", reply: "You called it. These were switches with other switches under their control." },
-  { label: "At least two hundred, one for each cell type", reply: "The number of roads you might eventually take is different from the number of hands moving the switches now." },
-  { label: "It took everything an egg contains", reply: "A frog egg can certainly do a remarkable job. This time the researchers managed without the egg." },
-], `<p>Four. Some cells formed colonies that kept growing and could give rise to cells of many tissues. They became known as ${t("induced pluripotent stem cells", "Cells returned from a specialised state to one in which they can keep dividing and give rise to many different types of tissue.")}. That first crop resembled embryonic stem cells in many respects, though there were still differences.</p>`)}
-${sim("fate-valleys", "The ball’s position represents the cell’s state. Try the same cue deep in a valley and back at the fork. What changes?")}
-${story("From 24 down to 4", `<p>Shinya Yamanaka's team started with 24 regulatory genes that are especially busy in embryonic stem cells and put all of them into mouse skin cells at once. Sure enough, a few cells changed. Then came the plodding part: take out one at a time and see whether the rest still worked. The ones the recipe failed without stayed in, ten of them; whittling those ten down one by one left four. In 2012 Yamanaka shared the Nobel Prize in Physiology or Medicine with Gurdon, for two experiments more than forty years apart.</p>`)}
-<p>How can four keys open so many rooms? Because what they open is the key cupboard. All four factors are proteins that decide whether other genes are read, and many of the genes they control control still more genes, so turning four can reach the whole network. But reaching the network isn't the same as resetting it every time: most cells don't make it.</p>
-<p><strong>A specialised cell can be a resting place held steady by many switches together; sometimes a change in the proteins that control them opens up a choice of fates again.</strong> Back at the fork, the ball hasn't turned into a whole mouse. It can take paths towards several tissues once more. A tiny difference at a fork might carry two cells to different places. Does somebody outside always have to supply that tiny push?</p>`,
+<p>In episode 5, a protein chain rolled down a funnel to find its three-dimensional shape. In 1957 the developmental biologist Conrad Waddington drew another famous hillside: a slope carved into branching valleys. A ball rolls from the top into one valley, and the deeper it goes, the steeper the walls grow and the harder it is to cross into a neighbouring lane.</p>
+<p>Here the ball is not a single protein but a whole cell, and its sideways position stands for the combined settings of many ${GENE("genes")}. The valley walls are the ${FEEDBACK()} from the last act: nudge the ball a little way up the wall, and feedback slides it right back to the floor. That is why a cell in your skin can replace its parts every day without waking up from an afternoon's molecular jostling as a nerve cell.</p>
+<p>In the opening, Gurdon used an entire frog egg to push a gut-cell nucleus back to the top of the slope. More than forty years later, Kazutoshi Takahashi and Shinya Yamanaka asked a bolder question: could you skip the egg altogether, drop a handful of switches into specialised mouse fibroblasts, and send them back to the fork where many tissues are possible again?</p>
+<p>A human body has over two hundred cell types, and roughly twenty thousand protein-coding ${GENE("genes")}. If resetting a cell meant flipping thousands of switches one by one, there would be nowhere to start.</p>
+${bet(
+  "fate-dials",
+  "In their 2006 result, how many regulatory factors did it take to start some mouse fibroblasts on the way back to many possible fates?",
+  [
+    { label: "Four", reply: "You called it. They flipped switches that control other switches." },
+    { label: "At least two hundred, one for each cell type", reply: "How many roads a cell might eventually take is a different number from how many hands it takes to throw the master switches." },
+    { label: "It took everything an egg contains", reply: "A frog egg certainly does the job. What made this experiment remarkable was doing without the egg." },
+  ],
+  `<p>Just four. Delivering those four regulatory factors coaxed a small fraction of fibroblasts into colonies that could keep dividing and turn into many different tissues. They became known as ${IPS()}. That first 2006 crop resembled embryonic stem cells in many ways, though not in every detail.</p>`,
+)}
+<p>Try Waddington's slope below. First give the cell a cue for the other valley while it sits deep in its groove, and watch feedback pull it back. Then press “Back to fork” and give the same cue at the fork to see how differently it behaves.</p>
+${sim("fate-valleys", "The ball’s position represents the cell’s state, with the two valleys like high A and high B in the last act. Try the same cue deep in a valley and back at the fork, and compare.")}
+${story(
+  "From 24 down to 4",
+  `<p>Yamanaka's team did not know at the outset that four would be enough. They started with 24 regulatory genes that are especially active in embryonic stem cells and put all 24 into mouse skin cells at once. Sure enough, a few cells transformed. Then came the patient, methodical part: remove one gene at a time and test whether the remaining 23 still worked. Any gene the recipe failed without stayed in, leaving ten; whittling those ten down one by one left four. In 2012 Yamanaka shared the Nobel Prize in Physiology or Medicine with Gurdon, for two experiments more than forty years apart.</p>`,
+)}
+<p>How can four keys open so many rooms? Because they don't open individual rooms; they open the key cupboard. All four factors are proteins that decide whether other ${GENE("genes")} get read, and many of the ${GENE("genes")} they switch on control still more ${GENE("genes")}. Throw four switches at the top, and the change ripples through the whole network. Reaching the network still doesn't mean resetting it every time: most cells never make it back.</p>
+<p><strong>A specialised cell is often a resting place held steady by many switches together; change a few master switches at the top, and the cell can sometimes return to the fork.</strong></p>
+<p>Notice that back at the fork, the ball has not turned into a whole mouse. It has simply regained the ability to head down paths toward several tissues. Now look closely at that fork: balanced right on the ridge, even the tiniest tilt one way or the other sends the ball into a completely different valley. Does that tiny nudge always have to come from outside?</p>`,
     },
     {
       title: "Two identical bacteria",
       html: `
-<p>Put two newly divided bacteria in the same drop, give them identical DNA, and feed them the same sugar at the same time. Make the product of one gene fluorescent and wait a little. At the microscope, can you predict exactly how bright the second bacterium will be by looking at the first?</p>
-${bet("twin-lights", "With exactly the same rules for copying, what brightnesses do you expect at one instant?", [
-  { label: "Identical, provided the surroundings match", reply: "What matches is the chance of a meeting. Two equally fair coins needn't land the same way up." },
-  { label: "Some bright, some dim", reply: "You called it. When molecules are few, you can see the difference one extra encounter makes." },
-  { label: "All on or all off, nothing in between", reply: "A switch with a memory can split a population in two. Even an ordinary stretch of copying, though, will have more modest ups and downs." },
-], `<p>Some bright, some dim. Episode 2's jostling water doesn't book a copying enzyme an appointment at the entrance for ten o'clock sharp. One cell may just have finished a round while its neighbour is still waiting for a first encounter. Add one molecule to two and the count goes up by half. Add one to two thousand and you'd scarcely notice.</p>`)}
-<p>These differences have two sources. Sometimes the whole cell is busier, perhaps because it is a little bigger, and makes more of everything. Sometimes one copy of a gene just happens to get there first. In 2002 Michael Elowitz and colleagues put two identical genes in each bacterium, one glowing cyan and one yellow, and pulled the two sources apart. When both colours brighten and dim together, the whole cell is changing. When they go their own ways, each gene is getting its own luck.</p>
-${sim("two-colour-cells", "One event adds a molecule (circled) or removes one (crossed out). Find a cell that leans cyan, then vary capacity and look for one rich in both colours.")}
-<p>Pick one cell and watch only its yellow dots. Take a few steps and you might see nothing happen there at all: the action fell elsewhere. Pull back to see a whole drop of cells and many chance differences cancel, leaving a surprisingly steady average brightness. If what you care about is whether one cell tips into the other valley, an average for the whole drop won't tell you.</p>
-<p>A bit of chance like this can be a matter of life and death.</p>
-${bet("persisters", "Pour an antibiotic strong enough to kill them into a tube of genetically identical <i>E. coli</i>. A few hours later almost all of them are dead, but a very few are still alive. What saved the survivors?", [
-  { label: "A lucky mutation for resistance in their DNA", reply: "That is often how episode 1's selection works, and it's what happens on episode 13's giant plate. But grow these survivors up and give them the same drug, and their offspring die in droves just like before." },
-  { label: "They were hiding in a corner the drug didn't reach", reply: "The drug is spread evenly through the tube. Even when the cells are lined up in narrow channels and watched one by one, the result is the same." },
-  { label: "They happened to be asleep", reply: "You called it. Same DNA; those few had simply stopped working for a while." },
-], `<p>They happened to be asleep. Many antibiotics only hit bacteria that are growing and dividing, for instance by wrecking how they build their walls. In 2004 Nathalie Balaban and colleagues in Israel lined bacteria up in narrow channels and followed them one by one under the microscope. The ones that survived the drug had already stopped growing <em>before</em> it arrived. Once it was washed away they woke up, and their offspring were just as sensitive as everyone else.</p>
-<p>Bacteria like these are called persisters. They carry no gene for resistance. They rely on what this episode is about: the same DNA, with a switch that happened to flip the other way. For a population, letting a few cells fall asleep at random is like buying insurance. In good times the sleepers grow a little less; in a disaster, they are the ones that carry on. Some infections that keep coming back after treatment are partly the work of these sleepers.</p>`)}
-<p><strong>Two cells with the same DNA and the same lunch can differ in how much they make, and even genes sharing one cell get different rolls of the dice.</strong> Thermal collisions bring parts to the door and also put a little uncertainty into their arrival times. With feedback, a small head start can sometimes become a lasting difference.</p>`,
+<p>Take two freshly divided bacteria and place them in the same drop of water. They carry identical DNA, eat the same sugar and sit at the same temperature. Tag the protein made by one ${GENE()} so that it glows, and wait a little while. Look down the microscope: if both bacteria obey the exact same switch rules, can you predict how bright the second one is by measuring the first?</p>
+${bet(
+  "twin-lights",
+  "Same DNA, same surroundings, same rules for copying. What brightnesses will the bacteria show at any one instant?",
+  [
+    { label: "Identical, provided the surroundings match", reply: "What matches is the chance of a collision. Two equally fair coins don't have to land the same way up." },
+    { label: "Some bright, some dim", reply: "You called it. When molecules are few, one extra encounter makes a visible difference." },
+    { label: "All on or all off, nothing in between", reply: "A switch with memory can split a population in two. Even an ordinary stretch of copying, though, rises and falls at random." },
+  ],
+  `<p>Some bright, some dim. Remember the boiling soup of episode 2: molecules meet only by random thermal collisions. Nobody books a copying enzyme an appointment at the DNA entrance for ten o'clock sharp. One bacterium may just have finished a round of copying while its neighbour is still waiting for the first bump. When only a few molecules are present, that luck shows up immediately: add one molecule to two and the count jumps by half; add one to two thousand and you would scarcely notice.</p>`,
+)}
+<p>Those differences actually have two distinct sources. One belongs to the whole cell: one bacterium may be slightly bigger, with more ribosomes, so it makes more of everything at once. The other belongs to each individual ${GENE()}: even inside the same cell, which copy of a ${GENE()} gets bumped first is still a roll of the dice.</p>
+<p>In 2002 Michael Elowitz and colleagues found a clean way to separate the two. They put two identical ${GENE("genes")} into each bacterium, governed by the same switch, except that one glowed cyan and the other yellow. The readout split the two causes right apart: if both colours brighten and dim together, the whole cell is fluctuating; if one colour shines bright while the other stays dim inside the same cell, each ${GENE()} is getting its own luck.</p>
+<p>Watch that happen one molecule at a time below. Each press of “One event” adds a single molecule (circled) or removes one (crossed out). Under “Equal capacity”, look for a cell that leans strongly toward one colour; then switch to “Capacity varies” and find a cell rich in both.</p>
+${sim("two-colour-cells", "Each step adds one molecule (circled) or removes one (crossed out). Under “Equal capacity”, find a cell leaning to one colour; then switch to “Capacity varies” and spot one packed with both.")}
+<p>Pick one cell and stare only at its right half. Press “One event” several times and nothing may happen there at all, because those events happened to land in other cells. Zoom out to the whole drop and the random swings cancel out, leaving a steady average brightness. If what you care about is whether one particular cell tips into another valley at a fork, the average for the drop won't tell you.</p>
+<p>That tiny dose of chance can decide who lives and who dies.</p>
+${bet(
+  "persisters",
+  "Pour an antibiotic strong enough to kill them into a tube of genetically identical <i>E. coli</i>. A few hours later almost all are dead, leaving just a tiny handful alive. What saved the survivors?",
+  [
+    { label: "A lucky mutation for resistance in their DNA", reply: "That is often how episode 1's selection works, and it's what happens on episode 13's giant plate. Yet grow these survivors up and hit them with the same drug, and their offspring die in droves just like before." },
+    { label: "They were hiding in a corner the drug didn't reach", reply: "The drug is mixed evenly through the tube. Line the bacteria up in narrow channels and watch them one by one, and the result is the same." },
+    { label: "They happened to be asleep", reply: "You called it. Identical DNA; those few had simply stopped working for a while." },
+  ],
+  `<p>They happened to be asleep. Many antibiotics only attack bacteria that are actively growing and dividing, for instance by wrecking how they build new cell walls. In 2004 Nathalie Balaban and colleagues in Israel lined bacteria up in narrow channels and tracked them one by one under a microscope. The cells that survived the antibiotic had already stopped growing <em>before</em> the drug arrived. Once the drug was washed away they woke up, and their offspring were just as sensitive as everyone else.</p>
+<p>Bacteria like these are called persisters. They carry no resistance ${GENE()}. They rely on the very theme of this episode: the same DNA, with a switch that happened to flip into an idle state. For a population, letting a tiny fraction fall asleep at random works like insurance: in good times the sleepers grow a bit less, which barely hurts; in a disaster, they are the ones that carry the lineage through. Some infections that keep coming back after treatment are partly the work of these sleepers.</p>`,
+)}
+<p><strong>Two cells with the same DNA and the same lunch can still make different amounts of protein, and even two identical genes inside one cell get different rolls of the dice.</strong> The thermal collisions of episode 2 deliver the parts, and they also add randomness to when those parts arrive. Hook that randomness up to ${FEEDBACK()}, and a tiny head start can be amplified and locked into two lasting ways of life.</p>`,
     },
   ],
+
   ending: {
     title: "The power stations moved indoors",
     html: `
-<p>Think back to the ten tadpoles. The proteins that cut RNA or carry oxygen are themselves made under the watch of other proteins. Materials in the frog egg could rearrange the watch. Descendants of a gut-cell nucleus could once again read the pages for muscles, eyes and a tail.</p>
-<p>A bacterium can make a choice over lunch. A small collection of molecules can remember a signal after it's gone. Even so, put a bacterium beside one of the tadpole's cells and the difference is startling. Many animal cells are thousands of times larger by volume. Their DNA has a room with a membrane of its own. Inside the cell are little power stations housing the proton turbines of episode 3. Stranger still, those stations have DNA of their own, separate from the library in the nucleus.</p>
+<p>Think back to those ten tadpoles from the opening. The proteins that import lactose, snip RNA or carry oxygen are themselves built under the watch of other proteins. The materials inside the frog egg rearranged those gatekeepers, and the descendants of a gut-cell nucleus opened the pages for muscles, eyes and a swimming tail once again.</p>
+<p>A bacterium can read its lunch, and a handful of molecules can hold a memory after a signal fades. Yet put a bacterium next to one of the tadpole's cells and the contrast jumps off the screen: many animal cells are thousands of times larger by volume, and their DNA no longer floats loose in the soup but sits inside a membrane-wrapped ${NUCLEUS()}. Stranger still, the cell is packed with tiny power stations housing the proton turbines of episode 3, and beyond the nucleus, those power stations carry DNA of their own.</p>
 <p>Where did cells this big and complicated come from? Next episode: <strong>The Great Merger</strong>.</p>`,
   },
-  keep: "Molecules meet to read a signal and regulate one another to remember it, giving cells with one genome many possible ways to live.",
+
+  keep: "Molecules meet to read a signal and regulate one another to remember it, giving one genome many ways to live.",
   caveats: [
     { kind: "simplified", text: "Not every persister is strictly asleep: some grow extremely slowly, some are in other low-activity states, and the mechanisms differ between antibiotics and bacteria. Persistence is not the same as inherited resistance, but persisters that survive give resistance mutations more chances to turn up." },
     { kind: "mainstream", text: "Gurdon's 1962 donors were differentiated gut cells of feeding tadpoles. The 10 of 726 were normal feeding tadpoles after first transfers. Dolly was born in 1996 and reported in 1997. Most body cells have much the same nuclear genome; immune-cell rearrangements, somatic mutations and the loss of the nucleus in mature mammalian red cells are exceptions." },
@@ -100,13 +173,13 @@ ${bet("persisters", "Pour an antibiotic strong enough to kill them into a tube o
     { kind: "simplified", text: "The dots in the two-colour drawing are individual model molecules. Capacity differences are held fixed here; shared factors fluctuate over time in real cells. The microscope experiment measured fluorescence intensities." },
   ],
   sources: [
-    "Gurdon JB. The developmental capacity of nuclei taken from intestinal epithelium cells of feeding tadpoles. J Embryol Exp Morphol 10, 622–640 (1962). (Nuclear transfer, brush borders and first-transfer results.)",
-    "Wilmut I et al. Viable offspring derived from fetal and adult mammalian cells. Nature 385, 810–813 (1997). (Dolly and an adult mammary-cell nucleus.)",
-    "Jacob F, Monod J. Genetic regulatory mechanisms in the synthesis of proteins. J Mol Biol 3, 318–356 (1961). Alberts B et al. Molecular Biology of the Cell, 7th ed., ch. 7 (2022). (The lac operon, positive and negative regulation, cell differentiation.)",
-    "Gardner TS, Cantor CR, Collins JJ. Construction of a genetic toggle switch in Escherichia coli. Nature 403, 339–342 (2000). (Bistability and memory after a transient signal.)",
-    "Waddington CH. The Strategy of the Genes (1957). (The developmental landscape.)",
-    "Takahashi K, Yamanaka S. Induction of pluripotent stem cells from mouse embryonic and adult fibroblast cultures by defined factors. Cell 126, 663–676 (2006). (Four factors, the cells' capabilities and limits.)",
-    "Elowitz MB, Levine AJ, Siggia ED, Swain PS. Stochastic gene expression in a single cell. Science 297, 1183–1186 (2002). (Two colours distinguish two sources of noise.)",
-    "Balaban NQ, Merrin J, Chait R, Kowalik L, Leibler S. Bacterial persistence as a phenotypic switch. Science 305, 1622–1625 (2004). (Persisters followed one by one in narrow channels.)",
+    "Gurdon JB. The developmental capacity of nuclei taken from intestinal epithelium cells of feeding tadpoles. <i>J Embryol Exp Morphol</i> 10, 622–640 (1962). (Nuclear transfer, brush borders and first-transfer results.)",
+    "Wilmut I et al. Viable offspring derived from fetal and adult mammalian cells. <i>Nature</i> 385, 810–813 (1997). (Dolly and an adult mammary-cell nucleus.)",
+    "Jacob F, Monod J. Genetic regulatory mechanisms in the synthesis of proteins. <i>J Mol Biol</i> 3, 318–356 (1961). Alberts B et al. <i>Molecular Biology of the Cell</i>, 7th ed., ch. 7 (2022). (The lac operon, positive and negative regulation, cell differentiation.)",
+    "Gardner TS, Cantor CR, Collins JJ. Construction of a genetic toggle switch in <i>Escherichia coli</i>. <i>Nature</i> 403, 339–342 (2000). (Bistability and memory after a transient signal.)",
+    "Waddington CH. <i>The Strategy of the Genes</i> (1957). (The developmental landscape.)",
+    "Takahashi K, Yamanaka S. Induction of pluripotent stem cells from mouse embryonic and adult fibroblast cultures by defined factors. <i>Cell</i> 126, 663–676 (2006). (Four factors, the cells' capabilities and limits.)",
+    "Elowitz MB, Levine AJ, Siggia ED, Swain PS. Stochastic gene expression in a single cell. <i>Science</i> 297, 1183–1186 (2002). (Two colours distinguish two sources of noise.)",
+    "Balaban NQ, Merrin J, Chait R, Kowalik L, Leibler S. Bacterial persistence as a phenotypic switch. <i>Science</i> 305, 1622–1625 (2004). (Persisters followed one by one in narrow channels.)",
   ],
 };
