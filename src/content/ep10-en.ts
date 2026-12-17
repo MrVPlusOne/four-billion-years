@@ -89,7 +89,7 @@ ${bet(
 )}
 <p>That's the division of labour in the whole design: <strong>pumps and pipes carry things over long distances, fast and at a cost; the last fraction of a millimetre is left to diffusion, slow and free.</strong> The heart and blood vessels didn't replace diffusion; they brought every cell within its reach.</p>
 <p>But who drew the plan for billions of ${CAPILLARY()} vessels? The last episode said bodies have no blueprints. The answer is another local rule: cells short of oxygen call out. When a cell is too far from a vessel and runs low on oxygen, it releases a signalling molecule called VEGF; the vessel wall nearby picks up the signal and sprouts towards where it is strongest; once the sprout arrives and there's enough oxygen, the call stops. Wherever there's a shortage, vessels grow there.</p>
-${sim("vessels", "Schematic. Grey dots are cells short of oxygen, sending out a signal (thin lines); vessel sprouts grow towards it. Cells a vessel can supply turn pink and stop calling. Vessel thickness follows the rule that the cubes of the widths are conserved at each branch.")}
+${sim("vessels", "Cells short of oxygen (grey rings) signal along thin lines. Vessels grow towards them. Supplied cells turn pink and stop signalling. At a fork the cubes of the branch diameters add up to the cube of the parent’s diameter (schematic).")}
 <p>Notice how thrifty this network is: it reaches nearly every cell, but the vessels themselves take up only a small part of the space. Your blood is only about seven per cent of your body weight.</p>
 ${story(
   "Tumours call too",
@@ -128,7 +128,7 @@ ${bet(
     { label: "No real difference: it ends up back to normal", reply: "It probably does end up back to normal, but the road there is anything but smooth…" },
   ],
   `<p>It overshoots; then the insulin arrives too much and too late, blood sugar falls past the mark to below where it started, ${GLUCAGON()} pulls it back up again, and it swings several times. In the figure below, have a meal, then turn up both the "delay" and the "strength" and try again.</p>
-${sim("glucose", "Schematic. A simplified blood-sugar loop: when sugar is high, the pancreas releases insulin, and sugar is stored in the liver and muscles; when it's low, the liver releases sugar. Time is greatly sped up.")}
+${sim("glucose", "Each meal adds as much sugar as a can of cola. Dashed lines mark meals. The green band spans 3.9–7.8 mmol/L in this simplified model. The lower trace shows relative insulin activity. Time is sped up.")}
 <p>In real people, even with glucose infused at a perfectly steady rate, insulin and blood sugar rise and fall about every one and a half to two and a half hours. One mainstream explanation is exactly this: delays in the loop.</p>`,
 )}
 ${bridge(`<p>A shower with a long hot-water pipe: the water's too cold, so you turn the tap towards hot; the hot water takes ages to arrive, so you turn it further; by the time it gets there it's scalding, so you yank it back towards cold, and overshoot again. Delay plus too hard a hand makes things swing.</p>
