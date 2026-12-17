@@ -169,6 +169,7 @@ ${sim("sunprints", "An imaginary painting. Switch on the fourth channel to lend 
     html: `
 <p>In episode 1 you closed one eye and lost a red dot. Here you are, looking with those same eyes at a picture you've known all your life, and you've gained a bee.</p>
 <p>Four billion years ago, the first things to copy themselves in that soup may barely have registered which way the light was coming from. In time there were molecules that light could nudge, cells that could bend into a bowl, brains that could recognise a face. One day those brains built machines to help them think.</p>
+${sim("strand", "The road this course has walked: from the first replicator to you today, and one step further.")}
 <p>I wouldn't care to predict even the first little stretch of the next four billion years. Perhaps there'll be a garden under another sun. Children will paint in colours we have no names for and argue about just what shade of yellow an Earth flower was.</p>
 <p>There's one thing we could do for them today. While the flowers are still here, leave them a painting.</p>
 <p>Put in the layer you can't see, too.</p>`,

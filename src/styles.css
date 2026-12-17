@@ -228,6 +228,20 @@ strong {
   margin-top: 6px;
 }
 
+/* The finale in the bonus episode: the map lights up bead by bead. */
+.strand-finale .cmap-st {
+  opacity: 0.15;
+  transition: opacity 0.6s;
+}
+
+.strand-finale .cmap-st.lit {
+  opacity: 1;
+}
+
+.strand-finale .cmap-arc {
+  transition: opacity 0.9s;
+}
+
 .cmap-note-float {
   position: absolute;
   left: 8px;
