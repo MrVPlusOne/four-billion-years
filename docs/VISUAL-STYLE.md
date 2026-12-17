@@ -62,6 +62,16 @@ Rules:
 - Labels sit next to what they name, horizontally, never rotated except axis titles.
   Avoid overlaps at 390 px: stagger, shorten, or move labels into the caption.
 
+## Shared drawing pieces in `lib.ts`
+
+- `label(ctx, text, x, y, {size, weight, color, align, halo})`: course type, with a paper
+  halo so labels stay readable over lines and dots.
+- `arrow(ctx, x1, y1, x2, y2, color, width)`: the one arrow style.
+- `legend(ctx, items, x, y, maxW)`: a legend line that wraps on phones; returns its height.
+- `stepText(i, n)` and `stepDots(ctx, i, n, x, y)`: where a step-through is.
+- `C`, `easeInOut`, `reducedMotion`, `circle`, `mix`, `lineChart`, plus the controls.
+- `stage()` gives every canvas `role="img"` and the figure's caption as its description.
+
 ## Lines, shapes, space
 
 - Outlines 1.5 px; emphasis 2.5–3 px; membranes 4 px; arrows 1.5 px with small open heads.
