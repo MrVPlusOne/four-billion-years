@@ -1,250 +1,203 @@
-// How a retrovirus became part of our genome, in five steps the reader steps
-// through. 1: the virus's envelope protein fuses its membrane with the cell's
-// and lets in its RNA and a reverse-copying enzyme. 2: the RNA is copied
-// back into DNA. 3: the DNA is cut into a chromosome. 4: if that cell was an
-// egg or a sperm, every descendant carries it. 5: millions of years later most
-// copies are broken fossils, but one envelope gene now fuses placental cells.
-
-import { FONT, NARROW, animate, button, css, readout, row, stage } from "./lib";
+// Five scenes tracing a viral fragment from one cell to a family and,
+// millions of years later, a protein used by placental cells.
+import { C, FONT, NARROW, animate, arrow, button, circle, easeInOut, label, playButton, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
 import { tr } from "../i18n";
 
-const STEPS = 5;
-const PLAY_S = 3.2;
-const HOLD_S = 1.6;
-const RNA = "#d1495b";
-const DNA = "#2f6db5";
-const VIRUS = "#e07a2b";
-const ENV = "#3d8b5a";
-const ENZYME = "#8d5fb5";
+const DNA = C.inkSoft;
+const VIRUS = C.selfish;
+const ENV = C.ok;
+const PLAY_S = 2.6;
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.46, 380, () => draw(), 0.95);
-  const ctl = row(host);
-  button(ctl, tr("← 上一步", "← Back"), () => go(step - 1));
-  button(ctl, tr("下一步 →", "Next →"), () => go(step + 1), "btn-primary");
-  const out = readout(host);
-
-  let step = 0;
-  let t = 0;
-  const go = (k: number) => {
-    step = (k + STEPS) % STEPS;
-    t = 0;
-  };
-
-  const captions: [string, string][] = [
-    [
-      "① 病毒外壳上有一种蛋白质（绿色），能让病毒的膜和细胞膜融合在一起。融合以后，病毒的 RNA 和一台“反向抄写机”进了细胞。",
-      "① A protein on the virus's envelope (green) fuses the virus's membrane with the cell's. Once they fuse, the virus's RNA and a reverse-copying enzyme are inside the cell.",
-    ],
-    [
-      "② 反向抄写机把 RNA 抄成 DNA。第四集里信息从 DNA 流到 RNA；逆转录病毒让它倒着流。",
-      "② The enzyme copies the RNA back into DNA. In episode 4 information flowed from DNA to RNA; a retrovirus makes it flow backwards.",
-    ],
-    [
-      "③ 病毒的 DNA 被剪进细胞的一条染色体。从此细胞每复制一次自己的 DNA，都顺手替它抄一份。",
-      "③ The viral DNA is cut into one of the cell's chromosomes. From now on, every time the cell copies its DNA, it copies the virus too.",
-    ],
-    [
-      "④ 如果这个细胞恰好是一个卵子或精子，病毒 DNA 就出现在后代的每一个细胞里，一代代传下去。",
-      "④ If the cell happens to be an egg or a sperm, the viral DNA turns up in every cell of the offspring, and is passed on generation after generation.",
-    ],
-    [
-      "⑤ 几百万年后，大多数这样的拷贝抄错、坏掉，只剩残骸。偶尔有一个零件被留下来派上了用场：病毒用来融合膜的那个外壳蛋白，成了胎盘里让细胞融合的合胞素。",
-      "⑤ Millions of years later, most such copies have decayed into broken fossils. Now and then one part is kept and put to use: the envelope protein the virus used to fuse membranes became syncytin, which fuses cells in the placenta.",
-    ],
+  const s = stage(host, 0.5, 355, () => draw(), 1);
+  const scenes = [entry, reverseCopy, insert, inherit, fossils];
+  const captions = [
+    tr("绿色外壳蛋白让两层膜融合，把病毒的 RNA 和反向抄写机送进细胞。", "The green envelope protein fuses the membranes, letting viral RNA and a reverse-copying enzyme into the cell."),
+    tr("反向抄写机把 RNA 抄成 DNA，和第四集的方向相反。", "The enzyme copies RNA back into DNA, reversing the flow in episode 4."),
+    tr("病毒的 DNA 嵌进染色体，细胞复制染色体时也复制了它。", "Viral DNA joins a chromosome and gets copied along with it."),
+    tr("如果这枚卵子发育成孩子，孩子的每个细胞都会带着这段 DNA，还可能传给下一代。", "A child born from this egg carries the fragment in every cell and can pass it on."),
+    tr("几百万年后，大多只剩残骸。外壳蛋白却派上了新用场，成了融合胎盘细胞的合胞素。", "Millions of years later, most copies are fossils. One envelope protein found a new role as syncytin, fusing placental cells."),
   ];
-
+  const ctl = row(host);
+  let step = 0;
+  let time = reducedMotion() ? PLAY_S : 0;
+  const play = playButton(ctl, true, (running) => {
+    if (running && time === PLAY_S) time = 0;
+  });
+  const back = button(ctl, tr("← 上一步", "← Back"), () => go(step - 1));
+  const next = button(ctl, "", () => go((step + 1) % scenes.length), "btn-primary");
+  const out = readout(host);
+  function go(n: number) {
+    step = n;
+    back.disabled = step === 0;
+    next.textContent = step === scenes.length - 1 ? tr("↺ 重来", "↺ Restart") : tr("下一步 →", "Next →");
+    time = reducedMotion() ? PLAY_S : 0;
+    play.set(time === 0);
+    out.textContent = `${stepText(step + 1, scenes.length)} · ${captions[step]}`;
+    draw();
+  }
   function draw() {
     const { ctx, w, h } = s;
-    ctx.clearRect(0, 0, w, h);
-    const p = Math.min(1, t / PLAY_S);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
     ctx.font = `12px ${FONT}`;
     ctx.lineCap = "round";
-    [entry, reverseCopy, insert, inherit, fossils][step](ctx, w, h, p, w < NARROW);
-    // Step dots.
-    for (let k = 0; k < STEPS; k++) {
-      ctx.fillStyle = k === step ? css("--accent") : css("--line");
-      ctx.beginPath();
-      ctx.arc(w / 2 + (k - 2) * 16, h - 10, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    out.innerHTML = tr(captions[step][0], captions[step][1]);
+    scenes[step](ctx, w, h - 24, time / PLAY_S, w < NARROW);
+    stepDots(ctx, step + 1, scenes.length, w / 2, h - 15);
   }
-
-  animate(host, (dt) => {
-    t += dt;
-    if (t > PLAY_S + HOLD_S) t = 0;
+  animate(s.canvas, (dt) => {
+    if (!play.isPlaying() || document.hidden) return;
+    time = Math.min(PLAY_S, time + dt);
+    if (time === PLAY_S) play.set(false);
     draw();
   });
-  draw();
+  go(0);
 }
 
-// ---------- the five steps ----------
-
-function entry(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean): void {
-  const my = h * 0.56;
-  ctx.fillStyle = "rgba(233,167,160,0.18)";
-  ctx.fillRect(0, my, w, h - my - 22);
-  const touch = ease(Math.min(1, p / 0.4));
-  const merge = ease(clamp((p - 0.4) / 0.3));
-  const inside = ease(clamp((p - 0.6) / 0.4));
-  const R = narrow ? 30 : 36;
-  const vx = w * 0.5;
-  const vy = 18 + R + (my - R - 18 - R) * touch + R * merge;
-  // The membrane, dipping where the virus fuses with it.
-  ctx.strokeStyle = css("--membrane");
-  ctx.lineWidth = 3;
-  for (const off of [-4, 4]) {
-    ctx.beginPath();
-    for (let x = 0; x <= w; x += 4) {
-      const d = Math.exp(-(((x - vx) / (R * 1.4)) ** 2)) * merge * (1 - inside * 0.8) * R * 0.6;
-      const y = my + off + d;
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
+function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean): void {
+  const my = h * 0.58;
+  const x = w * 0.36;
+  const r = narrow ? 31 : 39;
+  const touch = easeInOut(p / 0.43);
+  const merge = easeInOut((p - 0.43) / 0.28);
+  const inside = easeInOut((p - 0.6) / 0.4);
+  const start = r + 26;
+  const y = start + (my - r - start) * touch + r * merge;
+  const cy = y + (h * 0.83 - y) * inside;
+  c.fillStyle = C.water;
+  c.fillRect(12, my, w - 24, h - my);
+  c.lineWidth = 4;
+  c.strokeStyle = C.membrane;
+  c.beginPath();
+  for (let u = 12; u <= w - 12; u += 2) {
+    const d = Math.exp(-(((u - x) / (r * 1.4)) ** 2)) * merge * (1 - inside) * r * 0.6;
+    c.lineTo(u, my + d);
   }
-  // The virus: an envelope with spikes, fading as it merges into the membrane.
-  ctx.globalAlpha = 1 - merge;
-  ctx.strokeStyle = VIRUS;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(vx, vy, R, 0, Math.PI * 2);
-  ctx.stroke();
+  c.stroke();
+  const left = x + r + 24;
+  label(c, tr("细胞膜", "Cell membrane"), w - 18, my - 16, { align: "right" });
+  // A ghost of the starting envelope keeps the causal picture readable
+  // after playback stops, including when reduced motion skips the tween.
+  const vy = merge === 1 ? start : y;
+  c.globalAlpha = merge === 1 ? 0.52 : 1 - merge;
+  circle(c, x, vy, r);
+  c.fillStyle = C.card;
+  c.fill();
+  c.strokeStyle = C.membrane;
+  c.lineWidth = 3;
+  c.stroke();
   for (let k = 0; k < 12; k++) {
-    const a = (k / 12) * Math.PI * 2;
-    ctx.strokeStyle = ENV;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(vx + Math.cos(a) * R, vy + Math.sin(a) * R);
-    ctx.lineTo(vx + Math.cos(a) * (R + 9), vy + Math.sin(a) * (R + 9));
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(vx + Math.cos(a) * (R + 11), vy + Math.sin(a) * (R + 11), 3, 0, Math.PI * 2);
-    ctx.fillStyle = ENV;
-    ctx.fill();
+    const a = k * Math.PI / 6;
+    c.strokeStyle = ENV;
+    c.beginPath();
+    c.moveTo(x + Math.cos(a) * r, vy + Math.sin(a) * r);
+    c.lineTo(x + Math.cos(a) * (r + 10), vy + Math.sin(a) * (r + 10));
+    c.stroke();
+    circle(c, x + Math.cos(a) * (r + 10), vy + Math.sin(a) * (r + 10), 3.8);
+    c.fillStyle = ENV;
+    c.fill();
   }
-  ctx.globalAlpha = 1;
-  // Its cargo: two RNA strands and the enzyme, carried on into the cell.
-  const cy = vy + (h * 0.8 - vy) * inside;
-  squiggle(ctx, vx - R * 0.45, cy - 6, R * 0.9, RNA);
-  squiggle(ctx, vx - R * 0.45, cy + 6, R * 0.9, RNA);
-  ctx.fillStyle = ENZYME;
-  ctx.beginPath();
-  ctx.arc(vx + R * 0.55, cy, 6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = css("--muted");
-  ctx.textAlign = "left";
-  const widest = Math.max(...[tr("病毒的 RNA", "viral RNA"), tr("反向抄写机", "reverse-copying enzyme")].map((l) => ctx.measureText(l).width));
-  const lx = Math.min(w - widest - 6, vx + R + 24);
-  if (p < 0.4) {
-    ctx.textAlign = "right";
-    ctx.fillText(tr("病毒", "virus"), vx - R - 16, vy - 4);
-    ctx.fillStyle = ENV;
-    ctx.fillText(tr("外壳蛋白", "envelope protein"), vx - R - 16, vy + 12);
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "left";
-  }
-  ctx.fillText(tr("细胞膜", "cell membrane"), 8, my - 10);
-  ctx.fillText(tr("细胞里面", "inside the cell"), 8, my + 22);
-  if (inside > 0.5) {
-    ctx.fillStyle = RNA;
-    ctx.fillText(tr("病毒的 RNA", "viral RNA"), lx, cy - 4);
-    ctx.fillStyle = ENZYME;
-    ctx.fillText(tr("反向抄写机", "reverse-copying enzyme"), lx, cy + 12);
+  c.globalAlpha = 1;
+  label(c, tr("病毒", "Virus"), left, start - 8, { size: 14, weight: 600 });
+  c.fillStyle = ENV;
+  circle(c, left + 4, start + 14, 4);
+  c.fill();
+  label(c, tr("外壳蛋白", "Envelope protein"), left + 14, start + 14);
+  if (inside > 0.6) arrow(c, x, start + r + 15, x, cy - 23, C.inkSoft);
+  for (const off of [-6, 6]) squiggle(c, x - r * 0.57, cy + off, r, DNA);
+  c.fillStyle = C.machine;
+  circle(c, x + r * 0.63, cy, 8);
+  c.fill();
+  if (inside > 0.3) {
+    label(c, tr("病毒的 RNA", "Viral RNA"), left - 12, cy - 11, { weight: 600, halo: false });
+    label(c, tr("反向抄写机", "Copying enzyme"), left - 12, cy + 10, { halo: false });
   }
 }
 
-function reverseCopy(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean): void {
-  ctx.fillStyle = "rgba(233,167,160,0.18)";
-  ctx.fillRect(0, 0, w, h - 22);
+function reverseCopy(c: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean): void {
   const n = narrow ? 12 : 18;
-  const sq = Math.min(26, (w - 40) / n);
+  const sq = Math.min(31, (w - 36) / n);
   const x0 = (w - n * sq) / 2;
-  const ry = h * 0.32;
-  const dy = ry + sq + 10;
-  const head = ease(Math.min(1, p / 0.75)) * n;
-  const second = clamp((p - 0.75) / 0.25);
+  const ry = h * 0.25;
+  const dy = ry + sq + 32;
+  const head = easeInOut(p / 0.72) * n;
+  const second = easeInOut((p - 0.72) / 0.28);
   const letters = "AUGGCUAACGUUCAGGAU";
   const comp: Record<string, string> = { A: "T", U: "A", G: "C", C: "G" };
   for (let i = 0; i < n; i++) {
     const x = x0 + i * sq;
-    ctx.globalAlpha = 1 - second * 0.7;
-    tile(ctx, x, ry, sq, RNA, letters[i % letters.length]);
-    ctx.globalAlpha = 1;
-    if (i < head) tile(ctx, x, dy, sq, DNA, comp[letters[i % letters.length]]);
-    if (i < second * n) tile(ctx, x, dy + sq + 2, sq, DNA, letters[i % letters.length].replace("U", "T"));
+    const active = i === Math.floor(head);
+    tile(c, x, ry, sq, letters[i], active);
+    if (i < head) tile(c, x, dy, sq, comp[letters[i]], active);
+    if (i < second * n) tile(c, x, dy + sq + 3, sq, letters[i].replace("U", "T"), i === Math.floor(second * n));
   }
-  if (p < 0.78) {
-    ctx.fillStyle = ENZYME;
-    ctx.globalAlpha = 0.85;
-    ctx.beginPath();
-    ctx.ellipse(x0 + head * sq, (ry + dy + sq) / 2, sq * 0.7, sq * 1.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
+  if (p < 0.76) {
+    const x = x0 + head * sq;
+    c.fillStyle = C.machine;
+    c.beginPath();
+    c.ellipse(x, ry + sq + 16, 14, 10, 0, 0, Math.PI * 2);
+    c.fill();
   }
-  ctx.textAlign = "left";
-  ctx.fillStyle = RNA;
-  ctx.fillText(tr("病毒的 RNA", "viral RNA"), x0, ry - 8);
-  ctx.fillStyle = DNA;
-  ctx.fillText(tr("抄出来的 DNA", "the DNA copy"), x0, dy + sq * 2 + 18);
-  ctx.fillStyle = ENZYME;
-  ctx.textAlign = "right";
-  ctx.fillText(tr("反向抄写机", "reverse-copying enzyme"), x0 + n * sq, ry - 8);
+  label(c, tr("病毒的 RNA", "Viral RNA"), x0, ry - 20, { size: 14, weight: 600 });
+  label(c, tr("抄出来的 DNA", "DNA copy"), x0, dy + sq * 2 + 25, { size: 14, weight: 600 });
+  label(c, tr("反向抄写机", "Copying enzyme"), w - x0, ry - 20, { align: "right" });
 }
 
-function insert(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean): void {
-  const cy = h * 0.6;
-  const open = ease(clamp(p / 0.35));
-  const drop = ease(clamp((p - 0.3) / 0.45));
-  const vw = narrow ? 90 : 150;
-  const gap = vw * open;
+function insert(c: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean): void {
+  const y = h * 0.48;
+  const open = easeInOut(p / 0.3);
+  const drop = easeInOut((p - 0.29) / 0.37);
+  const copy = easeInOut((p - 0.68) / 0.32);
+  const vw = narrow ? 90 : 148;
   const mid = w / 2;
-  // The chromosome, split open in the middle.
-  chromosome(ctx, 8, mid - gap / 2, cy, DNA);
-  chromosome(ctx, mid + gap / 2, w - 8, cy, DNA);
-  // The viral DNA coming down into the gap.
-  const vy = h * 0.2 + (cy - h * 0.2) * drop;
-  chromosome(ctx, mid - vw / 2, mid + vw / 2, vy, VIRUS);
-  ctx.textAlign = "left";
-  ctx.fillStyle = VIRUS;
-  if (drop < 0.9) ctx.fillText(tr("病毒的 DNA", "viral DNA"), mid + vw / 2 + 10, vy + 4);
-  ctx.fillStyle = DNA;
-  ctx.fillText(tr("细胞的一条染色体", "one of the cell's chromosomes"), 8, cy + 30);
-  if (p > 0.8) {
-    ctx.fillStyle = css("--ink-soft");
-    ctx.textAlign = "center";
-    ctx.fillText(tr("从此跟着染色体一起被复制", "now copied along with the chromosome"), mid, cy - 22);
+  const vy = h * 0.19 + (y - h * 0.19) * drop;
+  const drawStrand = (cy: number, gap: number, insertY: number) => {
+    chromosome(c, 17, mid - gap / 2, cy, DNA);
+    chromosome(c, mid + gap / 2, w - 17, cy, DNA);
+    chromosome(c, mid - vw / 2, mid + vw / 2, insertY, VIRUS);
+  };
+  drawStrand(y, vw * open, vy);
+  label(c, tr("病毒的 DNA", "Viral DNA"), mid, vy - 24, { align: "center", weight: 600 });
+  label(c, tr("细胞的一条染色体", "Cell chromosome"), 17, y + 25);
+  if (copy) {
+    c.globalAlpha = copy;
+    const yy = y + h * 0.3 * copy;
+    drawStrand(yy, vw, yy);
+    if (copy > 0.75) {
+      arrow(c, mid, y + 16, mid, yy - 17);
+      label(c, tr("一起复制", "Copied together"), mid, yy + 26, { align: "center", weight: 600 });
+    }
+    c.globalAlpha = 1;
   }
 }
 
 function inherit(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean): void {
   const gens = 4;
-  const shown = p * gens + 0.3;
-  const top = 26;
-  const gapY = (h - top - 46) / (gens - 1);
+  const shown = p * gens + 0.7;
+  const top = 31;
+  const gapY = (h - top - 31) / (gens - 1);
   const labels: [string, string][] = [
-    ["带着病毒 DNA 的卵子", "an egg carrying viral DNA"],
+    ["带着病毒 DNA 的卵子", "egg with viral DNA"],
     ["孩子", "child"],
     ["孙辈", "grandchildren"],
     ["曾孙辈", "great-grandchildren"],
   ];
   for (let g = 0; g < gens; g++) {
     if (g > shown) break;
-    const alpha = clamp(shown - g);
+    const alpha = easeInOut(shown - g);
     const n = g === 0 ? 1 : 2 ** (g - 1);
     const y = top + g * gapY;
     ctx.globalAlpha = alpha;
     const L = narrow ? 10 : w * 0.06;
-    const R = narrow ? w * 0.66 : w * 0.72;
+    const R = narrow ? w * 0.61 : w * 0.72;
     const xAt = (k: number, count: number) => L + ((k + 0.5) / count) * (R - L);
     for (let k = 0; k < n; k++) {
       const x = xAt(k, n);
       if (g > 0) {
         const px = g === 1 ? xAt(0, 1) : xAt(Math.floor(k / 2), n / 2);
-        ctx.strokeStyle = css("--line");
+        ctx.strokeStyle = C.dead;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(px, y - gapY + 26);
@@ -252,8 +205,8 @@ function inherit(ctx: CanvasRenderingContext2D, w: number, h: number, p: number,
         ctx.stroke();
       }
       if (g === 0) {
-        ctx.fillStyle = "#f6e4da";
-        ctx.strokeStyle = css("--accent");
+        ctx.fillStyle = C.water;
+        ctx.strokeStyle = C.membrane;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(x, y, 13, 0, Math.PI * 2);
@@ -267,100 +220,82 @@ function inherit(ctx: CanvasRenderingContext2D, w: number, h: number, p: number,
       ctx.fillStyle = VIRUS;
       ctx.fillRect(x - bw / 2 + bw * 0.55, y + 15, bw * 0.15, 7);
     }
-    ctx.fillStyle = css("--muted");
+    ctx.fillStyle = C.inkSoft;
     ctx.textAlign = "right";
-    ctx.fillText(tr(labels[g][0], labels[g][1]), w - 8, y + 4);
+    label(ctx, tr(labels[g][0], labels[g][1]), w - 13, y, { align: "right" });
     ctx.globalAlpha = 1;
   }
 }
 
-function fossils(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean): void {
-  const cy = narrow ? h * 0.26 : h * 0.3;
-  const x0 = 8;
-  const x1 = narrow ? w - 8 : w * 0.62;
-  chromosome(ctx, x0, x1, cy, DNA);
-  const spots = narrow ? 7 : 9;
-  const keep = 4;
-  const decay = clamp(p / 0.7);
-  const seg = (x1 - x0) / spots;
+function fossils(c: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean): void {
+  const y = 54;
+  const spots = narrow ? 7 : 11;
+  const seg = (w - 32) / spots;
+  const x = w / 2;
+  label(c, tr("染色体上留下的病毒残骸", "Viral fossils along a chromosome"), x, 21, { size: 14, weight: 600, align: "center" });
+  chromosome(c, 16, w - 16, y, DNA);
   for (let k = 0; k < spots; k++) {
-    const sx = x0 + seg * (k + 0.25);
-    const sw = seg * 0.42;
-    const dead = k !== keep && decay > (k * 0.37) % 1;
-    const kept = k === keep && p > 0.55;
-    const color = kept ? ENV : dead ? css("--dead") : VIRUS;
-    ctx.fillStyle = color;
-    ctx.fillRect(sx, cy - 7, sw, 14);
+    const sx = 16 + seg * (k + 0.5);
+    const keep = k === Math.floor(spots / 2);
+    const dead = !keep && p > (k * 0.37 % 1) * 0.43;
+    c.fillStyle = dead ? C.dead : keep && p > 0.4 ? ENV : VIRUS;
+    c.fillRect(sx - seg * 0.22, y - 9, seg * 0.44, 18);
     if (dead) {
-      ctx.strokeStyle = "#7a7f87";
-      ctx.lineWidth = 1.5;
-      for (let m = 0; m < 2; m++) {
-        const mx = sx + sw * (0.3 + m * 0.4);
-        ctx.beginPath();
-        ctx.moveTo(mx - 3, cy - 3);
-        ctx.lineTo(mx + 3, cy + 3);
-        ctx.moveTo(mx + 3, cy - 3);
-        ctx.lineTo(mx - 3, cy + 3);
-        ctx.stroke();
-      }
-    }
-    if (kept) {
-      ctx.fillStyle = ENV;
-      ctx.textAlign = "center";
-      ctx.fillText(tr("合胞素基因", "syncytin gene"), sx + sw / 2, cy + 28);
+      c.lineWidth = 1.5;
+      c.strokeStyle = C.inkSoft;
+      c.beginPath();
+      c.moveTo(sx - 4, y - 4);
+      c.lineTo(sx + 4, y + 4);
+      c.moveTo(sx + 4, y - 4);
+      c.lineTo(sx - 4, y + 4);
+      c.stroke();
     }
   }
-  ctx.fillStyle = css("--muted");
-  ctx.textAlign = "left";
-  ctx.fillText(tr("一条染色体上的病毒残骸（大多已经坏了）", "viral fossils along a chromosome (mostly broken)"), x0, cy - 18);
-  // Placental cells fusing into one sheet with many nuclei.
-  const fuse = ease(clamp((p - 0.6) / 0.4));
-  const pcx = narrow ? w / 2 : w * 0.82;
-  const pcy = narrow ? h * 0.66 : h * 0.55;
-  const r = narrow ? 30 : 34;
-  const sep = r * 1.7 * (1 - fuse);
-  ctx.fillStyle = "rgba(233,167,160,0.45)";
-  ctx.strokeStyle = css("--cell");
-  ctx.lineWidth = 2;
-  if (fuse < 1) {
-    for (const sgn of [-1, 1]) {
-      ctx.beginPath();
-      ctx.arc(pcx + sgn * sep, pcy, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+  const fuse = easeInOut((p - 0.59) / 0.41);
+  const cy = h * 0.64;
+  const r = Math.min(48, h * 0.135);
+  if (p > 0.4) {
+    label(c, tr("合胞素基因", "Syncytin gene"), x, y + 25, { align: "center", weight: 600 });
+    arrow(c, x, y + 40, x, cy - r - 9, ENV);
+  }
+  c.lineWidth = 3;
+  c.strokeStyle = C.membrane;
+  c.fillStyle = C.water;
+  // Shrink the gap, then widen a single neck between the two cells.
+  const gap = Math.max(0, 1 - fuse * 3);
+  if (gap) {
+    for (const side of [-1, 1]) {
+      circle(c, x + side * r * (1 + 0.6 * gap), cy, r);
+      c.fill();
+      c.stroke();
+    }
+  } else {
+    const neck = (fuse * 1.5 - 0.5) * r;
+    c.beginPath();
+    c.moveTo(x - r, cy - r);
+    c.bezierCurveTo(x, cy - r, x, cy - neck, x, cy - neck);
+    c.bezierCurveTo(x, cy - neck, x, cy - r, x + r, cy - r);
+    c.arc(x + r, cy, r, -Math.PI / 2, Math.PI / 2);
+    c.bezierCurveTo(x, cy + r, x, cy + neck, x, cy + neck);
+    c.bezierCurveTo(x, cy + neck, x, cy + r, x - r, cy + r);
+    c.arc(x - r, cy, r, Math.PI / 2, Math.PI * 1.5);
+    c.fill();
+    c.stroke();
+  }
+  c.fillStyle = C.machine;
+  for (const side of [-1, 1]) {
+    circle(c, x + side * r * (1 + 0.6 * gap), cy, r * 0.29);
+    c.fill();
+  }
+  if (p > 0.4 && gap) {
+    c.fillStyle = ENV;
+    for (const side of [-1, 1]) for (const k of [-1, 0, 1]) {
+      circle(c, x + side * (r * 0.6 * gap + 2 * Math.abs(k)), cy + 11 * k, 3.8);
+      c.fill();
     }
   }
-  if (fuse > 0) {
-    ctx.globalAlpha = fuse;
-    ctx.beginPath();
-    ctx.ellipse(pcx, pcy, r * 1.55, r, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
-  for (const sgn of [-1, 1]) {
-    ctx.fillStyle = "#8a3b4a";
-    ctx.beginPath();
-    ctx.arc(pcx + sgn * (sep + r * 0.5 * fuse), pcy, 6, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.fillStyle = css("--muted");
-  ctx.textAlign = "center";
-  ctx.fillText(tr("胎盘里的细胞融合成一片", "placental cells fusing into one sheet"), pcx, pcy + r + 20);
-  if (!narrow && p > 0.55) {
-    ctx.strokeStyle = ENV;
-    ctx.lineWidth = 2;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath();
-    const kx = x0 + seg * (keep + 0.46);
-    ctx.moveTo(kx, cy + 36);
-    ctx.quadraticCurveTo(kx + 40, pcy, pcx - r * 1.6, pcy);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
+  label(c, tr("胎盘细胞", "Placental cells"), x, cy + r + 21, { align: "center", weight: 600 });
 }
-
-// ---------- pieces ----------
 
 function squiggle(ctx: CanvasRenderingContext2D, x: number, y: number, len: number, color: string): void {
   ctx.strokeStyle = color;
@@ -375,16 +310,15 @@ function squiggle(ctx: CanvasRenderingContext2D, x: number, y: number, len: numb
   ctx.stroke();
 }
 
-function tile(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, color: string, letter: string): void {
-  ctx.fillStyle = color;
-  ctx.fillRect(x + 1, y, s - 2, s);
-  ctx.fillStyle = "#fff";
-  ctx.font = `bold ${Math.round(s * 0.5)}px ${FONT}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(letter, x + s / 2, y + s / 2 + 1);
-  ctx.textBaseline = "alphabetic";
-  ctx.font = `12px ${FONT}`;
+function tile(c: CanvasRenderingContext2D, x: number, y: number, s: number, letter: string, active: boolean) {
+  c.fillStyle = active ? C.membrane : C.card;
+  c.strokeStyle = C.line;
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.roundRect(x + 1.5, y, s - 3, s, 4);
+  c.fill();
+  c.stroke();
+  label(c, letter, x + s / 2, y + s / 2, { weight: 600, size: 14, align: "center", color: active ? C.card : C.ink, halo: false });
 }
 
 /** A stretch of double-stranded DNA from x0 to x1. */
@@ -408,7 +342,7 @@ function chromosome(ctx: CanvasRenderingContext2D, x0: number, x1: number, y: nu
 }
 
 function person(ctx: CanvasRenderingContext2D, x: number, y: number): void {
-  ctx.fillStyle = css("--ink-soft");
+  ctx.fillStyle = C.inkSoft;
   ctx.beginPath();
   ctx.arc(x, y - 7, 5, 0, Math.PI * 2);
   ctx.fill();
@@ -416,12 +350,4 @@ function person(ctx: CanvasRenderingContext2D, x: number, y: number): void {
   ctx.moveTo(x - 7, y + 10);
   ctx.quadraticCurveTo(x, y - 6, x + 7, y + 10);
   ctx.fill();
-}
-
-function clamp(x: number): number {
-  return Math.max(0, Math.min(1, x));
-}
-
-function ease(t: number): number {
-  return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 }
