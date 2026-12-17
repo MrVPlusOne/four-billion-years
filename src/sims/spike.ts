@@ -74,7 +74,7 @@ export function mount(el: HTMLElement): void {
       const y = wrapped ? top * 0.736 : top * 0.338;
       const color = wrapped ? C.membrane : C.proton;
       const at = wrapped ? WRAPPED : BARE;
-      const title = wrapped ? tr("有髓鞘", "Myelinated") : tr("无髓鞘", "Bare");
+      const title = wrapped ? tr("包着的", "Wrapped") : tr("裸露的", "Bare");
       label(ctx, title, x0, y - 34, { size: 14, weight: 600, halo: false });
       label(ctx, t < at ? tr("电极", "Probe") : tr(`${at.toFixed(1)} 秒`, `${at.toFixed(1)} s`), px, y - 34, { align: "center", weight: 600, halo: false });
       // The current spreads quickly under each wrap. Regeneration only takes
@@ -177,7 +177,7 @@ export function mount(el: HTMLElement): void {
       ctx.fillStyle = t >= at ? color : C.ink;
       ctx.fill();
       if (wrapped) {
-        label(ctx, tr("髓鞘", "Myelin"), x0 + gap * 1.5, y + 34, { align: "center", halo: false });
+        label(ctx, tr("包裹层", "Wrap"), x0 + gap * 1.5, y + 34, { align: "center", halo: false });
         label(ctx, tr("缺口", "Gap"), x0 + gap * 3, y + 34, { align: "center", halo: false });
       }
     }
@@ -203,7 +203,7 @@ export function mount(el: HTMLElement): void {
       ctx.stroke();
       ctx.setLineDash([]);
       if (t >= at) {
-        label(ctx, wrapped ? tr("有髓鞘", "Wrapped") : tr("无髓鞘", "Bare"), X(at) + 10, Y(35), { weight: 600, size: 11 });
+        label(ctx, wrapped ? tr("包着的", "Wrapped") : tr("裸露的", "Bare"), X(at) + 10, Y(35), { weight: 600, size: 11 });
       }
       ctx.fillStyle = ctx.strokeStyle;
       circle(ctx, X(t), Y(volt(t - at)), 3);
@@ -213,7 +213,7 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr("动画时间 · 9 秒", "Animation time · 9 s"), x1, h - 13, { align: "right", size: 11 });
     const elapsed = (a: number) => t < a ? "…" : tr(`${a.toFixed(1)} 秒`, `${a.toFixed(1)} s`);
     const text = t < 0 ? tr("按播放，同时刺激两根神经纤维的左端。", "Press Play to stimulate both fibres at the left end.")
-      : tr(`到达电极 · 无髓鞘 ${elapsed(BARE)}，有髓鞘 ${elapsed(WRAPPED)}（动画时间）。`,
+      : tr(`到达电极 · 裸露的 ${elapsed(BARE)}，包着的 ${elapsed(WRAPPED)}（动画时间）。`,
         `At the probe · bare ${elapsed(BARE)} · wrapped ${elapsed(WRAPPED)} (animation time).`);
     if (text !== last) out.textContent = last = text;
   }

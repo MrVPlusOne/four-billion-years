@@ -167,7 +167,7 @@ export function mount(el: HTMLElement): void {
       c.beginPath();
       c.roundRect(left + GUIDE * size - 1, y - size / 2 - 2, size * 2 + 2, size + 4, 6);
       c.stroke();
-      const tag = phase === "pam" || (leaving && mismatchAt < 0) ? "GG?" : tr("标签", "Tag");
+      const tag = phase === "pam" || (leaving && mismatchAt < 0) ? tr("标签？", "Tag?") : tr("标签", "Tag");
       label(c, tag, left + (GUIDE + 1) * size, y - size / 2 - 16, { align: "center", weight: 600, halo: false });
     }
     if (cut) {
@@ -191,8 +191,8 @@ export function mount(el: HTMLElement): void {
     c.lineWidth = 2;
     c.strokeRect(u, base - 10, (GUIDE + 2) * unit, 20);
     const text = tr(
-      `${message} · 落脚 ${landings} 次，遇到 GG ${tags} 次，共比对 ${compared} 个字母。`,
-      `${message} · Landings ${landings} · GG tags ${tags} · Letters compared ${compared}`,
+      `${message} · 落脚 ${landings} 次，遇到标签 ${tags} 次，共比对 ${compared} 个字母。`,
+      `${message} · Landings ${landings} · Tags found ${tags} · Letters compared ${compared}`,
     );
     if (text !== previous) out.textContent = previous = text;
   }
