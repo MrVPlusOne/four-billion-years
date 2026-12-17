@@ -1,5 +1,6 @@
 import { tr } from "../i18n";
 import { animate, arrow, button, C, label, playButton, readout, row, segmented } from "./lib";
+import { proteinSurface, sphere } from "./protein-surface";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 const BATCH = 100, ENTRIES_PER_SECOND = 10;
@@ -27,15 +28,20 @@ export function mount(el: HTMLElement) {
     { label: tr("耗能，再挑一次", "Two checks + GTP"), value: true },
   ], false, v => { twice = v; jump(time === END ? END : 0); });
   const out = readout(f.host);
+  const jaw = proteinSurface(34, 25, [[12,12,11,11], [22,8,10,7], [24,15,8,8], [13,17,8,7]]);
+  const match = sphere(C.ok), energy = sphere(C.energy);
   function gate(x: number) {
-    f.box(x - 9, 46, 18, 79, C.machine, 6);
-    for (const y of [70, 103]) f.box(x - 12, y - 8, 24, 16, C.card, 4);
+    for (const y of [53, 86.5, 120]) {
+      ctx.drawImage(jaw, x - 16, y - 11, 32, 22);
+    }
     arrow(ctx, x, 129, x, 145, C.machine);
     f.text(tr("退出", "Out"), x, 158, 13);
   }
   function carrier(x: number, y: number, wrong: boolean) {
-    if (wrong) f.box(x - 4.5, y - 4.5, 9, 9, f.accent, 2);
-    else f.dot(x, y, 5, f.green);
+    if (wrong) {
+      f.box(x - 4.5, y - 4.5, 9, 9, f.accent, 2);
+      f.line([[x - 2, y - 2], [x + 1, y - 2]], C.paper, 1);
+    } else ctx.drawImage(match, x - 5.2, y - 5.2, 10.4, 10.4);
   }
   function count(x: number, y: number, n: number) {
     label(ctx, String(n), x, y, { size: 15, align: "center", weight: 600, halo: false });
@@ -50,7 +56,9 @@ export function mount(el: HTMLElement) {
     gate(FIRST);
     if (twice) {
       gate(SECOND);
-      f.dot(161, 33, 4.5, C.energy);
+      ctx.drawImage(energy, 154, 26, 14, 14);
+      ctx.save(); ctx.setLineDash([2, 3]); ctx.lineWidth = 1.5; ctx.strokeStyle = C.energy;
+      ctx.beginPath(); ctx.moveTo(161, 55); ctx.lineTo(161, 115); ctx.stroke(); ctx.restore();
       f.text(tr("消耗 GTP", "GTP spent"), 161, 47, 13);
     }
     f.box(284, 48, 44, 77, C.card, 9);
@@ -77,7 +85,7 @@ export function mount(el: HTMLElement) {
           const fall = (x - rejectAt) / 68;
           if (fall >= 1) continue;
           ctx.globalAlpha = 1 - fall * fall;
-          carrier(rejectAt + (wrong ? 17 : -17) * fall, laneY + (146 - laneY) * fall, wrong);
+          carrier(rejectAt + (wrong ? 1 : -1) * 21 * Math.sin(fall * 2.3), laneY + (146 - laneY) * fall * fall, wrong);
           ctx.globalAlpha = 1;
         } else if (x < FINISH) carrier(x, laneY, wrong);
         else finished++;
@@ -91,7 +99,7 @@ export function mount(el: HTMLElement) {
       count(170, y, firstPass);
       if (twice) count(277, y, secondPass);
     }
-    const total = tr(`已接上 ${joined} 个，其中错配 ${mistakes} 个。`, `Joined: ${joined}, including ${mistakes} ${mistakes === 1 ? "near-match" : "near-matches"}.`);
+    const total = !time ? tr("圆形是正配，方形是近似错配。看看谁能过关。", "Circles match. Squares almost match. Which get through?") : tr(`已接上 ${joined} 个，其中错配 ${mistakes} 个。`, `Joined: ${joined}, including ${mistakes} ${mistakes === 1 ? "near-match" : "near-matches"}.`);
     if (last !== total) out.textContent = last = total;
   });
   animate(f.host, dt => {
