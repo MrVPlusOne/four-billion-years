@@ -1,7 +1,7 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, sim, story, t } = markup("en");
+const { bet, sim, t } = markup("en");
 
 export const ep5En: Episode = {
   number: 5, title: "Proteins", subtitle: "A string that folds into a machine", minutes: 45,
@@ -18,6 +18,20 @@ ${bet("rnase-return", "Back in a suitable watery solution, with no spare parts o
 <p>Try pairing up the eight sulphur atoms on paper. The first has seven possible partners. Once you've chosen its partner, the next loose end has five choices, the next three, the last just one. That's 105 possible sets of fastenings. A blind draw would get the complete set right about one time in a hundred. Nobody sat in that tube picking out the good scissors. What survived the dismantling that could bring so much cutting power back?</p>`,
   },
   acts: [
+    {
+      title: "Water gets a vote",
+      html: `
+<p>Give a chain a hundred joints and allow each joint just three angles. Three joints give 27 shapes, ten give nearly sixty thousand, a hundred give about 5 × 10<sup>47</sup>. If you could try a trillion shapes every second and had started when the universe began, you'd scarcely have scratched the list.</p>
+${bet("fold-clock", "In actual water, how long might a quick-folding small protein take?", [
+  { label: "Microseconds to milliseconds", reply: "You called it. It could fold many times before you finished a blink." },
+  { label: "About overnight", reply: "Some steps really are slow. A quick little chain could finish before you finished choosing this answer." },
+  { label: "It has to wait for the cell to set every joint", reply: "Some chains need helpers. But there wasn't even a cell in that tube of scissors." },
+], `<p>Some small proteins fold in microseconds or milliseconds. Others take seconds or longer. The physicist Cyrus Levinthal pointed out the puzzle: even the slow ones haven't got anything like the time they'd need to try every shape in turn.</p>`)}
+<p>Remember shaking drops of oil into water in A Boiling Soup? They gathered together again. Amino acids share a backbone, but the little branches sticking out sideways have different chemistries. Some get on well with water; others are oily. Suppose two oily patches collide. That buries a bit of surface that had been exposed to water, and the chain tends to spend a little longer bent that way. A bend that puts two atoms in exactly the same place doesn't get a moment's grace.</p>
+${sim("folding-chain", "Solid lines link successive beads. A dash appears when two oily beads come together across the fold. Press Play and follow one dash, then try “No preference”. The sequence and the jostling stay the same.")}
+<p>Keep your eye on a dash. Sometimes it holds while a second contact forms beside it. Sometimes two hard-won contacts fall apart. Stretch out the chain a few times: can you catch it taking exactly the same route twice? A real chain also has electric charges, hydrogen bonds and pieces of very different sizes. Our little chain has no single right answer, yet it can make a compact shape without exhausting its options.</p>
+<p>In episode 1, whole populations climbed a landscape over generations. Here we have one chain. Draw the forms it occupies most readily lower down, and you get a landscape with a wide, bumpy rim and many routes downhill, rather like the inside of a battered funnel. <strong>Heat supplies the bends to try; the chemistry of the chain and the water makes some bends last.</strong> What can a bend save you in the way of time?</p>`,
+    },
   ],
   ending: {
     title: "A shelf full of scissors",
