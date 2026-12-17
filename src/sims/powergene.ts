@@ -28,13 +28,14 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.52, 420, () => draw(), 1.25);
   const ctl = row(host);
-  let d = 1;
+  const initial = 0.5;
+  let d = toD(initial);
   slider(ctl, {
     label: tr("细胞的直径", "Cell diameter"),
     min: 0,
     max: 1,
     step: 0.01,
-    value: 0,
+    value: initial,
     fmt: (v) => `${fmtD(toD(v))} ${tr("微米", "µm")}`,
     onInput: (v) => {
       d = toD(v);
@@ -64,7 +65,7 @@ export function mount(el: HTMLElement): void {
     const area = Math.PI * d * d;
     const copies = Math.max(1, Math.round(area / PATCH));
     const nMito = Math.floor((MITO_SHARE * V) / MITO_VOL);
-    const eukOK = d >= 4;
+    const eukOK = nMito > 0;
     const eArea = nMito * MITO_AREA;
     const eGenes = NUC_GENES + nMito * MITO_COPIES * MITO_GENES;
     const bGenes = copies * BACT_GENES;
@@ -153,7 +154,7 @@ export function mount(el: HTMLElement): void {
       ctx.fillStyle = css("--muted");
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const msg = tr("太小了，\n装不下细胞核和线粒体", "Too small to hold\na nucleus and mitochondria").split("\n");
+      const msg = tr("模型中的线粒体\n还不足一个", "Model volume fits\nno whole mitochondrion").split("\n");
       msg.forEach((m, i) => ctx.fillText(m, ex, ey + (i - 0.5) * (fs + 6)));
     }
     writeLines(pe, tr("带线粒体的做法：电池装在里面", "With mitochondria: batteries inside"), eukOK
@@ -173,8 +174,8 @@ export function mount(el: HTMLElement): void {
     const ratio = perE / perB;
     out.innerHTML = eukOK
       ? tr(
-          `平均每个基因拷贝分到的电池：带线粒体的细胞是细菌的 <b>${ratio.toFixed(0)}</b> 倍`,
-          `Battery per gene copy: the cell with mitochondria has <b>${ratio.toFixed(0)}×</b> as much as the bacterium`,
+          `模型中，每个基因拷贝对应的电池膜面积：带线粒体的细胞是细菌的 <b>${ratio.toFixed(0)}</b> 倍`,
+          `Model membrane area per gene copy: the cell with mitochondria has <b>${ratio.toFixed(0)}×</b> as much as the bacterium`,
         )
       : tr("拖动滑块，让两种细胞一起长大。", "Drag the slider to grow both cells.");
   }
