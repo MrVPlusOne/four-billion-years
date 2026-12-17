@@ -1,4 +1,6 @@
-import { C, readout, row, segmented } from "./lib";
+import { C, circle, css, label, mix, readout, row, segmented } from "./lib";
+import { molecularFigure } from "./molecular-drawing-kit";
+import { sphere } from "./protein-surface";
 import { tr } from "../i18n";
 
 // Bovine RNase A, PDB 7RSA, chain A. Orthographic projection of the 124
@@ -27,33 +29,58 @@ const pocket = [[12, 166, 233], [41, 135, 235], [119, 154, 200]];
 
 export function mount(el: HTMLElement): void {
   const alt = tr("核糖核酸酶 A 展开时，第 12、41、119 位沿链相隔很远。折起来后，它们伸出的侧链围在活性口袋旁。", "Residues 12, 41 and 119 lie far apart along the unfolded ribonuclease A chain. In the fold their side chains converge at the active pocket.");
+  const f = molecularFigure(el, 358, alt);
+  const { ctx } = f;
+  ctx.canvas.style.background = C.paper;
   const loose = folded.map((_, i) => [
     Math.round(12 + 2.25 * i + 3 * Math.cos(i * 0.22) + 3 * Math.max(0, i - 118)),
     Math.round(55 + 13 * Math.sin(i * 0.17) + 5 * Math.sin(i * 0.35)),
   ]);
-  const arms = pocket.map(([n, x, y]) => {
-    const [cx, cy] = folded[n - 1];
-    return `<g data-site="${n}"><path d="M${cx},${cy} L${x},${y}" stroke="${colour(n)}" stroke-width="4"/>
-      <circle cx="${x}" cy="${y}" r="4.5" fill="${colour(n)}" stroke="var(--paper)" stroke-width="1.3"/></g>`;
-  }).join("");
-  const host = document.createElement("div");
-  el.prepend(host);
-  host.insertAdjacentHTML("afterbegin", `<svg role="img" aria-label="${alt}" viewBox="0 0 320 343"
-    style="display:block;width:100%;max-width:460px;margin:auto;background:var(--paper);border-radius:12px;font:14px var(--sans)" fill="var(--ink-soft)">
-    <text x="13" y="21">${tr("展开的链 · 124 个氨基酸", "Unfolded · 124 amino acids")}</text>
-    ${backbone(loose)}
-    ${markers(loose)}
-    <path d="M12 89 H308" stroke="var(--line)"/>
-    <text x="13" y="111">${tr("折好的核糖核酸酶 A", "Folded ribonuclease A")}</text>
-    ${backbone(folded)}
-    <circle cx="152" cy="222" r="29" fill="var(--paper)" fill-opacity=".96" stroke="var(--ink-soft)" stroke-width="1.5" stroke-dasharray="3 3"/>
-    ${arms}
-    ${markers(folded)}
-    <path d="M66 158 L90 158 L132 200" fill="none" stroke="var(--paper)" stroke-width="5"/>
-    <path d="M66 158 L90 158 L132 200" fill="none" stroke="var(--ink-soft)" stroke-width="1.7"/>
-    <text x="12" y="151" fill="var(--ink)" stroke="var(--paper)" stroke-width="4" paint-order="stroke">${tr("活性口袋", "Active pocket")}</text>
-  </svg>`);
-  const sites = host.querySelectorAll<SVGGElement>("[data-site]");
+  // Paint the projection once. The translucent wash underneath the trace
+  // is built from the projected chain itself, not a guessed folding path.
+  const colours = [C.ok, C.membrane, C.machine, css("--accent")];
+  const colour = (n: number) => colours[Math.min(3, Math.floor((n - 1) / 30))];
+  const plate = document.createElement("canvas");
+  plate.width = 960; plate.height = 1074;
+  const pen = plate.getContext("2d")!;
+  pen.scale(3, 3); pen.lineCap = pen.lineJoin = "round";
+  const pigment = colours.map(sphere);
+  const outline = new Path2D();
+  for (const [x, y] of folded) outline.lineTo(x, y);
+  for (let i = 0; i < 5; i++) {
+    pen.strokeStyle = mix(C.machine, C.paper, 0.965 - i * 0.022);
+    pen.lineWidth = 37 - i * 4;
+    pen.stroke(outline);
+  }
+  // Each interval runs between two midpoints. The diameter and the wash
+  // change with depth, while the Cα coordinates and residue indices stay fixed.
+  function backbone(points: number[][]) {
+    const samples = [];
+    for (let i = 0; i < points.length; i++) {
+      const a = points[i - 1] ?? points[i], b = points[i], c = points[i + 1] ?? points[i];
+      const steps = points === folded ? 14 : 3;
+      for (let j = 0; j < steps; j++) {
+        const t = j / steps;
+        const at = (k: number) => b[k] + (a[k] - b[k]) * (1 - t) ** 2 / 2 + (c[k] - b[k]) * t ** 2 / 2;
+        samples.push({ x: at(0), y: at(1), z: points === folded ? at(2) : 77, i, j });
+      }
+    }
+    samples.sort((a, b) => a.z - b.z);
+    for (const { x, y, z, i, j } of samples) {
+      const size = 7 + z * 0.063;
+      pen.drawImage(pigment[Math.min(3, Math.floor(i / 30))], x - size / 2, y - size / 2, size, size);
+      if (z < 70) {
+        circle(pen, x, y, size / 2); pen.fillStyle = C.paper;
+        pen.globalAlpha = (70 - z) / 130; pen.fill(); pen.globalAlpha = 1;
+      }
+      if (j === 0) {
+        circle(pen, x, y, size / 2); pen.strokeStyle = C.paper;
+        pen.lineWidth = 0.6; pen.stroke();
+      }
+    }
+  }
+  backbone(loose); backbone(folded);
+  let selected = 0;
   const messages = [
     tr("沿着链相隔很远的三处，折起来围住了同一个口袋。", "Three distant sites on the chain surround one pocket in the fold."),
     tr("第 12 位是组氨酸，侧链从右下方伸向口袋。", "Histidine 12 reaches into the pocket from the lower right."),
@@ -61,49 +88,37 @@ export function mount(el: HTMLElement): void {
     tr("第 119 位也是组氨酸，靠近链尾，侧链从上方伸向口袋。", "Histidine 119, near the end of the chain, reaches in from above."),
   ];
   const positions = [0, 12, 41, 119];
-  segmented(row(host), tr("追踪", "Trace"), positions.map(n => ({
+  segmented(row(f.host), tr("追踪", "Trace"), positions.map(n => ({
     label: n ? String(n) : tr("全部", "All"), value: n,
-  })), 0, selected => {
-    for (const site of sites) {
-      const match = Number(site.dataset.site) === selected;
+  })), 0, n => { selected = n; f.redraw(); });
+  const out = readout(f.host);
+  out.setAttribute("aria-live", "polite");
+  f.drawWith(() => {
+    ctx.translate(10, 0);
+    ctx.drawImage(plate, 0, 0, 320, 358);
+    label(ctx, tr("展开的链 · 124 个氨基酸", "Unfolded · 124 amino acids"), 10, 18, { size: 14, weight: 600 });
+    f.line([[10, 89], [310, 89]], C.line, 1.3);
+    label(ctx, tr("折好的核糖核酸酶 A", "Folded ribonuclease A"), 10, 108, { size: 14, weight: 600 });
+    circle(ctx, 152, 222, 30); ctx.fillStyle = C.paper; ctx.fill();
+    ctx.lineWidth = 1.4; ctx.strokeStyle = C.inkSoft; ctx.setLineDash([2, 4]); ctx.stroke(); ctx.setLineDash([]);
+    f.line([[65, 158], [90, 158], [132, 200]], C.paper, 5);
+    f.line([[65, 158], [90, 158], [132, 200]], C.inkSoft, 1.5);
+    label(ctx, tr("活性口袋", "Active pocket"), 10, 147, { size: 13 });
+    for (const [n, u, v] of pocket) {
+      const [fx, fy] = folded[n - 1], match = n === selected;
       const muted = selected !== 0 && !match;
-      const ring = site.querySelector("circle")!;
-      const number = site.querySelector("text");
-      ring.setAttribute("stroke", match ? C.ink : C.paper);
-      // Keep all three numbers legible, even over a crossing of the chain.
-      ring.style.fill = muted ? C.paper : "";
-      if (number) number.style.fill = muted ? C.inkSoft : "";
-      else site.style.opacity = muted ? "0.45" : "1";
+      const ink = mix(colour(n), C.ink, 0.28);
+      f.line([[fx, fy], [u, v]], muted ? C.dead : colour(n), match ? 5 : 3.5);
+      f.dot(u, v, 5, C.paper); f.dot(u, v, 4, muted ? C.dead : ink);
+      for (const points of [loose, folded]) {
+        const [x, y] = points[n - 1], r = n === 119 ? 15 : 13;
+        f.dot(x, y, r + 1.5, C.paper); f.dot(x, y, r, muted ? C.paper : ink);
+        if (match) {
+          circle(ctx, x, y, r + 2); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+        label(ctx, String(n), x, y, { size: 13, align: "center", weight: 600, color: muted ? C.ink : C.card, halo: false });
+      }
     }
     out.textContent = messages[positions.indexOf(selected)];
   });
-  const out = readout(host);
-  out.setAttribute("aria-live", "polite");
-  out.textContent = messages[0];
-}
-
-function colour(n: number) {
-  return n <= 30 ? "var(--green)" : n <= 60 ? "var(--blue)" : n <= 90 ? C.machine : "var(--accent)";
-}
-
-function markers(points: number[][]) {
-  return pocket.map(([n]) => {
-    const [x, y] = points[n - 1];
-    return `<g data-site="${n}"><circle cx="${x}" cy="${y}" r="${n === 119 ? 15 : 13}" fill="color-mix(in srgb,${colour(n)} 83%, var(--ink))" stroke="var(--paper)" stroke-width="2"/>
-      <text x="${x}" y="${y + 4}" font-size="12" font-weight="600" text-anchor="middle" fill="white">${n}</text></g>`;
-  }).join("");
-}
-
-// Round the bends at each Cα and paint the farthest lengths first.
-function backbone(points: number[][]) {
-  const mid = (a: number[], b: number[]) => `${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2}`;
-  const curves = points.map((p, i) => ({
-    depth: p[2] ?? 100,
-    stroke: colour(i + 1),
-    d: `M${mid(points[i - 1] ?? p, p)}Q${p[0]},${p[1]} ${mid(p, points[i + 1] ?? p)}`,
-  }));
-  return curves.sort((a, b) => a.depth - b.depth).map(({ d, depth, stroke }) =>
-    `<path d="${d}" fill="none" stroke="color-mix(in srgb,${stroke} ${Math.round(38 + depth * 0.62)}%,white)"
-      stroke-linecap="round" stroke-width="${4.8 + depth * 0.036}"/>`
-  ).join("");
 }

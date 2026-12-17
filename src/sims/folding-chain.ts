@@ -1,5 +1,6 @@
 // A two-dimensional hydrophobic/polar lattice model. Moves preserve bond lengths;
 // the only energetic reward is for a new non-backbone oily/oily contact.
+import { sphere } from "./protein-surface";
 import { tr } from "../i18n";
 import { animate, button, C, circle, css, easeInOut, legend, playButton, readout, reducedMotion, row, segmented, stage } from "./lib";
 
@@ -32,6 +33,14 @@ export function mount(el: HTMLElement): void {
   let wait = 0;
   const still = reducedMotion();
   const oilColor = css("--accent");
+  const oily = sphere(oilColor), polar = sphere(C.membrane);
+  const wet = new Path2D();
+  // Water is indicated by a light wash and the open centres of polar beads.
+  for (let i = 0; i < 9; i++) {
+    const a = i * Math.PI * 2 / 9;
+    wet.moveTo(Math.cos(a) * 1.15, Math.sin(a) * 1.15);
+    wet.lineTo(Math.cos(a) * 1.36, Math.sin(a) * 1.36);
+  }
   const key = [{ color: oilColor, label: tr("怕水", "Water-shy") }, { color: C.membrane, label: tr("亲水", "Water-loving") }];
   let before = chain, pivot = 0, angle = 0, phase = 1;
   const direction = () => Math.random() < 0.5 ? -1 : 1;
@@ -122,14 +131,15 @@ export function mount(el: HTMLElement): void {
       ctx.setLineDash([2, 5]); ctx.strokeStyle = oilColor; ctx.lineWidth = fresh ? 3.5 : 2.5;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(u, v); ctx.stroke(); ctx.setLineDash([]);
     }
-    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 3; ctx.beginPath();
+    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 5; ctx.beginPath();
     for (const [x, y] of pos) ctx.lineTo(x, y);
-    ctx.stroke();
+    ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = C.machine; ctx.stroke();
     pos.forEach(([x, y], i) => {
-      circle(ctx, x, y, radius);
-      ctx.fillStyle = oil[i] ? oilColor : C.membrane; ctx.fill();
+      ctx.drawImage(oil[i] ? oily : polar, x - radius, y - radius, 2 * radius, 2 * radius);
       if (!oil[i]) {
-        circle(ctx, x, y, radius * 0.43); ctx.fillStyle = C.water; ctx.fill();
+        circle(ctx, x, y, radius * 0.4); ctx.fillStyle = C.water; ctx.fill();
+        ctx.save(); ctx.translate(x, y); ctx.scale(radius, radius);
+        ctx.lineWidth = 0.09; ctx.strokeStyle = C.membrane; ctx.stroke(wet); ctx.restore();
       }
     });
     if (phase < 1 || lastCount === attempts) return;
