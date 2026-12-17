@@ -77,10 +77,10 @@ export function mount(el: HTMLElement): void {
     const f = share();
     const full = f >= MAX_SHARE;
     // ---- the beetle ----
-    const bw = narrow ? Math.min(w * 0.72, h * 0.42) : Math.min(w * 0.46, h * 0.75);
+    const bw = narrow ? Math.min(w * 0.62, h * 0.36) : Math.min(w * 0.46, h * 0.75);
     const bh = bw * 0.3;
     const bx = narrow ? (w - bw) / 2 : w * 0.05;
-    const by = narrow ? h * 0.27 : h * 0.48;
+    const by = narrow ? h * 0.3 : h * 0.48;
     const P = (x: number, y: number) => [bx + x * bw, by + y * bh] as const;
     // Legs.
     ctx.strokeStyle = "#3b2e22";

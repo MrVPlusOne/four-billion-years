@@ -35,8 +35,8 @@ export function mount(el: HTMLElement): void {
   button(ctl, tr("吃一顿饭（一罐可乐的糖）", "Have a meal (a can of cola's sugar)"), () => meals.push(t), "btn-primary");
   segmented(ctl, "", [
     { label: tr("健康", "healthy"), value: "healthy" as Body },
-    { label: tr("1 型：不放胰岛素", "type 1: no insulin"), value: "type1" as Body },
-    { label: tr("2 型：听不见胰岛素", "type 2: deaf to insulin"), value: "type2" as Body },
+    { label: tr("1 型糖尿病", "type 1 diabetes"), value: "type1" as Body },
+    { label: tr("2 型糖尿病", "type 2 diabetes"), value: "type2" as Body },
   ], body, (v) => (body = v));
   slider(ctl, {
     label: tr("胰岛素反应的力度", "Strength of the insulin response"),
@@ -126,7 +126,7 @@ export function mount(el: HTMLElement): void {
     for (const m of meals) {
       const i = m / DT;
       if (i < start) continue;
-      ctx.fillText("▲", X(i), r.y + r.h + 14);
+      ctx.fillText("▲", X(i), r.y + r.h - 3);
     }
     // Active insulin, scaled to the same height for its shape only.
     ctx.strokeStyle = css("--gold");
@@ -157,7 +157,8 @@ export function mount(el: HTMLElement): void {
     out.innerHTML =
       tr(`此刻血糖 <b>${G.toFixed(1)}</b> 毫摩尔/升`, `Blood sugar now <b>${G.toFixed(1)}</b> mmol/L`) +
       (low ? tr(" · <b>太低了</b>：头晕、出汗，再低会昏迷", " · <b>too low</b>: dizzy, sweaty; lower still means passing out") : high ? tr(" · 偏高", " · high") : "") +
-      (body === "type1" ? tr(" · 没有胰岛素，糖收不进去", " · with no insulin, the sugar can't be stored away") : "");
+      (body === "type1" ? tr(" · 没有胰岛素，糖收不进去", " · with no insulin, the sugar can't be stored away") : "") +
+      (body === "type2" ? tr(" · 身体对胰岛素“听不见”，只有平时的三成", " · the body hears insulin at only a third of the usual strength") : "");
   }
 
   // Six quiet hours before the page opens, so the chart starts full.
