@@ -123,8 +123,8 @@ it breaks; rarely).
 ## Checks before you hand over
 
 ```
-npx tsc --noEmit && npm run build
-node tools/lang-check.mjs shots          # no Chinese left on English pages, figures mount, no page errors
+npx tsc --noEmit && npm run build        # the build fails on `${...}` in a plain "..." string or markup in a hover note
+node tools/lang-check.mjs shots          # no Chinese left on English pages, figures mount, no page errors, no template code or markup shown as text (both languages)
 node tools/figure-shots.mjs en 390 shots 3,4 # every figure of episodes 3 and 4 at phone width; look at them
 node tools/figure-shots.mjs zh 1280 shots 3,4
 node tools/anim-shots.mjs zh 1280 shots 5:<sim>:6   # one figure after it has run 6 s
