@@ -29,7 +29,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
       [tr("接住一个质子", "A proton binds"), tr("外侧质子多，空槽很容易接到一个，正负电荷刚好抵消。", "With so many protons outside, one soon lands in the slot and cancels its charge."), 2.6],
       [tr("转过一格", "One step forward"), tr("这个槽能转进油层了。看出口，另一个槽正带着质子过来。", "The neutral slot can swing into the oil. Another slot brings a proton to the exit."), 2.5],
       [tr("放走一个质子", "A proton leaves"), tr("内侧质子少，出口的空槽很难再接到一个，也就很难退回油层。", "Few protons reach the exit from inside. The empty slot is unlikely to refill and swing back into the oil."), 3.3],
-      [tr("跟着黑圈转", "Follow the black ring"), tr("每一格都这样接一个、放一个。黑圈里的质子转了将近一圈，才从出口离开。", "Each step trades one proton for another. The marked slot carries its proton almost a full turn before letting go."), 9],
+      [tr("跟着黑圈转", "Follow the black ring"), tr("每一格都这样接一个、放一个。黑圈里的质子转了将近一圈，才从出口离开。", "Each step takes in one proton and lets one go. The marked slot carries its proton almost a full turn before letting go."), 9],
       [tr("转满一圈", "One full turn"), tr("空槽沿着固定部分回到入口。这一圈共送过 8 个质子，放出 3 个 ATP。", "The empty slot returns to the entry along the fixed part. In one turn, 8 protons cross and 3 ATP are released."), 2.7],
     ],
     equal: [
@@ -39,10 +39,10 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
       [tr("来回晃，没有偏向", "No favoured direction"), tr("退一格，向外侧放出一个质子。来来回回，平均下来不往哪边转。", "One step back releases a proton outside. Over time, neither direction wins."), 2.8],
     ],
     head: [
-      [tr("头部不转，轴在转", "The head stays still"), tr("认准上方圈出的口袋。三个口袋各差一步，转轴每转三分之一圈，就有一个放出 ATP。", "Follow the top pocket. The three pockets are one step apart, so one releases ATP every third of a turn."), 0],
-      [tr("第一步，接住原料", "The pocket takes up ADP"), tr("上方的口袋接住 ADP 和磷酸。左下方的口袋张开，放出 ATP。", "The top pocket takes in ADP and phosphate. The lower left pocket opens and releases ATP."), 3],
-      [tr("第二步，合拢", "The pocket closes"), tr("上方的口袋合拢，ADP 和磷酸结合成 ATP，还被紧紧抓在里面。", "The top pocket clamps shut. ADP and phosphate join to form ATP, still held tight."), 3],
-      [tr("第三步，撬开", "The shaft pries it open"), tr("转轴把上方的口袋撬开，ATP 才能脱身。轴转了一圈，三个口袋各放出一个 ATP。", "The shaft pries the top pocket open, freeing its ATP. In one turn all three pockets have released one ATP each."), 3],
+      [tr("头部不转，轴在转", "The shaft turns, the head stays still"), tr("认准上方圈出的口袋。三个口袋各差一步，转轴每转三分之一圈，就有一个放出 ATP。", "Follow the top pocket. The three pockets are one step apart, so one releases ATP every third of a turn."), 0],
+      [tr("第一步，接住原料", "Step 1: take in ADP"), tr("上方的口袋接住 ADP 和磷酸。左下方的口袋张开，放出 ATP。", "The top pocket takes in ADP and phosphate. The lower left pocket opens and releases ATP."), 3],
+      [tr("第二步，合拢", "Step 2: close"), tr("上方的口袋合拢，ADP 和磷酸结合成 ATP，还被紧紧抓在里面。", "The top pocket clamps shut. ADP and phosphate join to form ATP, still held tight."), 3],
+      [tr("第三步，撬开", "Step 3: pry open"), tr("转轴把上方的口袋撬开，ATP 才能脱身。轴转了一圈，三个口袋各放出一个 ATP。", "The shaft pries the top pocket open, freeing its ATP. In one turn all three pockets have released one ATP each."), 3],
     ],
   } as const;
   const play = playButton(controls, false, on => {
