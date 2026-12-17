@@ -18,8 +18,15 @@ export interface Episode {
   ending: Act;
   /** One sentence to keep, shown after the ending. */
   keep: string;
-  /** Words from this episode worth asking an AI about later, with a hint of where they hang. */
-  hooks: [string, string][];
+  /** Claims in this episode that are uncertain, contested or rough, shown with the references instead of in the text. */
+  caveats: Caveat[];
+  /** References, as HTML (a citation with an optional link). */
+  sources: string[];
+}
+
+export interface Caveat {
+  kind: "假说" | "有争议" | "主流解释" | "估计" | "简化";
+  text: string;
 }
 
 /** Every planned episode, for the course map. Only some are written so far. */

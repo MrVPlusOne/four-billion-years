@@ -11,7 +11,7 @@ const MAX_RATE = 30;
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.66, 620, () => draw());
+  const s = stage(host, 0.66, 620, () => draw(), 1.15);
   const ctl = row(host);
   const play = playButton(ctl);
   let speed = 4;

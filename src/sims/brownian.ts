@@ -9,7 +9,7 @@ const MASS = 60;
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.56, 440, () => draw());
+  const s = stage(host, 0.56, 440, () => draw(), 0.9);
   const ctl = row(host);
   let showWater = false;
   segmented(ctl, "", [
@@ -30,7 +30,7 @@ export function mount(el: HTMLElement): void {
   const H = () => s.h / s.w;
   for (let i = 0; i < SMALL; i++) {
     xs[i] = Math.random();
-    ys[i] = Math.random() * 0.56;
+    ys[i] = Math.random() * H();
     const a = Math.random() * Math.PI * 2;
     const v = 0.25 + Math.random() * 0.25;
     vxs[i] = Math.cos(a) * v;

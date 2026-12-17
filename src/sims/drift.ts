@@ -9,7 +9,7 @@ const GENS = 200;
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.5, 380, () => draw());
+  const s = stage(host, 0.5, 380, () => draw(), 0.75);
   const ctl = row(host);
   let N = 20;
   let adv = 0;

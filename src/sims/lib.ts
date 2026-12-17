@@ -2,6 +2,9 @@
 // follows its container's width, an animation loop that sleeps while the
 // figure is off screen, small controls, a line chart, and random numbers.
 
+/** Below this width (CSS pixels, roughly a phone held upright) figures switch to a taller shape. */
+export const NARROW = 520;
+
 export interface Stage {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
@@ -15,8 +18,9 @@ export interface Stage {
  * A canvas whose height is `aspect` times its width (capped at `maxH`),
  * redrawn sharp on high-density screens. `onResize` runs after every later size
  * change (not the first), so callers draw once themselves after setting up.
+ * `narrowAspect`, when given, replaces `aspect` on narrow screens.
  */
-export function stage(parent: HTMLElement, aspect: number, maxH = 520, onResize?: () => void): Stage {
+export function stage(parent: HTMLElement, aspect: number, maxH = 520, onResize?: () => void, narrowAspect?: number): Stage {
   const canvas = document.createElement("canvas");
   canvas.className = "sim-canvas";
   parent.appendChild(canvas);
@@ -25,7 +29,8 @@ export function stage(parent: HTMLElement, aspect: number, maxH = 520, onResize?
   let first = true;
   const fit = () => {
     const w = Math.max(240, parent.clientWidth);
-    const h = Math.min(maxH, Math.round(w * aspect));
+    const narrow = narrowAspect !== undefined && w < NARROW;
+    const h = narrow ? Math.round(w * narrowAspect) : Math.min(maxH, Math.round(w * aspect));
     if (w === s.w && h === s.h) return;
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(w * dpr);

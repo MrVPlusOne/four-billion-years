@@ -423,7 +423,7 @@ a:hover .m-dot + .m-num {
   margin-bottom: 0.4em;
 }
 
-/* ---------- hover notes and evidence labels ---------- */
+/* ---------- hover notes ---------- */
 
 .term {
   text-decoration: underline;
@@ -437,43 +437,6 @@ a:hover .m-dot + .m-num {
 .term:focus {
   text-decoration-color: var(--accent);
   outline: none;
-}
-
-.ev {
-  display: inline-block;
-  font-size: 11px;
-  line-height: 1.5;
-  padding: 0 5px;
-  margin: 0 3px;
-  border-radius: 4px;
-  vertical-align: 2px;
-  border: 1px solid;
-  white-space: nowrap;
-}
-
-.ev[data-note] {
-  cursor: help;
-}
-
-.ev-solid {
-  color: #2e6b45;
-  border-color: #9cc8ab;
-}
-.ev-main {
-  color: #2f5f96;
-  border-color: #a3bfdf;
-}
-.ev-debated {
-  color: #9a5b10;
-  border-color: #e2bd85;
-}
-.ev-hypo {
-  color: #7b5ea7;
-  border-color: #c4b3df;
-}
-.ev-est {
-  color: #6b6f76;
-  border-color: #c9c5bd;
 }
 
 .tip {
@@ -815,32 +778,84 @@ a:hover .m-dot + .m-num {
   margin: 6px 0 0;
 }
 
-.hooks {
+.refs {
   font-size: 15px;
+  line-height: 1.75;
   margin-bottom: 32px;
 }
 
-.hooks summary {
+.refs summary {
   cursor: pointer;
   color: var(--muted);
 }
 
-.hooks ul {
-  list-style: none;
-  padding: 0;
-  margin: 12px 0 0;
+.refs h3 {
+  font-family: var(--serif);
+  font-size: 17px;
+  margin: 20px 0 8px;
 }
 
-.hooks li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
+.caveats {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.caveats li {
   padding: 6px 0;
   border-bottom: 1px solid var(--line);
 }
 
-.hooks li span {
-  color: var(--muted);
+.cv {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 0 5px;
+  margin-right: 8px;
+  border-radius: 4px;
+  border: 1px solid;
+  vertical-align: 2px;
+}
+
+.cv-hypo {
+  color: #7b5ea7;
+  border-color: #c4b3df;
+}
+.cv-debated {
+  color: #9a5b10;
+  border-color: #e2bd85;
+}
+.cv-main {
+  color: #2f5f96;
+  border-color: #a3bfdf;
+}
+.cv-est,
+.cv-simple {
+  color: #6b6f76;
+  border-color: #c9c5bd;
+}
+
+.sources {
+  padding-left: 1.4em;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.sources li {
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+.home-points {
+  padding-left: 1.1em;
+  margin: 4px 0 0;
+  font-size: 17px;
+  color: var(--ink-soft);
+}
+
+.home-points li {
+  margin-bottom: 4px;
 }
 
 .next-card {
@@ -927,5 +942,73 @@ a:hover .m-dot + .m-num {
   }
   .tb-ep {
     display: none;
+  }
+}
+
+.retina {
+  margin: 24px 0;
+}
+
+.retina svg {
+  width: 100%;
+  display: block;
+  background: var(--card);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.retina figcaption {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 8px;
+}
+
+.r-label,
+.r-light,
+.r-hot {
+  font-size: 21px;
+  font-family: var(--sans);
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.r-label {
+  fill: var(--ink-soft);
+}
+
+.r-light {
+  fill: #9a7410;
+}
+
+.r-hot {
+  fill: var(--accent);
+  font-weight: 650;
+}
+
+@media (max-width: 560px) {
+  .sim[data-sim="blindspot"],
+  .retina {
+    margin-left: -24px;
+    margin-right: -24px;
+  }
+  .retina svg {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+  .retina figcaption {
+    padding: 0 24px;
+  }
+  .sim[data-sim="blindspot"] svg {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+  .sim[data-sim="blindspot"] .controls,
+  .sim[data-sim="blindspot"] figcaption {
+    padding: 0 24px;
   }
 }

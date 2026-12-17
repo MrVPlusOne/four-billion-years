@@ -1,5 +1,5 @@
 import "./styles.css";
-import type { Episode } from "./content/types";
+import type { Caveat, Episode } from "./content/types";
 import { PLAN } from "./content/types";
 import { ep1 } from "./content/ep1";
 import { ep2 } from "./content/ep2";
@@ -31,6 +31,7 @@ const SIMS: Record<string, { mount: (el: HTMLElement, data: DOMStringMap) => voi
   threshold,
 };
 const COURSE = "四十亿年";
+const CAVEAT_CLASS: Record<Caveat["kind"], string> = { 假说: "hypo", 有争议: "debated", 主流解释: "main", 估计: "est", 简化: "simple" };
 const ORDINAL = ["开场", "第一幕", "第二幕", "第三幕", "第四幕", "第五幕", "第六幕"];
 const EP_NAME = ["", "第一集", "第二集", "第三集", "第四集", "第五集", "第六集", "第七集", "第八集", "第九集", "第十集", "第十一集", "第十二集", "第十三集"];
 
@@ -78,10 +79,15 @@ function renderHome(): void {
   <header class="home-hero">
     <div class="kicker">一门从第一性原理讲起的生物课</div>
     <h1>${COURSE}</h1>
-    <p class="lede">中学的生物课，常常像一堆要背的零散知识点。这门课换一种讲法：沿着一条线，从大约四十亿年前第一个会复制自己的东西讲起，一直讲到你今天的身体。</p>
-    <p class="lede">每一集都从一个你能亲手试的现象开始，讲清它背后的道理和来历。具体的名词和细节，以后随时可以问 AI；这里讲的是把它们串起来的那条线。</p>
+    <p class="lede">你的眼睛里有一个洞，你却从没发现过。你每天造出的能量分子，加起来和你的体重一样重。你身上将近一半的 DNA，是一些只会复制自己的“寄生者”留下的。生物学里满是这样的怪事。中学课本让我们一条条背下来；这门课想讲清楚，它们为什么会是这样。</p>
+    <p class="lede">答案藏在一条线上。大约四十亿年前，地球上出现了第一个会复制自己的东西。之后的一切，细胞、呼吸、DNA、性、身体、免疫、癌症，都是沿着这条线一步步长出来的：每一步都受物理和化学的约束，也都留着历史的痕迹。顺着这条线走一遍，零散的知识点会自己归位。</p>
+    <ul class="home-points">
+      <li><b>像追剧一样连着看。</b>13 集，每集 40 到 60 分钟，每一集都接着上一集留下的问题往下走。</li>
+      <li><b>自己动手。</b>每一集都有能亲手试的小实验和可以拖动的模拟。先猜一猜，再看结果。</li>
+      <li><b>不用背。</b>讲的是“为什么”。名词只在需要时出现，指上去就有解释。</li>
+    </ul>
     <a class="btn btn-primary btn-big" href="#/ep/${next.number}">${done.size ? "接着看" : "从这里开始"}：${EP_NAME[next.number]} · ${next.title}</a>
-    <div class="home-meta">全程约 10 小时，13 集，每集 40 到 60 分钟，可以随时停下。现在可以看前两集。</div>
+    <div class="home-meta">写给学过中学理科、生物却早已忘光的人。现在可以看前两集。</div>
   </header>
   <section class="home-map">
     ${courseMap(available, done)}
@@ -113,13 +119,7 @@ function renderEpisode(ep: Episode): void {
     <div class="kicker">${EP_NAME[ep.number]}</div>
     <h1>${ep.title}</h1>
     <div class="ep-sub">${ep.subtitle}</div>
-    <div class="ep-meta">约 ${ep.minutes} 分钟 · 遇到带下划线的词，指上去就能看到解释 · 句末的小标签表示这句话有多确定：
-      <span class="ev ev-solid" tabindex="0" data-note="有大量独立的证据，几乎没有争议。">确立</span>
-      <span class="ev ev-main" tabindex="0" data-note="多数研究者接受，细节还在研究。">主流</span>
-      <span class="ev ev-debated" tabindex="0" data-note="研究者之间有明显分歧。">有争议</span>
-      <span class="ev ev-hypo" tabindex="0" data-note="有道理，但证据还不够。">假说</span>
-      <span class="ev ev-est" tabindex="0" data-note="粗略的估算，数量级可信，具体数字因来源而异。">估计</span>
-    </div>
+    <div class="ep-meta">约 ${ep.minutes} 分钟 · 带下划线的词，指上去（手机上点一下）就能看到解释</div>
   </header>
   ${sections
     .map(
@@ -131,8 +131,11 @@ function renderEpisode(ep: Episode): void {
     .join("")}
   <section class="ep-close">
     <div class="keep"><div class="keep-label">如果这一集只留下一句话</div><p>${ep.keep}</p></div>
-    <details class="hooks"><summary>以后想深挖，可以拿这些词去问 AI</summary>
-      <ul>${ep.hooks.map(([w, where]) => `<li><b>${w}</b><span>${where}</span></li>`).join("")}</ul>
+    <details class="refs"><summary>出处，以及哪些地方要打个问号</summary>
+      <h3>哪些地方要打个问号</h3>
+      <ul class="caveats">${ep.caveats.map((c) => `<li><span class="cv cv-${CAVEAT_CLASS[c.kind]}">${c.kind}</span>${c.text}</li>`).join("")}</ul>
+      <h3>参考文献</h3>
+      <ol class="sources">${ep.sources.map((r) => `<li>${r}</li>`).join("")}</ol>
     </details>
     ${nextCard}
     <a class="back-map" href="#/">← 回到课程地图</a>

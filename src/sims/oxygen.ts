@@ -11,7 +11,7 @@ const CELL_MM = 0.02;
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.5, 380, () => draw());
+  const s = stage(host, 0.5, 380, () => draw(), 0.8);
   const ctl = row(host);
   let radius = 0.15;
   let flat = false;

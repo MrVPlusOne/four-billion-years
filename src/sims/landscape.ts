@@ -13,7 +13,7 @@ function fitness(x: number): number {
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.46, 360, () => draw());
+  const s = stage(host, 0.46, 360, () => draw(), 0.75);
   const ctl = row(host);
   let stepSize = 0.012;
   segmented(ctl, "每次变异的步子", [

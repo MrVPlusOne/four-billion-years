@@ -18,7 +18,7 @@ const MARKS: [number, string][] = [
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.2, 150, () => draw());
+  const s = stage(host, 0.2, 150, () => draw(), 0.42);
   const ctl = row(host);
   const out = readout(host);
   let hours = 0;

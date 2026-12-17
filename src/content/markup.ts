@@ -6,14 +6,6 @@ export function t(word: string, note: string): string {
   return `<span class="term" tabindex="0" data-note="${attr(note)}">${word}</span>`;
 }
 
-export type Evidence = "确立" | "主流" | "有争议" | "假说" | "估计";
-
-/** An evidence label: how sure science is about the claim just made. */
-export function ev(kind: Evidence, note?: string): string {
-  const cls = { 确立: "ev-solid", 主流: "ev-main", 有争议: "ev-debated", 假说: "ev-hypo", 估计: "ev-est" }[kind];
-  return `<span class="ev ${cls}"${note ? ` data-note="${attr(note)}" tabindex="0"` : ""}>${kind}</span>`;
-}
-
 export interface BetOption {
   label: string;
   /** What the course says back when this option is picked. */
@@ -49,9 +41,9 @@ export function story(title: string, body: string): string {
   return `<aside class="story"><div class="story-title">${title}</div>${body}</aside>`;
 }
 
-/** A remark about where an analogy from AI holds and where it breaks. */
+/** An analogy from engineering or everyday life, with where it holds and where it breaks. */
 export function bridge(body: string): string {
-  return `<aside class="bridge"><div class="bridge-title">如果你做 AI</div>${body}</aside>`;
+  return `<aside class="bridge"><div class="bridge-title">它像什么，又不像什么</div>${body}</aside>`;
 }
 
 function attr(s: string): string {
