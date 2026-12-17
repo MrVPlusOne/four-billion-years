@@ -31,7 +31,7 @@ ${bet(
     { label: "Nearly all; it's the same DNA", reply: "You're right that the manual is still there, but you're giving the frog egg too much credit for taking it over." },
   ],
   `<p>Ten. Those ten eggs grew into normal feeding tadpoles, complete with swimming tails, working muscles and nerves, and a brand-new gut of their own.</p>
-<p>Think about what that means. Each donor nucleus had been living inside a cell already specialised for absorbing food. Even ten successes (in fact, even one) ruled out the page-tearing theory: a gut cell's ${NUCLEUS()} still holds the genetic information needed to build other tissues.</p>`,
+<p>Each donor nucleus had been living inside a cell already specialised for absorbing food. Even one success would rule out the page-tearing theory: a gut cell's ${NUCLEUS()} still holds the genetic information needed to build other tissues.</p>`,
 )}
 <p>Yet most transfers failed. Keeping the manual on the shelf is one thing; being able to open it on demand is another. More than thirty years later, Dolly the sheep, born in 1996, brought the same lesson to mammals: her nucleus came from a culture of mammary cells from an adult ewe.</p>
 <p>So the question flips around. If every cell carries the same thick manual, <strong>how does it decide which pages to read right now and which to leave shut?</strong></p>
@@ -43,7 +43,7 @@ ${bet(
       title: "Two sugars for lunch",
       html: `
 <p>Imagine you are an <i>E. coli</i> bacterium making a living in a gut. Glucose is your favourite meal: you can break it down straight away. If only lactose is around, you can live on that too, but it takes extra gear. You have to build proteins to haul lactose into the cell and enzymes to snip it apart. Making that gear costs amino acids and ties up the ribosomes from episode 4. By the arithmetic of episode 1, any lineage that wastes less effort on idle equipment can turn the savings into the next bacterium a little faster.</p>
-<p>So <i>E. coli</i> doesn't keep its lactose machinery running when there is no lactose. What if both glucose and lactose are on the table at once?</p>
+<p>So <i>E. coli</i> doesn't keep its lactose machinery running when there is no lactose.</p>
 ${bet(
   "two-sugars",
   "Both glucose and lactose are on the table. How hard will the bacterium read the DNA pages for handling lactose?",
@@ -120,7 +120,7 @@ ${story(
     {
       title: "Two identical bacteria",
       html: `
-<p>Take two freshly divided bacteria and place them in the same drop of water. They carry identical DNA, eat the same sugar and sit at the same temperature. Tag the protein made by one ${GENE()} so that it glows, and wait a little while. Look down the microscope: if both bacteria obey the exact same switch rules, can you predict how bright the second one is by measuring the first?</p>
+<p>Take two freshly divided bacteria and place them in the same drop of water. They carry identical DNA, eat the same sugar and sit at the same temperature. Tag the protein made by one ${GENE()} so that it glows,, wait a little while, and look down the microscope.</p>
 ${bet(
   "twin-lights",
   "Same DNA, same surroundings, same rules for copying. What brightnesses will the bacteria show at any one instant?",
