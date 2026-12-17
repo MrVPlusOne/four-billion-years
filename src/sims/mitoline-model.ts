@@ -41,12 +41,13 @@ export function fitness(mitos: boolean[]): number {
   return 1 - HARM * selfishShare(mitos);
 }
 
-/** One generation: cells are chosen as parents by fitness; each child takes copies of its parents' mitochondria. */
-export function mitoGeneration(w: MitoWorld): void {
+/** Advance one generation and return the source slots of the first child's copies for the close-up. */
+export function mitoGeneration(w: MitoWorld, random = Math.random): number[] {
+  const slots: number[] = [];
   const fit = w.cells.map(fitness);
   const total = fit.reduce((a, b) => a + b, 0);
   const pick = () => {
-    let r = Math.random() * total;
+    let r = random() * total;
     for (let i = 0; i < fit.length; i++) {
       r -= fit[i];
       if (r <= 0) return i;
@@ -57,19 +58,19 @@ export function mitoGeneration(w: MitoWorld): void {
   const parents: number[][] = [];
   for (let c = 0; c < CELLS; c++) {
     const mom = pick();
-    if (w.mode === "one") {
-      next.push(copies(w.cells[mom], PER_CELL));
-      parents.push([mom]);
-    } else {
+    const pair = [mom];
+    if (w.mode === "both") {
       let dad = pick();
       if (dad === mom) dad = pick();
-      next.push([...copies(w.cells[mom], PER_CELL / 2), ...copies(w.cells[dad], PER_CELL / 2)]);
-      parents.push([mom, dad]);
+      pair.push(dad);
     }
+    parents.push(pair);
+    next.push(pair.flatMap(i => copies(w.cells[i], PER_CELL / pair.length, random, c === 0 ? slots : undefined)));
   }
   w.cells = next;
   w.parents = parents;
   w.generation++;
+  return slots;
 }
 
 export function totalSelfish(w: MitoWorld): number {
@@ -81,16 +82,17 @@ export function meanFitness(w: MitoWorld): number {
 }
 
 /** `n` new mitochondria copied from a cell's own, the selfish ones copying faster. */
-function copies(mitos: boolean[], n: number): boolean[] {
+function copies(mitos: boolean[], n: number, random: () => number, slots?: number[]): boolean[] {
   const weight = mitos.map((m) => (m ? 1 + SELFISH_EDGE : 1));
   const total = weight.reduce((a, b) => a + b, 0);
   return Array.from({ length: n }, () => {
-    let r = Math.random() * total;
+    let r = random() * total;
     let i = 0;
     for (; i < mitos.length - 1; i++) {
       r -= weight[i];
       if (r <= 0) break;
     }
-    return mitos[i] || Math.random() < MUTATE;
+    slots?.push(i);
+    return mitos[i] || random() < MUTATE;
   });
 }

@@ -134,7 +134,7 @@ ${bet(
     { label: "The selfish ones take over and everyone gets sick", reply: "You know this soup well. Press Play and see." },
     { label: "They stay rare", reply: "They do start rare. Press Play and see." },
   ],
-  `${sim("mitoline", "Each circle is a cell, and the little rods inside are its mitochondria: green ones are normal, red ones are selfish, copying faster inside the cell but making it weaker (its colour fades). Each generation, cells are drawn by lot, weighted by their health, to decide who has offspring.")}
+  `${sim("mitoline", "Follow the red one in the father’s cell. Switch to “All from the mother” to see the same family again. Each circle is a cell. The selfish mitochondria (red) copy faster than ordinary ones (green) but weaken the cell. Healthier cells are more likely to leave offspring.")}
 <p>Start with "Half from each parent": after a few dozen generations the selfish ${MITO()} are the majority, and the cells' average health keeps sliding. Every cell hands half of its ${MITO()} to someone else's offspring, so the selfish ones keep jumping into clean families, and no family can shake them off.</p>
 <p>Now switch to "All from the mother": selfish ones appear and pile up within one family, that family gets sick, has fewer offspring, and soon disappears, taking the selfish ones with it. <strong>When ${MITO()} are passed on by one parent only, the ${MITO()} in a cell are one family, and their fate is tied to the cell's.</strong> It is the lesson of episode 2's bubbles: keep the helpers shut in with their relatives, and don't let free riders go visiting.</p>`,
 )}
