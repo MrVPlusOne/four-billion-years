@@ -105,9 +105,9 @@ export function css(name: string): string {
  */
 const MEANING = {
   /** Protons (H⁺) in every membrane and energy figure. */
-  proton: ["--proton", "#c2562b"],
-  /** The selfish or rogue type in selection figures; never beside protons. */
-  selfish: ["--selfish", "#c2562b"],
+  proton: ["--proton", "#d16026"],
+  /** The selfish or rogue type in selection figures; best not beside protons. */
+  selfish: ["--selfish", "#ad392c"],
   /** Cooperators, healthy or normal cells. */
   ok: ["--green", "#3d8b5a"],
   /** Membranes, electrons, water-loving heads. */
@@ -117,6 +117,9 @@ const MEANING = {
   energy: ["--gold", "#d9a520"],
   /** Proteins and molecular machines. */
   machine: ["--machine", "#6b7f95"],
+  /** Two fluorescent reporters read side by side (cyan and yellow, like CFP and YFP). */
+  reporterA: ["--reporter-a", "#2496ad"],
+  reporterB: ["--reporter-b", "#c9b51e"],
   water: ["--water", "#eef5f8"],
   dead: ["--dead", "#b9b4ad"],
   ink: ["--ink", "#1f2328"],
