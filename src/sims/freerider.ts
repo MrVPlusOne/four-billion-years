@@ -11,7 +11,7 @@ const RED = "#c2562b";
 export function mount(el: HTMLElement, opts: DOMStringMap): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.62, 560, () => draw());
+  const s = stage(host, 0.62, 560, () => draw(), 1.25);
   const ctl = row(host);
   const play = playButton(ctl);
   const locked = opts.membrane === "locked";

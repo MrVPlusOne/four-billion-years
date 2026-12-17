@@ -14,7 +14,7 @@ const WALKERS = 400;
 function mountWalk(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.5, 400, () => draw());
+  const s = stage(host, 0.5, 400, () => draw(), 0.9);
   const ctl = row(host);
   button(ctl, "↺ 从中心重新放出", () => reset(), "btn-primary");
   const out = readout(host);
@@ -106,7 +106,7 @@ const LANDMARKS: [number, string][] = [
 function mountScale(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.22, 150, () => draw());
+  const s = stage(host, 0.22, 150, () => draw(), 0.45);
   const ctl = row(host);
   // Diffusion coefficients in m²/s: oxygen in water, an average protein in cytoplasm.
   let D = 2e-9;

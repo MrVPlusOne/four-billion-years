@@ -12,7 +12,7 @@ const SHOWN = 12;
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.62, 520, () => draw());
+  const s = stage(host, 0.62, 520, () => draw(), 1.2);
   const ctl = row(host);
   const play = playButton(ctl);
   let L = 20;
