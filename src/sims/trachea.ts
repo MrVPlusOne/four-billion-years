@@ -181,7 +181,7 @@ export function mount(el: HTMLElement): void {
         ctx.beginPath();
         ctx.moveTo(X(0.3 + k * 0.012), Y(side * 0.062 * k));
         ctx.bezierCurveTo(X(0.49), Y(side * 0.18 * k), X(0.78), Y(side * 0.18 * k), X(0.97 - 0.012 * k), Y(side * 0.066 * k));
-        ctx.strokeStyle = "rgba(238,245,248,.23)";
+        ctx.strokeStyle = C.water + "3b";
         ctx.stroke();
       }
     }
@@ -231,6 +231,7 @@ export function mount(el: HTMLElement): void {
     ctx.clip();
     ctx.strokeStyle = mix(C.proton, C.paper, 0.38);
     ctx.lineWidth = 1;
+    const nuclei = mix(C.proton, C.paper, 0.4);
     for (let i = 0; i < 42; i++) {
       const a = i * 2.4;
       const d = R * Math.sqrt((i + 0.5) / 42);
@@ -239,7 +240,7 @@ export function mount(el: HTMLElement): void {
       circle(ctx, x, y, R * 0.123);
       ctx.stroke();
       circle(ctx, x - R * 0.035, y - R * 0.035, R * 0.045);
-      ctx.fillStyle = mix(C.proton, C.paper, 0.4);
+      ctx.fillStyle = nuclei;
       ctx.fill();
     }
     ctx.restore();

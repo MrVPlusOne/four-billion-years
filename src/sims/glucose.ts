@@ -110,9 +110,9 @@ export function mount(el: HTMLElement): void {
   const sugar = mix(C.energy, C.ink, 0.3);
   const normal = mix(C.ok, C.paper, 0.84);
   const excursion = s.ctx.createLinearGradient(0, -1, 0, 1);
-  excursion.addColorStop(0, "rgba(217,165,32,.56)");
-  excursion.addColorStop(0.5, "rgba(217,165,32,.06)");
-  excursion.addColorStop(1, "rgba(194,86,43,.47)");
+  excursion.addColorStop(0, C.energy + "8f");
+  excursion.addColorStop(0.5, C.energy + "0f");
+  excursion.addColorStop(1, C.proton + "78");
   let last = "";
   function draw() {
     const { ctx, w, h } = s;
