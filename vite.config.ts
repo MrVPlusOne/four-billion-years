@@ -40,7 +40,7 @@ const HEAD = {
     path: "",
     title: "四十亿年 · 一门从第一性原理讲起的生物课",
     description: "你的眼睛里有一个洞，你却从没发现过。从一个会复制自己的分子一路讲到你：十三集互动生物课，外加一集番外。先猜，再看，约十小时。",
-    imageAlt: "课程地图：十四颗珠子串在一条 DNA 双链上，从四十亿年前一个会复制自己的分子，到今天的你，再往前一步。",
+    imageAlt: "《四十亿年》封面。橙红色的水母伸展着触手。从一个会复制自己的分子，到此刻读着这行字的你。",
   },
   en: {
     htmlLang: "en",
@@ -48,7 +48,7 @@ const HEAD = {
     path: "en/",
     title: "Four Billion Years · A biology course from first principles",
     description: "There's a hole in your eye you have never noticed. From a molecule that copies itself all the way to you: thirteen interactive biology episodes and a bonus. Guess first, then see. About ten hours.",
-    imageAlt: "The course map: fourteen beads on a DNA double strand, from a molecule that copied itself four billion years ago to you today, and one step beyond.",
+    imageAlt: "Four Billion Years. A vermilion jellyfish trails its tentacles beneath the title. From a self-copying molecule to you, reading these words.",
   },
 };
 
