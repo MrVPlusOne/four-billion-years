@@ -9,18 +9,18 @@ const VIRUS = C.selfish;
 const ENV = C.ok;
 const PLAY_S = 2.6;
 
-export function mount(el: HTMLElement): void {
+export function mount(el: HTMLElement, data: DOMStringMap): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.5, 355, () => draw(), 1);
   const envelope = volume(s.ctx, C.card, mix(C.membrane, C.water, 0.56));
-  const scenes = [entry, reverseCopy, insert, inherit, fossils];
+  const fusion = data.scene === "fusion";
+  const scenes = [entry, reverseCopy, insert, inherit];
   const captions = [
-    tr("绿色外壳蛋白让两层膜融合，把病毒的 RNA 和反向抄写机送进细胞。", "The green envelope protein fuses the membranes, letting viral RNA and a reverse-copying enzyme into the cell."),
+    tr("绿色外壳蛋白让两层膜融合，把病毒的 RNA 和反向抄写机送进细胞。", "The green coat protein fuses the membranes, letting viral RNA and a reverse-copying enzyme into the cell."),
     tr("反向抄写机把 RNA 抄成 DNA，和第四集的方向相反。", "The enzyme copies RNA back into DNA, reversing the flow in episode 4."),
     tr("病毒的 DNA 嵌进染色体，细胞复制染色体时也复制了它。", "Viral DNA joins a chromosome and gets copied along with it."),
-    tr("如果这枚卵子发育成孩子，孩子的每个细胞都会带着这段 DNA。再往下传，后代有的会继承这段橙色的片段，有的不会。", "A child born from this egg carries the fragment in every cell. Some descendants may inherit the orange fragment, others may not."),
-    tr("几百万年后，大多只剩残骸。外壳蛋白却派上了新用场，成了融合胎盘细胞的合胞素。", "Millions of years later, most copies are fossils. One envelope protein found a new role as syncytin, fusing placental cells."),
+    tr("如果这枚卵子发育成孩子，孩子的每个细胞都会带着这段 DNA。再往下传，后代有的会继承这段红色的片段，有的不会。", "A child born from this egg carries the fragment in every cell. Some descendants may inherit the red fragment, others may not."),
   ];
   const ctl = row(host);
   let step = 0;
@@ -28,24 +28,28 @@ export function mount(el: HTMLElement): void {
   const play = playButton(ctl, true, (running) => {
     if (running && time === PLAY_S) time = 0;
   });
-  const back = button(ctl, tr("← 上一步", "← Back"), () => go(step - 1));
-  const next = button(ctl, "", () => go((step + 1) % scenes.length), "btn-primary");
-  const out = readout(host);
-  function go(n: number) {
-    step = n;
-    back.disabled = step === 0;
-    next.textContent = step === scenes.length - 1 ? tr("↺ 重来", "↺ Restart") : tr("下一步 →", "Next →");
-    time = reducedMotion() ? PLAY_S : 0;
-    play.set(time === 0);
-    out.textContent = `${stepText(step + 1, scenes.length)} · ${captions[step]}`;
-    draw();
-  }
+  if (!fusion) {
+    const back = button(ctl, tr("← 上一步", "← Back"), () => go(step - 1));
+    const next = button(ctl, "", () => go((step + 1) % scenes.length), "btn-primary");
+    const out = readout(host);
+    function go(n: number) {
+      step = n;
+      back.disabled = step === 0;
+      next.textContent = step === scenes.length - 1 ? tr("↺ 重来", "↺ Restart") : tr("下一步 →", "Next →");
+      time = reducedMotion() ? PLAY_S : 0;
+      play.set(time === 0);
+      out.textContent = `${stepText(step + 1, scenes.length)} · ${captions[step]}`;
+      draw();
+    }
+    go(0);
+  } else draw();
   function draw() {
     const { ctx, w, h } = s;
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     ctx.font = `12px ${FONT}`;
     ctx.lineCap = "round";
+    if (fusion) return fossils(ctx, w, h, time / PLAY_S, w < NARROW, envelope);
     scenes[step](ctx, w, h - 24, time / PLAY_S, w < NARROW, envelope);
     stepDots(ctx, step + 1, scenes.length, w / 2, h - 15);
   }
@@ -55,7 +59,6 @@ export function mount(el: HTMLElement): void {
     if (time === PLAY_S) play.set(false);
     draw();
   });
-  go(0);
 }
 
 function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean, envelope: CanvasGradient): void {
@@ -112,7 +115,7 @@ function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, nar
   c.fillStyle = ENV;
   circle(c, left + 4, start + 14, 4);
   c.fill();
-  label(c, tr("外壳蛋白", "Envelope protein"), left + 14, start + 14);
+  label(c, tr("外壳蛋白", "Coat protein"), left + 14, start + 14);
   if (inside > 0.6) arrow(c, x, start + r + 15, x, cy - 23, C.inkSoft);
   for (const off of [-6, 6]) squiggle(c, x - r * 0.57, cy + off, r, DNA);
   enzyme(c, x + r * 0.63, cy, 0.66);

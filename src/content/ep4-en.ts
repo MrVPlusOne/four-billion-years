@@ -28,7 +28,7 @@ ${bet(
     { label: "Light, but only in little flashes", reply: "Flashing on a rhythm takes nerves and a whole light organ. What moved across was just the gene for one enzyme." },
   ],
   `<p>A faintly glowing tobacco plant. Using its own raw materials and its own machinery, the plant read the firefly's gene and built working luciferase. Fed luciferin, the leaves lit up in the dark. It didn't blink like a firefly, of course: all the researchers moved over was the recipe for one part, not the whole lantern.</p>
-${sim("tobacco", "Reconstruction of the 1986 glowing tobacco experiment. The light was faint, so a long camera exposure was needed to bring out the leaves and veins.")}`,
+${sim("tobacco", "The tobacco plant gave off so little light that it took a long exposure to bring out the leaves and veins. Reconstruction of the 1986 experiment.")}`,
 )}
 <p>Even earlier, in 1978, researchers had done something similar with bacteria: they put the genes for the two chains of human insulin into bacteria separately, and the bacteria built both chains. Researchers then collected them and joined them into working human insulin. The bacteria didn't grow a pancreas, and the tobacco didn't grow wings, yet both could read another organism's genes.</p>
 <p>Across billions of years of evolution, from bacteria to tobacco, fireflies and humans, almost every living thing uses the same rules to read DNA. The reason is simple: this genetic code was handed down from the common ancestor of all life on Earth.</p>

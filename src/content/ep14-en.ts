@@ -55,7 +55,7 @@ ${bet(
     { label: "About eleven days", reply: "You called it." },
   ],
   `<p>Ten days and a little over twenty-one hours. Ninety days of thinking have shrunk to less than one. The ten days we hardly noticed now take up nearly the whole calendar.</p>
-${sim("labclock", "Each stretch of orange thinking and blue waiting is one round. Speed up the thinking, then try cutting the number of rounds. The times are invented for the game.")}`,
+${sim("labclock", "Add up the waits for cells to grow across all ten rounds. They still take ten days in either version of our imaginary experiment.")}`,
 )}
 <p>So the biggest saving might come from an unexpected quarter. Ten labs each had a guess, got it wrong and tucked the result away in a drawer. Now imagine that Tokyo rules out an explanation in the morning. By the afternoon a team in Paris has crossed out a whole family of ideas that depended on it. Tomorrow the ten labs ask ten different questions.</p>
 <p>There's a more intriguing possibility. Give some of those AI scientists a different question. Can you spot a change any earlier than the full day it takes to show up now? If they come up with a new kind of microscope, every lab that gets one might get its answers sooner, round after round. The tools of discovery are themselves something we can make discoveries about.</p>
@@ -169,7 +169,7 @@ ${bet(
     { label: "Exactly nobody", reply: "One in a thousand each year, but the second year's thousand has already shrunk a little." },
   ],
   `<p>About 37%. Each year you multiply the fraction still here by 0.999 again. In episode 1, repeated multiplication gave one bacterium enough descendants to outweigh the Earth. Move the multiplier just over the line to the other side of 1 and time takes us away, little by little.</p>
-${sim("longlives", "Start with a thousand people and hold the yearly risk steady. Lit dots show the expected number still alive. Drag to a thousand years, then change the risk.")}`,
+${sim("longlives", "With a steady one-in-a-thousand chance of dying each year, about half of us would still be here in 700 years.")}`,
 )}
 <p>Even in this dream, our time together runs out. If you really did get a hundred extra springs, what would you do with them?</p>`,
     },

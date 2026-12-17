@@ -85,11 +85,12 @@ ${bet(
     { label: "A thousand times slower, a fraction of a millimetre a second", reply: "You called it." },
   ],
   `<p>About 0.3 millimetres a second: a thousand times slower. Here's why: each ${CAPILLARY()} is tiny, but there are so many of them that their combined cross-section is about a thousand times the aorta's. The same amount of blood flowing through a "river" a thousand times wider has to move a thousand times slower.</p>
+${sim("capillaries", "Imagine slicing across the vessels. The same volume flows through each side every second, spread over far more space on the right (typical resting values, openings not to scale).")}
 <p>And that's exactly what's wanted. Blood spends a second or two in a ${CAPILLARY()}, plenty of time for oxygen to seep out: the nearby cells are only tens of micrometres away, and as episode 2 worked out, ${DIFFUSION()} covers that in tens of milliseconds.</p>`,
 )}
 <p>That's the division of labour in the whole design: <strong>pumps and pipes carry things over long distances, fast and at a cost; the last fraction of a millimetre is left to diffusion, slow and free.</strong> The heart and blood vessels didn't replace diffusion; they brought every cell within its reach.</p>
 <p>But who drew the plan for billions of ${CAPILLARY()} vessels? The last episode said bodies have no blueprints. The answer is another local rule: cells short of oxygen call out. When a cell is too far from a vessel and runs low on oxygen, it releases a signalling molecule called VEGF; the vessel wall nearby picks up the signal and sprouts towards where it is strongest; once the sprout arrives and there's enough oxygen, the call stops. Wherever there's a shortage, vessels grow there.</p>
-${sim("vessels", "Vessels grow towards signals (thin lines) from cells low on oxygen (grey rings), which turn pink and stop signalling when supplied. At a fork the cubes of the new diameters sum to the cube of the original diameter (schematic).")}
+${sim("vessels", "Vessels grow towards signals (thin lines) from cells low on oxygen (grey rings). Once supplied, those cells turn pink and stop signalling (schematic).")}
 <p>Notice how thrifty this network is: it reaches nearly every cell, but the vessels themselves take up only a small part of the space. Your blood is only about seven per cent of your body weight.</p>
 ${story(
   "Tumours call too",
