@@ -67,7 +67,7 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
       if (compact) return [87 + Math.sin(i * 0.84) * 7, 50 + i * 40 + (i === MAIN ? 35 : 0)];
       return [78 + Math.sin(i * 0.84) * 10, 76 + i * 99 + (i === MAIN ? 52 : 0)];
     });
-    const radius = (i: number) => compact ? 11 + i * 0.38 : vertical ? 18 + i * 0.7 : 17 + i * 1.08;
+    const radius = (i: number) => compact ? 10.5 + i * 0.21 : vertical ? 18 + i * 0.7 : 17 + i * 0.58;
     const [tx, ty] = pts[MAIN - 1];
     const [bx, by] = pts[MAIN];
     const br = radius(MAIN) + 7;
@@ -81,8 +81,12 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
         <stop offset=".9" stop-color="var(--ink)" stop-opacity=".27"/>
         <stop offset="1" stop-color="var(--ink)" stop-opacity=".35"/>
       </radialGradient>
+      <radialGradient id="${id}-light">
+        <stop offset=".45" stop-color="var(--gold)" stop-opacity=".62"/>
+        <stop offset="1" stop-color="var(--gold)" stop-opacity="0"/>
+      </radialGradient>
     </defs>`;
-    svg += strand(pts.slice(0, MAIN), vertical, compact);
+    svg += strand(pts.slice(0, MAIN), radius, vertical, compact);
     svg += `<path class="cmap-future" d="${next}"/><circle class="cmap-bonus-ring" cx="${bx}" cy="${by}" r="${br}"/>`;
     for (const th of THREADS) {
       for (const [a, b] of th.links) {
@@ -139,6 +143,7 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
         label += lines.map((t, k) => `<text x="${left}" y="${top + 19 + k * 18}" text-anchor="${align}" class="cmap-title">${t}</text>`).join("");
       }
       const bead = `<g transform="translate(${x} ${y})">
+        <circle class="cmap-light" r="${r * 1.95}" fill="url(#${id}-light)" pointer-events="none"/>
         <circle class="cmap-halo" r="${r + 3}" fill="none" stroke="var(--act${p.act})"/>
         <circle class="cmap-bead" r="${r}" fill="var(--act${p.act})"/>
         <circle r="${r - 0.75}" fill="url(#${id})" pointer-events="none"/>
@@ -199,20 +204,27 @@ function wrap(text: string, maxW: number, size: number): string[] {
 
 /** In each half turn one backbone comes forward, passing over the other.
  * The rungs widen towards the middle of the turn, then turn edge on. */
-function strand(pts: Point[], vertical: boolean, compact: boolean): string {
+function strand(pts: Point[], radius: (i: number) => number, vertical: boolean, compact: boolean): string {
   let svg = "";
   for (let i = 1; i < pts.length; i++) {
     const [x, y] = pts[i - 1];
     const [dx, dy] = [pts[i][0] - x, pts[i][1] - y];
-    const height = compact ? 5 : (vertical ? 10 : 9) + i * 0.42;
-    const point = (t: number, d: number) => `${(x + dx * t + (vertical ? d : 0)).toFixed(1)} ${(y + dy * t + (vertical ? 0 : d)).toFixed(1)}`;
-    // Bring the widest part of each turn out from under the bead.
+    // Fit each twist to the exposed length. Centre-to-centre curves hide
+    // the widest parts behind the later, larger beads.
+    const length = Math.hypot(dx, dy);
+    const start = radius(i - 1) - 3;
+    const span = length - start - radius(i) + 3;
+    const height = compact ? 4.5 : vertical ? 12 : Math.min(10, span / 3.3);
+    const point = (t: number, d: number) => {
+      const u = (start + t * span) / length;
+      return `${(x + dx * u - dy * d / length).toFixed(1)} ${(y + dy * u + dx * d / length).toFixed(1)}`;
+    };
     const curve = (side: number) => {
       const d = height * side;
       return `M${point(0, 0)} C${point(0.21, d * 3.45)},${point(0.79, -d * 3.45)},${point(1, 0)}`;
     };
     let rungs = "";
-    const count = compact ? 8 : vertical ? 16 : 12;
+    const count = compact ? 6 : vertical ? 16 : 10;
     for (let j = 1; j < count; j++) {
       const t = j / count;
       const d = 10.35 * t * (1 - t) * (1 - 2 * t) * height;
