@@ -134,11 +134,11 @@ export function mount(el: HTMLElement): void {
     const kidsLabel = tr("他们的四个女儿\n和儿子阿列克谢", "their four daughters\nand son Alexei").split("\n");
     kidsLabel.forEach((ln, i) => label(ctx, ln, KIDS_X * w, kidsY + r + 3 + i * (fs + 2), css("--ink-soft")));
 
-    // The 1993 match: Philip on one side, the children's bones on the other.
+    // The first grave included the Tsarina and three of the children.
     const [px, py] = at("ph");
     ctx.font = `600 ${fs}px ${FONT}`;
     ctx.textAlign = "left";
-    const note = tr("1993 年：骨头里的线粒体 DNA\n和菲利普的一致", "1993: the mitochondrial DNA\nin the bones matches Philip's").split("\n");
+    const note = tr("皇后和三个孩子的序列\n和菲利普的一致", "The Tsarina and three children\nmatch Philip's sequence").split("\n");
     const noteW = Math.max(...note.map((n) => ctx.measureText(n).width));
     const nx = Math.min(w - 6 - noteW, px + r + (narrow ? 30 : 60));
     const ny = py - (fs + 3) / 2;
@@ -160,7 +160,7 @@ export function mount(el: HTMLElement): void {
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
     ctx.fillStyle = css("--muted");
-    ctx.fillText(tr("圆：女　方：男　颜色：身上的线粒体来自哪一条母系", "circle: female · square: male · colour: whose mitochondria"), 8, 12);
+    ctx.fillText(tr("圆：女　方：男　颜色：身上的线粒体来自哪一条母系", "○ female  □ male  ·  colour = maternal line"), 8, 12);
     const legendY = h - (narrow ? 34 : 18);
     let lx = 8;
     const entries: [Line, string][] = [
