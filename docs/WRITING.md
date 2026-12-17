@@ -51,6 +51,15 @@ A good bet:
 About 5 to 8 bets per episode. Never quiz the reader on something the episode just
 told them; bets come *before* the explanation.
 
+Don't let anything else give the answer away: the heading above a bet names the
+scene, not the result ("塔斯马尼亚的恶魔", not "会传染的癌"), and the home page and
+earlier episodes don't state it. Every wrong reply says why that option was tempting.
+Vary where the winning option sits, and sometimes make the most extreme option wrong.
+Options are written once in a fixed order, because saved picks store their index; to
+show them in another order, add the bet to `src/content/bet-order.ts`, which reorders
+both languages the same way. Never reorder or delete options in the episode files
+once readers may have picked one; append new ones at the end.
+
 ## Pictures and animations
 
 The user asks for pictures wherever text alone is not intuitive, and for animations of
