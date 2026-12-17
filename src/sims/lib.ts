@@ -1,0 +1,325 @@
+// Shared building blocks for the interactive figures: a crisp canvas that
+// follows its container's width, an animation loop that sleeps while the
+// figure is off screen, small controls, a line chart, and random numbers.
+
+export interface Stage {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  /** Drawing width in CSS pixels. */
+  w: number;
+  /** Drawing height in CSS pixels. */
+  h: number;
+}
+
+/**
+ * A canvas whose height is `aspect` times its width (capped at `maxH`),
+ * redrawn sharp on high-density screens. `onResize` runs after every later size
+ * change (not the first), so callers draw once themselves after setting up.
+ */
+export function stage(parent: HTMLElement, aspect: number, maxH = 520, onResize?: () => void): Stage {
+  const canvas = document.createElement("canvas");
+  canvas.className = "sim-canvas";
+  parent.appendChild(canvas);
+  const ctx = canvas.getContext("2d")!;
+  const s: Stage = { canvas, ctx, w: 0, h: 0 };
+  let first = true;
+  const fit = () => {
+    const w = Math.max(240, parent.clientWidth);
+    const h = Math.min(maxH, Math.round(w * aspect));
+    if (w === s.w && h === s.h) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.height = `${h}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    s.w = w;
+    s.h = h;
+    if (!first) onResize?.();
+    first = false;
+  };
+  fit();
+  new ResizeObserver(fit).observe(parent);
+  return s;
+}
+
+/** Calls `frame(dt)` every animation frame while `el` is on screen; dt is in seconds, capped at 0.05. */
+export function animate(el: HTMLElement, frame: (dt: number) => void): void {
+  let visible = false;
+  let raf = 0;
+  let last = 0;
+  const tick = (t: number) => {
+    const dt = last ? Math.min(0.05, (t - last) / 1000) : 1 / 60;
+    last = t;
+    frame(dt);
+    raf = visible ? requestAnimationFrame(tick) : 0;
+  };
+  new IntersectionObserver((entries) => {
+    visible = entries.some((e) => e.isIntersecting);
+    if (visible && !raf) {
+      last = 0;
+      raf = requestAnimationFrame(tick);
+    }
+  }).observe(el);
+}
+
+/** Font stack for canvas text (CSS variables do not reach canvas). */
+export const FONT = '"PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif';
+
+export function css(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+// ---------- controls ----------
+
+export function row(parent: HTMLElement, cls = "controls"): HTMLDivElement {
+  const d = document.createElement("div");
+  d.className = cls;
+  parent.appendChild(d);
+  return d;
+}
+
+export function button(parent: HTMLElement, label: string, onClick: () => void, cls = ""): HTMLButtonElement {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = `btn ${cls}`.trim();
+  b.innerHTML = label;
+  b.addEventListener("click", onClick);
+  parent.appendChild(b);
+  return b;
+}
+
+/** A play/pause button; returns a function that reads whether it is playing. */
+export function playButton(parent: HTMLElement, startPlaying = false, onChange?: (playing: boolean) => void) {
+  let playing = startPlaying;
+  const b = button(parent, "", () => set(!playing), "btn-play");
+  const set = (p: boolean) => {
+    playing = p;
+    b.innerHTML = p ? "❚❚ 暂停" : "▶ 播放";
+    b.classList.toggle("on", p);
+    onChange?.(p);
+  };
+  set(startPlaying);
+  return { isPlaying: () => playing, set };
+}
+
+export interface SliderOpts {
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+  fmt: (v: number) => string;
+  onInput: (v: number) => void;
+}
+
+export function slider(parent: HTMLElement, o: SliderOpts) {
+  const wrap = document.createElement("label");
+  wrap.className = "slider";
+  const name = document.createElement("span");
+  name.className = "slider-label";
+  name.innerHTML = o.label;
+  const input = document.createElement("input");
+  input.type = "range";
+  input.min = String(o.min);
+  input.max = String(o.max);
+  input.step = String(o.step);
+  input.value = String(o.value);
+  const val = document.createElement("span");
+  val.className = "slider-value";
+  val.textContent = o.fmt(o.value);
+  input.addEventListener("input", () => {
+    const v = Number(input.value);
+    val.textContent = o.fmt(v);
+    o.onInput(v);
+  });
+  wrap.append(name, input, val);
+  parent.appendChild(wrap);
+  return {
+    input,
+    set(v: number) {
+      input.value = String(v);
+      val.textContent = o.fmt(v);
+      o.onInput(v);
+    },
+  };
+}
+
+/** A row of mutually exclusive choices. */
+export function segmented<T>(parent: HTMLElement, label: string, options: { label: string; value: T }[], value: T, onChange: (v: T) => void) {
+  const wrap = document.createElement("div");
+  wrap.className = "segmented";
+  if (label) {
+    const l = document.createElement("span");
+    l.className = "slider-label";
+    l.innerHTML = label;
+    wrap.appendChild(l);
+  }
+  const btns = options.map((o) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = o.label;
+    b.addEventListener("click", () => set(o.value));
+    wrap.appendChild(b);
+    return b;
+  });
+  const set = (v: T) => {
+    options.forEach((o, i) => btns[i].classList.toggle("on", o.value === v));
+    onChange(v);
+  };
+  options.forEach((o, i) => btns[i].classList.toggle("on", o.value === value));
+  parent.appendChild(wrap);
+  return { set, buttons: btns };
+}
+
+export function readout(parent: HTMLElement, cls = "readout"): HTMLDivElement {
+  const d = document.createElement("div");
+  d.className = cls;
+  parent.appendChild(d);
+  return d;
+}
+
+// ---------- drawing ----------
+
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface Series {
+  data: ArrayLike<number>;
+  color: string;
+  width?: number;
+  alpha?: number;
+}
+
+/**
+ * A minimal line chart: series over x = 0..xmax (index scaled), y = ymin..ymax,
+ * with optional horizontal grid values and axis captions.
+ */
+export function lineChart(
+  ctx: CanvasRenderingContext2D,
+  r: Rect,
+  series: Series[],
+  o: { xmax: number; ymin: number; ymax: number; yTicks?: number[]; yFmt?: (v: number) => string; xLabel?: string; yLabel?: string },
+): void {
+  const ink = css("--muted");
+  ctx.save();
+  ctx.font = `11px ${FONT}`;
+  ctx.fillStyle = ink;
+  ctx.strokeStyle = css("--line");
+  ctx.lineWidth = 1;
+  for (const t of o.yTicks ?? []) {
+    const y = r.y + r.h - ((t - o.ymin) / (o.ymax - o.ymin)) * r.h;
+    ctx.beginPath();
+    ctx.moveTo(r.x, y);
+    ctx.lineTo(r.x + r.w, y);
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(o.yFmt ? o.yFmt(t) : String(t), r.x - 4, y);
+  }
+  ctx.strokeStyle = css("--muted");
+  ctx.beginPath();
+  ctx.moveTo(r.x, r.y);
+  ctx.lineTo(r.x, r.y + r.h);
+  ctx.lineTo(r.x + r.w, r.y + r.h);
+  ctx.stroke();
+  if (o.xLabel) {
+    ctx.textAlign = "right";
+    ctx.textBaseline = "top";
+    ctx.fillText(o.xLabel, r.x + r.w, r.y + r.h + 4);
+  }
+  if (o.yLabel) {
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(o.yLabel, r.x + 4, r.y - 2);
+  }
+  for (const s of series) {
+    const n = s.data.length;
+    if (n < 2) continue;
+    ctx.strokeStyle = s.color;
+    ctx.globalAlpha = s.alpha ?? 1;
+    ctx.lineWidth = s.width ?? 2;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = r.x + (i / o.xmax) * r.w;
+      const v = Math.max(o.ymin, Math.min(o.ymax, s.data[i]));
+      const y = r.y + r.h - ((v - o.ymin) / (o.ymax - o.ymin)) * r.h;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+}
+
+/** Mixes two #rrggbb colours; t = 0 gives a, t = 1 gives b. */
+export function mix(a: string, b: string, t: number): string {
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const ch = (s: number) => Math.round((((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t));
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+}
+
+// ---------- random numbers ----------
+
+export function randn(): number {
+  let u = 0;
+  while (u === 0) u = Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random());
+}
+
+/** Binomial(n, p): exact for small n·p·(1-p), normal approximation otherwise. */
+export function binomial(n: number, p: number): number {
+  if (p <= 0) return 0;
+  if (p >= 1) return n;
+  const v = n * p * (1 - p);
+  if (v > 25) return Math.max(0, Math.min(n, Math.round(n * p + Math.sqrt(v) * randn())));
+  let k = 0;
+  for (let i = 0; i < n; i++) if (Math.random() < p) k++;
+  return k;
+}
+
+// ---------- formatting ----------
+
+/** A duration in seconds as plain Chinese, e.g. 「约 3 分钟」. */
+export function fmtDuration(s: number): string {
+  const units: [number, string][] = [
+    [3.156e7 * 1e4, "万年"],
+    [3.156e7, "年"],
+    [86400, "天"],
+    [3600, "小时"],
+    [60, "分钟"],
+    [1, "秒"],
+    [1e-3, "毫秒"],
+    [1e-6, "微秒"],
+    [1e-9, "纳秒"],
+  ];
+  for (const [u, name] of units) {
+    if (s >= u) return `${round2(s / u)} ${name}`;
+  }
+  return `${round2(s / 1e-12)} 皮秒`;
+}
+
+/** A length in metres as 纳米/微米/毫米/厘米/米. */
+export function fmtLength(m: number): string {
+  if (m >= 1) return `${round2(m)} 米`;
+  if (m >= 0.01) return `${round2(m * 100)} 厘米`;
+  if (m >= 1e-3) return `${round2(m * 1e3)} 毫米`;
+  if (m >= 1e-6) return `${round2(m * 1e6)} 微米`;
+  return `${round2(m * 1e9)} 纳米`;
+}
+
+function round2(x: number): string {
+  if (x >= 100) return String(Math.round(x));
+  if (x >= 10) return x.toFixed(0);
+  return x.toFixed(1).replace(/\.0$/, "");
+}
