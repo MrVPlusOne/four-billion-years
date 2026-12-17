@@ -1,7 +1,7 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, t } = markup("en");
+const { bet, sim, t } = markup("en");
 
 export const ep6En: Episode = {
   number: 6, title: "How Cells Compute", subtitle: "One genome, many switch settings", minutes: 45,
@@ -18,6 +18,20 @@ ${bet("gut-nucleus", "In 726 first transfers of gut-cell nuclei, how many eggs m
 <p>Most attempts failed. Keeping a page on the shelf and being able to read it on demand are different accomplishments. Dolly the sheep later brought the point home in mammals: her nucleus came from a culture of mammary cells from an adult ewe. Now the question runs the other way. If the cells carry the whole library, how does each read just the pages it needs? Start with a much smaller choice than making a tadpole: two sugars are on offer for lunch. Which to eat?</p>`,
   },
   acts: [
+    {
+      title: "Two sugars for lunch",
+      html: `
+<p>Suppose you're an E. coli bacterium making a living in a gut. Glucose is ready to use. Lactose has to be brought in and taken apart first. Building the carriers and cutters costs amino acids and ties up the ribosomes that read the letters in episode 4. A lineage that spends a little less on idle equipment has a little more to put into the next bacterium.</p>
+${bet("two-sugars", "Lunch offers glucose and lactose together. How hard will the cell read its instructions for using lactose?", [
+  { label: "Flat out; eat both at once", reply: "Lactose does release a catch. But the helper that welcomes the copying enzyme hasn't clocked in." },
+  { label: "At a low level", reply: "You called it. In this simplified choice the roadblock has lifted, but the helper isn't on duty." },
+  { label: "Shut tight; no copies at all", reply: "A preference for glucose doesn't put two locks on the door. A copying enzyme can occasionally start unaided." },
+], `<p>At a low level. The instructions for handling lactose are neighbours along the DNA. Several jobs, including carrying lactose in and breaking it down, share one entrance for copying. François Jacob and Jacques Monod studied this stretch of DNA, the ${t("lac operon", "A cluster of genes that share a control region and can be copied into a single RNA.")}. Which sugar is on the table changes who stands at the entrance.</p>`)}
+<p>Watch the blocker first. A protein can sit on the DNA and stand in the way of the enzyme that copies DNA into RNA. A trickle of transport and processing machinery is already around. When lactose gets in, a little is rearranged into a related sugar called allolactose. It binds the blocker, changing its shape and loosening its grip on the DNA. Here's one of the folded machines from episode 5 using a change of shape as a switch.</p>
+${sim("lactose-switch", "Start with both sugars absent. Add just lactose and follow a gold copying enzyme to the end. Add glucose too and wait for the next enzyme to start. Finally leave just glucose. Who's at the entrance now? The timing is illustrative.")}
+<p>Now look at the blue helper. When glucose is scarce, a small signal molecule usually becomes more abundant inside the bacterium. With that signal attached, the helper binds near the entrance and helps the copying enzyme settle into place. Help alone doesn't get you past a blocker. An unblocked entrance alone allows the odd start. With both conditions met, RNA after RNA starts growing.</p>
+<p>You can put any of four lunches on the table. The output is a frequency of starts on this one stretch of DNA, and nobody at the entrance has to know the whole menu. <strong>“Lactose here AND glucose scarce” is a judgement made by two proteins separately taking or leaving their seats.</strong> But it's a very obedient switch. Take away the meal and the switch follows. How can a nerve cell remember it's a nerve cell long after its first cue is gone?</p>`,
+    },
   ],
   ending: {
     title: "The power stations moved indoors",
