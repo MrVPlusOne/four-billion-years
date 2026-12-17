@@ -3,18 +3,19 @@
 // partner, the partner ending up inside, dividing there, and its descendants
 // becoming mitochondria while the host grows a nucleus.
 
-import { FONT, NARROW, animate, button, css, playButton, row, segmented, stage } from "./lib";
+import { C, NARROW, animate, button, circle, easeInOut as ease, label, playButton, readout, row, segmented, stage, stepDots, stepText } from "./lib";
 import { tr } from "../i18n";
-import { COL, bacterium, blobPath, ease, label, lerp, mito, wrap } from "./cell-kit";
+import { blobPath, lerp } from "./cell-kit";
+import { hostSurface, mito, nucleus } from "./symbiosis-art";
 
 /** Start time of each scene, in seconds; the last entry is the end of the loop. */
 const SCENES = [0, 6, 11, 15, 21, 29];
 const SCENE_TEXT: [string, string][] = [
-  ["① 两个邻居：一个古菌和几个细菌挨着过日子，互相吃对方排出的东西（金点）。", "① Neighbours: an archaeon and a few bacteria living side by side, each feeding on what the other gives off (gold dots)."],
-  ["② 古菌伸出的长“触手”越来越长，把一个细菌缠了起来。", "② The archaeon's long arms grow longer and wrap round one of the bacteria."],
-  ["③ 触手合拢，细菌到了里面。它没有被消化，照样活着。", "③ The arms close up and the bacterium is inside. It is not digested; it carries on living."],
-  ["④ 它在里面分裂。宿主每分裂一次，两个女儿都分到一些。", "④ It divides in there. Every time the host divides, both daughters get some."],
-  ["⑤ 很多很多代以后：里面的细菌成了线粒体，宿主有了细胞核。", "⑤ Very many generations later: the bacteria inside have become mitochondria, and the host has a nucleus."],
+  ["古菌和邻近的细菌互相吃对方排出的东西（金点）。", "The archaeon and bacteria feed on each other’s waste (gold dots)."],
+  ["古菌伸出的长臂缠住了一个细菌。", "The archaeon’s arms wrap around one bacterium."],
+  ["长臂合拢，细菌在里面活了下来。", "The arms close. The bacterium survives inside."],
+  ["细菌在里面分裂，宿主的后代也能分到。", "The bacterium divides inside the host. Its offspring can inherit the guests."],
+  ["许多代过去，细菌成了线粒体，宿主已有了细胞核。", "Generations later, the guests are mitochondria and the host has a nucleus."],
 ];
 
 interface Spot {
@@ -29,57 +30,54 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.6, 440, () => draw(), 1.15);
   const ctl = row(host);
   const play = playButton(ctl);
+  button(ctl, tr("↺ 重来", "↺ Restart"), () => {
+    t = 0;
+    play.set(false);
+    draw();
+  });
   const chips = segmented(
     ctl,
     "",
     SCENE_TEXT.map((_, i) => ({ label: "①②③④⑤"[i], value: i })),
     0,
     (i) => {
-      t = SCENES[i] + 0.01;
+      play.set(false);
+      // Selecting a still shows what the scene accomplished.
+      t = SCENES[i + 1] - 0.001;
       draw();
     },
   );
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => {
-    t = 0;
-    draw();
-  });
-
+  const status = readout(host);
   let t = 0;
-  let clock = 0;
-  let shownScene = 0;
+  let shownScene = -1;
 
   function draw() {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = css("--water");
+    const clock = t;
+    ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     const scene = sceneAt(t);
     if (scene !== shownScene) {
       shownScene = scene;
-      chips.buttons.forEach((b, i) => b.classList.toggle("on", i === scene));
+      chips.buttons.forEach((b, i) => {
+        b.classList.toggle("on", i === scene);
+        b.setAttribute("aria-pressed", String(i === scene));
+        b.setAttribute("aria-label", stepText(i + 1, 5) + " · " + tr(...SCENE_TEXT[i]));
+      });
+      status.textContent = stepText(scene + 1, 5) + " · " + tr(...SCENE_TEXT[scene]);
     }
     const k = (i: number) => ease((t - SCENES[i]) / (SCENES[i + 1] - SCENES[i]));
 
-    // Scene text at the top.
-    const fs = narrow ? 12.5 : 14;
-    ctx.font = `${fs}px ${FONT}`;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "top";
-    const lines = wrap(ctx, tr(...SCENE_TEXT[scene]), w - 24);
-    lines.forEach((ln, i) => {
-      ctx.fillStyle = css("--ink-soft");
-      ctx.fillText(ln, 12, 10 + i * (fs + 5));
-    });
-    const textH = 14 + lines.length * (fs + 5);
-
-    const R0 = Math.min(narrow ? w * 0.22 : w * 0.16, (h - textH) * 0.27);
-    const hx = narrow ? w * 0.46 : w * 0.42;
-    const hy = textH + (h - textH) * 0.52;
+    stepDots(ctx, scene + 1, 5, w / 2, 19);
+    const textH = 32;
+    const R0 = Math.min(w * 0.225, (h - 76) * 0.295);
+    const hx = w * 0.47;
+    const hy = textH + (h - 76) * 0.5;
     const grow = 1 + 0.1 * k(2) + 0.12 * k(3) + 0.1 * k(4);
     const R = R0 * grow;
-    const bl = R0 * 0.46;
-    const bw = R0 * 0.22;
+    const bl = R0 * 0.54;
+    const bw = R0 * 0.27;
 
     // Outside partners: the one that gets caught (0) and two that stay outside.
     const out: Spot[] = [
@@ -101,7 +99,7 @@ export function mount(el: HTMLElement): void {
     // Food traded between neighbours (scenes 1 and 2).
     const trade = 1 - k(2);
     if (trade > 0.02) {
-      ctx.fillStyle = COL.food;
+      ctx.fillStyle = C.energy;
       ctx.globalAlpha = trade;
       for (const [i, b] of out.entries()) {
         const src = i === 0 ? caught : b;
@@ -120,13 +118,14 @@ export function mount(el: HTMLElement): void {
 
     // Outside partners fade in the last scene: the story follows the cell.
     const fadeOut = 1 - k(4);
-    bacterium(ctx, out[1].x, out[1].y, bl, bw, out[1].a, fadeOut);
-    bacterium(ctx, out[2].x, out[2].y, bl, bw, out[2].a, fadeOut);
+    ctx.globalAlpha = fadeOut;
+    for (const b of [out[1], out[2]]) mito(ctx, b.x, b.y, bl, bw, b.a, 1);
+    ctx.globalAlpha = 1;
 
     // The host's arms: short and wriggling, two of them growing round the partner.
     const armA = Math.atan2(near.y - hy, near.x - hx);
     const wrapK = k(1) * (1 - k(2));
-    ctx.strokeStyle = COL.hostEdge;
+    ctx.strokeStyle = C.membrane;
     ctx.lineCap = "round";
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * Math.PI * 2 + 0.2;
@@ -153,23 +152,38 @@ export function mount(el: HTMLElement): void {
         const tipY = caught.y + Math.sin(armA) * bl * 0.75 + py * side * bw * 0.3;
         const cx = caught.x + px * side * bw * 1.9;
         const cy = caught.y + py * side * bw * 1.9;
-        ctx.lineWidth = 6;
+        ctx.lineWidth = 8;
         ctx.beginPath();
         ctx.moveTo(bx, by);
         const tx = lerp(bx, tipX, wrapK);
         const ty = lerp(by, tipY, wrapK);
         ctx.quadraticCurveTo(lerp(bx, cx, wrapK), lerp(by, cy, wrapK), tx, ty);
         ctx.stroke();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = C.paper;
+        ctx.stroke();
+        ctx.strokeStyle = C.membrane;
       }
     }
 
     // The host cell.
     blobPath(ctx, hx, hy, R, 0.035, clock * 0.8);
-    ctx.fillStyle = COL.host;
-    ctx.fill();
-    ctx.strokeStyle = COL.hostEdge;
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    hostSurface(ctx, hx, hy, R);
+    // Show a loose DNA coil before the membrane of the nucleus appears.
+    if (k(4) < 1) {
+      ctx.save();
+      ctx.globalAlpha = 0.63 * (1 - k(4));
+      ctx.strokeStyle = C.membrane; ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      for (let i = 0; i <= 96; i++) {
+        const a = i * Math.PI / 48;
+        const x = hx - R * 0.27 + R * (0.23 * Math.cos(a) + 0.07 * Math.sin(a * 6 + clock * 0.4));
+        const y = hy + R * 0.1 + R * (0.18 * Math.sin(a * 3) + 0.07 * Math.cos(a * 8 + clock * 0.4));
+        ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.stroke();
+      ctx.restore();
+    }
     // The pocket that closes round the partner as it goes in.
     const pocket = Math.sin(Math.PI * Math.min(1, k(2) * 1.15)) * (1 - k(3));
     if (pocket > 0.02) {
@@ -177,9 +191,9 @@ export function mount(el: HTMLElement): void {
       ctx.globalAlpha = pocket;
       ctx.beginPath();
       ctx.ellipse(caught.x, caught.y, bl * 0.75, bw * 1.35, Math.atan2(caught.y - hy, caught.x - hx) + Math.PI / 2 + 0.3, 0, Math.PI * 2);
-      ctx.fillStyle = COL.host;
+      ctx.fillStyle = C.paper;
       ctx.fill();
-      ctx.strokeStyle = COL.hostEdge;
+      ctx.strokeStyle = C.membrane;
       ctx.lineWidth = 3;
       ctx.stroke();
       ctx.restore();
@@ -190,24 +204,7 @@ export function mount(el: HTMLElement): void {
     if (nuc > 0.01) {
       ctx.save();
       ctx.globalAlpha = nuc;
-      blobPath(ctx, hx - R * 0.3, hy + R * 0.12, R * 0.34, 0.03, clock * 0.5);
-      ctx.fillStyle = COL.nucleus;
-      ctx.fill();
-      ctx.strokeStyle = COL.nucleusEdge;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      // Chromosomes.
-      ctx.strokeStyle = COL.nucleusEdge;
-      ctx.lineWidth = 1.6;
-      for (let i = 0; i < 5; i++) {
-        const a = i * 1.3;
-        const cx = hx - R * 0.3 + Math.cos(a) * R * 0.14;
-        const cy = hy + R * 0.12 + Math.sin(a) * R * 0.14;
-        ctx.beginPath();
-        ctx.moveTo(cx - 6, cy - 3);
-        ctx.quadraticCurveTo(cx, cy + 6, cx + 6, cy - 2);
-        ctx.stroke();
-      }
+      nucleus(ctx, hx - R * 0.3, hy + R * 0.12, R * 0.32);
       ctx.restore();
     }
 
@@ -223,7 +220,7 @@ export function mount(el: HTMLElement): void {
       { x: -0.22, y: 0.68, a: 2.4 },
     ];
     const n3 = t < SCENES[3] + 1.5 ? 1 : t < SCENES[3] + 4 ? 2 : 4;
-    const count = scene >= 4 ? 4 + Math.round(4 * k(4)) : scene === 3 ? n3 : 1;
+    const count = scene >= 4 ? 4 + Math.min(4, Math.floor((t - SCENES[4]) / 1.2)) : scene === 3 ? n3 : 1;
     const morph = k(4);
     for (let i = 0; i < count; i++) {
       // A new copy slides out of the one it split from.
@@ -233,33 +230,38 @@ export function mount(el: HTMLElement): void {
       const sp = spots[i];
       const x = i === 0 && scene <= 2 ? caught.x : hx + R * lerp(parent.x, sp.x, slide);
       const y = i === 0 && scene <= 2 ? caught.y : hy + R * lerp(parent.y, sp.y, slide);
-      const a = i === 0 && scene <= 2 ? out[0].a : sp.a;
-      if (morph > 0.01) mito(ctx, x, y, lerp(bl, bl * 0.85, morph), lerp(bw, bw * 0.9, morph), a, 1 - morph);
-      else bacterium(ctx, x, y, bl, bw, a);
+      const a = i === 0 && scene <= 2 ? out[0].a : lerp(parent.a, sp.a, slide);
+      // A short, narrowing daughter separates before it takes on the full rod shape.
+      const length = bl * (1 - 0.12 * morph) * (0.55 + 0.45 * slide);
+      mito(ctx, x, y, length, bw * (1 - 0.1 * morph) * (0.7 + 0.3 * slide), a, 1 - morph);
     }
 
-    // Labels.
-    ctx.font = `${narrow ? 11.5 : 13}px ${FONT}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "alphabetic";
-    const ink = css("--ink-soft");
+    const names = { align: "center", size: narrow ? 12 : 14, weight: 600, halo: C.paper } as const;
     if (scene <= 2) {
-      label(ctx, (narrow ? tr("古菌", "archaeon") : tr("古菌（未来的宿主）", "archaeon (the future host)")), hx, hy + R + R0 * 0.55, ink);
-      label(ctx, tr("细菌", "bacterium"), out[1].x, out[1].y + bw * 2.4, ink);
-    } else if (scene === 3) {
-      label(ctx, tr("住在里面的细菌", "bacteria living inside"), hx, hy + R + 22, ink);
+      label(ctx, tr("古菌 · 宿主", "Archaeon · host"), hx - R0 * 0.45, h - 26, names);
+      label(ctx, tr("细菌", "Bacterium"), out[1].x, h - 26, names);
+      if (scene === 0) {
+        circle(ctx, caught.x, caught.y, bl * 0.72);
+        ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.5; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
+      }
+    } else if (scene === 3 || nuc < 0.5) {
+      label(ctx, tr("宿主体内的细菌", "Bacteria inside the host"), w / 2, h - 26, names);
     } else {
-      label(ctx, tr("细胞核", "nucleus"), hx - R * 0.3, hy + R * 0.12 + R * 0.34 + 16, css("--act1"));
-      label(ctx, tr("线粒体", "mitochondria"), hx + R * 0.45, hy + R * 0.45 + bw * 2.6, COL.battery);
+      for (const [dir, word] of [[-1, tr("细胞核", "Nucleus")], [1, tr("线粒体", "Mitochondria")]] as const) {
+        const x = hx + dir * R * 0.96;
+        ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x, h - 42);
+        ctx.lineTo(hx + R * (dir < 0 ? -0.42 : 0.45), hy + R * (dir < 0 ? 0.4 : 0.48)); ctx.stroke();
+        label(ctx, word, x, h - 26, names);
+      }
     }
   }
 
-  animate(host, (dt) => {
-    clock += dt;
-    if (play.isPlaying()) {
-      t += dt;
-      if (t >= SCENES[SCENES.length - 1] + 3) t = 0;
-    }
+  animate(host, dt => {
+    if (!play.isPlaying()) return;
+    if (t >= SCENES[5]) t = 0;
+    t = Math.min(SCENES[5], t + dt);
+    if (t === SCENES[5]) play.set(false);
     draw();
   });
   draw();

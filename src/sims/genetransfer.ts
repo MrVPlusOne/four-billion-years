@@ -4,9 +4,9 @@
 // address tag, and its protein is made outside and shipped back in. The copy
 // left in the mitochondria is then spare, and is soon lost.
 
-import { FONT, NARROW, animate, button, css, playButton, readout, row, stage } from "./lib";
+import { C, NARROW, animate, button, circle, easeInOut as ease, label, legend, mix, playButton, readout, row, stage } from "./lib";
 import { tr } from "../i18n";
-import { COL, ease, label, mito } from "./cell-kit";
+import { mito } from "./symbiosis-art";
 
 const START_GENES = 60;
 /** The 13 protein genes still in your mitochondria. */
@@ -41,8 +41,13 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.56, 440, () => draw(), 1.2);
+  const lens = s.ctx.createRadialGradient(-0.2, -0.2, 0.15, 0, 0, 1);
+  lens.addColorStop(0, C.card); lens.addColorStop(0.84, C.water);
+  lens.addColorStop(1, mix(C.membrane, C.water, 0.64));
+  const envelope = s.ctx.createLinearGradient(0, 0, 1, 1);
+  envelope.addColorStop(0, C.card); envelope.addColorStop(1, mix(C.water, C.paper, 0.32));
   const ctl = row(host);
-  const play = playButton(ctl);
+  const play = playButton(ctl, false, onPlay);
   button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
   const out = readout(host);
 
@@ -55,6 +60,12 @@ export function mount(el: HTMLElement): void {
   let acc = 0;
   let moved = 0;
   let junk = 0;
+  let finished = false;
+  let status = "";
+  const working: number[] = [];
+  function onPlay(playing: boolean) {
+    if (playing && finished) reset();
+  }
 
   const reset = () => {
     ring = Array.from({ length: START_GENES }, (_, id) => ({ id, fade: 0 }));
@@ -62,12 +73,15 @@ export function mount(el: HTMLElement): void {
     flights = [];
     ships = [];
     broke = [];
+    elapsed = clock = 0;
+    working.length = 0;
+    finished = false;
     moved = 0;
     junk = 0;
     acc = 0;
     draw();
   };
-  const living = () => ring.filter((g) => g.fade === 0).length;
+  const living = () => START_GENES - moved;
 
   function breakOne() {
     if (living() <= KEEP) return;
@@ -84,10 +98,13 @@ export function mount(el: HTMLElement): void {
     const rowBeads = rows[f.row];
     for (const id of f.ids) {
       const stillThere = ring.some((g) => g.id === id && g.fade === 0);
-      const works = stillThere && living() > KEEP && Math.random() < WORKS && !rows.some((r) => r.some((b) => b.id === id && b.works));
-      rowBeads.splice(Math.floor(Math.random() * (rowBeads.length + 1)), 0, { id: works ? id : -1, works, born: clock });
+      const works = stillThere && living() > KEEP && Math.random() < WORKS && !working.includes(id);
+      rowBeads.push({ id: works ? id : -1, works, born: clock });
       if (works) {
         moved++;
+        working.push(id);
+        // Highlight the first shipment from each new working gene.
+        ships.push({ id, to: f.from, t: 0 });
         // The copy back in the mitochondria is spare now; it starts to fade.
         const g = ring.find((r) => r.id === id)!;
         g.fade = 0.001;
@@ -111,11 +128,14 @@ export function mount(el: HTMLElement): void {
     for (const b of broke) b.t += dt;
     broke = broke.filter((b) => b.t < 0.7);
     // Proteins of moved genes are made outside and shipped into the mitochondria.
-    const working = rows.flat().filter((b) => b.works);
-    if (working.length && Math.random() < dt * Math.min(6, 1 + working.length * 0.3))
-      ships.push({ id: working[Math.floor(Math.random() * working.length)].id, to: Math.floor(Math.random() * MITOS.length), t: 0 });
+    if (living() > KEEP && working.length && Math.random() < dt * Math.min(6, 1 + working.length * 0.3))
+      ships.push({ id: working[Math.floor(Math.random() * working.length)], to: Math.floor(Math.random() * MITOS.length), t: 0 });
     for (const sh of ships) sh.t += dt / SHIP;
     ships = ships.filter((sh) => sh.t < 1);
+    if (ring.length === KEEP && !ships.length && !flights.length) {
+      finished = true;
+      play.set(false);
+    }
   }
 
   /** Where the mitochondria sit, as fractions of the guest area. */
@@ -130,69 +150,66 @@ export function mount(el: HTMLElement): void {
   function draw() {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = COL.host;
-    ctx.beginPath();
-    ctx.roundRect(4, 4, w - 8, h - 8, 26);
-    ctx.fill();
-    ctx.strokeStyle = COL.hostEdge;
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    const fs = narrow ? 11 : 12.5;
-
-    // The nucleus with its chromosomes.
-    const nb = narrow ? { x: 18, y: 34, w: w - 36, h: h * 0.34 } : { x: 22, y: 40, w: w * 0.42, h: h - 80 };
-    ctx.fillStyle = COL.nucleus;
-    ctx.strokeStyle = COL.nucleusEdge;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(nb.x, nb.y, nb.w, nb.h, 18);
-    ctx.fill();
-    ctx.stroke();
-    ctx.font = `600 ${fs}px ${FONT}`;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    label(ctx, tr("细胞核", "nucleus"), nb.x + 10, nb.y - 8, css("--act1"));
-    const bead = Math.min(9, (nb.w - 24) / 40);
-    const rowY = (i: number) => nb.y + 22 + (i + 0.5) * ((nb.h - 30) / ROWS);
-    const beadX = (k: number) => nb.x + 12 + k * bead;
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
+    legend(ctx, [
+      { color: C.ok, label: tr("基因", "Gene") },
+      { color: C.dead, label: tr("沉默片段", "Silent DNA") },
+      { color: C.ok, label: tr("送回的蛋白质", "Protein sent back"), shape: "square" },
+    ], 12, 19, w - 24);
+    const nb = narrow ? { x: 16, y: 46, w: w - 32, h: h * 0.33 } : { x: 16, y: 55, w: w * 0.4, h: h - 80 };
+    ctx.strokeStyle = C.machine; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(nb.x, nb.y, nb.w, nb.h, 17);
+    ctx.save(); ctx.translate(nb.x, nb.y); ctx.scale(nb.w, nb.h);
+    ctx.fillStyle = envelope; ctx.fill(); ctx.restore(); ctx.stroke();
+    ctx.lineWidth = 1; ctx.beginPath();
+    ctx.roundRect(nb.x + 4, nb.y + 4, nb.w - 8, nb.h - 8, 13); ctx.stroke();
+    label(ctx, tr(`细胞核 · ${moved} 个基因在工作`, `Nucleus · ${moved} working genes`), nb.x + 12, nb.y + 16, { weight: 600, size: 13, halo: false });
+    const rowY = (i: number) => nb.y + 28 + (i + 0.5) * ((nb.h - 36) / ROWS);
+    // Compress crowded chromosomes rather than clipping older insertions.
+    const spacing = (n: number) => Math.min(10, (nb.w - 24) / Math.max(1, n));
     for (let i = 0; i < ROWS; i++) {
-      const y = rowY(i);
-      ctx.strokeStyle = "#b9a9d6";
-      ctx.lineWidth = 4;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(nb.x + 12, y);
-      ctx.lineTo(nb.x + nb.w - 12, y);
-      ctx.stroke();
+      const y = rowY(i), bead = spacing(rows[i].length);
+      ctx.strokeStyle = C.line; ctx.lineWidth = 4; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(nb.x + 12, y); ctx.lineTo(nb.x + nb.w - 12, y); ctx.stroke();
       rows[i].forEach((b, k) => {
-        if (beadX(k) > nb.x + nb.w - 14) return;
-        ctx.fillStyle = b.works ? geneColour(b.id) : css("--dead");
-        ctx.beginPath();
-        ctx.arc(beadX(k) + bead / 2, y, bead * 0.42, 0, Math.PI * 2);
+        const x = nb.x + 12 + (k + 0.5) * bead;
+        ctx.fillStyle = b.works ? geneColour(b.id) : C.dead;
+        circle(ctx, x, y, bead * (b.works ? 0.44 : 0.27));
         ctx.fill();
-        if (clock - b.born < 0.8) {
-          ctx.strokeStyle = css("--accent");
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
+        if (b.works && !finished && clock - b.born < 1.4) {
+          circle(ctx, x, y, bead * 0.52);
+          ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.5; ctx.stroke();
         }
       });
     }
 
     // The guest: mitochondria, and their shared genome drawn large.
-    const g = narrow ? { x: w / 2, y: nb.y + nb.h + (h - nb.y - nb.h) * 0.52, r: Math.min(w * 0.2, (h - nb.y - nb.h) * 0.3) } : { x: w * 0.74, y: h * 0.52, r: Math.min(w * 0.14, h * 0.26) };
-    const ml = Math.max(26, g.r * 0.55);
-    const mpos = MITOS.map((m) => ({ x: g.x + m.x * g.r * (narrow ? 1.7 : 1.55), y: g.y + m.y * g.r * 1.05, a: m.a }));
+    const g = narrow ? { x: w / 2, y: nb.y + nb.h + (h - nb.y - nb.h) * 0.52, r: Math.min(w * 0.18, (h - nb.y - nb.h) * 0.28) } : { x: w * 0.74, y: h * 0.55, r: Math.min(w * 0.126, h * 0.25) };
+    const ml = Math.max(30, g.r * 0.68);
+    const mpos = MITOS.map((m) => ({ x: g.x + m.x * g.r * (narrow ? 1.85 : 1.6), y: g.y + m.y * g.r * 1.05, a: m.a }));
+    // The fan links a single DNA loop to the enlarged ring. Anchor it on
+    // the right so it does not cross the usual return path of the proteins.
+    const source = mpos[3];
+    ctx.beginPath(); ctx.moveTo(source.x, source.y);
+    ctx.lineTo(g.x, g.y + g.r); ctx.lineTo(g.x + g.r, g.y); ctx.closePath();
+    ctx.fillStyle = C.membrane; ctx.globalAlpha = 0.12; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.save(); ctx.translate(g.x, g.y); ctx.scale(g.r, g.r);
+    circle(ctx, 0, 0, 1.07); ctx.fillStyle = lens; ctx.fill(); ctx.restore();
     mpos.forEach((m, i) => {
       const b = broke.find((x) => x.mito === i);
       ctx.save();
       if (b) {
-        ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.cos(b.t * 9));
+        const u = ease(b.t / 0.7);
+        ctx.globalAlpha = 1 - u;
+        circle(ctx, m.x, m.y, ml * (0.5 + u * 0.25));
+        ctx.strokeStyle = C.machine; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.globalAlpha = 0.4 + 0.6 * u;
       }
       mito(ctx, m.x, m.y, ml, ml * 0.48, m.a, 0, true);
       ctx.restore();
     });
-    ctx.strokeStyle = COL.ring;
+    ctx.strokeStyle = C.membrane;
     ctx.lineWidth = 2;
     ctx.setLineDash([3, 4]);
     ctx.beginPath();
@@ -209,57 +226,62 @@ export function mount(el: HTMLElement): void {
       ctx.fill();
       ctx.globalAlpha = 1;
     });
-    ctx.font = `${fs}px ${FONT}`;
-    ctx.textAlign = "center";
-    const ringLines = tr("线粒体里的基因\n（放大）", "genes in the\nmitochondria\n(enlarged)").split("\n");
-    ringLines.forEach((ln, i) => label(ctx, ln, g.x, g.y - 4 + i * (fs + 4), css("--ink-soft"), COL.host));
+    const left = living();
+    label(ctx, String(left), g.x, g.y - 14, { align: "center", weight: 600, size: 16, halo: false });
+    label(ctx, tr("线粒体基因", "mitochondrial"), g.x, g.y + 4, { align: "center", halo: false });
+    label(ctx, tr("放大图", "genes · zoom"), g.x, g.y + 20, { align: "center", halo: false });
 
     // DNA pieces drifting from a broken mitochondrion to a chromosome.
     for (const f of flights) {
       const from = mpos[f.from];
-      const toX = nb.x + 12 + Math.min(rows[f.row].length, 38) * bead;
+      const n = rows[f.row].length;
+      const bead = spacing(n + f.ids.length);
+      const toX = nb.x + 12 + (n + 0.5) * bead;
       const toY = rowY(f.row);
       const k = ease(f.t);
       const x = from.x + (toX - from.x) * k;
       const y = from.y + (toY - from.y) * k - Math.sin(k * Math.PI) * 30;
       f.ids.forEach((id, j) => {
         ctx.fillStyle = geneColour(id);
-        ctx.beginPath();
-        ctx.arc(x + j * 7, y, 3.6, 0, Math.PI * 2);
+        circle(ctx, x + j * bead, y, 4);
         ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = C.paper; ctx.stroke();
       });
     }
     // Proteins shipped from the nucleus into the mitochondria.
     for (const sh of ships) {
       const m = mpos[sh.to];
-      const sx = narrow ? g.x : nb.x + nb.w;
-      const sy = narrow ? nb.y + nb.h : g.y;
+      const sx = narrow ? g.x : nb.x + nb.w + 9;
+      const sy = narrow ? nb.y + nb.h + 9 : g.y;
       const k = ease(sh.t);
       ctx.fillStyle = geneColour(sh.id);
       ctx.beginPath();
-      ctx.rect(sx + (m.x - sx) * k - 3, sy + (m.y - sy) * k - 3, 6, 6);
-      ctx.fill();
+      ctx.rect(sx + (m.x - sx) * k - 4, sy + (m.y - sy) * k - 4, 8, 8);
+      ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.stroke();
     }
 
-    const left = living();
-    out.innerHTML =
-      tr(
-        `还留在线粒体里的基因 <b>${left}</b> 个 · 搬进细胞核、在那里干活的 <b>${moved}</b> 个 · 插进细胞核、没用上的碎片 <b>${junk}</b> 段`,
-        `Genes still in the mitochondria: <b>${left}</b> · moved to the nucleus and working there: <b>${moved}</b> · pieces stuck in the nucleus doing nothing: <b>${junk}</b>`,
-      ) +
-      (left <= KEEP && !flights.length
-        ? tr("<br>剩下 13 个，就停在这里：你的线粒体今天还留着 13 个蛋白质基因。", "<br>It stops at 13: the number of protein genes your mitochondria still keep today.")
-        : "");
+    const description = tr(
+      `线粒体还剩 ${left} 个 · 移到核里工作 ${moved} 个 · 沉默片段 ${junk} 段`,
+      `${left} left in mitochondria · ${moved} working in the nucleus · ${junk} silent fragments`,
+    ) + (finished ? tr("。人的线粒体今天还保留 13 个蛋白质基因。", ". Human mitochondria still keep 13 protein genes.") : "");
+    if (description !== status) out.textContent = status = description;
   }
 
-  animate(host, (dt) => {
-    clock += dt;
-    if (play.isPlaying()) step(dt);
+  let elapsed = 0;
+  animate(host, dt => {
+    if (!play.isPlaying()) return;
+    elapsed += dt;
+    while (elapsed >= 1 / 60 && !finished) {
+      elapsed -= 1 / 60;
+      clock += 1 / 60;
+      step(1 / 60);
+    }
     draw();
   });
   reset();
 }
 
+const GENE_COLOURS = [C.ok, C.membrane, C.energy];
 function geneColour(id: number): string {
-  return `hsl(${(id * 137.5) % 360}, 55%, 52%)`;
+  return GENE_COLOURS[id % GENE_COLOURS.length];
 }
