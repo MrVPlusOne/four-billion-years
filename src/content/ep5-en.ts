@@ -32,8 +32,8 @@ ${bet(
     { label: "The batch recovers almost all its cutting power", reply: "You called it. The tube could cut RNA again." },
   ],
   `<p>Almost all of its cutting power came back. In the right watery solution, the unfolded chains refolded on their own and went straight back to cutting RNA.</p>
-<p>That is a demanding test. A random crumpled ball will not cut RNA. When folded properly, the scissors form a small cleft on their surface sized to grip a stretch of RNA, called the active pocket. The ${SIDECHAIN("side chains")} that do the actual cutting sit far apart along the chain and have to land right beside one another around that single pocket.</p>
-${sim("ribonuclease", "Find positions 12, 41 and 119. Far apart along the unfolded chain, their side chains meet around the active pocket once folded. Each stretch keeps its colour from the unfolded sketch to the measured structure (PDB 7RSA).")}`,
+<p>That is a demanding test. A random crumpled ball will not cut RNA. When folded properly, the scissors form a small cleft on their surface sized to grip a stretch of RNA, called the active site. The ${SIDECHAIN("side chains")} that do the actual cutting sit far apart along the chain and have to land right beside one another around that single pocket.</p>
+${sim("ribonuclease", "Find positions 12, 41 and 119. Far apart along the unfolded chain, their side chains meet around the active site once folded. Each stretch keeps its colour from the unfolded sketch to the measured structure (PDB 7RSA).")}`,
 )}
 <p>A quick bit of arithmetic shows how striking this is. The chain has eight sulphur ends that must pair up into four cross-links. The first end has 7 possible partners; once that pair is closed, the next loose end has 5 choices, then 3, then 1. That is 7 × 5 × 3 × 1 = 105 ways to fasten them. Paired at random, fewer than one molecule in a hundred would get all four links right.</p>
 <p>Nobody sat in that test tube sorting good scissors from bad, and there was no blueprint to follow. The only thing that survived the dismantling was the order of the ${AMINO()}. That means <strong>all the information needed for the three-dimensional shape is already written into the one-dimensional sequence.</strong></p>
@@ -57,7 +57,7 @@ ${bet(
   `<p>Microseconds to milliseconds. Slower ones take seconds or longer. In 1969, the physicist Cyrus Levinthal pointed out the paradox: proteins fold far too fast to be trying out every possible shape one by one.</p>`,
 )}
 <p>A chain doesn't search every shape because it doesn't have to guess blindly. The secret comes straight out of episode 2: <strong>oil and water.</strong></p>
-<p>In episode 2 we saw that water molecules jostle oil droplets together, a pull called the ${HYDROPHOBIC()} effect: water molecules like to link hands with one another (via hydrogen bonds), and an oily molecule gets in their way, so pushing oil together leaves the water freer. The 20 ${AMINO()} all share the same backbone, but their ${SIDECHAIN("side chains")} have very different chemical tastes: some get along happily with water, while others are oily and water-shy.</p>
+<p>In episode 2 we saw that water molecules jostle oil droplets together, a pull called the ${HYDROPHOBIC()} effect: water molecules like to link hands with one another (via hydrogen bonds), and an oily molecule gets in their way, so pushing oil together leaves the water freer. And the ${SIDECHAIN("side chains")} from the opening have very different chemical tastes: some get along happily with water, while others are oily and water-shy.</p>
 <p>Inside a cell, restless water molecules batter the chain nonstop, bending it every which way. Whenever two oily ${SIDECHAIN("side chains")} happen to bump together, they hide a patch of oily surface from the water. The surrounding water molecules can link hands more freely, so that bend is steadier and lasts a little longer. By contrast, a bend that forces two atoms into the same spot doesn't survive for an instant.</p>
 ${sim("folding-chain", "A simplified 2D toy chain. Solid lines are the backbone; dashed lines appear when oily beads far apart along the chain meet. Press Play and watch how long a dash lasts, then switch to “No preference”: the bead order and jostling stay the same.")}
 <p>Play with it for a moment and two things stand out. First, folding isn't a neat march straight to the answer: two hard-won dashed contacts can still get knocked apart by water and form again. Second, stretch the chain and run it twice and it takes a different route each time, yet with the oily preference turned on it collapses into a compact ball without ever trying all its options.</p>
@@ -143,7 +143,7 @@ ${story(
     {
       title: "Finding a bend in a family history",
       html: `
-<p>Imagine a biologist has the ${AMINO("amino acid")} sequence of a new protein and wants to know how it folds. You can hand her one extra pile of data, and she has to choose: either 10,000 identical copies of that sequence from the same bacterium, or a few thousand slightly different versions from distant evolutionary relatives, all descended from the same ancient protein and still working in their own species.</p>
+<p>Imagine a biologist has the ${AMINO("amino acid")} sequence of a new protein and wants to know how it folds. You can hand her one extra pile of data, and she has to choose: either 10,000 identical copies of that sequence from the same bacterium, or a few thousand slightly different versions from distant evolutionary relatives, all descended from the same ancient protein.</p>
 ${bet(
   "fold-cousins",
   "With nothing to read except letters, which pile is more likely to give away the three-dimensional shape?",

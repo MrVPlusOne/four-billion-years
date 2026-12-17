@@ -28,7 +28,7 @@ const folded = [
 const pocket = [[12, 166, 233], [41, 135, 235], [119, 154, 200]];
 
 export function mount(el: HTMLElement): void {
-  const alt = tr("核糖核酸酶 A 展开时，第 12、41、119 位沿链相隔很远。折起来后，它们伸出的侧链围在活性口袋旁。", "Residues 12, 41 and 119 lie far apart along the unfolded ribonuclease A chain. In the fold their side chains converge at the active pocket.");
+  const alt = tr("核糖核酸酶 A 展开时，第 12、41、119 位沿链相隔很远。折起来后，它们伸出的侧链围在活性位点旁。", "Residues 12, 41 and 119 lie far apart along the unfolded ribonuclease A chain. In the fold their side chains converge at the active site.");
   const f = molecularFigure(el, 358, alt);
   const { ctx } = f;
   ctx.canvas.style.background = C.paper;
@@ -103,7 +103,7 @@ export function mount(el: HTMLElement): void {
     ctx.lineWidth = 1.4; ctx.strokeStyle = C.inkSoft; ctx.setLineDash([2, 4]); ctx.stroke(); ctx.setLineDash([]);
     f.line([[65, 158], [90, 158], [132, 200]], C.paper, 5);
     f.line([[65, 158], [90, 158], [132, 200]], C.inkSoft, 1.5);
-    label(ctx, tr("活性口袋", "Active pocket"), 10, 147, { size: 13 });
+    label(ctx, tr("活性位点", "Active site"), 10, 147, { size: 13 });
     for (const [n, u, v] of pocket) {
       const [fx, fy] = folded[n - 1], match = n === selected;
       const muted = selected !== 0 && !match;
