@@ -54,7 +54,7 @@ export function mount(el: HTMLElement): void {
     const fs = narrow ? 11.5 : 13;
     const pondH = narrow ? h * 0.3 : h * 0.5;
     const pondW = narrow ? w : w / 2;
-    const titles = [tr("无性的池塘：孩子是一个亲本的复印件", "Asexual pond: each child copies one parent"), tr("有性的池塘：孩子的每一段来自两个亲本之一", "Sexual pond: each stretch from one of two parents")];
+    const titles = [tr("无性的池塘：孩子是一个亲本的复印件", "Asexual pond: children copy one parent"), tr("有性的池塘：孩子的每一段来自两个亲本之一", "Sexual pond: children mix two parents")];
     const maxLoad = Math.max(8, ...ponds.flatMap((p) => p.genomes.map(load)));
     ponds.forEach((p, k) => {
       const ox = narrow ? 0 : k * pondW;

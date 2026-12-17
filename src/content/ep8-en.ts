@@ -132,7 +132,7 @@ ${bet(
 <li>one ordinary, one sickle: safe from both;</li>
 <li>two sickle copies: dying of sickle-cell disease.</li>
 </ul>
-${sim("sickle", "Each square is a child, and its two little red blood cells stand for its two copies: round is the ordinary version, curved is the sickle version. Each generation, some children die of malaria or of sickle-cell disease (faded and crossed out), and the survivors are the next generation's parents. The flat line is the balance point worked out from the two death rates.")}
+${sim("sickle", "Each square is a child, and its two little red blood cells stand for its two copies: round is the ordinary version, curved is the sickle version. Each generation, some children die of malaria or of sickle-cell disease (faded and crossed out), and the survivors are the next generation's parents. The slider sets how many children with no sickle copy malaria kills. The grey line is the balance point worked out from the two death rates.")}
 <p>Drag the malaria slider. The worse the malaria, the higher the sickle ${COPY("copies")} settle; pull malaria down to zero and they dwindle generation by generation. Selection isn't looking out for anyone: it just adds up the two ways of dying and settles where the total loss is smallest. The price is that in every generation, about a quarter of the children of two carriers get two sickle copies.</p>`,
 )}
 <p>The last episode already planted this trade: the malaria parasite is the one that carries a faded chloroplast inside it.</p>`,

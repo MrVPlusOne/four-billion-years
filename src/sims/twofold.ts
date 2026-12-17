@@ -86,7 +86,7 @@ export function mount(el: HTMLElement): void {
     ctx.textBaseline = "middle";
     let lx = area.x + 2;
     const legend: [string, string, boolean][] = [
-      [CLONE, tr("她和她的克隆女儿", "her and her clone daughters"), true],
+      [CLONE, narrow ? tr("她和克隆女儿", "her clones") : tr("她和她的克隆女儿", "her and her clone daughters"), true],
       [FEMALE, tr("普通雌性", "ordinary females"), true],
       [MALE, tr("雄性", "males"), false],
     ];

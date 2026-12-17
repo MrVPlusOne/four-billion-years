@@ -154,7 +154,7 @@ export function mount(el: HTMLElement): void {
       ctx.font = `600 ${fs}px ${FONT}`;
       ctx.textAlign = "left";
       ctx.fillStyle = wrinkled ? WRINKLED : ROUND;
-      ctx.fillText(`${title} ${n}${n > shown ? tr("（只画了一部分）", " (some shown)") : ""}`, x0 + 8, trayY + 18);
+      ctx.fillText(`${title} ${n}${n > shown && !narrow ? tr("（只画了一部分）", " (some shown)") : ""}`, x0 + 8, trayY + 18);
     };
     const mid = narrow ? w * 0.62 : w * 0.66;
     heap(4, mid - 4, rRound, false, tr("圆粒", "round"));
