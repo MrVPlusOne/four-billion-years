@@ -89,7 +89,7 @@ export function mount(el: HTMLElement): void {
   function draw() {
     const { ctx, w: W, h: H } = s;
     const narrow = W < NARROW;
-    ctx.fillStyle = C.water; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
     const grid = narrow ? { w: W, h: W * 0.9 } : { w: H * 1.05, h: H };
     const cw = (grid.w - 16) / COLS;
     const ch = (grid.h - 16) / Math.ceil(CELLS / COLS);

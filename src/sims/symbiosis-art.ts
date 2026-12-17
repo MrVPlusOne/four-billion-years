@@ -40,6 +40,13 @@ const cytosol = plate(352, 352, ctx => {
       ctx.globalAlpha = 0.84; ctx.fillStyle = C.card; ctx.fill();
     }
   }
+  // Engraved strokes follow the curvature on the shaded side of the cell.
+  ctx.strokeStyle = C.inkSoft;
+  ctx.lineWidth = 0.75;
+  for (let i = 0; i < 34; i++) {
+    ctx.globalAlpha = 0.08 + i / 230;
+    ctx.beginPath(); ctx.arc(0, 0, 80 + i * 2.25, 0.8 - i * 0.034, 1.34 + i * 0.022); ctx.stroke();
+  }
   ctx.globalAlpha = 0.57;
   for (let i = 0; i < 4; i++) {
     ctx.beginPath(); ctx.arc(0, 0, 134 + i * 2, 3.54 + 0.05 * i, 4.64 - 0.12 * i);
@@ -72,7 +79,7 @@ const nuclearTexture = plate(110, 110, ctx => {
     ctx.beginPath();
     for (let i = 0; i < 135; i++) {
       const a = i * 0.05 + j;
-      const r = 24 + j * 3 + 6 * Math.sin(a * 6 + j) + 3 * Math.cos(a * 17);
+      const r = 25 + j * 2 + 8 * Math.sin(a * 4.3 + j * 2) + 4 * Math.cos(a * 11 + j);
       ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
     }
     ctx.globalAlpha = 0.28; ctx.lineWidth = 1.7; ctx.stroke();

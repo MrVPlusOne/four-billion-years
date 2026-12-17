@@ -54,10 +54,10 @@ export function mount(el: HTMLElement): void {
   function draw() {
     const { ctx, w, h } = s;
     const y = h * 0.61, gate = w * 0.365, end = w - 39;
-    ctx.fillStyle = C.water;
+    ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     ctx.lineCap = ctx.lineJoin = "round";
-    const names = { align: "center", size: 13, weight: 600, halo: C.water } as const;
+    const names = { align: "center", size: 13, weight: 600, halo: C.paper } as const;
     label(ctx, tr("细菌 DNA", "Bacterial DNA"), w * 0.18, h - 22, names);
     label(ctx, tr("分解乳糖所需的基因", "Lactose-use genes"), w * 0.71, h - 22, names);
     // Separate the three gene arrows from the helical strand above them.

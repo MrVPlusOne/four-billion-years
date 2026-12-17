@@ -55,7 +55,7 @@ export function mount(el: HTMLElement): void {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
     const clock = t;
-    ctx.fillStyle = C.water;
+    ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     const scene = sceneAt(t);
     if (scene !== shownScene) {
@@ -236,7 +236,7 @@ export function mount(el: HTMLElement): void {
       mito(ctx, x, y, length, bw * (1 - 0.1 * morph) * (0.7 + 0.3 * slide), a, 1 - morph);
     }
 
-    const names = { align: "center", size: narrow ? 12 : 14, weight: 600, halo: C.water } as const;
+    const names = { align: "center", size: narrow ? 12 : 14, weight: 600, halo: C.paper } as const;
     if (scene <= 2) {
       label(ctx, tr("古菌 · 宿主", "Archaeon · host"), hx - R0 * 0.45, h - 26, names);
       label(ctx, tr("细菌", "Bacterium"), out[1].x, h - 26, names);
