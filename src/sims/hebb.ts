@@ -95,6 +95,17 @@ export function mount(el: HTMLElement): void {
   const blue = mix(C.membrane, C.water, 0.84);
   const green = mix(C.ok, C.paper, 0.84);
   const pink = mix(C.proton, C.paper, 0.78);
+  const membrane = s.ctx.createRadialGradient(-6, -9, 0, 0, 0, 23);
+  membrane.addColorStop(0, "rgba(255,255,255,.75)");
+  membrane.addColorStop(0.62, "rgba(255,255,255,0)");
+  membrane.addColorStop(0.93, "rgba(31,35,40,.21)");
+  membrane.addColorStop(1, "rgba(255,255,255,.3)");
+  const pulse = s.ctx.createRadialGradient(0, 0, 1, 0, 0, 14);
+  pulse.addColorStop(0, C.card);
+  pulse.addColorStop(0.24, C.energy);
+  pulse.addColorStop(1, C.energy + "00");
+  const dendrites = new Path2D("M-18 -7 Q-28 -8 -34 -19 L-41 -23 M-32 -16 L-31 -28 M-25 -11 L-39 -7 M-16 9 Q-30 10 -34 20 L-41 21 M-31 15 L-41 10 M-33 18 L-30 24 M-5 -18 Q-9 -27 -4 -33 M-7 -27 L-14 -33");
+  const body = new Path2D("M-22 -7 Q-17 -23 -4 -22 Q11 -25 18 -11 Q21 -5 25 0 Q17 5 17 12 Q4 30 -13 18 Q-24 13 -22 -7 Z");
   function draw() {
     const { ctx, w, h } = s;
     ctx.fillStyle = C.paper;
@@ -123,8 +134,14 @@ export function mount(el: HTMLElement): void {
       ctx.moveTo(x1, y);
       ctx.bezierCurveTo(mid, y, mid, y2, x2, y2);
       ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.42)";
+      ctx.lineWidth = Math.max(0.7, wt * 1.5);
+      ctx.stroke();
       ctx.fillStyle = color;
       circle(ctx, x2, y2, 3.5 + 3 * wt);
+      ctx.fill();
+      ctx.fillStyle = C.card;
+      circle(ctx, x2 - 1, y2 - 1.8, 1.4);
       ctx.fill();
       label(ctx, (sound ? wBell : FOOD_W).toFixed(2), mid + 4, (y + y2) / 2 + sign * 25, { size: 15, weight: 600 });
       const active = arrivals.some((a) => a.from === source);
@@ -137,11 +154,14 @@ export function mount(el: HTMLElement): void {
       ctx.save();
       ctx.translate(x, y);
       ctx.strokeStyle = color;
-      ctx.lineWidth = 2.5;
+      ctx.scale(r / 22, r / 22);
+      ctx.lineWidth = 1.7;
+      ctx.stroke(dendrites);
       ctx.fillStyle = sound ? blue : green;
-      circle(ctx, 0, 0, r);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(body);
+      ctx.fillStyle = membrane;
+      ctx.fill(body);
+      ctx.stroke(body);
       ctx.fillStyle = color;
       if (sound) {
         ctx.fill(bell);
@@ -176,9 +196,15 @@ export function mount(el: HTMLElement): void {
     }
     ctx.fillStyle = since < 0.65 ? C.energy : pink;
     ctx.strokeStyle = C.proton;
-    circle(ctx, ox, oy, r);
-    ctx.fill();
-    ctx.stroke();
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(r / 22, r / 22);
+    ctx.lineWidth = 2;
+    ctx.fill(body);
+    ctx.fillStyle = membrane;
+    ctx.fill(body);
+    ctx.stroke(body);
+    ctx.restore();
     ctx.lineWidth = 2;
     ctx.strokeStyle = C.inkSoft;
     ctx.beginPath();
@@ -207,12 +233,20 @@ export function mount(el: HTMLElement): void {
       tr(`铃声强度 ${wBell.toFixed(2)} · 配对 ${pairings} 次`, `Bell strength ${wBell.toFixed(2)} · Pairings ${pairings}`);
     if (text !== previous) out.textContent = previous = text;
     function dot(x: number, y: number) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = pulse;
+      ctx.fillRect(-14, -14, 28, 28);
+      ctx.restore();
       ctx.fillStyle = C.energy;
       ctx.strokeStyle = C.inkSoft;
       ctx.lineWidth = 1.5;
       circle(ctx, x, y, 5.5);
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = C.card;
+      circle(ctx, x - 1.5, y - 1.5, 1.8);
+      ctx.fill();
     }
   }
 
@@ -230,5 +264,8 @@ function drop(ctx: CanvasRenderingContext2D, x: number, y: number, color: string
   ctx.moveTo(x, y - 10);
   ctx.bezierCurveTo(x + 7, y - 1, x + 7, y + 7, x, y + 7);
   ctx.bezierCurveTo(x - 7, y + 7, x - 7, y - 1, x, y - 10);
+  ctx.fill();
+  ctx.fillStyle = C.water;
+  circle(ctx, x - 1.6, y - 1.4, 1.5);
   ctx.fill();
 }

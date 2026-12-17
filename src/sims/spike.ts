@@ -2,7 +2,7 @@
 // wrapped in myelin. Along the bare fibre each patch of membrane opens its
 // sodium channels in turn, so the flip creeps along; along the wrapped one,
 // ions can only cross at the gaps, and the signal jumps from gap to gap.
-// Gold dots: sodium rushing in; purple dots: potassium flowing out. A trace
+// Gold dots: sodium rushing in; purple squares: potassium flowing out. A trace
 // underneath records the voltage at one point on each fibre.
 
 import { C, animate, button, circle, label, legend, mix, playButton, readout, row, stage } from "./lib";
@@ -37,6 +37,21 @@ export function mount(el: HTMLElement): void {
   });
   button(ctl, tr("重新刺激", "Stimulate again"), () => { t = 0; play.set(true); draw(); });
   const out = readout(host);
+  const myelin = s.ctx.createLinearGradient(0, -6, 0, 6);
+  myelin.addColorStop(0, EDGE);
+  myelin.addColorStop(0.16, SHEATH);
+  myelin.addColorStop(0.38, C.paper);
+  myelin.addColorStop(0.56, SHEATH);
+  myelin.addColorStop(1, EDGE);
+  const interior = s.ctx.createLinearGradient(0, -9, 0, 9);
+  interior.addColorStop(0, C.membrane + "4d");
+  interior.addColorStop(0.26, "rgba(255,255,255,.28)");
+  interior.addColorStop(0.52, "rgba(255,255,255,.07)");
+  interior.addColorStop(1, "rgba(31,35,40,.32)");
+  const current = s.ctx.createRadialGradient(0, 0, 1, 0, 0, 19);
+  current.addColorStop(0, C.paper);
+  current.addColorStop(0.3, C.energy + "ad");
+  current.addColorStop(1, C.energy + "00");
   const ions = [
     { color: C.energy, label: tr("钠离子进入", "Sodium in") },
     { color: K, label: tr("钾离子流出", "Potassium out"), shape: "square" as const },
@@ -70,34 +85,71 @@ export function mount(el: HTMLElement): void {
         ctx.fillStyle = VOLT[Math.round(volt(t - arrival) + 80)];
         ctx.fillRect(x, y - 9, 2.2, 18);
       }
+      ctx.save();
+      ctx.translate(0, y);
+      ctx.fillStyle = interior;
+      ctx.fillRect(x0, -9, x1 - x0, 18);
+      ctx.restore();
+      const count = wrapped ? INTERVALS : Math.floor((x1 - x0) / 8);
       for (const side of [-1, 1]) {
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 3.5;
         ctx.strokeStyle = C.membrane;
         ctx.beginPath();
         ctx.moveTo(x0, y + side * 9);
         ctx.lineTo(x1, y + side * 9);
         ctx.stroke();
+        // The same membrane runs under the sheath. Channel openings
+        // interrupt it only where it is exposed to extracellular fluid.
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = C.water;
+        ctx.stroke();
+        ctx.fillStyle = C.machine;
+        for (let j = 0; j <= count; j++) {
+          const x = x0 + (x1 - x0) * j / count;
+          const local = t - (wrapped ? j * NODE_DELAY : j / count * BARE_CROSS);
+          const d = local > 0 && local < 0.62 ? 2.4 : 1.1;
+          const py = y + side * 9 - 3;
+          ctx.fillRect(x - d - 0.9, py, 1.8, 6);
+          ctx.fillRect(x + d - 0.9, py, 1.8, 6);
+        }
         if (!wrapped) continue;
         for (let i = 0; i < INTERVALS; i++) {
           const a = x0 + i * gap + 5;
           const b = y + side * 13;
-          ctx.fillStyle = SHEATH;
+          ctx.save();
+          ctx.translate(a, b);
+          ctx.fillStyle = myelin;
           ctx.strokeStyle = EDGE;
           ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.roundRect(a, b - 6, gap - 10, 12, 5);
+          ctx.roundRect(0, -6, gap - 10, 12, 5);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = EDGE;
-          ctx.fillRect(a + 3, b - 0.5, gap - 16, 1);
+          ctx.clip();
+          ctx.lineWidth = 0.7;
+          ctx.strokeStyle = EDGE;
+          ctx.globalAlpha = 0.65;
+          for (const inset of [2, 4]) {
+            ctx.beginPath();
+            ctx.roundRect(inset, -6 + inset, gap - 10 - 2 * inset, 12 - inset * 2, 5);
+            ctx.stroke();
+          }
+          ctx.restore();
         }
       }
       // Ions are tied to local elapsed time. No particle can cross a sheath.
-      const count = wrapped ? INTERVALS : Math.floor((x1 - x0) / 5);
       for (let i = 0; i <= count; i++) {
         const local = t - (wrapped ? i * NODE_DELAY : i / count * BARE_CROSS);
         if (local < 0 || local > 0.77) continue;
         const x = x0 + (x1 - x0) * i / count;
+        if (local < 0.32) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.fillStyle = current;
+          ctx.globalAlpha = Math.sin(local / 0.32 * Math.PI);
+          ctx.fillRect(-19, -19, 38, 38);
+          ctx.restore();
+        }
         for (const side of [-1, 1]) {
           const q = local - (side === 1 ? 0.045 : 0);
           if (q < 0) continue;
@@ -105,6 +157,9 @@ export function mount(el: HTMLElement): void {
             ctx.fillStyle = C.energy;
             circle(ctx, x, y + side * (24 - q / 0.32 * 21), 2.8);
             ctx.fill();
+            ctx.lineWidth = 0.9;
+            ctx.strokeStyle = EDGE;
+            ctx.stroke();
           }
           if (q >= 0.29 && q < 0.71) {
             ctx.fillStyle = K;
