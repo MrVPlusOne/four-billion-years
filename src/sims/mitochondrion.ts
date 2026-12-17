@@ -7,8 +7,8 @@ import { molecularFigure } from "./molecular-drawing-kit";
 /** Two enlargements locate the machinery on a fold of the inner membrane. */
 export function mount(el: HTMLElement): void {
   const f = molecularFigure(el, 326, tr(
-    "放大细胞里的一枚线粒体，能看见外膜和向里折叠的内膜。再放大一段内膜，呼吸链和涡轮都嵌在上面。",
-    "One mitochondrion is enlarged to show its outer membrane and folded inner membrane. A close-up of a fold shows the respiratory chain and turbine.",
+    "放大细胞里的一枚线粒体，能看见外膜和向里折叠的内膜。再放大一段内膜，电子要走的台阶和涡轮都嵌在上面。",
+    "One mitochondrion is enlarged to show its outer membrane and folded inner membrane. A close-up of a fold shows the electron staircase and turbine.",
   ));
   const { ctx } = f;
   ctx.canvas.style.background = C.paper;
@@ -87,7 +87,7 @@ export function mount(el: HTMLElement): void {
     ctx.drawImage(nucleus, 93, 212, 12, 12); ctx.drawImage(nucleus, 147, 192, 13, 13);
     rotor(ctx, 268, 215);
     f.line([[24, 267], [24, 273], [199, 273], [199, 267]], C.machine, 1.5);
-    label(ctx, tr("呼吸链", "Respiratory chain"), 111, 303, { align: "center", weight: 600, size: 14 });
+    label(ctx, tr("电子要走的台阶", "Electron staircase"), 111, 303, { align: "center", weight: 600, size: 14 });
     label(ctx, tr("涡轮", "Turbine"), 268, 303, { align: "center", weight: 600, size: 14 });
     out.textContent = fold
       ? tr("沿粗线看，内膜向里折，放大的正是其中一折。", "Follow the thick line into a fold of the inner membrane. That fold is enlarged below.")

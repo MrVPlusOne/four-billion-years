@@ -51,7 +51,7 @@ export function mount(el: HTMLElement): void {
       draw();
     }
   });
-  button(ctl, "↺", () => {
+  button(ctl, tr("↺ 重来", "↺ Restart"), () => {
     single = false;
     steps = cargoX = camera = cargoV = free = elapsed = 0;
     swing = -1;
@@ -186,8 +186,8 @@ export function mount(el: HTMLElement): void {
     ctx.moveTo(hingeX - 20, hingeY + 4);
     ctx.lineTo(hingeX - 5, hingeY + 4);
     ctx.stroke();
-    label(ctx, tr("微管轨道", "Microtubule"), 12, trackY + 54, { halo: false });
-    label(ctx, tr("相邻落脚点相距 8 纳米", "8 nm between sites"), w - 12, trackY + 54, { align: "right", halo: false });
+    label(ctx, tr("轨道", "Track"), 12, trackY + 54, { halo: false });
+    label(ctx, tr("相邻落脚点相距 0.008 微米", "0.008 micrometres between sites"), w - 12, trackY + 54, { align: "right", halo: false });
     if (swing < 0) {
       const f = Math.min(1, waiting / Math.min(duration, 0.55));
       const x = front + (Math.min(96, w * 0.25) + Math.sin(elapsed * 9) * 8) * f;
