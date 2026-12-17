@@ -1,7 +1,7 @@
 // Spemann and Mangold's graft. The notochord is the pale thread to follow
 // from the donor into the second axis, surrounded by the host's dark tissue.
-import { C, FONT, circle, stepText, label, stepDots, easeInOut, mix, readout, stage } from "./lib";
-import { sequence } from "./development-sequence";
+import { C, FONT, arrow, circle, stepText, label, stepDots, easeInOut, mix, readout, stage } from "./lib";
+import { cellSequence } from "./cell-sequence";
 import { tr } from "../i18n";
 import { cellStamp } from "./cell-stamp";
 
@@ -15,41 +15,64 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   let time = 0;
   let control = false;
-  const s = stage(host, 0.53, 402, () => draw(time, control), 0.91);
-  sequence(host, [tr("移植背唇", "Lip graft"), tr("移植腹侧", "Belly graft")], [0.245, 0.52, 1], draw);
+  const s = stage(host, 0.61, 402, () => draw(time, control), 1.04);
+  cellSequence(host, [tr("移植背唇", "Lip graft"), tr("移植腹侧", "Belly graft")], 6, draw);
   const out = readout(host);
+  out.setAttribute("aria-live", "polite");
   let last = "";
   const { ctx } = s;
   const donorImage = egg(true);
   const hostImage = egg(false);
   const headImage = cellStamp(HOST);
-  function draw(t: number, belly: boolean) {
-    time = t;
+  const paleCell = cellStamp(PALE);
+  const neuralCell = cellStamp(mix(C.membrane, C.water, 0.38));
+  const titles = [
+    tr("取一小块组织", "Choose the graft"), tr("移到腹侧", "Move it to the belly"),
+    tr("放大看腹侧", "A closer look at the belly"), tr("谁收到了 BMP？", "Which cells get BMP?"),
+    tr("表面的细胞长成什么？", "What do the surface cells become?"), tr("发育后的胚胎", "The developing embryo"),
+  ];
+  function draw(position: number, belly: boolean) {
+    time = position;
     control = belly;
     const { w, h } = s;
-    const r = Math.min(w * 0.182, h * 0.255);
+    const step = Math.ceil(position);
+    ctx.fillStyle = C.water;
+    ctx.fillRect(0, 0, w, h);
+    ctx.lineJoin = ctx.lineCap = "round";
+    label(ctx, titles[step], w / 2, 19, { size: 14, weight: 600, align: "center", halo: false });
+    stepDots(ctx, step + 1, titles.length, w / 2, 37);
+    const line = [
+      belly ? tr("这回取浅色胚胎腹侧的一小块。", "This time the pale patch comes from the belly.") : tr("把浅色背唇移过去，它能挡住附近的 BMP。", "The pale lip can block BMP where it lands."),
+      tr("浅色小块移到了深色胚胎的腹侧。", "The pale patch now sits on the dark embryo’s belly."),
+      tr("腹侧的 BMP 会催表面的细胞长成皮肤。", "BMP nudges cells on the belly’s surface towards becoming skin."),
+      belly ? tr("这块组织挡不住 BMP，附近的细胞也收到了信号。", "The belly graft leaves BMP free to reach the cells beside it.") : tr("组织者放出的蛋白质抓住了附近的 BMP。", "Proteins from the organizer catch BMP close to the graft."),
+      belly ? tr("这一带的表面细胞都长成了皮肤。", "Skin forms all along this stretch.") : tr("信号弱的地方长成神经组织，远处仍长成皮肤。", "Where the signal is weak, nerve tissue forms. Farther away, skin forms."),
+      belly ? tr("浅色小块只长成普通的腹侧组织。", "The pale patch just becomes ordinary belly tissue.") : tr("浅色小块长成细棒，第二个身体大多由深色细胞搭成。", "A pale rod runs through the second body, built mostly by the dark cells."),
+    ][step];
+    const text = `${stepText(step + 1, titles.length)} · ${line}`;
+    if (text !== last) out.textContent = last = text;
+    // The grafted embryo shrinks into a locator above the enlarged tissue.
+    const zoom = easeInOut((position - 1) / 0.65) - easeInOut((position - 4.1) / 0.32);
+    if (zoom === 1) {
+      closeUp(position, belly);
+      return;
+    }
+    const t = position < 2 ? 0.38 * Math.min(1, position) : 0.38 + 0.62 * Math.max(0, (position - 4.3) / 0.7);
+    const r = Math.min(w * 0.182, h * 0.255) * (1 - zoom) + h * 0.093 * zoom;
     const move = easeInOut((t - 0.12) / 0.25);
     const centre = easeInOut((t - 0.38) / 0.2);
     const grow = easeInOut((t - 0.45) / 0.55);
     const second = belly ? 0 : easeInOut((t - 0.54) / 0.46);
-    const x = w * (0.735 - 0.215 * centre);
-    const y = h * 0.49;
+    const x = w * ((0.735 - 0.215 * centre) * (1 - zoom) + 0.5 * zoom);
+    const y = h * (0.49 - 0.25 * zoom);
     const dx = w * 0.255;
     const a = r * (1 + 0.82 * grow);
     const b = r * (1 - 0.08 * grow);
-    ctx.fillStyle = C.water;
-    ctx.fillRect(0, 0, w, h);
-    ctx.lineJoin = ctx.lineCap = "round";
     ctx.textAlign = "center";
-    ctx.font = `600 14px ${FONT}`;
     ctx.fillStyle = C.ink;
-    const step = t < 0.12 ? 0 : t < 0.38 ? 1 : t < 0.58 ? 2 : 3;
-    const title = [tr("选取移植物", "Choose the graft"), tr("移到腹侧", "Move it to the belly"), tr("宿主发育", "The host develops"), tr("观察身体的轴", "Look for body axes")][step];
-    label(ctx, title, w / 2, 20, { size: 14, weight: 600, align: "center", halo: false });
-    stepDots(ctx, step + 1, 4, w / 2, 38);
     if (centre < 1) {
       ctx.save();
-      ctx.globalAlpha = 1 - centre;
+      ctx.globalAlpha = (1 - centre) * (1 - zoom);
       embryo(dx, r, r, true);
       ctx.restore();
     }
@@ -65,17 +88,31 @@ export function mount(el: HTMLElement): void {
     ctx.font = `12px ${FONT}`;
     if (centre < 1) {
       ctx.save();
-      ctx.globalAlpha = 1 - centre;
+      ctx.globalAlpha = (1 - centre) * (1 - zoom);
       ctx.fillStyle = C.inkSoft;
-      ctx.fillText(tr("浅色供体", "Pale donor"), dx, y - r - 12);
-      ctx.fillText(tr("深色宿主", "Dark host"), x, y - r - 12);
+      ctx.fillText(tr("浅色胚胎", "Pale embryo"), dx, y - r - 12);
+      ctx.fillText(tr("深色胚胎", "Dark embryo"), x, y - r - 12);
       ctx.strokeStyle = C.inkSoft;
       ctx.lineWidth = 1.5;
       ctx.setLineDash([3, 4]);
       circle(ctx, x, ty, r * 0.215);
       ctx.stroke();
       ctx.setLineDash([]);
-      callout(sx, sy + r * 0.18, dx, y + r + 43, belly ? tr("腹侧", "Belly") : tr("背唇", "Dorsal lip"));
+      if (move < 0.15) {
+        ctx.save();
+        ctx.globalAlpha *= 1 - move / 0.15;
+        const start = dx + r * 0.52, end = x - r * 0.36;
+        const low = y + r * 1.21;
+        ctx.beginPath();
+        ctx.moveTo(start, low);
+        ctx.quadraticCurveTo((start + end) / 2, low + r * 0.19, end - 12, ty + 12);
+        ctx.setLineDash([3, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        arrow(ctx, end - 12, ty + 12, end, ty + 3);
+        ctx.restore();
+      }
+      callout(sx, sy + r * 0.18, dx, y + r + 43, belly ? tr("腹侧", "Belly") : tr("背唇", "Lip"));
       callout(x, ty + r * 0.21, x, y + r + 43, tr("腹侧", "Belly"));
       ctx.restore();
     }
@@ -99,19 +136,12 @@ export function mount(el: HTMLElement): void {
     if (centre === 1) {
       ctx.fillStyle = C.inkSoft;
       ctx.fillText(tr("原来的身体", "Original body"), x, y - b - 16);
-      if (belly) callout(x, ty + r * 0.14, x, h - 23, tr("浅色皮肤", "Patch of pale skin"));
+      if (belly) callout(x, ty + r * 0.14, x, h - 23, tr("浅色腹侧组织", "Pale belly tissue"));
       else if (second > 0.2) {
-        callout(x, y + b * 0.76, x, h - 29, tr("浅色棒状结构来自供体", "Pale rod from the donor"));
-        ctx.fillText(tr("第二个身体大多来自宿主", "The host builds most of the second body"), w / 2, h - 11);
+        callout(x, y + b * 0.76, x, h - 29, tr("细棒来自浅色胚胎", "Rod from the pale embryo"));
+        ctx.fillText(tr("第二个身体大多来自深色胚胎", "Most of the second body is dark"), w / 2, h - 11);
       } else ctx.fillText(tr("移植物留在腹侧", "Graft on the belly"), x, h - 23);
     }
-    const line = step < 2
-      ? belly ? tr("把供体腹侧的组织移到宿主腹侧。", "Move a patch of belly tissue onto the host’s belly.") : tr("把浅色背唇移到深色胚胎的腹侧。", "Follow the pale lip to the dark embryo’s belly.")
-      : step === 2 ? tr("宿主在背侧形成自己的身体。", "The host’s own body forms along its back.")
-      : belly ? tr("移植物只长成一小片皮肤。", "The graft forms only a patch of skin.") : tr("浅色细胞形成一根细棒，周围的深色细胞形成第二个身体。", "The pale cells form a rod. Dark host cells around it build a second body.");
-    const text = `${stepText(step + 1, 4)} · ${line}`;
-    if (text !== last) out.textContent = last = text;
-
     function callout(px: number, py: number, lx: number, ly: number, text: string) {
       ctx.strokeStyle = EDGE;
       ctx.lineWidth = 1.5;
@@ -124,7 +154,7 @@ export function mount(el: HTMLElement): void {
     function embryo(cx: number, rx: number, ry: number, donor: boolean) {
       ctx.drawImage(donor ? donorImage : hostImage, cx - rx, y - ry, rx * 2, ry * 2);
       ctx.strokeStyle = donor ? LIP : EDGE;
-      if (donor || !grow) {
+      if (donor || (!grow && zoom < 0.5)) {
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(cx - r * 0.8, y - r * 0.2);
@@ -199,6 +229,92 @@ export function mount(el: HTMLElement): void {
       }
       ctx.restore();
     }
+  }
+  function closeUp(position: number, belly: boolean) {
+    const { w, h } = s;
+    const cx = w / 2, r = h * 0.093;
+    const bind = easeInOut(position - 2);
+    const fate = easeInOut(position - 3);
+    const pitch = Math.min((w - 24) / 11, h * 0.112);
+    const surface = h * 0.81;
+    const graft = h * 0.45;
+    const base = h * 0.24;
+    const opts = { align: "center", halo: false } as const;
+    // Keep the dark embryo in view, with the pale patch at the mouth of the enlargement.
+    ctx.drawImage(hostImage, cx - r, base - r, 2 * r, 2 * r);
+    ctx.beginPath();
+    ctx.ellipse(cx, base + r * 0.89, r * 0.3, r * 0.17, 0, 0, 2 * Math.PI);
+    ctx.fillStyle = PALE;
+    ctx.fill();
+    ctx.strokeStyle = LIP;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.save();
+    ctx.globalAlpha = easeInOut((position - 1.65) / 0.35) * (1 - easeInOut((position - 4) / 0.1));
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + side * r * 0.3, base + r * 0.9);
+      ctx.lineTo(cx + side * pitch * 1.55, graft - pitch * 0.25);
+      ctx.strokeStyle = C.machine;
+      ctx.stroke();
+    }
+    for (let i = -2; i <= 2; i++) {
+      const d = pitch * 0.8;
+      ctx.drawImage(paleCell, cx + i * d * 0.83 - d / 2, graft - d / 2 + Math.cos(i * 1.7) * d * 0.1, d, d);
+    }
+    label(ctx, belly ? tr("腹侧", "Belly") : tr("组织者", "Organizer"), cx, graft, { align: "center", weight: 600 });
+    const dot = (x: number, y: number) => {
+      ctx.fillStyle = C.machine;
+      circle(ctx, x, y, 4.5);
+      ctx.fill();
+      ctx.strokeStyle = C.inkSoft;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = C.water;
+      circle(ctx, x - 1.2, y - 1.2, 1.4);
+      ctx.fill();
+    };
+    const protein = (x: number, y: number) => {
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = C.ok;
+      ctx.beginPath();
+      ctx.arc(x, y, 7, -0.13 * Math.PI, 1.13 * Math.PI);
+      ctx.stroke();
+    };
+    dot(21, base);
+    label(ctx, tr("BMP", "BMP"), 32, base, { halo: false });
+    if (!belly) {
+      protein(w - 103, base - 3);
+      label(ctx, tr("挡住 BMP", "BMP blocker"), w - 89, base, { halo: false });
+    }
+    for (let i = -5; i <= 5; i++) {
+      const x = cx + i * pitch;
+      const near = !belly && Math.abs(i) <= 2;
+      const y = surface - (i * i) * 0.0014 * h;
+      const start = h * (0.59 + Math.sin(4 * i) * 0.029);
+      const end = near ? start : y - pitch * 0.49 - 5;
+      dot(x, start + (end - start) * bind);
+      if (near && bind > 0) {
+        ctx.save();
+        ctx.globalAlpha *= Math.min(1, 4 * bind);
+        protein(cx + i * pitch * (0.42 + 0.58 * bind), graft + (start - graft) * bind);
+        ctx.restore();
+      }
+      const d = pitch * 1.03;
+      const tall = near ? fate * pitch * 0.46 : 0;
+      ctx.drawImage(headImage, x - d / 2, y - d / 2, d, d);
+      if (tall) {
+        ctx.save();
+        ctx.globalAlpha *= fate;
+        ctx.drawImage(neuralCell, x - d / 2, y - d / 2 - tall / 2, d, d + tall);
+        ctx.restore();
+      }
+    }
+    if (fate > 0.5 && !belly) {
+      label(ctx, tr("神经组织", "Nerve tissue"), cx, h - 16, { ...opts, weight: 600 });
+      for (const sign of [-1, 1]) label(ctx, tr("皮肤", "Skin"), cx + sign * pitch * 4, h - 16, opts);
+    } else label(ctx, fate > 0.5 ? tr("皮肤", "Skin") : tr("腹侧表面的细胞", "Surface cells on the belly"), cx, h - 16, opts);
+    ctx.restore();
   }
   draw(0, false);
 }

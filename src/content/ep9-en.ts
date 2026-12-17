@@ -33,9 +33,10 @@ ${bet(
     { label: "A second body grows on the belly side", reply: "You called it. Stranger still is whose cells it was built from." },
   ],
   `<p>A second body grew on the belly side: a second spinal cord, a second row of muscle blocks, sometimes a second head. The two bodies were joined belly to belly, like conjoined twins.</p>
-${sim("organizer", "A graft from a pale embryo goes onto the belly of a dark one. Switch grafts at any stage to compare the two outcomes (schematic).")}
 <p>The colours are the key. Most of the second body was <em>dark</em>: built from the receiving embryo's own cells. The pale transplanted cells mostly became a thin rod down the middle of the body and a little tissue beside it. The piece hadn't built a body itself. <strong>It was telling the cells around it what to become.</strong></p>
-<p>Spemann called this little piece of the lip the "organizer". Graft a piece cut from the belly instead, and nothing special happens.</p>`,
+<p>Spemann called this little piece of the lip the "organizer". Graft a piece cut from the belly instead, and nothing special happens.</p>
+<p>How can a few cells give an order? One way is to silence a signal. On the belly, a signal called BMP nudges cells at the surface towards becoming skin. The organizer releases BMP blockers, proteins that catch the signal nearby. With less of that signal, the neighbouring cells can form nerve tissue instead.</p>
+${sim("organizer", "Follow the pale graft onto the dark embryo’s belly, then look closely at the cells nearby. Switch grafts at any step to compare them (schematic).")}`,
 )}
 ${story(
   "A result she never saw celebrated",
@@ -122,8 +123,8 @@ ${bet(
     { label: "A second pair of wings", reply: "You called it." },
   ],
   `<p>A second pair of complete wings grew there. In 1978 Lewis published a fly with four wings. With <i>Ubx</i> broken, the third segment "thinks" it is the segment in front, and grows the way that one does.</p>
-<p>Another strange fly is called Antennapedia: a gene that is normally only switched on in the thorax gets switched on in the head too, and a pair of legs grows where the antennae should be.</p>
-${sim("hox", "Schematic. Top, a fruit fly; middle, the order of its Hox genes along the chromosome; bottom, a mouse's backbone. Colours show which Hox gene is mainly switched on in each part. Use the buttons below to flip the switches.")}`,
+<p>In another fly, a gene called <i>Antennapedia</i> switches on in the head as well as the thorax. A pair of legs grows where the antennae should be.</p>
+${sim("hox", "The colours match the parts of the fly to the genes lined up along its chromosome. Try flipping a switch in the fly’s head or in the lower back of the mouse below (schematic).")}`,
 )}
 <p>These genes don't build legs or wings themselves. They are ${SWITCH()} that tell a part of the body one thing: "you are segment number such-and-such". The rest is done by the whole set of tools that part already has. That's why a broken switch doesn't produce a jumbled mess, but a complete organ in the wrong place. This group of switches is called the ${HOX()}.</p>
 <p>Two stranger things turned up later. First, along the chromosome, the ${HOX()} are lined up in the same order as the body parts they control, from head to tail. Second, mice and humans have them too: the same set, in the same order (humans have 39, in four clusters). Switch off the whole <i>Hox10</i> group in a mouse and every vertebra in its lower back grows ribs, like the vertebrae of the chest. The last common ancestor of flies and humans lived more than five hundred million years ago, and it already had this set of switches.</p>
@@ -144,8 +145,8 @@ ${bet(
       title: "Sculpted by death",
       html: `
 <p>About six weeks into your mother's pregnancy, your hand was a little paddle, with the beginnings of the finger bones buried inside it like five spokes, joined by a sheet of tissue. Over the next two weeks, the cells between the spokes killed themselves, one after another. That's how your fingers were carved out.</p>
+<p>This kind of suicide is called ${APOPTOSIS()}. It's remarkably tidy: the cell shrinks, cuts itself into little packets, and is swallowed by its neighbours, with no inflammation and no scar. Remember BMP, the signal that nudged cells towards skin in the newt? Here it helps tell the cells between your fingers when to die. In 1996, researchers blocked this signal in the feet of chick embryos, and the chicks grew webbed feet like a duck's. And the duck itself? In its webbing, another gene stays switched on, making a molecule called Gremlin that blocks much of the BMP signal, so the web survives. Switch to "duck" below and see.</p>
 ${sim("digits", "The same five-finger diagram compares what happens to web cells in humans and chicks with what happens in ducks. It doesn’t show the number of toes on a bird.")}
-<p>This kind of suicide is called ${APOPTOSIS()}. It's remarkably tidy: the cell shrinks, cuts itself into little packets, and is swallowed by its neighbours, with no inflammation and no scar. The "time to die" signal the cells between the fingers receive is a molecule called BMP. In 1996, researchers blocked this signal in the feet of chick embryos, and the chicks grew webbed feet like a duck's. And the duck itself? In its webbing, another gene stays switched on, making a molecule called Gremlin that blocks much of the BMP signal, so the web survives. Switch to "duck" above and see.</p>
 ${bet(
   "worm",
   `A ${WORM()} about a millimetre long builds its body by exactly the same sequence of divisions every time. It makes 1,090 body cells in all. How many of them are made only to die?`,
@@ -196,6 +197,7 @@ ${bet(
   ],
   sources: [
     "Spemann H, Mangold H (1924). Über Induktion von Embryonalanlagen durch Implantation artfremder Organisatoren. <i>Archiv für mikroskopische Anatomie und Entwicklungsmechanik</i> 100:599–638. (The organizer experiment)",
+    "Piccolo S, Sasai Y, Lu B, De Robertis EM (1996). Dorsoventral patterning in Xenopus: inhibition of ventral signals by direct binding of chordin to BMP-4. <i>Cell</i> 86:589–598. (How an organizer protein blocks BMP.)",
     "Fäßler PE, Sander K (1996). Hilde Mangold (1898–1924) and Spemann's organizer: achievement and tragedy. <i>Roux's Archives of Developmental Biology</i> 205:323–332. (Mangold's life and the transplant counts)",
     "Wolpert L (1969). Positional information and the spatial pattern of cellular differentiation. <i>Journal of Theoretical Biology</i> 25:1–47. (The French flag and positional information)",
     "Driever W, Nüsslein-Volhard C (1988). The bicoid protein determines position in the Drosophila embryo in a concentration-dependent manner. <i>Cell</i> 54:95–104. (More bicoid moves the boundary back: the head fold moves from about 35% to about 45% of egg length from the front)",
