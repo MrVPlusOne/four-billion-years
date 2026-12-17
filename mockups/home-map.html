@@ -1,0 +1,233 @@
+<!doctype html>
+<!-- Mock-ups of three ways to draw the 13 episodes on the home page. Open with
+     ?v=thread|spiral|arcs&lang=zh|en. Not part of the build. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --paper: #faf7f0; --card: #fff; --ink: #1f2328; --ink-soft: #3b4048; --muted: #7a7f87; --line: #e4ded1;
+    --act1: #7b5ea7; --act2: #2f6db5; --act3: #3d8b5a; --act4: #c97a1e; --accent: #c2562b;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, sans-serif;
+    --serif: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 40px; }
+  h2 { font-family: var(--serif); font-size: 15px; color: var(--accent); letter-spacing: .12em; font-weight: 400; margin: 0 0 6px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .t-title { font-family: var(--serif); font-weight: 700; fill: var(--ink); }
+  .t-line { fill: var(--muted); }
+  .t-num { font-family: var(--serif); font-weight: 700; fill: #fff; }
+  .later { opacity: .45; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-soft); margin-top: 10px; }
+  .legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+const q = new URLSearchParams(location.search);
+const V = q.get("v") || "thread";
+const L = q.get("lang") || "zh";
+document.documentElement.lang = L === "zh" ? "zh-CN" : "en";
+const EP = [
+  [1, "复制者", "Replicators", "没有设计师的设计", "Design with no designer", 1],
+  [2, "一锅沸腾的汤", "A Boiling Soup", "细胞里没有传送带", "No conveyor belts", 1],
+  [3, "你为什么要呼吸", "Why You Breathe", "膜上的质子电池", "A proton battery", 1],
+  [4, "信息", "Information", "从基因到蛋白的查表", "Gene to protein", 2],
+  [5, "蛋白质", "Proteins", "字符串折成机器", "A string that folds", 2],
+  [6, "细胞怎么计算", "How Cells Compute", "同一份基因，不同开关", "One genome, many switches", 2],
+  [7, "大合并", "The Great Merger", "细胞里住着细菌", "Bacteria inside you", 2],
+  [8, "性与遗传", "Sex and Heredity", "一颗皱豌豆", "A wrinkled pea", 3],
+  [9, "发育", "Development", "没有蓝图的身体", "No blueprint", 3],
+  [10, "身体", "Bodies", "绕过扩散的极限", "Beating diffusion", 3],
+  [11, "两台学习机", "Two Learning Machines", "神经与免疫", "Nerves and immunity", 4],
+  [12, "层级之间的冲突", "Conflict Between Levels", "病毒、癌症、衰老", "Viruses, cancer, ageing", 4],
+  [13, "用原语读懂今天", "Reading Today", "CRISPR、mRNA、AlphaFold", "CRISPR, mRNA, AlphaFold", 4],
+].map(([n, tz, te, lz, le, part]) => ({ n, title: L === "zh" ? tz : te, line: L === "zh" ? lz : le, part }));
+const DONE = new Set([1, 2]);
+const col = (p) => `var(--act${p})`;
+
+/** Small line drawings of each episode's signature object, in a 40×40 box centred on 0,0. */
+function icon(n, c = "#fff") {
+  const s = `fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"`;
+  const f = `fill="${c}"`;
+  switch (n) {
+    case 1: return `<g ${s}><circle cx="-6" cy="0" r="7"/><circle cx="7" cy="0" r="7" stroke-dasharray="3 2.5"/></g>`;
+    case 2: return `<g><circle cx="0" cy="0" r="12" ${s}/><circle cx="-4" cy="-3" r="1.8" ${f}/><circle cx="4" cy="2" r="1.8" ${f}/><circle cx="-2" cy="5" r="1.8" ${f}/><circle cx="5" cy="-5" r="1.8" ${f}/></g>`;
+    case 3: return `<g ${s}><circle cx="0" cy="0" r="3"/><path d="M0-3 C 4-12 10-8 9-3 M2.6 1.5 C 10 4 7 11 2 10 M-2.6 1.5 C-9 7-13 1-10-3"/></g>`;
+    case 4: return `<g>${["#3d8b5a", "#c2562b", "#b88a1e", "#2f6db5"].map((k, i) => `<rect x="${-13 + i * 6.8}" y="-5" width="5.6" height="10" rx="1.4" fill="${c === "#fff" ? "#fff" : k}" opacity="${c === "#fff" ? 0.55 + i * 0.15 : 1}"/>`).join("")}</g>`;
+    case 5: return `<path ${s} d="M-12 8 C-12-4 -2-12 4-6 S 2 6 8 4 S 12-8 6-11"/>`;
+    case 6: return `<g><rect x="-12" y="-6" width="24" height="12" rx="6" ${s}/><circle cx="5.5" cy="0" r="4" ${f}/></g>`;
+    case 7: return `<g ${s}><ellipse cx="0" cy="0" rx="13" ry="10"/><ellipse cx="3" cy="2" rx="5" ry="3"/></g>`;
+    case 8: return `<g ${s}><circle cx="0" cy="0" r="10"/><path d="M-6-3 C-2-6 2 0 6-4 M-6 4 C-2 1 2 7 6 3"/></g>`;
+    case 9: return `<g ${s}><ellipse cx="0" cy="0" rx="13" ry="8"/><path d="M-6-7.5 V7.5 M0-8 V8 M6-7.5 V7.5"/></g>`;
+    case 10: return `<path ${s} d="M0 12 V2 M0 2 L-8-6 M0 2 L8-6 M-8-6 L-12-12 M-8-6 L-4-12 M8-6 L4-12 M8-6 L12-12"/>`;
+    case 11: return `<g ${s}><path d="M0 12 V0 M0 0 L-8-9 M0 0 L8-9"/><path d="M-11-7 L-7-11 M11-7 L7-11"/></g>`;
+    case 12: return `<g ${s}><circle cx="0" cy="0" r="7"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = (k * Math.PI) / 4; return `<path d="M${(7 * Math.cos(a)).toFixed(1)} ${(7 * Math.sin(a)).toFixed(1)} L${(12 * Math.cos(a)).toFixed(1)} ${(12 * Math.sin(a)).toFixed(1)}"/>`; }).join("")}</g>`;
+    case 13: return `<g ${s}><circle cx="-7" cy="7" r="3.5"/><circle cx="7" cy="7" r="3.5"/><path d="M-4.5 4.5 L9-11 M4.5 4.5 L-9-11"/></g>`;
+  }
+}
+
+function station(e, x, y, r) {
+  const later = !DONE.has(e.n) && e.n > 2 ? "" : "";
+  return `<g class="${later}"><circle cx="${x}" cy="${y}" r="${r}" fill="${col(e.part)}"/><g transform="translate(${x},${y}) scale(${r / 22})">${icon(e.n)}</g></g>`;
+}
+
+// ---------- A. One thread: a strand that grows from a molecule to a body ----------
+function thread(w) {
+  const narrow = w < 600;
+  if (narrow) {
+    const H = 13 * 104 + 120;
+    let svg = `<svg viewBox="0 0 ${w} ${H}">`;
+    const x0 = w * 0.3;
+    const pts = EP.map((e, i) => [x0 + Math.sin(i * 0.9) * 26, 70 + i * 104]);
+    svg += helix(pts.map(([x, y]) => [x, y]), true);
+    svg += `<text x="${x0}" y="24" text-anchor="middle" class="t-line" font-size="12">${L === "zh" ? "约 40 亿年前 · 一个分子" : "4 billion years ago · one molecule"}</text>`;
+    EP.forEach((e, i) => {
+      const [x, y] = pts[i];
+      const r = 15 + i * 1.3;
+      svg += station(e, x, y, r);
+      svg += `<text x="${x0 + 52}" y="${y - 4}" class="t-title" font-size="17">${e.n} · ${e.title}</text><text x="${x0 + 52}" y="${y + 16}" class="t-line" font-size="12.5">${e.line}</text>`;
+    });
+    svg += `<text x="${x0}" y="${H - 12}" text-anchor="middle" class="t-line" font-size="12">${L === "zh" ? "今天 · 你" : "today · you"}</text></svg>`;
+    return svg;
+  }
+  const H = 330;
+  const x0 = 40, x1 = w - 40;
+  const pts = EP.map((e, i) => [x0 + (i / 12) * (x1 - x0), 150 + Math.sin(i * 0.85) * 34]);
+  let svg = `<svg viewBox="0 0 ${w} ${H}">`;
+  // Scale bands behind: the size of what each part is about.
+  const bands = L === "zh" ? ["分子", "膜和电池", "细胞里的机器", "细胞的合并", "身体", "学习与冲突", "今天"] : ["molecules", "membranes", "cell machinery", "merged cells", "bodies", "learning & conflict", "today"];
+  svg += helix(pts, false);
+  EP.forEach((e, i) => {
+    const [x, y] = pts[i];
+    const r = 14 + i * 1.6;
+    svg += station(e, x, y, r);
+    const up = i % 2 === 0;
+    const ty = up ? y - r - 34 : y + r + 24;
+    const anchor = i === 12 ? "end" : i === 0 ? "start" : "middle";
+    const tx = i === 12 ? x + r : i === 0 ? x - r : x;
+    svg += `<text x="${tx}" y="${ty}" text-anchor="${anchor}" class="t-title" font-size="15">${e.title}</text><text x="${tx}" y="${ty + 18}" text-anchor="${anchor}" class="t-line" font-size="11.5">${e.n} · ${e.line}</text>`;
+  });
+  svg += `<text x="${x0}" y="${H - 8}" class="t-line" font-size="12">${L === "zh" ? "← 约 40 亿年前，一个会复制自己的分子" : "← 4 billion years ago, a molecule that copies itself"}</text>`;
+  svg += `<text x="${x1}" y="${H - 8}" text-anchor="end" class="t-line" font-size="12">${L === "zh" ? "今天，读着这行字的你 →" : "today, you, reading this →"}</text>`;
+  void bands;
+  return svg + "</svg>";
+}
+
+/** A double strand through the stations, thin at the start and thicker towards the end. */
+function helix(pts, vertical) {
+  let a = "", b = "", rungs = "";
+  const seg = 40;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+    for (let k = 0; k < seg; k++) {
+      const t = k / seg, g = i + t;
+      const x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
+      const amp = 5 + g * 0.9;
+      const ph = g * Math.PI * 1.6;
+      const o1 = Math.sin(ph) * amp, o2 = -o1;
+      const p1 = vertical ? [x + o1, y] : [x, y + o1];
+      const p2 = vertical ? [x + o2, y] : [x, y + o2];
+      a += `${a ? "L" : "M"}${p1[0].toFixed(1)} ${p1[1].toFixed(1)} `;
+      b += `${b ? "L" : "M"}${p2[0].toFixed(1)} ${p2[1].toFixed(1)} `;
+      if (k % 8 === 0) rungs += `<path d="M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}" stroke="#c9c1b0" stroke-width="1.4"/>`;
+    }
+  }
+  return `${rungs}<path d="${a}" fill="none" stroke="#b9ae98" stroke-width="2.2"/><path d="${b}" fill="none" stroke="#d8cfbd" stroke-width="2.2"/>`;
+}
+
+// ---------- B. Spiral: zooming out from a molecule at the centre to you at the edge ----------
+function spiral(w) {
+  const S = Math.min(w, 760);
+  const cx = S / 2, cy = S / 2;
+  const R = S * 0.44;
+  let svg = `<svg viewBox="0 0 ${S} ${S + 10}">`;
+  const rings = L === "zh" ? ["分子", "膜", "细胞", "身体", "世界"] : ["molecule", "membrane", "cell", "body", "world"];
+  rings.forEach((name, k) => {
+    const r = R * ((k + 1) / rings.length);
+    svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e8e1d2" stroke-width="1" stroke-dasharray="2 5"/><text x="${cx}" y="${cy - r + 13}" text-anchor="middle" class="t-line" font-size="10.5" letter-spacing="2">${name}</text>`;
+  });
+  const pos = (i) => {
+    const t = (i + 0.6) / 13.6;
+    const ang = -Math.PI / 2 + t * Math.PI * 3.1;
+    const r = R * (0.1 + 0.9 * t);
+    return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, ang];
+  };
+  let d = "";
+  for (let k = 0; k <= 400; k++) {
+    const i = (k / 400) * 12.4 - 0.3;
+    const [x, y] = pos(i);
+    d += `${k ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)} `;
+  }
+  svg += `<path d="${d}" fill="none" stroke="#cfc5b1" stroke-width="${S < 500 ? 5 : 8}" stroke-linecap="round"/>`;
+  const small = S < 500;
+  EP.forEach((e, i) => {
+    const [x, y, ang] = pos(i);
+    const r = (small ? 11 : 15) + i * (small ? 0.6 : 1.1);
+    svg += station(e, x, y, r);
+    const out = [Math.cos(ang), Math.sin(ang)];
+    const tx = x + out[0] * (r + 8), ty = y + out[1] * (r + 8);
+    const anchor = out[0] > 0.3 ? "start" : out[0] < -0.3 ? "end" : "middle";
+    const dy = out[1] > 0.3 ? 12 : out[1] < -0.3 ? -4 : 4;
+    svg += `<text x="${tx}" y="${ty + dy}" text-anchor="${anchor}" class="t-title" font-size="${small ? 11.5 : 14}">${e.title}</text>`;
+  });
+  svg += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" class="t-line" font-size="${small ? 9 : 11}">${L === "zh" ? "40 亿年前" : "4 bn years ago"}</text>`;
+  return svg + "</svg>";
+}
+
+// ---------- C. Arcs: the episodes in a row, with arcs for the threads that tie them together ----------
+const THREADS = [
+  { zh: "复制者和选择", en: "Replicators and selection", c: "#c2562b", links: [[1, 4], [1, 5], [1, 8], [1, 11], [1, 13]] },
+  { zh: "搭便车与层级", en: "Free riders and levels", c: "#7b5ea7", links: [[1, 2], [2, 7], [7, 8], [2, 12], [11, 12]] },
+  { zh: "扩散的极限", en: "The diffusion limit", c: "#2f6db5", links: [[2, 6], [2, 9], [2, 10]] },
+  { zh: "膜上的电池", en: "The membrane battery", c: "#b88a1e", links: [[2, 3], [3, 7], [3, 10], [3, 11]] },
+  { zh: "信息、形状和开关", en: "Information, shape, switches", c: "#3d8b5a", links: [[4, 5], [5, 8], [6, 9], [4, 12], [4, 13], [6, 13]] },
+];
+function arcs(w) {
+  const narrow = w < 600;
+  if (narrow) {
+    // Vertical: stations down the left, arcs bulging to the right.
+    const H = 13 * 64 + 40;
+    const x = 28;
+    const Y = (n) => 30 + (n - 1) * 64;
+    let svg = `<svg viewBox="0 0 ${w} ${H}">`;
+    THREADS.forEach((th, k) => th.links.forEach(([a, b]) => {
+      const y1 = Y(a), y2 = Y(b), bulge = Math.min(w - 60, 26 + (b - a) * 22) ;
+      svg += `<path d="M${x} ${y1} C ${x + bulge} ${y1}, ${x + bulge} ${y2}, ${x} ${y2}" fill="none" stroke="${th.c}" stroke-width="2" opacity=".55"/>`;
+    }));
+    svg += `<path d="M${x} ${Y(1)} V${Y(13)}" stroke="var(--ink)" stroke-width="3"/>`;
+    EP.forEach((e) => {
+      svg += station(e, x, Y(e.n), 14);
+      svg += `<rect x="${x + 22}" y="${Y(e.n) - 14}" width="${w - x - 30}" height="30" fill="var(--paper)" opacity=".86" rx="6"/><text x="${x + 28}" y="${Y(e.n) - 1}" class="t-title" font-size="15">${e.n} · ${e.title}</text><text x="${x + 28}" y="${Y(e.n) + 13}" class="t-line" font-size="11">${e.line}</text>`;
+    });
+    return svg + "</svg>";
+  }
+  const H = 410;
+  const x0 = 46, x1 = w - 46, base = 250;
+  const X = (n) => x0 + ((n - 1) / 12) * (x1 - x0);
+  let svg = `<svg viewBox="0 0 ${w} ${H}">`;
+  THREADS.forEach((th) => th.links.forEach(([a, b]) => {
+    const xa = X(a), xb = X(b), hgt = 26 + (b - a) * 17;
+    svg += `<path d="M${xa} ${base} C ${xa} ${base - hgt * 1.33}, ${xb} ${base - hgt * 1.33}, ${xb} ${base}" fill="none" stroke="${th.c}" stroke-width="2.4" opacity=".6"/>`;
+  }));
+  svg += `<path d="M${X(1)} ${base} H${X(13)}" stroke="var(--ink)" stroke-width="3"/>`;
+  EP.forEach((e) => {
+    const r = 17;
+    svg += station(e, X(e.n), base, r);
+    const ly = base + (e.n % 2 ? 42 : 70);
+    svg += `<path d="M${X(e.n)} ${base + 18} V${ly - 14}" stroke="#d8cfbd"/><text x="${X(e.n)}" y="${ly}" text-anchor="middle" class="t-title" font-size="13.5">${e.title}</text><text x="${X(e.n)}" y="${ly + 16}" text-anchor="middle" class="t-line" font-size="11">${e.n}</text>`;
+  });
+  return svg + "</svg>";
+}
+
+const w = Math.min(1000, document.getElementById("m").clientWidth);
+const head = { thread: ["一条线", "One thread"], spiral: ["从一个分子，转到你", "From one molecule out to you"], arcs: ["环环相扣", "How the episodes connect"] }[V];
+let html = `<h2>${L === "zh" ? head[0] : head[1]}</h2>` + (V === "thread" ? thread(w) : V === "spiral" ? spiral(w) : arcs(w));
+if (V === "arcs") html += `<div class="legend">${THREADS.map((t) => `<span><i style="background:${t.c}"></i>${L === "zh" ? t.zh : t.en}</span>`).join("")}</div>`;
+document.getElementById("m").innerHTML = html;
+</script>
+</body>
+</html>
