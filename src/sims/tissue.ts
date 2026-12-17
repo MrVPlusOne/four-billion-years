@@ -6,13 +6,14 @@ import { tr } from "../i18n";
 const MU = 0.005;
 const YEARS_PER_S = 3;
 const MAX_YEARS = 90;
-const COLORS = [mix(C.ok, C.water, 0.81), mix(C.energy, C.paper, 0.5), mix(C.selfish, C.energy, 0.55), C.selfish, mix(C.selfish, C.ink, 0.44)];
+const COLORS = [C.ok, C.energy, C.selfish, C.selfish, C.selfish];
 const PIPS = [[], [[0, 0]], [[-1, -1], [1, 1]], [[-1, 1], [0, -1], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]]];
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.6, 470, () => draw(), 1.19);
+  const tiles = cellTiles();
   const ctl = row(host);
   const fresh = () => s.w < NARROW ? makeTissue(30, 30) : makeTissue(48, 24);
   let tissue = fresh();
@@ -39,15 +40,9 @@ export function mount(el: HTMLElement): void {
     draw();
   }
 
-  function square(x: number, y: number, size: number, hits: number) {
-    const c = s.ctx;
-    c.fillStyle = COLORS[hits];
-    c.fillRect(x + 0.4, y + 0.4, size - 0.8, size - 0.8);
-    const d = Math.max(1, size * 0.16);
-    c.fillStyle = hits > 2 ? C.card : C.inkSoft;
-    for (const p of PIPS[hits]) {
-      c.fillRect(x + size * (0.5 + p[0] * 0.19) - d / 2, y + size * (0.5 + p[1] * 0.19) - d / 2, d, d);
-    }
+  function square(x: number, y: number, size: number, hits: number, i = 0) {
+    const variant = (i * 37 + Math.floor(i / 5) * 13) % 7;
+    s.ctx.drawImage(tiles, variant * 48, hits * 48, 48, 48, x, y, size, size);
   }
 
   function draw() {
@@ -65,7 +60,7 @@ export function mount(el: HTMLElement): void {
     for (let i = 0; i < t.hits.length; i++) {
       const x = gx + (i % t.cols) * size;
       const y = gy + Math.floor(i / t.cols) * size;
-      square(x, y, size, t.hits[i]);
+      square(x, y, size, t.hits[i], i);
       const f = t.flash[i];
       if (!f) continue;
       c.globalAlpha = Math.min(1, Math.abs(f) * 2.5);
@@ -117,4 +112,51 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   draw();
+}
+
+// A small atlas keeps each cell's contour and lighting stable as mutations
+// spread. The dark central disc carries the count even in greyscale.
+function cellTiles(): HTMLCanvasElement {
+  const tiles = document.createElement("canvas");
+  tiles.width = 7 * 48;
+  tiles.height = COLORS.length * 48;
+  const c = tiles.getContext("2d")!;
+  COLORS.forEach((color, hits) => {
+    for (let j = 0; j < 7; j++) {
+      c.setTransform(1, 0, 0, 1, 24 + j * 48, 24 + hits * 48);
+      const a = 6 * Math.sin(9 * j);
+      const b = 5 * Math.cos(11 * j);
+      const fill = c.createRadialGradient(-9, -10, 1, -4, -5, 30);
+      fill.addColorStop(0, mix(color, C.card, hits < 2 ? 0.8 : 0.45));
+      fill.addColorStop(0.74, [mix(C.ok, C.water, 0.59), mix(C.energy, C.paper, 0.47),
+        mix(C.selfish, C.energy, 0.65), C.selfish, mix(C.selfish, C.ink, 0.42)][hits]);
+      fill.addColorStop(1, mix(color, C.ink, hits < 3 ? 0.08 : 0.4));
+      c.fillStyle = mix(color, C.paper, 0.58);
+      c.fillRect(-24, -24, 48, 48);
+      c.beginPath();
+      c.moveTo(-21, -14 + a);
+      c.quadraticCurveTo(-20, -24, -6 + b, -22);
+      c.bezierCurveTo(8, -21, 22, -25, 22, -8 - a);
+      c.quadraticCurveTo(25, 19, 14 - b, 21);
+      c.bezierCurveTo(-19, 25, -24, 21, -21, -14 + a);
+      c.fillStyle = fill;
+      c.fill();
+      c.lineWidth = 1.6;
+      c.strokeStyle = mix(color, C.ink, 0.36);
+      c.stroke();
+      c.translate(a * 0.6, b * 0.5);
+      c.beginPath();
+      c.ellipse(0, 0, hits ? 15.6 : 9.5, hits ? 15.6 : 8, j, 0, Math.PI * 2);
+      c.fillStyle = [mix(C.ok, C.water, 0.3), mix(C.energy, C.card, 0.39),
+        mix(C.selfish, C.energy, 0.63), mix(C.selfish, C.ink, 0.22), mix(C.selfish, C.ink, 0.67)][hits];
+      c.fill();
+      c.fillStyle = hits > 2 ? C.card : C.inkSoft;
+      for (const [px, py] of PIPS[hits]) {
+        c.beginPath();
+        c.arc(px * 6.6, py * 6.6, hits === 1 ? 5 : 4.1, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+  });
+  return tiles;
 }

@@ -72,7 +72,17 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
     const [bx, by] = pts[MAIN];
     const br = radius(MAIN) + 7;
     const next = vertical ? `M${tx} ${ty} Q${bx} ${ty + 36} ${bx} ${by - br}` : `M${tx} ${ty} Q${bx - 34} ${ty} ${bx - br * 0.7} ${by + br * 0.7}`;
-    let svg = strand(pts.slice(0, MAIN), vertical, compact);
+    // The two layouts can coexist in the DOM. Keep their paint servers distinct.
+    const id = `bead-${finale ? "end" : "home"}-${vertical ? "tall" : "wide"}`;
+    let svg = `<defs>
+      <radialGradient id="${id}" cx=".36" cy=".27" r=".76">
+        <stop stop-color="white" stop-opacity=".25"/>
+        <stop offset=".55" stop-color="white" stop-opacity="0"/>
+        <stop offset=".9" stop-color="var(--ink)" stop-opacity=".27"/>
+        <stop offset="1" stop-color="var(--ink)" stop-opacity=".54"/>
+      </radialGradient>
+    </defs>`;
+    svg += strand(pts.slice(0, MAIN), vertical, compact);
     svg += `<path class="cmap-future" d="${next}"/><circle class="cmap-bonus-ring" cx="${bx}" cy="${by}" r="${br}"/>`;
     for (const th of THREADS) {
       for (const [a, b] of th.links) {
@@ -131,7 +141,11 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
       const bead = `<g transform="translate(${x} ${y})">
         <circle class="cmap-halo" r="${r + 3}" fill="none" stroke="var(--act${p.act})"/>
         <circle class="cmap-bead" r="${r}" fill="var(--act${p.act})"/>
-        <g transform="scale(${(r / 21).toFixed(3)})" pointer-events="none">${icon(p.number)}</g>
+        <circle r="${r - 0.75}" fill="url(#${id})" pointer-events="none"/>
+        <g transform="scale(${(r / 21).toFixed(3)})" pointer-events="none">
+          <path d="M-16-8 Q-11-19 2-18" stroke="white" stroke-opacity=".58" fill="none" stroke-linecap="round" stroke-width="1.5"/>
+          ${icon(p.number)}
+        </g>
         ${done.has(p.number) ? `<g transform="translate(${r * 0.75} ${r * 0.75})"><circle r="8" fill="var(--paper)"/><path d="M-4 0l3 3 5-6" stroke="var(--ink)" stroke-width="2" fill="none"/></g>` : ""}
       </g>`;
       const inner = `<g class="cmap-st cmap-${state}" data-n="${p.number}">${bead}${label}</g>`;
@@ -183,25 +197,33 @@ function wrap(text: string, maxW: number, size: number): string[] {
   return Array.from({ length: Math.ceil(chars.length / per) }, (_, k) => chars.slice(k * per, (k + 1) * per).join(""));
 }
 
-/** Double helix with a darker near edge and a pale far edge. */
+/** In each half turn one backbone comes forward, passing over the other.
+ * The rungs widen towards the middle of the turn, then turn edge on. */
 function strand(pts: Point[], vertical: boolean, compact: boolean): string {
   let svg = "";
   for (let i = 1; i < pts.length; i++) {
     const [x, y] = pts[i - 1];
     const [dx, dy] = [pts[i][0] - x, pts[i][1] - y];
-    const height = compact ? 5 : 7 + i * 0.48;
+    const height = compact ? 5 : (vertical ? 10 : 9) + i * 0.42;
     const point = (t: number, d: number) => `${(x + dx * t + (vertical ? d : 0)).toFixed(1)} ${(y + dy * t + (vertical ? 0 : d)).toFixed(1)}`;
+    // Bring the widest part of each turn out from under the bead.
+    const curve = (side: number) => {
+      const d = height * side;
+      return `M${point(0, 0)} C${point(0.21, d * 3.45)},${point(0.79, -d * 3.45)},${point(1, 0)}`;
+    };
     let rungs = "";
-    for (let j = 1; j < 12; j++) {
-      const t = j / 12;
-      const d = Math.sin(t * 2 * Math.PI) * height;
-      rungs += `M${point(t, d)}L${point(t, -d)}`;
+    const count = compact ? 8 : vertical ? 16 : 12;
+    for (let j = 1; j < count; j++) {
+      const t = j / count;
+      const d = 10.35 * t * (1 - t) * (1 - 2 * t) * height;
+      const u = t * (0.63 + t * (1.11 - 0.74 * t));
+      rungs += `M${point(u, d)}L${point(u, -d)}`;
     }
-    svg += `<path class="cmap-rung" d="${rungs}"/>`;
-    for (const side of [-1, 1]) {
-      const d = height * side * 1.32;
-      svg += `<path class="cmap-strand${side === 1 ? "" : " cmap-strand2"}" d="M${point(0, 0)}C${point(0.18, d)},${point(0.32, d)},${point(0.5, 0)} S${point(0.82, -d)},${point(1, 0)}"/>`;
-    }
+    const front = i % 2 ? 1 : -1;
+    svg += `<g class="cmap-coil" data-join="${i + 1}" style="color:var(--act${PLAN[i - 1].act})">
+      <path class="cmap-far" d="${curve(-front)}"/><path class="cmap-rung" d="${rungs}"/>
+      <path class="cmap-near" d="${curve(front)}"/><path class="cmap-sheen" d="${curve(front)}"/>
+    </g>`;
   }
   return svg;
 }

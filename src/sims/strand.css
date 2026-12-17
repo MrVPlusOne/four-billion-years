@@ -5,8 +5,21 @@
 .cmap .cmap-halo { stroke-width: 1; opacity: .28; }
 .cmap .sel .cmap-halo, .cmap .linked .cmap-halo { opacity: 1; stroke-width: 2; }
 .cmap .sel .cmap-bead { stroke-width: 2.5; }
-.cmap .cmap-strand { stroke: var(--ink-soft); opacity: .74; stroke-width: 2.5; }
-.cmap .cmap-strand2, .cmap .cmap-rung { stroke: var(--dead); }
+.cmap-coil { fill: none; stroke: currentColor; stroke-linecap: round; }
+.cmap-coil .cmap-rung { stroke: currentColor; opacity: .36; stroke-width: 1.6; }
+.cmap-far { stroke-width: 3; opacity: .42; }
+.cmap-near { stroke-width: 4; opacity: .85; }
+.cmap-sheen { stroke-width: 1; stroke: white; opacity: .6; }
+.cmap .cmap-link .cmap-halo { transition: stroke-width .25s, opacity .25s; }
+.cmap .sel .cmap-halo { stroke-width: 4; }
+@keyframes strand-arrival {
+  from { stroke-width: 2; opacity: .9; }
+  45% { stroke-width: 7; opacity: .44; }
+  to { stroke-width: 1; opacity: .28; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .strand-finale .lit .cmap-halo { animation: strand-arrival .65s ease-out; }
+}
 .cmap .cmap-arc { stroke-width: 2; }
 .cmap .cmap-tick { stroke: var(--dead); }
 .home-map .cmap.has-sel .cmap-st:not(.sel):not(.linked) { opacity: .72; }
@@ -24,7 +37,8 @@
 .strand-finale .cmap-st { cursor: default; }
 .strand-finale .cmap-tall .cmap-title { font: 600 13px var(--sans); }
 .strand-finale .cmap-arc.on { opacity: .55; stroke-width: 1.5; }
-.strand-finale .cmap-st:not(.lit) { opacity: .25; }
+.strand-finale .cmap-coil { transition: opacity .44s; }
+.strand-finale :is(.cmap-st, .cmap-coil):not(.lit) { opacity: .25; }
 .strand-finale .cmap:not(.reached) :is(.cmap-future, .cmap-bonus-ring) { opacity: .12; }
 @media (max-width: 795px) {
   .cmap .cmap-wide { display: none !important; }
@@ -33,5 +47,5 @@
   .cmap .cmap-tall { margin-inline: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cmap .cmap-st, .cmap .cmap-bead, .cmap .cmap-arc { transition: none; }
+  .cmap .cmap-coil, .cmap .cmap-st, .cmap .cmap-bead, .cmap .cmap-arc, .cmap .cmap-link .cmap-halo { transition: none; }
 }

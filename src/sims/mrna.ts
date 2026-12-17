@@ -1,6 +1,7 @@
 // One cell over ten illustrative days. Positions are a function of time, so
 // dragging backwards retraces the same messages and their protein products.
-import { C, NARROW, animate, button, circle, easeInOut, label, playButton, readout, row, slider, stage, stepDots, stepText } from "./lib";
+import { C, NARROW, animate, button, circle, easeInOut, label, mix, playButton, readout, row, slider, stage, stepDots, stepText } from "./lib";
+import { helix, membrane, vesicle, volume } from "./cell-illustration";
 import { tr } from "../i18n";
 
 const DAYS = 10;
@@ -15,6 +16,9 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.61, 445, () => draw(), 1.03);
+  const cytoplasm = volume(s.ctx, C.card, mix(C.membrane, C.water, 0.69));
+  const nucleus = volume(s.ctx, C.water, mix(C.machine, C.water, 0.36));
+  const particle = volume(s.ctx, C.card, mix(C.membrane, C.water, 0.55));
   const ctl = row(host);
   let day = 0;
   const play = playButton(ctl, false, (running) => {
@@ -64,27 +68,53 @@ export function mount(el: HTMLElement): void {
 
     // The membrane cups the incoming bubble, then pinches off behind it.
     const pocket = easeInOut((day - 0.42) / 0.4) * (1 - easeInOut((day - 0.84) / 0.25));
+    c.save();
+    c.translate(cx, cy);
+    c.scale(r, r);
+    const radiusAt = (a: number) => 1 + 0.019 * Math.sin(5 * a + day) + 0.009 * Math.sin(11 * a - day)
+      - 0.27 * pocket * Math.exp(-((a - ENTRY) ** 2) * 15);
     c.beginPath();
     for (let i = 0; i <= 120; i++) {
       const a = Math.PI * (i / 60 - 1);
-      const radius = r * (1 - 0.27 * pocket * Math.exp(-((a - ENTRY) ** 2) * 15));
-      c.lineTo(cx + radius * Math.cos(a), cy + radius * Math.sin(a) * 0.88);
+      const radius = radiusAt(a);
+      c.lineTo(radius * Math.cos(a), radius * Math.sin(a) * 0.88);
     }
     c.closePath();
-    c.fillStyle = C.water;
+    c.fillStyle = cytoplasm;
     c.fill();
-    c.lineWidth = 4;
-    c.strokeStyle = C.membrane;
-    c.stroke();
+    membrane(c, r);
+    c.clip();
+    // Quiet texture at the periphery leaves a clear lane for each message.
+    c.fillStyle = "rgba(47,109,181,.13)";
+    c.beginPath();
+    for (let i = 0; i < 115; i++) {
+      const a = i * 2.4;
+      const d = 0.4 + i * 0.005;
+      const x = Math.cos(a) * d;
+      const y = Math.sin(a) * d * 0.88;
+      const size = 0.004 + i % 4 * 0.003;
+      c.moveTo(x + size, y);
+      c.arc(x, y, size, 0, Math.PI * 2);
+    }
+    c.fill();
+    c.lineWidth = 0.021;
+    c.strokeStyle = "rgba(47,109,181,.25)";
+    for (let k = 0; k < 4; k++) {
+      c.beginPath();
+      c.ellipse(-0.21, 0, 0.43 + 0.052 * k, 0.41 + 0.047 * k, 0, 2.72 + 0.11 * k, 4.72 - 0.25 * k);
+      c.stroke();
+    }
+    c.restore();
     const nx = cx - 0.21 * r;
     const nr = r * 0.37;
-    circle(c, nx, cy, nr);
-    c.fillStyle = C.card;
-    c.fill();
+    vesicle(c, nx, cy, nr, nucleus);
     c.strokeStyle = C.machine;
-    c.lineWidth = 2;
+    c.lineWidth = 1.5;
+    c.setLineDash([3, 5]);
+    circle(c, nx, cy, nr - 3);
     c.stroke();
-    for (let i = -1; i <= 1; i++) wave(c, nx - nr * 0.55, cy - 10 + i * 7, nr * 1.1);
+    c.setLineDash([]);
+    helix(c, nx - nr * 0.73, cy - 7, nr * 1.46, Math.max(4, nr * 0.15), C.inkSoft);
     label(c, "DNA", nx, cy + 13, { weight: 600, align: "center", halo: false });
     label(c, tr("细胞核", "Nucleus"), nx, cy + nr + 14, { align: "center", halo: false });
 
@@ -100,12 +130,7 @@ export function mount(el: HTMLElement): void {
         circle(c, x, y, 0.23 * r);
         c.stroke();
       }
-      circle(c, x, y, 0.175 * r);
-      c.fillStyle = C.card;
-      c.fill();
-      c.strokeStyle = C.machine;
-      c.lineWidth = 2;
-      c.stroke();
+      vesicle(c, x, y, 0.175 * r, particle);
       for (let j = -1; j <= 1; j++) wave(c, x - r * 0.102, y + j * r * 0.067, r * 0.204);
       c.globalAlpha = 1;
     }
@@ -129,8 +154,9 @@ export function mount(el: HTMLElement): void {
           if (made > m.gone || made > day) break;
           const t = easeInOut((day - made) / 0.69);
           const angle = m.angle + (j - 2) * 0.245;
-          const tx = cx + r * Math.cos(angle);
-          const ty = cy + r * 0.88 * Math.sin(angle);
+          const rim = r * radiusAt(angle);
+          const tx = cx + rim * Math.cos(angle);
+          const ty = cy + rim * 0.88 * Math.sin(angle);
           spike(c, x + (tx - x) * t, y + (ty - y) * t, angle, 0.5 + t * 0.5);
         }
       }
@@ -141,15 +167,13 @@ export function mount(el: HTMLElement): void {
       const y = cy + (0.72 - t * 0.41) * r;
       const size = r * 0.206;
       c.globalAlpha = t;
-      circle(c, x, y, size);
-      c.fillStyle = C.water;
-      c.fill();
-      c.strokeStyle = C.membrane;
-      c.lineWidth = 3;
-      c.stroke();
-      circle(c, x + size * 0.12, y, size * 0.56);
+      vesicle(c, x, y, size, cytoplasm);
+      // A lobed nucleus distinguishes the second cell from a cargo bubble.
       c.fillStyle = C.machine;
-      c.fill();
+      for (let k = -1; k < 2; k++) {
+        circle(c, x + size * (0.23 - k * k * 0.33), y + size * 0.35 * k, size * 0.32);
+        c.fill();
+      }
       label(c, tr("免疫细胞", "Immune cell"), Math.min(x, w - 50), y + size + 19, { align: "center", weight: 600 });
       c.globalAlpha = 1;
     }
@@ -178,13 +202,20 @@ function wave(c: CanvasRenderingContext2D, x: number, y: number, length: number)
   c.stroke();
 }
 
+// Lobes straddle the message, leaving the strand visible in the cleft.
+const lobes = new Path2D("M-10-2Q-12-8-7-8Q-3-14 2-10Q8-11 8-6Q12-5 9-2Z M-8 2Q-11 6-6 8Q-4 11 2 9Q8 10 8 5L7 2Z");
+const folds = new Path2D("M-8-5Q-5-9-2-6L0-4 M2-8Q5-9 6-6 M-5 5Q0 8 4 5");
 function ribosome(c: CanvasRenderingContext2D, x: number, y: number) {
+  c.save();
+  c.translate(x, y);
   c.fillStyle = C.machine;
-  for (const side of [-1, 1]) {
-    c.beginPath();
-    c.ellipse(x, y + side * 5, 8 + side, 4 + side * 0.5, 0, 0, Math.PI * 2);
-    c.fill();
-  }
+  c.fill(lobes);
+  c.strokeStyle = C.inkSoft;
+  c.lineWidth = 1.1;
+  c.stroke(lobes);
+  c.strokeStyle = C.water;
+  c.stroke(folds);
+  c.restore();
 }
 
 function spike(c: CanvasRenderingContext2D, x: number, y: number, angle: number, size: number) {
@@ -197,6 +228,10 @@ function spike(c: CanvasRenderingContext2D, x: number, y: number, angle: number,
   for (const d of [-1, 0, 1]) {
     circle(c, d * 4, -13 - (d === 0 ? 2 : 0), 3.2);
     c.fill();
+    c.fillStyle = "rgba(255,255,255,.55)";
+    circle(c, d * 4 - 0.8, -14 - (d === 0 ? 2 : 0), 1);
+    c.fill();
+    c.fillStyle = C.ok;
   }
   c.restore();
 }
