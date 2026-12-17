@@ -7,6 +7,17 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host,0.42,320,draw,1.06);
   const ctl=row(host), play=playButton(ctl);
+  const rim = mix(C.membrane, C.machine, 0.6);
+  const shell = s.ctx.createLinearGradient(0, -1, 0, 1);
+  shell.addColorStop(0, mix(C.membrane, C.water, 0.72));
+  shell.addColorStop(0.12, C.card); shell.addColorStop(0.58, C.water);
+  shell.addColorStop(1, mix(C.membrane, C.water, 0.64));
+  const reporters = [C.membrane, C.energy].map(color => {
+    const g = s.ctx.createRadialGradient(-0.3, -0.4, 0, 0, 0, 1);
+    g.addColorStop(0, mix(C.card, color, 0.45)); g.addColorStop(0.6, color);
+    g.addColorStop(1, mix(color, C.ink, 0.27));
+    return g;
+  });
   let varied=false, active=-1, colour=0, birth=true, wait=0;
   let cells: Cell[]=[];
   const weight = (c: Cell) => 2*c.capacity+c.counts[0]+c.counts[1];
@@ -42,22 +53,27 @@ export function mount(el: HTMLElement): void {
       const x = 6 + (i % cols + 0.5) * cw, y = 34 + (Math.floor(i / cols) + 0.5) * ch;
       const rw = cw - 12, rh = Math.min(ch - 12, 84);
       ctx.beginPath(); ctx.roundRect(x - rw / 2, y - rh / 2, rw, rh, rh / 2);
-      ctx.fillStyle = C.card; ctx.fill();
-      ctx.strokeStyle = i === active ? C.ink : mix(C.water, C.machine, 0.6);
+      ctx.save(); ctx.translate(x, y); ctx.scale(1, rh / 2);
+      ctx.fillStyle = shell; ctx.fill(); ctx.restore();
+      ctx.strokeStyle = i === active ? C.ink : rim;
       ctx.lineWidth = i === active ? 2.5 : 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(x - rw / 2 + 3, y - rh / 2 + 3, rw - 6, rh - 6, rh / 2 - 3);
+      ctx.strokeStyle = C.card; ctx.lineWidth = 1.4; ctx.stroke();
       label(ctx, String(i + 1), x, y - rh / 2 + 12, { align: "center", weight: 600, halo: false });
       // Slots fill outwards. Adding a molecule leaves all the others in place.
       for (const k of [0, 1]) {
         const count = c.counts[k], current = i === active && k === colour;
         const slots = count + (current && !birth ? 1 : 0);
-        const color = k ? C.energy : C.membrane;
         const dx = Math.min(12, (rw / 2 - 24) / Math.max(3, Math.ceil(slots / 3)));
         const r = Math.min(4.2, dx * 0.38, (rh - 23) / 8);
         for (let j = 0; j < slots; j++) {
           const px = x + (k ? 1 : -1) * (12 + Math.floor(j / 3) * dx);
           const py = y + 6 + (j % 3 - 1) * r * 2.5;
           circle(ctx, px, py, r);
-          if (j < count) { ctx.fillStyle = color; ctx.fill(); }
+          if (j < count) {
+            ctx.save(); ctx.translate(px, py); ctx.scale(r, r);
+            ctx.fillStyle = reporters[k]; ctx.fill(); ctx.restore();
+          }
           if (current && j === slots - 1) {
             ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.stroke();
             if (!birth) {

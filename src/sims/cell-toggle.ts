@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { animate, button, C, circle, label, lineChart, playButton, randn, readout, row, segmented, stage } from "./lib";
+import { animate, button, C, circle, label, lineChart, mix, playButton, randn, readout, row, segmented, stage } from "./lib";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -35,6 +35,14 @@ export function mount(el: HTMLElement): void {
     }
     if (pulse) pulse--;
   }
+  // Each dial is a concentration. Keep its circular area proportional to
+  // the reading and let a pulse travel along the active inhibitory link.
+  const pools = [C.membrane, C.selfish].map(color => {
+    const g = s.ctx.createRadialGradient(-0.3, -0.45, 0, 0, 0, 1);
+    g.addColorStop(0, mix(color, C.card, 0.64)); g.addColorStop(0.66, color);
+    g.addColorStop(1, mix(color, C.ink, 0.32));
+    return g;
+  });
   let previous = "";
   function draw() {
     const { ctx, w, h } = s;
@@ -55,11 +63,21 @@ export function mount(el: HTMLElement): void {
       ctx.beginPath(); ctx.moveTo(x + dir * 33, py); ctx.lineTo(end, py);
       ctx.moveTo(end, py - 7); ctx.lineTo(end, py + 7); ctx.stroke();
       ctx.globalAlpha = 1;
+      if (pulse && target === name) {
+        const u = 1 - pulse / 90;
+        circle(ctx, x + dir * 33 + (end - x - dir * 33) * u, py, 4);
+        ctx.fillStyle = colour; ctx.fill();
+        ctx.strokeStyle = C.card; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.strokeStyle = colour;
+      }
       circle(ctx, x, y, 24);
       ctx.fillStyle = C.card; ctx.fill();
       ctx.lineWidth = 2; ctx.stroke();
-      circle(ctx, x, y, 21 * Math.sqrt(v));
-      ctx.fillStyle = colour; ctx.fill();
+      const radius = 21 * Math.sqrt(v);
+      if (radius > 0) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(radius, radius);
+        circle(ctx, 0, 0, 1); ctx.fillStyle = pools[dir < 0 ? 1 : 0]; ctx.fill(); ctx.restore();
+      }
       if (pulse && target === name) {
         circle(ctx, x, y, 29); ctx.stroke();
       }
