@@ -58,7 +58,7 @@ ${bet(
     { label: "About half", reply: "Two versions, half each, sounds fair. But…" },
   ],
   `<p>About a quarter. Make some peas yourself:</p>
-${sim("peas", "Each plant carries two copies (R: working; r: broken), and for every pea each plant gives one copy at random. Make them one at a time first to see the draw happen, then fast-forward.")}
+${sim("peas", "Each plant gives a random copy, working (R) or broken (r). The colours mark seed shape here, so look for the two copies a wrinkled pea receives.")}
 <p>Each plant has one R and one r, and whether it gives R or r is a coin toss. The chance that both give r is a half times a half, a quarter; in the other three quarters there is at least one R, and the seed is round. You don't need to memorize "3 : 1": two copies and one given at random, and out it comes.</p>
 <p>Mendel published these results in 1866. Almost nobody understood what they meant. More than thirty years later, in 1900, three botanists rediscovered them at almost the same time; Mendel had been dead for sixteen years.</p>`,
 )}

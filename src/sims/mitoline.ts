@@ -2,11 +2,11 @@
 import { NARROW, Stage, animate, button, C, circle, easeInOut as ease, label, legend, lineChart, mix, playButton, readout, row, segmented, stage, stepDots, stepText } from "./lib";
 import { tr } from "../i18n";
 import { CELLS, Mode, MitoWorld, PER_CELL, fitness, makeMitoWorld, meanFitness, mitoGeneration, totalSelfish } from "./mitoline-model";
-import { COL, capsulePath, lerp } from "./cell-kit";
+import { capsulePath, lerp } from "./cell-kit";
 import { hostSurface } from "./symbiosis-art";
 
-const WEAK = mix(COL.host, C.dead, 0.32);
-const SICK = mix(COL.host, C.dead, 0.58);
+const WEAK = mix(C.paper, C.dead, 0.32);
+const SICK = mix(C.paper, C.dead, 0.58);
 const GREEN = C.ok;
 const RED = C.selfish;
 const COLS = 6;
@@ -105,7 +105,7 @@ export function mount(el: HTMLElement): void {
         const y = 8 + (Math.floor(i / COLS) + 0.5) * ch;
         const r = rad * (0.85 + 0.15 * appear);
         drawCell(ctx, { x, y, r }, mitos, both);
-        if (i === 0 && w.generation === 1) outline(ctx, { x, y, r }, COL.food);
+        if (i === 0 && w.generation === 1) outline(ctx, { x, y, r }, C.energy);
       });
       ctx.globalAlpha = 1;
     }
@@ -176,7 +176,7 @@ function drawBirth(s: Stage, birth: Birth, time: number, pull: number, target: C
   ctx.setLineDash([4, 5]);
   ctx.lineWidth = 1.5;
   for (const parent of both ? [mom, dad] : [mom]) {
-    ctx.strokeStyle = parent === mom ? COL.hostEdge : paternal;
+    ctx.strokeStyle = parent === mom ? C.membrane : paternal;
     ctx.beginPath();
     ctx.moveTo(parent.x, parent.y);
     ctx.lineTo(mid, height * 0.73);
@@ -184,14 +184,14 @@ function drawBirth(s: Stage, birth: Birth, time: number, pull: number, target: C
   }
   ctx.setLineDash([]);
   drawCell(ctx, mom, mother, false);
-  outline(ctx, mom, COL.hostEdge);
+  outline(ctx, mom, C.membrane);
   if (!both) ctx.globalAlpha *= 1 - 0.55 * ease(time);
   drawCell(ctx, dad, father, false);
   if (both) outline(ctx, dad, paternal);
   ctx.restore();
 
   drawCell(ctx, baby, [], both);
-  outline(ctx, baby, COL.food);
+  outline(ctx, baby, C.energy);
   child.forEach((red, k) => {
     // Slots 0–4 are on the right, next to the mother. The red copy
     // travels alone once the green copies have settled.
@@ -252,9 +252,9 @@ function drawCell(ctx: CanvasRenderingContext2D, cell: Cell, mitos: boolean[], d
   circle(ctx, x, y, r);
   if (r >= 30) hostSurface(ctx, x, y, r);
   else {
-    ctx.fillStyle = f > 0.7 ? COL.host : f > 0.4 ? WEAK : SICK;
+    ctx.fillStyle = f > 0.7 ? C.paper : f > 0.4 ? WEAK : SICK;
     ctx.fill();
-    ctx.strokeStyle = f > 0.4 ? COL.hostEdge : COL.dead;
+    ctx.strokeStyle = f > 0.4 ? C.membrane : C.dead;
     ctx.lineWidth = 1.6; ctx.stroke();
   }
   mitos.forEach((red, k) => {

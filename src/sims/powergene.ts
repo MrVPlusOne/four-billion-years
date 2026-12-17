@@ -6,7 +6,7 @@
 
 import { C, NARROW, label, legend, readout, row, slider, stage } from "./lib";
 import { tr } from "../i18n";
-import { COL, blobPath, ring } from "./cell-kit";
+import { blobPath, ring } from "./cell-kit";
 import { hostSurface, mito, nucleus } from "./symbiosis-art";
 
 const D_MIN = 1;
@@ -70,12 +70,12 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr("电池在外皮", "Battery in the skin"), bx, 20, title);
     label(ctx, tr("电池在内部", "Batteries inside"), ex, 20, title);
     blobPath(ctx, bx, y, r, 0.025);
-    hostSurface(ctx, bx, y, r, COL.battery);
+    hostSurface(ctx, bx, y, r, C.proton);
     const shown = Math.min(copies, Math.max(1, Math.floor((2 * Math.PI * (r - 9)) / 11)));
     for (let i = 0; i < shown; i++) {
       const a = (i / shown) * Math.PI * 2 - Math.PI / 2;
       const rr = shown === 1 ? 0 : r - 9;
-      ring(ctx, bx + Math.cos(a) * rr, y + Math.sin(a) * rr, 3.6);
+      ring(ctx, bx + Math.cos(a) * rr, y + Math.sin(a) * rr, 3.6, C.membrane);
     }
     if (eukOK) {
       blobPath(ctx, ex, y, r, 0.025, 1);
@@ -98,9 +98,9 @@ export function mount(el: HTMLElement): void {
     }
     const top = h - 174;
     legend(ctx, [
-      { color: COL.battery, label: tr("电池膜", "Battery"), shape: "line" },
+      { color: C.proton, label: tr("电池膜", "Battery"), shape: "line" },
       { color: C.membrane, label: tr("基因组环", "DNA rings") },
-      { color: COL.nucleusEdge, label: tr("细胞核", "Nucleus") },
+      { color: C.machine, label: tr("细胞核", "Nucleus") },
     ], 14, top, w - 28);
     const metric = (i: number, name: string, left: string, right: string) => {
       const cy = top + 35 + i * 46;

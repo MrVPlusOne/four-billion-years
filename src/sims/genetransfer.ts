@@ -6,7 +6,6 @@
 
 import { C, NARROW, animate, button, circle, easeInOut as ease, label, legend, mix, playButton, readout, row, stage } from "./lib";
 import { tr } from "../i18n";
-import { COL } from "./cell-kit";
 import { mito } from "./symbiosis-art";
 
 const START_GENES = 60;
@@ -46,7 +45,7 @@ export function mount(el: HTMLElement): void {
   lens.addColorStop(0, C.card); lens.addColorStop(0.84, C.water);
   lens.addColorStop(1, mix(C.membrane, C.water, 0.64));
   const envelope = s.ctx.createLinearGradient(0, 0, 1, 1);
-  envelope.addColorStop(0, C.card); envelope.addColorStop(1, mix(COL.nucleus, C.paper, 0.32));
+  envelope.addColorStop(0, C.card); envelope.addColorStop(1, mix(C.water, C.paper, 0.32));
   const ctl = row(host);
   const play = playButton(ctl, false, onPlay);
   button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
@@ -210,7 +209,7 @@ export function mount(el: HTMLElement): void {
       mito(ctx, m.x, m.y, ml, ml * 0.48, m.a, 0, true);
       ctx.restore();
     });
-    ctx.strokeStyle = COL.ring;
+    ctx.strokeStyle = C.membrane;
     ctx.lineWidth = 2;
     ctx.setLineDash([3, 4]);
     ctx.beginPath();
