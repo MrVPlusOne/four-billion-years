@@ -1,7 +1,7 @@
-// First follow two clean stretches into one child. Then watch the least
+// First follow two clean stretches into one sperm. Then watch the least
 // damaged class in each pond, stopping at the first irreversible loss.
-import { FONT, NARROW, animate, button, C, circle, easeInOut as ease, label, lineChart, mix, playButton, readout, row, stage, stepDots, stepText } from "./lib";
-import { lerp } from "./cell-kit";
+import { FONT, NARROW, animate, arrow, button, C, circle, easeInOut as ease, label, lineChart, mix, playButton, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
+import { chromosomePaint } from "./chromosome-art";
 import { tr } from "../i18n";
 import { POND, Pond, damagePositions, makePond, pondGeneration } from "./ratchet-model";
 
@@ -9,20 +9,22 @@ const ASEX = C.selfish;
 const SEX = C.membrane;
 const STRIP = mix(C.machine, C.water, 0.65);
 const HIST = 300;
-const BIRTH = 5;
+const INTRO = 7;
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.72, 495, draw, 1.96);
+  const s = stage(host, 0.72, 495, draw, 1.76);
+  const paint = chromosomePaint(s.ctx);
+  const still = reducedMotion();
   const ctl = row(host);
   const play = playButton(ctl);
   button(ctl, tr("下一步", "Step"), () => {
     play.set(false);
     acc = lost = 0;
-    if (time < 2.25) time = 2.25;
-    else if (time < 3.5) time = 3.5;
-    else if (time < BIRTH) time = BIRTH;
+    if (time < 3) time = 3;
+    else if (time < 5) time = 5;
+    else if (time < INTRO) time = INTRO;
     else step();
     draw();
   });
@@ -73,13 +75,13 @@ export function mount(el: HTMLElement): void {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
     ctx.fillStyle = C.paper; ctx.fillRect(0, 0, w, h);
-    if (time < BIRTH) {
-      drawBirth(ctx, w, h, time);
-      const phase = time < 1.4 ? 1 : time < 3.1 ? 2 : 3;
+    if (time < INTRO) {
+      const phase = time < 2 ? 1 : time < 4 ? 2 : 3;
+      drawExchange(ctx, paint, w, h, still ? [0, 0, 3, 5][phase] : time);
       stepDots(ctx, phase, 3, w / 2, h - 33);
-      describe(stepText(phase, 3) + " · " + (phase === 1 ? tr("两处损伤，位置不同。", "One mark each, in different places.")
-        : phase === 2 ? tr("孩子从左边拿到前半段，从右边拿到后半段。", "The child gets the first half from A and the second from B.")
-        : tr("两处损伤，孩子一处也没拿到。", "Neither mark made it into the child.")));
+      describe(stepText(phase, 3) + " · " + (phase === 1 ? tr("一个人身上的两份拷贝，各有一处损伤，位置不同。", "One parent has two copies, each marked in a different place.")
+        : phase === 2 ? tr("两份拷贝互换一段，两个红叉都到了同一份上。", "The copies exchange stretches. Both marks end up on the same copy.")
+        : tr("这个精子碰巧拿到了没有损伤的那份。", "This sperm happens to get the copy with neither mark.")));
       return;
     }
 
@@ -177,9 +179,9 @@ export function mount(el: HTMLElement): void {
   animate(host, (dt) => {
     if (!play.isPlaying()) return;
     lost = 0;
-    const redraw = time < BIRTH;
+    const redraw = time < INTRO;
     time += dt;
-    if (time >= BIRTH) {
+    if (time >= INTRO) {
       acc += dt;
       const every = fast ? 0.03 : 0.25;
       if (!redraw && acc < every) return;
@@ -193,71 +195,47 @@ export function mount(el: HTMLElement): void {
   reset();
 }
 
-// A worked example before the random run. The halves are one possible
-// combination, not a rule about where the model must switch parents.
-function drawBirth(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
-  const narrow = w < NARROW;
-  const mid = w / 2;
-  const r = Math.min(w * 0.205, 126);
-  const top = h * 0.31, bottom = h * 0.68;
-  const colors = [SEX, C.ok];
-  const ink = C.ink;
-  const travel = ease((t - 1.4) / 1.7);
-  const bandH = narrow ? 25 : 32;
-  ctx.fillStyle = C.water;
-  ctx.fillRect(0, 0, w, h);
-  const names = { align: "center", size: narrow ? 14 : 16, weight: 600, halo: false } as const;
-  label(ctx, tr("有性池塘里的一次出生", "One birth in the sexual pond"), mid, h * 0.095, { ...names, size: 16 });
-
-  function individual(x: number, y: number, name: string, count: string, color: string) {
-    const width = label(ctx, name, x - 16, y, names);
-    const badge = x + width / 2 + 4;
-    circle(ctx, badge, y, 13);
-    ctx.fillStyle = color;
-    ctx.fill();
-    label(ctx, count, badge, y, { ...names, size: 16, color: C.card });
+// Only the two strands taking part in this exchange are shown.
+function drawExchange(ctx: CanvasRenderingContext2D, paint: ReturnType<typeof chromosomePaint>, w: number, h: number, t: number) {
+  const mid = w / 2, half = Math.min(w * 0.35, 158);
+  const top = h * 0.22, gap = h * 0.083, below = h * 0.50, sperm = h * 0.81;
+  const swap = ease((t - 2) / 0.8), take = ease((t - 4) / 0.8);
+  const heading = { align: "center", size: 15, weight: 600, halo: false } as const;
+  ctx.fillStyle = C.water; ctx.beginPath(); ctx.roundRect(10, h * 0.05, w - 20, h * 0.60, 18); ctx.fill();
+  label(ctx, tr("一个人身上的一对染色体", "One pair in one parent"), mid, h * 0.12, heading);
+  if (swap === 0 || swap === 1) label(ctx, tr("互换一段", "Swap ends"), mid, h * 0.40, heading);
+  if (take === 0 || take === 1) label(ctx, tr("精子", "Sperm"), mid, sperm - 31, heading);
+  const mark = (x: number, y: number) => {
+    label(ctx, "×", x, y - 1, { ...heading, size: 24, color: ASEX, weight: 700, halo: C.paper });
+  };
+  for (const j of [0, 1]) {
+    const side = j ? 1 : -1;
+    const y = top + gap * j;
+    paint(mid - half, y, half - 2, j, "left");
+    paint(mid + 2, y, half - 2, j, "right");
+    mark(mid - side * half * 0.64, y);
+    arrow(ctx, mid + side * half * 0.68, top + gap + 17, mid + side * half * 0.68, below - 16);
+    ctx.globalAlpha = 0.21;
+    paint(mid - half, below + j * gap, half, j, "left");
+    paint(mid, below + j * gap, half, 1 - j, "right");
+    ctx.globalAlpha = 1;
+    if (!swap) continue;
+    const leftY = y + (below - top) * swap;
+    const rightY = leftY - side * gap * swap;
+    const offset = -side * 17 * Math.sin(Math.PI * swap);
+    paint(mid - half, leftY, half, j, "left");
+    paint(mid + offset, rightY, half, j, "right");
+    if (j) mark(mid - half * 0.64, leftY);
+    else if (swap < 1) mark(mid + offset + half * 0.64, rightY);
   }
-
-  function stretch(x: number, y: number, fill: string) {
-    ctx.fillStyle = fill;
-    for (let j = 0; j < 4; j++) {
-      ctx.beginPath();
-      ctx.roundRect(x - r / 2 + j * r / 4 + 1, y - bandH / 2, r / 4 - 2, bandH, 3);
-      ctx.fill();
-      // Faint crossbars distinguish the two strands of each inherited stretch.
-      if (fill === STRIP) continue;
-      const left = x - r / 2 + j * r / 4 + 3;
-      ctx.fillStyle = C.paper; ctx.globalAlpha = 0.56;
-      for (let dx = 0; dx < r / 4 - 5; dx += 4) {
-        ctx.fillRect(left + dx, y - bandH * 0.29, 1, bandH * 0.58);
-      }
-      ctx.globalAlpha = 1; ctx.fillStyle = fill;
-    }
+  // Draw the upper copy’s travelling mark above the other passing strip.
+  if (swap === 1) mark(mid + half * 0.64, below + gap);
+  ctx.globalAlpha = 0.21;
+  paint(mid - half, sperm, half, 0, "left"); paint(mid, sperm, half, 1, "right");
+  ctx.globalAlpha = 1;
+  if (take) {
+    const y = below + (sperm - below) * take;
+    paint(mid - half, y, half, 0, "left"); paint(mid, y, half, 1, "right");
   }
-  for (const k of [0, 1]) {
-    const dir = k ? 1 : -1;
-    const cx = mid + dir * w * 0.245;
-    const from = cx + dir * r / 2, to = mid + dir * r / 2;
-    individual(cx, top - 42, k ? tr("亲本 B", "Parent B") : tr("亲本 A", "Parent A"), "1", ASEX);
-    stretch(from, top, colors[k]);
-    stretch(cx - dir * r / 2, top, STRIP);
-    label(ctx, "×", cx - dir * r * 0.375, top - 1, { ...names, size: 22, weight: 700, color: ASEX });
-    ctx.strokeStyle = colors[k];
-    ctx.lineWidth = 1.8;
-    ctx.setLineDash([4, 5]);
-    ctx.beginPath();
-    ctx.moveTo(from, top + bandH / 2 + 5);
-    ctx.bezierCurveTo(from, h * 0.53, to, h * 0.54, to, bottom - bandH / 2 - 5);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    stretch(to, bottom, STRIP);
-    const slide = travel * travel * (3 - 2 * travel);
-    // The moving copies follow the same cubic curve as their guides.
-    const y = lerp(top, bottom, slide) + 3 * travel * (1 - travel) * lerp(h * 0.53 - top, h * 0.54 - bottom, travel);
-    // The leading edge peels away first, then the strip settles flat.
-    ctx.save(); ctx.translate(lerp(from, to, slide), y);
-    ctx.rotate(dir * 0.14 * Math.sin(travel * Math.PI * 2));
-    stretch(0, 0, colors[k]); ctx.restore();
-  }
-  individual(mid, bottom + 42, tr("孩子", "Child"), travel === 1 ? "0" : "?", travel === 1 ? C.ok : ink);
+  if (take === 1) label(ctx, tr("损伤 0 处", "0 marks"), mid, sperm + 28, heading);
 }
