@@ -115,6 +115,8 @@ const MEANING = {
   electron: ["--blue", "#2f6db5"],
   /** ATP, sugar and other energy. */
   energy: ["--gold", "#d9a520"],
+  /** Oil and water-shy tails share the gold of the oil-and-water model. */
+  oil: ["--gold", "#d9a520"],
   /** Proteins and molecular machines. */
   machine: ["--machine", "#6b7f95"],
   /** Two fluorescent reporters read side by side (cyan and yellow, like CFP and YFP). */
@@ -276,6 +278,19 @@ export function readout(parent: HTMLElement, cls = "readout"): HTMLDivElement {
 
 // ---------- drawing ----------
 
+/** At final display size, in CSS pixels. Hairlines are decoration only. */
+export const PEN = {
+  hairline: 0.65, hatchGap: 3.2, contour: 1.5, emphasis: 2.5, membrane: 4,
+  /** Opacity for a pale ground and for the denser wash inside a silhouette. */
+  ground: 0.1, tint: 0.27,
+} as const;
+
+/** Transparent pigment. Accepts both a palette token and an opaque mix(). */
+export function wash(ink: string, opacity: number): string {
+  const hex = ink.startsWith("#") && ink.length === 7 ? ink : hex6(ink)!;
+  return hex + Math.round(opacity * 255).toString(16).padStart(2, "0");
+}
+
 export interface Rect {
   x: number;
   y: number;
@@ -300,12 +315,12 @@ export function lineChart(
   series: Series[],
   o: { xmax: number; ymin: number; ymax: number; yTicks?: number[]; yFmt?: (v: number) => string; xLabel?: string; yLabel?: string },
 ): void {
-  const ink = css("--muted");
+  const ink = C.inkSoft;
   ctx.save();
   ctx.font = `11px ${FONT}`;
   ctx.fillStyle = ink;
-  ctx.strokeStyle = css("--line");
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = C.line;
+  ctx.lineWidth = PEN.hairline;
   for (const t of o.yTicks ?? []) {
     const y = r.y + r.h - ((t - o.ymin) / (o.ymax - o.ymin)) * r.h;
     ctx.beginPath();
@@ -316,7 +331,9 @@ export function lineChart(
     ctx.textBaseline = "middle";
     ctx.fillText(o.yFmt ? o.yFmt(t) : String(t), r.x - 4, y);
   }
-  ctx.strokeStyle = css("--muted");
+  ctx.strokeStyle = C.inkSoft;
+  ctx.lineWidth = 1.1;
+  ctx.lineCap = "round";
   ctx.beginPath();
   ctx.moveTo(r.x, r.y);
   ctx.lineTo(r.x, r.y + r.h);
@@ -389,7 +406,7 @@ export function label(ctx: CanvasRenderingContext2D, text: string, x: number, y:
 }
 
 /** A 1.5 px arrow from (x1, y1) to (x2, y2) with a small open head. */
-export function arrow(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number, color: string = C.inkSoft, width = 1.5): void {
+export function arrow(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number, color: string = C.inkSoft, width: number = PEN.contour): void {
   const a = Math.atan2(y2 - y1, x2 - x1);
   const head = 4 + width * 2;
   ctx.save();
@@ -412,6 +429,8 @@ export interface LegendItem {
   label: string;
   /** How the swatch is drawn: a dot (default), a short line, or a small square. */
   shape?: "dot" | "line" | "square";
+  /** The same printed mark as the specimen, when its centre carries meaning. */
+  stamp?: HTMLCanvasElement;
 }
 
 /**
@@ -433,8 +452,9 @@ export function legend(ctx: CanvasRenderingContext2D, items: LegendItem[], x: nu
     }
     ctx.fillStyle = it.color;
     ctx.strokeStyle = it.color;
-    if (it.shape === "line") {
-      ctx.lineWidth = 2.5;
+    if (it.stamp) ctx.drawImage(it.stamp, cx - 1, cy - 6, 12, 12);
+    else if (it.shape === "line") {
+      ctx.lineWidth = PEN.emphasis;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(cx, cy);

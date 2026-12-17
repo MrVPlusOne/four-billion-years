@@ -1,9 +1,47 @@
 # Visual style and figure audit
 
-One look for all 75 figures, the home map and the finale, so the course feels like one
-book and not 75 demos. Read it with `docs/WRITING.md`. The shared kit is
-`src/sims/lib.ts` (stage, animate, controls, colours) and `src/styles.css` (figure
-chrome); use it instead of writing your own.
+The figures, home map and finale belong to one natural-history book. Read this
+with `docs/WRITING.md`. The page and figure controls keep their existing style.
+Use `src/sims/lib.ts` for the stage, motion, controls, labels and palette,
+`src/sims/illustration.ts` for ink and watercolour and `src/styles.css` for the page.
+
+## 铜版淡彩 × 没骨水彩 · Ink and watercolour
+
+**Give a crisp edge to whatever the reader must track. Let colour carry the
+larger form.** On an angelfish the flank can dissolve into a soft wash of blue.
+The edges of the white bands must stay distinct enough to count. Apply that
+same test to a membrane gate, a hillside or a plot with hundreds of dots.
+
+This is a change to the drawings only. Keep both languages' labels, readouts,
+captions, step text, controls, bet placement and answers exactly as written.
+Preserve the model, timing and hit areas. The one colour reassignment is the
+oily bead in the folding chain, now gold like the oil in episode 2. Avoid visual
+spoilers too. For example, the ribosome wall stays neutral before the RNA bet.
+
+| Subject | Draw in ink | Paint with a wash | Live example in `src/sims/` |
+|---|---|---|---|
+| Molecules and chains | Disc rims, charges, open centres, solid links and dashed contacts | A very light water field, clear behind the key | `folding-chain.ts` |
+| Moving machinery | The two lips of a gate, each membrane face and a precise leader to the moving part | Slate on the solid parts, pale blue in the water. Keep the passage empty | `electronsteps.ts` |
+| Animals and cells | The eye, fin rays, boundaries that change and details that must be counted | Overlap translucent patches inside the silhouette. Leave some edges soft | `angelfish.ts`, `symbiosis-art.ts` |
+| Landscapes and charts | The exact data curve, ticks, points and current selection | Pool pigment on the slopes and leave a misty foot. Clip the entire wash below the curve. Keep ordinary plots quiet | `landscape.ts`, `population-history.ts` |
+
+**Line and value.** Use round joins. Start with a 1.5 px contour and a 2.5 px
+line for the one active path. For depth, turn a few 0.65 px cuts with a fold,
+roughly 3.2 px apart. Gather strokes on one side and leave the other side open.
+At small sizes lose the strokes first. Avoid jitter on moving outlines,
+specular glints, cast shadows under tokens and fields of shiny spheres.
+A gradient belongs only where it encodes something, such as concentration.
+
+**Wash and texture.** Start on paper or water. In a large silhouette, pool
+two or three unequal washes of the object's colour. Tint the darker passage
+with ink. Let paper show through the light side. Grain belongs inside the
+pigment, with a quiet strip for labels. Keep patterns fixed to the object
+during motion. A change in texture must never suggest a change in state.
+
+**Type and colour.** Use the same horizontal sans labels in both media.
+Make emphasis with weight and space. Keep the assigned hue recognisable
+in a small mark, with an independent cue such as shape, position or sign.
+Do not simulate handwriting, age the whole page or add ornamental frames.
 
 ## What a good figure is
 
@@ -12,38 +50,32 @@ chrome); use it instead of writing your own.
    doesn't serve that idea.
 2. **It shows the process, not only the result** (the user's explicit ask): things
    move, split, bind or flow the way the text says they do, at a pace the eye can follow.
-3. **Accurate.** Beauty never bends the biology. If a stylization could mislead, label
-   it ("示意" / "schematic") in the caption and keep the caveat in the episode.
-4. **Ambitious and crafted.** Aim for figures that make the reader stop and look, not
-   for a clean but incremental tidy-up. Shading, gradients, subtle glow, depth and soft
-   shadows are welcome when they make an object more real (a cell's volume, a membrane's
-   thickness, light on a leaf) or an idea clearer (what is active, what is in front). Three
-   things stay fixed: labels readable, the colour meanings below kept, and the performance
-   budget passing. Precision still matters as much as richness: alignment, spacing, easing,
-   consistent sizes. What doesn't belong is effect without meaning, or a busy background
-   behind the thing the reader should watch.
+3. **Accurate.** Keep the existing schematic qualifications and caveats.
+   If a drawing needs a new caveat to make sense, change the drawing.
+4. **Craft.** A few purposeful marks give the object its character. A crisp contact
+   in a chain, the rays of a fin or a wash that ends exactly under a curve
+   should make the mechanism easier to see.
 
 ## Palette and colour meanings
 
 Use the `C` colours in `lib.ts` (or `css("--name")`), never hex values. `C` follows the
-page's CSS variables (`--proton`, `--selfish`, `--green`, `--membrane`, `--blue`, `--gold`,
-`--machine`, `--water`, `--dead`, the inks, `--paper`), so when the page palette is tuned
-for the natural-history look, every figure follows. The hex values below are the
-defaults. The same thing has the same colour in every episode; a figure that needs
-another colour adds it to `lib.ts` with a meaning, not as a one-off hex.
+page's CSS variables, so when the page palette is tuned, every figure follows.
+Use the same token for the same meaning in every episode. Name any new
+meaning in `lib.ts` so the next figure can use it too.
 
 | Meaning | Colour | Variable |
 |---|---|---|
-| Protons (H⁺) in every membrane and energy figure | burnt orange `#d16026` | `--proton` (`C.proton`) |
-| The selfish or rogue type in selection figures (free riders, selfish mitochondria, cancer clones, transposons) | brick red `#ad392c` | `--selfish` (`C.selfish`) |
-| Two reporters read side by side (fluorescent proteins) | cyan `#2496ad` and yellow `#c9b51e` | `--reporter-a`, `--reporter-b` |
-| Cooperators, healthy or normal cells, the "good" variant | green `#3d8b5a` | `--green` (`C.ok`) |
-| Membranes, electrons, water-loving heads, oxygen flow | blue `#2f6db5` | `--blue`, `--membrane` |
-| ATP and energy currency, sugar, light energy | gold `#d9a520` | `--gold` (`C.energy`) |
-| Proteins and molecular machines (ribosomes, motors, enzymes) | slate `#6b7f95` | `C.machine` |
+| Protons (H⁺) in every membrane and energy figure | burnt orange | `--proton` (`C.proton`) |
+| The selfish or rogue type in selection figures (free riders, selfish mitochondria, cancer clones, transposons) | brick red | `--selfish` (`C.selfish`) |
+| Two reporters read side by side (fluorescent proteins) | cyan and yellow | `--reporter-a`, `--reporter-b` |
+| Cooperators, healthy or normal cells, the "good" variant | green | `--green` (`C.ok`) |
+| Membranes, electrons, water-loving heads, oxygen flow | blue | `--blue`, `--membrane` |
+| ATP and energy currency, sugar, light energy | gold | `--gold` (`C.energy`) |
+| Oil, water-shy beads and oily tails | the same gold, hatched on large beads | `--gold` (`C.oil`) |
+| Proteins and molecular machines (ribosomes, motors, enzymes) | slate | `C.machine` |
 | DNA and RNA strands; letters | ink on pale; highlight the letters being read with a blue fill | `--ink`, `--blue` |
-| Water and the cell's inside as a background | very pale blue `#eef5f8` | `--water` |
-| Dead, inactive, switched-off | warm grey `#b9b4ad` | `--dead` |
+| Water and the cell's inside as a background | very pale blue | `--water` |
+| Dead, inactive, switched-off | warm grey | `--dead` |
 | Text, outlines | `--ink`, `--ink-soft`; secondary text `--muted` | |
 | Course parts (map, list only) | `--act1` … `--act5` | |
 
@@ -70,9 +102,38 @@ Rules:
 - Numbers that change: use tabular figures (`ctx.font = "... tabular-nums"` is not
   available on canvas, so right-align or reserve width to keep them from jittering).
 - Labels sit next to what they name, horizontally, never rotated except axis titles.
-  Avoid overlaps at 390 px: stagger, shorten, or move labels into the caption.
+  At 390 px, stagger labels or give the drawing more height to preserve the wording.
 
-## Shared drawing pieces in `lib.ts`
+## Drawing with the shared kit
+
+Use these primitives in both kinds of scene. There is no per-episode style switch.
+
+- `PEN` in `lib.ts` gives `hairline`, `hatchGap`, `contour`, `emphasis`, `membrane` and
+  two starting opacities, `ground` (0.10) and `tint` (0.27). `wash(colour, opacity)`
+  gives transparent pigment. `mix(a, b, t)` gives an opaque tint. Prepare both once.
+- In `illustration.ts`, `plate(w, h, paint)` makes a 2× canvas. Paint in logical
+  coordinates, then draw it at its intended size with `ctx.drawImage(tile, x, y, w, h)`.
+  Cache separate parts that move independently. Repaint a background only on resize.
+- `line`, `fill` and `dot` take a canvas context first. Give `hatch(ctx, shape, strokes, ink)`
+  one path containing the cuts. It clips those cuts to the shape. Use `brushRandom(seed)`
+  with a fixed positive seed for irregular spacing, independent of the simulation.
+- Clip to a silhouette before `bloom(ctx, x, y, rx, ry, colour, opacity, seed)`.
+  Layer the pools, then apply `grain(ctx, shape, strength)` once, about 0.15 on water,
+  0.4 on a small form and up to 1 on a broad painted flank. Do this on a cached layer.
+- Replace a shaded ball with `disc(colour)`. Draw the sign or letter over its plain
+  centre. Use `disc(C.oil, "hatched")` and `disc(C.membrane, "open")` for the two
+  bead faces. Give the same canvas to `legend` as the item's `stamp`. The centred
+  `bead` in `molecular-art.ts` uses the same artwork. At particle scale use a plain
+  solid mark when the detail would fill in.
+- Reuse `proteinSurface` in `protein-surface.ts`, `bilayer` in `crista.ts`,
+  `cellStamp` for tissues, `volume` and `vesicle` in `cell-illustration.ts` for
+  larger cells and `hostSurface`, `nucleus` and `mito` in `symbiosis-art.ts` for
+  their moving interiors. The unit-circle `volume` paint is a CanvasPattern.
+- For SVG, follow the same line weights. In `src/content/map.ts` the episode
+  discs have one ink rim and a fine inner rule. Only a selected or lit stop
+  has a halo. The home map and finale use the same artwork.
+
+### Labels and controls in `lib.ts`
 
 - `label(ctx, text, x, y, {size, weight, color, align, halo})`: course type, with a paper
   halo so labels stay readable over lines and dots.
@@ -145,7 +206,7 @@ throttling at 390 px (`tools/perf-check.mjs`).
   `s.w < NARROW` to pick); simulations step at a fixed rate, independent of frame rate.
 - `stage` caps the device pixel ratio at 2; don't create extra full-size canvases
   unless you cache static layers in them.
-- No libraries, no web fonts, no images over 50 KB; inline SVG or canvas drawing only.
+- No libraries, no web fonts, no images over 50 KB. Use inline SVG or canvas drawing only.
 
 ## Audit rubric
 

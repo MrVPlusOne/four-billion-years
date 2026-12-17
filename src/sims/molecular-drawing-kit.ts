@@ -1,6 +1,6 @@
 // Fixed drawing coordinates keep molecular labels legible at phone width.
 // The canvas still fits its container and stays sharp on a high-density screen.
-import { css, FONT, stage } from "./lib";
+import { C, css, FONT, PEN, stage } from "./lib";
 
 export function molecularFigure(el: HTMLElement, height: number, description: string) {
   const host = document.createElement("div");
@@ -9,12 +9,12 @@ export function molecularFigure(el: HTMLElement, height: number, description: st
   s.canvas.setAttribute("role", "img");
   s.canvas.setAttribute("aria-label", description);
   const ctx = s.ctx;
-  const ink = css("--ink-soft");
+  const ink = C.inkSoft;
   const accent = css("--accent");
-  const blue = css("--blue");
-  const green = css("--green");
-  const pale = css("--line");
-  const water = css("--water");
+  const blue = C.electron;
+  const green = C.ok;
+  const pale = C.line;
+  const water = C.water;
   let paint = () => {};
 
   function redraw() {
@@ -27,7 +27,7 @@ export function molecularFigure(el: HTMLElement, height: number, description: st
     ctx.restore();
   }
 
-  function line(points: number[][], color = ink, width = 2) {
+  function line(points: number[][], color = ink, width: number = PEN.contour) {
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
     ctx.lineJoin = "round";

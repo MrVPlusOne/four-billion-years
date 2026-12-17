@@ -1,6 +1,6 @@
 import { tr } from "../i18n";
 import { animate, arrow, C, easeInOut, label, mix, readout, reducedMotion, row, segmented } from "./lib";
-import { sphere } from "./protein-surface";
+import { disc } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 export function mount(el: HTMLElement) {
@@ -52,7 +52,7 @@ export function mount(el: HTMLElement) {
   pen.strokeStyle = mix(C.ok, C.energy, 0.52); pen.lineWidth = 3;
   pen.beginPath(); pen.moveTo(-16, -1); pen.lineTo(3, 0); pen.stroke();
   pen.fillStyle = mix(C.energy, C.paper, 0.62); pen.fill(new Path2D("M-2 -1Q46 -3 148 0Q52 1 0 2Z"));
-  const blue = sphere(f.blue), dark = sphere(C.inkSoft);
+  const blue = disc(f.blue), dark = disc(C.inkSoft);
   function oxygen(x: number, y: number, tag: boolean) {
     f.dot(x, y, 12, C.card); ctx.drawImage(blue, x - 11, y - 11, 22, 22);
     f.text(tag ? "★" : "O", x, y, 13, "center", C.card);

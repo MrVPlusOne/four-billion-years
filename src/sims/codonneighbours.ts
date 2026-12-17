@@ -1,6 +1,6 @@
 import { tr } from "../i18n";
 import { arrow, C, label, mix, readout, row, segmented } from "./lib";
-import { sphere } from "./protein-surface";
+import { disc } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 // Nine possible one-letter neighbours of GAA in the standard code.
@@ -14,7 +14,7 @@ export function mount(el: HTMLElement) {
   const f = molecularFigure(el, 244, tr("从 GAA 改一个字母，三条分支给出对应的氨基酸和侧链电荷。", "Change one letter of GAA. Three branches show possible amino acids and their side-chain charge."));
   let pos = 2;
   const { ctx } = f;
-  const negative = sphere(f.blue), positive = sphere(f.accent), neutral = sphere(f.pale);
+  const negative = disc(f.blue), positive = disc(f.accent), neutral = disc(f.pale);
   const changed = mix(f.accent, C.ink, 0.18);
   ctx.canvas.style.background = C.paper;
   segmented(row(f.host), tr("换一格", "Change letter"), [

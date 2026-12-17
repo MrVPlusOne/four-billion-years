@@ -1,7 +1,7 @@
 import { tr } from "../i18n";
 import { arrow, C, label, mix } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
-import { sphere } from "./protein-surface";
+import { disc } from "./illustration";
 
 /** Compare the net energy changes after the reader has traced the oxygen. */
 export function mount(el: HTMLElement) {
@@ -10,7 +10,7 @@ export function mount(el: HTMLElement) {
     "Sunlight raises the energy of electrons taken from water and oxygen is released. In respiration, electrons from food lose energy on their way to oxygen, forming water.",
   ));
   const { ctx } = f;
-  const electron = sphere(C.electron), sun = sphere(C.energy);
+  const electron = disc(C.electron), sun = disc(C.energy);
   const ray = mix(C.energy, C.ink, 0.16);
   ctx.canvas.style.background = C.paper;
   f.drawWith(() => {

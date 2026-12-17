@@ -1,7 +1,7 @@
 // Trace one carbon, but weigh all the atoms originating in the fat.
 import { tr } from "../i18n";
 import { animate, arrow, C, easeInOut, label, legend, mix, playButton, readout, reducedMotion, row, segmented } from "./lib";
-import { sphere } from "./protein-surface";
+import { disc } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 export function mount(el: HTMLElement) {
@@ -30,7 +30,7 @@ export function mount(el: HTMLElement) {
   droplet.addColorStop(0.91, mix(C.energy, C.paper, 0.38)); droplet.addColorStop(1, C.energy);
   const chains = [61, 83, 105].map((y, j) => Array.from({ length: 9 }, (_, i) =>
     [30 + 10 * i, y + (i % 2) * 6 + (j - 1) * (i > 4 ? (i - 4) * 2 : 0)]));
-  const carbon = sphere(C.ink), trace = sphere(f.accent), oxygen = sphere(C.inkSoft);
+  const carbon = disc(C.ink), trace = disc(f.accent), oxygen = disc(C.inkSoft);
   const route = new Path2D("M110 83 Q180 6 260 88");
   const lungs = new Path2D("M261 63C255 39 244 40 235 52C221 69 211 100 214 120C217 132 237 121 251 119Q260 118 260 101Z M275 63C280 44 290 39 300 53C316 74 323 106 321 122C319 133 299 121 288 120C274 118 282 106 276 100Z");
   const tissue = ctx.createLinearGradient(226, 43, 291, 131);

@@ -72,15 +72,9 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
     const [bx, by] = pts[MAIN];
     const br = radius(MAIN) + 7;
     const next = vertical ? `M${tx} ${ty} Q${bx} ${ty + 36} ${bx} ${by - br}` : `M${tx} ${ty} Q${bx - 34} ${ty} ${bx - br * 0.7} ${by + br * 0.7}`;
-    // The two layouts can coexist in the DOM. Keep their paint servers distinct.
+    // Only the active stop lights up. The printed disc itself stays matte.
     const id = `bead-${finale ? "end" : "home"}-${vertical ? "tall" : "wide"}`;
     let svg = `<defs>
-      <radialGradient id="${id}" cx=".36" cy=".27" r=".76">
-        <stop stop-color="var(--card)" stop-opacity=".14"/>
-        <stop offset=".55" stop-color="var(--card)" stop-opacity="0"/>
-        <stop offset=".9" stop-color="var(--ink)" stop-opacity=".27"/>
-        <stop offset="1" stop-color="var(--ink)" stop-opacity=".35"/>
-      </radialGradient>
       <radialGradient id="${id}-light">
         <stop offset=".45" stop-color="var(--gold)" stop-opacity=".62"/>
         <stop offset="1" stop-color="var(--gold)" stop-opacity="0"/>
@@ -146,9 +140,9 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
         <circle class="cmap-light" r="${r * 1.95}" fill="url(#${id}-light)" pointer-events="none"/>
         <circle class="cmap-halo" r="${r + 3}" fill="none" stroke="var(--act${p.act})"/>
         <circle class="cmap-bead" r="${r}" fill="var(--act${p.act})"/>
-        <circle r="${r - 0.75}" fill="url(#${id})" pointer-events="none"/>
         <g transform="scale(${(r / 21).toFixed(3)})" pointer-events="none">
-          <circle r="17.7" stroke="var(--paper)" stroke-opacity=".4" fill="none" stroke-width=".9" stroke-dasharray="1.3 1.9"/>
+          <circle r="19.6" stroke="var(--ink)" stroke-opacity=".64" fill="none" stroke-width="1.1"/>
+          <circle r="17.7" stroke="var(--paper)" stroke-opacity=".64" fill="none" stroke-width=".9" stroke-dasharray="1.3 1.9"/>
           ${icon(p.number)}
         </g>
         ${done.has(p.number) ? `<g transform="translate(${r * 0.75} ${r * 0.75})"><circle r="8" fill="var(--paper)"/><path d="M-4 0l3 3 5-6" stroke="var(--ink)" stroke-width="2" fill="none"/></g>` : ""}
