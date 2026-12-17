@@ -77,8 +77,15 @@ export function mount(el: HTMLElement): void {
     const kids = round(parents.map((d) => d.cell), lock, mu, CAP);
     dots = kids.map((k) => {
       const p = parents[k.parent];
-      const [tx, ty] = placeIn();
-      return { cell: k.cell, x: p.x, y: p.y, tx: p.x * 0.6 + tx * 0.4, ty: p.y * 0.6 + ty * 0.4, mutated: k.mutated, won: k.won };
+      // Daughters settle near their mother, staying inside the circle.
+      let tx = p.x + (Math.random() - 0.5) * 0.3;
+      let ty = p.y + (Math.random() - 0.5) * 0.3;
+      const d = Math.hypot(tx, ty);
+      if (d > 0.92) {
+        tx *= 0.92 / d;
+        ty *= 0.92 / d;
+      }
+      return { cell: k.cell, x: p.x, y: p.y, tx, ty, mutated: k.mutated, won: k.won };
     });
     rounds++;
     const winners = dots.filter((d) => d.won).map((d) => d.cell);
