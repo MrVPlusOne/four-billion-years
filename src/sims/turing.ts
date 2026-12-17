@@ -4,11 +4,12 @@
 // surroundings: local self-enhancement with inhibition at a distance. Start
 // from scattered random bumps; tap or drag to add more.
 
-import { FONT, NARROW, animate, button, css, readout, row, segmented, stage } from "./lib";
+import { C, animate, button, label, playButton, readout, row, segmented, stage } from "./lib";
 import { tr } from "../i18n";
 
 const COLS = 128;
-const STEPS_PER_FRAME = 20;
+const UPDATES = 30;
+const STEPS_PER_UPDATE = 16;
 
 interface Preset {
   f: number;
@@ -23,24 +24,28 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.6, 440, () => draw(), 1.0);
   const ctl = row(host);
+  const play = playButton(ctl, true);
+  button(ctl, tr("↺ 重撒", "↺ Reseed"), () => { seed(); draw(); });
   let preset = SPOTS;
   let fastFuel = true;
-  segmented(ctl, tr("花纹", "Pattern"), [
+  segmented(ctl, "", [
     { label: tr("斑点", "spots"), value: SPOTS },
     { label: tr("条纹", "stripes"), value: STRIPES },
-    { label: tr("反过来的斑点", "inverted spots"), value: HOLES },
+    { label: tr("反斑", "holes"), value: HOLES },
   ], preset, (v) => {
     preset = v;
     seed();
+    draw();
   });
-  segmented(ctl, tr("抑制的那一方散得", "The inhibiting side spreads"), [
-    { label: tr("快一倍", "twice as fast"), value: true },
-    { label: tr("一样快", "equally fast"), value: false },
+  segmented(ctl, tr("抑制方扩散", "Inhibitor"), [
+    { label: tr("快一倍", "2× as fast"), value: true },
+    { label: tr("一样快", "Same rate"), value: false },
   ], fastFuel, (v) => {
     fastFuel = v;
     seed();
+    draw();
   });
-  button(ctl, tr("↺ 重新撒点", "↺ New random bumps"), () => seed());
+
   const out = readout(host);
 
   const rows = Math.round(COLS * 0.6);
@@ -96,60 +101,87 @@ export function mount(el: HTMLElement): void {
     steps++;
   }
 
-  const light = "#f4ead6";
-  const dark = "#5a3418";
+  // A monotone ink scale: pale water through blue to ink. Build once, so
+  // the simulation only indexes a small colour table on each paint.
+  const colours = new Uint8Array(256 * 3);
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255;
+    const low = t < 0.5 ? C.water : C.membrane;
+    const high = t < 0.5 ? C.membrane : C.ink;
+    const blend = t < 0.5 ? 2 * t : 2 * t - 1;
+    for (let c = 0; c < 3; c++) {
+      const at = 1 + 2 * c;
+      colours[3 * i + c] = parseInt(low.slice(at, at + 2), 16) * (1 - blend) + parseInt(high.slice(at, at + 2), 16) * blend;
+    }
+  }
+  let last = "";
+  const scale = () => Math.max((s.w - 24) / COLS, (s.h - 54) / rows);
   function draw() {
     const { ctx, w, h } = s;
     const d = img.data;
-    const lo = parseInt(light.slice(1), 16);
-    const hi = parseInt(dark.slice(1), 16);
+    let peak = 0;
     for (let i = 0; i < N; i++) {
-      const t = Math.min(1, B[i] * 3.2);
-      d[i * 4] = ((lo >> 16) & 255) * (1 - t) + ((hi >> 16) & 255) * t;
-      d[i * 4 + 1] = ((lo >> 8) & 255) * (1 - t) + ((hi >> 8) & 255) * t;
-      d[i * 4 + 2] = (lo & 255) * (1 - t) + (hi & 255) * t;
+      peak = Math.max(peak, B[i]);
+      const k = Math.round(Math.min(1, Math.max(0, B[i] * 2.8)) * 255) * 3;
+      d[i * 4] = colours[k];
+      d[i * 4 + 1] = colours[k + 1];
+      d[i * 4 + 2] = colours[k + 2];
       d[i * 4 + 3] = 255;
     }
     octx.putImageData(img, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    ctx.imageSmoothingEnabled = true;
-    // Fill the stage, cropping the grid rather than stretching it.
-    const scale = Math.max(w / COLS, h / rows);
-    ctx.drawImage(off, (w - COLS * scale) / 2, (h - rows * scale) / 2, COLS * scale, rows * scale);
-    ctx.font = `12px ${FONT}`;
-    ctx.textAlign = "left";
-    if (w >= NARROW || steps < 600) {
-      ctx.fillStyle = "rgba(255,255,255,0.75)";
-      const label = steps < 600 ? tr("开始：几乎均匀，只有零星的随机凸起", "Start: almost uniform, with a few random bumps") : tr("深色：激活者多的地方", "Dark: where the pattern-maker is high");
-      const tw = ctx.measureText(label).width;
-      ctx.fillRect(6, 6, tw + 12, 22);
-      ctx.fillStyle = css("--ink-soft");
-      ctx.fillText(label, 12, 21);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
+    label(ctx, tr("激活者浓度", "Activator"), 12, 21, { size: 14, weight: 600 });
+    label(ctx, tr("低", "Low"), w - 129, 21, { align: "right" });
+    for (let i = 0; i <= 5; i++) {
+      const k = i * 153;
+      ctx.fillStyle = `rgb(${colours[k]},${colours[k + 1]},${colours[k + 2]})`;
+      ctx.fillRect(w - 123 + i * 12, 15, 12, 12);
     }
-    out.innerHTML = fastFuel
-      ? tr(`已经算了 <b>${steps}</b> 步 · 每一步，每个格子只看自己和身边八个格子`, `<b>${steps}</b> steps so far · at each step, every square looks only at itself and its eight neighbours`)
-      : tr(`已经算了 <b>${steps}</b> 步 · 两种分子散得一样快时，凸起会慢慢消失，花纹长不出来`, `<b>${steps}</b> steps so far · when both spread equally fast, the bumps fade away and no pattern forms`);
+    label(ctx, tr("高", "High"), w - 12, 21, { align: "right" });
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(12, 42, w - 24, h - 54, 6);
+    ctx.clip();
+    const k = scale();
+    ctx.drawImage(off, (w - COLS * k) / 2, (h + 30 - rows * k) / 2, COLS * k, rows * k);
+    ctx.restore();
+    const state = steps < 100 ? tr("零星的随机起伏", "Scattered random bumps")
+      : peak < 0.01 ? tr("起伏消失了", "The bumps have faded")
+      : !fastFuel ? tr("扩散一样快，起伏逐渐消失", "Equal diffusion rates let the bumps fade")
+      : tr("每个格子只和周围八个格子打交道", "Each square interacts only with its eight neighbours");
+    const count = Math.floor(steps / 100) * 100;
+    const text = count ? tr(`约 ${count} 步 · ${state}`, `About ${count} steps · ${state}`) : state;
+    if (text !== last) out.textContent = last = text;
   }
 
-  // Tap or drag to add the pattern-maker.
-  let down = false;
-  const paint = (e: PointerEvent) => {
+  function paint(e: PointerEvent) {
     const r = s.canvas.getBoundingClientRect();
-    const scale = Math.max(s.w / COLS, s.h / rows);
-    const gx = Math.floor((e.clientX - r.left - (s.w - COLS * scale) / 2) / scale);
-    const gy = Math.floor((e.clientY - r.top - (s.h - rows * scale) / 2) / scale);
-    if (gx >= 0 && gx < COLS && gy >= 0 && gy < rows) bump(gx, gy, 2);
-  };
+    const k = scale();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    if (x < 12 || x > s.w - 12 || y < 42 || y > s.h - 12) return;
+    bump(Math.floor((x - s.w / 2) / k + COLS / 2), Math.floor((y - (s.h + 30) / 2) / k + rows / 2), 2);
+    if (!play.isPlaying()) draw();
+  }
+  s.canvas.style.touchAction = "none";
   s.canvas.addEventListener("pointerdown", (e) => {
-    down = true;
+    s.canvas.setPointerCapture(e.pointerId);
     paint(e);
   });
-  s.canvas.addEventListener("pointermove", (e) => down && paint(e));
-  window.addEventListener("pointerup", () => (down = false));
-
+  s.canvas.addEventListener("pointermove", (e) => {
+    if (s.canvas.hasPointerCapture(e.pointerId)) paint(e);
+  });
+  button(ctl, tr("加一点", "Add spot"), () => { bump(COLS / 2, Math.floor(rows / 2), 2); draw(); });
   seed();
-  animate(host, () => {
-    for (let k = 0; k < STEPS_PER_FRAME; k++) step();
+  let carry = 0;
+  animate(host, (dt) => {
+    if (!play.isPlaying()) return;
+    carry += dt * UPDATES;
+    if (carry < 1) return;
+    const n = Math.floor(carry);
+    carry -= n;
+    for (let k = 0; k < STEPS_PER_UPDATE * n; k++) step();
     draw();
   });
   draw();

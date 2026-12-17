@@ -5,7 +5,7 @@
 // dose moves the boundaries away from the source; stretching the embryo
 // shows that a gradient only reaches a fixed distance.
 
-import { FONT, NARROW, animate, button, css, randn, readout, row, slider, stage } from "./lib";
+import { C, NARROW, animate, button, circle, label, mix, playButton, randn, readout, row, slider, stage } from "./lib";
 import { tr } from "../i18n";
 
 /** Decay length of the gradient, in units of the normal embryo length. */
@@ -27,21 +27,23 @@ const MAX_MOLECULES = 7000;
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.48, 380, () => draw(), 0.85);
+  const s = stage(host, 0.5, 380, () => draw(), 0.94);
   const ctl = row(host);
+  const play = playButton(ctl, true);
+  button(ctl, tr("↺ 重来", "↺ Reset"), () => { reset(); draw(); });
   let dose = 1;
   let len = 1;
   slider(ctl, {
-    label: tr("源放出的量", "Amount released at the source"),
+    label: tr("源强度", "Dose"),
     min: 0.5,
     max: 4,
     step: 0.5,
     value: dose,
     fmt: (v) => `×${v}`,
-    onInput: (v) => (dose = v),
+    onInput: (v) => { dose = v; draw(); },
   });
   slider(ctl, {
-    label: tr("胚胎长度", "Embryo length"),
+    label: tr("胚长", "Length"),
     min: 1,
     max: 3,
     step: 0.5,
@@ -50,13 +52,13 @@ export function mount(el: HTMLElement): void {
     onInput: (v) => {
       len = v;
       resize();
+      draw();
     },
   });
-  button(ctl, tr("↺ 关掉源，重来", "↺ Switch off and restart"), () => reset());
   const out = readout(host);
 
-  let xs = new Float32Array(MAX_MOLECULES);
-  let ys = new Float32Array(MAX_MOLECULES);
+  const xs = new Float32Array(MAX_MOLECULES);
+  const ys = new Float32Array(MAX_MOLECULES);
   let n = 0;
   let level = new Float32Array(CELLS_PER_UNIT);
   let counts = new Uint16Array(CELLS_PER_UNIT);
@@ -81,7 +83,7 @@ export function mount(el: HTMLElement): void {
   }
   function reset() {
     n = 0;
-    time = 0;
+    time = owed = 0;
     level.fill(0);
   }
 
@@ -121,99 +123,100 @@ export function mount(el: HTMLElement): void {
     for (let c = 0; c < m; c++) level[c] += (counts[c] - level[c]) * a;
   }
 
-  function colour(v: number): string {
-    return v >= HIGH ? css("--blue") : v >= LOW ? "#f7f4ec" : "#d9534f";
-  }
-
+  const red = mix(C.proton, C.paper, 0.13);
+  const neutral = mix(C.paper, C.dead, 0.4);
+  const colour = (v: number) => v >= HIGH ? C.membrane : v >= LOW ? C.card : red;
+  let last = "";
   function draw() {
     const { ctx, w, h } = s;
-    const narrow = w < NARROW;
-    ctx.clearRect(0, 0, w, h);
+    const left = 18;
+    const right = w - 18;
     const m = cells();
-    const left = narrow ? 14 : 34;
-    const right = w - (narrow ? 14 : 34);
     const cw = (right - left) / m;
-    // Chart of each cell's averaged level, on a log scale so both thresholds show.
-    const chartTop = 26;
-    const chartBottom = h * 0.5;
-    const logMax = Math.log10(C0 * 4.4);
-    const Y = (v: number) => chartBottom - (Math.log10(Math.max(1, v)) / logMax) * (chartBottom - chartTop);
-    ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillText(tr("每个细胞身边的平均浓度", "Average level next to each cell"), left, 16);
-    for (let c = 0; c < m; c++) {
-      ctx.fillStyle = colour(level[c]);
-      const y = Y(level[c]);
-      ctx.fillRect(left + c * cw + 0.5, y, Math.max(1, cw - 1), chartBottom - y);
+    const top = 38;
+    const bottom = h * 0.53;
+    const Y = (v: number) => bottom - Math.log1p(v) / Math.log1p(C0 * 4.6) * (bottom - top);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
+    label(ctx, tr("细胞读到的浓度", "Local concentration"), left, 19, { weight: 600, size: 14 });
+    label(ctx, tr("对数刻度", "Log scale"), right, 19, { align: "right" });
+    const band = bottom + 17;
+    const bh = Math.min(49, h * 0.145);
+    let blue = 0;
+    let white = 0;
+    for (let i = 0; i < m; i++) {
+      const x = left + i * cw;
+      const v = level[i];
+      const y = Math.max(top, Y(v));
+      if (v >= HIGH) blue++;
+      else if (v >= LOW) white++;
+      const gap = Math.min(1.5, cw * 0.18);
+      ctx.fillStyle = colour(v);
+      ctx.fillRect(x + gap / 2, y, cw - gap, bottom - y);
+      ctx.fillRect(x + gap / 2, band, cw - gap, bh);
+      if (v >= LOW && v < HIGH) {
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = C.machine;
+        ctx.strokeRect(x + gap / 2, y, cw - gap, bottom - y);
+        ctx.strokeRect(x + gap / 2, band, cw - gap, bh);
+      }
     }
-    ctx.strokeStyle = css("--line");
-    ctx.lineWidth = 1;
-    ctx.strokeRect(left - 0.5, chartTop, right - left + 1, chartBottom - chartTop);
-    for (const [v, label] of [
-      [HIGH, tr("高过这条：蓝", "above this: blue")],
-      [LOW, tr("高过这条：白", "above this: white")],
-    ] as const) {
-      ctx.strokeStyle = css("--ink-soft");
-      ctx.setLineDash([5, 4]);
+    // A short key in the empty right margin leaves even high-dose bars visible.
+    ctx.strokeStyle = C.inkSoft;
+    ctx.lineWidth = 1.5;
+    for (const v of [HIGH, LOW]) {
+      ctx.setLineDash([4, 4]);
       ctx.beginPath();
       ctx.moveTo(left, Y(v));
       ctx.lineTo(right, Y(v));
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = css("--ink-soft");
-      ctx.textAlign = "right";
-      ctx.fillText(label, right - 4, Y(v) - 4);
     }
-    // The embryo: a capsule of cells with the molecules drifting through it.
-    const bandTop = chartBottom + (narrow ? 34 : 40);
-    const bandH = Math.min(80, h - bandTop - 34);
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(left - 6, bandTop, right - left + 12, bandH, bandH / 2);
-    ctx.fillStyle = css("--water");
-    ctx.fill();
-    ctx.clip();
-    for (let c = 0; c < m; c++) {
-      ctx.fillStyle = colour(level[c]);
-      ctx.fillRect(left + c * cw + 0.6, bandTop, Math.max(1, cw - 1.2), bandH);
-    }
-    ctx.fillStyle = "rgba(40,28,0,0.6)";
-    const sx = (right - left) / len;
-    for (let i = 0; i < n; i++) ctx.fillRect(left + xs[i] * sx - 1, bandTop + ys[i] * bandH - 1, 2, 2);
-    ctx.restore();
-    ctx.strokeStyle = css("--ink-soft");
+    label(ctx, tr("蓝", "Blue"), right - 3, Y(HIGH) - 11, { align: "right" });
+    label(ctx, tr("白", "White"), right - 3, (Y(HIGH) + Y(LOW)) / 2, { align: "right" });
+    label(ctx, tr("红", "Red"), right - 3, Y(LOW) + 12, { align: "right" });
+    // Sample the visible dots, never the concentration. Every molecule counts.
+    const y0 = band + bh + 7;
+    const height = h - y0 - 34;
+    ctx.fillStyle = C.water;
+    ctx.fillRect(left, y0, right - left, height);
     ctx.lineWidth = 1.5;
+    ctx.strokeStyle = neutral;
+    ctx.strokeRect(left, y0, right - left, height);
+    ctx.fillStyle = C.inkSoft;
     ctx.beginPath();
-    ctx.roundRect(left - 6, bandTop, right - left + 12, bandH, bandH / 2);
-    ctx.stroke();
-    // The source.
-    const pulse = 0.5 + 0.5 * Math.sin(time * 5);
-    ctx.fillStyle = css("--gold");
-    ctx.globalAlpha = 0.6 + 0.4 * pulse;
-    ctx.beginPath();
-    ctx.arc(left, bandTop + bandH / 2, 9, 0, Math.PI * 2);
+    const max = w < NARROW ? 400 : 950;
+    for (let i = 0; i < Math.min(max, n); i++) {
+      const x = left + xs[i] * (right - left) / len;
+      const y = y0 + ys[i] * height;
+      ctx.moveTo(x + 1.3, y);
+      ctx.arc(x, y, 1.3, 0, Math.PI * 2);
+    }
     ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = css("--ink-soft");
-    ctx.font = `12px ${FONT}`;
-    ctx.textAlign = "left";
-    ctx.fillText(tr("源", "source"), left - 6, bandTop - 8);
-    ctx.textAlign = "right";
-    ctx.fillText(tr("胚胎的另一头", "far end of the embryo"), right + 6, bandTop + bandH + 18);
-    // Readout: the share of the embryo in each colour.
-    const share = [0, 0, 0];
-    for (let c = 0; c < m; c++) share[level[c] >= HIGH ? 0 : level[c] >= LOW ? 1 : 2]++;
-    const pct = share.map((k) => Math.round((k / m) * 100));
-    out.innerHTML =
-      tr(`蓝 <b>${pct[0]}%</b> · 白 <b>${pct[1]}%</b> · 红 <b>${pct[2]}%</b>`, `Blue <b>${pct[0]}%</b> · white <b>${pct[1]}%</b> · red <b>${pct[2]}%</b>`) +
-      (time < 3 ? tr(" · 源刚打开，分子还在往外散", " · the source has just opened; molecules are still spreading") : "") +
-      (len > 1 && time > 6 ? tr(" · 坡的长度没变，国旗只画在了前面", " · the slope is no longer than before, so the flag only covers the front") : "");
+    ctx.fillStyle = C.energy;
+    circle(ctx, left, y0 + height / 2, 6);
+    ctx.fill();
+    ctx.strokeStyle = C.inkSoft;
+    ctx.stroke();
+    label(ctx, tr("源", "Source"), left, h - 16, { weight: 600 });
+    label(ctx, tr("胚胎另一端", "Far end"), right, h - 16, { align: "right" });
+    const pct = (count: number) => Math.round(count / m * 100);
+    const text = tr(`蓝 ${pct(blue)}% · 白 ${pct(white)}% · 红 ${pct(m - blue - white)}%`,
+      `Blue ${pct(blue)}% · white ${pct(white)}% · red ${pct(m - blue - white)}%`) +
+      (time < 3 ? tr(" · 分子正从左端散开。", " · Molecules spread from the left.")
+      : len > 1 && time > 6 ? tr(" · 胚胎变长，分子扩散的特征距离不变。", " · A longer embryo, the same diffusion length.") : "");
+    if (text !== last) out.textContent = last = text;
   }
 
+  let carry = 0;
   animate(host, (dt) => {
-    tick(dt);
+    if (!play.isPlaying()) return;
+    carry += dt;
+    if (carry < 1 / 30) return;
+    while (carry >= 1 / 30) {
+      tick(1 / 30);
+      carry -= 1 / 30;
+    }
     draw();
   });
   draw();
