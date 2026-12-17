@@ -14,10 +14,14 @@ chrome); use it instead of writing your own.
    move, split, bind or flow the way the text says they do, at a pace the eye can follow.
 3. **Accurate.** Beauty never bends the biology. If a stylization could mislead, label
    it ("示意" / "schematic") in the caption and keep the caveat in the episode.
-4. **Calm and crafted.** Paper-and-ink look: soft fills, clear outlines, few colours,
-   generous space, readable labels. Polish means precision (alignment, spacing, easing,
-   consistent sizes), not decoration (no drop shadows, glows, gradients for their own sake,
-   3D, or busy backgrounds).
+4. **Ambitious and crafted.** Aim for figures that make the reader stop and look, not
+   for a clean but incremental tidy-up. Shading, gradients, subtle glow, depth and soft
+   shadows are welcome when they make an object more real (a cell's volume, a membrane's
+   thickness, light on a leaf) or an idea clearer (what is active, what is in front). Three
+   things stay fixed: labels readable, the colour meanings below kept, and the performance
+   budget passing. Precision still matters as much as richness: alignment, spacing, easing,
+   consistent sizes. What doesn't belong is effect without meaning, or a busy background
+   behind the thing the reader should watch.
 
 ## Palette and colour meanings
 
@@ -128,8 +132,9 @@ Smooth (no visible stutter) on an ordinary phone: the check is Chromium with 4×
 throttling at 390 px (`tools/perf-check.mjs`).
 - Animate only through `animate()`, which sleeps while the figure is off screen.
 - Per frame: no DOM reads or writes except the readout (and only when its text
-  changes); no new gradients, paths or arrays you could build once; no `shadowBlur`
-  or `filter`.
+  changes); build gradients, paths and arrays once and reuse them. `shadowBlur` and
+  `filter` are expensive on canvas: use them on a static layer drawn once into a cached
+  canvas, or on a handful of objects, never on every particle; check with `perf-check`.
 - Particles: at most about 400 moving dots on a phone, 1000 on desktop (use
   `s.w < NARROW` to pick); simulations step at a fixed rate, independent of frame rate.
 - `stage` caps the device pixel ratio at 2; don't create extra full-size canvases
