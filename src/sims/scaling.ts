@@ -80,7 +80,7 @@ export function mount(el: HTMLElement): void {
     const rows: [string, string, number, number, number][] = [
       [tr("心跳", "Heart rate"), tr(`${Math.round(hr)} 次/分`, `${Math.round(hr)} /min`), hr, 20, 1500],
       [tr("每公斤每天烧的能量", "Energy per kg per day"), tr(`${Math.round(perKg)} 千卡`, `${Math.round(perKg)} kcal`), perKg, 5, 600],
-      [tr("寿命（典型）", "Lifespan (typical)"), tr(`约 ${life.toFixed(life < 10 ? 1 : 0)} 年`, `about ${life.toFixed(life < 10 ? 1 : 0)} years`), life, 1, 100],
+      [tr("寿命（按体重的经验公式）", "Lifespan (rule of thumb by mass)"), tr(`约 ${life.toFixed(life < 10 ? 1 : 0)} 年`, `about ${life.toFixed(life < 10 ? 1 : 0)} years`), life, 1, 100],
       [tr("一生的心跳", "Heartbeats in a lifetime"), tr(`约 ${(beats / 1e8).toFixed(0)} 亿次`, `about ${(beats / 1e9).toFixed(1)} billion`), beats, 1e8, 1e10],
       [tr("每平方厘米皮肤要散的热", "Heat to shed per cm² of skin"), tr(`小鼠的 ${heat.toFixed(heat < 10 ? 1 : 0)} 倍`, `${heat.toFixed(heat < 10 ? 1 : 0)}× a mouse's`), heat, 0.5, 80],
     ];
