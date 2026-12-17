@@ -49,7 +49,7 @@ export function mount(el: HTMLElement): void {
   });
   button(ctl, tr("↺ 清空", "↺ Clear"), () => reset());
   segmented(ctl, "", [
-    { label: tr("杂交一代 Rr × Rr", "F₁ plants · Rr × Rr"), value: "f1" },
+    { label: tr("杂交后代 Rr × Rr", "Hybrids · Rr × Rr"), value: "f1" },
     { label: tr("纯种 RR × rr", "Pure lines · RR × rr"), value: "pure" },
   ], "f1", (v) => {
     parents = v === "f1" ? [[true, false], [true, false]] : [[true, true], [false, false]];
