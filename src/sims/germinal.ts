@@ -1,20 +1,23 @@
 // A germinal centre evolving better antibodies, round by round. Each dot is a
 // B cell, coloured by the founder it descends from. Every round the cells
-// divide, the daughters' antibody tips may mutate (a white ring), and only
+// divide, the daughters' antibody tips may mutate (a dark ring), and only
 // those that grip the invader's patch well enough win a place (the rest fade
 // out). Beside it: the invader's patch as a lock, the best tip so far as a
 // key, and how much tighter the average grip has become.
 
-import { FONT, NARROW, animate, button, css, lineChart, playButton, readout, row, segmented, stage } from "./lib";
+import { C, NARROW, animate, button, circle, easeInOut, label, mix, reducedMotion, playButton, readout, row, segmented, stage } from "./lib";
 import { FULL, GRIP, LEN, founders, meanGrip, randomLock, round } from "./germinal-kit";
 import type { Cell } from "./germinal-kit";
 import { tr } from "../i18n";
+import { cellStamp } from "./cell-stamp";
 
 const LINES = 10;
 const CAP = 50;
 const ROUND_S = 1.5;
 const MAX_ROUNDS = 60;
-const COLORS = ["#d1495b", "#edae49", "#00798c", "#30638e", "#66a182", "#8d6a9f", "#e07a5f", "#3d405b", "#81b29a", "#b5838d"];
+// Ten founders identified with light/dark variants of four ink families.
+const COLORS = [C.membrane, C.proton, C.ok, C.energy, C.inkSoft, mix(C.membrane, C.water, 0.44),
+  mix(C.proton, C.paper, 0.35), mix(C.ok, C.paper, 0.37), mix(C.energy, C.ink, 0.4), C.machine];
 
 interface Dot {
   cell: Cell;
@@ -22,6 +25,7 @@ interface Dot {
   y: number;
   tx: number;
   ty: number;
+  destination?: { x: number; y: number };
   mutated: boolean;
   won: boolean;
 }
@@ -29,9 +33,18 @@ interface Dot {
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.52, 420, () => draw(), 1.5);
+  const s = stage(host, 0.61, 458, () => draw(), 1.48);
   const ctl = row(host);
-  const play = playButton(ctl, false);
+  const still = reducedMotion();
+  const play = playButton(ctl, false, (on) => { if (on && rounds === MAX_ROUNDS && !dividing) reset(); });
+  button(ctl, tr("一轮", "1 round"), () => {
+    play.set(false);
+    if (rounds === MAX_ROUNDS && !dividing) reset();
+    if (!dividing) step();
+    settle();
+    draw();
+  });
+  button(ctl, tr("↺ 重来", "↺ Reset"), () => { reset(); draw(); });
   let mu = 0.04;
   segmented(ctl, tr("出错率", "Mutation rate"), [
     { label: tr("关掉", "off"), value: 0 },
@@ -40,8 +53,9 @@ export function mount(el: HTMLElement): void {
   ], mu, (v) => {
     mu = v;
     reset();
+    draw();
   });
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
+
   const out = readout(host);
 
   let lock = randomLock();
@@ -52,19 +66,34 @@ export function mount(el: HTMLElement): void {
   let mean: number[] = [];
   let best: number[] = [];
 
-  const placeIn = (): [number, number] => {
-    const a = Math.random() * Math.PI * 2;
-    const r = Math.sqrt(Math.random()) * 0.92;
-    return [Math.cos(a) * r, Math.sin(a) * r];
-  };
+  const ink = COLORS.map(cellStamp);
+  const bed = s.ctx.createRadialGradient(-0.28, -0.33, 0.1, 0, 0, 1);
+  bed.addColorStop(0, C.card);
+  bed.addColorStop(0.83, C.water);
+  bed.addColorStop(1, mix(C.water, C.machine, 0.35));
+  let dividing = false;
+  let last = "";
+  let strongest: Cell;
+  let lines = LINES;
+
+  // Keep the 50 survivors apart using evenly spaced sites. Daughters start
+  // together and separate to either side of their mother's site.
+  function site(i: number) {
+    const a = i * 2.4;
+    const r = 0.92 * Math.sqrt((i + 2) / (CAP + 2));
+    return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+  }
 
   function reset() {
     lock = randomLock();
     const cells = founders(lock, LINES, CAP / LINES);
-    dots = cells.map((cell) => {
-      const [x, y] = placeIn();
+    dots = cells.map((cell, i) => {
+      const { x, y } = site(i);
       return { cell, x, y, tx: x, ty: y, mutated: false, won: true };
     });
+    strongest = cells[0];
+    lines = LINES;
+    dividing = false;
     rounds = 0;
     t = 0;
     g0 = meanGrip(cells);
@@ -73,146 +102,148 @@ export function mount(el: HTMLElement): void {
   }
 
   function step() {
-    const parents = dots.filter((d) => d.won);
+    const parents = dots;
     const kids = round(parents.map((d) => d.cell), lock, mu, CAP);
-    dots = kids.map((k) => {
+    dots = kids.map((k, i) => {
       const p = parents[k.parent];
-      // Daughters settle near their mother, staying inside the circle.
-      let tx = p.x + (Math.random() - 0.5) * 0.3;
-      let ty = p.y + (Math.random() - 0.5) * 0.3;
-      const d = Math.hypot(tx, ty);
-      if (d > 0.92) {
-        tx *= 0.92 / d;
-        ty *= 0.92 / d;
-      }
+      const d = i % 2 ? 0.07 : -0.07;
+      const tx = p.x + Math.cos(k.parent * 2.4) * d;
+      const ty = p.y + Math.sin(k.parent * 2.4) * d;
       return { cell: k.cell, x: p.x, y: p.y, tx, ty, mutated: k.mutated, won: k.won };
     });
-    rounds++;
-    const winners = dots.filter((d) => d.won).map((d) => d.cell);
+    // Assign each survivor its closest vacant site, so lineages remain local.
+    const free = Array.from({ length: CAP }, (_, i) => site(i));
+    for (const d of dots) {
+      if (!d.won) continue;
+      let best = 0;
+      let min = Infinity;
+      for (let i = 0; i < free.length; i++) {
+        const dist = (free[i].x - d.tx) ** 2 + (free[i].y - d.ty) ** 2;
+        if (dist < min) { min = dist; best = i; }
+      }
+      d.destination = free.splice(best, 1)[0];
+    }
+    dividing = true;
+    t = 0;
+  }
+  function settle() {
+    dots = dots.filter((d) => d.won);
+    for (const d of dots) {
+      d.x = d.tx = d.destination!.x;
+      d.y = d.ty = d.destination!.y;
+    }
+    const winners = dots.map((d) => d.cell);
+    strongest = winners.reduce((a, b) => b.fits > a.fits ? b : a);
+    lines = new Set(winners.map((c) => c.line)).size;
     mean.push(meanGrip(winners) / g0);
-    best.push(GRIP ** Math.max(...winners.map((c) => c.fits)) / g0);
+    best.push(GRIP ** strongest.fits / g0);
+    rounds++;
+    dividing = false;
+    t = 0;
   }
 
   function draw() {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
-    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
+    ctx.lineJoin = ctx.lineCap = "round";
     const phase = t / ROUND_S;
-    // ---- the germinal centre ----
-    const R = narrow ? Math.min(w * 0.36, h * 0.2) : Math.min(h * 0.4, w * 0.24);
-    const cx = narrow ? w / 2 : R + 18;
-    const cy = narrow ? R + 36 : h / 2 + 6;
-    ctx.fillStyle = "rgba(233,167,160,0.16)";
-    ctx.strokeStyle = css("--cell");
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R + 8, 0, Math.PI * 2);
+    const split = easeInOut(phase / 0.31);
+    const judge = easeInOut((phase - 0.37) / 0.27);
+    const settle = easeInOut((phase - 0.62) / 0.38);
+    const R = narrow ? h * 0.187 : Math.min(h * 0.39, w * 0.205);
+    const cx = narrow ? w / 2 : R + 22;
+    const cy = narrow ? R + 39 : h * 0.53;
+    const title = !dividing ? tr("生发中心", "Germinal centre") : phase < 0.37 ? tr("分裂和突变", "Division and mutation") : tr("竞争有限的位置", "Competition for places");
+    label(ctx, title, cx, cy - R - 22, { size: 14, weight: 600, align: "center" });
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(R + 4, R + 4);
+    circle(ctx, 0, 0, 1);
+    ctx.fillStyle = bed;
     ctx.fill();
+    ctx.restore();
+    circle(ctx, cx, cy, R + 4);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = C.machine;
     ctx.stroke();
-    // Cells in the middle holding up pieces of the invader.
-    for (let k = 0; k < 3; k++) {
-      const a = (k / 3) * Math.PI * 2 + 0.4;
-      const px = cx + Math.cos(a) * R * 0.28;
-      const py = cy + Math.sin(a) * R * 0.28;
-      ctx.strokeStyle = "rgba(122,127,135,0.5)";
-      ctx.lineWidth = 2;
-      for (let j = 0; j < 6; j++) {
-        const b = (j / 6) * Math.PI * 2 + k;
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px + Math.cos(b) * 13, py + Math.sin(b) * 13);
-        ctx.stroke();
-      }
-      ctx.fillStyle = css("--dead");
-      ctx.beginPath();
-      ctx.arc(px, py, 6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    const split = clamp(phase / 0.3);
-    const judge = clamp((phase - 0.35) / 0.35);
-    const dotR = narrow ? 4 : 4.5;
     for (const d of dots) {
-      const k = ease(split);
-      const x = cx + (d.x + (d.tx - d.x) * k) * R;
-      const y = cy + (d.y + (d.ty - d.y) * k) * R;
-      const fade = d.won ? 1 : 1 - judge;
-      if (fade <= 0) continue;
-      ctx.globalAlpha = fade;
-      ctx.fillStyle = d.won || judge < 0.2 ? COLORS[d.cell.line] : css("--dead");
-      ctx.beginPath();
-      ctx.arc(x, y, dotR * (d.won ? 1 : 0.6 + 0.4 * fade), 0, Math.PI * 2);
-      ctx.fill();
-      if (d.mutated && phase < 0.6 && rounds > 0) {
-        ctx.strokeStyle = "#fff";
-        ctx.lineWidth = 1.6;
+      if (!d.won && judge === 1) continue;
+      const a = d.x + (d.tx - d.x) * split;
+      const b = d.y + (d.ty - d.y) * split;
+      const x = cx + (a + ((d.destination?.x ?? a) - a) * settle) * R;
+      const y = cy + (b + ((d.destination?.y ?? b) - b) * settle) * R;
+      const r = R * (0.075 - 0.021 * split + 0.021 * settle);
+      ctx.globalAlpha = d.won ? 1 : 1 - judge;
+      if (d.mutated && dividing && phase < 0.62) {
+        circle(ctx, x, y, r + 1.5);
+        ctx.strokeStyle = C.ink;
+        ctx.lineWidth = 1.3;
         ctx.stroke();
       }
+      ctx.drawImage(ink[d.cell.line], x - r, y - r, 2 * r, 2 * r);
       ctx.globalAlpha = 1;
     }
-    ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = css("--muted");
-    ctx.textAlign = "center";
-    ctx.fillText(tr("生发中心（淋巴结里）", "a germinal centre (in a lymph node)"), cx, cy - R - 14);
-    // ---- the lock and the best key ----
-    const winners = dots.filter((d) => d.won);
-    const top = winners.reduce((a, b) => (b.cell.fits > a.cell.fits ? b : a), winners[0]);
-    const px0 = narrow ? 14 : cx + R + 40;
-    const pw = (narrow ? w - 28 : w - px0 - 14);
-    const ly = narrow ? cy + R + 30 : 26;
-    const unitW = Math.min(22, pw / (LEN + 6));
-    const kx = px0 + 4;
-    lockAndKey(ctx, kx, ly, unitW, lock, top.cell.tip, COLORS[top.cell.line]);
-    ctx.textAlign = "left";
-    ctx.fillStyle = css("--muted");
-    ctx.font = `12px ${FONT}`;
-    const tx = kx + unitW * LEN + 12;
-    const label1 = tr("入侵者表面", "invader");
-    const label2 = tr(`最牢的抗体：${top.cell.fits}/${LEN} 处咬合`, `best antibody: ${top.cell.fits}/${LEN} fit`);
-    ctx.fillText(label1, tx, ly + 14);
-    if (narrow) {
-      ctx.fillText(tr(`最牢的抗体`, `best antibody`), tx, ly + 3 * unitW * 0.5 + 24);
-      ctx.fillText(`${top.cell.fits}/${LEN}`, tx, ly + 3 * unitW * 0.5 + 40);
-    } else ctx.fillText(label2, tx, ly + 3 * unitW * 0.5 + 30);
-    // ---- the chart ----
-    const chartTop = ly + unitW * 3 + 70;
-    const r = { x: px0 + 34, y: chartTop, w: pw - 40, h: h - chartTop - 26 };
-    const log = (a: number[]) => a.map((v) => Math.log10(Math.max(1, v)));
-    lineChart(ctx, r, [
-      { data: log(best), color: css("--muted"), width: 1.2, alpha: 0.8 },
-      { data: log(mean), color: css("--accent"), width: 2.2 },
-    ], {
-      xmax: MAX_ROUNDS,
-      ymin: 0,
-      ymax: 3.6,
-      yTicks: [0, 1, 2, 3],
-      yFmt: (v) => `${10 ** v}×`,
-      xLabel: tr(`${MAX_ROUNDS} 轮（约一个月）→`, `${MAX_ROUNDS} rounds (about a month) →`),
-      yLabel: tr("平均抓得多牢（灰：最牢的）", "average grip (grey: the best)"),
-    });
-    const g = mean[mean.length - 1];
-    const lines = new Set(winners.map((d) => d.cell.line)).size;
-    out.innerHTML = tr(
-      `第 <b>${rounds}</b> 轮（每轮约半天）· 平均抓得比第一天牢 <b>${fmt(g)}</b> 倍 · 还剩 <b>${lines}</b> 种颜色`,
-      `Round <b>${rounds}</b> (about half a day each) · average grip <b>${fmt(g)}</b>× day one · <b>${lines}</b> colours left`,
-    );
+    const x = narrow ? 15 : cx + R + 32;
+    const width = w - x - 15;
+    const ly = narrow ? cy + R + 24 : 39;
+    const u = Math.min(24, (width - 91) / LEN);
+    lockAndKey(ctx, x, ly, u, lock, strongest.tip, COLORS[strongest.line]);
+    const tx = x + u * LEN + 9;
+    label(ctx, tr("入侵者", "Invader"), tx, ly + 6);
+    label(ctx, tr("最佳抗体", "Best tip"), tx, ly + u * 1.5 + 14);
+    label(ctx, tr(`${strongest.fits}/10 处吻合`, `${strongest.fits}/10 fit`), tx, ly + u * 1.5 + 32, { weight: 600 });
+    const top = ly + u * 1.5 + 83;
+    const bottom = h - 31;
+    const left = x + 44;
+    const right = w - 16;
+    const X = (i: number) => left + (right - left) * i / MAX_ROUNDS;
+    const low = Math.min(0, Math.floor(Math.log10(Math.min(...mean)) + 1e-8));
+    const Y = (v: number) => bottom - (bottom - top) * (Math.log10(v) - low) / (3.1 - low);
+    label(ctx, tr("结合力 · 相对第 1 天", "Grip vs day one"), x, top - 20, { weight: 600 });
+    for (let i = low; i <= 3; i++) {
+      const y = Y(10 ** i);
+      label(ctx, `${10 ** i}×`, left - 6, y, { align: "right", size: 11 });
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = C.line;
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(right, y);
+      ctx.stroke();
+    }
+    for (const values of [best, mean]) {
+      const avg = values === mean;
+      ctx.lineWidth = avg ? 2.5 : 1.5;
+      ctx.strokeStyle = avg ? C.proton : C.inkSoft;
+      ctx.setLineDash(avg ? [] : [4, 3]);
+      ctx.beginPath();
+      for (let i = 0; i < values.length; i++) ctx.lineTo(X(i), Y(values[i]));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = ctx.strokeStyle;
+      circle(ctx, X(rounds), Y(values[rounds]), avg ? 3.3 : 2.5);
+      ctx.fill();
+    }
+    label(ctx, tr("实线 · 平均", "Solid · mean"), left, h - 13, { size: 11 });
+    label(ctx, tr("虚线 · 最强", "Dashed · best"), right, h - 13, { align: "right", size: 11 });
+    label(ctx, tr(`${rounds}/60 轮`, `${rounds}/60 rounds`), right, top - 20, { align: "right", weight: 600 });
+    const g = fmt(mean[rounds]);
+    const text = tr(`完成 ${rounds} 轮 · 平均结合力是第一天的 ${g} 倍 · 还剩 ${lines} 个家族。`,
+      `${rounds} ${rounds === 1 ? "round" : "rounds"} complete · average grip ${g}× day one · ${lines} founder ${lines === 1 ? "line" : "lines"} left.`);
+    if (text !== last) out.textContent = last = text;
   }
 
   reset();
   animate(host, (dt) => {
-    if (play.isPlaying() && rounds < MAX_ROUNDS) {
-      t += dt;
-      if (t >= ROUND_S) {
-        t = 0;
-        // Settle the last round: losers are gone, survivors keep their places.
-        for (const d of dots) {
-          d.x = d.tx;
-          d.y = d.ty;
-        }
-        dots = dots.filter((d) => d.won);
-        step();
-      }
-    }
-    draw();
+    if (!play.isPlaying()) return;
+    if (!dividing) step();
+    t += dt;
+    if (t >= ROUND_S) {
+      settle();
+      if (rounds === MAX_ROUNDS) play.set(false);
+      draw();
+    } else if (!still) draw();
   });
   draw();
 }
@@ -220,14 +251,14 @@ export function mount(el: HTMLElement): void {
 /**
  * The invader's patch as a lock (bumps hanging down) above the antibody tip
  * (bumps standing up), placed where a perfect key would sit flush. A fitting
- * position closes exactly (green mark); a tooth that is too short leaves a
- * gap; one that is too tall would clash (red).
+ * position closes exactly (dot); a tooth that is too short leaves a
+ * gap; one that is too tall would clash (slash).
  */
 function lockAndKey(ctx: CanvasRenderingContext2D, x: number, y: number, u: number, lock: number[], tip: number[], color: string): void {
   const step = u * 0.5;
   const lockBase = y + 14;
   const keyBase = lockBase + FULL * step;
-  ctx.fillStyle = css("--dead");
+  ctx.fillStyle = C.dead;
   ctx.fillRect(x, y, u * LEN, 14);
   for (let i = 0; i < LEN; i++) ctx.fillRect(x + i * u, lockBase, u, lock[i] * step);
   ctx.fillStyle = color;
@@ -237,13 +268,20 @@ function lockAndKey(ctx: CanvasRenderingContext2D, x: number, y: number, u: numb
     const lockBottom = lockBase + lock[i] * step;
     ctx.fillStyle = color;
     ctx.fillRect(x + i * u + 1, Math.max(top, lockBottom), u - 2, keyBase - Math.max(top, lockBottom));
-    if (top < lockBottom) {
-      ctx.fillStyle = "rgba(220,40,40,0.75)";
+    if (tip[i] + lock[i] > FULL) {
+      ctx.fillStyle = C.inkSoft;
       ctx.fillRect(x + i * u + 1, top, u - 2, lockBottom - top);
+      ctx.strokeStyle = C.paper;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x + i * u + 3, lockBottom - 2);
+      ctx.lineTo(x + (i + 1) * u - 3, top + 2);
+      ctx.stroke();
     }
     if (tip[i] + lock[i] === FULL) {
-      ctx.fillStyle = css("--green");
-      ctx.fillRect(x + i * u + 3, keyBase + 16, u - 6, 4);
+      ctx.fillStyle = C.inkSoft;
+      circle(ctx, x + (i + 0.5) * u, keyBase + 20, 2.7);
+      ctx.fill();
     }
   }
 }
@@ -252,12 +290,3 @@ function fmt(g: number): string {
   if (g >= 100) return String(Math.round(g / 10) * 10);
   return g >= 10 ? g.toFixed(0) : g.toFixed(1);
 }
-
-function clamp(x: number): number {
-  return Math.max(0, Math.min(1, x));
-}
-
-function ease(t: number): number {
-  return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-}
-
