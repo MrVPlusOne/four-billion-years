@@ -235,7 +235,7 @@ function egg(pale: boolean) {
   const depth = c.createRadialGradient(165, 140, 18, 240, 240, 240);
   depth.addColorStop(0, "rgba(255,255,255,.45)");
   depth.addColorStop(0.51, "rgba(255,255,255,.05)");
-  depth.addColorStop(0.86, pale ? "rgba(130,93,25,.21)" : "rgba(18,33,49,.39)");
+  depth.addColorStop(0.86, pale ? C.energy + "35" : C.ink + "63");
   depth.addColorStop(0.96, "rgba(255,255,255,.38)");
   depth.addColorStop(1, "rgba(31,35,40,.47)");
   c.fillStyle = depth;

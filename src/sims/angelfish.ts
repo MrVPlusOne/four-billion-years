@@ -188,8 +188,8 @@ export function mount(el: HTMLElement): void {
     ctx.fillStyle = sheen;
     ctx.fill(body);
     ctx.lineWidth = 0.5;
-    ctx.fillStyle = "rgba(238,245,248,.28)";
-    ctx.strokeStyle = "rgba(238,245,248,.62)";
+    ctx.fillStyle = C.water + "47";
+    ctx.strokeStyle = C.water + "9e";
     ctx.fill(pectoral);
     ctx.stroke(pectoral);
     ctx.strokeStyle = C.energy;

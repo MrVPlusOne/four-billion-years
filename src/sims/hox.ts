@@ -56,7 +56,7 @@ export function mount(el: HTMLElement): void {
   function draw() {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
-    ctx.fillStyle = C.water;
+    ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     ctx.lineJoin = ctx.lineCap = "round";
     // ---- the fly ----
@@ -344,7 +344,7 @@ function wing(ctx: CanvasRenderingContext2D, x: number, y: number, side: number,
   ctx.translate(x, y);
   ctx.rotate(side * angle);
   ctx.scale(1, side);
-  ctx.fillStyle = extra ? "rgba(179,221,207,.68)" : "rgba(184,214,239,.64)";
+  ctx.fillStyle = extra ? C.ok + "38" : C.membrane + "30";
   ctx.strokeStyle = extra ? C.inkSoft : C.machine;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -363,6 +363,19 @@ function wing(ctx: CanvasRenderingContext2D, x: number, y: number, side: number,
   ctx.lineTo(len * 0.72, width * 0.55);
   ctx.moveTo(len * 0.68, -width * 0.07);
   ctx.lineTo(len * 0.8, -width * 0.5);
+  ctx.moveTo(len * 0.69, -width * 0.07);
+  ctx.lineTo(len * 0.76, width * 0.31);
+  ctx.stroke();
+  // Fine parallel folds trace the trailing edge of the wing.
+  ctx.lineWidth = 0.55;
+  ctx.globalAlpha *= 0.44;
+  ctx.beginPath();
+  for (let i = 0; i < 24; i++) {
+    const dx = (0.18 + 0.033 * i) * len;
+    const dy = Math.sin(i * Math.PI / 28 + 0.18) * width;
+    ctx.moveTo(dx, dy * 0.23);
+    ctx.lineTo(dx + 0.045 * len, dy * 0.57);
+  }
   ctx.stroke();
   ctx.restore();
 }
