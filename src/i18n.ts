@@ -6,7 +6,10 @@ export type Lang = "zh" | "en";
 
 const KEY = "bio.lang";
 
-let current: Lang = saved() ?? "zh";
+// On the web each language has its own entry page, which says which language
+// it is; the page a reader arrived at wins over a choice saved earlier. The
+// offline file has one page and uses the saved choice.
+let current: Lang = pageLang() ?? saved() ?? "zh";
 document.documentElement.lang = htmlLang(current);
 
 export function lang(): Lang {
@@ -26,6 +29,11 @@ export function setLang(l: Lang): void {
 /** Picks the Chinese or English text for the current language. */
 export function tr(zh: string, en: string): string {
   return current === "zh" ? zh : en;
+}
+
+function pageLang(): Lang | null {
+  const v = document.documentElement.dataset.lang;
+  return v === "zh" || v === "en" ? v : null;
 }
 
 function saved(): Lang | null {
