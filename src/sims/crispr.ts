@@ -100,7 +100,7 @@ export function mount(el: HTMLElement): void {
     const message = moving ? tr("随机落脚", "Landing at random")
       : phase === "pam" ? tr("先看标签", "Checking the tag")
       : phase === "zip" ? tr("逐个配对", "Pairing letters")
-      : cut ? tr("两条链都剪断了", "Cutting both strands")
+      : cut ? tr("两条链都剪断了", "Both strands cut")
       : mismatchAt >= 0 ? tr("配不上，离开", "Mismatch · letting go") : tr("没有标签，离开", "No tag · letting go");
     c.fillStyle = C.water;
     c.fillRect(0, 0, w, h);
@@ -154,7 +154,7 @@ export function mount(el: HTMLElement): void {
       c.beginPath();
       c.roundRect(left + GUIDE * size - 1, y - size / 2 - 2, size * 2 + 2, size + 4, 6);
       c.stroke();
-      label(c, tr("标签", "Tag"), left + (GUIDE + 1) * size, y - size / 2 - 16, { align: "center", weight: 600, halo: false });
+      label(c, phase === "pam" || (leaving && mismatchAt < 0) ? "GG?" : tr("标签", "Tag"), left + (GUIDE + 1) * size, y - size / 2 - 16, { align: "center", weight: 600, halo: false });
     }
     if (cut) {
       c.strokeStyle = C.selfish;

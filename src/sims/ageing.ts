@@ -24,7 +24,7 @@ export function mount(el: HTMLElement): void {
     update();
   });
   slider(ctl, {
-    label: tr("坏基因发作", "Gene strikes at"),
+    label: tr("坏基因发作", "Onset age"),
     min: 1, max: 25, step: 1, value: lateAge,
     fmt: (v) => tr(`${v} 岁`, String(v)),
     onInput: (v) => {

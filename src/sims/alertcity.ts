@@ -7,7 +7,7 @@ import { tr } from "../i18n";
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.58, 370, () => draw(), 0.87);
+  const s = stage(host, 0.52, 370, () => draw(), 0.76);
   const tween = transition(host);
   let shown = 1000;
   const falseCalls = (per: number) => Math.round(999900 / per);

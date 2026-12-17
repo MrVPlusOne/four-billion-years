@@ -1,6 +1,6 @@
 // One cell over ten illustrative days. Positions are a function of time, so
 // dragging backwards retraces the same messages and their protein products.
-import { C, NARROW, animate, button, circle, easeInOut, label, playButton, readout, row, slider, stage } from "./lib";
+import { C, NARROW, animate, button, circle, easeInOut, label, playButton, readout, row, slider, stage, stepDots, stepText } from "./lib";
 import { tr } from "../i18n";
 
 const DAYS = 10;
@@ -48,7 +48,7 @@ export function mount(el: HTMLElement): void {
     const phase = day < 0.5 ? 0 : day < 1 ? 1 : day < 1.5 ? 2 : day < 4.4 ? 3 : 4;
     if (phase !== previous) {
       previous = phase;
-      out.textContent = captions[phase];
+      out.textContent = `${stepText(phase + 1, captions.length)} · ${captions[phase]}`;
     }
     c.fillStyle = C.paper;
     c.fillRect(0, 0, w, h);
@@ -153,13 +153,7 @@ export function mount(el: HTMLElement): void {
       label(c, tr("免疫细胞", "Immune cell"), Math.min(x, w - 50), y + size + 19, { align: "center", weight: 600 });
       c.globalAlpha = 1;
     }
-    const track = w - 36;
-    c.fillStyle = C.line;
-    c.fillRect(18, h - 28, track, 2);
-    c.fillStyle = C.inkSoft;
-    c.fillRect(18, h - 28, track * day / DAYS, 2);
-    circle(c, 18 + track * day / DAYS, h - 27, 4);
-    c.fill();
+    stepDots(c, phase + 1, captions.length, w / 2, h - 20);
   }
   let elapsed = 0;
   animate(s.canvas, (dt) => {
