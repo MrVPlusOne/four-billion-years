@@ -14,7 +14,8 @@ ${bet("rnase-return", "Back in a suitable watery solution, with no spare parts o
   { label: "Scrap for good", reply: "A boiled egg never does go raw again. These little scissors have a different ending." },
   { label: "A heap of folds, a lucky few that cut", reply: "There's a good case for that. The eight loose ends of the cross-links alone have 105 ways to pair up." },
   { label: "The batch recovers almost all its cutting power", reply: "You called it. It cut real RNA again." },
-], `<p>Under the right conditions, nearly all the original enzyme activity returned. Cutting RNA is a demanding test of a fold. The parts that do the cutting have to come together in just the right place.</p>`)}
+], `<p>Under the right conditions, nearly all the original enzyme activity returned. Cutting RNA is a demanding test of a fold. The parts that do the cutting have to come together in just the right place.</p>
+${sim("ribonuclease", "Find positions 12, 41 and 119. Far apart along the chain, their side chains meet around the pocket where RNA is cut. Each stretch keeps its colour from the unfolded sketch to the measured fold (PDB 7RSA).")}`)}
 <p>Try pairing up the eight sulphur atoms on paper. The first has seven possible partners. Once you've chosen its partner, the next loose end has five choices, the next three, the last just one. That's 105 possible sets of fastenings. A blind draw would get the complete set right about one time in a hundred. Nobody sat in that tube picking out the good scissors. What survived the dismantling that could bring so much cutting power back?</p>`,
   },
   acts: [
