@@ -1,3 +1,4 @@
+import { sphere } from "./protein-surface";
 import { tr } from "../i18n";
 import { button, C, circle, css, label, NARROW, readout, row, segmented, stage } from "./lib";
 
@@ -10,6 +11,7 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.48, 380, () => draw(), 1.34);
   const accent = css("--accent"), tint = css("--accent-soft");
+  const picked = sphere(accent), other = sphere(C.machine);
   let paired = 7, hidden = false;
   const choices = row(host);
   segmented(choices, tr("对照", "Compare"), [
@@ -50,8 +52,8 @@ export function mount(el: HTMLElement): void {
           label(ctx, "?", x, y, { align: "center", size: 13, halo: false });
           continue;
         }
-        circle(ctx, x, y, (line[j] ? 0.35 : 0.155) * Math.min(step, 29));
-        ctx.fillStyle = selected ? accent : C.machine; ctx.fill();
+        const r = (line[j] ? 0.35 : 0.155) * Math.min(step, 29);
+        ctx.drawImage(selected ? picked : other, x - r, y - r, 2 * r, 2 * r);
       }
     }
     const left = narrow ? 0 : leftW + 12, top = narrow ? tableH + 4 : 0;
@@ -68,13 +70,24 @@ export function mount(el: HTMLElement): void {
       ctx.beginPath(); ctx.moveTo(site2[0], site2[1]); ctx.lineTo(site7[0], site7[1]);
       ctx.lineCap = "round"; ctx.strokeStyle = tint; ctx.lineWidth = 43; ctx.stroke();
     }
-    ctx.beginPath(); xy.forEach(([x, y]) => ctx.lineTo(x, y));
-    ctx.strokeStyle = C.machine; ctx.lineWidth = 3; ctx.stroke();
+    // Interpolate through the eight labelled positions, not around them.
+    ctx.beginPath(); ctx.moveTo(xy[0][0], xy[0][1]);
+    for (let i = 1; i < xy.length; i++) {
+      const a = xy[Math.max(0, i - 2)], b = xy[i - 1], c = xy[i], d = xy[Math.min(i + 1, 7)];
+      ctx.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6,
+        c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, c[0], c[1]);
+    }
+    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 10; ctx.stroke();
+    ctx.strokeStyle = C.machine; ctx.lineWidth = 8; ctx.stroke();
+    ctx.setLineDash([0.9, 3]); ctx.lineCap = "butt"; ctx.strokeStyle = C.water; ctx.lineWidth = 5; ctx.stroke();
+    ctx.setLineDash([]);
     xy.forEach(([x, y], i) => {
       const chosen = i === 1 || i + 1 === paired;
-      circle(ctx, x, y, chosen ? 13 : 11);
+      const r = chosen ? 14 : 11;
+      ctx.drawImage(chosen ? picked : other, x - r, y - r, r * 2, r * 2);
+      circle(ctx, x, y, r - 3);
       ctx.fillStyle = chosen ? tint : C.card; ctx.fill();
-      ctx.strokeStyle = chosen ? accent : C.machine; ctx.lineWidth = chosen ? 2.5 : 1.5; ctx.stroke();
+
       label(ctx, String(i + 1), x, y, { align: "center", size: 13, weight: chosen ? 600 : 400, halo: false });
     });
     cover.textContent = hidden ? tr(`揭开第 ${paired} 位`, `Reveal ${paired}`) : tr(`遮住第 ${paired} 位`, `Hide ${paired}`);

@@ -160,7 +160,7 @@ function strip(f: Figure, seq: string, step: number, x: number, inserted: boolea
     const bx = x + (i - 3 * step - 1) * pitch;
     const active = Math.floor(i / 3) === step;
     f.box(bx - 10, 193, 20, 24, active ? f.blue : f.pale);
-    f.text(seq[i], bx, 205, 15, "center", active ? "white" : f.ink);
+    f.text(seq[i], bx, 205, 15, "center", active ? C.card : f.ink);
   }
   f.ctx.restore();
   const start = 170 - (seq.length - 1) * 9;

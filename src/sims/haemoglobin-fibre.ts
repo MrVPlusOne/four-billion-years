@@ -1,3 +1,4 @@
+import { proteinSurface } from "./protein-surface";
 import { tr } from "../i18n";
 import { animate, C, circle, css, easeInOut, label, mix, NARROW, readout, reducedMotion, row, segmented, stage } from "./lib";
 
@@ -11,6 +12,21 @@ export function mount(el: HTMLElement): void {
   const controls = row(host);
   const red = css("--cell"), rim = css("--accent"), centre = css("--accent-soft");
   const light = mix(red, C.paper, 0.45), dark = mix(rim, C.ink, 0.16);
+  // The alpha and beta pairs sit diagonally opposite in the tetramer.
+  const alpha = proteinSurface(32, 33, [[15,16,14,15], [21,11,10,9], [7,18,6,7,13], [19,23,10,9,13]], rim);
+  const beta = proteinSurface(33, 33, [[16,15,15,13], [20,20,10,12], [9,19,8,11,14], [25,11,7,7,12]], red);
+  const disc = s.ctx.createRadialGradient(-0.1, -0.06, 0.07, 0, 0, 1);
+  disc.addColorStop(0, centre); disc.addColorStop(0.31, light);
+  disc.addColorStop(0.55, mix(rim, red, 0.48)); disc.addColorStop(0.72, red);
+  disc.addColorStop(0.85, mix(rim, red, 0.44)); disc.addColorStop(1, dark);
+  const edge = s.ctx.createLinearGradient(0, -1.08, 0, 0.26);
+  edge.addColorStop(0, dark); edge.addColorStop(0.19, red); edge.addColorStop(0.35, light);
+  edge.addColorStop(0.58, mix(rim, red, 0.32)); edge.addColorStop(1, dark);
+  const hatch = new Path2D();
+  for (let i = 0; i < 26; i++) {
+    hatch.moveTo(-1.34, 0.13 + 0.035 * i);
+    hatch.quadraticCurveTo(0, -2.38 + i * 0.058, 1.36, 0.27 + i * 0.033);
+  }
   const still = reducedMotion();
   let variant = true, low = false, assembled = 0, clock = 0, previous = "";
   segmented(controls, tr("血红蛋白", "Haemoglobin"), [
@@ -37,20 +53,20 @@ export function mount(el: HTMLElement): void {
     ctx.bezierCurveTo(-1 - 0.08 * a, -0.89 - 0.48 * a, 1, -0.89 - 0.48 * a, 1 + 0.23 * a, 0.23 * a);
     ctx.bezierCurveTo(1 - 0.21 * a, 0.89 - 1.38 * a, -1 + 0.23 * a, 0.89 - 1.38 * a, -1 - 0.23 * a, 0.29 * a);
     ctx.closePath();
-    ctx.fillStyle = red; ctx.fill();
-    ctx.strokeStyle = dark; ctx.lineWidth = 2 / k; ctx.stroke();
-    ctx.clip();
+    ctx.fillStyle = edge; ctx.fill();
+    ctx.strokeStyle = dark; ctx.lineWidth = 1.7 / k; ctx.stroke(); ctx.clip();
+    ctx.globalAlpha = a * 0.65;
+    ctx.lineWidth = 0.8 / k; ctx.strokeStyle = dark; ctx.stroke(hatch);
     ctx.globalAlpha = 1 - a;
-    ctx.beginPath(); ctx.ellipse(0, -0.2 * a, 0.57, 0.3, 0, 0, Math.PI * 2);
-    ctx.fillStyle = light; ctx.fill();
-    ctx.beginPath(); ctx.ellipse(0, 0.05 - 0.2 * a, 0.49, 0.24, 0, 0, Math.PI * 2);
-    ctx.fillStyle = centre; ctx.fill();
-    ctx.globalAlpha = a * 0.55;
-    ctx.lineWidth = 1.5 / k;
-    for (let i = 0; i < 4; i++) {
-      ctx.beginPath(); ctx.moveTo(-1.12, 0.16);
-      ctx.quadraticCurveTo(0, -1.54 + i * 0.21, 1.09, 0.09); ctx.stroke();
+    ctx.translate(0, -0.27 * a); ctx.scale(1, 0.69);
+    ctx.fillStyle = disc; ctx.fillRect(-1.3, -1.7, 2.6, 3.4);
+    // An engraved crescent follows the high rim around the biconcavity.
+    ctx.strokeStyle = dark; ctx.lineWidth = 0.65 / k;
+    for (let i = 0; i < 10; i++) {
+      ctx.beginPath(); ctx.arc(0, 0, 0.72 + 0.029 * i, -0.12 - i * 0.06, 1.8 + i * 0.12); ctx.stroke();
     }
+    ctx.strokeStyle = C.paper; ctx.lineWidth = 1.5 / k;
+    ctx.beginPath(); ctx.arc(-0.03, 0, 0.72, 3.48, 4.82); ctx.stroke();
     ctx.restore();
   }
 
@@ -88,10 +104,8 @@ export function mount(el: HTMLElement): void {
       ctx.translate(freeX + (bx - freeX) * t, freeY + (by - freeY) * t);
       ctx.rotate((1 - t) * (i * 0.54 % 1.5 + 0.3 * Math.sin(clock + i)) + t * 0.16);
       for (let l = 0; l < 4; l++) {
-        const lx = (l % 2 - 0.5) * radius * 1.38, ly = (Math.floor(l / 2) - 0.5) * radius * 1.38;
-        circle(ctx, lx, ly, radius);
-        ctx.fillStyle = l % 3 ? red : rim; ctx.fill();
-        ctx.lineWidth = 1; ctx.strokeStyle = C.paper; ctx.stroke();
+        const lx = (l % 2 - 0.5) * radius * 1.42, ly = (Math.floor(l / 2) - 0.5) * radius * 1.42;
+        ctx.drawImage(l % 3 ? beta : alpha, lx - 1.14 * radius, ly - 1.14 * radius, 2.28 * radius, 2.28 * radius);
       }
       ctx.restore();
     }
