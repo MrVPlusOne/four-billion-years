@@ -90,7 +90,7 @@ export function mount(el: HTMLElement): void {
     ctx.beginPath(); ctx.roundRect(left, top, pw, ph, 12);
     ctx.fillStyle = C.paper; ctx.fill();
     label(ctx, tr("放大看血红蛋白", "Haemoglobin, magnified"), left + 12, top + 19, { size: 13, weight: 600 });
-    const radius = Math.min(14, pw / 30, (ph - 66) / 12);
+    const radius = Math.min(14, pw / 33, (ph - 66) / 12);
     const mid = top + ph / 2;
     for (let i = 0; i < COUNT; i++) {
       const t = easeInOut(assembled - i);
@@ -98,8 +98,8 @@ export function mount(el: HTMLElement): void {
       const col = Math.floor(i / 2), side = i % 2 ? 1 : -1;
       const bx = left + pw / 2 + (col - 3 + side * 0.2) * 3.55 * radius;
       const by = mid + side * 1.47 * radius + (col - 3) * 0.58 * radius;
-      const freeX = left + pw * (0.1 + col * 0.132) + radius * (side * 0.32 + 0.46 * Math.sin(clock + i * 4));
-      const freeY = mid + side * (ph - 56) * (0.214 + 0.115 * Math.sin(2.3 * i + clock * 0.7));
+      const freeX = left + pw * (0.095 + col * 0.135) + radius * (side * 0.19 + 0.15 * Math.sin(clock + i * 4));
+      const freeY = mid + side * (ph - 56) * (0.225 + 0.074 * Math.sin(2.3 * i + clock * 0.7));
       ctx.save();
       ctx.translate(freeX + (bx - freeX) * t, freeY + (by - freeY) * t);
       ctx.rotate((1 - t) * (i * 0.54 % 1.5 + 0.3 * Math.sin(clock + i)) + t * 0.16);

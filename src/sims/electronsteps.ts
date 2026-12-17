@@ -28,8 +28,6 @@ export function mount(el: HTMLElement) {
   const channel = proteinSurface(18, 34, [[9,20,7,13], [10,9,6,8], [5,15,4,11], [13,21,4,10]]);
   const hill = ctx.createLinearGradient(0, 48, 0, 204);
   hill.addColorStop(0, mix(C.membrane, C.water, 0.69)); hill.addColorStop(1, C.paper);
-  const flash = ctx.createRadialGradient(0, 0, 3, 0, 0, 19);
-  flash.addColorStop(0, C.card); flash.addColorStop(1, C.card + "00");
   const route = new Path2D();
   route.moveTo(xs[0], ys[0]);
   for (let j = 1; j <= 4; j++) {
@@ -45,7 +43,9 @@ export function mount(el: HTMLElement) {
     { color: C.proton, label: tr("被泵到膜外的质子", "Proton pumped across") },
   ];
   f.drawWith(() => {
-    stepDots(ctx, Math.floor(time), 4, 294, 17, C.electron);
+    // The electron settles for the last 15% of each step.
+    const landed = Math.floor(time + 0.15);
+    stepDots(ctx, landed, 4, 294, 17, C.electron);
     f.text(tr("可用能量", "Available energy"), 14, 17, 13, "left");
     ctx.fillStyle = hill; ctx.fill(slope);
     ctx.save(); ctx.clip(slope); ctx.strokeStyle = C.card; ctx.lineWidth = 1.5;
@@ -71,7 +71,7 @@ export function mount(el: HTMLElement) {
     ctx.stroke(route);
     ctx.restore();
     for (let j = 0; j < 5; j++) {
-      f.dot(xs[j], ys[j], 4, j <= time ? C.electron : C.dead);
+      f.dot(xs[j], ys[j], 4, j <= landed ? C.electron : C.dead);
       label(ctx, labels[j], xs[j], ys[j] + 19, { align: "center", size: 13, weight: 600, halo: false });
       if (j === 0 || j === 4) continue;
       // Each proton stays on the far side so each drop leaves a visible record.
@@ -85,11 +85,10 @@ export function mount(el: HTMLElement) {
       f.dot(px, h, 10, C.paper); ctx.drawImage(proton, px - 9, h - 9, 18, 18);
       f.text("+", px, h - 0.5, 13, "center", C.card);
     }
-    ctx.save(); ctx.translate(x, y); ctx.fillStyle = flash; ctx.fillRect(-19, -19, 38, 38); ctx.restore();
+    ctx.globalAlpha = 0.45; f.dot(x, y, 15, C.card); ctx.globalAlpha = 1;
     f.dot(x, y, 11, C.card); ctx.drawImage(electron, x - 9.5, y - 9.5, 19, 19);
     f.text("−", x, y - 0.5, 13, "center", C.card);
     legend(ctx, key, 16, 226, 310);
-    const landed = Math.floor(time);
     if (landed === last) return;
     last = landed;
     const message = landed === 0 ? tr("从 NADH 出发，盯住蓝色电子。", "Follow the blue electron from NADH.")

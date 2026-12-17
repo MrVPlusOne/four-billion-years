@@ -236,15 +236,17 @@ function centre(el: HTMLElement) {
     { label: tr("成键后", "After the bond"), value: true },
   ], true, after => {
     from = joined; to = after ? 1 : 0; t = still ? 1 : 0;
-    describe(); f.redraw();
+    f.redraw();
   });
   const out = readout(f.host);
   out.setAttribute("aria-live", "polite");
-  function describe() {
-    out.textContent = to ? tr("肽键连起两颗珠子，左边的搬运工空了。", "The peptide bond joins the beads. The left carrier is empty.")
+  let reported: boolean | undefined;
+  function describe(onRight: boolean) {
+    if (reported === onRight) return;
+    reported = onRight;
+    out.textContent = onRight ? tr("肽键连起两颗珠子，左边的搬运工空了。", "The peptide bond joins the beads. The left carrier is empty.")
       : tr("两颗珠子各自挂在一个搬运工上。", "Each bead is still attached to its own carrier.");
   }
-  describe();
   const rnaFold = proteinSurface(332, 133, [
     [28,62,23,33], [42,87,26,22], [62,44,32,33], [87,28,23,22],
     [121,38,30,22], [154,24,27,22], [189,42,25,28], [216,54,25,25],
@@ -268,7 +270,10 @@ function centre(el: HTMLElement) {
       stem(ctx, elbow); ctx.restore();
       if (side > 0 || joined === 0) f.line([[cx, 145], [cx, 175]], f.blue, 4);
     }
-    if (joined > 0) {
+    // Rewinding the close-up leaves both beads on the right until the
+    // original attachment is restored. Keep both captions on that same frame.
+    const onRight = joined > 0;
+    if (onRight) {
       ctx.save(); ctx.translate(x, y); ctx.scale(1.75, 1.75);
       bond(f, 0, 0, (228 - x) / 1.75, (144 - y) / 1.75);
       ctx.restore();
@@ -279,8 +284,9 @@ function centre(el: HTMLElement) {
       f.line([[90, 128], [156, 128], [177, 124]], f.accent, 1.5);
       f.text(tr("新肽键", "New bond"), 15, 128, 13, "left", f.ink);
     }
-    f.text(to ? tr("空了", "Empty") : tr("挂着甲硫氨酸", "Holds Met"), 91, 230, 13);
-    f.text(to ? tr("接住了整条链", "Holds both") : tr("挂着丙氨酸", "Holds Ala"), 248, 230, 13);
+    describe(onRight);
+    f.text(onRight ? tr("空了", "Empty") : tr("挂着甲硫氨酸", "Holds Met"), 91, 230, 13);
+    f.text(onRight ? tr("接住了整条链", "Holds both") : tr("挂着丙氨酸", "Holds Ala"), 248, 230, 13);
   });
   animate(f.host, dt => {
     if (t === 1) return;

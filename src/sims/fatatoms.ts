@@ -30,7 +30,7 @@ export function mount(el: HTMLElement) {
   droplet.addColorStop(0.91, mix(C.energy, C.paper, 0.38)); droplet.addColorStop(1, C.energy);
   const chains = [61, 83, 105].map((y, j) => Array.from({ length: 9 }, (_, i) =>
     [30 + 10 * i, y + (i % 2) * 6 + (j - 1) * (i > 4 ? (i - 4) * 2 : 0)]));
-  const carbon = sphere(C.inkSoft), trace = sphere(f.accent), oxygen = sphere(f.blue);
+  const carbon = sphere(C.ink), trace = sphere(f.accent), oxygen = sphere(C.inkSoft);
   const route = new Path2D("M110 83 Q180 6 260 88");
   const lungs = new Path2D("M261 63C255 39 244 40 235 52C221 69 211 100 214 120C217 132 237 121 251 119Q260 118 260 101Z M275 63C280 44 290 39 300 53C316 74 323 106 321 122C319 133 299 121 288 120C274 118 282 106 276 100Z");
   const tissue = ctx.createLinearGradient(226, 43, 291, 131);
@@ -80,10 +80,16 @@ export function mount(el: HTMLElement) {
     arrow(ctx, 180, 45, 197, 47, f.accent);
     // Only carbon is traced. The oxygen atoms can exchange through body water.
     const x = 110 + 140 * t + 10 * t * t, y = 83 - 154 * t + 159 * t * t;
-    const join = easeInOut((t - 0.72) / 0.28);
+    // CO₂ is released by metabolism in the tissues, before exhalation.
+    // The bar colours below account for mass, not the history of the O atoms.
+    const join = easeInOut((t - 0.16) / 0.26);
     ctx.globalAlpha = join;
-    f.line([[240, 88], [280, 88]], C.card, 6);
-    for (const d of [-1, 1]) ctx.drawImage(oxygen, 249 + d * (20 + (1 - join) * 12), 77, 22, 22);
+    f.line([[x - 22, y], [x + 22, y]], C.card, 6);
+    for (const d of [-1, 1]) {
+      const ox = x + d * (22 + (1 - join) * 8);
+      ctx.drawImage(oxygen, ox - 10.5, y - 10.5, 21, 21);
+      label(ctx, "O", ox, y, { size: 13, align: "center", weight: 600, color: C.card, halo: false });
+    }
     ctx.globalAlpha = 1;
     f.dot(x, y, 13, C.card); ctx.drawImage(trace, x - 11.5, y - 11.5, 23, 23);
     label(ctx, "C", x, y, { size: 14, align: "center", color: C.card, weight: 600, halo: false });
