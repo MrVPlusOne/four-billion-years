@@ -5,12 +5,9 @@ import { C, circle, mix } from "./lib";
 
 type Context = CanvasRenderingContext2D;
 
-/** Shaded glass and ink washes use the page colour with a given opacity.
- * CSS minification may shorten a six-digit colour to three digits. */
+/** The kit resolves each palette entry to six digits before we add opacity. */
 export function wash(ink: string, opacity: number): string {
-  const digits = ink.slice(1);
-  const rgb = parseInt(digits.length === 3 ? digits.replace(/./g, "$&$&") : digits, 16);
-  return `rgba(${rgb >> 16},${(rgb >> 8) & 255},${rgb & 255},${opacity})`;
+  return ink + Math.round(opacity * 255).toString(16).padStart(2, "0");
 }
 
 export function sprite(size: number, paint: (ctx: Context) => void) {
