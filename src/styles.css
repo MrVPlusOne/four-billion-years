@@ -106,76 +106,105 @@ strong {
   margin: 48px 0 8px;
 }
 
-.course-map {
+.cmap {
+  position: relative;
+}
+
+.cmap svg {
   width: 100%;
-  max-width: 760px;
+  height: auto;
   display: block;
+  overflow: visible;
   font-family: var(--sans);
 }
 
-.m-axis line,
-.m-tick {
-  stroke: var(--muted);
-  stroke-width: 1;
+.cmap-tall {
+  display: none !important;
+  max-width: 420px;
 }
 
-.m-label {
-  font-size: 12px;
+@media (max-width: 600px) {
+  .cmap-wide {
+    display: none !important;
+  }
+  .cmap-tall {
+    display: block !important;
+  }
+}
+
+.cmap-strand {
+  fill: none;
+  stroke: #b9ae98;
+  stroke-width: 2.2;
+}
+
+.cmap-strand2 {
+  stroke: #d8cfbd;
+}
+
+.cmap-rung {
+  stroke: #d6cdbb;
+  stroke-width: 1.4;
+}
+
+.cmap-title {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 15px;
+  fill: var(--ink);
+}
+
+.cmap-tall .cmap-title {
+  font-size: 16px;
+}
+
+.cmap-line {
+  font-size: 11.5px;
   fill: var(--muted);
 }
 
-.m-faint {
-  font-size: 11px;
-  opacity: 0.8;
+.cmap-st {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.2s;
 }
 
-.m-path {
+.cmap-later {
+  opacity: 0.55;
+}
+
+.cmap-bead {
+  stroke: var(--paper);
+  stroke-width: 3;
+  transition: stroke 0.2s;
+}
+
+.cmap-st.sel .cmap-bead {
+  stroke: var(--ink);
+}
+
+.cmap.has-sel .cmap-st:not(.sel):not(.linked) {
+  opacity: 0.3;
+}
+
+.cmap-arc {
   fill: none;
-  stroke: var(--muted);
-  stroke-dasharray: 4 5;
-  stroke-width: 1.2;
-}
-
-.m-dot {
-  stroke-width: 2;
-  stroke: var(--c);
-  fill: var(--paper);
-}
-
-.m-dot.m-later {
-  opacity: 0.4;
-}
-
-.m-dot.m-open {
-  fill: color-mix(in srgb, var(--c) 22%, var(--paper));
-}
-
-.m-dot.m-done {
-  fill: var(--c);
-}
-
-.m-num {
-  font-size: 11px;
-  text-anchor: middle;
-  fill: var(--ink);
+  stroke-width: 2.6;
+  opacity: 0;
+  transition: opacity 0.2s;
   pointer-events: none;
 }
 
-.m-done + .m-num {
-  fill: #fff;
+.cmap-arc.on {
+  opacity: 0.85;
 }
 
-a .m-dot {
-  cursor: pointer;
+.cmap-note {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
 }
 
-a:hover .m-dot {
-  fill: var(--c);
-}
-
-a:hover .m-dot + .m-num {
-  fill: #fff;
-}
 
 .home-list {
   display: grid;

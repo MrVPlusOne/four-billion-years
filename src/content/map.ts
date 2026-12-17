@@ -6,41 +6,217 @@ const PART_NAMES = {
   en: ["Part one · The rules of the game", "Part two · The machinery of a cell", "Part three · From one cell to a body", "Part four · Learning, conflict and today"],
 };
 
-/** The course map: when (x, billions of years ago) and at what scale (y) each episode lives. */
+/**
+ * Threads that run through the course: each link joins an episode to a later
+ * one that picks the thread up again. Shown as arcs when an episode is pointed at.
+ */
+const THREADS: { name: [string, string]; color: string; links: [number, number][] }[] = [
+  { name: ["复制者和选择", "Replicators and selection"], color: "#c2562b", links: [[1, 4], [1, 5], [1, 8], [1, 11], [1, 13]] },
+  { name: ["搭便车与层级", "Free riders and levels"], color: "#7b5ea7", links: [[1, 2], [2, 7], [7, 8], [2, 12], [11, 12]] },
+  { name: ["扩散的极限", "The diffusion limit"], color: "#2f6db5", links: [[2, 6], [2, 9], [2, 10]] },
+  { name: ["膜上的电池", "The membrane battery"], color: "#b88a1e", links: [[2, 3], [3, 7], [3, 10], [3, 11]] },
+  { name: ["信息、形状和开关", "Information, shape and switches"], color: "#3d8b5a", links: [[4, 5], [5, 8], [6, 9], [4, 12], [4, 13], [6, 13]] },
+];
+
+/** A small line drawing of each episode's key object, centred on 0,0 in a 40×40 box. */
+function icon(n: number): string {
+  const s = `fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"`;
+  const f = `fill="#fff"`;
+  const spikes = Array.from({ length: 8 }, (_, k) => {
+    const a = (k * Math.PI) / 4;
+    return `M${(7 * Math.cos(a)).toFixed(1)} ${(7 * Math.sin(a)).toFixed(1)} L${(12 * Math.cos(a)).toFixed(1)} ${(12 * Math.sin(a)).toFixed(1)}`;
+  }).join(" ");
+  const icons: Record<number, string> = {
+    1: `<g ${s}><circle cx="-6" r="7"/><circle cx="7" r="7" stroke-dasharray="3 2.5"/></g>`,
+    2: `<circle r="12" ${s}/><g ${f}><circle cx="-4" cy="-3" r="1.8"/><circle cx="4" cy="2" r="1.8"/><circle cx="-2" cy="5" r="1.8"/><circle cx="5" cy="-5" r="1.8"/></g>`,
+    3: `<g ${s}><circle r="3"/><path d="M0-3 C4-12 10-8 9-3 M2.6 1.5 C10 4 7 11 2 10 M-2.6 1.5 C-9 7-13 1-10-3"/></g>`,
+    4: [0, 1, 2, 3].map((i) => `<rect x="${-13 + i * 6.8}" y="-5" width="5.6" height="10" rx="1.4" fill="#fff" opacity="${0.55 + i * 0.15}"/>`).join(""),
+    5: `<path ${s} d="M-12 8 C-12-4-2-12 4-6 S2 6 8 4 S12-8 6-11"/>`,
+    6: `<rect x="-12" y="-6" width="24" height="12" rx="6" ${s}/><circle cx="5.5" r="4" ${f}/>`,
+    7: `<g ${s}><ellipse rx="13" ry="10"/><ellipse cx="3" cy="2" rx="5" ry="3"/></g>`,
+    8: `<g ${s}><circle r="10"/><path d="M-6-3 C-2-6 2 0 6-4 M-6 4 C-2 1 2 7 6 3"/></g>`,
+    9: `<g ${s}><ellipse rx="13" ry="8"/><path d="M-6-7.5 V7.5 M0-8 V8 M6-7.5 V7.5"/></g>`,
+    10: `<path ${s} d="M0 12 V2 M0 2 L-8-6 M0 2 L8-6 M-8-6 L-12-12 M-8-6 L-4-12 M8-6 L4-12 M8-6 L12-12"/>`,
+    11: `<g ${s}><path d="M0 12 V0 M0 0 L-8-9 M0 0 L8-9"/><path d="M-11-7 L-7-11 M11-7 L7-11"/></g>`,
+    12: `<g ${s}><circle r="7"/><path d="${spikes}"/></g>`,
+    13: `<g ${s}><circle cx="-7" cy="7" r="3.5"/><circle cx="7" cy="7" r="3.5"/><path d="M-4.5 4.5 L9-11 M4.5 4.5 L-9-11"/></g>`,
+  };
+  return icons[n];
+}
+
+type Point = [number, number];
+
+/**
+ * The course map: the episodes as beads on one twisting strand, from a
+ * molecule four billion years ago to the reader today; the beads grow along
+ * the way. Pointing at (or tapping) an episode lights up arcs to the episodes
+ * it shares a thread with. Two layouts: across for wide screens, down for phones.
+ */
 export function courseMap(available: Set<number>, done: Set<number>): string {
-  const W = 560;
-  const H = 300;
-  const L = 72;
-  const R = 540;
-  const T = 20;
-  const B = 250;
-  const X = (ago: number) => L + (1 - Math.sqrt(ago / 4.4)) * (R - L);
-  const Y = (scale: number) => B - (scale / 5) * (B - T);
-  const scales = lang() === "zh" ? ["分子", "膜", "细胞", "组织", "身体", "种群"] : ["molecule", "membrane", "cell", "tissue", "body", "population"];
-  const ticks: [number, string][] = [
-    [4, tr("40亿年前", "4 billion years ago")],
-    [2, tr("20亿", "2 bn")],
-    [1, tr("10亿", "1 bn")],
-    [0.5, tr("5亿", "500 m")],
-    [0.1, tr("1亿", "100 m")],
-    [0, tr("今天", "today")],
-  ];
-  const path = PLAN.map((p, i) => `${i ? "L" : "M"}${X(p.ago).toFixed(1)} ${Y(p.scale).toFixed(1)}`).join(" ");
-  const dots = PLAN.map((p) => {
-    const cls = done.has(p.number) ? "m-done" : available.has(p.number) ? "m-open" : "m-later";
-    const inner = `<circle cx="${X(p.ago)}" cy="${Y(p.scale)}" r="11" class="m-dot ${cls}" style="--c: var(--act${p.act})"/><text x="${X(p.ago)}" y="${Y(p.scale) + 4}" class="m-num">${p.number}</text><title>${tr(`第 ${p.number} 集 · ${p.title.zh}：${p.line.zh}`, `Episode ${p.number} · ${p.title.en}: ${p.line.en}`)}</title>`;
-    return available.has(p.number) ? `<a href="#/ep/${p.number}">${inner}</a>` : `<g>${inner}</g>`;
-  }).join("");
-  return `<svg class="course-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tr("课程地图：横轴是时间，纵轴是尺度", "Course map: time across, scale up the side")}">
-  <g class="m-axis">
-    <line x1="${L}" y1="${T}" x2="${L}" y2="${B}"/><line x1="${L}" y1="${B}" x2="${R}" y2="${B}"/>
-  </g>
-  ${scales.map((s, i) => `<text x="${L - 8}" y="${Y(i) + 4}" class="m-label" text-anchor="end">${s}</text>`).join("")}
-  ${ticks.map(([a, s]) => `<line x1="${X(a)}" y1="${B}" x2="${X(a)}" y2="${B + 4}" class="m-tick"/><text x="${X(a)}" y="${B + 18}" class="m-label" text-anchor="middle">${s}</text>`).join("")}
-  <text x="${R}" y="${B + 36}" class="m-label m-faint" text-anchor="end">${tr("时间（越往右越近）　位置是示意", "time (later to the right) · positions are rough")}</text>
-  <path d="${path}" class="m-path"/>
-  ${dots}
-</svg>`;
+  const wide = layout(1000, 380, (i) => [60 + (i / 12) * 880, 250 + Math.sin(i * 0.85) * 34], false);
+  const tall = layout(360, 13 * 92 + 90, (i) => [74 + Math.sin(i * 0.9) * 14, 66 + i * 92], true);
+  return `<div class="cmap" data-sel="0">
+  <svg class="cmap-wide" viewBox="0 0 1000 380" role="img" aria-label="${tr("课程地图：十三集连成一条线", "Course map: thirteen episodes along one thread")}">${wide(available, done)}</svg>
+  <svg class="cmap-tall" viewBox="0 0 360 ${13 * 92 + 90}" role="img" aria-label="${tr("课程地图：十三集连成一条线", "Course map: thirteen episodes along one thread")}">${tall(available, done)}</svg>
+  <div class="cmap-note">${tr("指向一集（手机上点一下），看它和哪几集连在一起。", "Point at an episode (tap on a phone) to see which episodes it connects with.")}</div>
+</div>`;
+}
+
+function layout(W: number, H: number, at: (i: number) => Point, vertical: boolean) {
+  return (available: Set<number>, done: Set<number>) => {
+    const l = lang();
+    const pts = PLAN.map((_, i) => at(i));
+    const radius = (i: number) => (vertical ? 15 + i * 0.9 : 14 + i * 1.6);
+    let out = strand(pts, vertical);
+    // Arcs, hidden until an episode is selected.
+    const pos = (n: number) => pts[n - 1];
+    for (const th of THREADS) {
+      for (const [a, b] of th.links) {
+        const [xa, ya] = pos(a);
+        const [xb, yb] = pos(b);
+        const d = vertical
+          ? (() => {
+              const bulge = Math.min(64, 18 + (b - a) * 6);
+              return `M${xa - radius(a - 1)} ${ya} C ${xa - bulge - 20} ${ya}, ${xb - bulge - 20} ${yb}, ${xb - radius(b - 1)} ${yb}`;
+            })()
+          : (() => {
+              const lift = 30 + (b - a) * 12;
+              return `M${xa} ${ya - radius(a - 1)} C ${xa} ${ya - lift * 1.3}, ${xb} ${yb - lift * 1.3}, ${xb} ${yb - radius(b - 1)}`;
+            })();
+        out += `<path class="cmap-arc" data-a="${a}" data-b="${b}" d="${d}" stroke="${th.color}"><title>${th.name[l === "zh" ? 0 : 1]}</title></path>`;
+      }
+    }
+    PLAN.forEach((p, i) => {
+      const [x, y] = pts[i];
+      const r = radius(i);
+      const state = done.has(p.number) ? "done" : available.has(p.number) ? "open" : "later";
+      let label: string;
+      if (vertical) {
+        // Phone: number and title beside the bead (wrapped if long), the one-liner under it.
+        const lines = wrap(`${p.number} · ${p.title[l]}`, W - (x + r + 22), 16);
+        const tx = x + r + 14;
+        const ty = y - 3 - (lines.length - 1) * 9;
+        const sub = wrap(p.line[l], W - tx - 4, 11.5).slice(0, 2);
+        const sy = ty + (lines.length - 1) * 19 + 19;
+        label =
+          lines.map((t, k) => `<text x="${tx}" y="${ty + k * 19}" class="cmap-title">${t}</text>`).join("") +
+          sub.map((t, k) => `<text x="${tx}" y="${sy + k * 15}" class="cmap-line">${t}</text>`).join("");
+      } else {
+        // Wide: titles only, above and below the strand in turn; the one-liner shows in the note when pointed at.
+        const up = i % 2 === 0;
+        const lines = wrap(p.title[l], l === "zh" ? 110 : 130, 15);
+        const ty = up ? y - r - 14 - (lines.length - 1) * 18 : y + r + 24;
+        const anchor = i === 12 ? "end" : i === 0 ? "start" : "middle";
+        const tx = i === 12 ? x + r : i === 0 ? x - r : x;
+        label = lines.map((t, k) => `<text x="${tx}" y="${ty + k * 18}" text-anchor="${anchor}" class="cmap-title">${t}</text>`).join("");
+      }
+      const bead = `<circle class="cmap-bead" r="${r}" cx="${x}" cy="${y}" fill="var(--act${p.act})"/><g transform="translate(${x},${y}) scale(${(r / 22).toFixed(3)})" pointer-events="none">${icon(p.number)}</g>`;
+      const inner = `<g class="cmap-st cmap-${state}" data-n="${p.number}" tabindex="0">${bead}${label}</g>`;
+      out += available.has(p.number) ? `<a href="#/ep/${p.number}" class="cmap-link">${inner}</a>` : inner;
+    });
+    const start = tr("约 40 亿年前，一个会复制自己的分子", "4 billion years ago, a molecule that copies itself");
+    const end = tr("今天，读着这行字的你", "today, you, reading this");
+    out += vertical
+      ? `<text x="8" y="22" class="cmap-line">↑ ${start}</text><text x="8" y="${H - 10}" class="cmap-line">↓ ${end}</text>`
+      : `<text x="${pts[0][0] - 14}" y="${H - 8}" class="cmap-line">← ${start}</text><text x="${pts[12][0] + 26}" y="${H - 8}" text-anchor="end" class="cmap-line">${end} →</text>`;
+    void W;
+    return out;
+  };
+}
+
+/** Splits text into lines no wider than `maxW` pixels at `size` px (an estimate: CJK about 1em, Latin about 0.6em). */
+function wrap(text: string, maxW: number, size: number): string[] {
+  const width = (t: string) => [...t].reduce((w, c) => w + (/[\u3000-\u9fff\uff00-\uffef]/.test(c) ? size : size * 0.6), 0);
+  if (width(text) <= maxW) return [text];
+  const words = text.split(" ");
+  if (words.length > 1) {
+    const lines: string[] = [];
+    let cur = "";
+    for (const w of words) {
+      const next = cur ? `${cur} ${w}` : w;
+      if (cur && width(next) > maxW) {
+        lines.push(cur);
+        cur = w;
+      } else cur = next;
+    }
+    return [...lines, cur];
+  }
+  // No spaces (Chinese): split into equal parts.
+  const chars = [...text];
+  const per = Math.ceil(chars.length / Math.ceil(width(text) / maxW));
+  return Array.from({ length: Math.ceil(chars.length / per) }, (_, k) => chars.slice(k * per, (k + 1) * per).join(""));
+}
+
+/** A double strand through the beads, its twist widening towards the present. */
+function strand(pts: Point[], vertical: boolean): string {
+  let a = "";
+  let b = "";
+  let rungs = "";
+  const seg = 40;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i];
+    const [bx, by] = pts[i + 1];
+    for (let k = 0; k < seg; k++) {
+      const t = k / seg;
+      const g = i + t;
+      const x = ax + (bx - ax) * t;
+      const y = ay + (by - ay) * t;
+      const o = Math.sin(g * Math.PI * 1.6) * (4 + g * (vertical ? 0.6 : 0.9));
+      const p1: Point = vertical ? [x + o, y] : [x, y + o];
+      const p2: Point = vertical ? [x - o, y] : [x, y - o];
+      a += `${a ? "L" : "M"}${p1[0].toFixed(1)} ${p1[1].toFixed(1)} `;
+      b += `${b ? "L" : "M"}${p2[0].toFixed(1)} ${p2[1].toFixed(1)} `;
+      if (k % 8 === 0) rungs += `M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} L${p2[0].toFixed(1)} ${p2[1].toFixed(1)} `;
+    }
+  }
+  return `<path d="${rungs}" class="cmap-rung"/><path d="${a}" class="cmap-strand"/><path d="${b}" class="cmap-strand cmap-strand2"/>`;
+}
+
+/**
+ * Pointing at an episode lights up its arcs. On touch screens the first tap
+ * on an episode only selects it; a second tap opens it.
+ */
+export function wireMap(root: HTMLElement): void {
+  const map = root.querySelector<HTMLElement>(".cmap");
+  if (!map) return;
+  const note = map.querySelector<HTMLElement>(".cmap-note")!;
+  const hint = note.innerHTML;
+  const select = (n: number) => {
+    map.dataset.sel = String(n);
+    const p = PLAN.find((q) => q.number === n);
+    if (!p) note.innerHTML = hint;
+    else {
+      const l = lang();
+      const linked = [...new Set(THREADS.flatMap((t) => t.links).filter(([a, b]) => a === n || b === n).map(([a, b]) => (a === n ? b : a)))].sort((a, b) => a - b);
+      const list = linked.join(tr("、", ", "));
+      note.innerHTML = `<b>${tr(`第 ${n} 集 · ${p.title.zh}`, `Episode ${n} · ${p.title.en}`)}</b>${tr("：", ": ")}${p.line[l]}${linked.length ? tr(` · 和第 ${list} 集连在一起`, ` · connects with episodes ${list}`) : ""}`;
+    }
+    map.querySelectorAll<SVGPathElement>(".cmap-arc").forEach((p) => p.classList.toggle("on", p.dataset.a === String(n) || p.dataset.b === String(n)));
+    map.querySelectorAll<SVGGElement>(".cmap-st").forEach((g) => {
+      const m = g.dataset.n;
+      const linked = [...map.querySelectorAll<SVGPathElement>(".cmap-arc.on")].some((p) => p.dataset.a === m || p.dataset.b === m);
+      g.classList.toggle("sel", m === String(n));
+      g.classList.toggle("linked", n > 0 && linked && m !== String(n));
+    });
+    map.classList.toggle("has-sel", n > 0);
+  };
+  // A device without hover (a phone), or a touch on a mixed device, selects on the first tap.
+  let touch = matchMedia("(hover: none)").matches;
+  map.addEventListener("pointerdown", (e) => (touch = e.pointerType !== "mouse"));
+  map.addEventListener("touchstart", () => (touch = true), { passive: true });
+  map.querySelectorAll<SVGGElement>(".cmap-st").forEach((g) => {
+    const n = Number(g.dataset.n);
+    g.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && select(n));
+    // Keyboard focus selects; a tap also focuses, but its selection is handled on click.
+    g.addEventListener("focus", () => !touch && select(n));
+    g.addEventListener("click", (e) => {
+      if (touch && map.dataset.sel !== String(n)) {
+        e.preventDefault();
+        select(n);
+      }
+    });
+  });
+  map.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && select(0));
 }
 
 export function episodeList(available: Set<number>, done: Set<number>): string {
