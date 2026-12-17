@@ -79,7 +79,8 @@ ${bet(
 <p>Line up all 64 codons alongside what each one means, and you have the genetic code from the opening, the one almost every living thing shares, written out as a table: the standard genetic code. Of those 64 words, 61 specify an amino acid; with 61 words shared among 20 building blocks, most amino acids have several synonyms. The remaining 3 words name no amino acid at all. They act like full stops at the end of a sentence, telling the ribosome "stop here, this protein chain is finished, let it go": the stop signals.</p>`,
 )}
 <p>There’s no lookup table inside the ribosome. A fleet of carriers called ${adaptor()}s does the matching. At one end of each carrier are three letters that can pair with a ${codon()} on the messenger RNA. At the other end is the cargo, an amino acid loaded by a dedicated enzyme before the carrier sets out. To pick a carrier, the ribosome checks how its three letters pair with the ones on the strip.</p>
-${sim("ribosomereader", `Each green oval is an amino acid, and the orange ring marks the new ${peptide()} linking two of them. Use “Next step” to follow the chain from one carrier to the next.`)}
+<p>On the strip below, AUG is the starting signal. It pairs with UAC on a carrier loaded with an amino acid called methionine (Met). The green ovals show amino acids, with their full names under the strip.</p>
+${sim("ribosomereader", `Use “Next step” to follow the chain from one carrier to the next. The orange ring marks the new chemical link between two amino acids, called a ${peptide()}.`)}
 <p>Look at the brackets under the messenger RNA. We drew them to show the groups of three. On the real strip there are <em>no spaces between words</em>. The ribosome finds a starting point and counts off three letters at a time.</p>
 <p>Replace the fourth letter and at most one word changes. Now try “Insert U at position 4”. The letters that follow shift one place to the right, but the brackets stay put. The first word is still AUG, but the second changes from GCU to UGC. The carrier brings cysteine (Cys) instead of alanine (Ala). Follow the brackets along the strip. Every later amino acid in this example changes, and even the stop signal UAA disappears. Its last A now sits on its own.</p>
 <p><strong>To turn letters into a protein, a cell needs both the meaning of each triplet and the right place to start counting.</strong> Adding or dropping a single letter scrambles everything that follows. What if you only swap one letter, keeping the boundaries intact: is that usually just as bad?</p>`,
@@ -98,7 +99,7 @@ ${bet(
     { label: "All three", reply: "You called it. Even when the amino acid changes, the negative charge survives." },
   ],
   `<p>All three. GAG still calls for glutamate, changing nothing at all. GAC and GAU call for aspartate, whose side chain is slightly shorter than glutamate's, yet still negatively charged.</p>
-${sim("codonneighbours", "The underline marks the letter you chose to change. Follow the three branches to see each amino acid's side-chain charge, and notice where Stop appears. Charge is only one property among many.")}`,
+${sim("codonneighbours", "The small labels name the amino acids. For now, compare just one property, the charge on each side chain (+, − or 0). A square means stop.")}`,
 )}
 <p>Across the standard genetic code, this kind of cushion shows up again and again. Changing the third letter often gives the exact same amino acid; even when the amino acid changes, neighbouring codons tend to code for amino acids of similar size or chemical character. That often softens the blow of a single-letter slip. It is not foolproof, of course: changing the first or second letter can flip a charge from negative to positive or turn a codon into a stop signal that cuts the chain short, and even a tiny change in side-chain length can ruin a tight spot inside a protein.</p>
 <p>How unusual is this layout? In 1998, the British biologists Stephen Freeland and Laurence Hurst shuffled the table at random into a million fake codes and compared the average damage each one suffered from a one-letter misreading. Under their scoring method, only about one fake table in a million buffered errors better than the real genetic code.</p>
@@ -129,7 +130,9 @@ ${sim("trnaproof", "Follow the same near-match in both views. Above, imagine it 
     {
       title: "Inside a machine that makes protein",
       html: `
-<p>Zoom all the way into the heart of the ribosome. Two ${adaptor()}s sit side by side: the left one holds the unfinished protein chain, and the right one has just delivered the next amino acid. The ribosome brings their loaded tips together so a chemical link called a ${peptide()} forms between them. The moment the bond forms, the whole chain sits on the right carrier, and the left carrier is empty.</p>
+<p>Look inside the ribosome as it reads UAU, the third word on our original strip. Two ${adaptor()}s sit side by side. The one on the left holds a short chain of methionine (Met) and alanine (Ala). The one on the right has just brought tyrosine (Tyr).</p>
+${sim("ribosomereader", "Inside the ribosome, follow the two blue carriers up from the messenger RNA to where the chain meets the new amino acid.", { view: "interior" })}
+<p>When the two tips meet, a ${peptide()} forms between alanine and tyrosine. Now the whole chain hangs from the right carrier, and the left one is empty.</p>
 <p>In a cell, almost every enzyme that speeds up a chemical reaction is a protein. Now look right at the tiny pocket where those two ends meet.</p>
 ${bet(
   "rnacentre",
@@ -140,7 +143,7 @@ ${bet(
     { label: "A stretch of DNA that templates the bond", reply: "DNA set the order of the letters, but by the time the bond forms, DNA is far away." },
   ],
   `<p>It is RNA. A ribosome is built from two halves, one large and one small, and it does contain plenty of proteins. Yet deep inside the larger half (the large subunit), the active centre that forms the ${peptide()} is built from the ribosome's own intricately folded ribosomal RNA. That RNA holds the two ends in the exact position needed to react; the surrounding proteins mostly act as scaffolding to steady it. From afar it looks like a protein-making machine; up close, its heart is a different kind of molecule altogether.</p>
-${sim("ribosomereader", "Switch between “Before the bond” and “After the bond” to see which carrier holds each amino acid. The folded strand around the two tips is ribosomal RNA, shown without individual atoms.", { view: "centre" })}`,
+${sim("ribosomereader", "A closer look at the same two tips. The folded strand around them is ribosomal RNA, shown without individual atoms.", { view: "centre" })}`,
 )}
 ${story(
   "Two loaded ends in the frame",
