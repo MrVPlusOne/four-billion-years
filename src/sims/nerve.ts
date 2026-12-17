@@ -19,7 +19,7 @@ export function mount(el: HTMLElement): void {
   heart.addColorStop(0.7, C.selfish);
   heart.addColorStop(1, mix(C.selfish, C.ink, 0.28));
   const ctl = row(host);
-  ctl.style.columnGap = "7px";
+  ctl.style.columnGap = "5px";
   let t = 0;
   let last = "";
   const play = playButton(ctl, false, (on) => {
