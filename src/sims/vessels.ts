@@ -46,6 +46,11 @@ export function mount(el: HTMLElement): void {
   const blood = mix(C.proton, C.ink, 0.35);
   const filled = cellStamp(supplied);
   const tip = cellStamp(C.proton);
+  // Each cell changes appearance just once. Stamp it into the tissue then,
+  // leaving only the advancing branches and oxygen requests to redraw.
+  const tissue = document.createElement("canvas");
+  const layer = tissue.getContext("2d")!;
+  let served = 0;
   const key = [
     { color: C.dead, label: tr("缺氧", "Low O₂") },
     { color: supplied, label: tr("氧气够了", "Supplied") },
@@ -64,6 +69,22 @@ export function mount(el: HTMLElement): void {
         cells.push({ x: x + (Math.random() - 0.5) * spacing * 0.5, y: y + (Math.random() - 0.5) * spacing * 0.5, served: false, near: -1, dist: Infinity });
       }
     }
+    tissue.width = s.canvas.width;
+    tissue.height = s.canvas.height;
+    layer.scale(tissue.width / w, tissue.height / h);
+    layer.fillStyle = C.paper;
+    layer.fillRect(0, 0, w, h);
+    legend(layer, key, 13, 19, w - 26);
+    const r = spacing * 0.275;
+    layer.beginPath();
+    for (const c of cells) {
+      layer.moveTo(c.x + r, c.y);
+      layer.arc(c.x, c.y, r, 0, Math.PI * 2);
+    }
+    layer.strokeStyle = C.dead;
+    layer.lineWidth = 1;
+    layer.stroke();
+    served = 0;
     // An artery entering from the left edge.
     nodes = [];
     for (let x = 12; x <= 12 + seg * 3; x += seg) nodes.push({ x, y: h / 2, parent: nodes.length - 1, r: 1 });
@@ -86,7 +107,11 @@ export function mount(el: HTMLElement): void {
           c.near = i;
         }
       }
-      if (c.dist < reach) c.served = true;
+      if (c.dist >= reach) continue;
+      c.served = true;
+      served++;
+      const r = spacing * 0.275 + 0.4;
+      layer.drawImage(filled, c.x - r, c.y - r, 2 * r, 2 * r);
     }
     checked = nodes.length;
   }
@@ -126,9 +151,7 @@ export function mount(el: HTMLElement): void {
 
   function draw() {
     const { ctx, w, h } = s;
-    ctx.fillStyle = C.paper;
-    ctx.fillRect(0, 0, w, h);
-    legend(ctx, key, 13, 19, w - 26);
+    ctx.drawImage(tissue, 0, 0, w, h);
     ctx.strokeStyle = C.machine;
     ctx.lineWidth = 1;
     ctx.globalAlpha = 0.38;
@@ -140,21 +163,6 @@ export function mount(el: HTMLElement): void {
     }
     ctx.stroke();
     ctx.globalAlpha = 1;
-    let served = 0;
-    const r = spacing * 0.275;
-    ctx.beginPath();
-    for (const c of cells) {
-      if (c.served) {
-        served++;
-        ctx.drawImage(filled, c.x - r, c.y - r, r * 2, r * 2);
-        continue;
-      }
-      ctx.moveTo(c.x + r, c.y);
-      ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
-    }
-    ctx.strokeStyle = C.dead;
-    ctx.lineWidth = 1;
-    ctx.stroke();
     ctx.lineCap = "round";
     let area = 0;
     // The outer wall defines the measured width. Run the highlight through
