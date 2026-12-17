@@ -26,7 +26,8 @@ export function ruler(s: Stage, marks: Landmark[], min: number, max: number, val
   const y = h / 2;
   const margin = 32;
   const x = (log: number) => margin + ((log - min) / (max - min)) * (w - margin * 2);
-  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = C.paper;
+  ctx.fillRect(0, 0, w, h);
   ctx.lineCap = ctx.lineJoin = "round";
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
@@ -72,6 +73,17 @@ export function ruler(s: Stage, marks: Landmark[], min: number, max: number, val
     if (icon !== "person" && icon !== "people" && icon !== "protein") {
       ctx.fillStyle = active ? C.card + "38" : passed ? colour + "33" : C.machine + "28";
       ctx.fill(art);
+      ctx.save();
+      ctx.clip(art);
+      ctx.lineWidth = 0.8;
+      ctx.globalAlpha = 0.48;
+      ctx.beginPath();
+      for (let j = -3; j < 28; j += 3.2) {
+        ctx.moveTo(j, 30);
+        ctx.lineTo(j + 13, 16);
+      }
+      ctx.stroke();
+      ctx.restore();
     }
     ctx.stroke(art);
     ctx.restore();

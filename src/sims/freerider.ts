@@ -111,7 +111,8 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   ];
   function draw() {
     const { ctx, w: W, h: H } = s;
-    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
     // Wide screens: pond on the left, charts on the right. Narrow: pond on top, charts side by side below.
     const narrow = W < NARROW;
     const chartW = Math.min(260, W * 0.35);

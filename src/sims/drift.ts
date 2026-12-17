@@ -62,7 +62,8 @@ export function mount(el: HTMLElement): void {
 
   function draw() {
     const { ctx, w, h } = s;
-    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
     const r = { x: 48, y: 41, w: w - 65, h: h - 124 };
     const k = Math.floor(shown);
     label(ctx, tr(`蓝色占比 · 每池 ${N} 个`, `Blue share · ${N} per pond`), 12, 17, { weight: 600, halo: false });

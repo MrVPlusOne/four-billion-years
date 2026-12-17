@@ -105,15 +105,16 @@ export function mount(el: HTMLElement): void {
 
   function draw() {
     const { ctx, w, h } = s;
-    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
     // Long sequences wrap in aligned blocks. The same sample number follows
     // the same molecule across both halves, including on the smallest screen.
     const wide = w >= 520;
     const blocks = Math.ceil(L / Math.floor((w - 46) / 12));
     const cols = Math.ceil(L / blocks);
-    const shown = blocks === 1 ? (wide ? 10 : 8) : Math.min(4, Math.floor(((h - 143) / blocks - 23) / 13) - 1);
-    const dx = Math.min(36, (w - 46) / cols);
     const panel = (h - 143) / blocks;
+    const shown = blocks === 1 ? (wide ? 10 : 8) : Math.min(4, Math.floor((panel - 23) / 13) - 1);
+    const dx = Math.min(36, (w - 46) / cols);
     const dy = (panel - 23) / (shown + 1);
     const x = (w - cols * dx) / 2 + 8;
     label(ctx, tr("★ 原版", "★ Original"), 12, 16, { weight: 600, halo: false });
