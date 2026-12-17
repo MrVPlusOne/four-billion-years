@@ -20,12 +20,14 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.58, 370, () => draw(), 1.03);
+  const fleck = C.card + "47";
+  const shadow = C.ink + "1a";
   const glass = s.ctx.createLinearGradient(0, 0, 0, 1);
-  glass.addColorStop(0, "rgba(0,0,0,0.19)");
-  glass.addColorStop(0.025, "rgba(255,255,255,0.26)");
-  glass.addColorStop(0.08, "rgba(255,255,255,0.0)");
-  glass.addColorStop(0.94, "rgba(255,255,255,0.0)");
-  glass.addColorStop(1, "rgba(0,0,0,0.21)");
+  glass.addColorStop(0, C.ink + "30");
+  glass.addColorStop(0.025, C.card + "42");
+  glass.addColorStop(0.08, C.card + "00");
+  glass.addColorStop(0.94, C.card + "00");
+  glass.addColorStop(1, C.ink + "36");
   const ctl = row(host);
   const play = playButton(ctl);
   button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
@@ -131,7 +133,7 @@ export function mount(el: HTMLElement): void {
       // Fixed grain follows the colony as its outline advances.
       const grain = i * 73 % 41;
       if (grain < 23) {
-        c.fillStyle = grain < 13 ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.1)";
+        c.fillStyle = grain < 13 ? fleck : shadow;
         c.fillRect(x + cw * (i % 5) / 10, y + ch * (grain % 5) / 10, cw * 0.4, ch * 0.35);
       }
     }
