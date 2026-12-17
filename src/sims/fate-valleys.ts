@@ -71,7 +71,7 @@ export function mount(el: HTMLElement): void {
         const rise = (13 + d * 51) * (1 - hollow);
         const slope = Math.sign(x) * offset * hollow;
         const shade = Math.min(1, Math.max(0, 0.14 + 0.42 * hollow - 0.78 * slope));
-        fill.addColorStop((i + 60) / 120, mix(C.card, C.machine, shade * (0.54 + 0.46 * d)));
+        fill.addColorStop((i + 60) / 120, mix(C.paper, C.machine, shade * (0.54 + 0.46 * d)));
         ctx.lineTo(w / 2 + x, floor(d) - rise);
       }
       if (j % 6 === 0) {
@@ -100,7 +100,7 @@ export function mount(el: HTMLElement): void {
       ctx.translate(x, h - 72);
       ctx.strokeStyle = color;
       ctx.lineWidth = 1.7;
-      ctx.fillStyle = mix(C.card, color, 0.27);
+      ctx.fillStyle = mix(C.paper, color, 0.27);
       ctx.beginPath();
       if (dir < 0) {
         ctx.moveTo(-48, 11);

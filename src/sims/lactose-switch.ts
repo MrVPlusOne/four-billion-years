@@ -8,7 +8,7 @@ export function mount(el: HTMLElement): void {
   // A few shaded, overlapping domains give each protein a distinct silhouette.
   const domain = (color: string) => {
     const g = s.ctx.createRadialGradient(-0.32, -0.45, 0.05, 0, 0, 1);
-    g.addColorStop(0, mix(color, C.card, 0.67)); g.addColorStop(0.62, color);
+    g.addColorStop(0, mix(color, C.paper, 0.67)); g.addColorStop(0.62, color);
     g.addColorStop(1, mix(color, C.ink, 0.32));
     return g;
   };
@@ -21,9 +21,9 @@ export function mount(el: HTMLElement): void {
   const helix = new Path2D(), back = new Path2D(), pairs = new Path2D();
   // One repeating turn, with the strand in front swapping every half turn.
   for (let i = 0; i < 2; i++) {
-    const x = i * 28;
-    helix.moveTo(x, 0); helix.bezierCurveTo(x + 8, -11, x + 20, -11, x + 28, 0);
-    back.moveTo(x, 0); back.bezierCurveTo(x + 8, 11, x + 20, 11, x + 28, 0);
+    const x = i * 28, bend = i ? 11 : -11;
+    helix.moveTo(x, 0); helix.bezierCurveTo(x + 8, bend, x + 20, bend, x + 28, 0);
+    back.moveTo(x, 0); back.bezierCurveTo(x + 8, -bend, x + 20, -bend, x + 28, 0);
     for (let j = 1; j < 6; j++) {
       const d = 8 * Math.sin(j * Math.PI / 6);
       pairs.moveTo(x + 28 * j / 6, -d); pairs.lineTo(x + 28 * j / 6, d);

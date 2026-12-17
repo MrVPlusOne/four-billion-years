@@ -11,7 +11,7 @@ export function mount(el: HTMLElement): void {
   let description = "";
   const route = (color: string) => {
     const g = s.ctx.createLinearGradient(0, -1, 0, 1);
-    g.addColorStop(0, mix(C.card, color, 0.52));
+    g.addColorStop(0, mix(C.paper, color, 0.52));
     g.addColorStop(0.5, color); g.addColorStop(1, mix(color, C.ink, 0.23));
     return g;
   };

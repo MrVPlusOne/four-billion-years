@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { animate, button, C, circle, label, lineChart, mix, playButton, randn, readout, row, segmented, stage } from "./lib";
+import { animate, button, C, circle, easeInOut, label, lineChart, mix, playButton, randn, readout, row, segmented, stage } from "./lib";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -39,7 +39,7 @@ export function mount(el: HTMLElement): void {
   // the reading and let a pulse travel along the active inhibitory link.
   const pools = [C.membrane, C.selfish].map(color => {
     const g = s.ctx.createRadialGradient(-0.3, -0.45, 0, 0, 0, 1);
-    g.addColorStop(0, mix(color, C.card, 0.64)); g.addColorStop(0.66, color);
+    g.addColorStop(0, mix(color, C.paper, 0.64)); g.addColorStop(0.66, color);
     g.addColorStop(1, mix(color, C.ink, 0.32));
     return g;
   });
@@ -64,7 +64,7 @@ export function mount(el: HTMLElement): void {
       ctx.moveTo(end, py - 7); ctx.lineTo(end, py + 7); ctx.stroke();
       ctx.globalAlpha = 1;
       if (pulse && target === name) {
-        const u = 1 - pulse / 90;
+        const u = easeInOut(1 - pulse / 90);
         circle(ctx, x + dir * 33 + (end - x - dir * 33) * u, py, 4);
         ctx.fillStyle = colour; ctx.fill();
         ctx.strokeStyle = C.card; ctx.lineWidth = 1.4; ctx.stroke();
@@ -119,6 +119,6 @@ export function mount(el: HTMLElement): void {
       acc -= 1 / 60; step();
       if (!sample) redraw = true;
     }
-    if (redraw) draw();
+    if (redraw || pulse) draw();
   });
 }
