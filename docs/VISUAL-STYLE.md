@@ -34,8 +34,9 @@ another colour adds it to `lib.ts` with a meaning, not as a one-off hex.
 
 | Meaning | Colour | Variable |
 |---|---|---|
-| Protons (H⁺) in every membrane and energy figure | warm red-orange `#c2562b` | `--accent` (`C.proton`) |
-| The selfish or rogue type in selection figures (free riders, selfish mitochondria, cancer clones, transposons) | same red-orange | `--accent` (`C.selfish`) |
+| Protons (H⁺) in every membrane and energy figure | burnt orange `#d16026` | `--proton` (`C.proton`) |
+| The selfish or rogue type in selection figures (free riders, selfish mitochondria, cancer clones, transposons) | brick red `#ad392c` | `--selfish` (`C.selfish`) |
+| Two reporters read side by side (fluorescent proteins) | cyan `#2496ad` and yellow `#c9b51e` | `--reporter-a`, `--reporter-b` |
 | Cooperators, healthy or normal cells, the "good" variant | green `#3d8b5a` | `--green` (`C.ok`) |
 | Membranes, electrons, water-loving heads, oxygen flow | blue `#2f6db5` | `--blue`, `--membrane` |
 | ATP and energy currency, sugar, light energy | gold `#d9a520` | `--gold` (`C.energy`) |
@@ -47,9 +48,10 @@ another colour adds it to `lib.ts` with a meaning, not as a one-off hex.
 | Course parts (map, list only) | `--act1` … `--act5` | |
 
 Rules:
-- Never use protons and the selfish type (both red-orange) in the same figure; if both
-  must appear, protons win the colour and the selfish type gets a labelled pattern or
-  outline.
+- Protons (burnt orange) and the selfish type (brick red) are distinct colours, but close:
+  avoid showing both in one figure, and if both must appear, label each.
+- The page's `--accent` is a UI colour (links, selected buttons, highlights), not a meaning:
+  don't use it for protons or the selfish type.
 - At most four colours with meaning in one figure, plus ink and greys. Every meaning
   colour is named once in the figure (a small legend or a label next to the thing).
 - Colour is never the only carrier: pair it with shape, position or a label, so the

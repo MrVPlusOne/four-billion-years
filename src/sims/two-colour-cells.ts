@@ -12,7 +12,7 @@ export function mount(el: HTMLElement): void {
   shell.addColorStop(0, mix(C.membrane, C.water, 0.72));
   shell.addColorStop(0.12, C.card); shell.addColorStop(0.58, C.water);
   shell.addColorStop(1, mix(C.membrane, C.water, 0.64));
-  const reporters = [C.membrane, C.energy].map(color => {
+  const reporters = [C.reporterA, C.reporterB].map(color => {
     const g = s.ctx.createRadialGradient(-0.3, -0.4, 0, 0, 0, 1);
     g.addColorStop(0, mix(C.paper, color, 0.45)); g.addColorStop(0.6, color);
     g.addColorStop(1, mix(color, C.ink, 0.27));
@@ -45,8 +45,8 @@ export function mount(el: HTMLElement): void {
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     legend(ctx, [
-      { color: C.membrane, label: tr("左半边 · 读数 A", "Left · reporter A") },
-      { color: C.energy, label: tr("右半边 · 读数 B", "Right · reporter B") },
+      { color: C.reporterA, label: tr("左半边 · 读数 A", "Left · reporter A") },
+      { color: C.reporterB, label: tr("右半边 · 读数 B", "Right · reporter B") },
     ], 14, 20, w - 28);
     const cw = (w - 12) / cols, ch = (h - 40) / (8 / cols);
     cells.forEach((c, i) => {
