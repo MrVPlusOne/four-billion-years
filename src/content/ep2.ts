@@ -68,8 +68,9 @@ ${sim("diffusion", "每过一小格，距离变为原来的十倍。时间按三
 <li>到了 1 米，氧气要好几年，一个${PROTEIN()}要几百年。</li>
 </ul>
 <p>你身上有些神经细胞从脊髓一直伸到脚趾，长约一米。细胞体里造出来的${PROTEIN()}，要是靠乱走送到脚趾，得走几百年。所以神经细胞里铺着“轨道”，有一种马达${PROTEIN()}背着货物，沿着轨道一步一步往前走，一天能走几十到几百毫米。这是细胞里少有的真正的传送带。它只出现在${DIFFUSION()}实在不够用的地方。</p>
+<p>盯住马达的前脚看。每迈一步之前，它都在等一个 ${ATP()} 分子碰巧撞到前脚上，给这一步供能。ATP 就是细胞里通用的“能量货币”。</p>
 ${sim("motor", "示意动画，放慢了很多。马达有两只“脚”，像人走路一样交替往前迈。底下两条：同样一个货物，有马达拉着和只靠乱走，各自离起点多远。")}
-<p>注意马达每迈一步之前都在等：等一个 ${ATP()} 分子碰巧撞到它的前脚上，给这一步供能。把 ATP 调成“很少”，它就走走停停。连这条传送带，也是靠乱撞来供货的。</p>`,
+<p>把 ATP 调成“很少”，它就走走停停。连这条传送带，也是靠乱撞来供货的。</p>`,
     },
     {
       title: "多大算太大",
@@ -158,9 +159,11 @@ ${story(
 <p>有了皮，就有了里和外。这带来一个新麻烦，也带来一个新机会。</p>
 <p>麻烦是：泡里的东西要吃要喝。原料得进来，废物得出去，可${MEMBRANE()}不让大多数东西随便穿过。所以真正的细胞${MEMBRANE()}上嵌着各种“门”和“泵”，都是${PROTEIN()}，有选择地放东西进出。</p>
 <p>机会是：一道墙的两边可以不一样。墙这边的东西多，那边少，这个差别本身就储存着能量，就像水坝后面蓄着的水。</p>
-<p>几乎地球上所有的生命，都在做同一件怪事：不停地把一种叫质子的极小的东西泵到${MEMBRANE()}的一侧，再让它们从一台嵌在${MEMBRANE()}上的小涡轮里流回来，推着涡轮转。涡轮每转一圈，造出 3 个${ATP()}，细胞里通用的能量货币。</p>
-${sim("turbine", "示意动画。质子（红点）从多的一边挤进转子，每进来一个，转子就转八分之一圈，转满一圈后从另一边出去。中间的轴跟着转；下面的头部不动，轴每转三分之一圈，头部就压出一个 ATP。")}
-<p>把质子差拉到零：两边一样多，涡轮就停了。转它的不是质子本身，而是两边的落差。</p>
+<p>地球上几乎所有的生命都在做同一件怪事。它们不停地把质子这种带正电的小粒子泵到${MEMBRANE()}的一侧，再让它们从嵌在膜上的小涡轮里回来。涡轮每转一圈，就放出 3 个 ${ATP()}。</p>
+<p>还记得开头那些乱撞吗？小涡轮里有个会转的圆环，叫转子，被撞得来回晃。环边上有一圈槽，每个能接一个质子。空槽带负电，很难转进膜中间那层油里。接到质子，正负电荷一抵消，就能转进去了。</p>
+<p>窍门在转子旁边固定不动的部分。这里有两条互不相通的通道。入口通向膜外侧，质子多，空槽很快就能接到一个。出口通向膜内侧，那里质子少，一放走就很难再接到一个。你看，这时候转子容易往哪边转？</p>
+${sim("turbine", "俯看转子，示意图把两条通道向旁边展开，方便看清各自通向哪一侧。跟着黑圈看一个槽怎样带着橙色的质子转。")}
+<p>试试“两侧一样多”。转子还在晃，可往前、往后转的机会一样大了。让涡轮持续往一边转的，正是墙两边的落差。</p>
 <p>你每天转出来的${ATP()}，加起来大约和你的体重一样重。可是你体内任何时刻的${ATP()}，只有几十到几百克：它刚造出来，几分钟之内就被花掉了。</p>
 <p>你吸的每一口气，都是为了让这些水坝一直蓄满水。下一集：<strong>你为什么要呼吸</strong>。</p>`,
   },
@@ -175,6 +178,7 @@ ${sim("turbine", "示意动画。质子（红点）从多的一边挤进转子�
     { kind: "hypothesis", text: "装着 RNA 的小泡会抢空泡的膜材料，这一点实验证明了；“复制者因此推动了原始细胞长大”是作者提出的推论。" },
     { kind: "estimate", text: "每天周转的 ATP 约等于体重；体内任何时刻的 ATP 总量，不同来源给出 50 到 250 克不等。" },
     { kind: "simplified", text: "页面里的膜是二维的珠子模型：水没有画出来，它的作用被简化成“怕水的珠子互相吸引”加上随机碰撞。小泡里的帮手模型也是示意，参数为了好看而选。" },
+    { kind: "simplified", text: "图中转子按动物线粒体里的小涡轮画了 8 个槽，别的生物不一定是 8 个。图里只看质子浓度差的作用，没画膜两侧的电压，也没画花掉 ATP 让涡轮反转的情形。" },
   ],
   sources: [
     "Brown R (1828). A brief account of microscopical observations made in the months of June, July and August 1827, on the particles contained in the pollen of plants. <i>Philosophical Magazine</i> 4:161–173.（花粉里的小颗粒和狮身人面像的石头）",
@@ -190,6 +194,8 @@ ${sim("turbine", "示意动画。质子（红点）从多的一边挤进转子�
     "Zhu TF, Szostak JW (2009). Coupled growth and division of model protocell membranes. <i>Journal of the American Chemical Society</i> 131:5705–5713.",
     "Chen IA, Roberts RW, Szostak JW (2004). The emergence of competition between model protocells. <i>Science</i> 305:1474–1476.",
     "Matsumura S et al. (2016). Transient compartmentalization of RNA replicators prevents extinction due to parasites. <i>Science</i> 354:1293–1296.（液滴里的帮手）",
+    "Watt IN et al. (2010). Bioenergetic cost of making an adenosine triphosphate molecule in animal mitochondria. <i>PNAS</i> 107:16823–16827. （一圈 8 个质子，3 个 ATP）",
+    "Kühlbrandt W (2019). Structure and mechanisms of F-type ATP synthases. <i>Annual Review of Biochemistry</i> 88:515–549. （转子和两条通道）",
     "Noji H, Yasuda R, Yoshida M, Kinosita K (1997). Direct observation of the rotation of F1-ATPase. <i>Nature</i> 386:299–302.（膜上的小涡轮真的在转）",
   ],
 };
