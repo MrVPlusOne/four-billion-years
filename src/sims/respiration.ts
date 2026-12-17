@@ -1,105 +1,126 @@
 import { tr } from "../i18n";
-import { animate, readout, row, segmented } from "./lib";
+import { animate, arrow, C, playButton, readout, row, segmented } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 type State = "coupled" | "blocked" | "leaky";
-
-const PUMP_RATE = 2;
-const ROTOR_RATE = 0.6;
-// At rest the pump and rotor pass the same number of protons per second.
-const INTACT_GRADIENT = PUMP_RATE / (PUMP_RATE + ROTOR_RATE);
+const PUMP = 2, ROTOR = 0.6, LEAK = 5;
+const INTACT = PUMP / (PUMP + ROTOR);
 
 export function mount(el: HTMLElement) {
-  const f = molecularFigure(el, 294, tr("泵将质子往外送，质子经涡轮或旁路返回。下方四个表上的灰线标出正常值。", "Protons are pumped out and return through a rotor or a bypass. Grey ticks mark the normal readings on the four gauges."));
-  let state: State = "coupled";
-  let gradient = INTACT_GRADIENT;
-  let pumpTurns = 0, turbineTurns = 0, leakTurns = 0;
-  let time = 0;
-  const out = readout(f.host);
+  const f = molecularFigure(el, 325, tr("泵将质子往外送，质子经涡轮或旁路返回。下方四个表上的竖线标出正常值。", "Protons are pumped out and return through a turbine or bypass. Ticks mark the normal readings on the four gauges."));
+  const { ctx } = f;
+  ctx.canvas.style.background = C.paper;
+  let state: State = "coupled", gradient = INTACT;
+  let pumpTurns = 0, turbineTurns = 0, leakTurns = 0, time = 0;
+  const play = playButton(row(f.host), true);
   segmented<State>(row(f.host), "", [
     { label: tr("正常", "Intact"), value: "coupled" },
-    { label: tr("卡住链末端", "Block the chain"), value: "blocked" },
-    { label: tr("打开质子旁路", "Open the bypass"), value: "leaky" },
-  ], "coupled", (v) => { state = v; describe(); f.redraw(); });
+    { label: tr("卡住链末端", "Block chain"), value: "blocked" },
+    { label: tr("打开质子旁路", "Open bypass"), value: "leaky" },
+  ], "coupled", v => {
+    state = v;
+    // In a still view, show the equilibrium for the selected condition.
+    if (!play.isPlaying()) gradient = equilibrium();
+    describe(); f.redraw();
+  });
+  const out = readout(f.host);
+  out.setAttribute("aria-live", "polite");
 
   function describe() {
     out.textContent = state === "blocked"
-      ? tr("泵停了。看涡轮还能转多久，再切回正常，让膜重新充电。", "The pump has stopped. See how long the rotor coasts, then restore the chain and let the membrane recharge.")
+      ? tr("泵停了，涡轮靠剩下的质子差再转一阵，随后也停下。", "The pump stops. The remaining gradient turns the turbine until it runs down.")
       : state === "leaky"
-      ? tr("找出越过膜却没推涡轮的橙点。耗氧和 ATP 两个仪表朝哪个方向走？", "Find the orange protons that cross without turning the rotor. Which way do the oxygen and ATP gauges move?")
-      : tr("先看质子在哪里聚集，再挑一个开关。初始状态下，泵出的质子和经涡轮返回的一样多。", "Find the bank of protons, then try a switch. At the starting balance the rotor passes as many protons as the pump sends out.");
+      ? tr("质子绕过涡轮，耗氧加快，ATP 产量下降，旁路散热增加。", "Protons bypass the turbine. Oxygen use and heat rise as ATP output falls.")
+      : tr("正常运转时，泵送出去的质子和经涡轮回来的质子一样多。", "At steady flow, as many protons return through the turbine as the pump sends out.");
   }
   describe();
 
-  function rates() {
-    // Back-pressure slows pumping; downhill flux grows with stored gradient.
-    const pump = state === "blocked" ? 0 : PUMP_RATE * (1 - gradient);
-    const rotor = ROTOR_RATE * gradient;
-    const leak = state === "leaky" ? 5 * gradient : 0;
-    return { pump, rotor, leak };
+  const pumpRate = () => state === "blocked" ? 0 : PUMP;
+  const leakRate = () => state === "leaky" ? LEAK : 0;
+  const equilibrium = () => pumpRate() / (pumpRate() + ROTOR + leakRate());
+  const lipids = new Path2D();
+  for (let x = 16; x <= 324; x += 7) {
+    lipids.moveTo(x - 1, 77); lipids.lineTo(x - 1, 92);
+    lipids.moveTo(x + 1, 77); lipids.lineTo(x + 1, 92);
+    for (const y of [77, 92]) {
+      lipids.moveTo(x + 2.3, y); lipids.arc(x, y, 2.3, 0, Math.PI * 2);
+    }
+  }
+  function crossing(x: number, phase: number, up: boolean, flux: number) {
+    if (flux < 0.018) return;
+    arrow(ctx, x + 22, up ? 106 : 64, x + 22, up ? 64 : 106, C.proton);
+    const y = up ? 119 - (phase % 1) * 68 : 51 + (phase % 1) * 68;
+    f.dot(x, y, 6, C.card); f.dot(x, y, 4.5, C.proton);
+  }
+  function gauge(y: number, name: string, amount: number, normal: number, color: string) {
+    f.text(name, 13, y, 12, "left");
+    f.box(134, y - 5, 166, 10, f.pale);
+    if (amount > 0) f.box(134, y - 5, Math.min(1, amount) * 166, 10, color);
+    const x = 134 + normal * 166;
+    f.line([[x, y - 9], [x, y + 9]], C.ink, 1.5);
+    const change = amount - normal;
+    if (Math.abs(change) < 0.01) f.text("=", 319, y, 15);
+    else arrow(ctx, 319, y + Math.sign(change) * 6, 319, y - Math.sign(change) * 6);
   }
 
   f.drawWith(() => {
-    const { pump, rotor, leak } = rates();
-    f.box(8, 24, 324, 58, f.water);
-    f.text(tr("膜外侧", "Outer side"), 14, 14, 11, "left");
+    const pump = pumpRate() * (1 - gradient), rotor = ROTOR * gradient, leak = leakRate() * gradient;
+    f.box(12, 10, 316, 78, C.water, 10);
+    f.text(tr("膜外侧 · 质子", "Outer side · protons"), 21, 23, 12, "left");
     for (let i = 0; i < Math.round(54 * gradient); i++) {
-      const x = 14 + (i * 47) % 310;
-      const y = 31 + (i * 23) % 37 + 2 * Math.sin(time + i);
-      f.dot(x, y, 2.3, f.accent);
+      const x = 22 + (i * 47) % 295;
+      const y = 38 + (i * 23) % 28 + 1.7 * Math.sin(time + i);
+      f.dot(x, y, 2.6, C.proton);
     }
-    f.box(8, 80, 324, 12, f.pale);
-    f.box(41, 68, 34, 36, f.blue, 7);
-    f.text("↑", 58, 85, 23, "center", "white");
-    f.line([[149, 101], [149, 115]], f.ink, 3);
-    f.dot(149, 91, 15, f.green);
-    for (let i = 0; i < 3; i++) {
-      const a = i * 2 * Math.PI / 3 + turbineTurns;
-      f.line([[149, 91], [149 + 11 * Math.cos(a), 91 + 11 * Math.sin(a)]], "white", 2);
+    ctx.strokeStyle = ctx.fillStyle = C.membrane;
+    ctx.lineWidth = 0.9; ctx.stroke(lipids); ctx.fill(lipids);
+    // The pump and turbine use the same silhouettes as the locator.
+    const active = state !== "blocked";
+    f.box(40, 64, 35, 41, active ? C.machine : C.dead, 11);
+    f.box(54, 93, 35, 18, active ? C.machine : C.dead, 7);
+    if (active) f.box(54, 64, 7, 41, C.water, 3);
+    else {
+      f.line([[50, 77], [66, 93]], C.ink, 3);
+      f.line([[50, 93], [66, 77]], C.ink, 3);
     }
-    if (state === "leaky") f.box(251, 80, 19, 12, f.water, 1);
-    else f.line([[252, 86], [269, 86]], f.ink, 4);
-    // One visible crossing at each active passage; angular speeds follow flux.
-    const cross = (x: number, phase: number, up: boolean, flux: number) => {
-      if (flux < 0.018) return;
-      const y = up ? 119 - (phase % 1) * 66 : 53 + (phase % 1) * 66;
-      f.dot(x, y, 6, "white");
-      f.dot(x, y, 4.6, f.accent);
-    };
-    cross(58, pumpTurns, true, pump);
-    cross(149, turbineTurns, false, rotor);
-    cross(260, leakTurns, false, leak);
-    f.text(tr("质子泵", "Pump"), 58, 133);
-    f.text(tr("涡轮", "Rotor"), 149, 133);
-    f.text(tr("旁路", "Bypass"), 260, 133);
-    const gauges: [string, number, number, string][] = [
-      [tr("耗氧速度", "Oxygen use"), pump / PUMP_RATE, 1 - INTACT_GRADIENT, f.accent],
-      [tr("膜上存的能量差", "Proton gradient"), gradient, INTACT_GRADIENT, f.blue],
-      [tr("ATP 产量／时间", "ATP per second"), rotor / ROTOR_RATE, INTACT_GRADIENT, f.green],
-      [tr("旁路散热", "Heat via bypass"), leak * gradient / 0.55, 0, f.accent],
-    ];
-    const tick = (x: number, y: number) => {
-      f.ctx.globalAlpha = 0.55;
-      f.line([[x, y - 8], [x, y + 8]], f.ink, 1.5);
-      f.ctx.globalAlpha = 1;
-    };
-    gauges.forEach(([label, amount, normal, color], i) => {
-      const y = 163 + 30 * i;
-      f.text(label, 10, y, 12, "left");
-      f.box(126, y - 4, 201, 8, f.pale);
-      const n = Math.min(1, amount) * 201;
-      if (n > 0) f.box(126, y - 4, n, 8, color);
-      tick(126 + normal * 201, y);
-    });
-    tick(126, 280);
-    f.text(tr("正常值", "Normal reading"), 135, 280, 11, "left");
+    f.box(163, 91, 7, 25, C.inkSoft);
+    f.box(146, 69, 41, 29, C.machine, 8);
+    for (let i = 0; i < 4; i++) {
+      const x = 150 + (i * 9 + turbineTurns * 9) % 36;
+      f.line([[x, 74], [x, 93]], C.water, 2);
+    }
+    for (let i = -1; i <= 1; i++) {
+      f.dot(166.5 + 11 * i, 118, 11, C.paper);
+      f.dot(166.5 + 11 * i, 118, 9.5, C.machine);
+    }
+    f.box(265, 69, 31, 31, C.machine, 9);
+    f.box(275, 68, 11, 33, C.water, 2);
+    if (state !== "leaky") f.box(266, 81, 29, 7, C.inkSoft);
+    crossing(57, pumpTurns, true, pump);
+    crossing(151, turbineTurns, false, rotor);
+    crossing(280, leakTurns, false, leak);
+    f.text(tr("质子泵", "Pump"), 59, 145, 13);
+    f.text(tr("涡轮", "Turbine"), 167, 145, 13);
+    f.text(tr("旁路", "Bypass"), 280, 145, 13);
+    f.line([[12, 164], [328, 164]], f.pale, 1.5);
+    gauge(188, tr("耗氧速度", "Oxygen use"), pump / PUMP, 1 - INTACT, f.blue);
+    gauge(218, tr("质子梯度", "Proton gradient"), gradient, INTACT, C.proton);
+    gauge(248, tr("每秒产生的 ATP", "ATP per second"), rotor / ROTOR, INTACT, C.energy);
+    gauge(278, tr("旁路散热", "Heat via bypass"), leak * gradient / 0.55, 0, C.proton);
+    f.line([[134, 300], [134, 314]], C.ink, 1.5);
+    f.text(tr("正常读数", "Normal reading"), 144, 307, 12, "left");
   });
-  animate(f.host, (dt) => {
-    const r = rates();
-    gradient = Math.max(0, Math.min(1, gradient + dt * 0.58 * (r.pump - r.rotor - r.leak)));
-    pumpTurns += dt * r.pump * 2;
-    turbineTurns += dt * r.rotor * 2;
-    leakTurns += dt * r.leak * 2;
+  animate(f.host, dt => {
+    if (!play.isPlaying()) return;
+    // Pump back-pressure and downhill return are linear in the gradient.
+    // Integrate this balance exactly so changing frame rate cannot change it.
+    const rate = pumpRate() + ROTOR + leakRate(), steady = equilibrium();
+    const decay = Math.exp(-dt * 0.58 * rate);
+    const area = steady * dt + (gradient - steady) * (1 - decay) / (0.58 * rate);
+    gradient = steady + (gradient - steady) * decay;
+    pumpTurns += 2 * pumpRate() * (dt - area);
+    turbineTurns += 2 * ROTOR * area;
+    leakTurns += 2 * leakRate() * area;
     time += dt;
     f.redraw();
   });
