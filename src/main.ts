@@ -154,6 +154,9 @@ function langSwitch(cls: string): string {
 function switchLang(): void {
   const place = app.querySelector(".episode") ? readingPlace() : null;
   setLang(lang() === "zh" ? "en" : "zh");
+  // On the web, move to the other language's entry page (without reloading),
+  // so a link copied now opens in the language the reader is using.
+  if (import.meta.env.MODE === "web") history.replaceState(null, "", `${import.meta.env.BASE_URL}${lang() === "en" ? "en/" : ""}${location.hash}`);
   route();
   if (place) goToPlace(place);
 }
