@@ -18,8 +18,8 @@ const THREADS: { name: [string, string]; color: string; links: [number, number][
   { name: ["复制者和选择", "Replicators and selection"], color: "#c2562b", links: [[1, 4], [1, 5], [1, 8], [1, 11], [1, 13], [1, 14]] },
   { name: ["搭便车与层级", "Free riders and levels"], color: "#7b5ea7", links: [[1, 2], [2, 7], [7, 8], [2, 12], [11, 12], [12, 14]] },
   { name: ["扩散的极限", "The diffusion limit"], color: "#2f6db5", links: [[2, 6], [2, 9], [2, 10], [10, 14]] },
-  { name: ["膜上的电池", "The membrane battery"], color: "#b88a1e", links: [[2, 3], [3, 7], [3, 10], [3, 11], [3, 14]] },
-  { name: ["信息、形状和开关", "Information, shape and switches"], color: "#3d8b5a", links: [[4, 5], [5, 8], [6, 9], [4, 12], [4, 13], [6, 13], [5, 14], [9, 14]] },
+  { name: ["膜上的电池", "The membrane battery"], color: "#b88a1e", links: [[2, 3], [3, 7], [3, 10], [3, 11]] },
+  { name: ["信息、形状和开关", "Information, shape and switches"], color: "#3d8b5a", links: [[4, 5], [5, 8], [6, 9], [4, 12], [4, 13], [6, 13], [5, 14], [13, 14]] },
 ];
 
 /** A small line drawing of each episode's key object, centred on 0,0 in a 40×40 box. */
@@ -53,6 +53,11 @@ type Point = [number, number];
 
 /** The course's own episodes, on the strand; the bonus episode lies beyond its end. */
 const MAIN = PLAN.filter((p) => p.act !== 5).length;
+/**
+ * The wide map's height and the baselines of its two staggered rows of titles,
+ * per language: English titles wrap onto more lines.
+ */
+const WIDE = { zh: { h: 390, rows: [290, 334] }, en: { h: 440, rows: [290, 358] } };
 const TALL_H = 66 + (MAIN - 1) * 92 + 150 + 70;
 
 /**
@@ -63,11 +68,12 @@ const TALL_H = 66 + (MAIN - 1) * 92 + 150 + 70;
  * with. Two layouts: across for wide screens, down for phones.
  */
 export function courseMap(available: Set<number>, done: Set<number>): string {
-  const wide = layout(1000, 380, (i) => (i < MAIN ? [50 + (i / (MAIN - 1)) * 800, 250 + Math.sin(i * 0.85) * 34] : [950, 150]), false);
+  const wideH = WIDE[lang()].h;
+  const wide = layout(1000, wideH, (i) => (i < MAIN ? [50 + (i / (MAIN - 1)) * 800, 200 + Math.sin(i * 0.85) * 30] : [950, 110]), false);
   const tall = layout(360, TALL_H, (i) => (i < MAIN ? [74 + Math.sin(i * 0.9) * 14, 66 + i * 92] : [92, 66 + (MAIN - 1) * 92 + 150]), true);
   const aria = tr("课程地图：十三集连成一条线，线的尽头之外还有一集番外", "Course map: thirteen episodes along one thread, and a bonus episode beyond its end");
   return `<div class="cmap" data-sel="0">
-  <svg class="cmap-wide" viewBox="0 0 1000 380" role="img" aria-label="${aria}">${wide(available, done)}</svg>
+  <svg class="cmap-wide" viewBox="0 0 1000 ${wideH}" role="img" aria-label="${aria}">${wide(available, done)}</svg>
   <svg class="cmap-tall" viewBox="0 0 360 ${TALL_H}" role="img" aria-label="${aria}">${tall(available, done)}</svg>
   <div class="cmap-note">${tr("指向一集（手机上点一下），看它和哪几集连在一起。", "Point at an episode (tap on a phone) to see which episodes it connects with.")}</div>
 </div>`;
@@ -105,7 +111,7 @@ function layout(W: number, H: number, at: (i: number) => Point, vertical: boolea
             ? // Into the bonus bead from its left, clear of its title.
               `M${xa} ${ya - radius(a - 1)} C ${xa} ${ya - 40 - (b - a) * 6}, ${xb - 160} ${yb}, ${xb - radius(b - 1)} ${yb}`
             : (() => {
-                const lift = 30 + (b - a) * 12;
+                const lift = 24 + (b - a) * 10;
                 return `M${xa} ${ya - radius(a - 1)} C ${xa} ${ya - lift * 1.3}, ${xb} ${yb - lift * 1.3}, ${xb} ${yb - radius(b - 1)}`;
               })();
         out += `<path class="cmap-arc" data-a="${a}" data-b="${b}" d="${d}" stroke="${th.color}"><title>${th.name[l === "zh" ? 0 : 1]}</title></path>`;
@@ -127,15 +133,18 @@ function layout(W: number, H: number, at: (i: number) => Point, vertical: boolea
           lines.map((t, k) => `<text x="${tx}" y="${ty + k * 19}" class="cmap-title">${t}</text>`).join("") +
           sub.map((t, k) => `<text x="${tx}" y="${sy + k * 15}" class="cmap-line">${t}</text>`).join("");
       } else {
-        // Wide: titles only, above and below the strand in turn; the one-liner shows in the note when pointed at.
-        // The bonus episode's title sits above it, clear of episode 13's.
+        // Wide: titles only, all below the strand in two staggered rows, so the
+        // arcs above never cross them; the one-liner shows in the note when
+        // pointed at. The bonus episode's title sits above it, clear of the rows.
         const bonus = i >= MAIN;
-        const up = bonus || i % 2 === 0;
+        const up = bonus;
         const lines = bonus ? [mark(p), ...wrap(p.title[l], 150, 15)] : wrap(p.title[l], l === "zh" ? 110 : 130, 15);
-        const ty = up ? y - r - (bonus ? 22 : 14) - (lines.length - 1) * 18 : y + r + 24;
+        const ty = up ? y - r - 22 - (lines.length - 1) * 18 : WIDE[l].rows[i % 2];
         const anchor = bonus ? "end" : i === 0 ? "start" : "middle";
         const tx = bonus ? x + r + 8 : i === 0 ? x - r : x;
         label = lines.map((t, k) => `<text x="${tx}" y="${ty + k * 18}" text-anchor="${anchor}" class="cmap-title">${t}</text>`).join("");
+        // A faint tick ties each title in the rows to its bead.
+        if (!up) label = `<path class="cmap-tick" d="M${x} ${y + r + 4} V${ty - 17}"/>` + label;
       }
       const bead = `<circle class="cmap-bead" r="${r}" cx="${x}" cy="${y}" fill="var(--act${p.act})"/><g transform="translate(${x},${y}) scale(${(r / 22).toFixed(3)})" pointer-events="none">${icon(p.number)}</g>`;
       const inner = `<g class="cmap-st cmap-${state}" data-n="${p.number}" tabindex="0">${bead}${label}</g>`;
