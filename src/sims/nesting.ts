@@ -3,55 +3,54 @@
 // another cell, the chloroplast ended up wrapped in four. In the malaria
 // parasite such a chloroplast is still there, no longer green.
 
-import { FONT, NARROW, animate, css, mix, row, segmented, stage } from "./lib";
+import { C, NARROW, animate, easeInOut as ease, label, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText } from "./lib";
 import { tr } from "../i18n";
-import { COL, blobPath, capsulePath, ease, label, lerp, mito, wrap } from "./cell-kit";
+import { COL, blobPath, capsulePath, lerp, mito } from "./cell-kit";
 
 const STEP_TEXT: [string, string][] = [
-  ["一次合并：藻类细胞里住着一个蓝细菌的后代，就是叶绿体。它有两层膜，都是蓝细菌自己的。", "One merger: inside an alga lives a descendant of a cyanobacterium, the chloroplast. It has two membranes, both the cyanobacterium's own."],
-  ["合并套合并：另一个细胞吞下了整个藻类，没有消化它。藻类的其余部分慢慢萎缩，只剩叶绿体，外面多裹了两层膜：藻类自己的，和吞它的细胞的。", "A merger inside a merger: another cell swallowed a whole alga and did not digest it. The rest of the alga slowly withered away, leaving the chloroplast wrapped in two more membranes: the alga's own, and the swallower's."],
-  ["疟原虫：它的祖先也吞过藻类。那个叶绿体还在，叫顶质体，已经不会光合作用，可疟原虫离了它活不成。", "The malaria parasite: its ancestors swallowed an alga too. That chloroplast is still there, called the apicoplast. It no longer photosynthesizes, but the parasite cannot live without it."],
+  ["蓝细菌变成叶绿体，保留了自己的两层膜。", "The cyanobacterium became a chloroplast, keeping both its membranes."],
+  ["整个藻类被吞下，外面又裹上藻类和新宿主各一层膜。", "A second cell engulfed the alga. The alga and its new host each added a membrane."],
+  ["疟原虫的顶质体不再光合作用，疟原虫却离不开它。", "The parasite still needs its apicoplast even though it no longer photosynthesises."],
 ];
-const GREY = "#9aa39c";
-
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.58, 430, () => draw(), 1.3);
+  const s = stage(host, 0.58, 430, () => draw(), 1.17);
   const ctl = row(host);
   let target = 0;
   segmented(ctl, "", [
     { label: tr("一次合并", "One merger"), value: 0 },
-    { label: tr("合并套合并", "Merger in a merger"), value: 1 },
-    { label: tr("疟原虫", "Malaria parasite"), value: 2 },
-  ], 0, (v) => (target = v));
+    { label: tr("合并套合并", "Nested"), value: 1 },
+    { label: tr("疟原虫", "Parasite"), value: 2 },
+  ], 0, v => {
+    target = v;
+    if (reducedMotion()) p = v;
+    draw();
+  });
+  const out = readout(host);
 
   let p = 0;
-  let clock = 0;
+  let shown = -1;
 
   function draw() {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = css("--water");
+    const clock = p;
+    ctx.fillStyle = C.water;
     ctx.fillRect(0, 0, w, h);
     const step = Math.round(p);
-    const fs = narrow ? 12 : 13.5;
-    ctx.font = `${fs}px ${FONT}`;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "top";
-    ctx.fillStyle = css("--ink-soft");
-    const lines = wrap(ctx, tr(...STEP_TEXT[step]), w - 24);
-    lines.forEach((ln, i) => ctx.fillText(ln, 12, 10 + i * (fs + 5)));
-    const top = 18 + lines.length * (fs + 5);
-
+    stepDots(ctx, step + 1, 3, w / 2, 18);
+    if (shown !== step) {
+      shown = step;
+      out.textContent = stepText(step + 1, 3) + " · " + tr(...STEP_TEXT[step]);
+    }
     const k1 = ease(Math.min(1, p));
     const k2 = ease(Math.max(0, p - 1));
-    const U = Math.min(w * (narrow ? 0.36 : 0.3), (h - top) * 0.36);
-    const cx = w / 2;
-    const cy = top + (h - top) / 2;
+    const U = Math.min((w - 38) * 0.355, (h - 108) / 2.4);
+    const cx = w / 2 - k2 * U * 0.28;
+    const cy = (h - 24) / 2;
     // The chloroplast sits right of centre; everything is built around it.
-    const pl = { x: cx + U * 0.2, y: cy - U * 0.05, len: U * 0.72, wid: U * 0.36 };
+    const pl = { x: cx + U * (0.25 + k2 * 0.22), y: cy - U * 0.07, len: U * 0.81, wid: U * 0.43 };
 
     // The swallower (step 2 on), growing in round the alga; in step 3 a pear-shaped parasite.
     if (k1 > 0.01) {
@@ -70,14 +69,14 @@ export function mount(el: HTMLElement): void {
         else ctx.lineTo(x, y);
       }
       ctx.closePath();
-      ctx.fillStyle = "#f7f1e8";
+      ctx.fillStyle = COL.host;
       ctx.fill();
       ctx.strokeStyle = COL.hostEdge;
       ctx.lineWidth = 2.5;
       ctx.stroke();
       // Its own nucleus and mitochondrion.
-      const nx = cx - U * lerp(0.7, 0.42, k2);
-      const ny = cy + U * 0.15;
+      const nx = cx - U * lerp(0.7, 0.46, k2);
+      const ny = cy + U * 0.21;
       blobPath(ctx, nx, ny, U * 0.26, 0.03, clock * 0.5);
       ctx.fillStyle = COL.nucleus;
       ctx.fill();
@@ -93,8 +92,8 @@ export function mount(el: HTMLElement): void {
     const algaX = lerp(cx, pl.x, k1);
     const algaY = lerp(cy, pl.y, k1);
     // Extra membranes 3 and 4 hugging the chloroplast.
-    for (const [i, col] of [[1, COL.chloro], [2, COL.hostEdge]] as const) {
-      const extra = i * 5 + 1;
+    for (const [i, col] of [[1, C.inkSoft], [2, COL.hostEdge]] as const) {
+      const extra = i * 6 - 2;
       ctx.save();
       ctx.globalAlpha = Math.max(0, k1 * 1.3 - 0.3);
       capsulePath(ctx, pl.x, pl.y, pl.len + extra * 2 + 6, pl.wid + extra * 2 + 6, -0.25);
@@ -107,7 +106,7 @@ export function mount(el: HTMLElement): void {
       ctx.save();
       ctx.globalAlpha = Math.min(1, 1.4 - k1);
       blobPath(ctx, algaX, algaY, Math.max(algaR, pl.len * 0.62), 0.03, clock * 0.7);
-      ctx.fillStyle = k1 > 0 ? "rgba(233,246,236,0.75)" : "#e9f6ec";
+      ctx.fillStyle = mix(COL.chloroFill, C.card, 0.55);
       ctx.fill();
       ctx.strokeStyle = COL.chloro;
       ctx.lineWidth = 2.5;
@@ -126,8 +125,8 @@ export function mount(el: HTMLElement): void {
     }
 
     // The chloroplast: two membranes and stacks of light-catching discs, greying out in the parasite.
-    const fill = k2 > 0 ? mix("#cfe6d3", "#e3e5e3", k2) : COL.chloroFill;
-    const edge = k2 > 0 ? mix(COL.chloro, GREY, k2) : COL.chloro;
+    const fill = k2 > 0 ? mix(COL.chloroFill, C.water, k2) : COL.chloroFill;
+    const edge = k2 > 0 ? mix(COL.chloro, C.machine, k2) : COL.chloro;
     capsulePath(ctx, pl.x, pl.y, pl.len, pl.wid, -0.25);
     ctx.fillStyle = fill;
     ctx.fill();
@@ -155,32 +154,24 @@ export function mount(el: HTMLElement): void {
       }
     ctx.restore();
 
-    // Membrane count.
-    const fsL = narrow ? 11.5 : 13;
-    ctx.font = `600 ${fsL}px ${FONT}`;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
     const count = p < 0.6 ? 2 : 4;
-    const name = step === 2 ? tr("顶质体", "apicoplast") : tr("叶绿体", "chloroplast");
-    const lx = Math.min(w - 10 - ctx.measureText(`${name} · ${tr(`${count} 层膜`, `${count} membranes`)}`).width, pl.x + pl.len * 0.55);
-    const ly = pl.y + pl.wid * 0.5 + U * 0.42;
-    ctx.strokeStyle = css("--muted");
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(pl.x + pl.len * 0.2, pl.y + pl.wid * 0.35);
-    ctx.lineTo(lx - 4, ly);
-    ctx.stroke();
-    label(ctx, `${name} · ${tr(`${count} 层膜`, `${count} membranes`)}`, lx, ly, step === 2 ? css("--ink-soft") : COL.chloro);
-    ctx.font = `${fsL}px ${FONT}`;
-    ctx.textAlign = "center";
-    if (step === 0) label(ctx, tr("藻类细胞", "an alga"), cx - U * 0.2, cy + U * 0.95 + 14, COL.chloro);
-    else label(ctx, step === 1 ? tr("吞下藻类的细胞", "the swallower") : tr("疟原虫", "malaria parasite"), cx - U * 0.2, cy + U * (step === 2 ? 0.82 : 1.05) + 14, COL.hostEdge);
+    const name = step === 2 ? tr("顶质体", "Apicoplast") : tr("叶绿体", "Chloroplast");
+    const hostName = step === 0 ? tr("藻类", "Alga") : step === 1 ? tr("新宿主", "New host") : tr("疟原虫", "Malaria parasite");
+    label(ctx, hostName, w / 2, 41, { align: "center", size: 14, weight: 600, halo: C.water });
+    // The envelope in the detail key has the same order as the nested outlines.
+    const lineX = w / 2;
+    const y = h - 49;
+    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pl.x, pl.y + pl.wid * 0.5 + k1 * 14); ctx.lineTo(lineX, y - 12); ctx.stroke();
+    label(ctx, tr(`${name} · ${count} 层膜`, `${name} · ${count} membranes`), lineX, y, { align: "center", size: 14, weight: 600, halo: C.water });
+    const source = step === 0 ? tr("蓝细菌的内膜和外膜", "Inner and outer cyanobacterial membranes")
+      : tr("从里向外 · 蓝细菌两层、藻类一层、宿主一层", "Inside out · 2 bacterial + 1 algal + 1 host");
+    label(ctx, source, lineX, h - 20, { align: "center", halo: false, size: narrow ? 12 : 13 });
   }
 
-  animate(host, (dt) => {
-    clock += dt;
-    const d = target - p;
-    p = Math.abs(d) < 0.01 ? target : p + Math.sign(d) * Math.min(Math.abs(d), dt / 1.6);
+  animate(host, dt => {
+    if (p === target) return;
+    p += Math.sign(target - p) * Math.min(Math.abs(target - p), dt / 0.8);
     draw();
   });
   draw();
