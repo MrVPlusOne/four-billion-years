@@ -10,6 +10,11 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.52, 325, () => draw(), 1.08);
   const tween = transition(host);
+  const relief = s.ctx.createLinearGradient(0, 0, 0, 23);
+  relief.addColorStop(0, C.inkSoft);
+  relief.addColorStop(0.18, C.card);
+  relief.addColorStop(0.65, "transparent");
+  relief.addColorStop(1, C.ink);
   let speed = 1;
   let rounds = 10;
   let think = 9;
@@ -54,36 +59,68 @@ export function mount(el: HTMLElement): void {
     };
     const bar = (y: number, days: number, n: number, unit: number) => {
       const length = (days + 1) * unit;
+      const width = length * n;
       c.fillStyle = C.line;
       c.fillRect(left, y, span, height);
       c.save();
+      c.translate(left, y);
       c.beginPath();
-      c.rect(left, y, length * n, height);
+      c.rect(0, 0, width, height);
       c.clip();
       for (let i = 0; i < n; i++) {
-        const x = left + i * length;
+        const x = i * length;
         c.fillStyle = C.selfish;
-        c.fillRect(x, y, unit * days, height);
+        c.fillRect(x, 0, unit * days, height);
         c.fillStyle = C.membrane;
-        c.fillRect(x + unit * days, y, unit, height);
+        c.fillRect(x + unit * days, 0, unit, height);
         if (i && length > 9) {
           c.fillStyle = C.card;
-          c.fillRect(x - 0.5, y, 1, height);
+          c.fillRect(x - 0.5, 0, 1, height);
         }
       }
+      // In the enlargement, engrave the waiting time so it also reads in greyscale.
+      if (unit > 12) {
+        c.beginPath();
+        c.rect(unit * days, 0, unit, height);
+        c.save();
+        c.clip();
+        c.strokeStyle = C.card;
+        c.globalAlpha = 0.38;
+        c.lineWidth = 1.2;
+        c.beginPath();
+        for (let x = unit * days - height; x < span; x += 7) {
+          c.moveTo(x, height);
+          c.lineTo(x + height, 0);
+        }
+        c.stroke();
+        c.restore();
+      }
+      c.fillStyle = relief;
+      c.globalAlpha = 0.32;
+      c.fillRect(0, 0, width, height);
       c.restore();
     };
     const y = Math.max(117, Math.round(h * 0.44));
     title(21, tr("原来 · 十轮", "Original · 10 rounds"), 100);
     bar(37, 9, 10, span / 100);
+    c.fillStyle = C.inkSoft;
+    for (let i = 0; i <= 100; i++) {
+      c.fillRect(left + span * i / 100 - 0.5, 60, 1, i % 5 ? 2.5 : 6);
+    }
     for (let i = 0; i <= 4; i++) {
       const x = left + span * i / 4;
       label(c, String(i * 25), x, 74, { size: 11, color: C.inkSoft, align: i === 0 ? "left" : i === 4 ? "right" : "center" });
     }
     title(y - 17, tr(`现在 · ${rounds} 轮`, `Now · ${rounds} ${rounds === 1 ? "round" : "rounds"}`), rounds * (1 + 9 / speed));
     bar(y, think, count, span / 100);
-    // Mark the part of the original hundred days that has disappeared.
+    // A pointer keeps the end legible even for a project lasting only 1.09 days.
     const end = left + span * (think + 1) * count / 100;
+    c.fillStyle = C.ink;
+    c.beginPath();
+    c.moveTo(end, y - 2);
+    c.lineTo(end - 4, y - 8);
+    c.lineTo(end + 4, y - 8);
+    c.fill();
     if (w - left - end > 124) {
       const mid = (end + w - left) / 2;
       label(c, tr(`省下 ${fmt(100 - rounds * (1 + 9 / speed))} 天`, `${fmt(100 - rounds * (1 + 9 / speed))} days saved`),
@@ -97,11 +134,14 @@ export function mount(el: HTMLElement): void {
     c.lineTo(left + span * (think + 1) / 100, y + height + 3);
     c.lineTo(w - left, inset);
     c.lineTo(left, inset);
+    c.closePath();
     c.fill();
     c.strokeStyle = C.machine;
     c.lineWidth = 1;
     c.stroke();
     c.fillRect(0, inset, w, h - inset);
+    c.fillStyle = C.machine;
+    c.fillRect(left, inset, span, 1);
     c.strokeStyle = C.inkSoft;
     c.lineWidth = 1.5;
     c.strokeRect(left - 1, y - 2, span * (think + 1) / 100 + 2, height + 4);

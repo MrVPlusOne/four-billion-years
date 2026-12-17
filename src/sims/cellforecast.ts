@@ -1,6 +1,6 @@
 // Twelve cells per row. Both predictions add up to six lamps' worth of light.
 // The observation stays covered until the reader asks to see it.
-import { C, circle, label, readout, row, segmented, stage } from "./lib";
+import { C, circle, label, mix, readout, row, segmented, stage } from "./lib";
 import { transition } from "./comparison-kit";
 import { tr } from "../i18n";
 
@@ -10,10 +10,16 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.43, 330, () => draw(), 0.9);
-  const light = s.ctx.createRadialGradient(-0.22, -0.15, 0, 0, 0, 1);
-  light.addColorStop(0, C.paper);
-  light.addColorStop(0.73, C.energy);
+  const light = s.ctx.createRadialGradient(-0.3, -0.38, 0, 0, 0, 1);
+  light.addColorStop(0, C.card);
+  light.addColorStop(0.55, mix(C.energy, C.paper, 0.33));
   light.addColorStop(1, C.energy);
+  const halo = s.ctx.createRadialGradient(0, 0, 0.8, 0, 0, 1.55);
+  halo.addColorStop(0, C.energy);
+  halo.addColorStop(1, "transparent");
+  const well = s.ctx.createRadialGradient(-0.1, -0.1, 0.5, 0, 0, 1);
+  well.addColorStop(0, C.card);
+  well.addColorStop(1, mix(C.machine, C.water, 0.67));
   const tween = transition(host);
   const messages = [
     tr("把灯光加起来，两台电脑的预测没有分别。", "Add up all the light and the two predictions agree."),
@@ -47,11 +53,15 @@ export function mount(el: HTMLElement): void {
     c.fillStyle = C.water;
     c.fillRect(0, 0, w, h);
     const dx = (w - 24) / 12;
-    const r = Math.min(dx * 0.425, h / 15);
+    const r = Math.min(dx * 0.425, h / 14);
     for (let i = 0; i < 3; i++) {
       const y = i * h / 3;
       const cy = y + h * 0.205;
       const hidden = i === 2 && view < 2;
+      if (i) {
+        c.fillStyle = C.card;
+        c.fillRect(14, y, w - 28, 1.5);
+      }
       label(c, names[i], 14, y + 21, { size: 14, weight: 600, halo: false });
       label(c, hidden ? tr("尚未揭晓", "Still hidden") : tr("总亮度 50%", "Total light 50%"), w - 14, y + 21, { align: "right", weight: 600, halo: false });
       if (i === 2 && reveal < 1) {
@@ -68,31 +78,61 @@ export function mount(el: HTMLElement): void {
       }
       if (i !== 2 && zoom < 1) {
         c.globalAlpha = 1 - zoom;
+        // A single meter measures the whole row. Its needle stays at halfway.
+        c.beginPath();
+        c.roundRect(14, cy - 12, w - 28, 24, 12);
         c.fillStyle = C.card;
-        c.fillRect(14, cy - 11, w - 28, 22);
+        c.fill();
+        c.lineWidth = 1;
+        c.strokeStyle = C.machine;
+        c.stroke();
+        c.save();
+        c.clip();
         c.fillStyle = C.energy;
-        c.fillRect(14, cy - 11, (w - 28) / 2, 22);
+        c.fillRect(14, cy - 12, (w - 28) / 2, 24);
+        c.globalAlpha *= 0.48;
+        c.fillStyle = C.card;
+        c.fillRect(17, cy - 9, w - 34, 3);
         c.fillStyle = C.inkSoft;
-        c.fillRect(w / 2 - 0.75, cy - 15, 1.5, 30);
+        for (let k = 1; k < 40; k++) {
+          const tick = k % 4 ? 4 : 9;
+          c.fillRect(14 + (w - 28) * k / 40, cy + 12 - tick, 1, tick);
+        }
+        c.restore();
+        c.fillStyle = C.ink;
+        c.fillRect(w / 2 - 1, cy - 15, 2, 30);
+        circle(c, w / 2, cy - 15, 3);
+        c.fill();
       }
       c.globalAlpha = i === 2 ? reveal : zoom;
       if (c.globalAlpha > 0) LEVELS[i].forEach((v, j) => {
         const x = 12 + dx * (j + 0.5);
         const size = r * (0.7 + 0.3 * c.globalAlpha);
-        circle(c, x, cy, size);
-        c.fillStyle = C.card;
-        c.fill();
-        c.strokeStyle = C.machine;
-        c.lineWidth = 1.5;
-        c.stroke();
-        // Area as well as the numeral distinguishes a half-lit cell from a full one.
         c.save();
         c.translate(x, cy);
-        c.scale(size - 1, size - 1);
+        c.scale(size, size);
+        if (v) {
+          c.fillStyle = halo;
+          c.globalAlpha *= v * 0.48;
+          c.fillRect(-1.55, -1.55, 3.1, 3.1);
+          c.globalAlpha = i === 2 ? reveal : zoom;
+        }
+        circle(c, 0, 0, 1);
+        c.fillStyle = well;
+        c.fill();
+        c.strokeStyle = C.machine;
+        c.lineWidth = 1.3 / size;
+        c.stroke();
+        // The area of the gold lens, the numeral and the light all carry the same value.
         c.fillStyle = light;
         c.beginPath();
-        c.arc(0, 0, 1, 0, Math.PI * 2 * v);
+        c.arc(0, 0, 0.9, 0, Math.PI * 2 * v);
         c.fill();
+        c.beginPath();
+        c.arc(0, 0, 0.77, 3.55, 4.77);
+        c.strokeStyle = C.card;
+        c.lineWidth = 0.1;
+        c.stroke();
         c.restore();
         label(c, v === 0.5 ? "½" : String(v), x, cy, { size: r < 14 ? 11 : 14, weight: 600, align: "center", halo: false });
       });
