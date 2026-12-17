@@ -33,7 +33,7 @@ export function mount(el: HTMLElement): void {
     }
     const plot={x:33,y:112,w:w-50,h:h-149};
     lineChart(ctx,plot,[{data:as,color:blue},{data:bs,color:red}],{
-      xmax:159,ymin:0,ymax:1,yTicks:[0,0.5,1],xLabel:tr("时间 →", "Time →"),yLabel:tr("相对含量", "Relative amount"),
+      xmax:Math.max(1, as.length - 1),ymin:0,ymax:1,yTicks:[0,0.5,1],xLabel:tr("时间 →", "Time →"),yLabel:tr("相对含量", "Relative amount"),
     });
     out.textContent = pulse>0 ? tr(`正在推 ${target}……`,`Brief pulse to ${target}…`) :
       tr(`外力已撤 · A（蓝）${Math.round(a*100)}% · B（橙）${Math.round(b*100)}%`,
