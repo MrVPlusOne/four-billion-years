@@ -22,7 +22,7 @@ ${bet("fatexits", "If someone had been collecting those ten kilos as you lost th
   { label: "In the bathroom, catching sweat and urine", reply: "You really could recover some there. Another exit accounts for much more." },
   { label: "At my mouth and nose, catching my breath", reply: "You called it. This exit counts even on days when you never break a sweat." },
 ], `<p>Stand by the mouth. Of the original ten kilos, about 8.4 leave in carbon dioxide breathed out through the lungs. About 1.6 become water, which can leave in urine, sweat and the moisture in your breath.</p>
-${sim("fatatoms", "Follow a carbon atom in orange. Weigh just the atoms that started in the fat, then include the oxygen you took in. Orange bars track the original mass, blue the mass added from the air. The two views use different scales.")}`)}
+${sim("fatatoms", "Cells release the orange carbon in CO₂, which you breathe out through your lungs. The bars compare masses on one scale, first counting the fat alone, then including inhaled oxygen.")}`)}
 <p>The carbon dioxide itself can weigh about 28 kilos. Where did the rest of that weight come from? All those months you weighed yourself but probably never thought to weigh the oxygen going in. Put it on the scales too, and the books balance.</p>
 <p>That settles where the atoms went. But some of the fat helped you climb a flight of stairs. Somehow, taking molecules apart raised your whole body off the ground. To see how that transaction worked, follow an electron.</p>`,
   },
