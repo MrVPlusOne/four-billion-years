@@ -36,6 +36,12 @@ export function mount(el: HTMLElement): void {
   const ages = Array.from({ length: TUBES }, () => Math.log(1 - Math.random()) / Math.log(1 - hazard));
   const flash = new Float32Array(TUBES);
   const shades = Array.from({ length: 16 }, (_, i) => mix(C.water, C.machine, i / 15));
+  // Draw the rack's common lighting in local tube coordinates, once.
+  const glass = s.ctx.createLinearGradient(-1, 0, 1, 0);
+  glass.addColorStop(0, "rgba(31,35,40,.16)");
+  glass.addColorStop(0.26, "rgba(255,255,255,.65)");
+  glass.addColorStop(0.45, "rgba(255,255,255,.04)");
+  glass.addColorStop(1, "rgba(31,35,40,.10)");
   const survive = (a: number) => (1 - hazard) ** a;
 
   function update() {
@@ -59,6 +65,10 @@ export function mount(el: HTMLElement): void {
     c.fillRect(0, 0, w, h);
     label(c, tr("100 支试管 · 颜色越深越老", "100 tubes · darker means older"), 13, 20, { size: 14, weight: 600 });
     c.lineCap = "round";
+    for (let j = 0; j < 5; j++) {
+      c.fillStyle = C.line;
+      c.fillRect(11, 39 + j * dy + (dy - 7) * 0.65, rackW - 22, 4);
+    }
     for (let i = 0; i < TUBES; i++) {
       const x = 12 + (i % 20 + 0.5) * dx;
       const y = 39 + Math.floor(i / 20) * dy;
@@ -70,6 +80,12 @@ export function mount(el: HTMLElement): void {
       c.arc(x, y + dy - r - 7, r, Math.PI, 0, true);
       c.lineTo(x + r, y);
       c.fill();
+      c.save();
+      c.translate(x, y);
+      c.scale(r, 1);
+      c.fillStyle = glass;
+      c.fill();
+      c.restore();
       c.stroke();
       c.beginPath();
       c.moveTo(x - r - 1.1, y);

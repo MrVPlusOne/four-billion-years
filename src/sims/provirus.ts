@@ -1,6 +1,7 @@
 // Five scenes tracing a viral fragment from one cell to a family and,
 // millions of years later, a protein used by placental cells.
-import { C, FONT, NARROW, animate, arrow, button, circle, easeInOut, label, playButton, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
+import { C, FONT, NARROW, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
+import { helix, membrane, vesicle, volume } from "./cell-illustration";
 import { tr } from "../i18n";
 
 const DNA = C.inkSoft;
@@ -12,6 +13,7 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.5, 355, () => draw(), 1);
+  const envelope = volume(s.ctx, C.card, mix(C.membrane, C.water, 0.56));
   const scenes = [entry, reverseCopy, insert, inherit, fossils];
   const captions = [
     tr("绿色外壳蛋白让两层膜融合，把病毒的 RNA 和反向抄写机送进细胞。", "The green envelope protein fuses the membranes, letting viral RNA and a reverse-copying enzyme into the cell."),
@@ -44,7 +46,7 @@ export function mount(el: HTMLElement): void {
     ctx.fillRect(0, 0, w, h);
     ctx.font = `12px ${FONT}`;
     ctx.lineCap = "round";
-    scenes[step](ctx, w, h - 24, time / PLAY_S, w < NARROW);
+    scenes[step](ctx, w, h - 24, time / PLAY_S, w < NARROW, envelope);
     stepDots(ctx, step + 1, scenes.length, w / 2, h - 15);
   }
   animate(s.canvas, (dt) => {
@@ -56,10 +58,10 @@ export function mount(el: HTMLElement): void {
   go(0);
 }
 
-function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean): void {
+function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean, envelope: CanvasGradient): void {
   const my = h * 0.58;
-  const x = w * 0.36;
-  const r = narrow ? 31 : 39;
+  const x = w * 0.34;
+  const r = narrow ? 36 : 44;
   const touch = easeInOut(p / 0.43);
   const merge = easeInOut((p - 0.43) / 0.28);
   const inside = easeInOut((p - 0.6) / 0.4);
@@ -68,26 +70,28 @@ function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, nar
   const cy = y + (h * 0.83 - y) * inside;
   c.fillStyle = C.water;
   c.fillRect(12, my, w - 24, h - my);
-  c.lineWidth = 4;
-  c.strokeStyle = C.membrane;
+  c.fillStyle = "rgba(47,109,181,.13)";
+  for (let k = 0; k < 68; k++) {
+    const u = 15 + (w - 30) * (k * 0.618 % 1);
+    circle(c, u, my + 7 + (h - my - 12) * ((k * 0.413 + 1 + Math.sin(k * 35)) % 1), 0.9 + k % 3 * 0.6);
+    c.fill();
+  }
   c.beginPath();
   for (let u = 12; u <= w - 12; u += 2) {
     const d = Math.exp(-(((u - x) / (r * 1.4)) ** 2)) * merge * (1 - inside) * r * 0.6;
-    c.lineTo(u, my + d);
+    c.lineTo(u, my + d + 1.8 * Math.sin((u - x) / 22));
   }
-  c.stroke();
+  membrane(c);
   const left = x + r + 24;
   label(c, tr("细胞膜", "Cell membrane"), w - 18, my - 16, { align: "right" });
   // A ghost of the starting envelope keeps the causal picture readable
   // after playback stops, including when reduced motion skips the tween.
   const vy = merge === 1 ? start : y;
-  c.globalAlpha = merge === 1 ? 0.52 : 1 - merge;
+  c.globalAlpha = merge === 1 ? 0.64 * inside : 1 - merge;
+  vesicle(c, x, vy, r, envelope);
   circle(c, x, vy, r);
-  c.fillStyle = C.card;
-  c.fill();
-  c.strokeStyle = C.membrane;
+  membrane(c);
   c.lineWidth = 3;
-  c.stroke();
   for (let k = 0; k < 12; k++) {
     const a = k * Math.PI / 6;
     c.strokeStyle = ENV;
@@ -95,9 +99,11 @@ function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, nar
     c.moveTo(x + Math.cos(a) * r, vy + Math.sin(a) * r);
     c.lineTo(x + Math.cos(a) * (r + 10), vy + Math.sin(a) * (r + 10));
     c.stroke();
-    circle(c, x + Math.cos(a) * (r + 10), vy + Math.sin(a) * (r + 10), 3.8);
     c.fillStyle = ENV;
-    c.fill();
+    for (const d of [-0.052, 0.052]) {
+      circle(c, x + Math.cos(a + d) * (r + 10), vy + Math.sin(a + d) * (r + 10), 3.2);
+      c.fill();
+    }
   }
   c.globalAlpha = 1;
   label(c, tr("病毒", "Virus"), left, start - 8, { size: 14, weight: 600 });
@@ -227,7 +233,7 @@ function inherit(ctx: CanvasRenderingContext2D, w: number, h: number, p: number,
   }
 }
 
-function fossils(c: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean): void {
+function fossils(c: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean, envelope: CanvasGradient): void {
   const y = 54;
   const spots = narrow ? 7 : 11;
   const seg = (w - 32) / spots;
@@ -258,16 +264,15 @@ function fossils(c: CanvasRenderingContext2D, w: number, h: number, p: number, n
     label(c, tr("合胞素基因", "Syncytin gene"), x, y + 25, { align: "center", weight: 600 });
     arrow(c, x, y + 40, x, cy - r - 9, ENV);
   }
-  c.lineWidth = 3;
-  c.strokeStyle = C.membrane;
   c.fillStyle = C.water;
   // Shrink the gap, then widen a single neck between the two cells.
   const gap = Math.max(0, 1 - fuse * 3);
   if (gap) {
     for (const side of [-1, 1]) {
-      circle(c, x + side * r * (1 + 0.6 * gap), cy, r);
-      c.fill();
-      c.stroke();
+      const cx = x + side * r * (1 + 0.6 * gap);
+      vesicle(c, cx, cy, r, envelope);
+      circle(c, cx, cy, r);
+      membrane(c);
     }
   } else {
     const neck = (fuse * 1.5 - 0.5) * r;
@@ -279,12 +284,22 @@ function fossils(c: CanvasRenderingContext2D, w: number, h: number, p: number, n
     c.bezierCurveTo(x, cy + r, x, cy + neck, x, cy + neck);
     c.bezierCurveTo(x, cy + neck, x, cy + r, x - r, cy + r);
     c.arc(x - r, cy, r, Math.PI / 2, Math.PI * 1.5);
+    c.save();
+    c.translate(x, cy);
+    c.scale(r * 2, r);
+    c.fillStyle = envelope;
     c.fill();
-    c.stroke();
+    c.restore();
+    membrane(c);
   }
   c.fillStyle = C.machine;
   for (const side of [-1, 1]) {
-    circle(c, x + side * r * (1 + 0.6 * gap), cy, r * 0.29);
+    const cx = x + side * r * (1 + 0.6 * gap);
+    circle(c, cx, cy, r * 0.31);
+    c.fillStyle = C.machine;
+    c.fill();
+    c.fillStyle = C.water;
+    circle(c, cx - r * 0.08, cy - r * 0.08, r * 0.079);
     c.fill();
   }
   if (p > 0.4 && gap) {
@@ -324,21 +339,7 @@ function tile(c: CanvasRenderingContext2D, x: number, y: number, s: number, lett
 /** A stretch of double-stranded DNA from x0 to x1. */
 function chromosome(ctx: CanvasRenderingContext2D, x0: number, x1: number, y: number, color: string): void {
   if (x1 <= x0) return;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(x0, y - 5);
-  ctx.lineTo(x1, y - 5);
-  ctx.moveTo(x0, y + 5);
-  ctx.lineTo(x1, y + 5);
-  ctx.stroke();
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  for (let x = x0 + 4; x < x1; x += 7) {
-    ctx.moveTo(x, y - 5);
-    ctx.lineTo(x, y + 5);
-  }
-  ctx.stroke();
+  helix(ctx, x0, y, x1 - x0, 6, color);
 }
 
 function person(ctx: CanvasRenderingContext2D, x: number, y: number): void {

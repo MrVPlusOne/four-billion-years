@@ -12,6 +12,7 @@ export function mount(el: HTMLElement): void {
   host.innerHTML = courseMap(new Set(PLAN.map((p) => p.number)), new Set(), true);
   const map = host.querySelector<HTMLElement>(".cmap")!;
   const beads = PLAN.map((p) => map.querySelectorAll(`[data-n="${p.number}"]`));
+  const joins = map.querySelectorAll<SVGGElement>(".cmap-coil");
   const arcs = map.querySelectorAll<SVGPathElement>(".cmap-arc");
   const ctl = row(host);
   const last = PLAN.length - 1;
@@ -35,6 +36,7 @@ export function mount(el: HTMLElement): void {
     current = n;
     const p = PLAN[n - 1];
     beads.forEach((pair, i) => pair.forEach((g) => g.classList.toggle("lit", i < n)));
+    joins.forEach((g) => g.classList.toggle("lit", Number(g.dataset.join) <= n));
     map.classList.toggle("reached", n === PLAN.length);
     arcs.forEach((arc) => arc.classList.toggle("on", n === PLAN.length || (n === last && Number(arc.dataset.b) <= last)));
     out.textContent = n === PLAN.length ? tr("再往前一步。", "One step further.")
