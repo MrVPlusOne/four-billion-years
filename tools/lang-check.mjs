@@ -1,6 +1,9 @@
 // Checks the language switch: the switch works from the home page and keeps
 // the reader's place in an episode, the English pages contain no Chinese
 // (beyond the switch's own label), and every figure mounts in English.
+// Also checks that no template code or markup reaches the reader as text on
+// any page in either language (bets, replies, reveals, captions, notes,
+// sources); exits with an error if it does.
 // node tools/lang-check.mjs [outDir]
 import { chromium } from "playwright";
 import { resolve } from "node:path";
@@ -50,6 +53,33 @@ async function chineseLeft(page) {
   }, CJK.source);
 }
 
+// Template code or markup shown as text: `${...}`, tags or entities that were
+// escaped instead of rendered, and values that never got filled in.
+const LEAK = /\$\{|<\/?[a-z][a-z0-9-]*[\s>/]|&(?:lt|gt|amp|quot|#\d+);|\bundefined\b|\[object |\bNaN\b/i;
+let leakCount = 0;
+
+/** All text the reader can see or reveal, including hidden replies and hover notes. */
+async function leaks(page) {
+  return page.evaluate((src) => {
+    const re = new RegExp(src, "i");
+    const hits = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n.parentElement.closest("script, style")) continue;
+      if (re.test(n.textContent)) hits.push(n.textContent.trim().slice(0, 80));
+    }
+    for (const el of document.querySelectorAll("[data-note],[aria-label],[title],[alt]"))
+      for (const a of ["data-note", "aria-label", "title", "alt"]) if (re.test(el.getAttribute(a) ?? "")) hits.push(`${a}: ${el.getAttribute(a).slice(0, 80)}`);
+    return hits;
+  }, LEAK.source);
+}
+
+function reportLeaks(where, hits) {
+  if (!hits.length) return;
+  leakCount += hits.length;
+  console.log(`LEAK ${where} (${hits.length}):`, hits.slice(0, 8));
+}
+
 const desk = await open({ width: 1280, height: 900 });
 await desk.goto(url);
 await desk.waitForTimeout(300);
@@ -57,6 +87,7 @@ await desk.click(".lang-switch");
 await desk.waitForTimeout(200);
 console.log("home h1 after switch:", await desk.textContent("h1"), "| html lang:", await desk.evaluate(() => document.documentElement.lang));
 console.log("home leftovers:", await chineseLeft(desk));
+reportLeaks("en home", await leaks(desk));
 await desk.screenshot({ path: `${out}/en-home.png` });
 
 const ready = await desk.$$eval('.home-list a[href^="#/ep/"]', (as) => [...new Set(as.map((a) => Number(a.getAttribute("href").split("/").pop())))]);
@@ -66,10 +97,26 @@ for (const n of ready) {
   await desk.waitForTimeout(300);
   await exercise(desk);
   const left = await chineseLeft(desk);
+  reportLeaks(`en ep${n}`, await leaks(desk));
   const sims = await desk.$$eval("[data-sim]", (els) => els.map((e) => `${e.dataset.sim}:${e.children.length > 1 ? "ok" : "MISSING"}`));
   console.log(`ep${n} leftovers (${left.length}):`, left.slice(0, 12));
   console.log(`ep${n} figures:`, sims.join(" "));
 }
+
+// The same leak check on every Chinese page.
+const zh = await open({ width: 1280, height: 900 });
+await zh.goto(url);
+await zh.evaluate(() => localStorage.setItem("bio.lang", "zh"));
+await zh.reload();
+await zh.waitForTimeout(300);
+reportLeaks("zh home", await leaks(zh));
+for (const n of ready) {
+  await zh.goto(`${url}#/ep/${n}`);
+  await zh.waitForTimeout(300);
+  await exercise(zh);
+  reportLeaks(`zh ep${n}`, await leaks(zh));
+}
+console.log(`template or markup leaks: ${leakCount} in ${2 * (ready.length + 1)} pages`);
 
 // Place keeping: switch back to Chinese halfway through episode 1 act 3.
 await desk.goto(`${url}#/ep/1`);
@@ -112,3 +159,4 @@ for (const [hash, sel, name] of [
 }
 console.log("errors:", errors.length, errors.slice(0, 5));
 await browser.close();
+if (leakCount) process.exit(1);

@@ -8,12 +8,14 @@ facts. Figures in `src/sims/` pick their labels with `tr(zh, en)` from
 `src/i18n.ts`; the switch button re-renders the page in the other language.
 
 - `npm run dev`: dev server.
-- `npm run build`: type-check and build `dist/index.html`, a single self-contained file
+- `npm run build`: type-check, run `tools/content-check.mjs` (fails on template code
+  that would show as text), and build `dist/index.html`, a single self-contained file
   that opens by double-click.
 - `node tools/shot.mjs '#/ep/1' shots/ep1 --reveal --full`: headless screenshot of the
   built file with page errors printed; `tools/interact.mjs` plays chosen figures.
-- `node tools/lang-check.mjs shots`: checks the language switch and reports any Chinese
-  left on the English pages; `node tools/figure-shots.mjs en 390 shots` screenshots
+- `node tools/lang-check.mjs shots`: checks the language switch, reports any Chinese
+  left on the English pages, and fails if template code or markup shows as text on any
+  page in either language; `node tools/figure-shots.mjs en 390 shots` screenshots
   every figure in one language at one width.
 - `node tools/perf-check.mjs zh 390 [episodes]`: frame times of every figure at phone width
   with 4× CPU throttling (the performance budget in `docs/VISUAL-STYLE.md`).
