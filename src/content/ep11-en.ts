@@ -118,11 +118,11 @@ ${sim("germinal", "B cells carry their founder’s colour and rings mark mutatio
 <details class="story">
 <summary style="cursor:pointer;margin-bottom:10px">Why would the thymus make insulin? Who might need a look at that tiny sample?</summary>
 <p>A T cell that’s never been outside the thymus. If it’s going to overreact to a scrap of insulin, you’d like to find out while it’s still there.</p>
-<p>Cells in the thymus also make ${PROTEIN()}s peculiar to the eye, the thyroid and other organs. Fragments displayed on cell surfaces make up a catalogue of “self”.</p>
-<p>Remember the gene switches of episode 6? One called AIRE turns on many genes that would usually be silent here. When it fails, the immune system can attack several organs at once.</p>
 </details>
-<p>Young T cells face a test in the thymus. Many that react too strongly to the body’s own molecules are eliminated. So are those that can’t even recognise the machinery that holds up the samples. Only about 3 to 5% make it out. ${BCELL()}s face a similar test in the bone marrow.</p>
+<p>Some thymus cells make insulin and ${PROTEIN()}s peculiar to the eye, the thyroid and other organs. They display tiny fragments in holders on their surface, a catalogue of “self”. Remember the gene switches in episode 6? One called AIRE turns on many genes that would usually be silent here. When it fails, samples can go missing, and the immune system can attack several organs at once.</p>
+<p>Young T cells face a test in the thymus. Many that react too strongly to the body’s own molecules are eliminated. So are those that can’t even recognise the holders with their samples. Only about 3 to 5% make it out. ${BCELL()}s face a similar test in the bone marrow.</p>
 <p>Some still slip through. In type 1 diabetes the immune system attacks the insulin-making cells in the pancreas, breaking one link in the blood-sugar loop of episode 10.</p>
+${sim("thymus", "Three young T cells try their keys against the body’s own samples. Set AIRE to “Faulty” and watch the middle cell (three examples, not proportions).")}
 <p>Back at the contest in the lymph node, some winning B cells leave long-lived descendants called memory B cells. When the same intruder returns, they can raise an army within days.</p>
 <p><strong>A vaccine is a rehearsal.</strong> Show the immune system part of the intruder in advance, and the contest can run and leave a memory behind. In episode 13 we’ll meet a vaccine that supplies just the instructions for making the sample.</p>
 ${bet(
