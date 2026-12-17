@@ -1,5 +1,6 @@
 import { tr } from "../i18n";
 import { animate, arrow, C, easeInOut, label, mix, readout, reducedMotion, row, segmented } from "./lib";
+import { sphere } from "./protein-surface";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 export function mount(el: HTMLElement) {
@@ -22,11 +23,38 @@ export function mount(el: HTMLElement) {
       ? tr("水里的氧带星号，刚放出的氧气也带星号。", "Label water and both oxygen atoms in the fresh gas carry stars.")
       : tr("星号在二氧化碳上，刚放出的氧气里没有星号。", "Label CO₂ and the fresh oxygen gas has no stars.");
   }
-  const leaf = new Path2D("M126 147 C103 82 155 52 224 40 C214 67 236 103 194 134 Q163 155 126 147Z");
-  const veins = new Path2D("M112 163 Q162 108 212 54 M141 132 Q138 103 153 84 M159 111 Q162 84 179 69 M182 87 L193 59 M143 129 Q170 133 196 117 M161 108 Q190 110 208 95 M185 82 Q199 83 211 75");
-  const tint = mix(C.ok, C.paper, 0.74);
+  const blade = document.createElement("canvas");
+  blade.width = 420; blade.height = 447;
+  const pen = blade.getContext("2d")!;
+  pen.scale(3, 3); pen.translate(22, 124); pen.rotate(-0.82);
+  const leaf = new Path2D("M0 0C17 -46 61 -51 101 -29Q117 -19 151 0C114 3 92 44 46 37Q18 33 0 0Z");
+  const green = pen.createLinearGradient(0, -43, 2, 40);
+  green.addColorStop(0, mix(C.ok, C.energy, 0.31));
+  green.addColorStop(0.48, C.ok); green.addColorStop(0.51, mix(C.ok, C.ink, 0.49));
+  green.addColorStop(1, C.ok);
+  pen.fillStyle = green; pen.fill(leaf);
+  pen.save(); pen.clip(leaf);
+  pen.lineCap = "round";
+  for (const d of [-1, 1]) {
+    for (let i = 0; i < 13; i++) {
+      const x = 5 + i * 10.5;
+      pen.strokeStyle = mix(C.ok, C.paper, 0.63);
+      pen.lineWidth = i % 2 ? 0.45 : 1.15;
+      pen.beginPath(); pen.moveTo(x, 0); pen.quadraticCurveTo(x + 32, d * 16, x + 35, d * 46); pen.stroke();
+      for (let j = 0; j < 7; j++) {
+        pen.lineWidth = 0.29; pen.beginPath();
+        const t = (j + 1) / 9, u = x + 64 * t - 29 * t * t, v = d * (32 * t + 14 * t * t);
+        pen.moveTo(u, v); pen.lineTo(u + 9, v - d * 1.5); pen.stroke();
+      }
+    }
+  }
+  pen.restore();
+  pen.strokeStyle = mix(C.ok, C.energy, 0.52); pen.lineWidth = 3;
+  pen.beginPath(); pen.moveTo(-16, -1); pen.lineTo(3, 0); pen.stroke();
+  pen.fillStyle = mix(C.energy, C.paper, 0.62); pen.fill(new Path2D("M-2 -1Q46 -3 148 0Q52 1 0 2Z"));
+  const blue = sphere(f.blue), dark = sphere(C.inkSoft);
   function oxygen(x: number, y: number, tag: boolean) {
-    f.dot(x, y, 12, C.card); f.dot(x, y, 10.5, f.blue);
+    f.dot(x, y, 12, C.card); ctx.drawImage(blue, x - 11, y - 11, 22, 22);
     f.text(tag ? "★" : "O", x, y, 13, "center", C.card);
   }
   describe();
@@ -35,16 +63,15 @@ export function mount(el: HTMLElement) {
     f.text(tr("逸出的气体", "Gas released"), 278, 18, 13);
     for (const x of [32, 72]) {
       f.line([[x - 12, 59], [x, 49], [x + 12, 59]], f.ink, 2);
-      f.dot(x - 12, 59, 5, f.ink); f.dot(x + 12, 59, 5, f.ink);
+      ctx.drawImage(dark, x - 17, 54, 10, 10); ctx.drawImage(dark, x + 7, 54, 10, 10);
       oxygen(x, 49, tagWater);
     }
     f.text("2 H₂O", 52, 83, 14);
     f.line([[31, 132], [73, 132]], f.ink, 3);
     oxygen(31, 132, !tagWater); oxygen(73, 132, !tagWater);
-    f.dot(52, 132, 8, f.ink);
+    ctx.drawImage(dark, 43, 123, 18, 18);
     f.text("CO₂", 52, 160, 14);
-    ctx.fillStyle = C.ok; ctx.fill(leaf);
-    ctx.strokeStyle = tint; ctx.lineWidth = 1.5; ctx.stroke(veins);
+    ctx.drawImage(blade, 100, 22, 140, 149);
     arrow(ctx, 95, 53, 128, 75, f.blue);
     arrow(ctx, 91, 131, 111, 123, C.machine);
     arrow(ctx, 230, 83, 257, 69, f.blue);
