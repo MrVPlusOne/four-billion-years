@@ -1,100 +1,106 @@
-// How big can a lump of cells get on diffusion alone? Oxygen soaks in only a
-// short way from the surface; cells deeper than that starve. Flattening the
-// same amount of tissue into a sheet keeps every cell close to the surface.
-
-import { FONT, css, readout, row, segmented, slider, stage } from "./lib";
+// This is the area of a central slice, not the volume fraction of a sphere.
+// Flattening preserves the slice area and the scale of its cells.
+import { C, arrow, circle, css, label, legend, mix, readout, row, segmented, slider, stage } from "./lib";
 import { tr } from "../i18n";
 
-/** Rough oxygen reach into respiring tissue, in millimetres. */
 const REACH_MM = 0.15;
 const CELL_MM = 0.02;
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.5, 380, () => draw(), 0.8);
+  const s = stage(host, 0.62, 394, draw, 1.04);
   const ctl = row(host);
   let radius = 0.15;
   let flat = false;
+  const pink = css("--cell");
+  const nucleus = mix(pink, C.ink, 0.33);
+  const core = mix(C.dead, C.ink, 0.22);
   slider(ctl, {
-    label: tr("这团细胞的半径", "Radius of the lump"),
-    min: 0.04,
-    max: 0.8,
-    step: 0.01,
-    value: radius,
+    label: tr("球半径", "Ball radius"), min: 0.04, max: 0.8, step: 0.01, value: radius,
     fmt: (v) => `${v.toFixed(2)} ${tr("毫米", "mm")}`,
-    onInput: (v) => {
-      radius = v;
-      draw();
-    },
+    onInput: (v) => { radius = v; draw(); },
   });
-  segmented(ctl, tr("形状", "Shape"), [
-    { label: tr("一个球", "a ball"), value: false },
-    { label: tr("同样多的细胞压成薄片", "the same cells pressed into a sheet"), value: true },
-  ], false, (v) => {
-    flat = v;
-    draw();
-  });
+  segmented(ctl, "", [
+    { label: tr("球", "Ball"), value: false },
+    { label: tr("同样多的细胞压成薄片", "Same cells in a sheet"), value: true },
+  ], false, (v) => { flat = v; draw(); });
   const out = readout(host);
 
   function draw() {
     const { ctx, w, h } = s;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = css("--water");
+    ctx.fillStyle = C.water;
     ctx.fillRect(0, 0, w, h);
-    // Scale: the largest ball (0.8 mm) fills about 90% of the height.
-    const px = (h * 0.45) / 0.8;
+    legend(ctx, [
+      { color: pink, label: tr("氧气够得到", "Within reach") },
+      { color: core, label: tr("缺氧", "Beyond reach"), shape: "square" },
+    ], 13, 18, w - 24);
     const cx = w / 2;
-    const cy = h / 2;
-    const area = Math.PI * radius * radius;
-    // A sheet two oxygen reaches thick, as long as needed to hold the same area.
-    const thick = Math.min(2 * radius, 2 * REACH_MM * 0.9);
-    const len = area / thick;
-    const step = CELL_MM;
-    let alive = 0;
-    let total = 0;
-    const r = Math.max(1.2, (step * px) / 2 - 0.4);
-    for (let gy = -1; gy <= 1; gy += step / 0.8) {
-      for (let gx = -1.6; gx <= 1.6; gx += step / 0.8) {
-        const x = gx * 0.8;
-        const y = gy * 0.8;
-        let depth: number;
-        if (!flat) {
-          const d = Math.hypot(x, y);
-          if (d > radius) continue;
-          depth = radius - d;
+    const cy = h / 2 + 2;
+    const px = Math.min(h - 124, w - 50) / (2 * Math.max(radius, 0.23));
+    const thick = Math.min(2 * radius, 1.8 * REACH_MM);
+    const len = (Math.PI * radius * radius) / thick;
+    const cropped = flat && len * px > w - 38;
+    const rx = flat ? Math.min(len * px / 2, cx - 20) : radius * px;
+    const ry = (flat ? thick / 2 : radius) * px;
+    const r = px * CELL_MM / 2;
+    ctx.beginPath();
+    if (flat) ctx.rect(cx - rx, cy - ry, rx * 2, ry * 2);
+    else circle(ctx, cx, cy, rx);
+    ctx.fillStyle = mix(C.card, pink, 0.32);
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    const inner = Math.max(0, radius - REACH_MM) * px;
+    if (!flat && inner > 0) {
+      circle(ctx, cx, cy, inner);
+      ctx.fillStyle = C.dead;
+      ctx.fill();
+    }
+    // A cell's centre determines whether it is reached in this slice.
+    for (let iy = -Math.ceil(ry / (2 * r)); iy <= ry / (2 * r); iy++) {
+      for (let ix = -Math.ceil(rx / (2 * r)); ix <= rx / (2 * r); ix++) {
+        const x = (2 * ix + (iy % 2) * 0.55) * r;
+        const y = 2 * iy * r;
+        const d2 = x * x + y * y;
+        if (!flat && d2 > (rx + r) ** 2) continue;
+        if (!flat && d2 < inner * inner) {
+          ctx.fillStyle = core;
+          ctx.fillRect(cx + x - 0.76 * r, cy + y - 0.76 * r, 1.52 * r, 1.52 * r);
         } else {
-          if (Math.abs(x) > len / 2 || Math.abs(y) > thick / 2) continue;
-          depth = Math.min(thick / 2 - Math.abs(y), len / 2 - Math.abs(x));
+          circle(ctx, cx + x, cy + y, 0.92 * r);
+          ctx.fillStyle = pink;
+          ctx.fill();
+          if (r > 2.2) {
+            circle(ctx, cx + x - r * 0.16, cy + y, 0.38 * r);
+            ctx.fillStyle = nucleus;
+            ctx.fill();
+          }
         }
-        total++;
-        const ok = depth < REACH_MM;
-        if (ok) alive++;
-        const sx = cx + x * px;
-        const sy = cy + y * px;
-        if (sx < -r || sx > w + r) continue;
-        ctx.fillStyle = ok ? css("--cell") : css("--dead");
-        ctx.beginPath();
-        ctx.arc(sx, sy, r, 0, Math.PI * 2);
-        ctx.fill();
       }
     }
-    // Scale bar: 0.2 mm.
-    ctx.strokeStyle = css("--ink");
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(16, h - 16);
-    ctx.lineTo(16 + 0.2 * px, h - 16);
-    ctx.stroke();
-    ctx.font = `11px ${FONT}`;
-    ctx.fillStyle = css("--ink");
-    ctx.textAlign = "left";
-    ctx.fillText(tr("0.2 毫米", "0.2 mm"), 16, h - 22);
-    const pct = total ? Math.round((alive / total) * 100) : 100;
-    const d = (radius * 2).toFixed(2);
+    ctx.restore();
+    const depth = Math.min(ry, REACH_MM * px);
+    for (const dir of [-1, 1]) {
+      const edge = cy + dir * ry;
+      arrow(ctx, cx, edge + dir * 18, cx, edge - dir * (depth - 2), C.membrane, 2.5);
+      if (flat && rx > 70) {
+        for (const x of [cx - 0.62 * rx, cx + 0.62 * rx]) arrow(ctx, x, edge + dir * 18, x, edge - dir * (depth - 2), C.membrane);
+      }
+    }
+    label(ctx, "O₂", cx + 10, cy - ry - 14, { color: C.membrane, size: 14, weight: 600, halo: false });
+    if (cropped) {
+      for (const dx of [-1, 1]) label(ctx, "…", cx + dx * (rx + 7), cy, { align: "center", halo: false });
+    }
+    ctx.fillStyle = C.inkSoft;
+    ctx.fillRect(14, h - 16, 0.1 * px, 2);
+    label(ctx, tr("0.1 毫米", "0.1 mm"), 14, h - 26, { size: 11, halo: false });
+    label(ctx, cropped ? tr("薄片向两边延伸", "Sheet continues") : tr("切面", "Cross-section"), w - 13, h - 20, { align: "right", halo: false });
+    const pct = flat ? 100 : Math.round(100 * (1 - (inner / rx) ** 2));
+    const d = (flat ? thick : radius * 2).toFixed(2);
     out.innerHTML = tr(
-      `直径 <b>${d} 毫米</b> · 氧气够得着的细胞 <b>${pct}%</b>` + (pct < 100 ? ` · 灰色的那些会慢慢饿死` : ""),
-      `Diameter <b>${d} mm</b> · cells the oxygen reaches: <b>${pct}%</b>` + (pct < 100 ? ` · the grey ones slowly starve` : ""),
+      `${flat ? "薄片厚" : "球直径"} <b>${d} 毫米</b> · 氧气能到达切面的 <b>${pct}%</b>。`,
+      `${flat ? "Sheet thickness" : "Ball diameter"} <b>${d} mm</b> · oxygen reaches <b>${pct}%</b> of this slice.`,
     );
   }
   draw();

@@ -84,7 +84,7 @@ ${bet(
     { label: "Any size, as long as there is enough food", reply: "Food is only half the story. The other half is whether it can be delivered." },
   ],
   `<p>Only a fraction of a millimetre. Oxygen seeping into breathing tissue gets about 0.1 to 0.2 millimetres before the cells along the way have used it all up. Drag the radius below:</p>
-${sim("oxygen", "A slice through a lump of cells. Pink: oxygen reaches them; grey: it doesn't. Drawn with oxygen reaching about 0.15 mm.")}
+${sim("oxygen", "The arrows show oxygen penetrating about 0.15 mm from the surface. Cells beyond its reach, shown as grey squares, slowly die.")}
 <p>This isn't just a model. When cancer cells are grown in the lab as little balls without blood vessels, the cells in the middle usually start dying once the ball is about half a millimetre across.</p>`,
 )}
 <p>There are two ways out.</p>
