@@ -24,7 +24,7 @@ export function mount(el: HTMLElement) {
     target = Math.floor(time) + 1;
     if (still) advance(target);
   });
-  button(controls, tr("↺ 重来", "↺ Restart"), () => { time = 0; play.set(false); f.redraw(); });
+  button(controls, tr("↺ 重来", "↺ Restart"), () => { time = 0; play.set(false); redraw(); });
   const out = readout(f.host);
   out.setAttribute("aria-live", "polite");
   const messages = [
@@ -59,11 +59,14 @@ export function mount(el: HTMLElement) {
     ctx.strokeStyle = C.card; ctx.lineWidth = 2; ctx.stroke();
   }
 
-  function staircase(t: number) {
-    const approach = easeInOut(t / 0.29), drop = easeInOut((t - 0.29) / 0.32);
-    const leave = easeInOut((t - 2) / 0.32), handoff = easeInOut((t - 2.32) / 0.24);
-    const x = 39 + 43 * approach + 26 * drop + 38 * leave + 20 * handoff;
-    const y = 45 + 29 * drop + 10 * handoff;
+  // The kit calls this on mount and resize. Keep a pixel-for-pixel copy of the
+  // stationary artwork so the labels stay sharp at every screen density.
+  const plate = document.createElement("canvas");
+  let view: DOMMatrix;
+  let lastX = -1, lastAngle = -1, lastCharge = -1, lastY = -1;
+  f.drawWith(() => {
+    view = ctx.getTransform();
+    ctx.lineCap = ctx.lineJoin = "round";
     label(ctx, tr("电子的能量", "Electron energy"), 14, 17, { weight: 600, size: 14, halo: false });
     ctx.fillStyle = C.water; ctx.fill(zoom);
     ctx.save();
@@ -72,15 +75,54 @@ export function mount(el: HTMLElement) {
     ctx.restore();
     f.dot(108, 74, 15, C.machine); f.dot(108, 74, 13.5, C.water);
     ctx.strokeStyle = C.dead; ctx.lineWidth = 3; ctx.stroke(route);
-    ctx.save();
-    ctx.beginPath(); ctx.rect(0, 0, x, 120); ctx.clip();
-    ctx.strokeStyle = C.electron; ctx.stroke(route);
-    ctx.restore();
     for (let i = 0; i < sites.length; i++) {
-      f.dot(xs[i], ys[i], 3.5, xs[i] <= x ? C.electron : C.dead);
+      if (i > 2) f.dot(xs[i], ys[i], 3.5, C.dead);
       const y = i === 0 ? 67 : i === 1 ? 40 : ys[i] - 22;
       label(ctx, sites[i], i === 1 ? 121 : xs[i], y, { size: 13, weight: 600, align: "center", halo: false });
     }
+    ctx.fillStyle = water; ctx.fill(bath);
+    for (const [x, y] of crowd) ctx.drawImage(proton, x - 6, y - 6, 12, 12);
+    ctx.drawImage(proton, 252, 317, 12, 12);
+    ctx.drawImage(proton, 77, 301, 12, 12);
+    label(ctx, tr("膜外侧", "Outside"), 23, 145, { weight: 600, size: 14, halo: false });
+    label(ctx, tr("膜内侧", "Inside"), 23, 331, { weight: 600, size: 14, halo: false });
+    ctx.save();
+    ctx.beginPath(); ctx.rect(11, 201, 123, 76); ctx.rect(220, 201, 109, 76); ctx.clip();
+    ctx.drawImage(membrane, 12, 206, 316, 62);
+    ctx.restore();
+    label(ctx, tr("内膜", "Membrane"), 21, 275, { size: 12, halo: false });
+    plate.width = ctx.canvas.width;
+    plate.height = ctx.canvas.height;
+    plate.getContext("2d")!.drawImage(ctx.canvas, 0, 0);
+    lastX = lastAngle = -1;
+    redraw();
+  });
+
+  // The two views move independently. Restore only the part about to change,
+  // rounding out to whole device pixels so no old edge can show through.
+  function restore(x: number, y: number, w: number, h: number) {
+    const left = Math.floor(view.e + x * view.a), top = Math.floor(y * view.d);
+    const width = Math.ceil(w * view.a) + 1, height = Math.ceil(h * view.d) + 1;
+    ctx.resetTransform();
+    ctx.clearRect(left, top, width, height);
+    ctx.drawImage(plate, left, top, width, height, left, top, width, height);
+    ctx.setTransform(view);
+  }
+
+  function staircase(t: number, step: number) {
+    const approach = easeInOut(t / 0.29), drop = easeInOut((t - 0.29) / 0.32);
+    const leave = easeInOut((t - 2) / 0.32), handoff = easeInOut((t - 2.32) / 0.24);
+    const x = 39 + 43 * approach + 26 * drop + 38 * leave + 20 * handoff;
+    const y = 45 + 29 * drop + 10 * handoff;
+    if (x === lastX && step === last) return;
+    lastX = x;
+    restore(20, 7, 309, 95);
+    stepDots(ctx, step, 3, 306, 17, C.electron);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, x, 120); ctx.clip();
+    ctx.strokeStyle = C.electron; ctx.lineWidth = 3; ctx.stroke(route);
+    ctx.restore();
+    for (let i = 0; i <= 2; i++) f.dot(xs[i], ys[i], 3.5, xs[i] <= x ? C.electron : C.dead);
     charge(electron, x, y, 10);
   }
 
@@ -93,24 +135,7 @@ export function mount(el: HTMLElement) {
     label(ctx, text, 280, y, { size: 12, weight: 600, halo: false });
   }
 
-  f.drawWith(() => {
-    const t = still ? Math.floor(time) : time;
-    const step = Math.ceil(t);
-    ctx.lineCap = ctx.lineJoin = "round";
-    stepDots(ctx, step, 3, 306, 17, C.electron);
-    staircase(t);
-    ctx.fillStyle = water; ctx.fill(bath);
-    for (const [x, y] of crowd) ctx.drawImage(proton, x - 6, y - 6, 12, 12);
-    ctx.drawImage(proton, 252, 317, 12, 12);
-    ctx.drawImage(proton, 77, 301, 12, 12);
-    label(ctx, tr("膜外侧", "Outside"), 23, 145, { weight: 600, size: 14, halo: false });
-    label(ctx, tr("膜内侧", "Inside"), 23, 331, { weight: 600, size: 14, halo: false });
-    ctx.save();
-    ctx.beginPath(); ctx.rect(11, 201, 123, 76); ctx.rect(220, 201, 109, 76); ctx.clip();
-    ctx.drawImage(membrane, 12, 206, 316, 62);
-    ctx.restore();
-    label(ctx, tr("内膜", "Membrane"), 21, 275, { size: 12, halo: false });
-
+  function pump(t: number) {
     // Each half pivots about the lip that stays shut. The two motions never
     // overlap: the proton is briefly enclosed, never in a through-channel.
     const inner = 1 - easeInOut((t - 1) / 0.28) + easeInOut((t - 2.55) / 0.31);
@@ -118,6 +143,11 @@ export function mount(el: HTMLElement) {
     const pivot = inner > 0 ? -33 : 33;
     const bound = easeInOut((t - 0.46) / 0.15) - easeInOut((t - 2) / 0.16);
     const angle = (outer - inner) * 0.38;
+    const take = easeInOut((t - 0.52) / 0.39), release = easeInOut((t - 1.57) / 0.34);
+    const y = 323 - 90 * take - 80 * release;
+    if (angle === lastAngle && bound === lastCharge && y === lastY) return;
+    lastAngle = angle; lastCharge = bound; lastY = y;
+    restore(61, 132, 267, 210);
     for (const { side, shape } of halves) {
       ctx.save();
       ctx.translate(177, 239 + pivot);
@@ -133,21 +163,30 @@ export function mount(el: HTMLElement) {
     }
     gate(-1, outer);
     gate(1, inner);
-    const take = easeInOut((t - 0.52) / 0.39), release = easeInOut((t - 1.57) / 0.34);
     ctx.globalAlpha = inner * (1 - release) + outer;
     if (inner > 0) arrow(ctx, 177, 300, 177, 256, C.proton, 2);
     if (outer > 0) arrow(ctx, 177, 221, 177, 178, C.proton, 2);
     ctx.globalAlpha = 1;
-    charge(proton, 177, 323 - 90 * take - 80 * release, 11);
+    charge(proton, 177, y, 11);
+  }
+
+  function redraw() {
+    const t = still ? Math.floor(time) : time;
+    const step = Math.ceil(t);
+    ctx.save();
+    ctx.lineCap = ctx.lineJoin = "round";
+    staircase(t, step);
+    pump(t);
+    ctx.restore();
     if (last === step) return;
     last = step;
     out.textContent = step ? `${stepText(step, 3)} · ${messages[step]}` : messages[0];
-  });
+  }
 
   function advance(next: number) {
     time = Math.min(target, next);
     if (time === target) play.set(false);
-    if (!still || Math.floor(time) !== last) f.redraw();
+    if (!still || Math.floor(time) !== last) redraw();
   }
   animate(f.host, dt => {
     if (time < target) advance(time + dt / 2);
