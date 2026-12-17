@@ -44,14 +44,16 @@ export function mount(el: HTMLElement): void {
   const out = readout(host);
 
   // Stable scatter for mitochondria inside the right-hand cell, avoiding the nucleus.
+  // Spread evenly (no two closer than a minimum), then shuffled so any first few are spread too.
   const spots: { x: number; y: number; a: number }[] = [];
-  while (spots.length < 90) {
+  for (let tries = 0; spots.length < 90 && tries < 20000; tries++) {
     const x = Math.random() * 2 - 1;
     const y = Math.random() * 2 - 1;
-    const r = Math.hypot(x, y);
-    if (r > 0.86 || Math.hypot(x + 0.2, y - 0.1) < 0.5) continue;
+    if (Math.hypot(x, y) > 0.86 || Math.hypot(x + 0.2, y - 0.1) < 0.48) continue;
+    if (spots.some((p) => Math.hypot(p.x - x, p.y - y) < 0.12)) continue;
     spots.push({ x, y, a: Math.random() * Math.PI });
   }
+  spots.sort(() => Math.random() - 0.5);
   let clock = 0;
 
   function draw() {

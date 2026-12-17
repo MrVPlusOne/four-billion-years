@@ -124,7 +124,7 @@ export function mount(el: HTMLElement): void {
     { x: 0.95, y: -0.8, a: -0.5 },
     { x: -1.0, y: 0.85, a: -0.3 },
     { x: 0.95, y: 0.9, a: 0.6 },
-    { x: 0.0, y: -1.12, a: 0.05 },
+    { x: -1.25, y: 0.0, a: 1.4 },
   ];
 
   function draw() {
@@ -211,7 +211,7 @@ export function mount(el: HTMLElement): void {
     });
     ctx.font = `${fs}px ${FONT}`;
     ctx.textAlign = "center";
-    const ringLines = tr("线粒体里的基因\n（放大，各个线粒体都一样）", "genes in the mitochondria\n(enlarged; all copies alike)").split("\n");
+    const ringLines = tr("线粒体里的基因\n（放大）", "genes in the\nmitochondria (enlarged)").split("\n");
     ringLines.forEach((ln, i) => label(ctx, ln, g.x, g.y - 4 + i * (fs + 4), css("--ink-soft"), COL.host));
 
     // DNA pieces drifting from a broken mitochondrion to a chromosome.

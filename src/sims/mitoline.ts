@@ -16,7 +16,7 @@ const HIST = 120;
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.56, 460, () => draw(), 1.3);
+  const s = stage(host, 0.56, 460, () => draw(), 1.5);
   const ctl = row(host);
   const play = playButton(ctl);
   let mode: Mode = "both";
@@ -86,7 +86,7 @@ export function mount(el: HTMLElement): void {
       ctx.restore();
     });
 
-    const chart = narrow ? { x: 34, y: grid.h + 26, w: W - 48, h: H - grid.h - 52 } : { x: grid.w + 46, y: 30, w: W - grid.w - 60, h: H - 70 };
+    const chart = narrow ? { x: 34, y: grid.h + 42, w: W - 48, h: H - grid.h - 68 } : { x: grid.w + 46, y: 46, w: W - grid.w - 60, h: H - 86 };
     lineChart(ctx, chart, [
       { data: selfishHist, color: RED },
       { data: healthHist, color: GREEN },
@@ -99,7 +99,7 @@ export function mount(el: HTMLElement): void {
     ctx.fillStyle = RED;
     ctx.fillText(tr("自私线粒体占的比例", "share of selfish mitochondria"), chart.x + 4, chart.y - 6);
     ctx.fillStyle = GREEN;
-    ctx.fillText(tr("细胞的平均健康", "average cell health"), chart.x + 4, chart.y + 12 + (narrow ? 2 : 4));
+    ctx.fillText(tr("细胞的平均健康", "average cell health"), chart.x + 4, chart.y - 22);
 
     out.innerHTML = tr(
       `第 <b>${w.generation}</b> 代 · 自私的线粒体占 <b>${Math.round(totalSelfish(w) * 100)}%</b> · 细胞的平均健康 <b>${Math.round(meanFitness(w) * 100)}%</b>`,
