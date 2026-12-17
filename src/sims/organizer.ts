@@ -1,246 +1,204 @@
-// Spemann and Mangold's graft, as a schematic animation. A small piece of the
-// blastopore lip of a pale newt embryo goes into the belly side of a darker
-// one. As the host develops, a second body grows on its belly, built mostly
-// from the host's own dark cells around a thin pale rod of grafted cells. As a
-// control, a piece from the donor's belly does nothing special.
-
-import { FONT, NARROW, animate, button, css, playButton, readout, row, segmented, stage } from "./lib";
+// Spemann and Mangold's graft. The notochord is the pale thread to follow
+// from the donor into the second axis, surrounded by the host's dark tissue.
+import { C, FONT, circle, stepText, label, stepDots, easeInOut, mix, readout, stage } from "./lib";
+import { sequence } from "./development-sequence";
 import { tr } from "../i18n";
 
-const DURATION = 13;
-const HOST = "#b39675";
-const HOST_EDGE = "#7a6246";
-const HOST_DARK = "#8f7353";
-const DONOR = "#f4ead2";
-const DONOR_EDGE = "#c7b089";
+const HOST = mix(C.ink, C.machine, 0.84);
+const EDGE = C.inkSoft;
+const PALE = mix(C.paper, C.energy, 0.19);
+const LIP = mix(C.ink, C.energy, 0.57);
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.6, 440, () => draw(), 1.05);
-  const ctl = row(host);
-  let lip = true;
-  let T = 0;
-  const play = playButton(ctl, false);
-  segmented(ctl, "", [
-    { label: tr("移植背唇", "graft the lip"), value: true },
-    { label: tr("移植肚子上的一块", "graft a piece of belly"), value: false },
-  ], lip, (v) => {
-    lip = v;
-    T = 0;
-    draw();
-  });
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => {
-    T = 0;
-    play.set(false);
-    draw();
-  });
+  let time = 0;
+  let control = false;
+  const s = stage(host, 0.53, 402, () => draw(time, control), 0.91);
+  sequence(host, [tr("移植背唇", "Lip graft"), tr("移植腹侧", "Belly graft")], [0.245, 0.52, 1], draw);
   const out = readout(host);
-  // Fixed speckles so the tissue looks like it is made of cells.
-  const specks = Array.from({ length: 160 }, () => ({ a: Math.random() * Math.PI * 2, r: Math.sqrt(Math.random()) }));
-
-  function draw() {
-    const { ctx, w, h } = s;
-    const narrow = w < NARROW;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = css("--water");
+  let last = "";
+  const { ctx } = s;
+  function draw(t: number, belly: boolean) {
+    time = t;
+    control = belly;
+    const { w, h } = s;
+    const r = Math.min(w * 0.182, h * 0.255);
+    const move = easeInOut((t - 0.12) / 0.25);
+    const centre = easeInOut((t - 0.38) / 0.2);
+    const grow = easeInOut((t - 0.45) / 0.55);
+    const second = belly ? 0 : easeInOut((t - 0.54) / 0.46);
+    const x = w * (0.735 - 0.215 * centre);
+    const y = h * 0.49;
+    const dx = w * 0.255;
+    const a = r * (1 + 0.82 * grow);
+    const b = r * (1 - 0.08 * grow);
+    ctx.fillStyle = C.water;
     ctx.fillRect(0, 0, w, h);
-    const r = Math.min(w * (narrow ? 0.2 : 0.13), h * 0.2);
-    const grow = smooth((T - 0.32) / 0.68);
-    const move = smooth((T - 0.12) / 0.2);
-    // Host: slides to the centre and lengthens into an embryo.
-    const hx = w * (narrow ? 0.68 : 0.62) + (w * 0.5 - w * (narrow ? 0.68 : 0.62)) * smooth((T - 0.3) / 0.2);
-    const hy = h * 0.52;
-    const a = r * (1 + 0.75 * grow);
-    const b = r * (1 - 0.12 * grow);
-    // Donor: fades away once the piece has been cut.
-    const dx = w * (narrow ? 0.24 : 0.28);
-    const donorAlpha = 1 - smooth((T - 0.28) / 0.12);
-    if (donorAlpha > 0) {
-      ctx.globalAlpha = donorAlpha;
-      ball(ctx, dx, hy, r, DONOR, DONOR_EDGE, "#e6d6b0");
-      lipMark(ctx, dx, hy - r * 0.02, r, DONOR_EDGE);
-      ctx.globalAlpha = 1;
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.textAlign = "center";
+    ctx.font = `600 14px ${FONT}`;
+    ctx.fillStyle = C.ink;
+    const step = t < 0.12 ? 0 : t < 0.38 ? 1 : t < 0.58 ? 2 : 3;
+    const title = [tr("选取移植物", "Choose the graft"), tr("移到腹侧", "Move it to the belly"), tr("宿主发育", "The host develops"), tr("观察身体的轴", "Look for body axes")][step];
+    label(ctx, title, w / 2, 20, { size: 14, weight: 600, align: "center", halo: false });
+    stepDots(ctx, step + 1, 4, w / 2, 38);
+    if (centre < 1) {
+      ctx.save();
+      ctx.globalAlpha = 1 - centre;
+      embryo(dx, r, r, true);
+      ctx.restore();
     }
-    // The host embryo.
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(hx, hy, a, b, 0, 0, Math.PI * 2);
-    ctx.fillStyle = HOST;
-    ctx.fill();
-    ctx.clip();
-    ctx.fillStyle = HOST_DARK;
-    for (const p of specks) ctx.fillRect(hx + Math.cos(p.a) * p.r * a - 1, hy + Math.sin(p.a) * p.r * b - 1, 2, 2);
-    ctx.restore();
-    ctx.strokeStyle = HOST_EDGE;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.ellipse(hx, hy, a, b, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    if (grow < 0.2) lipMark(ctx, hx, hy, r, HOST_EDGE, 1 - grow / 0.2);
-    // The host's own body along the top.
-    axis(ctx, hx, hy, a, b, -1, grow, false);
-    // The graft: travels to the belly, then either organises a second body or stays a patch.
-    const from = lip ? { x: dx - r * 0.72, y: hy - r * 0.55 } : { x: dx + r * 0.1, y: hy + r * 0.9 };
-    const to = { x: hx, y: hy + b * 0.92 };
-    const second = lip ? smooth((T - 0.42) / 0.58) : 0;
-    if (T > 0.05 && second < 0.3) {
-      const k = move;
-      const px = from.x + (to.x - from.x) * k;
-      const py = from.y + (to.y - from.y) * k - Math.sin(k * Math.PI) * r * 0.9;
-      const pr = r * 0.16 * (1 - 0.3 * smooth((T - 0.35) / 0.2));
-      ctx.fillStyle = DONOR;
-      ctx.strokeStyle = DONOR_EDGE;
+    embryo(x, a, b, false);
+    axis(-1, grow);
+    axis(1, second);
+    const sx = belly ? dx : dx - 0.62 * r;
+    const sy = y + r * (belly ? 0.87 : -0.59);
+    const ty = y + b * 0.89;
+    // Arc around the lower side so the pale tissue never crosses the text.
+    const gx = sx + (x - sx) * move;
+    const gy = sy + (ty - sy) * move + Math.sin(Math.PI * move) * r * (belly ? 0.38 : 0.84);
+    ctx.font = `12px ${FONT}`;
+    if (centre < 1) {
+      ctx.save();
+      ctx.globalAlpha = 1 - centre;
+      ctx.fillStyle = C.inkSoft;
+      ctx.fillText(tr("浅色供体", "Pale donor"), dx, y - r - 12);
+      ctx.fillText(tr("深色宿主", "Dark host"), x, y - r - 12);
+      ctx.strokeStyle = C.inkSoft;
       ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 4]);
+      circle(ctx, x, ty, r * 0.215);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      callout(sx, sy + r * 0.18, dx, y + r + 43, belly ? tr("腹侧", "Belly") : tr("背唇", "Dorsal lip"));
+      callout(x, ty + r * 0.21, x, y + r + 43, tr("腹侧", "Belly"));
+      ctx.restore();
+    }
+    if (second < 0.55) {
+      ctx.save();
+      ctx.globalAlpha = 1 - second / 0.55;
+      ctx.fillStyle = PALE;
+      ctx.strokeStyle = LIP;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(px, py, pr * (1 + (lip ? 0 : grow * 1.5)), pr * 0.8, 0, 0, Math.PI * 2);
+      ctx.ellipse(gx, gy, r * (0.17 + 0.16 * grow), r * 0.13, 0, 0, 2 * Math.PI);
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = LIP;
+      for (let i = -1; i <= 1; i++) {
+        circle(ctx, gx + i * r * 0.085, gy, r * 0.023);
+        ctx.fill();
+      }
+      ctx.restore();
     }
-    if (second > 0) axis(ctx, hx, hy, a, b, 1, second, true);
-    // Labels.
-    ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = css("--ink-soft");
-    ctx.textAlign = "center";
-    if (T < 0.3) {
-      ctx.globalAlpha = donorAlpha;
-      ctx.fillText(tr("浅色的胚胎", "pale embryo"), dx, hy - r - 12);
-      ctx.fillText(lip ? tr("↑ 背唇", "↑ the lip") : tr("↑ 肚子一侧", "↑ belly side"), lip ? dx - r * 0.55 : dx, lip ? hy + r * 0.1 : hy + r + 18);
-      ctx.globalAlpha = 1;
-      ctx.fillText(tr("深色的胚胎", "darker embryo"), hx, hy - r - 12);
-      ctx.fillText(tr("这里是肚子一侧 ↓", "belly side here ↓"), hx, hy + r + 18);
-    } else if (grow > 0.85) {
-      ctx.textAlign = "left";
-      ctx.fillText(tr("原来的身体", "the original body"), Math.max(6, hx - a), hy - b - 10);
-      if (lip) {
-        ctx.fillText(narrow ? tr("第二个身体", "a second body") : tr("第二个身体：大多是深色细胞", "a second body: mostly dark cells"), Math.max(6, hx - a), hy + b + 18);
-        ctx.fillStyle = "#8a6d2a";
-        ctx.fillText(tr("中间浅色的细棒：移植过去的细胞", "pale rod in the middle: the grafted cells"), Math.max(6, hx - a), Math.min(h - 6, hy + b + 36));
-      } else {
-        ctx.fillText(tr("移植的一块只变成了一小片皮", "the graft just became a patch of skin"), Math.max(6, hx - a), hy + b + 18);
+    if (centre === 1) {
+      ctx.fillStyle = C.inkSoft;
+      ctx.fillText(tr("原来的身体", "Original body"), x, y - b - 16);
+      if (belly) callout(x, ty + r * 0.14, x, h - 23, tr("浅色皮肤", "Patch of pale skin"));
+      else if (second > 0.2) {
+        callout(x, y + b * 0.76, x, h - 29, tr("浅色棒状结构来自供体", "Pale rod from the donor"));
+        ctx.fillText(tr("第二个身体大多来自宿主", "The host builds most of the second body"), w / 2, h - 11);
+      } else ctx.fillText(tr("移植物留在腹侧", "Graft on the belly"), x, h - 23);
+    }
+    const line = step < 2
+      ? belly ? tr("把供体腹侧的组织移到宿主腹侧。", "Move a patch of belly tissue onto the host’s belly.") : tr("把浅色背唇移到深色胚胎的腹侧。", "Follow the pale lip to the dark embryo’s belly.")
+      : step === 2 ? tr("宿主在背侧形成自己的身体。", "The host’s own body forms along its back.")
+      : belly ? tr("移植物只长成一小片皮肤。", "The graft forms only a patch of skin.") : tr("浅色细胞形成一根细棒，周围的深色细胞形成第二个身体。", "The pale cells form a rod. Dark host cells around it build a second body.");
+    const text = `${stepText(step + 1, 4)} · ${line}`;
+    if (text !== last) out.textContent = last = text;
+
+    function callout(px: number, py: number, lx: number, ly: number, text: string) {
+      ctx.strokeStyle = EDGE;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(lx, ly - 15);
+      ctx.stroke();
+      label(ctx, text, lx, ly - 4, { align: "center", halo: false });
+    }
+    function embryo(cx: number, rx: number, ry: number, donor: boolean) {
+      ctx.fillStyle = donor ? PALE : HOST;
+      ctx.strokeStyle = donor ? LIP : EDGE;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(cx, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.save();
+      ctx.globalAlpha *= 0.24;
+      ctx.fillStyle = donor ? LIP : C.paper;
+      ctx.beginPath();
+      for (let i = 0; i < 100; i++) {
+        const d = Math.sqrt(i / 100) * 0.91;
+        const px = cx + rx * d * Math.cos(i * 2.4);
+        const py = y + ry * d * Math.sin(i * 2.4);
+        ctx.moveTo(px + r * 0.034, py);
+        ctx.arc(px, py, r * 0.034, 0, 2 * Math.PI);
+      }
+      ctx.fill();
+      ctx.restore();
+      if (donor || !grow) {
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.8, y - r * 0.2);
+        ctx.quadraticCurveTo(cx - r * 0.46, y - r * 0.35, cx - r * 0.59, y - r * 0.79);
+        ctx.stroke();
       }
     }
-    const step = T < 0.12 ? 0 : T < 0.32 ? 1 : T < 0.6 ? 2 : 3;
-    const lines = [
-      tr("按播放开始", "Press Play to start"),
-      lip
-        ? tr("① 从浅色胚胎的背唇切下一小块，塞进深色胚胎的肚子一侧", "① Cut a small piece from the pale embryo's lip and push it into the darker embryo's belly side")
-        : tr("① 对照：从浅色胚胎的肚子一侧切一块，同样塞过去", "① Control: cut a piece from the pale embryo's belly side and push it in the same way"),
-      tr("② 深色的胚胎照常发育，背上长出自己的身体", "② The darker embryo develops as usual, growing its own body along its back"),
-      lip
-        ? tr("③ 肚子一侧也长出了一个身体：脊髓、肌肉块、头，几乎全是深色细胞", "③ A body grows on the belly side too: spinal cord, muscle blocks, a head, almost all dark cells")
-        : tr("③ 什么特别的事也没有发生", "③ Nothing special happens"),
-    ];
-    out.innerHTML = lines[step];
-  }
-
-  animate(host, (dt) => {
-    if (!play.isPlaying()) return;
-    T = Math.min(1, T + dt / DURATION);
-    if (T >= 1) play.set(false);
-    draw();
-  });
-  draw();
-}
-
-function smooth(x: number): number {
-  const t = Math.max(0, Math.min(1, x));
-  return t * t * (3 - 2 * t);
-}
-
-function ball(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, edge: string, speck: string) {
-  ctx.fillStyle = fill;
-  ctx.strokeStyle = edge;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = speck;
-  for (let k = 0; k < 40; k++) {
-    const a = k * 2.4;
-    const d = Math.sqrt((k + 0.5) / 40) * r * 0.92;
-    ctx.fillRect(x + Math.cos(a) * d - 1, y + Math.sin(a) * d - 1, 2, 2);
-  }
-}
-
-/** The blastopore lip: a curved groove where cells roll inwards. */
-function lipMark(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, alpha = 1) {
-  ctx.globalAlpha = alpha;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.arc(x - r * 0.95, y - r * 0.6, r * 0.55, -0.2, 1.3);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-}
-
-/**
- * One body axis along the top (side = -1) or bottom (side = 1) of the embryo:
- * a neural tube, a row of muscle blocks, a head bulge and a tail, appearing
- * from head to tail as `p` goes 0 → 1. The second axis has a pale rod (the
- * notochord) of grafted cells down its middle.
- */
-function axis(ctx: CanvasRenderingContext2D, cx: number, cy: number, a: number, b: number, side: number, p: number, grafted: boolean) {
-  if (p <= 0) return;
-  const len = grafted ? 0.85 : 1;
-  const yAt = (x: number, inset: number) => cy + side * b * Math.sqrt(Math.max(0, 1 - ((x - cx) / a) ** 2)) * inset;
-  const x1 = cx + a * 0.72;
-  const x0 = x1 - a * 1.45 * len * p;
-  // Head bulge and tail.
-  ctx.fillStyle = HOST;
-  ctx.strokeStyle = HOST_EDGE;
-  ctx.lineWidth = 1.5;
-  const headR = b * 0.42 * Math.min(1, p * 1.6) * (grafted ? 0.85 : 1);
-  ctx.beginPath();
-  ctx.arc(cx + a * 0.8, yAt(cx + a * 0.8, 0.62), headR, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  if (p > 0.6) {
-    const tp = (p - 0.6) / 0.4;
-    const tx = cx - a * 0.85;
-    const ty = yAt(tx, 0.7);
-    ctx.beginPath();
-    ctx.moveTo(tx + 4, ty - b * 0.12);
-    ctx.quadraticCurveTo(tx - a * 0.25 * tp, ty + side * b * 0.1, tx - a * 0.42 * tp, ty + side * b * 0.25 * tp);
-    ctx.quadraticCurveTo(tx - a * 0.2 * tp, ty + side * b * 0.18, tx + 4, ty + b * 0.12);
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.fillStyle = "#1f1a14";
-  if (headR > 4) {
-    ctx.beginPath();
-    ctx.arc(cx + a * 0.88, yAt(cx + a * 0.8, 0.62) + side * headR * 0.1, Math.max(1.5, headR * 0.16), 0, Math.PI * 2);
-    ctx.fill();
-  }
-  // Muscle blocks.
-  const n = Math.max(1, Math.floor(12 * len * p));
-  const bw = (a * 1.35 * len) / 12;
-  for (let k = 0; k < n; k++) {
-    const x = x1 - (k + 0.5) * bw - bw;
-    ctx.fillStyle = HOST_DARK;
-    ctx.fillRect(x - bw * 0.4, yAt(x, 0.62) - (side < 0 ? 0 : b * 0.12), bw * 0.8, b * 0.12);
-  }
-  // Notochord (grafted cells) and neural tube.
-  if (grafted) {
-    ctx.strokeStyle = DONOR;
-    ctx.lineWidth = Math.max(3, b * 0.08);
-    ctx.beginPath();
-    for (let x = x0; x <= x1; x += 4) {
-      const y = yAt(x, 0.76);
-      if (x === x0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    function axis(side: number, p: number) {
+      if (!p) return;
+      const full = Math.min(1, p * 2.5);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1, side);
+      const head = 0.79 * a;
+      const hr = b * 0.41 * full;
+      ctx.fillStyle = HOST;
+      ctx.strokeStyle = EDGE;
+      ctx.lineWidth = 1.5;
+      if (p > 0.55) {
+        const length = (p - 0.55) / 0.45;
+        ctx.beginPath();
+        ctx.moveTo(-a * 0.67, b * 0.72);
+        ctx.quadraticCurveTo(-a * 0.96, b * 0.67, -a * (0.9 + 0.37 * length), b * 0.86);
+        ctx.quadraticCurveTo(-a, b * 0.35, -a * 0.81, b * 0.31);
+        ctx.fill();
+        ctx.stroke();
+      }
+      circle(ctx, head, b * 0.48, hr);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = C.ink;
+      circle(ctx, head + hr * 0.24, b * 0.56, hr * 0.21);
+      ctx.fill();
+      ctx.fillStyle = C.card;
+      circle(ctx, head + hr * 0.29, b * 0.54, hr * 0.065);
+      ctx.fill();
+      for (let i = 0; i < 12 * p; i++) {
+        const q = 0.55 - i * 0.1;
+        const my = b * (0.57 - q * q * 0.39);
+        ctx.strokeStyle = EDGE;
+        ctx.lineWidth = a * 0.046;
+        ctx.beginPath();
+        ctx.moveTo(a * q, my - b * 0.1);
+        ctx.lineTo(a * (q - 0.03), my);
+        ctx.lineTo(a * q, my + b * 0.08);
+        ctx.stroke();
+      }
+      // The grafted rod lengthens from the belly patch in both directions.
+      for (const inset of side === 1 ? [0.91, 0.76] : [0.91]) {
+        ctx.strokeStyle = inset === 0.76 ? PALE : EDGE;
+        ctx.lineWidth = b * 0.085 * full;
+        ctx.beginPath();
+        for (let i = -12; i <= 12; i++) {
+          const q = i * 0.061 * p;
+          ctx.lineTo(a * q, b * inset * Math.sqrt(1 - q * q));
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
     }
-    ctx.stroke();
   }
-  ctx.strokeStyle = "#6d5539";
-  ctx.lineWidth = Math.max(3, b * 0.09);
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  for (let x = x0; x <= x1; x += 4) {
-    const y = yAt(x, 0.9);
-    if (x === x0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
+  draw(0, false);
 }

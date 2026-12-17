@@ -33,7 +33,7 @@ ${bet(
     { label: "A second body grows on the belly side", reply: "You called it. Stranger still is whose cells it was built from." },
   ],
   `<p>A second body grew on the belly side: a second spinal cord, a second row of muscle blocks, sometimes a second head. The two bodies were joined belly to belly, like conjoined twins.</p>
-${sim("organizer", "A schematic animation. Pale cells are the transplanted ones; dark cells belong to the embryo that received the graft. Switch to \"graft a piece of belly\" for the control.")}
+${sim("organizer", "A graft from a pale embryo goes onto the belly of a dark one. Switch grafts at any stage to compare the two outcomes (schematic).")}
 <p>The colours are the key. Most of the second body was <em>dark</em>: built from the receiving embryo's own cells. The pale transplanted cells mostly became a thin rod down the middle of the body and a little tissue beside it. The piece hadn't built a body itself. <strong>It was telling the cells around it what to become.</strong></p>
 <p>Spemann called this little piece of the lip the "organizer". Graft a piece cut from the belly instead, and nothing special happens.</p>`,
 )}
@@ -144,7 +144,7 @@ ${bet(
       title: "Sculpted by death",
       html: `
 <p>About six weeks into your mother's pregnancy, your hand was a little paddle, with the beginnings of the finger bones buried inside it like five spokes, joined by a sheet of tissue. Over the next two weeks, the cells between the spokes killed themselves, one after another. That's how your fingers were carved out.</p>
-${sim("digits", "A schematic animation. Dark: the beginnings of the finger bones; light: the cells between the fingers. Press Play to watch them die on cue and get cleared away.")}
+${sim("digits", "The same five-finger diagram compares what happens to web cells in humans and chicks with what happens in ducks. It doesn’t show the number of toes on a bird.")}
 <p>This kind of suicide is called ${APOPTOSIS()}. It's remarkably tidy: the cell shrinks, cuts itself into little packets, and is swallowed by its neighbours, with no inflammation and no scar. The "time to die" signal the cells between the fingers receive is a molecule called BMP. In 1996, researchers blocked this signal in the feet of chick embryos, and the chicks grew webbed feet like a duck's. And the duck itself? In its webbing, another gene stays switched on, making a molecule called Gremlin that blocks much of the BMP signal, so the web survives. Switch to "duck" above and see.</p>
 ${bet(
   "worm",
