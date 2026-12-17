@@ -1045,3 +1045,80 @@ a:hover .m-dot + .m-num {
     padding: 0 24px;
   }
 }
+
+/* ---------- closing game: hang a term on the map ---------- */
+
+.placeit {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.pi-count {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pi-term {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 700;
+  margin: 2px 0;
+}
+
+.pi-line {
+  color: var(--ink-soft);
+  margin-bottom: 12px;
+}
+
+.pi-eps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+
+.pi-ep {
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.pi-ep b {
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.pi-ep:hover,
+.pi-ep.picked {
+  border-color: var(--accent);
+}
+
+.pi-ep.also {
+  background: var(--accent-soft);
+}
+
+.pi-ep.home {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.pi-ep.home b {
+  color: #fff;
+}
+
+.pi-reply {
+  margin-top: 14px;
+}
+
+.pi-reply p {
+  margin: 0 0 10px;
+}

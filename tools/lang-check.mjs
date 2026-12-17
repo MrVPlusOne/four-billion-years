@@ -66,7 +66,7 @@ for (const n of ready) {
   await desk.waitForTimeout(300);
   await exercise(desk);
   const left = await chineseLeft(desk);
-  const sims = await desk.$$eval("[data-sim]", (els) => els.map((e) => `${e.dataset.sim}:${e.querySelector("canvas,svg") ? "ok" : "MISSING"}`));
+  const sims = await desk.$$eval("[data-sim]", (els) => els.map((e) => `${e.dataset.sim}:${e.children.length > 1 ? "ok" : "MISSING"}`));
   console.log(`ep${n} leftovers (${left.length}):`, left.slice(0, 12));
   console.log(`ep${n} figures:`, sims.join(" "));
 }
