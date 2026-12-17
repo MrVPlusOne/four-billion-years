@@ -26,7 +26,7 @@ export function mount(el: HTMLElement): void {
   const play = playButton(ctl, true);
   let lenCm = 2;
   let o2 = 21;
-  slider(ctl, {
+  const range = slider(ctl, {
     label: tr("体长", "Length"),
     min: Math.log10(0.5),
     max: Math.log10(40),
@@ -35,6 +35,8 @@ export function mount(el: HTMLElement): void {
     fmt: (v) => tr(`${fmt(10 ** v)} 厘米`, `${fmt(10 ** v)} cm`),
     onInput: (v) => { lenCm = 10 ** v; draw(); },
   });
+  range.input.parentElement!.style.flex = "1 1 185px";
+  range.input.style.cssText = "flex:1;min-width:65px;width:0";
   segmented(ctl, tr("氧气", "O₂"), [
     { label: tr("21%（今天）", "21% (today)"), value: 21 },
     { label: tr("约 30%（石炭纪）", "~30% (Carboniferous)"), value: 30 },

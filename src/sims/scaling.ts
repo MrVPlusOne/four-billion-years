@@ -32,8 +32,8 @@ export function mount(el: HTMLElement): void {
   const play = playButton(ctl, true);
   let logM = Math.log10(MOUSE);
   let mouseBurn = false;
-  slider(ctl, {
-    label: tr("体重", "Body mass"),
+  const range = slider(ctl, {
+    label: tr("体重", "Mass"),
     min: Math.log10(0.002),
     max: Math.log10(4000),
     step: 0.01,
@@ -41,6 +41,8 @@ export function mount(el: HTMLElement): void {
     fmt: (v) => massLabel(10 ** v),
     onInput: (v) => { logM = v; draw(); },
   });
+  range.input.parentElement!.style.flex = "1 1 185px";
+  range.input.style.cssText = "flex:1;min-width:65px;width:0";
   segmented(ctl, "", [
     { label: tr("真实的动物", "real animals"), value: false },
     { label: tr("照小鼠那样烧", "burn like a mouse"), value: true },
@@ -81,9 +83,9 @@ export function mount(el: HTMLElement): void {
     const beats = hr * 60 * 24 * 365.25 * life;
     const animal = nearest(m);
     const icon = icons[animal];
-    const ax = narrow ? w * 0.245 : w * 0.228;
+    const ax = narrow ? w * 0.266 : w * 0.235;
     const ay = narrow ? h * 0.207 : h * 0.417;
-    const size = narrow ? w * 0.00365 : w * 0.00325;
+    const size = narrow ? w * 0.00345 : w * 0.00315;
     ctx.save();
     ctx.translate(ax, ay);
     ctx.scale(size, size);
@@ -136,7 +138,7 @@ export function mount(el: HTMLElement): void {
     heart(ctx, icon.heart[0], icon.heart[1], (animal === 3 ? 7 : 10) * (1 - 0.27 * beat));
     ctx.stroke();
     ctx.restore();
-    const tx = narrow ? w * 0.728 : ax;
+    const tx = narrow ? w * 0.738 : ax;
     const ty = narrow ? ay - 20 : h * 0.725;
     const name = LANDMARKS[animal];
     label(ctx, massLabel(m), tx, ty, { size: 16, weight: 600, align: "center" });

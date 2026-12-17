@@ -29,6 +29,7 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.59, 432, () => draw(), 1.08);
   const ctl = row(host);
+  ctl.style.columnGap = "6px";
   const play = playButton(ctl, true);
   let gain = 1;
   let delay = 0;
@@ -38,12 +39,15 @@ export function mount(el: HTMLElement): void {
     play.set(true);
     draw();
   }, "btn-primary");
-  segmented(ctl, "", [
+  const modes = segmented(ctl, "", [
     { label: tr("健康", "Healthy"), value: "healthy" as Body },
     { label: tr("1 型", "Type 1"), value: "type1" as Body },
     { label: tr("2 型", "Type 2"), value: "type2" as Body },
   ], body, (v) => { body = v; draw(); });
-  slider(ctl, {
+  modes.buttons[0].parentElement!.style.flex = "1 1 180px";
+  const ranges = row(host);
+  ranges.style.alignItems = "end";
+  slider(ranges, {
     label: tr("力度", "Strength"),
     min: 0.3,
     max: 3,
@@ -52,7 +56,7 @@ export function mount(el: HTMLElement): void {
     fmt: (v) => `×${v.toFixed(1)}`,
     onInput: (v) => (gain = v),
   });
-  slider(ctl, {
+  slider(ranges, {
     label: tr("延迟", "Delay"),
     min: 0,
     max: 40,
@@ -61,6 +65,12 @@ export function mount(el: HTMLElement): void {
     fmt: (v) => tr(`${v} 分钟`, `${v} min`),
     onInput: (v) => (delay = v),
   });
+  // Keep the two related sliders side by side, with values above the tracks.
+  for (const input of ranges.querySelectorAll("input")) {
+    input.parentElement!.style.cssText = "display:grid;grid-template-columns:1fr auto;row-gap:0;flex:1;min-width:0";
+    input.style.cssText = "grid-row:2;grid-column:1/-1;width:100%;min-width:0";
+    (input.nextElementSibling as HTMLElement).style.minWidth = "0";
+  }
   const out = readout(host);
 
   let t = 0;
@@ -74,7 +84,6 @@ export function mount(el: HTMLElement): void {
   let carry = 0;
 
   function step() {
-
     const lagG = gHist[Math.max(0, gHist.length - 1 - Math.round(delay / DT))];
     const sens = body === "type2" ? 0.3 : 1;
     const secrete = body === "type1" ? 0.05 : Math.max(0, 1 + gain * (lagG - 5));
