@@ -1,21 +1,21 @@
 # Episodes 12–14, course map and finale
 
-Starting scores on the [figure rubric](../VISUAL-STYLE.md), from 1 to 5. The same scenes were checked in Chinese and English at 390 and 1280 px, including controls and intermediate frames.
+Starting scores on the [figure rubric](../VISUAL-STYLE.md), from 1 to 5. The performance column reflects the baseline Chromium run. All fourteen episode figures met the frame budget even though some kept redrawing while paused. The home map was judged separately during navigation.
 
-| Figure | Clarity | Process | Accuracy | Craft | Phone | Motion | Performance | Consistency | What needed work |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Course map | 3 | 4 | 5 | 3 | 2 | 4 | 5 | 4 | On phones the note covers the next episode. Arcs have no visible key. Desktop numbers are missing. |
-| 12 · Tissue | 3 | 4 | 4 | 2 | 3 | 3 | 3 | 3 | A pale grid when idle. Hits depend on colour and the clock keeps playing at age 90. |
-| 12 · Peto | 3 | 3 | 3 | 2 | 3 | 3 | 4 | 3 | The first frame shows near-zero risks at odds with the readout. Mortality and incidence sit on the same plot. |
-| 12 · Provirus | 3 | 4 | 4 | 2 | 3 | 2 | 4 | 3 | Small, scattered drawings and endlessly looping steps. Fusion loses its visual link to the first scene. |
-| 12 · Ageing | 3 | 4 | 4 | 3 | 3 | 3 | 4 | 3 | The tubes are plain bars. No pause, few axis labels, and the selected age is hard to read. |
-| 13 · mRNA | 3 | 4 | 4 | 2 | 1 | 2 | 4 | 3 | Bubble and immune cell clip on phones. Message and protein are both red. No stop on day ten. |
-| 13 · CRISPR | 2 | 4 | 4 | 2 | 2 | 2 | 4 | 2 | Tiny multicoloured letters, a box covering the DNA, no clear phase or endpoint. |
-| 13 · Plate | 2 | 4 | 4 | 2 | 2 | 3 | 3 | 3 | The seed disappears against the background. The phone scale labels only half the plate. |
-| 13 · Place it | 3 | 4 | 5 | 3 | 2 | 3 | 5 | 3 | Thirteen identical rows on a phone. The reader's choice gets lost among the suggested answers. |
-| Bonus · Lab clock | 4 | 3 | 5 | 3 | 4 | 2 | 5 | 4 | A short project is a sliver. The enlarged round lacks a visual link to the calendar. |
-| Bonus · Cell forecast | 4 | 3 | 5 | 3 | 4 | 2 | 4 | 2 | Glowing number tokens change abruptly. An unrevealed observation looks like zero. |
-| Bonus · Root bridge | 4 | 4 | 5 | 3 | 4 | 3 | 3 | 3 | Mirrored trees, flat rocks and a rectangular flood layer. Little sense of who guides the roots. |
-| Bonus · Alert city | 4 | 3 | 5 | 3 | 3 | 2 | 5 | 3 | Hard to count a hundred. Large empty field when the queue falls to 110. |
-| Bonus · Long lives | 4 | 3 | 4 | 3 | 4 | 3 | 4 | 2 | The same diagonal gaps repeat across the grid. It is hard to see how the rate compounds. |
-| Bonus · Strand | 3 | 4 | 5 | 3 | 2 | 2 | 4 | 4 | The tall map exceeds a phone screen. Timers run out of view, the ending is tangled and replay is the only control. |
+| Figure | Clarity | Process | Accuracy | Craft | Phone | Motion | Performance | Consistency | What needed work | What changed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| Course map | 3 | 4 | 5 | 3 | 2 | 4 | 5 | 4 | On phones the note covers the next episode. Arcs have no visible key. Desktop numbers are missing. | Numbered beads sit on a copper-and-ink helix. Hover or focus reveals a topic key. A first tap shows the links inside that row and a second opens it. |
+| 12 · Tissue | 3 | 4 | 4 | 2 | 3 | 3 | 5 | 3 | A pale grid when idle. Hits depend on colour and the clock keeps playing at age 90. | Each cell has a shaded profile and countable marks. The age and affected share stay in view. Fixed steps stop at 90 and a small tile atlas saves redraw work. |
+| 12 · Peto | 3 | 3 | 3 | 2 | 3 | 3 | 5 | 3 | The first frame shows near-zero risks at odds with the readout. Mortality and incidence sit on the same plot. | Animal portraits, locks and calibrated bars share one scale from the first frame. A separate strip reports measured deaths. |
+| 12 · Provirus | 3 | 4 | 4 | 2 | 3 | 2 | 5 | 3 | Small, scattered drawings and endlessly looping steps. Fusion loses its visual link to the first scene. | Five scenes can be paused, replayed and revisited. The membrane changes shape, the inserted fragment follows the family, and a shared envelope motif returns at cell fusion. |
+| 12 · Ageing | 3 | 4 | 4 | 3 | 3 | 3 | 5 | 3 | The tubes are plain bars. No pause, few axis labels, and the selected age is hard to read. | The glass rack marks replacements with a rim. A cursor ties onset age to the theoretical survival bars. Readers can pause the rack. |
+| 13 · mRNA | 3 | 4 | 4 | 2 | 1 | 2 | 5 | 3 | Bubble and immune cell clip on phones. Message and protein are both red. No stop on day ten. | Follow the bubble into a pocket, the strands past the nucleus and the proteins to the rim. A day slider retraces the same path and stops at day ten. |
+| 13 · CRISPR | 2 | 4 | 4 | 2 | 2 | 2 | 5 | 2 | Tiny multicoloured letters, a box covering the DNA, no clear phase or endpoint. | An enlarged window, a full-length locator and a sculpted protein keep the letters visible. A question marks the check and the cut stays on screen. |
+| 13 · Plate | 2 | 4 | 4 | 2 | 2 | 3 | 5 | 3 | The seed disappears against the background. The phone scale labels only half the plate. | A glass rim and colony grain separate growth from the background. Both halves have a scale. The readout distinguishes what the colony tolerates from where it has reached. |
+| 13 · Place it | 3 | 4 | 5 | 3 | 2 | 3 | 5 | 3 | Thirteen identical rows on a phone. The reader's choice gets lost among the suggested answers. | A two-column phone layout keeps all the choices close. The reply names the reader’s choice. Twelve progress marks lead to a personal map with the same numbered beads. |
+| Bonus · Lab clock | 4 | 3 | 5 | 3 | 4 | 2 | 5 | 4 | A short project is a sliver. The enlarged round lacks a visual link to the calendar. | A framed round widens into a labelled inset. The two upper bars keep the same 100-day scale, including the time saved. |
+| Bonus · Cell forecast | 4 | 3 | 5 | 3 | 4 | 2 | 5 | 2 | Glowing number tokens change abruptly. An unrevealed observation looks like zero. | Equal totals resolve into half-lit and whole lamps. A covered row clearly conceals the observation until the reader reveals it. |
+| Bonus · Root bridge | 4 | 4 | 5 | 3 | 4 | 3 | 5 | 3 | Mirrored trees, flat rocks and a rectangular flood layer. Little sense of who guides the roots. | Growing tips meet above a layered valley. A caretaker gives scale. The flood and rising deck are marked as fiction and the banks and canopy are cached. |
+| Bonus · Alert city | 4 | 3 | 5 | 3 | 3 | 2 | 5 | 3 | Hard to count a hundred. Large empty field when the queue falls to 110. | Groups of 100 make the queue countable. Circles stay fixed as squares disappear. The share among those called changes underneath. |
+| Bonus · Long lives | 4 | 3 | 4 | 3 | 4 | 3 | 5 | 2 | The same diagonal gaps repeat across the grid. It is hard to see how the rate compounds. | A stable scatter of 1,000 stationary lights shares a time cursor with a survival curve. The readout distinguishes an expectation below one from zero. |
+| Bonus · Strand | 3 | 4 | 5 | 3 | 2 | 2 | 5 | 4 | The tall map exceeds a phone screen. Timers run out of view, the ending is tangled and replay is the only control. | One visible clock lights the helix, beads and connections through to the bonus. A compact phone reprise, pause and replay keep the ending in view. Reduced motion opens on the full strand. |
