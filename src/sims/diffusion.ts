@@ -4,6 +4,7 @@
 
 import { C, animate, button, circle, fmtDuration, fmtLength, label, legend, playButton, randn, readout, row, segmented, slider, stage } from "./lib";
 import { Landmark, ruler } from "./landmark-ruler";
+import { bead } from "./molecular-art";
 import { tr } from "../i18n";
 
 export function mount(el: HTMLElement, opts: DOMStringMap): void {
@@ -18,6 +19,8 @@ function mountWalk(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.53, 400, draw, 0.9);
   const ctl = row(host);
+  const walker = bead(C.membrane);
+  const marcher = bead(C.selfish);
   const xs = new Float64Array(WALKERS);
   const ys = new Float64Array(WALKERS);
   const D = 30;
@@ -55,16 +58,8 @@ function mountWalk(el: HTMLElement): void {
     ctx.beginPath();
     ctx.rect(10, 34, w - 20, h - 70);
     ctx.clip();
-    ctx.fillStyle = C.membrane;
-    ctx.globalAlpha = 0.65;
-    ctx.beginPath();
-    for (let i = 0; i < WALKERS; i++) {
-      const x = cx + xs[i] * u;
-      const y = cy + ys[i] * u;
-      ctx.moveTo(x + 2, y);
-      ctx.arc(x, y, 2, 0, Math.PI * 2);
-    }
-    ctx.fill();
+    ctx.globalAlpha = 0.7;
+    for (let i = 0; i < WALKERS; i++) walker(ctx, cx + xs[i] * u, cy + ys[i] * u, 4.6);
     ctx.restore();
     circle(ctx, cx, cy, rms * u);
     ctx.setLineDash([4, 4]);
@@ -74,10 +69,10 @@ function mountWalk(el: HTMLElement): void {
     ctx.setLineDash([]);
     ctx.fillStyle = C.selfish;
     ctx.fillRect(cx, cy - 1.5, straight * u, 3);
-    circle(ctx, cx + straight * u, cy, 6);
+    circle(ctx, cx + straight * u, cy, 7);
+    ctx.fillStyle = C.card;
     ctx.fill();
-    ctx.strokeStyle = C.card;
-    ctx.stroke();
+    marcher(ctx, cx + straight * u, cy, 13);
     circle(ctx, cx, cy, 3);
     ctx.fillStyle = C.ink;
     ctx.fill();
@@ -85,7 +80,7 @@ function mountWalk(el: HTMLElement): void {
     const tick = u > 3 ? 10 : u > 1.5 ? 20 : 50;
     ctx.fillRect(14, h - 19, tick * u, 2);
     label(ctx, String(tick), 20 + tick * u, h - 18, { halo: false });
-    label(ctx, tr("尺子随画面缩放", "Scale changes with view"), w - 12, h - 18, { align: "right", halo: false });
+    label(ctx, tr("尺子随画面缩放", "Changing scale"), w - 12, h - 18, { align: "right", halo: false });
     if (Math.round(t * 10) === last) return;
     last = Math.round(t * 10);
     const ratio = t > 2.5 ? (straight / rms).toFixed(1) : "";

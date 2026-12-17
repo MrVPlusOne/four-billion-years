@@ -17,6 +17,14 @@ export function populationHistory(
   const share = top === 1;
   const format = (v: number) => share ? `${Math.round(100 * v)}%` : `${v}×`;
   label(ctx, name, r.x - 24, r.y - 19, { weight: 600, halo: false });
+  if (n > 0) {
+    ctx.fillStyle = color + "18";
+    ctx.beginPath();
+    ctx.moveTo(r.x, r.y + r.h);
+    for (let i = 0; i <= n; i++) ctx.lineTo(r.x + i * r.w / span, r.y + r.h * (1 - data[i] / top));
+    ctx.lineTo(r.x + n * r.w / span, r.y + r.h);
+    ctx.fill();
+  }
   lineChart(ctx, r, [{ data, color, width: 2.5 }], {
     xmax: span, ymin: 0, ymax: top, yTicks: [0, top], yFmt: format,
   });

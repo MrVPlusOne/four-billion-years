@@ -13,7 +13,8 @@ export function mount(el: HTMLElement): void {
   const ctl = row(host);
   let N = 20;
   let adv = 0;
-  let runs: number[][] = [];
+  const runs = Array.from({ length: RUNS }, () => new Float64Array(GENS + 1));
+  let focus = -1;
   let shown = 0;
   let previous = "";
   button(ctl, tr("↻ 重播", "↻ Replay"), replay, "btn-primary");
@@ -28,17 +29,32 @@ export function mount(el: HTMLElement): void {
   ], adv, (v) => { adv = v; replay(); });
   const out = readout(host);
 
+  const pondRadius = () => Math.min(17, (s.w - 32) / 25);
+  s.canvas.tabIndex = 0;
+  s.canvas.style.cursor = "pointer";
+  s.canvas.addEventListener("click", (e) => {
+    const i = Math.round((e.offsetX - s.w / 2) / (pondRadius() * 2.45) + 4.5);
+    focus = i === focus || i < 0 || i >= RUNS ? -1 : i;
+    draw();
+  });
+  s.canvas.addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight", "Escape"].includes(e.key)) return;
+    e.preventDefault();
+    if (e.key === "Escape") focus = -1;
+    else if (e.key === "ArrowRight") focus = (focus + 1) % RUNS;
+    else focus = focus < 1 ? RUNS - 1 : focus - 1;
+    draw();
+  });
+
   function replay() {
-    runs = [];
-    for (let r = 0; r < RUNS; r++) {
-      const f = [0.5];
+    for (const f of runs) {
+      f[0] = 0.5;
       let p = 0.5;
       for (let g = 0; g < GENS; g++) {
         const q = (p * (1 + adv)) / (1 + p * adv);
         p = binomial(N, q) / N;
-        f.push(p);
+        f[g + 1] = p;
       }
-      runs.push(f);
     }
     shown = reducedMotion() ? GENS : 0;
     draw();
@@ -55,11 +71,13 @@ export function mount(el: HTMLElement): void {
     ctx.fillRect(r.x, r.y, r.w, r.h / 2);
     ctx.fillStyle = C.paper;
     ctx.fillRect(r.x, r.y + r.h / 2, r.w, r.h / 2);
-    lineChart(ctx, r, runs.map((f) => ({ data: f.slice(0, k + 1), color: C.membrane, width: 1.6, alpha: 0.6 })), {
+    const lines = runs.map((f) => ({ data: f.subarray(0, k + 1), color: C.membrane, width: 1.6, alpha: focus < 0 ? 0.6 : 0.18 }));
+    if (focus >= 0) lines.push({ data: lines[focus].data, color: C.membrane, width: 3, alpha: 1 });
+    lineChart(ctx, r, lines, {
       xmax: GENS, ymin: 0, ymax: 1, yTicks: [0, 0.5, 1], yFmt: (v) => `${Math.round(v * 100)}%`,
     });
     for (let i = 0; i <= 4; i++) label(ctx, String(i * 50), r.x + r.w * i / 4, h - 68, { size: 11, align: "center", halo: false });
-    const radius = Math.min(17, (w - 32) / 25);
+    const radius = pondRadius();
     const gap = radius * 2.45;
     let ahead = 0;
     let won = 0;
@@ -69,7 +87,8 @@ export function mount(el: HTMLElement): void {
       if (p > 0.5) ahead++;
       if (p === 1) won++;
       if (p === 0) lost++;
-      circle(ctx, r.x + (k / GENS) * r.w, r.y + (1 - p) * r.h, 3);
+      ctx.globalAlpha = focus < 0 || focus === i ? 1 : 0.34;
+      circle(ctx, r.x + (k / GENS) * r.w, r.y + (1 - p) * r.h, focus === i ? 5 : 3);
       ctx.fillStyle = C.membrane;
       ctx.fill();
       const x = w / 2 + (i - 4.5) * gap;
@@ -84,8 +103,16 @@ export function mount(el: HTMLElement): void {
         ctx.arc(x, y, radius, -Math.PI / 2, Math.PI * (2 * p - 0.5));
         ctx.fill();
       }
+      circle(ctx, x, y, radius + 1.5);
+      ctx.strokeStyle = focus === i ? C.ink : C.line;
+      ctx.lineWidth = focus === i ? 2 : 1;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
     });
-    const summary = tr(
+    const summary = focus >= 0
+      ? tr(`第 <b>${focus + 1}</b> 个池子，第 ${k} 代蓝色占 <b>${Math.round(runs[focus][k] * 100)}%</b>。再点一次，看全部池子。`,
+        `Pond <b>${focus + 1}</b> · <b>${Math.round(runs[focus][k] * 100)}%</b> blue at generation ${k}. Tap again to see all ten.`)
+      : k === 0 ? tr("十个池子都从一半蓝、一半灰开始。", "All ten ponds start half blue and half grey.") : tr(
       `十个池子里，蓝色在 <b>${ahead}</b> 个占上风，其中 <b>${won}</b> 个只剩蓝色。另有 <b>${lost}</b> 个没了蓝色。`,
       `Blue leads in <b>${ahead}</b> of 10 ponds. It has taken over <b>${won}</b> and vanished from <b>${lost}</b>.`,
     );
