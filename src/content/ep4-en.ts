@@ -32,7 +32,7 @@ ${sim("tobacco", "Reconstruction of the 1986 glowing tobacco experiment. The lig
 )}
 <p>Even earlier, in 1978, researchers had done something similar with bacteria: they put the genes for the two chains of human insulin into bacteria separately, and the bacteria built both chains. Researchers then collected them and joined them into working human insulin. The bacteria didn't grow a pancreas, and the tobacco didn't grow wings, yet both could read another organism's genes.</p>
 <p>Across billions of years of evolution, from bacteria to tobacco, fireflies and humans, almost every living thing uses the same rules to read DNA. The reason is simple: this genetic code was handed down from the common ancestor of all life on Earth.</p>
-<p>Put the same stretch of DNA into almost any cell and it builds the same part. This episode is about how that information system works. It has to solve two problems: first, how does a cell copy such a long string of letters faithfully for its children? Second, how does it read those letters into a protein?</p>`,
+<p>Give almost any cell the same gene, with a start signal it recognises, and it builds the same part. This episode is about how that information system works. It has to solve two problems: first, how does a cell copy such a long string of letters faithfully for its children? Second, how does it read those letters into a protein?</p>`,
   },
 
   acts: [
@@ -57,7 +57,7 @@ ${bet(
 ${story(
   "One band becomes two",
   `<p>In 1953, James Watson and Francis Crick published their double-helix model of DNA, drawing on crucial X-ray diffraction data from Rosalind Franklin, Raymond Gosling and others. The paper ended on a famously understated note: "It has not escaped our notice" that this specific pairing immediately suggested a copying mechanism.</p>
-<p>In 1958, Matthew Meselson and Franklin Stahl ran the weighing experiment. They grew bacteria with heavy nitrogen to make "heavy DNA", switched them to light nitrogen, and spun the DNA in a centrifuge so strands of different densities settled into separate bands. After one generation, there was a single intermediate band, ruling out the idea that the old double helix stayed whole while a new one was built beside it. After two generations, there was one intermediate band and one light band, ruling out the idea that old and new pieces were mixed evenly across every strand. DNA really does unzip and rebuild each half.</p>`,
+<p>In 1958, Matthew Meselson and Franklin Stahl ran the weighing experiment. They grew bacteria with heavy nitrogen to make "heavy DNA", switched them to light nitrogen, and spun the DNA in a centrifuge so DNA of different densities settled into separate bands. After one generation, there was a single intermediate band, ruling out the idea that the old double helix stayed whole while a new one was built beside it. After two generations, there was one intermediate band and one light band, ruling out the idea that old and new pieces were mixed evenly across every strand. DNA really does unzip and rebuild each half.</p>`,
 )}
 <p><strong>One simple pairing rule lets either strand specify the exact sequence of its partner.</strong> Yet copy A, T, G and C as accurately as you like, and all you have is more letters. Luciferase and the turbine from episode 3 are not made of those four letters. How do letters become a protein?</p>`,
     },
@@ -101,7 +101,7 @@ ${bet(
 ${sim("codonneighbours", "The underline marks the letter you chose to change. Follow the three branches to see each amino acid's side-chain charge, and notice where Stop appears. Charge is only one property among many.")}`,
 )}
 <p>Across the standard genetic code, this kind of cushion shows up again and again. Changing the third letter often gives the exact same amino acid; even when the amino acid changes, neighbouring codons tend to code for amino acids of similar size or chemical character. That often softens the blow of a single-letter slip. It is not foolproof, of course: changing the first or second letter can flip a charge from negative to positive or halt the chain early, and even a tiny change in side-chain length can ruin a tight spot inside a protein.</p>
-<p>How unusual is this layout? In 1998, the British biologists Stephen Freeland and Laurence Hurst shuffled the table at random into millions of fake codes and compared the average damage each one suffered from a one-letter misreading. Under their scoring method, only about one fake table in a million buffered errors better than the real genetic code.</p>
+<p>How unusual is this layout? In 1998, the British biologists Stephen Freeland and Laurence Hurst shuffled the table at random into a million fake codes and compared the average damage each one suffered from a one-letter misreading. Under their scoring method, only about one fake table in a million buffered errors better than the real genetic code.</p>
 <p><strong>How much a one-letter swap hurts depends on which neighbour the code table lands it on.</strong> Yet however forgiving the table, the ribosome still has to read accurately. In a boiling soup of random collisions, how do you get a molecule to take a second look?</p>`,
     },
     {
@@ -143,7 +143,7 @@ ${sim("ribosomereader", "Zooming into the orange handover ring from earlier. Swi
 )}
 ${story(
   "Two loaded ends in the frame",
-  `<p>In 2000, Poul Nissen and his colleagues published high-resolution structures of the large ribosomal subunit bound to molecules that mimicked its targets, giving researchers a map detailed enough to trace individual atoms. Right around the two reacting ends lay nothing but ribosomal RNA: not a single protein side chain could reach the reaction centre. RNA could not only carry a message; it could fold into a workbench.</p>`,
+  `<p>In 2000, Poul Nissen and his colleagues published high-resolution structures of the large ribosomal subunit bound to molecules that mimicked its targets, giving researchers a map detailed enough to trace individual atoms. Right around the two reacting ends lay nothing but ribosomal RNA: in that structure, not a single protein side chain could reach the reaction centre. RNA could not only carry a message; it could fold into a workbench.</p>`,
 )}
 <p>That connects straight back to the chicken-and-egg puzzle from episode 1: before modern protein machines existed, how could the earliest replicators have both a text to store information and molecules to do chemical work? RNA can do both. Finding an RNA heart still beating inside the ancient machine that builds all proteins gives real weight to the idea of an early RNA world. Still, this is a snapshot of a modern cell's machine; nobody has seen the first one from four billion years ago.</p>
 <p><strong>In the machine that reads a message and builds proteins, the heart that joins each new link is RNA.</strong> A firefly and a tobacco plant do almost the exact same thing right there. And the moment that heart lets go of the finished chain, what shape is sitting in the water?</p>`,
@@ -152,7 +152,7 @@ ${story(
 
   ending: {
     title: "What's left when the chain comes free",
-    html: `<p>Turn out the lights one more time and look back at that glowing tobacco plant. That faint light took three steps: DNA copied itself faithfully by base pairing; the cell copied a gene onto a messenger RNA slip; and a ribosome read it three letters at a time, paid energy to proofread each delivery, and used an RNA core to string amino acids together in order. Because nearly all life shares this code, a tobacco plant could read a firefly's gene across billions of years of evolution.</p>
+    html: `<p>Turn out the lights one more time and look back at that glowing tobacco plant. That faint light took three steps: DNA copied itself faithfully by base pairing; the cell copied a gene onto a messenger RNA slip; and a ribosome read it three letters at a time, paid energy to proofread each delivery, and used an RNA core to string amino acids together in order. Because nearly all life shares this code, a tobacco plant could read the gene of a firefly whose lineage parted from its own more than a billion years ago.</p>
 <p>Now freeze the frame the instant the chain leaves the ribosome. All you have is a loose string of beads made from twenty kinds of amino acid. Yet the turbine from episode 3 has a rotor and a shaft, and luciferase needs a pocket shaped just right for luciferin. How does a one-dimensional string turn itself into a three-dimensional machine? Next episode: <strong>Proteins</strong>.</p>`,
   },
 
