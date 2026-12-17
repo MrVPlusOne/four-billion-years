@@ -50,9 +50,13 @@ export function proteinSurface(w: number, h: number, lobes: Lobe[], colour: stri
       const dx = z[i - 1] - z[i + 1];
       const dy = z[i - width] - z[i + width];
       const light = (0.63 - 0.48 * dx - 0.61 * dy) / Math.sqrt(1 + dx * dx + dy * dy);
-      const shade = 0.71 + 0.38 * light;
-      const shine = 0.47 * Math.max(0, light) ** 2;
-      for (let c = 0; c < 3; c++) image.data[4 * i + c] = rgb[c] * shade + (255 - rgb[c]) * shine;
+      // Bend the fine engraved lines with the relief. In full light the
+      // paper shows through, in the hollows the strokes meet.
+      const line = (x + 1.4 * y + z[i] * 1.8) % 6;
+      const ink = (line < 1.55 - light ? 0.22 : 0) + random() * 0.065;
+      const tone = 0.81 + 0.32 * light - ink;
+      const shine = 0.29 * Math.max(0, light) ** 2;
+      for (let c = 0; c < 3; c++) image.data[4 * i + c] = rgb[c] * tone + (251 - rgb[c]) * shine;
       image.data[4 * i + 3] = 255;
     }
   }
@@ -66,8 +70,8 @@ export function sphere(colour: string) {
   canvas.width = canvas.height = 64;
   const ctx = canvas.getContext("2d")!;
   const light = ctx.createRadialGradient(21, 16, 1, 31, 31, 33);
-  light.addColorStop(0, mix(colour, C.card, 0.77));
-  light.addColorStop(0.32, mix(colour, C.card, 0.27));
+  light.addColorStop(0, mix(colour, C.paper, 0.66));
+  light.addColorStop(0.32, mix(colour, C.paper, 0.25));
   light.addColorStop(0.67, colour);
   light.addColorStop(0.94, mix(colour, C.ink, 0.36));
   light.addColorStop(1, mix(colour, C.paper, 0.25));
