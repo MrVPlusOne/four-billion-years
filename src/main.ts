@@ -1,47 +1,25 @@
 import "./styles.css";
 import type { Caveat, Episode } from "./content/types";
 import { PLAN } from "./content/types";
-import { ep1 } from "./content/ep1";
-import { ep1En } from "./content/ep1-en";
-import { ep2 } from "./content/ep2";
-import { ep2En } from "./content/ep2-en";
 import { COURSE, HOME } from "./content/home";
 import { lang, setLang, tr } from "./i18n";
 import { courseMap, episodeList } from "./content/map";
-import * as assembly from "./sims/assembly";
-import * as blindspot from "./sims/blindspot";
-import * as brownian from "./sims/brownian";
-import * as diffusion from "./sims/diffusion";
-import * as drift from "./sims/drift";
-import * as freerider from "./sims/freerider";
-import * as growth from "./sims/growth";
-import * as jumping from "./sims/jumping";
-import * as landscape from "./sims/landscape";
-import * as motor from "./sims/motor";
-import * as nerve from "./sims/nerve";
-import * as oxygen from "./sims/oxygen";
-import * as pool from "./sims/pool";
-import * as threshold from "./sims/threshold";
-import * as turbine from "./sims/turbine";
 
-const EPISODES = { zh: [ep1, ep2], en: [ep1En, ep2En] };
-const SIMS: Record<string, { mount: (el: HTMLElement, data: DOMStringMap) => void }> = {
-  assembly,
-  blindspot,
-  brownian,
-  diffusion,
-  drift,
-  freerider,
-  growth,
-  jumping,
-  landscape,
-  motor,
-  nerve,
-  oxygen,
-  pool,
-  threshold,
-  turbine,
-};
+// Episodes and figures register themselves by file name, so adding one never
+// touches this file. Episode files are `ep<N>.ts` (Chinese) and `ep<N>-en.ts`
+// (English), each exporting one Episode; a figure `sims/<name>.ts` exporting
+// `mount` is used in the text as sim("<name>", …).
+const EPISODES: Record<"zh" | "en", Episode[]> = { zh: [], en: [] };
+for (const [path, mod] of Object.entries(import.meta.glob<Record<string, unknown>>("./content/ep*.ts", { eager: true }))) {
+  const ep = Object.values(mod).find((v): v is Episode => typeof v === "object" && v !== null && "acts" in v);
+  if (ep) EPISODES[path.endsWith("-en.ts") ? "en" : "zh"].push(ep);
+}
+for (const list of Object.values(EPISODES)) list.sort((a, b) => a.number - b.number);
+type Sim = { mount: (el: HTMLElement, data: DOMStringMap) => void };
+const SIMS: Record<string, Sim> = {};
+for (const [path, mod] of Object.entries(import.meta.glob<Partial<Sim>>("./sims/*.ts", { eager: true }))) {
+  if (mod.mount) SIMS[path.slice(path.lastIndexOf("/") + 1, -3)] = mod as Sim;
+}
 const CAVEAT_LABEL: Record<Caveat["kind"], [string, string]> = {
   hypothesis: ["假说", "hypothesis"],
   debated: ["有争议", "debated"],
@@ -102,7 +80,7 @@ ${langSwitch("home-lang")}
     <h1>${COURSE[l]}</h1>
     ${HOME[l].intro}
     <a class="btn btn-primary btn-big" href="#/ep/${next.number}">${done.size ? tr("接着看", "Continue") : tr("从这里开始", "Start here")}${tr("：", ": ")}${epName(next.number)} · ${next.title}</a>
-    <div class="home-meta">${HOME[l].meta}</div>
+    <div class="home-meta">${HOME[l].meta(eps.length, PLAN.length)}</div>
   </header>
   <section class="home-map">
     ${courseMap(available, done)}
