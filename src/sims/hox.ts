@@ -26,6 +26,11 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.86, 584, () => draw(), 1.48);
   const ctl = row(host);
+  const cuticle = s.ctx.createRadialGradient(-0.35, -0.46, 0.01, 0, 0, 1);
+  cuticle.addColorStop(0, "rgba(255,255,255,.56)");
+  cuticle.addColorStop(0.46, "rgba(255,255,255,.07)");
+  cuticle.addColorStop(0.91, "rgba(31,35,40,.28)");
+  cuticle.addColorStop(1, "rgba(255,255,255,.22)");
   let mode: Mode = "normal";
   // How far each change has gone, 0 → 1, eased towards its target.
   const amt = { ubx: 0, antp: 0, hox10: 0 };
@@ -132,7 +137,9 @@ export function mount(el: HTMLElement): void {
     ctx.strokeStyle = C.inkSoft;
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
-    for (const seg of thorax) for (const side of [-1, 1]) leg(ctx, seg.x, y + side * seg.ry * 0.8, side, L * 0.17, 1);
+    for (const [i, seg] of thorax.entries()) {
+      for (const side of [-1, 1]) leg(ctx, seg.x, y + side * seg.ry * 0.8, side, L * 0.17, i - 0.6);
+    }
     // Wings on T2, and on T3 the haltere that becomes a wing.
     for (const side of [-1, 1]) {
       wing(ctx, thorax[1].x + L * 0.02, y + side * L * 0.03, side, L * 0.42, L * 0.105, 0.5);
@@ -161,8 +168,8 @@ export function mount(el: HTMLElement): void {
       }
     }
     // Body segments.
-    for (const seg of [...abdomen].reverse()) ellipse(ctx, seg.x, y, seg.rx, seg.ry, seg.color);
-    for (const seg of thorax) ellipse(ctx, seg.x, y, seg.rx, seg.ry, seg.color);
+    for (const seg of [...abdomen].reverse()) ellipse(ctx, seg.x, y, seg.rx, seg.ry, seg.color, cuticle);
+    for (const seg of thorax) ellipse(ctx, seg.x, y, seg.rx, seg.ry, seg.color, cuticle);
     // Head: lab, pb and Dfd stripes, with the antenna base turning Antp-green.
     ctx.save();
     ctx.beginPath();
@@ -174,18 +181,29 @@ export function mount(el: HTMLElement): void {
     });
     ctx.fillStyle = blend(G.lab, G.Antp, an);
     ctx.fillRect(head.x - head.r, y - head.r, head.r * 0.7, 2 * head.r);
+    ctx.translate(head.x, y);
+    ctx.scale(head.r, head.r);
+    ctx.fillStyle = cuticle;
+    ctx.fillRect(-1, -1, 2, 2);
     ctx.restore();
     ctx.strokeStyle = "rgba(0,0,0,0.25)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(head.x, y, head.r, 0, Math.PI * 2);
     ctx.stroke();
-    // Eyes.
-    ctx.fillStyle = C.proton;
+    // The two faceted eyes face outwards, leaving the gene bands visible.
     for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.ellipse(head.x + head.r * 0.15, y + side * head.r * 0.72, head.r * 0.42, head.r * 0.3, 0, 0, Math.PI * 2);
-      ctx.fill();
+      const ex = head.x + head.r * 0.1;
+      const ey = y + side * head.r * 0.73;
+      ellipse(ctx, ex, ey, head.r * 0.54, head.r * 0.37, C.proton, cuticle);
+      ctx.fillStyle = C.inkSoft;
+      ctx.globalAlpha = 0.52;
+      for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
+        ctx.beginPath();
+        ctx.arc(ex + j * head.r * 0.24, ey + k * head.r * 0.16, head.r * 0.042, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
     // Antennae, fading into legs.
     for (const side of [-1, 1]) {
@@ -231,7 +249,11 @@ export function mount(el: HTMLElement): void {
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(kx, ky);
+    ctx.lineWidth = Math.max(2, len * 0.076);
+    ctx.stroke();
+    ctx.lineWidth = Math.max(1.5, len * 0.036);
     ctx.lineTo(fx, fy);
+    ctx.lineTo(fx + len * 0.13 * dir, fy + side * len * 0.015);
     ctx.stroke();
   }
 
@@ -272,6 +294,10 @@ export function mount(el: HTMLElement): void {
         ctx.beginPath();
         ctx.roundRect(x - vw * 0.42, y - 7 * shrink, vw * 0.84, 14 * shrink, 3);
         ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.55)";
+        ctx.fillRect(x - vw * 0.31, y - 4 * shrink, vw * 0.6, 2 * shrink);
+        ctx.fillStyle = "rgba(31,35,40,.21)";
+        ctx.fillRect(x - vw * 0.31, y + 3 * shrink, vw * 0.6, 2 * shrink);
       }
       ctx.fillStyle = C.inkSoft;
       if (!narrow || count > 5) ctx.fillText(name, x0 + ((start + i) / 2) * vw, y + ribLen + 16);
@@ -297,7 +323,7 @@ export function mount(el: HTMLElement): void {
   draw();
 }
 
-function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, color: string) {
+function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, color: string, cuticle: CanvasGradient) {
   ctx.fillStyle = color;
   ctx.strokeStyle = "rgba(0,0,0,0.25)";
   ctx.lineWidth = 1;
@@ -305,6 +331,12 @@ function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number
   ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(rx, ry);
+  ctx.fillStyle = cuticle;
+  ctx.fill();
+  ctx.restore();
 }
 
 function wing(ctx: CanvasRenderingContext2D, x: number, y: number, side: number, len: number, width: number, angle: number, extra = false) {
@@ -312,7 +344,7 @@ function wing(ctx: CanvasRenderingContext2D, x: number, y: number, side: number,
   ctx.translate(x, y);
   ctx.rotate(side * angle);
   ctx.scale(1, side);
-  ctx.fillStyle = extra ? blend(C.ok, C.water, 0.76) : blend(C.membrane, C.water, 0.8);
+  ctx.fillStyle = extra ? "rgba(179,221,207,.68)" : "rgba(184,214,239,.64)";
   ctx.strokeStyle = extra ? C.inkSoft : C.machine;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
