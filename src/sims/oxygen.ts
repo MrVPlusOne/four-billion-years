@@ -34,6 +34,25 @@ export function mount(el: HTMLElement): void {
     ctx.fill();
   });
   const core = mix(C.dead, C.ink, 0.22);
+  // One repeating pair of staggered rows replaces thousands of cell draws
+  // when the radius slider zooms out. Both tissues use the same spatial scale.
+  function tissue(reached: boolean) {
+    const tile = document.createElement("canvas");
+    tile.width = 48;
+    tile.height = 96;
+    const ctx = tile.getContext("2d")!;
+    ctx.fillStyle = reached ? mix(C.paper, pink, 0.32) : C.dead;
+    ctx.fillRect(0, 0, 48, 96);
+    ctx.fillStyle = core;
+    for (const [x, y] of [[24, 24], [37, 72], [-11, 72]]) {
+      if (reached) cell(ctx, x, y, 48);
+      else ctx.fillRect(x - 18, y - 18, 36, 36);
+    }
+    return s.ctx.createPattern(tile, "repeat")!;
+  }
+  const outerTissue = tissue(true);
+  const innerTissue = tissue(false);
+
   slider(ctl, {
     label: tr("球半径", "Ball radius"), min: 0.04, max: 0.8, step: 0.01, value: radius,
     fmt: (v) => `${v.toFixed(2)} ${tr("毫米", "mm")}`,
@@ -65,30 +84,18 @@ export function mount(el: HTMLElement): void {
     ctx.beginPath();
     if (flat) ctx.rect(cx - rx, cy - ry, rx * 2, ry * 2);
     else circle(ctx, cx, cy, rx);
-    ctx.fillStyle = mix(C.paper, pink, 0.32);
+    const scale = new DOMMatrix().translate(cx - r, cy - r).scale(r / 24);
+    outerTissue.setTransform(scale);
+    ctx.fillStyle = outerTissue;
     ctx.fill();
     ctx.save();
     ctx.clip();
     const inner = Math.max(0, radius - REACH_MM) * px;
     if (!flat && inner > 0) {
       circle(ctx, cx, cy, inner);
-      ctx.fillStyle = C.dead;
+      innerTissue.setTransform(scale);
+      ctx.fillStyle = innerTissue;
       ctx.fill();
-    }
-    // A cell's centre determines whether it is reached in this slice.
-    for (let iy = -Math.ceil(ry / (2 * r)); iy <= ry / (2 * r); iy++) {
-      for (let ix = -Math.ceil(rx / (2 * r)); ix <= rx / (2 * r); ix++) {
-        const x = (2 * ix + (iy % 2) * 0.55) * r;
-        const y = 2 * iy * r;
-        const d2 = x * x + y * y;
-        if (!flat && d2 > (rx + r) ** 2) continue;
-        if (!flat && d2 < inner * inner) {
-          ctx.fillStyle = core;
-          ctx.fillRect(cx + x - 0.76 * r, cy + y - 0.76 * r, 1.52 * r, 1.52 * r);
-        } else {
-          cell(ctx, cx + x, cy + y, 2 * r);
-        }
-      }
     }
     // Show the fall in oxygen supply from the surface towards the centre.
     // The distinct square cells still mark the exact boundary in the model.
