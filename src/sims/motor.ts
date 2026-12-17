@@ -1,19 +1,41 @@
 // Kinesin, slowed down. One foot stays on a binding site while the other
 // swings to the next free site. The camera follows the motor, not the cargo.
 import { C, animate, button, circle, easeInOut, label, mix, playButton, randn, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { bead, protein, sprite, vesicleRim } from "./molecular-art";
 import { tr } from "../i18n";
 
 const SITE = 34; // 8 nm on the track
 const SWING = 0.56;
 const FREE_D = 1.5; // sites² per second of animation
-const TRACK = [mix(C.machine, C.water, 0.58), mix(C.machine, C.water, 0.33)];
 const STALK = mix(C.machine, C.ink, 0.32);
-const INSIDE = mix(C.card, C.membrane, 0.08);
+// Two globular tubulin subunits per 8 nm repeat, with a small docking cleft.
+function tubulin() {
+  return sprite(112, (ctx) => {
+    for (const side of [-1, 1]) {
+      const x = side * 24;
+      const light = ctx.createRadialGradient(x - 8, -22, 5, x - 8, -10, 48);
+      light.addColorStop(0, mix(C.water, C.machine, 0.18));
+      light.addColorStop(0.45, mix(C.machine, C.water, side > 0 ? 0.45 : 0.23));
+      light.addColorStop(1, mix(C.machine, C.ink, 0.44));
+      ctx.fillStyle = light;
+      ctx.strokeStyle = STALK;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(x - 24, -44, 49, 88, [22, 16, 15, 22]);
+      ctx.fill();
+      ctx.stroke();
+    }
+  });
+}
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.77, 448, draw, 1.2);
+  const rim = vesicleRim();
+  const domain = protein(C.machine);
+  const atp = bead(C.energy);
+  const dimer = tubulin();
   const ctl = row(host);
   let single = false;
   const play = playButton(ctl, true, () => { single = false; });
@@ -85,7 +107,7 @@ export function mount(el: HTMLElement): void {
     ctx.fillStyle = C.water;
     ctx.fillRect(0, 0, w, h);
     ctx.lineCap = ctx.lineJoin = "round";
-    const trackY = h - 154;
+    const trackY = h - 160;
     const rear = w * 0.43 - SITE / 2 + steps * SITE - camera;
     const front = rear + SITE;
     const progress = easeInOut(swing);
@@ -95,75 +117,67 @@ export function mount(el: HTMLElement): void {
     const hingeY = trackY - 62;
     const cx = w * 0.43 + cargoX - camera;
     const cy = Math.max(54, trackY - 142) + 1.3 * Math.sin(elapsed * 6);
-    const cargoR = Math.min(43, (trackY - 73) * 0.32);
+    const cargoR = Math.min(49, (trackY - 78) * 0.29);
     // The two rows slide past the fixed observation window.
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(10, trackY, w - 20, 32, 6);
+    ctx.roundRect(10, trackY, w - 20, 39, 12);
     ctx.clip();
-    for (let j = 0; j < 2; j++) {
+    // Three staggered rows give a glimpse of the tube's curvature.
+    for (let j = 2; j >= 0; j--) {
       for (let k = Math.floor(-rear / SITE) - 1; k * SITE + rear < w + SITE; k++) {
-        const x = rear + (k + j * 0.5) * SITE;
-        ctx.fillStyle = TRACK[(k + steps + j) & 1];
-        ctx.beginPath();
-        ctx.roundRect(x - SITE / 2 + 0.8, trackY + j * 16, SITE - 1.6, 15, 6);
-        ctx.fill();
+        const x = rear + (k + j * 0.14) * SITE;
+        dimer(ctx, x, trackY + 8 + j * 12, SITE + 1, 18 - j * 1.5);
         if (!j) {
           ctx.fillStyle = STALK;
-          ctx.fillRect(x - 4, trackY + 1, 8, 2);
+          ctx.fillRect(x - 3.5, trackY + 1, 7, 2.5);
         }
       }
     }
     ctx.restore();
     // Two coiled strands and their diverging linkers.
     for (const side of [-1, 1]) {
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 5;
       ctx.strokeStyle = side === 1 ? STALK : C.machine;
       ctx.beginPath();
       ctx.moveTo(side === 1 ? front : movingX, (side === 1 ? trackY : movingY) - 9);
       ctx.quadraticCurveTo(hingeX + side * 11, hingeY + 25, hingeX, hingeY);
-      ctx.bezierCurveTo(hingeX + side * 14, hingeY - 14, cx - side * 13, cy + cargoR + 9, cx, cy + cargoR);
+      for (let i = 1; i <= 4; i++) {
+        const t = i / 4;
+        const mx = hingeX + (cx - hingeX) * (t - 0.125);
+        const my = hingeY + (cy + cargoR - hingeY) * (t - 0.125);
+        ctx.quadraticCurveTo(mx + (i % 2 ? side : -side) * 10, my,
+          hingeX + (cx - hingeX) * t, hingeY + (cy + cargoR - hingeY) * t);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = C.card + "73";
+      ctx.lineWidth = 1.25;
       ctx.stroke();
     }
     for (let i = 0; i < 2; i++) {
       const x = i === 0 ? movingX : front;
       const y = (i === 0 ? movingY : trackY) - 11;
       const a = (steps + i) % 2 === 0;
-      ctx.fillStyle = a ? STALK : C.machine;
-      ctx.beginPath();
-      ctx.ellipse(x, y, 14, 11, -0.1, 0, 2 * Math.PI);
-      ctx.fill();
       if (i === 1 && swing >= 0) {
-        ctx.strokeStyle = C.energy;
-        ctx.lineWidth = 3;
-        ctx.stroke();
+        ctx.fillStyle = C.energy;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 17, 13, 0, 0, 2 * Math.PI);
+        ctx.fill();
       }
-      label(ctx, a ? "A" : "B", x, y, { align: "center", color: C.card, weight: 700, halo: false });
+      domain(ctx, x, y, 32, 25);
+      label(ctx, a ? "A" : "B", x, y, { align: "center", color: C.card, weight: 700, halo: STALK });
     }
     // Cargo membrane, with folded proteins inside.
-    ctx.fillStyle = INSIDE;
-    ctx.strokeStyle = C.membrane;
-    ctx.lineWidth = 4;
+    const lag = (cargoX - steps * SITE) / SITE;
+    ctx.fillStyle = C.card;
     circle(ctx, cx, cy, cargoR);
     ctx.fill();
-    ctx.stroke();
-    ctx.lineWidth = 1.5;
-    circle(ctx, cx, cy, cargoR - 5);
-    ctx.stroke();
-    for (let i = 0; i < 6; i++) {
-      const a = i * 2.4;
-      const d = Math.sqrt(i) * cargoR * 0.28;
-      ctx.save();
-      ctx.translate(cx + Math.cos(a) * d, cy + Math.sin(a) * d);
-      ctx.rotate(a);
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = i % 2 ? STALK : C.machine;
-      ctx.beginPath();
-      ctx.moveTo(-5, -1);
-      ctx.bezierCurveTo(-2, -11, 4, 10, 6, -2);
-      ctx.stroke();
-      ctx.restore();
+    for (let i = 0; i < 7; i++) {
+      const a = i * 2.4 + 0.16 * lag;
+      const d = Math.sqrt(i) * cargoR * 0.27;
+      domain(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d, cargoR * 0.38, cargoR * 0.34);
     }
+    rim(ctx, cx, cy, cargoR * 2);
     label(ctx, tr("货物", "Cargo"), cx + cargoR + 10, cy - 10, { weight: 600, halo: false });
     label(ctx, tr("马达蛋白", "Motor"), hingeX - 26, hingeY + 4, { align: "right", halo: false });
     ctx.strokeStyle = STALK;
@@ -172,23 +186,22 @@ export function mount(el: HTMLElement): void {
     ctx.moveTo(hingeX - 20, hingeY + 4);
     ctx.lineTo(hingeX - 5, hingeY + 4);
     ctx.stroke();
-    label(ctx, tr("微管轨道", "Microtubule"), 12, trackY + 47, { halo: false });
-    label(ctx, tr("相邻落脚点相距 8 纳米", "8 nm between sites"), w - 12, trackY + 47, { align: "right", halo: false });
+    label(ctx, tr("微管轨道", "Microtubule"), 12, trackY + 54, { halo: false });
+    label(ctx, tr("相邻落脚点相距 8 纳米", "8 nm between sites"), w - 12, trackY + 54, { align: "right", halo: false });
     if (swing < 0) {
       const f = Math.min(1, waiting / Math.min(duration, 0.55));
       const x = front + (Math.min(96, w * 0.25) + Math.sin(elapsed * 9) * 8) * f;
       const y = trackY - 12 - (55 + Math.cos(elapsed * 13) * 9) * f;
-      ctx.fillStyle = C.energy;
-      circle(ctx, x, y, 7);
-      ctx.fill();
+      atp(ctx, x, y, 16);
       label(ctx, "ATP", x + 11, y - 10, { weight: 700, halo: C.water });
     }
     drawStrip(ctx, w, h - 91);
-    const status = swing < 0 ? tr("等 ATP", "Waiting for ATP") : tr("后脚向前迈", "Back foot swings forward");
+    const letter = steps % 2 ? "B" : "A";
+    const status = swing < 0 ? tr("等 ATP", "Waiting for ATP") : tr(`${letter} 脚向前迈`, `Foot ${letter} swings forward`);
     label(ctx, status, 13, 18, { weight: 600, halo: false });
     const summary = tr(
-      `走了 <b>${steps}</b> 步，用掉 <b>${steps + Number(swing >= 0)}</b> 个 ATP。真实马达每秒约走 100 步，一天约 69 毫米。`,
-      `<b>${steps}</b> ${steps === 1 ? "step" : "steps"} · <b>${steps + Number(swing >= 0)}</b> ATP used. A real motor takes about 100 steps a second, or 69 mm a day.`,
+      `${status} · 走了 <b>${steps}</b> 步，用掉 <b>${steps + Number(swing >= 0)}</b> 个 ATP。真实马达每秒约走 100 步，一天约 69 毫米。`,
+      `${status} · <b>${steps}</b> ${steps === 1 ? "step" : "steps"} · <b>${steps + Number(swing >= 0)}</b> ATP used. A real motor takes about 100 steps a second, or 69 mm a day.`,
     );
     if (summary !== last) out.innerHTML = last = summary;
   }

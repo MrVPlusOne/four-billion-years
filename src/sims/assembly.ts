@@ -1,6 +1,7 @@
 // Lipids keep their actual simulated shape, even in the hand-placed vesicle.
 // One stroke follows each chain of oily beads, with a round head at the end.
-import { C, animate, button, circle, legend, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
+import { C, animate, button, circle, legend, playButton, readout, row, segmented, slider, stage } from "./lib";
+import { bead } from "./molecular-art";
 import { tr } from "../i18n";
 import { AssemblyMode, assembledFraction, makeVesicle, makeWorld, scatterMolecule, step } from "./assembly-model";
 
@@ -20,7 +21,8 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   const out = readout(host);
   let poke: { x: number; y: number; t: number } | null = null;
   let last = "";
-  const oilEdge = mix(C.energy, C.ink, 0.26);
+  const oil = bead(C.energy);
+  const head = bead(C.membrane);
   const oilKey = [{ color: C.energy, label: tr("油分子", "Oil molecules") }];
   const lipidKey = [
     { color: C.membrane, label: tr("亲水的头", "Water-loving head") },
@@ -114,15 +116,9 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
       ctx.lineWidth = rad * 1.55;
       ctx.stroke();
     }
-    ctx.fillStyle = per === 1 ? C.energy : C.membrane;
-    const radius = per === 1 ? rad : rad * 1.12;
-    ctx.strokeStyle = per === 1 ? oilEdge : C.water;
-    ctx.lineWidth = Math.min(1, radius * 0.24);
-    for (let i = 0; i < x.length; i += per) {
-      circle(ctx, x[i] * sc, y[i] * sc, radius);
-      ctx.fill();
-      ctx.stroke();
-    }
+    const paint = per === 1 ? oil : head;
+    const size = rad * (per === 1 ? 2.06 : 2.45);
+    for (let i = 0; i < x.length; i += per) paint(ctx, x[i] * sc, y[i] * sc, size);
     if (poke && poke.t < 0.6) {
       ctx.strokeStyle = C.inkSoft;
       ctx.globalAlpha = 1 - poke.t / 0.6;

@@ -5,8 +5,9 @@
 // and how close it is to splitting (the arc round it); a split sends a
 // daughter flying to burst another bubble.
 
-import { C, NARROW, animate, button, circle, easeInOut, label, legend, mix, playButton, readout, row, segmented, stage } from "./lib";
+import { C, NARROW, animate, button, easeInOut, label, legend, mix, playButton, readout, row, segmented, stage } from "./lib";
 import { populationHistory } from "./population-history";
+import { bead, vesicleRim } from "./molecular-art";
 import { tr } from "../i18n";
 import { BAGS, FreeRiderWorld, Kind, SOUP_SIZE, Split, bagStep, generation, helperShare, makeFreeRider, meanRate, totalHelperShare, SPLIT_AT } from "./freerider-model";
 
@@ -26,6 +27,8 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.74, 550, draw, 1.43);
+  const helper = bead(GREEN);
+  const rim = vesicleRim();
   const ctl = row(host);
   const play = playButton(ctl);
   button(ctl, "↺", () => reset()).setAttribute("aria-label", tr("重来", "Restart"));
@@ -207,7 +210,16 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
       }
       const x = ax + (bx - ax) * k;
       const y = ay + (by - ay) * k - 44 * k * (1 - k);
-      drawBubble(ctx, x, y, radius(f.members.length) * 0.8, f.members, helperShare(f.members), f.parent);
+      // The daughter narrows along its line of travel before rounding out.
+      const stretch = 1 + 0.28 * Math.sin(Math.PI * k);
+      ctx.save();
+      ctx.translate(x, y);
+      const direction = Math.atan2(by - ay, bx - ax);
+      ctx.rotate(direction);
+      ctx.scale(stretch, 1 / stretch);
+      ctx.rotate(-direction);
+      drawBubble(ctx, 0, 0, radius(f.members.length) * (0.78 + 0.22 * k), f.members, helperShare(f.members), f.victim);
+      ctx.restore();
     }
   }
 
@@ -216,9 +228,7 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     ctx.beginPath();
     ctx.arc(cx, cy, rad, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = C.membrane;
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    rim(ctx, cx, cy, 2 * rad);
     const n = members.length;
     members.forEach((k, i) => {
       // Keep the members still so that a new arrival is easy to spot.
@@ -246,13 +256,11 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   }
 
   function dot(ctx: CanvasRenderingContext2D, x: number, y: number, k: Kind, radius = 3.5) {
-    ctx.fillStyle = k ? GREEN : RED;
-    if (k) circle(ctx, x, y, radius);
-    else {
-      ctx.beginPath();
-      ctx.rect(x - radius, y - radius, 2 * radius, 2 * radius);
-    }
-    ctx.fill();
+    if (k) return helper(ctx, x, y, radius * 2.2);
+    ctx.fillStyle = RED;
+    ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
+    ctx.fillStyle = C.card + "78";
+    ctx.fillRect(x - radius * 0.72, y - radius * 0.72, radius, radius * 0.4);
   }
 
   let acc = 0;

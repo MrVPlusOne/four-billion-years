@@ -1,18 +1,69 @@
 // ATP synthase. Derive every view from one position, measured in proton
 // steps. Eight steps turn the rotor once and drive three catalytic sites.
-import { C, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, slider, stage } from "./lib";
+import { C, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { bead, protein, sprite } from "./molecular-art";
 import { tr } from "../i18n";
 
 const SITES = 8;
 const TAU = 2 * Math.PI;
 const DARK = mix(C.machine, C.ink, 0.38);
 const LIGHT = mix(C.machine, C.card, 0.5);
-const TAIL = mix(C.energy, C.card, 0.27);
+// A repeated pair of phospholipids. A second, recessed row gives the
+// bilayer thickness without competing with protons at the surface.
+function lipidPair() {
+  const head = bead(C.membrane);
+  return sprite(96, (ctx) => {
+    ctx.scale(3.8, 1);
+    ctx.fillStyle = mix(C.paper, C.energy, 0.27);
+    ctx.fillRect(-13, -37, 26, 74);
+    for (const dir of [-1, 1]) {
+      ctx.strokeStyle = mix(C.energy, C.paper, 0.2);
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (const dx of [-5, 5]) {
+        ctx.moveTo(dx, dir * 33);
+        ctx.lineTo(dx + 1, dir * 18);
+        ctx.lineTo(dx - 2, dir * 12);
+        ctx.lineTo(dx + 1, dir * 3);
+      }
+      ctx.stroke();
+      head(ctx, 0, dir * 39, 21, 21);
+    }
+  });
+}
+
+function rotorSite(tone: number) {
+  const tint = (v: number) => mix(C.machine, tone + v > 0 ? C.card : C.ink, Math.abs(tone + v));
+  return sprite(116, (ctx) => {
+    const shade = ctx.createLinearGradient(-48, 0, 45, 0);
+    shade.addColorStop(0, tint(-0.25));
+    shade.addColorStop(0.36, tint(0.42));
+    shade.addColorStop(1, tint(-0.35));
+    ctx.fillStyle = shade;
+    ctx.strokeStyle = C.water;
+    ctx.lineWidth = 3;
+    const body = new Path2D("M-43-30 Q-46-47-16-45 Q28-51 40-38 Q49-20 40-5 L44 31 Q46 48 19 45 Q-37 51-42 36 L-38 10 Z");
+    ctx.fill(body);
+    ctx.stroke(body);
+    ctx.strokeStyle = C.ink + "40";
+    ctx.lineWidth = 3;
+    ctx.stroke(new Path2D("M-39 5Q4 16 40 5 M-40 14Q4 25 42 14 M-41 23Q2 34 42 23"));
+  });
+}
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.76, 510, draw, 1.28);
+  const proton = bead(C.proton);
+  const energy = bead(C.energy);
+  const lipid = lipidPair();
+  const darkSite = rotorSite(-0.32);
+  const frontSite = rotorSite(0);
+  const backSite = rotorSite(0.38);
+  const lobe = protein(C.machine);
+  const activeLobe = protein(C.energy);
+  const neighbour = protein(C.line);
   const ctl = row(host);
   let gradient = 0.7;
   let position = 0;
@@ -32,7 +83,7 @@ export function mount(el: HTMLElement): void {
     draw();
   }).setAttribute("aria-label", tr("重来", "Restart"));
   slider(ctl, {
-    label: tr("质子落差", "Proton gap"), min: 0, max: 1, step: 0.05, value: gradient,
+    label: tr("质子落差", "H⁺ gradient"), min: 0, max: 1, step: 0.05, value: gradient,
     fmt: (v) => v === 0 ? tr("没有", "none") : v < 0.4 ? tr("小", "small") : v < 0.75 ? tr("中", "medium") : tr("大", "large"),
     onInput: (v) => {
       gradient = v;
@@ -65,15 +116,11 @@ export function mount(el: HTMLElement): void {
 
     // Equal-sized bands make the zero-gradient state directly comparable.
     const dots = (count: number, y: number) => {
-      ctx.fillStyle = C.proton;
-      ctx.beginPath();
       for (let i = 0; i < count; i++) {
         const x = 16 + (w - 32) * ((0.618034 * i + 0.18) % 1) + 2.5 * Math.sin(position * 2.1 + i);
         const py = y + ((i * 7) % 5) * 8 + 2.5 * Math.cos(position * 2.7 + i * 4);
-        ctx.moveTo(x + 3.4, py);
-        ctx.arc(x, py, 3.4, 0, TAU);
+        proton(ctx, x, py, 8);
       }
-      ctx.fill();
     };
     dots(8 + Math.round(64 * gradient), 40);
     dots(8, h - 73);
@@ -84,21 +131,11 @@ export function mount(el: HTMLElement): void {
     // Lipid tails face each other. The fixed housing bridges the two halves.
     for (let x = 15; x <= w - 14; x += 10) {
       if (x > cx - rx - 15 && x < inlet + 16) continue;
-      ctx.strokeStyle = TAIL;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      for (const side of [-1, 1]) {
-        for (const dx of [-1.6, 1.6]) {
-          ctx.moveTo(x + dx, mid + side * 14);
-          ctx.lineTo(x + dx + 1, mid + side * 2);
-        }
-      }
-      ctx.stroke();
-      ctx.fillStyle = C.membrane;
-      circle(ctx, x, top + 3, 3.8);
-      ctx.fill();
-      circle(ctx, x, bottom - 3, 3.8);
-      ctx.fill();
+      const wave = 1.6 * Math.sin(0.075 * x);
+      ctx.globalAlpha = 0.43;
+      lipid(ctx, x + 4, mid + wave - 3, 10, 38);
+      ctx.globalAlpha = 1;
+      lipid(ctx, x, mid + wave, 10, 38);
     }
     label(ctx, tr("膜", "Membrane"), w - 12, top - 15, { align: "right", halo: C.water });
     ctx.strokeStyle = LIGHT;
@@ -107,10 +144,10 @@ export function mount(el: HTMLElement): void {
     ctx.moveTo(inlet + 4, mid);
     ctx.bezierCurveTo(inlet + 5, headY - 39, inlet + 3, headY - 24, cx + r * 0.6, headY - 22);
     ctx.stroke();
-    ctx.fillStyle = LIGHT;
-    ctx.beginPath();
-    ctx.roundRect(inlet - 12, top - 11, 29, 58, 10);
-    ctx.fill();
+    ctx.strokeStyle = C.card + "b0";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    backSite(ctx, inlet + 3, mid, 36, 68);
     if (gradient) {
       arrow(ctx, inlet + 3, top - 26, inlet + 3, top - 2, C.proton);
       arrow(ctx, inlet + 3, bottom + 1, inlet + 3, bottom + 25, C.proton);
@@ -131,37 +168,24 @@ export function mount(el: HTMLElement): void {
         const x = cx + Math.cos(a) * rx;
         const y = mid + depth * 15;
         const rw = rx * 0.21;
-        ctx.fillStyle = i === 0 ? DARK : front ? C.machine : LIGHT;
-        ctx.strokeStyle = C.water;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(x - rw, y - 22, rw * 2, 44, 8);
-        ctx.fill();
-        ctx.stroke();
+        const site = i === 0 ? darkSite : front ? frontSite : backSite;
+        site(ctx, x, y, 2.55 * rw, 49);
         ctx.fillStyle = C.card;
         if (i === 0) ctx.fillRect(x - rw + 3, y + 10, 2 * rw - 6, 2);
         const age = (n + i) % SITES;
         const loaded = age === 0 ? phase >= 0.43 : age <= n;
         circle(ctx, x, y - 7, 5.3);
         ctx.fill();
-        if (loaded) {
-          ctx.fillStyle = C.proton;
-          circle(ctx, x, y - 7, 4);
-          ctx.fill();
-        }
+        if (loaded) proton(ctx, x, y - 7, 9);
       }
     }
     if (gradient && phase < 0.43) {
       const t = easeInOut(phase / 0.43);
-      ctx.fillStyle = C.proton;
-      circle(ctx, inlet + 3 - t * 20, mid - 7 - (mid - 72) * (1 - t), 4.3);
-      ctx.fill();
+      proton(ctx, inlet + 3 - t * 20, mid - 7 - (mid - 72) * (1 - t), 10);
     }
     if (gradient && n >= SITES && phase < 0.72) {
       const t = easeInOut(phase / 0.72);
-      ctx.fillStyle = C.proton;
-      circle(ctx, inlet - 14 + t * 36, mid - 7 + t * 66, 4.3);
-      ctx.fill();
+      proton(ctx, inlet - 14 + t * 36, mid - 7 + t * 66, 10);
     }
     label(ctx, tr("转子", "Rotor"), cx - rx, top - 34, { align: "center", weight: 600, halo: C.water });
     label(ctx, tr("转轴", "Shaft"), cx - 14, (bottom + headY) / 2 + 2, { align: "right", halo: C.water });
@@ -176,33 +200,32 @@ export function mount(el: HTMLElement): void {
     for (let i = 0; i < 6; i++) {
       const a = i * TAU / 6 - Math.PI / 2;
       const active = i % 2 === 0;
-      ctx.fillStyle = active ? (flash === i / 2 ? C.energy : C.machine) : C.line;
-      circle(ctx, bx + Math.cos(a) * r * 0.61, by + Math.sin(a) * r * 0.61, 0.33 * r);
-      ctx.fill();
-      if (!active) continue;
-      ctx.strokeStyle = C.water;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(cx + Math.cos(a) * r * 0.72, headY, r * 0.4, r * 0.68, 0, 0, TAU);
-      ctx.fill();
-      ctx.stroke();
+      const drawDomain = !active ? neighbour : flash === i / 2 ? activeLobe : lobe;
+      drawDomain(ctx, bx + Math.cos(a) * r * 0.61, by + Math.sin(a) * r * 0.61, r * 0.74);
+      if (active) drawDomain(ctx, cx + Math.cos(a) * r * 0.76, headY, r * 0.82, r * 1.45);
     }
-    arrow(ctx, bx, by, bx + Math.sin(angle) * r * 0.56, by - Math.cos(angle) * r * 0.56, DARK, 2.5);
+    // The moving pointer in the end view is attached to the central shaft.
+    circle(ctx, bx, by, r * 0.28);
+    ctx.fillStyle = C.card;
+    ctx.fill();
+    arrow(ctx, bx, by, bx + Math.sin(angle) * r * 0.56, by - Math.cos(angle) * r * 0.56, C.ink, 2.5);
     label(ctx, tr("从下方看", "From below"), bx, by - r - 19, { align: "center", halo: C.water });
     label(ctx, tr("固定的头部", "Fixed head"), cx, headY + 0.7 * r + 16, { align: "center", halo: C.water });
     if (atp > 0 && made < 0.85 && gradient) {
       const t = easeInOut(made / 0.85);
-      const x = cx - (0.7 + t) * r;
-      const y = headY + t * r * 0.84;
-      ctx.fillStyle = C.energy;
-      circle(ctx, x, y, 7);
-      ctx.fill();
+      const direction = atp % 3 === 1 ? 1 : -1;
+      const x = cx + direction * ((atp % 3 === 0 ? 0.2 : 0.7) + t) * r;
+      const y = headY + t * r * 0.57;
+      energy(ctx, x, y, 17);
       label(ctx, "ATP", x, y - 17, { weight: 700, align: "center", halo: C.water });
     }
-    const summary = gradient
-      ? tr(`转子走过 <b>${n % SITES}/8</b> 圈 · 已转满 <b>${Math.floor(n / SITES)}</b> 圈 · 共合成 <b>${atp}</b> 个 ATP。`,
-        `<b>${n}</b> proton steps · <b>${Math.floor(n / SITES)}</b> full turns + <b>${n % SITES}/8</b> · <b>${atp}</b> ATP made`)
-      : tr("两边质子一样多，转子停下来，也就不再合成 ATP。", "With equal numbers of protons on both sides, the rotor stops making ATP.");
+    const cycle = Math.ceil(n / SITES);
+    const summary = !gradient
+      ? tr("两边质子一样多，转子停下来，也就不再合成 ATP。", "With equal numbers of protons on both sides, the rotor stops making ATP.")
+      : n === 0
+        ? tr("每进来一个质子，转子就转 <b>1/8</b> 圈。", "Each proton turns the rotor <b>⅛</b> of a turn.")
+        : tr(`第 <b>${cycle}</b> 圈`, `Turn <b>${cycle}</b>`) + " · " + stepText((n - 1) % SITES + 1, SITES)
+          + tr(` · 共合成 <b>${atp}</b> 个 ATP。`, ` · <b>${atp}</b> ATP made`);
     if (summary !== last) out.innerHTML = last = summary;
   }
 
