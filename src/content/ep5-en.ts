@@ -3,116 +3,192 @@ import { markup } from "./markup";
 
 const { bet, sim, story, t } = markup("en");
 
+const RNASE = (w = "ribonuclease") => t(w, "An enzyme that cuts long strands of RNA into shorter pieces.");
+const AMINO = (w = "amino acids") => t(w, "The 20 building blocks of proteins. They share the same backbone, while each has a different side chain.");
+const SIDECHAIN = (w = "side chain") => t(w, "The small chemical branch sticking off an amino acid's backbone. It decides whether that link is water-loving, oily, charged or bulky.");
+const HYDROPHOBIC = (w = "hydrophobic") => t(w, "Water-fearing, like oil. In water, hydrophobic parts get pushed together, just like the oil droplets in episode 2.");
+const ENZYME = (w = "enzyme") => t(w, "A catalyst that speeds up a chemical reaction in a cell. Almost all enzymes are folded proteins.");
+const PRION = (w = "prion") => t(w, "An infectious agent made only of misfolded protein. It carries no DNA or RNA; it spreads by templating its shape onto normal copies.");
+
 export const ep5En: Episode = {
-  number: 5, title: "Proteins", subtitle: "A string that folds into a machine", minutes: 45,
+  number: 5,
+  title: "Proteins",
+  subtitle: "A string that folds into a machine",
+  minutes: 45,
+
   opening: {
     title: "Take the scissors apart",
     html: `
-<p>At the end of Information a ribosome had just let go of a chain. Somehow a string like that has to become a piece of the turbine from episode 3. Where does it get the bends? There's a lovely way to ask. Take a working machine to pieces, leave the string intact, and take your hands away.</p>
-<p>Christian Anfinsen's group chose a tiny pair of scissors called ${t("ribonuclease", "An enzyme that cuts long molecules of RNA into shorter pieces.")}. Its 124 amino acids wind around one another, held together in part by four little cross-links between sulphur atoms. The researchers undid those links and disrupted the weaker attractions that held the folded chain in shape. The amino acids were still in order. The scissors couldn't cut RNA any more.</p>
-${bet("rnase-return", "Back in a suitable watery solution, with no spare parts or pattern to copy, what becomes of the scissors?", [
-  { label: "Scrap for good", reply: "A boiled egg never does go raw again. These little scissors have a different ending." },
-  { label: "A heap of folds, a lucky few that cut", reply: "There's a good case for that. The eight loose ends of the cross-links alone have 105 ways to pair up." },
-  { label: "The batch recovers almost all its cutting power", reply: "You called it. It cut real RNA again." },
-], `<p>Under the right conditions, nearly all the original enzyme activity returned. Cutting RNA is a demanding test of a fold. The parts that do the cutting have to come together in just the right place.</p>
-${sim("ribonuclease", "Find positions 12, 41 and 119. Far apart along the chain, their side chains meet around the pocket where RNA is cut. Each stretch keeps its colour from the unfolded sketch to the measured fold (PDB 7RSA).")}`)}
-<p>Try pairing up the eight sulphur atoms on paper. The first has seven possible partners. Once you've chosen its partner, the next loose end has five choices, the next three, the last just one. That's 105 possible sets of fastenings. A blind draw would get the complete set right about one time in a hundred. Nobody sat in that tube picking out the good scissors. What survived the dismantling that could bring so much cutting power back?</p>`,
+<p>At the end of episode 4, the ribosome had just let go of a long chain of ${AMINO()}. It is only a one-dimensional string of beads. Yet the proton turbine in episode 3 has a spinning shaft and precision notches, and every working part in a cell has a specific three-dimensional shape. How does a floppy string know where to bend so it becomes a working machine?</p>
+<p>There is a direct way to test it: take a working little machine, unfold it back into a limp string, and then let go to see whether it can put itself back together.</p>
+<p>In the late 1950s and early 1960s, the American biochemist Christian Anfinsen and his colleagues ran that experiment. They picked a tiny pair of molecular scissors called ${RNASE()}, an ${ENZYME()} that cuts RNA. Its chain is 124 ${AMINO()} long, looped back on itself and pinned in shape by four little cross-links between sulphur-containing ${SIDECHAIN("side chains")}.</p>
+<p>In a test tube, Anfinsen added chemicals that undid all four sulphur fastenings and broke every weaker attraction holding the fold together. The scissors uncoiled into a tangled string and could no longer cut RNA. Only one thing was left untouched: the order of the ${AMINO()} along the chain.</p>
+${bet(
+  "rnase-return",
+  "Wash those chemicals away and leave the chains in a gentle watery solution. There is no cell, no helper, and no folded copy to imitate. What happens?",
+  [
+    { label: "Scrap for good", reply: "A boiled egg really never does unboil. These little scissors have a different ending." },
+    { label: "A heap of folds, with only a lucky few that cut", reply: "A very sensible guess: the eight loose sulphur ends alone can pair up in 105 ways, so blind luck would get all four right less than one time in a hundred." },
+    { label: "The batch recovers almost all its cutting power", reply: "You called it. The tube could cut RNA again." },
+  ],
+  `<p>Almost all of its cutting power came back. In the right watery solution, the unfolded chains refolded on their own and went straight back to cutting RNA.</p>
+<p>That is a demanding test. A random crumpled ball will not cut RNA. The ${SIDECHAIN("side chains")} that do the cutting sit far apart along the chain and have to land right beside one another around a single pocket.</p>
+${sim("ribonuclease", "Find positions 12, 41 and 119. Far apart along the unfolded chain, their side chains meet around the active pocket once folded. Each stretch keeps its colour from the unfolded sketch to the measured structure (PDB 7RSA).")}`,
+)}
+<p>A quick bit of arithmetic shows how striking this is. The chain has eight sulphur ends that must pair up into four cross-links. The first end has 7 possible partners; once that pair is closed, the next loose end has 5 choices, then 3, then 1. That is 7 × 5 × 3 × 1 = 105 ways to fasten them. Paired at random, fewer than one molecule in a hundred would get all four links right.</p>
+<p>Nobody sat in that test tube sorting good scissors from bad, and there was no blueprint to follow. The only thing that survived the dismantling was the order of the ${AMINO()}. That means <strong>all the information needed for the three-dimensional shape is already written into the one-dimensional sequence.</strong></p>
+<p>Which immediately raises a harder puzzle. A chain has no eyes and no plan. Out of a staggering number of possible ways to bend, how does it find the right one so fast?</p>`,
   },
+
   acts: [
     {
       title: "Water gets a vote",
       html: `
-<p>Give a chain a hundred joints and allow each joint just three angles. Three joints give 27 shapes, ten give nearly sixty thousand, a hundred give about 5 × 10<sup>47</sup>. If you could try a trillion shapes every second and had started when the universe began, you'd scarcely have scratched the list.</p>
-${bet("fold-clock", "In actual water, how long might a quick-folding small protein take?", [
-  { label: "Microseconds to milliseconds", reply: "You called it. It could fold many times before you finished a blink." },
-  { label: "About overnight", reply: "Some steps really are slow. A quick little chain could finish before you finished choosing this answer." },
-  { label: "It has to wait for the cell to set every joint", reply: "Some chains need helpers. But there wasn't even a cell in that tube of scissors." },
-], `<p>Some small proteins fold in microseconds or milliseconds. Others take seconds or longer. The physicist Cyrus Levinthal pointed out the puzzle: even the slow ones haven't got anything like the time they'd need to try every shape in turn.</p>`)}
-<p>Remember shaking drops of oil into water in A Boiling Soup? They gathered together again. Amino acids share a backbone, but the little branches sticking out sideways have different chemistries. Some get on well with water; others are oily. Suppose two oily patches collide. That buries a bit of surface that had been exposed to water, and the chain tends to spend a little longer bent that way. A bend that puts two atoms in exactly the same place doesn't get a moment's grace.</p>
-${sim("folding-chain", "Solid lines link successive beads. A dash appears when two oily beads come together across the fold. Press Play and follow one dash, then try “No preference”. The sequence and the jostling stay the same.")}
-<p>Keep your eye on a dash. Sometimes it holds while a second contact forms beside it. Sometimes two hard-won contacts fall apart. Stretch out the chain a few times: can you catch it taking exactly the same route twice? A real chain also has electric charges, hydrogen bonds and pieces of very different sizes. Our little chain has no single right answer, yet it can make a compact shape without exhausting its options.</p>
-<p>In episode 1, whole populations climbed a landscape over generations. Here we have one chain. Draw the forms it occupies most readily lower down, and you get a landscape with a wide, bumpy rim and many routes downhill, rather like the inside of a battered funnel. <strong>Heat supplies the bends to try; the chemistry of the chain and the water makes some bends last.</strong> What can a bend save you in the way of time?</p>`,
+<p>First, see how hopeless blind trial and error would be. Imagine a chain with just 100 joints, where each joint has only 3 possible angles. Three joints give 27 shapes, ten give nearly 60,000, and a hundred give 3<sup>100</sup>, or roughly 5 × 10<sup>47</sup> shapes.</p>
+<p>Even if the chain could try a trillion shapes every second and had started at the Big Bang, it would barely have dented the list by today.</p>
+${bet(
+  "fold-clock",
+  "In real water, how long does a quick-folding small protein actually take to find its working shape?",
+  [
+    { label: "Microseconds to milliseconds", reply: "You called it. It can finish folding many times over before you finish a single blink." },
+    { label: "About overnight", reply: "Some large proteins really do take their time, but a quick little chain finishes before you finish clicking this option." },
+    { label: "It has to wait for the cell to bend every joint", reply: "Some complex proteins do need helpers inside a cell, but there wasn't even a cell in Anfinsen's test tube." },
+  ],
+  `<p>Microseconds to milliseconds. Even slower proteins usually finish in seconds. In 1969, the physicist Cyrus Levinthal pointed out the paradox: proteins fold far too fast to be trying out every possible shape one by one.</p>`,
+)}
+<p>A chain doesn't search every shape because it doesn't have to guess blindly. The secret comes straight out of episode 2: <strong>oil and water.</strong></p>
+<p>In episode 2 we saw that water molecules jostle oil droplets together, a pull called the ${HYDROPHOBIC()} effect. The 20 ${AMINO()} all share the same backbone, but their ${SIDECHAIN("side chains")} have very different chemical tastes: some get along happily with water, while others are oily and water-shy.</p>
+<p>In the boiling soup of a cell, water molecules batter the chain nonstop, bending it every which way. Whenever two oily ${SIDECHAIN("side chains")} happen to bump together, they hide a patch of oily surface from the water. The surrounding water molecules become freer, so that bend is steadier and lasts a little longer. By contrast, a bend that forces two atoms into the same spot doesn't survive for an instant.</p>
+${sim("folding-chain", "A simplified 2D toy chain. Solid lines are the backbone; dashed lines appear when oily beads far apart along the chain meet. Press Play and watch how long a dash lasts, then switch to “No preference”: the bead order and jostling stay the same.")}
+<p>Play with it for a moment and two things stand out. First, folding isn't a neat march straight to the answer: two hard-won dashed contacts can still get knocked apart by water and form again. Second, stretch the chain and run it twice and it takes a different route each time, yet with the oily preference turned on it collapses into a compact ball without ever trying all its options.</p>
+<p>A real protein chain also has positive and negative charges, hydrogen bonds and ${SIDECHAIN("side chains")} of very different sizes. Those extra rules are far stricter than our toy chain's, so instead of any old compact lump, they pin down one precise shape.</p>
+<p>Remember the fitness landscape from episode 1? There, whole populations climbed uphill over many generations. Here, one single chain slides downhill: the steadier a shape is, the lower we draw it. The landscape isn't a flat golf course with one tiny hole you could only stumble into by luck. It is shaped like a wide, bumpy funnel: from almost anywhere around the rim, many sloping paths lead down to the same bottom.</p>
+<p><strong>Heat supplies the random bends; the chemistry of water and side chains decides which bends stick.</strong></p>
+<p>Why go to all this trouble to lock in one exact three-dimensional shape? Next, see what a folded shape does to an impossibly slow chemical reaction.</p>`,
     },
     {
       title: "Without an enzyme",
       html: `
-<p>A sheet of paper will burn in air. Yet there it sat on your desk all night, in intimate contact with oxygen. A reaction can have a perfectly good destination and still struggle to get started. Old bonds must loosen before new ones can take hold. Heat occasionally throws molecules into just the right strained arrangement, but the more energy it takes, the rarer that throw.</p>
-<p>On the way to making one of the building blocks of RNA, cells take carbon dioxide off a small molecule. Anna Radzicka and Richard Wolfenden asked what seems an admirably patient question: how long would chemistry take to do that job in water without an enzyme?</p>
-${bet("enzyme-clock", "In neutral water at room temperature, how long for half the molecules in their uncatalysed comparison to react?", [
-  { label: "The time it takes to brew tea", reply: "Many reactions in water do zip along. This one has an exceptionally awkward first move." },
-  { label: "A century or so", reply: "You've given it a lifetime. Nearly six more zeros to go." },
-  { label: "About 78 million years", reply: "You called it. A tube set aside late in the age of dinosaurs would be roughly halfway there today." },
-], `<p>About 78 million years. The researchers timed the loss of carbon dioxide from orotic acid in hotter water, then extrapolated to room temperature. The cell's enzyme removes carbon dioxide from a related molecule and does one round of that chemistry in tens of milliseconds. Their estimate for the rate enhancement was about 10<sup>17</sup>-fold.</p>`)}
-<p>Picture reactants in one valley and products in another. The pass between them is that strained arrangement, when a bond is partway to breaking. In a folded protein, side chains dozens of letters apart can line one small pocket. Here one can hold a molecule at just the right angle while a charge on the other side steadies it for the instant its bond is coming apart. The height of the pass goes down.</p>
-${sim("enzyme-pass", "Lower the solid pass until the reaction goes ten times as fast. Drop it by the same amount again. What does the speed do? RT measures energy in units set by the temperature.")}
-<p>Lower the pass by about 2.3 RT and the rate goes up tenfold; lower it as much again and it's a hundredfold. Notice that neither valley moved: an enzyme doesn't change where the reaction ends up, only how soon it gets there, soon enough to wait for.</p>
-<p><strong>A fold brings chemical helpers to exactly the spots where they turn a fantastically rare event into an everyday one.</strong> If you change one letter in a protein, how big a dent can it make? You might expect to spoil one little pocket. There's a change you can see in the shape of an entire cell.</p>`,
+<p>A sheet of paper on your desk will burn to ash, turning into carbon dioxide and water while releasing heat. That means ash is a much steadier state than paper. Yet the paper sat there all night touching oxygen in the air, and nothing happened.</p>
+<p>The catch is the hurdle in the middle. Before new chemical bonds can form, old bonds have to stretch and loosen into an awkward, half-broken arrangement that takes extra energy to reach. Random heat collisions do occasionally knock molecules into that strained pose, but the more energy it costs, the rarer that lucky hit becomes.</p>
+<p>Most of the working proteins in a cell are ${ENZYME("enzymes")}, built to get reactions over that hurdle. How much difference can one folded protein make? In 1995, the biochemists Anna Radzicka and Richard Wolfenden measured a dramatic example.</p>
+<p>To make one of the building blocks of RNA, cells have to clip a carbon dioxide group off a small molecule. With its ${ENZYME()}, the cell does one round in tens of milliseconds. Radzicka and Wolfenden asked: if you take the ${ENZYME()} away and leave the chemistry to random jostling in room-temperature water, how long do you have to wait?</p>
+${bet(
+  "enzyme-clock",
+  "In neutral water at room temperature, without an enzyme, how long does it take for half the molecules in their spontaneous comparison reaction to react?",
+  [
+    { label: "The time it takes to brew tea", reply: "Many reactions in water really are quick. This one faces an extraordinarily high hurdle." },
+    { label: "A century or so", reply: "You've already bet a human lifetime. You still need nearly six more zeros." },
+    { label: "About 78 million years", reply: "You called it. A test tube left on a bench in the late age of dinosaurs would be roughly halfway done today." },
+  ],
+  `<p>About 78 million years. Nobody waited that long, of course: they measured how fast orotic acid loses carbon dioxide in much hotter water, then extrapolated back to room temperature. The cell's enzyme works on a close cousin of orotic acid, clipping off carbon dioxide in tens of milliseconds. Their paper estimated a speed-up of roughly 10<sup>17</sup>-fold.</p>`,
+)}
+<p>Picture the reaction as crossing a mountain pass. The starting ingredients sit in the left valley, the products in the right valley, and the awkward, half-broken state sits at the top of the pass between them. Without an ${ENZYME()}, molecules have to wait for a freak heat collision to heave them over the summit, which is why the wait runs to tens of millions of years.</p>
+<p>Now bring in a folded protein. Just like the molecular scissors in the opening, folding brings ${SIDECHAIN("side chains")} that sit dozens of letters apart into one tight pocket. When the ingredient slips in, one side holds it at the exact right angle while a charged ${SIDECHAIN()} on the other steadies the bond at the moment it starts to snap. That strained pose becomes far less strained, and the mountain pass drops sharply.</p>
+${sim("enzyme-pass", "Drag the slider to lower the solid pass until the rate is 10× faster, then lower it by the same amount again. What happens to the rate? RT is a unit of thermal energy at room temperature.")}
+<p>Lowering the pass speeds things up exponentially: every drop of about 2.3 RT multiplies the rate by 10; drop it by the same amount again and you get 100×. Notice that neither valley moves: an ${ENZYME()} cannot change where a reaction starts or ends. It simply lowers an impossible pass until a reaction that almost never happens runs dozens of times a second.</p>
+<p><strong>An enzyme folds a few chemical helpers into exact position, turning a once-in-millions-of-years collision into an everyday event.</strong></p>
+<p>If a protein's job depends so tightly on its fold, what happens if you misspell a single letter in its chain? You might expect to ruin one tiny pocket. Next, look at a single-letter change that bends an entire cell out of shape.</p>`,
     },
     {
       title: "From a single letter to a blood vessel",
       html: `
-<p>Watch a red blood cell squeeze through a fine capillary. A soft disc gives at the sides, then springs back. It's packed with little bundles of haemoglobin. Four protein chains nestle together in each bundle, picking up oxygen in the lungs and letting it go in the tissues. Now change one letter in one kind of chain. Where would you look for trouble?</p>
-${bet("sickle-size", "What's the damaging trick of the single-letter change in sickle-cell disease?", [
-  { label: "It can't pick up oxygen at all", reply: "That would seem an obvious weak point for an oxygen carrier. This version can still carry oxygen." },
-  { label: "The four chains come apart", reply: "The chains still fit together rather well. You need a crowd of molecules to see what's changed." },
-  { label: "After it unloads oxygen, neighbours stick to it", reply: "You called it. The troublesome spot is on the outside, where it meets other molecules." },
-], `<p>At position six in the mature beta chain, glutamate, which is comfortable in water, gives way to oily valine. That spot lies on the surface. After oxygen comes off, the little bump can tuck into a water-shy pocket on another haemoglobin molecule. An individual molecule still carries oxygen. The behaviour of a crowd of them has changed.</p>`)}
-${sim("haemoglobin-fibre", "Select low oxygen with sickle haemoglobin. Watch a short section of fibre grow in the magnified view, then look back at the red cell. Give usual haemoglobin the same trip.")}
-<p>Follow a loose bundle as it joins its neighbours. If long fibres form before the cell gets through a narrow vessel, the soft disc acquires stiff rods inside it. It distorts and becomes harder to squeeze. These cells, along with other blood cells, can hold up traffic in small vessels. Tissue downstream runs short of oxygen and hurts. You can trace the pain someone feels in a hospital bed all the way back to those two patches meeting on a pair of molecules.</p>
-<p>Turn the oxygen back up and watch the fibre come apart. There's a race in real blood: a cell can sometimes slip through the narrow passage before a fibre even gets started. Repeated sickling can also leave lasting damage. A still picture of a red crescent misses both the race and the wear and tear.</p>
-<p><strong>One letter changes a molecular surface, and enough neighbours with matching surfaces can change the flow of blood.</strong> Why should a change like this persist? Save a clue for episode 8. Someone who inherits the variant from just one parent is less likely to get severe malaria where the disease is common. We'll do that arithmetic when we have two copies to play with.</p>`,
+<p>As a red blood cell travels through your body, it has to squeeze through capillaries narrower than itself. Normally it is a soft, dimpled disc that bends easily to slip through and springs straight back.</p>
+<p>The disc is packed with oxygen-carrying proteins called haemoglobin. Each haemoglobin molecule is a bundle of four protein chains that picks up oxygen in the lungs and drops it off in the tissues. Now swap just one ${AMINO("amino acid")} in one kind of chain (the beta chain). Where does the trouble show up?</p>
+${bet(
+  "sickle-size",
+  "Sickle-cell disease comes from that single-letter swap in haemoglobin. What is its most damaging effect?",
+  [
+    { label: "It can't pick up oxygen at all", reply: "A natural guess for an oxygen carrier. Yet this altered haemoglobin still binds oxygen." },
+    { label: "The four chains fall apart", reply: "Look at one molecule on its own and the four chains still hold together fine. The trouble starts in a crowd." },
+    { label: "After it unloads oxygen, neighbours stick to it", reply: "You called it. The change sits on the outside, where it drags a whole crowd of neighbours into trouble." },
+  ],
+  `<p>After it unloads oxygen, neighbours stick to it. Counting from one end of the mature beta chain, the 6th ${AMINO("amino acid")} is normally water-loving glutamate; here it is replaced by oily valine. That spot sits right on the molecule's outer surface.</p>
+<p>When haemoglobin drops off its oxygen, its shape shifts slightly, and that new oily bump fits neatly into a ${HYDROPHOBIC()} pocket on the surface of a neighbouring haemoglobin molecule. One molecule by itself can still carry oxygen, but pack millions of them inside one red blood cell and the crowd behaves completely differently.</p>`,
+)}
+${sim("haemoglobin-fibre", "Choose “Sickle” and set oxygen to “Low”. Watch scattered molecules lock together into a fibre on the right, and watch the whole red blood cell stiffen on the left. Then try “Usual” haemoglobin on the same trip.")}
+<p>Watch one loose molecule dock onto the growing chain. One sticks to the next, and soon they assemble into long, rigid fibres. If those fibres grow before the red blood cell makes it out of a narrow capillary, the soft disc fills with stiff rods and twists into a rigid crescent, or sickle.</p>
+<p>Soft discs slip through tight vessels; stiff sickles jam. Together with other blood cells, they can block small vessels, starving tissue downstream of oxygen and causing severe pain and damage. Trace the pain a patient feels in a hospital bed all the way down, and you land on two tiny oily patches sticking together on the outside of a protein.</p>
+<p>Switch oxygen back to “High” and watch the fibre come apart. In real blood, there is a constant race: a red cell that unloads its oxygen can sometimes escape the narrow vessel and get back to the lungs before a fibre has time to start growing. Still, repeated cycles of stiffening and relaxing wear down the cell membrane, until some cells can no longer bounce back even in the lungs.</p>
+<p><strong>One letter changes a molecule's outer surface; put enough matching neighbours in the same room, and that tiny patch reshapes the flow of blood.</strong></p>
+<p>An evolutionary question immediately pops up: if this letter is so harmful, why hasn't natural selection wiped it out? Keep one clue for later. Everyone inherits two copies of the haemoglobin gene, one from each parent. People who carry just one sickle copy and one normal copy are less likely to get severe malaria where malaria is common. In episode 8, once we have two copies of every gene on the table, we'll do that arithmetic.</p>`,
     },
     {
       title: "One chain, two ways to fold",
       html: `
-<p>It took a change in DNA to put that oily bump on haemoglobin. This time leave the letters alone. Imagine that one chain in a crowd happens to settle into a different, long-lived shape. Anfinsen's scissors might lead you to expect a bad fold to be the private misfortune of that one molecule. But it has neighbours.</p>
-${bet("copy-crease", "All the neighbours still have their original letters. What could pass down a line of encounters?", [
-  { label: "Only a momentary dent", reply: "That would usually be a fair guess. Some proteins, though, can hold a different fold for a long time." },
-  { label: "A new spelling written back into DNA", reply: "There's no new spelling to write back. The two forms can have exactly the same order of amino acids." },
-  { label: "A shape that another chain takes on", reply: "You called it. Something can be copied without copying a single letter." },
-], `<p>A shape can serve as a template. For certain proteins, an abnormal fold makes it easier for another molecule of the same protein to take on a similar form when the two meet. Those newly changed molecules can pass on the form as well. The cell goes on making the original chain from the original DNA.</p>`)}
-<p>That's the unsettling idea behind a ${t("prion", "An infectious agent whose information is carried in the form of a protein.")}. Bovine spongiform encephalopathy, or mad cow disease, belongs to this family of illnesses. The host already makes the protein. An abnormal form can have its shape copied repeatedly, with devastating consequences for brain tissue. Keep two jobs apart in your head: supplying the chain, which the host does, and handing on a particular fold, which a neighbour can do.</p>
-${story("A germ without genes", `<p>In 1982 the American neurologist Stanley Prusiner proposed that the agent behind brain diseases such as scrapie in sheep might be nothing but a protein, carrying no DNA and no RNA of its own. He named it a prion. Many colleagues thought this broke the rules: with no nucleic acid, what was there to copy? The argument ran for more than a decade, and the answer turned out to be the one in this act: what gets copied is a way of folding. Prusiner received the Nobel Prize in Physiology or Medicine in 1997.</p>`)}
-<p>Episode 1 set a very low bar for a replicator. A difference that can bring more copies of itself into the world has crossed it. <strong>Sometimes the piece of information that gets copied is a shape.</strong> Follow the sickle-cell story back through a family and you find an inherited version of a gene. Follow this story back and you're tracing a crease through a series of encounters. Could we recover a crease from history even after the original protein is long gone?</p>`,
+<p>In sickle-cell disease, it took a change in DNA to put that oily bump on haemoglobin. Now push the idea one step further: what if the DNA doesn't change by a single letter, and every chain has the exact same sequence? Can trouble still spread?</p>
+<p>After Anfinsen's scissors, it is easy to assume that one sequence always means one fold, and that if a single chain happens to fold badly, it is only that one molecule's bad luck. Remember, though, that a cell is crowded with identical neighbours.</p>
+${bet(
+  "copy-crease",
+  "Suppose one chain in a crowd of identical proteins happens to fall into a different, long-lived abnormal shape. None of its neighbours change a single letter. When they bump into it, what can pass down the line?",
+  [
+    { label: "Only a brief dent that springs right back", reply: "For most proteins that would be true. For a rare few, the abnormal fold is just as sturdy as the normal one." },
+    { label: "The misfolded protein writes new letters back into DNA", reply: "DNA is never touched here. The normal and abnormal forms can have the exact same order of amino acids." },
+    { label: "The abnormal shape itself gets copied onto other chains", reply: "You called it. Without changing a single letter, a shape can still get copied down the line." },
+  ],
+  `<p>The shape itself gets copied. For certain proteins, the normal fold is not the only stable shape. Once one chain lands in an abnormal fold, it acts like a template: when it meets a normal copy of the same protein, it nudges that neighbour to refold into the same abnormal shape. The newcomer then converts the next one, spreading like a row of dominoes.</p>
+<p>All the while, the cell keeps reading the same untouched DNA and building the same normal chain. The change happens only after the chain is made.</p>`,
+)}
+<p>That is the strange mechanism behind a ${PRION()}, the cause of diseases such as bovine spongiform encephalopathy (mad cow disease). The host's own brain cells normally make this protein. Once an abnormal fold gets in, it copies its shape over and over, piling up and destroying brain tissue.</p>
+<p>Keep two jobs separate and the paradox disappears: the host's own gene supplies the chain and its sequence of letters; which fold that chain settles into can also be dictated by the neighbours it meets.</p>
+${story(
+  "A germ without genes",
+  `<p>In 1982, the American neurologist Stanley Prusiner made a claim that sounded like heresy: the infectious agent behind fatal brain diseases like scrapie in sheep might be nothing but a protein, carrying no DNA and no RNA of its own. He called it a prion.</p>
+<p>Many biologists thought this broke the basic rules of life: without nucleic acids, what was there to copy? The debate lasted more than a decade, and the answer is the one in this act: what gets copied is not a gene sequence, but a way of folding. Prusiner won the Nobel Prize in Physiology or Medicine in 1997.</p>`,
+)}
+<p>Look back to episode 1. Our bar for a replicator was deliberately low: any difference that causes more copies of itself to appear has crossed it. <strong>The information that gets copied down a line doesn't have to be letters; sometimes it is a shape.</strong></p>
+<p>Trace sickle-cell disease back through a family and you find a mutated gene. Trace a prion back and you follow a crease passed from one encounter to the next.</p>
+<p>Sequence and shape are tied together that tightly. Now flip the question around: if all we have is a string of ${AMINO("amino acid")} letters, and we have never seen the protein in a lab, can we read its three-dimensional shape straight off the letters?</p>`,
     },
     {
       title: "Finding a bend in a family history",
       html: `
-<p>A biologist wants the shape of a protein she's never seen, and all she has is its string of letters. You can give her one more thing. In one hand you've got ten thousand identical copies of the string from the same bacterium. In the other, a few thousand slightly different strings from distant relatives.</p>
-${bet("fold-cousins", "With nothing to read but letters, which handful is likelier to give the shape away?", [
-  { label: "Ten thousand identical copies", reply: "They'd be marvellous for catching a misprint. But each gives her exactly the same line to read." },
-  { label: "The slightly different cousins", reply: "You called it. Their working differences amount to a stack of natural experiments already done." },
-  { label: "Neither; every string is just a straight line", reply: "One line is hard to read for depth. Line the corresponding sites up underneath each other and there's a new direction to read." },
-], `<p>Choose the cousins. Imagine a narrow gap inside the folded protein. If a bulky side chain sticks into it from the left, there's room for only a small one on the right. Small on the left and large on the right could work too. The two letters are far apart along the backbone. The combinations that survived are a clue that the letters' owners once shared a very small space.</p>`)}
-${sim("fold-relatives", "In the table, each circle shows the space a side chain takes up. The numbers on the fold mark its positions along the chain. Cover site 7. Can you call its size just from site 2? Try placing the same bet on site 5. These relatives are invented.")}
-<p>Nothing odd about one row with a big circle next to a small one. The giveaway is what happens when you read down the page. Wherever site 2 is large in this family, site 7 is small. Site 5 follows no such rule. Selection kept whole pairs of working scissors. On paper you can read out something as local as the space between the blades.</p>
-<p>Today's structure predictors, such as AlphaFold, read exactly these clues in related sequences, along with patterns in structures already measured. Half of the 2024 Nobel Prize in Chemistry went to protein structure prediction.</p>
-<p><strong>Every working relative is a change of spelling that evolution has already tried; laid side by side, the spellings can give away a seam in three dimensions.</strong> Now consider a body in which the letters hardly vary from cell to cell. How do its cells end up with such different working machinery?</p>`,
+<p>Imagine a biologist has the ${AMINO("amino acid")} sequence of a new protein and wants to know how it folds. You can hand her one extra pile of data, and she has to choose: either 10,000 identical copies of that sequence from the same bacterium, or a few thousand slightly different versions from distant evolutionary relatives.</p>
+${bet(
+  "fold-cousins",
+  "With nothing to read except letters, which pile is more likely to give away the three-dimensional shape?",
+  [
+    { label: "The 10,000 identical copies, for stronger evidence", reply: "Reading the same sequence ten thousand times is great for catching typos. But every copy says the exact same thing, so you never see which positions depend on each other." },
+    { label: "The few thousand slightly different cousins", reply: "You called it. Every working cousin is a spelling change that evolution has already tested for us." },
+    { label: "Neither: letters are a straight line, with no 3D clues", reply: "One line by itself gives little away. Stack the matching positions of thousands of cousins underneath each other, though, and a new direction opens up." },
+  ],
+  `<p>Choose the cousins. Here is why. Picture a tight gap inside the folded protein where two positions far apart along the chain face each other. If a bulky ${SIDECHAIN()} sticks in from the left, there is only room for a small one on the right; otherwise the structure jams.</p>
+<p>Over hundreds of millions of years, both positions mutate at random. Descendants that end up “big on the left, small on the right” or “small on the left, big on the right” still have working proteins and survive. Descendants with two bulky side chains colliding break the protein and are weeded out by natural selection. So across the surviving cousins, those two distant positions always change in lockstep.</p>`,
+)}
+${sim("fold-relatives", "Each row in the table is a relative; circle size shows how much space a side chain takes up. On the right is the folded chain. Press “Hide 7” and see if you can predict site 7 from site 2 alone. Then switch to “2 & 5”. These relatives are invented.")}
+<p>Look across any single row and a big circle next to a small one looks unremarkable. The clue jumps out when you read down the columns: across all eight relatives, whenever site 2 is big, site 7 is small, and whenever site 2 is small, site 7 is big. Compare sites 2 and 5 instead and the pattern vanishes: all four combinations show up freely.</p>
+<p>The reason is right there in the fold: sites 2 and 7 touch in three dimensions, so they have to make room for each other, whereas site 5 sits far away and mutates on its own. Natural selection only ever tested whether the whole machine worked, yet by stacking the survivors' sequences together, we can read out which distant letters touch in 3D.</p>
+<p>Modern structure-prediction programs such as AlphaFold lean heavily on these co-varying clues across related sequences, combined with patterns learned from structures already measured in the lab. Half of the 2024 Nobel Prize in Chemistry went to protein structure prediction.</p>
+<p><strong>Every working cousin is a spelling change evolution already tried; stack them together, and a flat table of letters reveals the seams of a three-dimensional fold.</strong></p>`,
     },
   ],
+
   ending: {
     title: "A shelf full of scissors",
     html: `
-<p>Back in Anfinsen's tube, what survived was the order of the chain. Water, thermal jostling and the chemistry of the parts could make a working pair of scissors out of that order. We've even followed the trail backwards, reading the letters in descendants for clues to which bits once met in an ancestor's fold.</p>
-<p>Now consider a cell in your liver that releases albumin into your blood, and a nerve cell that carries electrical pulses down to your fingertip. Take the nuclear DNA out of either and you'd find much the same shelves of instructions, down to the order the books stand in. The page for albumin and the pages for electrical channels are on both sets of shelves. Who turns the pages?</p>
+<p>Return to Anfinsen's test tube of ${RNASE()}. The genetic code from episode 4 only determines the one-dimensional order of ${AMINO()}. Water, thermal jostling and the push and pull of ${SIDECHAIN("side chains")} fold that order into a working pair of RNA-cutting scissors. By the end of this episode we have even walked the trail backwards, reading the letters of distant cousins to spot which parts of an ancient fold touched.</p>
+<p>Now look at your own body. A liver cell pours albumin into your bloodstream; a nerve cell stretches down to your fingertip carrying electrical pulses. The two cells do completely different jobs and are packed with completely different protein machines.</p>
+<p>Yet pull the nuclear DNA out of a liver cell and a nerve cell, and you will find essentially the same set of instructions, down to the order the pages sit on the shelf. Both shelves hold the page for albumin and the pages for electrical channels. The liver cell opens one; the nerve cell opens the other. Who is turning the pages?</p>
 <p>How does one genome make more than two hundred different kinds of cell? Next episode: <strong>How Cells Compute</strong>.</p>`,
   },
-  keep: "The order of a chain favours some contacts over others, bringing distant parts together where they can do a job together.",
+
+  keep: "The order of an amino-acid chain decides which parts settle comfortably together; once folded, distant parts meet and work as a machine.",
+
   caveats: [
-    { kind: "simplified", text: "Two columns that change together may simply both follow a third, or may have inherited the same letters from one ancestor; researchers use statistics to tease these apart. Predicting the folded shape also doesn't tell you the route the chain took to get there." },
-    { kind: "mainstream", text: "Anfinsen's result depends on the environment. Many proteins need chaperones, membranes or other subunits to fold properly; some regions remain disordered even at work." },
-    { kind: "estimate", text: "The exhaustive search is a deliberately unrealistic calculation. The 78 million years is the estimated uncatalysed half-life of orotic acid at room temperature. Tens of milliseconds is one turnover of the enzyme on its substrate, orotidine 5′-monophosphate." },
-    { kind: "simplified", text: "The lattice chain replaces water with a contact preference and cannot predict a real structure. The pass holds temperature, the rate prefactor and endpoint energies fixed. The red cell enlarges one contact and abbreviates nucleation, the structure of the fibre and changes in cell shape." },
-    { kind: "simplified", text: "The eight relatives are invented. Correlations can come from shared ancestry or a third site; real inferences need many sequences and independent checks. A predicted structure is a candidate shape, not a film of the folding process." },
+    { kind: "mainstream", text: "Anfinsen's conclusion depends on the environment. Many large or complex proteins need chaperones, membranes or partner subunits to fold properly inside a crowded cell; many proteins (or regions of them) also work without a fixed shape." },
+    { kind: "estimate", text: "The 3¹⁰⁰ figure is a deliberately simplified exhaustive-search calculation to show that blind guessing cannot work. The 78 million years is the estimated uncatalysed half-life of orotic acid in neutral water at room temperature; tens of milliseconds is one turnover of the enzyme on its natural substrate, orotidine 5′-monophosphate." },
+    { kind: "simplified", text: "The 2D toy chain simplifies water's hydrophobic effect into a contact preference between oily beads and cannot predict real protein structures. The energy-pass figure holds temperature, the rate prefactor and endpoint energies fixed. The red blood cell figure enlarges one molecular contact and simplifies nucleation, fibre geometry and cumulative membrane damage." },
+    { kind: "simplified", text: "The eight-relative table is an invented teaching example. In real sequence families, two columns can vary together simply because both follow a third site or share a common ancestor; separating direct contacts requires large sequence alignments and statistical methods. Predicting a folded shape also does not tell you the route the chain took to fold." },
   ],
+
   sources: [
-    "Anfinsen CB, Haber E, Sela M, White FH Jr. The kinetics of formation of native ribonuclease during oxidation of the reduced polypeptide chain. PNAS 47, 1309–1314 (1961). (Recovery of enzyme activity.)",
-    "Dill KA, MacCallum JL. The protein-folding problem, 50 years on. Science 338, 1042–1046 (2012). (Folding times, water and energy landscapes.)",
-    "Radzicka A, Wolfenden R. A proficient enzyme. Science 267, 90–93 (1995). (Uncatalysed half-life and roughly 10¹⁷-fold rate enhancement.)",
-    "Harrington DJ, Adachi K, Royer WE Jr. The high resolution crystal structure of deoxyhemoglobin S. J Mol Biol 272, 398–407 (1997). (Intermolecular contacts; structure 2HBS.)",
-    "Allison AC. Protection afforded by sickle-cell trait against subtertian malarial infection. BMJ 1, 290–294 (1954). (The sickle-cell trait and malaria.)",
-    "Prusiner SB. Prions. Nobel Lecture (1997). (Prion diseases and the two forms of a host protein.)",
-    "Morcos F et al. Direct-coupling analysis of residue coevolution captures native contacts across many protein families. PNAS 108, E1293–E1301 (2011). (Inferring contacts from co-variation.)",
-    "Jumper J et al. Highly accurate protein structure prediction with AlphaFold. Nature 596, 583–589 (2021). Nobel Prize in Chemistry 2024, Royal Swedish Academy of Sciences. (Structure prediction.)",
+    "Anfinsen CB, Haber E, Sela M, White FH Jr (1961). The kinetics of formation of native ribonuclease during oxidation of the reduced polypeptide chain. <i>PNAS</i> 47:1309–1314. (Recovery of enzyme activity.)",
+    "Dill KA, MacCallum JL (2012). The protein-folding problem, 50 years on. <i>Science</i> 338:1042–1046. (Folding times, the hydrophobic effect and energy funnels.)",
+    "Radzicka A, Wolfenden R (1995). A proficient enzyme. <i>Science</i> 267:90–93. (Uncatalysed half-life and roughly 10¹⁷-fold rate enhancement.)",
+    "Harrington DJ, Adachi K, Royer WE Jr (1997). The high resolution crystal structure of deoxyhemoglobin S. <i>Journal of Molecular Biology</i> 272:398–407. (Intermolecular contacts in sickle haemoglobin; PDB 2HBS.)",
+    "Allison AC (1954). Protection afforded by sickle-cell trait against subtertian malarial infection. <i>BMJ</i> 1:290–294. (Sickle-cell trait and malaria.)",
+    "Prusiner SB (1997). Prions. Nobel Lecture. (Prion diseases and the two forms of a host protein.)",
+    "Morcos F et al. (2011). Direct-coupling analysis of residue coevolution captures native contacts across many protein families. <i>PNAS</i> 108:E1293–E1301. (Inferring 3D contacts from co-variation.)",
+    "Jumper J et al. (2021). Highly accurate protein structure prediction with AlphaFold. <i>Nature</i> 596:583–589. Nobel Prize in Chemistry 2024, Royal Swedish Academy of Sciences. (Protein structure prediction.)",
   ],
 };
