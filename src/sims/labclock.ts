@@ -82,6 +82,13 @@ export function mount(el: HTMLElement): void {
     }
     title(y - 17, tr(`现在 · ${rounds} 轮`, `Now · ${rounds} ${rounds === 1 ? "round" : "rounds"}`), rounds * (1 + 9 / speed));
     bar(y, think, count, span / 100);
+    // Mark the part of the original hundred days that has disappeared.
+    const end = left + span * (think + 1) * count / 100;
+    if (w - left - end > 124) {
+      const mid = (end + w - left) / 2;
+      label(c, tr(`省下 ${fmt(100 - rounds * (1 + 9 / speed))} 天`, `${fmt(100 - rounds * (1 + 9 / speed))} days saved`),
+        mid, y + height / 2, { align: "center", weight: 600, halo: false });
+    }
     // Expand the first orange-and-blue pair into the inset below.
     const inset = h - 94;
     c.fillStyle = C.water;
@@ -91,6 +98,9 @@ export function mount(el: HTMLElement): void {
     c.lineTo(w - left, inset);
     c.lineTo(left, inset);
     c.fill();
+    c.strokeStyle = C.machine;
+    c.lineWidth = 1;
+    c.stroke();
     c.fillRect(0, inset, w, h - inset);
     c.strokeStyle = C.inkSoft;
     c.lineWidth = 1.5;

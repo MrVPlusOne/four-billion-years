@@ -20,6 +20,12 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.58, 370, () => draw(), 1.03);
+  const glass = s.ctx.createLinearGradient(0, 0, 0, 1);
+  glass.addColorStop(0, "rgba(31,35,40,.19)");
+  glass.addColorStop(0.025, "rgba(255,255,255,.26)");
+  glass.addColorStop(0.08, "rgba(255,255,255,0)");
+  glass.addColorStop(0.94, "rgba(255,255,255,0)");
+  glass.addColorStop(1, "rgba(31,35,40,.21)");
   const ctl = row(host);
   const play = playButton(ctl);
   button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
@@ -93,6 +99,11 @@ export function mount(el: HTMLElement): void {
     c.fillRect(0, 0, w, h);
     label(c, tr("药物浓度（倍）", "Drug level (×)"), left, 21, { weight: 600, size: 14 });
     label(c, tr(`第 ${days} 天`, `Day ${days}`), w - left, 21, { weight: 600, size: 14, align: "right" });
+    c.strokeStyle = C.machine;
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.roundRect(left - 4, top - 4, width + 8, height + 8, 6);
+    c.stroke();
     // Keep the band scale visible above the colonies on both halves.
     for (let k = 0; k < BAND_ORDER.length; k++) {
       const x = left + k * bandWidth;
@@ -117,13 +128,20 @@ export function mount(el: HTMLElement): void {
       const y = top + Math.floor(i / cols) * ch;
       c.fillStyle = COLORS[lvl];
       c.fillRect(x, y, cw + 0.4, ch + 0.4);
-      // A few small highlights preserve the grain of colonies in a large patch.
-      if ((i * 73 % 41) < 9) {
-        c.fillStyle = "rgba(255,255,255,0.35)";
-        c.fillRect(x + cw * 0.24, y + ch * 0.27, cw * 0.48, ch * 0.22);
+      // Fixed grain follows the colony as its outline advances.
+      const grain = i * 73 % 41;
+      if (grain < 23) {
+        c.fillStyle = grain < 13 ? "rgba(255,255,255,.28)" : "rgba(31,35,40,.10)";
+        c.fillRect(x + cw * (i % 5) / 10, y + ch * (grain % 5) / 10, cw * 0.4, ch * 0.35);
       }
     }
-    c.lineWidth = 1.5;
+    c.save();
+    c.translate(left, top);
+    c.scale(width, height);
+    c.fillStyle = glass;
+    c.fillRect(0, 0, 1, 1);
+    c.restore();
+    c.lineWidth = 1;
     c.strokeStyle = C.machine;
     c.strokeRect(left, top, width, height);
     const y = h - 23;

@@ -9,6 +9,9 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.63, 405, () => draw(), 1.08);
   const tween = transition(host);
+  const area = s.ctx.createLinearGradient(0, 0, 0, 1);
+  area.addColorStop(0, "rgba(61,139,90,.21)");
+  area.addColorStop(1, "rgba(61,139,90,.03)");
   let years = 100;
   let risk = 0.001;
   let shown = risk;
@@ -91,6 +94,14 @@ export function mount(el: HTMLElement): void {
     c.lineWidth = 2.5;
     c.strokeStyle = C.ok;
     c.stroke();
+    c.lineTo(x + cw, base);
+    c.lineTo(x, base);
+    c.save();
+    c.translate(x, base - ch);
+    c.scale(cw, ch);
+    c.fillStyle = area;
+    c.fill();
+    c.restore();
     const px = x + years / 1000 * cw;
     const py = base - ch * expected / 1000;
     c.fillStyle = C.ink;

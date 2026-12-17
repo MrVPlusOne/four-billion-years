@@ -72,6 +72,16 @@ export function mount(el: HTMLElement): void {
     new Path2D("M4 27L6 14Q8 4 21 6L32 7Q41 6 42 15L43 25Q45 28 47 24Q46 33 40 29L38 19L34 21L33 31H28L27 22L24 23L20 22L19 31H14L13 21L10 30H6L8 16Z"),
     new Path2D("M1 10Q6 9 10 14L17 12C30 4 45 8 47 17Q47 24 33 25L27 24L19 30L21 23L10 17Q5 24 1 23L5 16Z"),
   ];
+  const details = [
+    new Path2D("M32 15a2.8 2.8 0 1 1 3-3 M38 18h.4 M17 22q3-5 7-4"),
+    new Path2D("M23 11v8 M20 22h6"),
+    new Path2D("M29 12C19 5 18 20 26 21Q31 19 29 12 M35 13h.4 M39 18q-1 5 5 5 M14 12l-1 6"),
+    new Path2D("M25 22Q40 23 46 17 M39 15h.5 M28 18q-3 0-6 5"),
+  ];
+  const ink = s.ctx.createLinearGradient(0, 4, 0, 30);
+  ink.addColorStop(0, C.machine);
+  ink.addColorStop(0.7, C.inkSoft);
+  ink.addColorStop(1, C.ink);
   function update() {
     const rates = ANIMALS.map((a) => tr(a.zh, a.en) + " " + fmtPct(risk(a, locks)));
     out.textContent = tr(`${locks} 道防线下，一生得癌的风险：${rates.join("，")}。`, `With ${locks} locks, lifetime risk of getting cancer is ${rates.join(", ")}.`);
@@ -95,10 +105,15 @@ export function mount(el: HTMLElement): void {
     const rowH = (h - 105) / 4;
     ANIMALS.forEach((a, i) => {
       const y = 40 + (i + 0.5) * rowH;
-      c.fillStyle = C.inkSoft;
       c.save();
-      c.translate(11, y - 17);
+      c.translate(10, y - 19);
+      c.scale(1.11, 1.11);
+      c.fillStyle = ink;
       c.fill(animals[i]);
+      c.strokeStyle = C.paper;
+      c.lineWidth = 1.1;
+      c.lineCap = "round";
+      c.stroke(details[i]);
       c.restore();
       label(c, tr(a.zh, a.en), 68, y - (narrow ? 23 : 11), { weight: 600, size: 14 });
       const facts = tr(`细胞数约为人的 ${fmtRatio(a.cells)} · 寿命 ${a.years} 年`, `${fmtRatio(a.cells)} human cell count · ${a.years} years`);
@@ -110,6 +125,8 @@ export function mount(el: HTMLElement): void {
       c.fillRect(x, barY - 6, span, 12);
       c.fillStyle = C.selfish;
       c.fillRect(x, barY - 6, span * shown[i], 12);
+      c.fillStyle = C.paper;
+      for (let q = 1; q < 4; q++) c.fillRect(x + q * span / 4 - 0.5, barY - 6, 1, 12);
       label(c, fmtPct(shown[i]), w - 14, barY, { size: 14, weight: 600, align: "right" });
     });
     c.fillStyle = C.water;

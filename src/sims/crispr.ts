@@ -19,6 +19,14 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.53, 355, () => draw(), 1.03);
   const ctl = row(host);
   const out = readout(host);
+  // The lobes surround a pale channel, leaving the letters in the foreground.
+  const shell = new Path2D("M-5 1 Q-9-14 5-20 Q8-37 29-33 Q45-47 65-39 Q81-45 99-36 Q112-44 131-36 Q148-48 166-37 Q192-42 197-23 Q212-18 210 2 Q207 24 191 20 Q179 29 156 20 Q146 28 120 21 Q102 32 84 21 Q58 30 38 19 Q3 30-5 1Z");
+  const folds = new Path2D("M2-5Q3-17 14-16Q14-29 28-26L40-30 M149-30Q161-38 172-30Q190-32 191-18Q201-16 202-5 M28 14Q45 11 54 19 M124 16Q137 20 147 14");
+  const shade = s.ctx.createLinearGradient(0, -40, 0, 25);
+  shade.addColorStop(0, C.machine);
+  shade.addColorStop(0.27, C.water);
+  shade.addColorStop(0.64, C.machine);
+  shade.addColorStop(1, C.inkSoft);
 
   let seq = "";
   let target = 0;
@@ -118,14 +126,19 @@ export function mount(el: HTMLElement): void {
     const xAt = (j: number) => left + (j + 0.5) * size + (j < cutAt ? -spread : spread);
     const open = (j: number) => (phase === "zip" || cut) && j >= GUIDE - checked && j < GUIDE;
     c.globalAlpha = 1 - Math.max(split, retreat);
-    c.strokeStyle = C.machine;
-    c.fillStyle = C.card;
+    c.save();
+    c.translate(left, guideY);
+    c.scale(GUIDE * size / 204, size / 28);
+    c.fillStyle = shade;
+    c.fill(shell);
+    c.lineWidth = 1.5;
+    c.strokeStyle = C.inkSoft;
+    c.stroke(shell);
+    c.strokeStyle = C.water;
     c.lineWidth = 2;
-    c.beginPath();
-    c.roundRect(left - 8, guideY - size * 0.6 - 25, GUIDE * size + 16, size * 1.2 + 27, 17);
-    c.fill();
-    c.stroke();
-    label(c, tr("Cas9 和向导 RNA", "Cas9 + guide RNA"), left + size * GUIDE / 2, guideY - size * 0.6 - 11, { align: "center", weight: 600, halo: false });
+    c.stroke(folds);
+    c.restore();
+    label(c, tr("Cas9 和向导 RNA", "Cas9 + guide RNA"), left + size * GUIDE / 2, guideY - size * 0.92, { align: "center", weight: 600, halo: C.water });
     c.globalAlpha = 1;
 
     const g = guide();
@@ -154,7 +167,8 @@ export function mount(el: HTMLElement): void {
       c.beginPath();
       c.roundRect(left + GUIDE * size - 1, y - size / 2 - 2, size * 2 + 2, size + 4, 6);
       c.stroke();
-      label(c, phase === "pam" || (leaving && mismatchAt < 0) ? "GG?" : tr("标签", "Tag"), left + (GUIDE + 1) * size, y - size / 2 - 16, { align: "center", weight: 600, halo: false });
+      const tag = phase === "pam" || (leaving && mismatchAt < 0) ? "GG?" : tr("标签", "Tag");
+      label(c, tag, left + (GUIDE + 1) * size, y - size / 2 - 16, { align: "center", weight: 600, halo: false });
     }
     if (cut) {
       c.strokeStyle = C.selfish;
