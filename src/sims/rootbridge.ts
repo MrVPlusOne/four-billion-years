@@ -179,7 +179,7 @@ function landscape(c: CanvasRenderingContext2D) {
   sky.addColorStop(1, mix(C.membrane, C.water, 0.8));
   c.fillStyle = sky;
   c.fillRect(0, 0, 800, 440);
-  c.fillStyle = mix(C.energy, C.card, 0.82);
+  c.fillStyle = mix(C.energy, C.paper, 0.82);
   circle(c, 456, 77, 32);
   c.fill();
   for (let i = 0; i < 4; i++) {
@@ -215,13 +215,15 @@ function bank(c: CanvasRenderingContext2D, side: number) {
     c.lineTo(tip - 15, y + 21);
     c.lineTo(x - 27, y + 15);
     c.fill();
-    c.fillStyle = C.card + "21";
+    c.fillStyle = C.card;
+    c.globalAlpha = 0.13;
     c.beginPath();
     c.moveTo(x - 30, y - 5);
     c.lineTo(x - 15, y - 20);
     c.lineTo(tip - 9, y - 15 + i % 9);
     c.lineTo(x + 9, y - 2);
     c.fill();
+    c.globalAlpha = 1;
     for (let j = 0; j < 5; j++) {
       c.fillStyle = j % 3 ? leaf : C.ok;
       circle(c, x - 11 + j * 8, y - 14 + 3 * Math.sin(j + i), 4 + 2 * Math.cos(i * j));
@@ -238,8 +240,10 @@ function bank(c: CanvasRenderingContext2D, side: number) {
     c.lineTo(i * 29, 35 + 10 * (i % 3));
     c.stroke();
     c.lineWidth = 2;
-    c.strokeStyle = C.card + "36";
+    c.strokeStyle = C.card;
+    c.globalAlpha = 0.21;
     c.stroke();
+    c.globalAlpha = 1;
   }
   for (let i = 0; i < 14; i++) {
     const x = 97 + i * 13;

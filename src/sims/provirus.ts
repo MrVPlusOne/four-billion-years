@@ -70,12 +70,14 @@ function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, nar
   const cy = y + (h * 0.83 - y) * inside;
   c.fillStyle = C.water;
   c.fillRect(12, my, w - 24, h - my);
-  c.fillStyle = C.membrane + "21";
+  c.fillStyle = C.membrane;
+  c.globalAlpha = 0.13;
   for (let k = 0; k < 68; k++) {
     const u = 15 + (w - 30) * (k * 0.618 % 1);
     circle(c, u, my + 7 + (h - my - 12) * ((k * 0.413 + 1 + Math.sin(k * 35)) % 1), 0.9 + k % 3 * 0.6);
     c.fill();
   }
+  c.globalAlpha = 1;
   c.beginPath();
   for (let u = 12; u <= w - 12; u += 2) {
     const d = Math.exp(-(((u - x) / (r * 1.4)) ** 2)) * merge * (1 - inside) * r * 0.6;

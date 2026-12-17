@@ -85,7 +85,8 @@ export function mount(el: HTMLElement): void {
     membrane(c, r);
     c.clip();
     // Quiet texture at the periphery leaves a clear lane for each message.
-    c.fillStyle = C.membrane + "21";
+    c.fillStyle = C.membrane;
+    c.globalAlpha = 0.13;
     c.beginPath();
     for (let i = 0; i < 115; i++) {
       const a = i * 2.4;
@@ -98,7 +99,8 @@ export function mount(el: HTMLElement): void {
     }
     c.fill();
     c.lineWidth = 0.021;
-    c.strokeStyle = C.membrane + "40";
+    c.strokeStyle = C.membrane;
+    c.globalAlpha = 0.25;
     for (let k = 0; k < 4; k++) {
       c.beginPath();
       c.ellipse(-0.21, 0, 0.43 + 0.052 * k, 0.41 + 0.047 * k, 0, 2.72 + 0.11 * k, 4.72 - 0.25 * k);
@@ -228,10 +230,12 @@ function spike(c: CanvasRenderingContext2D, x: number, y: number, angle: number,
   for (const d of [-1, 0, 1]) {
     circle(c, d * 4, -13 - (d === 0 ? 2 : 0), 3.2);
     c.fill();
-    c.fillStyle = C.card + "8c";
+    c.fillStyle = C.card;
+    c.globalAlpha = 0.55;
     circle(c, d * 4 - 0.8, -14 - (d === 0 ? 2 : 0), 1);
     c.fill();
     c.fillStyle = C.ok;
+    c.globalAlpha = 1;
   }
   c.restore();
 }

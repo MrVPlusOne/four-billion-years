@@ -10,8 +10,8 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.63, 405, () => draw(), 1.08);
   const tween = transition(host);
   const area = s.ctx.createLinearGradient(0, 0, 0, 1);
-  area.addColorStop(0, C.ok + "36");
-  area.addColorStop(1, C.ok + "08");
+  area.addColorStop(0, C.ok);
+  area.addColorStop(1, "transparent");
   let years = 100;
   let risk = 0.001;
   let shown = risk;
@@ -100,6 +100,7 @@ export function mount(el: HTMLElement): void {
     c.translate(x, base - ch);
     c.scale(cw, ch);
     c.fillStyle = area;
+    c.globalAlpha = 0.22;
     c.fill();
     c.restore();
     const px = x + years / 1000 * cw;

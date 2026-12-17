@@ -38,10 +38,10 @@ export function mount(el: HTMLElement): void {
   const shades = Array.from({ length: 16 }, (_, i) => mix(C.water, C.machine, i / 15));
   // Draw the rack's common lighting in local tube coordinates, once.
   const glass = s.ctx.createLinearGradient(-1, 0, 1, 0);
-  glass.addColorStop(0, C.ink + "29");
-  glass.addColorStop(0.26, C.card + "a6");
-  glass.addColorStop(0.45, C.card + "0a");
-  glass.addColorStop(1, C.ink + "1a");
+  glass.addColorStop(0, "rgba(0,0,0,0.16)");
+  glass.addColorStop(0.26, "rgba(255,255,255,0.65)");
+  glass.addColorStop(0.45, "rgba(255,255,255,0.04)");
+  glass.addColorStop(1, "rgba(0,0,0,0.1)");
   const survive = (a: number) => (1 - hazard) ** a;
 
   function update() {
