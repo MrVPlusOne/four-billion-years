@@ -38,8 +38,12 @@ export function mount(el: HTMLElement): void {
     const pw = w - left, ph = h - top;
     ctx.fillStyle = css("--water"); ctx.fillRect(left, top, pw, ph);
     ctx.fillStyle = css("--ink"); ctx.textAlign = "left"; ctx.fillText(tr("折起来以后", "The folded chain"), left + 10, top + 16);
-    const xy = [[0.08,0.27],[0.30,0.26],[0.52,0.16],[0.75,0.19],[0.88,0.55],[0.67,0.72],[0.38,0.68],[0.14,0.83]]
-      .map(([x,y]) => [left + 6 + x * (pw - 12), top + 33 + y * (ph - 48)]);
+    const point = (x: number, y: number) => [left + 6 + x * (pw - 12), top + 33 + y * (ph - 48)];
+    const site2 = point(0.30, 0.26);
+    // Keep the packing partners one bead diameter apart on both layouts.
+    const site7 = [site2[0] + 9, site2[1] + 23];
+    const xy = [point(0.08, 0.27), site2, point(0.52, 0.16), point(0.75, 0.19),
+      point(0.88, 0.55), point(0.67, 0.72), site7, point(0.14, 0.83)];
     ctx.beginPath(); xy.forEach(([x,y], i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
     ctx.strokeStyle = css("--muted"); ctx.lineWidth = 3; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(xy[1][0], xy[1][1]); ctx.lineTo(xy[paired-1][0], xy[paired-1][1]);
