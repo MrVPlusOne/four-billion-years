@@ -132,17 +132,18 @@ export function mount(el: HTMLElement): void {
     for (const b of balls) {
       const j = Math.min(nr, Math.floor(b.t)), u = b.t - j;
       const f = b.path[j], next = j === nr ? b.bin / (BINS - 1) : b.path[j + 1];
-      const x = X(f + (next - f) * (j === nr ? easeInOut(u) : u));
+      const x = X(Math.max(0, Math.min(1, f + (next - f) * (j === nr ? easeInOut(u) : u))));
       // Bounce off the peg, then accelerate down to the next peg or pile.
       const y = j === nr ? baseline + (barY(b.bin) - baseline) * u * u
         : top + (j + u * u) * rowH - Math.sin(u * Math.PI) * Math.min(7, rowH / 3);
-      if (x < 8 || x > w - 8) continue;
       circle(ctx, x, y - ballR - (j < nr ? 3 : 0), ballR);
       ctx.fillStyle = C.energy; ctx.fill();
       ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.5; ctx.stroke();
     }
     const factors = env ? tr("基因和环境", "Genes and environment") : tr("只算基因", "Genes alone");
-    const msg = tr(`${factors} · ${people} 人 · 最高一栏 ${peak} 人`, `${factors} · ${people} people · tallest bar ${peak}`);
+    const msg = people
+      ? tr(`${factors} · ${people} 人 · 最高一栏 ${peak} 人`, `${factors} · ${people} ${people === 1 ? "person" : "people"} · tallest bar ${peak}`)
+      : tr(`${factors} · 向右一步，个子高一点。`, `${factors} · Each step right adds height.`);
     if (msg !== status) out.textContent = status = msg;
   }
 

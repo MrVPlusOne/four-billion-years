@@ -33,6 +33,7 @@ export function mount(el: HTMLElement): void {
     fastBtn.setAttribute("aria-pressed", String(fast));
   });
   button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
+  fastBtn.setAttribute("aria-pressed", "false");
   const out = readout(host);
 
   let ponds: Pond[];
@@ -93,19 +94,19 @@ export function mount(el: HTMLElement): void {
       ctx.beginPath();
       ctx.roundRect(ox + 7, oy + 7, pondW - 14, pondH - 14, 8);
       ctx.fill();
-      ctx.font = `600 ${narrow ? 12 : 13}px ${FONT}`;
-      ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = k ? SEX : ASEX;
-      ctx.fillRect(ox + 15, oy + 16, 10, 10);
+      ctx.strokeStyle = k ? SEX : ASEX;
+      ctx.lineWidth = 3;
+      if (k) ctx.setLineDash([5, 3]);
+      ctx.beginPath(); ctx.moveTo(ox + 14, oy + 21); ctx.lineTo(ox + 27, oy + 21); ctx.stroke();
+      ctx.setLineDash([]);
       label(ctx, k ? tr("有性池塘", "Sexual pond") : tr("无性池塘", "Asexual pond"), ox + 32, oy + 21, { weight: 600, size: 13, halo: false });
       // Keep the cleanest at top left without sorting the model's own genomes.
       const strips = p.genomes.map(damagePositions).sort((a, b) => a.length - b.length);
       const zeros = strips.filter(m => !m.length).length;
       const count = !k && lost ? `${lost} → 0` : String(zeros);
-      ctx.textAlign = "right";
-      ctx.fillStyle = !k && lost ? ASEX : ink;
-      ctx.fillText(tr(`无损伤  ${count}`, `Clean  ${count}`), ox + pondW - 16, oy + 21);
+      label(ctx, tr(`无损伤  ${count}`, `Clean  ${count}`), ox + pondW - 16, oy + 21,
+        { size: narrow ? 12 : 13, weight: 600, align: "right", halo: false });
 
       const cols = 8;
       const cw = (pondW - 30) / cols;
@@ -205,23 +206,16 @@ function drawBirth(ctx: CanvasRenderingContext2D, w: number, h: number, t: numbe
   const bandH = narrow ? 25 : 32;
   ctx.fillStyle = C.water;
   ctx.fillRect(0, 0, w, h);
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = `600 ${narrow ? 15 : 16}px ${FONT}`;
-  ctx.fillStyle = ink;
-  ctx.fillText(tr("有性池塘里的一次出生", "One birth in the sexual pond"), mid, h * 0.095);
+  const names = { align: "center", size: narrow ? 14 : 16, weight: 600, halo: false } as const;
+  label(ctx, tr("有性池塘里的一次出生", "One birth in the sexual pond"), mid, h * 0.095, { ...names, size: 16 });
 
   function individual(x: number, y: number, name: string, count: string, color: string) {
-    ctx.font = `600 ${narrow ? 14 : 16}px ${FONT}`;
-    const badge = x + ctx.measureText(name).width / 2 + 4;
-    ctx.fillStyle = ink;
-    ctx.fillText(name, x - 16, y);
+    const width = label(ctx, name, x - 16, y, names);
+    const badge = x + width / 2 + 4;
     circle(ctx, badge, y, 13);
     ctx.fillStyle = color;
     ctx.fill();
-    ctx.fillStyle = C.card;
-    ctx.font = `bold 17px ${FONT}`;
-    ctx.fillText(count, badge, y);
+    label(ctx, count, badge, y, { ...names, size: 16, color: C.card });
   }
 
   function stretch(x: number, y: number, fill: string) {
@@ -239,9 +233,7 @@ function drawBirth(ctx: CanvasRenderingContext2D, w: number, h: number, t: numbe
     individual(cx, top - 42, k ? tr("亲本 B", "Parent B") : tr("亲本 A", "Parent A"), "1", ASEX);
     stretch(from, top, colors[k]);
     stretch(cx - dir * r / 2, top, STRIP);
-    ctx.fillStyle = ASEX;
-    ctx.font = `bold 22px ${FONT}`;
-    ctx.fillText("×", cx - dir * r * 0.375, top - 1);
+    label(ctx, "×", cx - dir * r * 0.375, top - 1, { ...names, size: 22, weight: 700, color: ASEX });
     ctx.strokeStyle = colors[k];
     ctx.lineWidth = 1.8;
     ctx.setLineDash([4, 5]);

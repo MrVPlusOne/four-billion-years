@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { animate, arrow, C, circle, easeInOut, FONT, playButton, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { animate, arrow, C, circle, easeInOut, label, playButton, readout, reducedMotion, row, segmented, stage } from "./lib";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -23,9 +23,9 @@ export function mount(el: HTMLElement): void {
     draw();
   }
   function describe() {
-    const state = !lactose ? tr("路障挡住入口，几乎不抄", "Blocked · tiny baseline")
+    const state = !lactose ? tr("路障挡住入口，几乎不抄", "Blocked · very little copying")
       : glucose ? tr("入口空着，偶尔启动", "Open without help · rare starts") : tr("帮手就位，频繁启动", "Open with help · frequent starts");
-    out.textContent = tr(`${state} · 已抄完 ${completed} 条 RNA`, `${state} · RNAs finished here ${completed}`);
+    out.textContent = tr(`${state} · 已抄完 ${completed} 条 RNA`, `${state} · RNA copies finished: ${completed}`);
   }
   function draw() {
     const { ctx, w, h } = s;
@@ -33,19 +33,16 @@ export function mount(el: HTMLElement): void {
     ctx.fillStyle = C.water;
     ctx.fillRect(0, 0, w, h);
     ctx.lineCap = ctx.lineJoin = "round";
-    ctx.textBaseline = "middle";
-    ctx.textAlign = "center";
-    ctx.font = `600 13px ${FONT}`;
-    ctx.fillStyle = C.ink;
-    ctx.fillText(tr("细菌 DNA", "Bacterial DNA"), w * 0.18, h - 22);
-    ctx.fillText(tr("分解乳糖所需的基因", "Lactose-use genes"), w * 0.71, h - 22);
+    const names = { align: "center", size: 13, weight: 600, halo: C.water } as const;
+    label(ctx, tr("细菌 DNA", "Bacterial DNA"), w * 0.18, h - 22, names);
+    label(ctx, tr("分解乳糖所需的基因", "Lactose-use genes"), w * 0.71, h - 22, names);
     // Three adjacent genes share a single entrance. Keep the ladder visible through them.
     ctx.fillStyle = C.card;
     ctx.fillRect(14, y - 6, w - 28, 12);
     const span = (end - w * 0.48) / 3;
     for (let i = 0; i < 3; i++) {
       const x = w * 0.48 + span * i;
-      ctx.fillStyle = C.ok;
+      ctx.fillStyle = C.dead;
       ctx.beginPath();
       ctx.moveTo(x, y - 8); ctx.lineTo(x + span - 8, y - 8); ctx.lineTo(x + span - 2, y);
       ctx.lineTo(x + span - 8, y + 8); ctx.lineTo(x, y + 8); ctx.fill();
@@ -63,12 +60,7 @@ export function mount(el: HTMLElement): void {
     ctx.beginPath();
     ctx.moveTo(gate, y + 14); ctx.lineTo(gate, y + 24); ctx.stroke();
     arrow(ctx, gate, y + 24, gate + 20, y + 24);
-    ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = C.ink;
-    ctx.textAlign = "right";
-    ctx.fillText(tr("入口", "Start"), gate - 6, y + 24);
-    ctx.textAlign = "center";
-    ctx.font = `600 13px ${FONT}`;
+    label(ctx, tr("入口", "Start"), gate - 6, y + 24, { align: "right", halo: false });
     function protein(x: number, lifted: number, blocker: boolean) {
       const dy = easeInOut(lifted);
       const py = y - 21 - (y - 80) * dy;
@@ -94,17 +86,18 @@ export function mount(el: HTMLElement): void {
         ctx.fillStyle = C.energy; ctx.fill();
         ctx.lineWidth = 1.5; ctx.strokeStyle = C.paper; ctx.stroke();
       }
-      ctx.fillStyle = C.ink;
-      ctx.fillText(blocker ? tr("路障", "Blocker") : tr("帮手", "Helper"), x, py - 26);
+      label(ctx, blocker ? tr("路障", "Blocker") : tr("帮手", "Helper"), x, py - 26, names);
     }
     protein(w * 0.15, away, false);
     protein(gate, unbound, true);
 
     const copying = progress >= 0;
-    const x = copying ? gate + (end - gate) * progress : w * 0.75;
-    const py = copying ? y : 68;
-    ctx.fillStyle = C.ink;
-    ctx.fillText(tr("抄写酶", "RNA polymerase"), w * 0.75, 21);
+    // Approach the entrance during the last quarter second of the wait.
+    const delay = glucose ? 4.5 : 0.25;
+    const dock = easeInOut((wait - delay + 0.25) / 0.25);
+    const x = copying ? gate + (end - gate) * progress : w * 0.75 + (gate - w * 0.75) * dock;
+    const py = copying ? y : 68 + (y - 68) * dock;
+    label(ctx, tr("抄写酶", "RNA polymerase"), w * 0.75, 21, names);
     ctx.strokeStyle = C.machine;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -121,7 +114,7 @@ export function mount(el: HTMLElement): void {
       const len = progress * Math.min(90, w * 0.26);
       for (let d = 0; d < len; d++) ctx.lineTo(x - 7 - d * 0.8, py - 5 - d * 0.68 + 3 * Math.sin(d * 0.3));
       ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.stroke();
-      if (progress > 0.45) ctx.fillText("RNA", x - len * 0.8 - 13, py - 20 - len * 0.68);
+      if (progress > 0.45) label(ctx, "RNA", x - len * 0.8 - 13, py - 20 - len * 0.68, names);
     }
   }
   update();
@@ -142,7 +135,7 @@ export function mount(el: HTMLElement): void {
     } else {
       if (lactose && unbound === 1) wait += dt;
       if (wait >= (glucose ? 4.5 : 0.25) && lactose) progress = 0;
-      else if (!moving) return;
+      else if (!moving && (!wait || wait < (glucose ? 4.25 : 0))) return;
     }
     draw();
   });
