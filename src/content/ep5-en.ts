@@ -1,7 +1,7 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, sim, t } = markup("en");
+const { bet, sim, story, t } = markup("en");
 
 export const ep5En: Episode = {
   number: 5, title: "Proteins", subtitle: "A string that folds into a machine", minutes: 45,
@@ -72,6 +72,7 @@ ${bet("copy-crease", "All the neighbours still have their original letters. What
   { label: "A shape that another chain takes on", reply: "You called it. Something can be copied without copying a single letter." },
 ], `<p>A shape can serve as a template. For certain proteins, an abnormal fold makes it easier for another molecule of the same protein to take on a similar form when the two meet. Those newly changed molecules can pass on the form as well. The cell goes on making the original chain from the original DNA.</p>`)}
 <p>That's the unsettling idea behind a ${t("prion", "An infectious agent whose information is carried in the form of a protein.")}. Bovine spongiform encephalopathy, or mad cow disease, belongs to this family of illnesses. The host already makes the protein. An abnormal form can have its shape copied repeatedly, with devastating consequences for brain tissue. Keep two jobs apart in your head: supplying the chain, which the host does, and handing on a particular fold, which a neighbour can do.</p>
+${story("A germ without genes", `<p>In 1982 the American neurologist Stanley Prusiner proposed that the agent behind brain diseases such as scrapie in sheep might be nothing but a protein, carrying no DNA and no RNA of its own. He named it a prion. Many colleagues thought this broke the rules: with no nucleic acid, what was there to copy? The argument ran for more than a decade, and the answer turned out to be the one in this act: what gets copied is a way of folding. Prusiner received the Nobel Prize in Physiology or Medicine in 1997.</p>`)}
 <p>Episode 1 set a very low bar for a replicator. A difference that can bring more copies of itself into the world has crossed it. <strong>Sometimes the piece of information that gets copied is a shape.</strong> Follow the sickle-cell story back through a family and you find an inherited version of a gene. Follow this story back and you're tracing a crease through a series of encounters. Could we recover a crease from history even after the original protein is long gone?</p>`,
     },
     {
