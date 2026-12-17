@@ -19,8 +19,9 @@ for (const spec of specs) {
   const f = p.locator(`[data-sim="${name}"]`).first();
   await f.scrollIntoViewIfNeeded();
   await p.waitForTimeout(300);
+  // Start it unless it is already running (a play button showing "Pause").
   const play = f.locator(".btn-play, .btn-primary").first();
-  if (await play.count()) await play.click();
+  if ((await play.count()) && !(await play.innerText()).includes("❚❚")) await play.click();
   await p.waitForTimeout(Number(secs) * 1000);
   await f.screenshot({ path: `${out}/anim-${lang}-${width}-${name}-${secs}.png` });
 }
