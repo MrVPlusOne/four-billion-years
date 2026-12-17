@@ -4,7 +4,7 @@
 import { binomial, css, lineChart, readout, row, segmented, stage, button, animate } from "./lib";
 
 const RUNS = 10;
-const GENS = 400;
+const GENS = 200;
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -66,9 +66,10 @@ export function mount(el: HTMLElement): void {
       yLabel: "蓝色占的比例",
     });
     if (k >= GENS) {
+      const ahead = runs.filter((f) => f[GENS] > 0.5).length;
       const won = runs.filter((f) => f[GENS] === 1).length;
       const lost = runs.filter((f) => f[GENS] === 0).length;
-      out.innerHTML = `10 次重播里：蓝色占满了池子 <b>${won}</b> 次，消失了 <b>${lost}</b> 次，还没分出胜负 <b>${10 - won - lost}</b> 次`;
+      out.innerHTML = `10 次重播里，蓝色最后占上风 <b>${ahead}</b> 次（其中占满整个池子 <b>${won}</b> 次），彻底消失 <b>${lost}</b> 次`;
     } else out.innerHTML = "重播中……";
   }
 

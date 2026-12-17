@@ -11,8 +11,8 @@ export function mount(el: HTMLElement): void {
   const svg = (mode: string) => {
     const target =
       mode === "dot"
-        ? `<circle cx="372" cy="90" r="16" fill="#c2562b"/>`
-        : `<line x1="230" y1="90" x2="352" y2="90" stroke="#2f6db5" stroke-width="8"/><line x1="392" y1="90" x2="640" y2="90" stroke="#2f6db5" stroke-width="8"/>`;
+        ? `<circle cx="520" cy="90" r="16" fill="#c2562b"/>`
+        : `<line x1="330" y1="90" x2="502" y2="90" stroke="#2f6db5" stroke-width="8"/><line x1="538" y1="90" x2="660" y2="90" stroke="#2f6db5" stroke-width="8"/>`;
     return `<svg viewBox="0 0 680 180" role="img" aria-label="盲点测试">
       <rect x="0" y="0" width="680" height="180" fill="#fff"/>
       <g stroke="#1f2328" stroke-width="5" stroke-linecap="round"><line x1="50" y1="90" x2="86" y2="90"/><line x1="68" y1="72" x2="68" y2="108"/></g>

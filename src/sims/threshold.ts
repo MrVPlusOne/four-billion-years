@@ -98,8 +98,8 @@ export function mount(el: HTMLElement): void {
     ctx.clearRect(0, 0, w, h);
     const chartH = 110;
     const rowsH = h - chartH - 16;
-    const cellH = Math.min(18, rowsH / (SHOWN + 1.6));
-    const cellW = Math.min(cellH * 1.1, (w - 70) / L);
+    const cellW = Math.min(34, (w - 80) / L);
+    const cellH = Math.min(cellW, rowsH / (SHOWN + 1.6));
     const x0 = 64;
     ctx.font = `${Math.round(cellH * 0.62)}px ${FONT}`;
     ctx.textAlign = "center";
@@ -135,10 +135,7 @@ export function mount(el: HTMLElement): void {
       xLabel: "代 →",
       yLabel: "和原版一字不差的比例",
     });
-    const melt = 1 - Math.pow(ADVANTAGE, -1 / L);
-    out.innerHTML =
-      `第 <b>${gen}</b> 代 · 每抄一份平均错 <b>${(mu * L).toFixed(2)}</b> 个字母 · 原版占 <b>${Math.round(history[history.length - 1] * 100)}%</b>` +
-      `<span class="muted"> · 这个长度的“熔点”约为每个字母 ${(melt * 100).toFixed(1)}%</span>`;
+    out.innerHTML = `第 <b>${gen}</b> 代 · 每抄一份平均错 <b>${(mu * L).toFixed(2)}</b> 个字母 · 原版占 <b>${Math.round(history[history.length - 1] * 100)}%</b>`;
   }
 
   let acc = 0;

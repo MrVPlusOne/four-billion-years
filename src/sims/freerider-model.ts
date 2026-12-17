@@ -5,7 +5,7 @@
 // two when it has grown, pushing a random other bag out of the pond.
 
 export const BENEFIT = 3;
-export const COST = 0.3;
+export const COST = 0.15;
 /** Chance that a helper's copy comes out as a free rider. */
 export const MUTATION = 0.015;
 export const SOUP_SIZE = 240;
@@ -111,7 +111,7 @@ function soupEvent(w: FreeRiderWorld): void {
 function bagEvent(w: FreeRiderWorld): number {
   const growth = w.cells.map((c) => {
     const f = helperShare(c.members);
-    return c.members.reduce((s, k) => s + rate(k, f), 0);
+    return c.members.reduce<number>((s, k) => s + rate(k, f), 0);
   });
   const b = pickIndex(growth);
   const cell = w.cells[b];

@@ -1,0 +1,11 @@
+import { chromium } from "playwright";
+import { resolve } from "node:path";
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1000, height: 700 } });
+await p.goto(`file://${resolve("dist/index.html")}#/ep/1`);
+await p.waitForTimeout(300);
+const t = p.locator(".act > p .term").nth(2); await t.scrollIntoViewIfNeeded(); await t.hover(); await p.waitForTimeout(200);
+await p.screenshot({ path: "shots/tip.png" });
+await p.goto(`file://${resolve("dist/index.html")}#/`); await p.waitForTimeout(300);
+await p.evaluate(() => window.scrollTo(0, 450)); await p.waitForTimeout(200);
+await p.screenshot({ path: "shots/home2.png" });
+await b.close();
