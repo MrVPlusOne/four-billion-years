@@ -60,6 +60,25 @@ ${sim("fate-valleys", "The orange cell starts in the left valley. Give it a righ
 <p>Four keys can open a lot of rooms if what they open is the key cupboard. These factors are proteins that affect whether other genes are read. Some of those genes make regulators of their own, and so the effect can reach a whole network. In real cells the packing around DNA has to change too, and many partners have to fall into place. Having access to the switches leaves plenty of room for an attempt to fail.</p>
 <p><strong>A specialised cell can be a resting place held steady by many switches together; sometimes a change in the proteins that control them opens up a choice of fates again.</strong> Back at the fork, the ball hasn't turned into a whole mouse. It can take paths towards several tissues once more. A tiny difference at a fork might carry two cells to different places. Does somebody outside always have to supply that tiny push?</p>`,
     },
+    {
+      title: "Lunch at the same table",
+      html: `
+<p>Put two newly divided bacteria in the same drop, give them identical DNA, and feed them the same sugar at the same time. Make the product of one gene fluorescent and wait a little. At the microscope, can you predict exactly how bright the second bacterium will be by looking at the first?</p>
+${bet("twin-lights", "With exactly the same rules for copying, what brightnesses do you expect at one instant?", [
+  { label: "Identical, provided the surroundings match", reply: "What matches is the chance of a meeting. Two equally fair coins needn't land the same way up." },
+  { label: "Some bright, some dim", reply: "You called it. When molecules are few, you can see the difference one extra encounter makes." },
+  { label: "All on or all off, nothing in between", reply: "A switch with a memory can split a population in two. Even an ordinary stretch of copying, though, will have more modest ups and downs." },
+], `<p>Some bright, some dim. Episode 2's jostling water doesn't book a copying enzyme an appointment at the entrance for ten o'clock sharp. One cell may just have finished a round while its neighbour is still waiting for a first encounter. Add one molecule to two and the count goes up by half. Add one to two thousand and you'd scarcely notice.</p>`)}
+<p>Now imagine actually looking down the microscope. Perhaps the cell on the left is just a little larger or busier than its neighbour and makes more of everything. A single fluorescent colour leaves you with a problem. Did one copying event get lucky, or is the whole cell having a productive day?</p>
+${bet("two-lamps", "Put two colours under matching controls in each cell. If the main difference is how busy the whole cell is, what will you see?", [
+  { label: "The two colours tend to brighten or dim together", reply: "You called it. Both readings share the same cell's capacity to get things done." },
+  { label: "More of the first colour goes with less of the second", reply: "That might happen if they were sharing a fixed ration. Here some whole cells can make more than others." },
+  { label: "Exactly equal amounts of both colours in every cell", reply: "Sharing the same busy room doesn't guarantee that two chance meetings happen on cue." },
+], `<p>The colours tend to move together. In 2002 Michael Elowitz and colleagues tracked two differently coloured fluorescent proteins. Changes shared by both readings revealed influences they had in common. A difference between colours within one cell revealed the separate rolls of the dice as each gene was expressed. The team could see both sorts of variation in bacteria.</p>`)}
+${sim("two-colour-cells", "Blue and yellow dots are the two readings, drawn on separate sides of the same cell. Tap “One event” to add or lose a single dot. Find a cell that leans blue. Switch to “Capacity varies” and look for a cell rich in both colours.")}
+<p>Pick one cell and watch only its yellow dots. Take a few steps and you might see nothing happen there at all: the action fell elsewhere. Pull back to see a whole drop of cells and many chance differences cancel, leaving a surprisingly steady average brightness. If what you care about is whether one cell tips into the other valley, an average for the whole drop won't tell you.</p>
+<p><strong>Identical DNA and the same lunch give identical chances; an individual cell still gets the particular encounters that happened to fall its way.</strong> Thermal collisions bring parts to the door and also put a little uncertainty into their arrival times. With feedback, a small head start can sometimes become a lasting difference.</p>`,
+    },
   ],
   ending: {
     title: "The power stations moved indoors",
