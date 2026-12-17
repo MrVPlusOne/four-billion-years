@@ -1,5 +1,5 @@
 // The pond models need a short time axis at the start, then a rolling history.
-import { C, Rect, circle, label, lineChart } from "./lib";
+import { Rect, circle, label, lineChart } from "./lib";
 import { tr } from "../i18n";
 
 export function populationHistory(
