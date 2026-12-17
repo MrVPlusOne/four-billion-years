@@ -46,6 +46,20 @@ ${sim("cell-toggle", "Start with low noise. Give the losing side a pulse, then t
 <p>Cover the first half of the plot and show a friend just the end, long after your push is over. They can still guess which way you pushed. Exchange the letters A and B and the reasoning works just as well, so this little loop has two states it can hold. In 2000 Timothy Gardner, Charles Cantor and James Collins demonstrated a switch in bacteria that kept one of two states after a brief signal had passed.</p>
 <p>Think about what that means for one cell in your body. Yesterday's proteins wear out. DNA gets copied when the cell divides. A single gatekeeper can't stay on duty for years. But regulatory loops, the packaging of DNA and continuing signals from neighbours can keep the same pages in use. <strong>A cell can store a memory in a relationship that keeps itself going as the molecules change shifts.</strong> If a fully specialised cell were to take up a different trade, which shift would you try to change?</p>`,
     },
+    {
+      title: "Back to the fork",
+      html: `
+<p>In episode 5 a protein chain roamed a funnel. The developmental biologist Conrad Waddington drew a different hillside. Here a ball rolls into branching grooves, and the farther it goes the harder it is to change lanes. This ball is a whole cell. A change of position represents a change in the settings of many genes. A nudge up the valley wall is followed by a slide back as feedback restores the old state. Cells in your skin keep replacing their parts without waking up from an afternoon's molecular jostling with a new career as a nerve.</p>
+<p>Gurdon used an entire frog egg to take a gut-cell nucleus back to the beginning. Decades later Kazutoshi Takahashi and Shinya Yamanaka asked whether specialised mouse cells could recover a state with many possible futures. If that meant resetting thousands of switches by hand, it was going to be a long afternoon.</p>
+${bet("fate-dials", "In the 2006 result, how many regulatory factors could start some mouse fibroblasts on the way back to a choice of many fates?", [
+  { label: "Four", reply: "You called it. These were switches with other switches under their control." },
+  { label: "At least two hundred, one for each cell type", reply: "The number of roads you might eventually take is different from the number of hands moving the switches now." },
+  { label: "It took everything an egg contains", reply: "A frog egg can certainly do a remarkable job. This time the researchers managed without the egg." },
+], `<p>Four. Some cells formed colonies that kept growing and could give rise to cells of many tissues. They became known as ${t("induced pluripotent stem cells", "Cells returned from a specialised state to one in which they can keep dividing and give rise to many different types of tissue.")}. That first crop resembled embryonic stem cells in many respects, though there were still differences.</p>`)}
+${sim("fate-valleys", "The orange cell starts in the left valley. Give it a rightward cue. Now reset it to the fork and give it the very same cue. Where can it go this time? Position stands for a state; the cell hasn't physically moved.")}
+<p>Four keys can open a lot of rooms if what they open is the key cupboard. These factors are proteins that affect whether other genes are read. Some of those genes make regulators of their own, and so the effect can reach a whole network. In real cells the packing around DNA has to change too, and many partners have to fall into place. Having access to the switches leaves plenty of room for an attempt to fail.</p>
+<p><strong>A specialised cell can be a resting place held steady by many switches together; sometimes a change in the proteins that control them opens up a choice of fates again.</strong> Back at the fork, the ball hasn't turned into a whole mouse. It can take paths towards several tissues once more. A tiny difference at a fork might carry two cells to different places. Does somebody outside always have to supply that tiny push?</p>`,
+    },
   ],
   ending: {
     title: "The power stations moved indoors",
