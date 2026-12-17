@@ -43,7 +43,7 @@ export function mount(el: HTMLElement): void {
   }
   draw();
   animate(map, (dt) => {
-    if (!play.isPlaying() || document.hidden) return;
+    if (!play.isPlaying()) return;
     time = Math.min(end, time + dt);
     draw();
     if (time === end) play.set(false);

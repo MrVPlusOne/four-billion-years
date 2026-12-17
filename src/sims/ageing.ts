@@ -103,7 +103,7 @@ export function mount(el: HTMLElement): void {
   }
   let elapsed = 0;
   animate(s.canvas, (dt) => {
-    if (!play.isPlaying() || document.hidden) return;
+    if (!play.isPlaying()) return;
     elapsed += dt;
     if (elapsed < 0.1) return;
     elapsed -= 0.1;

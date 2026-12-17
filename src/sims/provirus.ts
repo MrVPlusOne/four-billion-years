@@ -48,7 +48,7 @@ export function mount(el: HTMLElement): void {
     stepDots(ctx, step + 1, scenes.length, w / 2, h - 15);
   }
   animate(s.canvas, (dt) => {
-    if (!play.isPlaying() || document.hidden) return;
+    if (!play.isPlaying()) return;
     time = Math.min(PLAY_S, time + dt);
     if (time === PLAY_S) play.set(false);
     draw();

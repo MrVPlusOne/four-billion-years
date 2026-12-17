@@ -6,7 +6,7 @@ export function transition(host: HTMLElement) {
   let elapsed = 1;
   let paint: (progress: number) => void;
   animate(host, (dt) => {
-    if (elapsed >= 1 || document.hidden) return;
+    if (elapsed >= 1) return;
     elapsed = Math.min(1, elapsed + dt / 0.36);
     paint(easeInOut(elapsed));
   });
