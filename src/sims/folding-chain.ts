@@ -107,13 +107,10 @@ export function mount(el: HTMLElement): void {
     const scale = Math.min(43, (w - 56) / Math.max(7, right - left), (h - 82) / Math.max(6, bottom - top));
     const radius = Math.min(12, scale * 0.29);
     ctx.lineCap = ctx.lineJoin = "round";
-    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 3; ctx.beginPath();
     for (const p of pos) {
       p[0] = w / 2 + (p[0] - (left + right) / 2) * scale;
       p[1] = (h + 30) / 2 + (p[1] - (top + bottom) / 2) * scale;
-      ctx.lineTo(p[0], p[1]);
     }
-    ctx.stroke();
     for (const [i, j] of edges) {
       const [x, y] = pos[i], [u, v] = pos[j];
       if (Math.hypot(x - u, y - v) > 1.02 * scale) continue;
@@ -125,6 +122,9 @@ export function mount(el: HTMLElement): void {
       ctx.setLineDash([2, 5]); ctx.strokeStyle = oilColor; ctx.lineWidth = fresh ? 3.5 : 2.5;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(u, v); ctx.stroke(); ctx.setLineDash([]);
     }
+    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 3; ctx.beginPath();
+    for (const [x, y] of pos) ctx.lineTo(x, y);
+    ctx.stroke();
     pos.forEach(([x, y], i) => {
       circle(ctx, x, y, radius);
       ctx.fillStyle = oil[i] ? oilColor : C.membrane; ctx.fill();
@@ -132,7 +132,7 @@ export function mount(el: HTMLElement): void {
         circle(ctx, x, y, radius * 0.43); ctx.fillStyle = C.water; ctx.fill();
       }
     });
-    if (lastCount === attempts) return;
+    if (phase < 1 || lastCount === attempts) return;
     lastCount = attempts;
     out.textContent = tr(`试弯 ${attempts} 次 · 油珠间的额外接触 ${edges.length} 对（虚线）`, `Bends tried: ${attempts} · extra oily contacts: ${edges.length} (dashes)`);
   }
@@ -146,7 +146,8 @@ export function mount(el: HTMLElement): void {
     wait += dt;
     if (wait < 0.32) return;
     wait -= 0.32;
-    for (let i = 0; i < 4 && phase === 1; i++) bend();
+    const start = chain;
+    for (let i = 0; i < 4 && start === chain; i++) bend();
     draw();
   });
 }

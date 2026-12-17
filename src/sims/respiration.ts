@@ -12,8 +12,9 @@ export function mount(el: HTMLElement) {
   ctx.canvas.style.background = C.paper;
   let state: State = "coupled", gradient = INTACT;
   let pumpTurns = 0, turbineTurns = 0, leakTurns = 0, time = 0;
-  const play = playButton(row(f.host), true);
-  segmented<State>(row(f.host), "", [
+  const controls = row(f.host);
+  const play = playButton(controls, true);
+  segmented<State>(controls, "", [
     { label: tr("正常", "Intact"), value: "coupled" },
     { label: tr("卡住链末端", "Block chain"), value: "blocked" },
     { label: tr("打开质子旁路", "Open bypass"), value: "leaky" },
@@ -38,6 +39,10 @@ export function mount(el: HTMLElement) {
   const pumpRate = () => state === "blocked" ? 0 : PUMP;
   const leakRate = () => state === "leaky" ? LEAK : 0;
   const equilibrium = () => pumpRate() / (pumpRate() + ROTOR + leakRate());
+  // Disperse the first few protons widely, filling in the gaps as pressure builds.
+  const cloud = Array.from({ length: 54 }, (_, i) => ({
+    x: 25 + (i * 119) % 294, y: 47 + 10 * Math.sin(i * i * 2.1),
+  }));
   const lipids = new Path2D();
   for (let x = 16; x <= 324; x += 7) {
     lipids.moveTo(x - 1, 77); lipids.lineTo(x - 1, 92);
@@ -48,7 +53,8 @@ export function mount(el: HTMLElement) {
   }
   function crossing(x: number, phase: number, up: boolean, flux: number) {
     if (flux < 0.018) return;
-    arrow(ctx, x + 22, up ? 106 : 64, x + 22, up ? 64 : 106, C.proton);
+    const guide = up ? 28 : x < 200 ? 201 : 310;
+    arrow(ctx, guide, up ? 108 : 63, guide, up ? 63 : 108, C.proton);
     const y = up ? 119 - (phase % 1) * 68 : 51 + (phase % 1) * 68;
     f.dot(x, y, 6, C.card); f.dot(x, y, 4.5, C.proton);
   }
@@ -67,9 +73,9 @@ export function mount(el: HTMLElement) {
     const pump = pumpRate() * (1 - gradient), rotor = ROTOR * gradient, leak = leakRate() * gradient;
     f.box(12, 10, 316, 78, C.water, 10);
     f.text(tr("膜外侧 · 质子", "Outer side · protons"), 21, 23, 12, "left");
-    for (let i = 0; i < Math.round(54 * gradient); i++) {
-      const x = 22 + (i * 47) % 295;
-      const y = 38 + (i * 23) % 28 + 1.7 * Math.sin(time + i);
+    for (let i = 0; i < Math.round(cloud.length * gradient); i++) {
+      const x = cloud[i].x + 1.5 * Math.cos(time * 0.8 + i);
+      const y = cloud[i].y + 2 * Math.sin(time + i);
       f.dot(x, y, 2.6, C.proton);
     }
     ctx.strokeStyle = ctx.fillStyle = C.membrane;

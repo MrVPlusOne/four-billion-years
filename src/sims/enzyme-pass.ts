@@ -35,15 +35,16 @@ export function mount(el: HTMLElement): void {
     ctx.lineCap = ctx.lineJoin = "round";
     ctx.lineWidth = 1.8; ctx.setLineDash([4, 5]);
     ctx.strokeStyle = C.machine; ctx.stroke(reference); ctx.setLineDash([]);
+    const hill = new Path2D(route);
+    hill.lineTo(right, end + 10); hill.lineTo(left, end + 10);
+    ctx.fillStyle = C.water; ctx.fill(hill);
     ctx.strokeStyle = C.membrane; ctx.lineWidth = 3; ctx.stroke(route);
-    route.lineTo(right, end + 10); route.lineTo(left, end + 10);
-    ctx.fillStyle = C.water; ctx.fill(route);
     for (const [x, y] of [[left, base], [right, end], [middle, low]]) {
       circle(ctx, x, y, 4.5); ctx.fillStyle = C.membrane; ctx.fill();
     }
     label(ctx, tr("无酶的山口", "Unassisted pass"), middle, high - 17, { align: "center" });
-    if (low - high > 12) arrow(ctx, middle, high, middle, low - 5, C.inkSoft);
-    label(ctx, tr("有酶", "With enzyme"), middle, low + 20, { align: "center", color: C.ink, halo: C.water, weight: 600, size: 14 });
+    if (low - high > 15) arrow(ctx, middle, high, middle, low - 5, C.inkSoft);
+    label(ctx, tr("有酶", "With enzyme"), middle, low + 34, { align: "center", color: C.ink, halo: C.water, weight: 600, size: 14 });
     label(ctx, tr("原料", "Reactants"), left - 6, base + 21, { halo: false });
     label(ctx, tr("产物", "Products"), right + 6, end + 21, { align: "right" });
     const ratio = Math.exp(lower).toLocaleString(undefined, { maximumFractionDigits: lower < 1 ? 2 : 1 });

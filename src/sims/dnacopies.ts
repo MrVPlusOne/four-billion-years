@@ -23,20 +23,20 @@ export function mount(el: HTMLElement) {
   const old = "AGCTTG";
   const pair: Record<string, string> = { A: "T", T: "A", C: "G", G: "C" };
   const key = [
-    { label: tr("旧链", "Old strand"), color: f.ink },
+    { label: tr("旧链", "Old strand"), color: f.ink, shape: "square" as const },
     { label: tr("新链", "New strand"), color: f.blue },
   ];
-  function base(x: number, y: number, letter: string, color: string) {
-    f.box(x - 13, y - 12, 26, 24, color, 6);
+  function base(x: number, y: number, letter: string, copy = false) {
+    f.box(x - 13, y - 12, 26, 24, copy ? f.blue : f.ink, copy ? 12 : 4);
     label(ctx, letter, x, y, { size: 15, align: "center", weight: 600, color: C.card, halo: false });
   }
+  const titles = [tr("一份双链 DNA", "One DNA molecule"), tr("旧链分开", "Strands separate"),
+    tr("新链分别延伸", "New strands grow"), tr("两份双链 DNA", "Two DNA copies")];
   f.drawWith(() => {
     const gap = easeInOut(progress);
     const top = 99 - 47 * gap, bottom = 135 + 47 * gap;
     const copied = Math.max(0, progress - 1);
     const phase = progress === 7 ? 3 : progress > 1 ? 2 : progress > 0 ? 1 : 0;
-    const titles = [tr("一份双链 DNA", "One DNA double strand"), tr("旧链分开", "Strands separate"),
-      tr("新链向两头延伸", "New strands grow"), tr("两份双链 DNA", "Two DNA copies")];
     label(ctx, titles[phase], 14, 17, { weight: 600, size: 14 });
     stepDots(ctx, Math.floor(progress), 7, 284, 17, f.blue);
     if (gap === 1) {
@@ -58,12 +58,12 @@ export function mount(el: HTMLElement) {
           f.line([[x, top], [x, bottom - 12]], C.machine);
           ctx.globalAlpha = 1;
         }
-        base(x, y, letter, f.ink);
+        base(x, y, letter);
         const t = easeInOut((copied - i) / 0.82);
         if (t === 0) continue;
         ctx.globalAlpha = t;
         f.line([[x, y + dir * 12], [x, y + dir * 25]], C.machine, 1.5);
-        base(x, y + dir * (34 + 18 * (1 - t)), pair[letter], f.blue);
+        base(x, y + dir * (34 + 9 * (1 - t)), pair[letter], true);
         ctx.globalAlpha = 1;
       }
     }
@@ -71,10 +71,14 @@ export function mount(el: HTMLElement) {
     const done = Math.floor(progress);
     if (previous === done) return;
     previous = done;
+    if (!done) {
+      out.textContent = tr("盖住一行，能从另一行猜出它吗？", "Cover one row. Can you predict it from the other?");
+      return;
+    }
     const action = done === 7 ? tr("每份各有一条旧链、一条新链。", "Each copy has one old strand and one new strand.")
       : done === 1 ? tr("两条旧链各作一份模板。", "Each strand can now serve as a template.")
       : tr(`每条新链都配好了 ${done - 1} 个字母。`, `Each new strand has ${done - 1} of its six letters.`);
-    out.textContent = done ? `${stepText(done, 7)} · ${action}` : tr("盖住一行，能从另一行猜出它吗？", "Cover one row. Can you predict it from the other?");
+    out.textContent = `${stepText(done, 7)} · ${action}`;
   });
   function advance(next: number) {
     progress = Math.min(next, target);

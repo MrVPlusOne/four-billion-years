@@ -72,7 +72,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
       // Keep the entire upstream chain attached to that bead as the strip moves.
       const x = stop ? left + 10 - 28 * transfer : left + 10 + 16 * transfer - 39 * shift;
       const y = tipY - (stop ? 22 : 25) * transfer + 3 * shift;
-      if (!stop && transfer > 0) bond(f, x, y, currentX + incomingTip, tipY, shift < 0.5);
+      if (!stop && transfer > 0) bond(f, x, y, currentX + incomingTip, tipY);
       f.line([[x, y], [x - 23 * (step - 1), y - 22 * (step - 1)]], f.green, 4);
       for (let i = 0; i < step; i++) bead(f, x - 23 * i, y - 22 * i, words[codons[step - i - 1]][2]);
     }
@@ -87,13 +87,17 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
       : !transfer ? tr("左边挂着链，右边带来一颗新珠子。", "A chain on the left, a new bead on the right.")
       : !shift ? tr("接上了！整条链挂在右边。", "Joined! The right carrier now holds the chain.")
       : tr("纸带移过三格，空搬运工离开。", "The strip shifts. The empty carrier leaves.");
-    f.text(action, 170, 320, 12);
+    f.text(action, 170, 318, 12);
     const key = `${inserted}/${step}/${joined}/${action}`;
     if (last === key) return;
     last = key;
     const made = codons.slice(0, joined).map(c => tr(words[c][0], words[c][2]));
-    const chain = made.join(" · ") || tr("还没有", "none yet");
-    out.textContent = `${stepText(step + 1, 5)} · ${tr("已接上：", "Joined so far: ")}${chain}`;
+    const chain = made.join(" · ");
+    const status = !joined ? tr("从 AUG 开始读。", "Start at AUG.")
+      : joined === 1 ? tr("第一颗是甲硫氨酸。", "Methionine comes first.")
+      : stop && transfer ? tr(`链已释放：${chain}`, `Released: ${chain}`)
+      : tr(`已接上：${chain}`, `Joined so far: ${chain}`);
+    out.textContent = `${stepText(step + 1, 5)} · ${status}`;
     f.ctx.canvas.ariaDescription = `${word} → ${name}. ${action}`;
   });
   animate(f.host, (dt) => {
@@ -172,9 +176,8 @@ function bead(f: Figure, x: number, y: number, label: string) {
   f.text(label, x, y, 12, "center", C.ink);
 }
 
-function bond(f: Figure, x: number, y: number, bx: number, by: number, highlight: boolean) {
-  f.line([[x, y], [bx, by]], highlight ? f.accent : f.green, 4);
-  if (!highlight) return;
+function bond(f: Figure, x: number, y: number, bx: number, by: number) {
+  f.line([[x, y], [bx, by]], f.accent, 4);
   f.ctx.strokeStyle = f.accent;
   f.ctx.lineWidth = 1.5;
   f.ctx.beginPath();
@@ -222,7 +225,7 @@ function centre(el: HTMLElement) {
     }
     if (joined > 0) {
       ctx.save(); ctx.translate(x, y); ctx.scale(1.75, 1.75);
-      bond(f, 0, 0, (228 - x) / 1.75, (144 - y) / 1.75, true);
+      bond(f, 0, 0, (228 - x) / 1.75, (144 - y) / 1.75);
       ctx.restore();
     }
     ctx.save(); ctx.translate(x, y); ctx.scale(1.7, 1.7); bead(f, 0, 0, "Met"); ctx.restore();

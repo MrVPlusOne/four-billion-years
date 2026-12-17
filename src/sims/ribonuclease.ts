@@ -55,7 +55,7 @@ export function mount(el: HTMLElement): void {
   </svg>`);
   const sites = host.querySelectorAll<SVGGElement>("[data-site]");
   const messages = [
-    tr("沿链走相隔很远的三处，折起来围住同一个口袋。", "Three distant sites on the chain surround one pocket in the fold."),
+    tr("沿着链相隔很远的三处，折起来围住了同一个口袋。", "Three distant sites on the chain surround one pocket in the fold."),
     tr("第 12 位是组氨酸，侧链从右下方伸向口袋。", "Histidine 12 reaches into the pocket from the lower right."),
     tr("第 41 位是赖氨酸，侧链从左边伸向口袋。", "Lysine 41 reaches in from the left."),
     tr("第 119 位也是组氨酸，靠近链尾，侧链从上方伸向口袋。", "Histidine 119, near the end of the chain, reaches in from above."),
@@ -66,16 +66,20 @@ export function mount(el: HTMLElement): void {
   })), 0, selected => {
     for (const site of sites) {
       const match = Number(site.dataset.site) === selected;
-      site.style.opacity = !selected || match ? "1" : "0.38";
-      const ring = site.querySelector("circle");
-      ring?.setAttribute("stroke", match ? C.ink : C.paper);
+      const muted = selected !== 0 && !match;
+      const ring = site.querySelector("circle")!;
+      const number = site.querySelector("text");
+      ring.setAttribute("stroke", match ? C.ink : C.paper);
+      // Keep all three numbers legible, even over a crossing of the chain.
+      ring.style.fill = muted ? C.paper : "";
+      if (number) number.style.fill = muted ? C.inkSoft : "";
+      else site.style.opacity = muted ? "0.45" : "1";
     }
     out.textContent = messages[positions.indexOf(selected)];
   });
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
   out.textContent = messages[0];
-
 }
 
 function colour(n: number) {
