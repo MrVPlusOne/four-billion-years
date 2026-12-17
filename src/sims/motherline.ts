@@ -1,18 +1,30 @@
 // Mothers pass their mitochondria to daughters and sons. A spouse's line
 // joins the family tree, but the two colours never merge in a child.
-import { C, NARROW, label, legend, mix, readout, row, segmented, stage } from "./lib";
+import { C, NARROW, animate, easeInOut, label, legend, mix, readout, reducedMotion, row, segmented, stage } from "./lib";
 import { tr } from "../i18n";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.69, 500, draw, 1.39);
-  let focus = "all";
+  let focus = "all", trace = 1;
+  let description = "";
+  const route = (color: string) => {
+    const g = s.ctx.createLinearGradient(0, -1, 0, 1);
+    g.addColorStop(0, mix(C.card, color, 0.52));
+    g.addColorStop(0.5, color); g.addColorStop(1, mix(color, C.ink, 0.23));
+    return g;
+  };
+  const victoriaLine = route(C.energy), elizabethLine = route(C.ok);
   segmented(row(host), tr("追溯母系", "Trace"), [
     { label: tr("全家", "All"), value: "all" },
     { label: tr("菲利普", "Philip"), value: "philip" },
     { label: tr("查尔斯", "Charles"), value: "charles" },
-  ], focus, v => { focus = v; draw(); });
+  ], focus, v => {
+    focus = v;
+    trace = reducedMotion() || focus === "all" ? 1 : 0;
+    draw();
+  });
   const out = readout(host);
 
   function draw() {
@@ -40,7 +52,9 @@ export function mount(el: HTMLElement): void {
       ctx.beginPath();
       if (female) ctx.arc(x, cy, r, 0, Math.PI * 2);
       else ctx.rect(x - r * 0.9, cy - r * 0.9, 1.8 * r, 1.8 * r);
-      ctx.fillStyle = color; ctx.fill();
+      ctx.save(); ctx.translate(x, cy); ctx.scale(r, r);
+      ctx.fillStyle = color === family ? victoriaLine : color === royal ? elizabethLine : color;
+      ctx.fill(); ctx.restore();
       ctx.lineWidth = 1.5; ctx.strokeStyle = C.ink; ctx.stroke();
       if (color !== C.dead && color !== C.machine) {
         ctx.beginPath();
@@ -55,12 +69,22 @@ export function mount(el: HTMLElement): void {
       const fork = y(row + 1) - r - 13;
       ctx.strokeStyle = color;
       ctx.lineWidth = color === C.dead ? 1.5 : 3;
-      ctx.beginPath();
-      ctx.moveTo(x, y(row)); ctx.lineTo(x, fork);
+      const path = new Path2D();
+      path.moveTo(x, y(row)); path.lineTo(x, fork);
       for (const child of children) {
-        ctx.moveTo(x, fork); ctx.lineTo(child, fork); ctx.lineTo(child, y(row + 1));
+        path.moveTo(x, fork); path.lineTo(child, fork); path.lineTo(child, y(row + 1));
       }
-      ctx.stroke();
+      ctx.stroke(path);
+      if (focus === "all" || color === C.dead) return;
+      // Follow the selected mother's line a generation at a time. The wider
+      // band stays behind the original pedigree, so names are always readable.
+      const k = focus === "philip" ? Math.max(0, Math.min(1, trace * 4 - row)) : trace;
+      if (k > 0) {
+        ctx.save(); ctx.beginPath();
+        ctx.rect(0, y(row), w, (y(row + 1) - y(row)) * easeInOut(k)); ctx.clip();
+        ctx.lineWidth = 10; ctx.globalAlpha = 0.24;
+        ctx.stroke(path); ctx.restore();
+      }
     }
     for (const [a, b, i] of [[tsarina, tsar, 2], [queen, alice, 4]]) {
       ctx.strokeStyle = C.dead; ctx.lineWidth = 1.5;
@@ -96,9 +120,15 @@ export function mount(el: HTMLElement): void {
     const box = Math.min(w * 0.5, 236);
     ctx.beginPath(); ctx.roundRect(x - box / 2, cy - 20, box, 46, 6); ctx.fill();
     note.split("\n").forEach((t, i) => label(ctx, t, x, cy + i * 17 - 6, { size: fs, weight: 600, align: "center", halo: false }));
-    out.textContent = focus === "charles" ? tr("查尔斯的线粒体来自母亲伊丽莎白二世。", "Charles inherited his mitochondria from Elizabeth II.")
+    const text = focus === "charles" ? tr("查尔斯的线粒体来自母亲伊丽莎白二世。", "Charles inherited his mitochondria from Elizabeth II.")
       : focus === "philip" ? tr("菲利普的外婆维多利亚和皇后亚历山德拉是姐妹。", "Philip’s grandmother Victoria and the Tsarina Alexandra were sisters.")
       : tr("沿着金线走，维多利亚女王的线粒体传到了两支后代。", "Queen Victoria’s mitochondrial line reaches both Philip and all five of the Tsarina’s children.");
+    if (text !== description) out.textContent = description = text;
   }
+  animate(host, dt => {
+    if (trace >= 1) return;
+    trace = Math.min(1, trace + dt / (focus === "philip" ? 1.75 : 0.55));
+    draw();
+  });
   draw();
 }
