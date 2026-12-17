@@ -4,7 +4,7 @@ import { molecularFigure } from "./molecular-drawing-kit";
 import { proteinSurface, sphere } from "./protein-surface";
 
 type Figure = ReturnType<typeof molecularFigure>;
-const hinge = 146, door = 133, seat = 125, reach = 87, swing = 0.86;
+const hinge = 146, seat = 125, reach = 87, swing = 0.86;
 const enum Beat { Start, Forward, Back, Retry, Wait, Reject, Reset, Join, Result }
 const arm = new Path2D("M0 -8 Q0 -29 -12 -35 L-23 -41 Q-31 -46 -22 -52 L0 -69 L0 -77");
 const loops = new Path2D("M-15 -38 C-33 -37 -28 -19 -14 -26 L-6 -30 M-22 -52 C-39 -67 -16 -77 -12 -60");
@@ -21,8 +21,8 @@ export function mount(el: HTMLElement) {
   const steps = [
     [tr("错配混过了初选", "A near-match slips through"), tr("同一个错配", "Same near-match"),
       tr("盯住方块，看这个错配的搬运工能不能把货送上链。", "Follow the square. Will this near-match get its cargo onto the chain?")],
-    [tr("往前迈一步", "Swings into place"), tr("迈过去，门关上", "Door shuts behind it"),
-      tr("两边的货都送到了链旁，下面这一步花了一个 GTP。", "Both carriers swing into place. Below, the ribosome spends a GTP.")],
+    [tr("往前迈一步", "Swings into place"), tr("先关门，再就位", "Door shuts first"),
+      tr("下面先花掉一个 GTP，身后的门关上了，搬运工才往前迈。", "Below, the ribosome spends a GTP and the door shuts before the carrier swings into place.")],
     [tr("还能退回去", "Can swing back"), tr("退路封住了", "No way back"),
       tr("上面的搬运工又退回原位，下面的回不了头。", "The top carrier swings back. The one below can’t retrace its step.")],
     [tr("又挤进来了", "Back in again"), tr("门外的进不来", "Outsiders blocked"),
@@ -35,8 +35,8 @@ export function mount(el: HTMLElement) {
       tr("下面这个搬运工不能直接回到门内，再来就得从头过两关。", "The rejected carrier can’t slip back in. It has to pass both checks all over again.")],
     [tr("错的氨基酸接上了", "Wrong amino acid added"), tr("链上没添这一颗", "Chain unchanged"),
       tr("同一颗错的氨基酸，上面接进了蛋白链，下面没接上。", "The wrong amino acid joins the top chain. The lower chain stays as it was.")],
-    [tr("每 10 个错 1 个", "1 in 10 wrong"), tr("约每 100 个错 1 个", "About 1 in 100 wrong"),
-      tr("初选漏过的 10 个错配，第二次只留下 1 个，另有 9 个正配也掉了。", "Only 1 of the 10 near-matches stayed. The second check cost 9 good matches too.")],
+    [tr("每 10 个错 1 个", "1 in 10 wrong"), tr("约每 80 个错 1 个", "About 1 in 80 wrong"),
+      tr("10 个错配只留下 1 个。另有 9 个正配也被退回，再过门还得花一个 GTP。", "Only 1 of the 10 near-matches got through. The 9 good matches sent back also need another GTP to try again.")],
   ];
   let step: Beat = Beat.Start, elapsed = 0, progress = 1;
   let stepping = false;
@@ -102,12 +102,16 @@ export function mount(el: HTMLElement) {
 
   function delivery(paid: boolean) {
     const t = easeInOut(progress);
-    let pos = step === Beat.Start ? 0 : step === Beat.Forward ? easeInOut(progress * 1.4) : 1;
+    // GTP commits the lower carrier before it swings. Keep the closed
+    // barrier behind it throughout the swing, like a ratchet.
+    const lockTime = 0.35;
+    let pos = step === Beat.Start ? 0 : 1;
+    if (step === Beat.Forward) pos = paid ? easeInOut((progress - lockTime) / (1 - lockTime)) : easeInOut(progress * 1.4);
     if (!paid && step === Beat.Back) pos = 1 - t;
     if (!paid && step === Beat.Retry) pos = t;
     const fall = paid && step >= Beat.Reject ? (step === Beat.Reject ? t : 1) : 0;
     const bond = !paid && step === Beat.Join ? t : 0;
-    const shut = !paid || step === Beat.Start ? 0 : step === Beat.Forward ? easeInOut((progress - 0.6) / 0.4) : 1;
+    const shut = !paid || step === Beat.Start ? 0 : step === Beat.Forward ? easeInOut(progress / lockTime) : 1;
     const angle = (2 * pos - 1) * swing + fall;
     // The reading slot stays put until rejection breaks the pairing.
     ctx.drawImage(base, hinge - 88, 134, 176, 22);
@@ -115,6 +119,7 @@ export function mount(el: HTMLElement) {
     for (let i = -8; i <= 8; i++) f.box(hinge + 10 * i - 4, 130, 8, 6, Math.abs(i) <= 1 ? C.card : C.dead, 2);
     if (!paid || step < Beat.Reject) arc(f, paid, step === Beat.Back && !paid);
     if (shut > 0) {
+      const door = 55 + 78 * pos;
       f.box(door - 5, 38, 10, 64 * shut, C.energy);
       f.line([[door - 2, 40], [door - 2, 40 + 57 * shut]], C.paper + "99", 1.5);
       f.dot(door, 38 + 64 * shut, 6, C.energy);
@@ -167,7 +172,7 @@ export function mount(el: HTMLElement) {
       f.line([[69, 104], [87, 104], [103, 112]], C.inkSoft, 1.3);
       f.text(tr("蛋白链", "Protein chain"), 279, 36, 13);
       f.text(tr("读字口", "Reading slot"), 281, 133, 13);
-    } else if (paid && step !== Beat.Retry && step < Beat.Reset) {
+    } else if (paid && step !== Beat.Retry && step < Beat.Reset && pos === 1) {
       f.text(step >= Beat.Reject ? tr("GTP 白花了", "GTP wasted") : tr("单向门", "One-way door"), 65, 97, 13);
       f.line([[110, 97], [124, 97]], C.inkSoft, 1.3);
     } else if (!paid && step === Beat.Wait) {
@@ -177,10 +182,12 @@ export function mount(el: HTMLElement) {
     }
   }
 
-  // Draw each accepted delivery once, including the shorter second batch.
+  // These are the deliveries from one batch, not two different protein lengths.
+  // Spread both samples across the same four rows.
   const chains = [100, 82].map(count => Array.from({ length: count }, (_, i) => {
-    const line = Math.floor(i / 25), col = i % 25;
-    const x = 26 + (line % 2 ? 24 - col : col) * 12;
+    const cols = Math.ceil(count / 4);
+    const line = Math.floor(i / cols), col = i % cols;
+    const x = 26 + (line % 2 ? cols - 1 - col : col) * 288 / (cols - 1);
     return [x, 44 + 21 * line + 4 * Math.sin(x / 22 + line * 0.8)];
   }));
   const errors = [3, 16, 22, 35, 44, 57, 62, 78, 84, 93];
@@ -188,7 +195,7 @@ export function mount(el: HTMLElement) {
     const chain = chains[paid ? 1 : 0];
     f.line(chain, C.ok, 2.5);
     chain.forEach(([x, y], i) => bead(x, y, paid ? i === 36 : errors.includes(i), 5));
-    f.text(paid ? tr("接上 82 个，81 对、1 错", "82 joined · 81 right, 1 wrong")
+    f.text(paid ? tr("接上 81 对、1 错 · 18 个退回重来", "81 right, 1 wrong joined · 18 sent back")
       : tr("接上 100 个，90 对、10 错", "100 joined · 90 right, 10 wrong"), 170, 137, 14);
   }
 
