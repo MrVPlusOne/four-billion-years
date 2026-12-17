@@ -35,7 +35,7 @@ ${bet(
   `<p>A second body grew on the belly side: a second spinal cord, a second row of muscle blocks, sometimes a second head. The two bodies were joined belly to belly, like conjoined twins.</p>
 <p>The colours are the key. Most of the second body was <em>dark</em>: built from the receiving embryo's own cells. The pale transplanted cells mostly became a thin rod down the middle of the body and a little tissue beside it. The piece hadn't built a body itself. <strong>It was telling the cells around it what to become.</strong></p>
 <p>Spemann called this little piece of the lip the "organizer". Graft a piece cut from the belly instead, and nothing special happens.</p>
-<p>How can a few cells give an order? One way is to silence a signal. On the belly, a signal called BMP nudges cells at the surface towards becoming skin. The organizer releases proteins that catch BMP nearby. With less of that signal, the neighbouring cells can form nerve tissue instead.</p>
+<p>How can a few cells give an order? One way is to silence a signal. On the belly, a signal called BMP nudges cells at the surface towards becoming skin. The organizer releases BMP blockers, proteins that catch the signal nearby. With less of that signal, the neighbouring cells can form nerve tissue instead.</p>
 ${sim("organizer", "Follow the pale graft onto the dark embryo’s belly, then look closely at the cells nearby. Switch grafts at any step to compare them (schematic).")}`,
 )}
 ${story(

@@ -41,8 +41,9 @@ export function mount(el: HTMLElement): void {
       { color: C.reporterB, label: tr("右边 · 黄光", "Right · yellow") },
     ], 15, top + 9, fieldW - 24);
 
-    const side = Math.min((narrow ? h - fieldH - 64 : h - 58), w - fieldW * (narrow ? 0 : 1) - 58);
-    const left = (narrow ? 0 : fieldW) + ((narrow ? w : w - fieldW) - side) / 2 + 10;
+    const plotWidth = narrow ? w : w - fieldW;
+    const side = Math.min(narrow ? h - fieldH - 64 : h - 58, plotWidth - 58);
+    const left = w - (plotWidth + side) / 2 + 10;
     const bottom = narrow ? h - 36 : (h + side) / 2 - 8;
     arrow(ctx, left, bottom, left, bottom - side);
     arrow(ctx, left, bottom, left + side, bottom);
@@ -86,7 +87,7 @@ export function mount(el: HTMLElement): void {
       const upper = i === hi;
       const desc = upper ? (varied ? tr("两色都亮", "Both bright") : tr("黄光更亮", "More yellow"))
         : (varied ? tr("两色都暗", "Both dim") : tr("青光更亮", "More cyan"));
-      const x = left + side * (upper ? 0.23 : 0.78), y = bottom - side * (upper ? 0.86 : 0.16);
+      const x = left + side * (upper ? 0.23 : 0.78), y = bottom - side * (upper ? 0.84 : 0.17);
       const px = left + a * side, py = bottom - b * side;
       ctx.strokeStyle = C.ink;
       ctx.lineWidth = 1.5;
@@ -98,7 +99,7 @@ export function mount(el: HTMLElement): void {
       ctx.lineTo(x, y);
       ctx.stroke();
       cell(x, y, 43, a, b, false);
-      label(ctx, desc, x, y + (upper ? -18 : 19), { align: "center", size: 12 });
+      label(ctx, desc, x, y + (upper ? -21 : 21), { align: "center", size: 12 });
     }
     modes.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === Number(varied))));
     out.textContent = varied
@@ -115,8 +116,8 @@ export function mount(el: HTMLElement): void {
     ctx.save();
     ctx.clip();
     for (const [value, colour, start] of [[a, C.reporterA, -width / 2], [b, C.reporterB, 0]] as const) {
-      const intensity = Math.min(1, Math.max(0, (value - 0.15) / 0.7));
-      ctx.fillStyle = mix(C.ink, mix(colour, C.card, 0.32), intensity);
+      const intensity = Math.min(1, Math.max(0, (value - 0.14) / 0.68));
+      ctx.fillStyle = intensity < 0.66 ? mix(C.ink, colour, intensity / 0.66) : mix(colour, C.card, intensity - 0.66);
       ctx.fillRect(start, -r, width / 2, r * 2);
     }
     ctx.scale(1, r);
