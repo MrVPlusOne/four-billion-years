@@ -1,7 +1,7 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, sim, t } = markup("en");
+const { bet, sim, story, t } = markup("en");
 
 export const ep5En: Episode = {
   number: 5, title: "Proteins", subtitle: "A string that folds into a machine", minutes: 45,
@@ -45,7 +45,7 @@ ${bet("enzyme-clock", "In neutral water at room temperature, how long for half t
 ], `<p>About 78 million years. The researchers timed the loss of carbon dioxide from orotic acid in hotter water, then extrapolated to room temperature. The cell's enzyme removes carbon dioxide from a related molecule and does one round of that chemistry in tens of milliseconds. Their estimate for the rate enhancement was about 10<sup>17</sup>-fold.</p>`)}
 <p>Picture reactants in one valley and products in another. The pass between them is that strained arrangement, when a bond is partway to breaking. In a folded protein, side chains dozens of letters apart can line one small pocket. Here one can hold a molecule at just the right angle while a charge on the other side steadies it for the instant its bond is coming apart. The height of the pass goes down.</p>
 ${sim("enzyme-pass", "Lower the solid pass until the reaction goes ten times as fast. Drop it by the same amount again. What does the speed do? RT measures energy in units set by the temperature.")}
-<p>Did you find tenfold? A drop of about 2.3 RT will do it. Another equal drop gives a hundredfold. The fleeting shape at the top is now much easier to reach. Both valleys stayed put. If molecules can go either way, that same pass speeds up the return trip. With an enzyme the mixture reaches its equilibrium sooner, in proportions that it would otherwise take ages to reach.</p>
+<p>Lower the pass by about 2.3 RT and the rate goes up tenfold; lower it as much again and it's a hundredfold. Notice that neither valley moved: an enzyme doesn't change where the reaction ends up, only how soon it gets there, soon enough to wait for.</p>
 <p><strong>A fold brings chemical helpers to exactly the spots where they turn a fantastically rare event into an everyday one.</strong> If you change one letter in a protein, how big a dent can it make? You might expect to spoil one little pocket. There's a change you can see in the shape of an entire cell.</p>`,
     },
     {
@@ -72,6 +72,7 @@ ${bet("copy-crease", "All the neighbours still have their original letters. What
   { label: "A shape that another chain takes on", reply: "You called it. Something can be copied without copying a single letter." },
 ], `<p>A shape can serve as a template. For certain proteins, an abnormal fold makes it easier for another molecule of the same protein to take on a similar form when the two meet. Those newly changed molecules can pass on the form as well. The cell goes on making the original chain from the original DNA.</p>`)}
 <p>That's the unsettling idea behind a ${t("prion", "An infectious agent whose information is carried in the form of a protein.")}. Bovine spongiform encephalopathy, or mad cow disease, belongs to this family of illnesses. The host already makes the protein. An abnormal form can have its shape copied repeatedly, with devastating consequences for brain tissue. Keep two jobs apart in your head: supplying the chain, which the host does, and handing on a particular fold, which a neighbour can do.</p>
+${story("A germ without genes", `<p>In 1982 the American neurologist Stanley Prusiner proposed that the agent behind brain diseases such as scrapie in sheep might be nothing but a protein, carrying no DNA and no RNA of its own. He named it a prion. Many colleagues thought this broke the rules: with no nucleic acid, what was there to copy? The argument ran for more than a decade, and the answer turned out to be the one in this act: what gets copied is a way of folding. Prusiner received the Nobel Prize in Physiology or Medicine in 1997.</p>`)}
 <p>Episode 1 set a very low bar for a replicator. A difference that can bring more copies of itself into the world has crossed it. <strong>Sometimes the piece of information that gets copied is a shape.</strong> Follow the sickle-cell story back through a family and you find an inherited version of a gene. Follow this story back and you're tracing a crease through a series of encounters. Could we recover a crease from history even after the original protein is long gone?</p>`,
     },
     {
@@ -85,7 +86,7 @@ ${bet("fold-cousins", "With nothing to read but letters, which handful is likeli
 ], `<p>Choose the cousins. Imagine a narrow gap inside the folded protein. If a bulky side chain sticks into it from the left, there's room for only a small one on the right. Small on the left and large on the right could work too. The two letters are far apart along the backbone. The combinations that survived are a clue that the letters' owners once shared a very small space.</p>`)}
 ${sim("fold-relatives", "In the table, each circle shows the space a side chain takes up. The numbers on the fold mark its positions along the chain. Cover site 7. Can you call its size just from site 2? Try placing the same bet on site 5. These relatives are invented.")}
 <p>Nothing odd about one row with a big circle next to a small one. The giveaway is what happens when you read down the page. Wherever site 2 is large in this family, site 7 is small. Site 5 follows no such rule. Selection kept whole pairs of working scissors. On paper you can read out something as local as the space between the blades.</p>
-<p>A shared ancestor can leave its spelling to a whole family, of course. Two sites can also vary together because both follow a third. Researchers compare many relatives, tease apart these effects and ask whether all the strongest contact clues can be satisfied by one plausible fold. Structure predictors such as AlphaFold draw on patterns in related sequences as well as structures already measured. Half of the 2024 Nobel Prize in Chemistry went to protein structure prediction. A picture of the folded scissors still leaves open the question of which way the blades swung into place.</p>
+<p>Today's structure predictors, such as AlphaFold, read exactly these clues in related sequences, along with patterns in structures already measured. Half of the 2024 Nobel Prize in Chemistry went to protein structure prediction.</p>
 <p><strong>Every working relative is a change of spelling that evolution has already tried; laid side by side, the spellings can give away a seam in three dimensions.</strong> Now consider a body in which the letters hardly vary from cell to cell. How do its cells end up with such different working machinery?</p>`,
     },
   ],
@@ -98,6 +99,7 @@ ${sim("fold-relatives", "In the table, each circle shows the space a side chain 
   },
   keep: "The order of a chain favours some contacts over others, bringing distant parts together where they can do a job together.",
   caveats: [
+    { kind: "simplified", text: "Two columns that change together may simply both follow a third, or may have inherited the same letters from one ancestor; researchers use statistics to tease these apart. Predicting the folded shape also doesn't tell you the route the chain took to get there." },
     { kind: "mainstream", text: "Anfinsen's result depends on the environment. Many proteins need chaperones, membranes or other subunits to fold properly; some regions remain disordered even at work." },
     { kind: "estimate", text: "The exhaustive search is a deliberately unrealistic calculation. The 78 million years is the estimated uncatalysed half-life of orotic acid at room temperature. Tens of milliseconds is one turnover of the enzyme on its substrate, orotidine 5′-monophosphate." },
     { kind: "simplified", text: "The lattice chain replaces water with a contact preference and cannot predict a real structure. The pass holds temperature, the rate prefactor and endpoint energies fixed. The red cell enlarges one contact and abbreviates nucleation, the structure of the fibre and changes in cell shape." },

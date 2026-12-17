@@ -124,6 +124,18 @@ ${sim("megaplate", "A schematic model after the experiment by Baym and colleague
 <li><strong>Where is the information written, and where are the switches?</strong> (episodes 4 to 6, and 9)</li>
 <li><strong>Which level is at odds with which?</strong> (episodes 7, 8, 11 and 12)</li>
 </ol>
+<p>Try it on a scene this course never covered. An Antarctic winter: tens of degrees below zero, and a gale blowing. Thousands of male emperor penguins press together in one great crowd, each with an egg on his feet, going months without food.</p>
+${bet(
+  "huddle",
+  "The penguins on the outside face the wind and are far colder than those inside. What happens to the huddle over the months?",
+  [
+    { label: "The strong hold the middle; the weak freeze on the edge", reply: "Episodes 1 and 12 both warned that where there's a benefit, someone tries to grab it. But this crowd works another way…" },
+    { label: "They take turns: the edge slowly moves inside", reply: "You called it." },
+    { label: "The huddle stays put and the edge just endures", reply: "Packed that tight, it does look as if nobody could move. But on film the whole huddle is creeping…" },
+  ],
+  `<p>They take turns. Researchers set up cameras on the ice through several winters. Birds on the windward edge shuffle along the side of the huddle to the sheltered end and squeeze in. As one after another does this, the whole huddle creeps across the ice as if slowly rolling, and the birds who were on the outside end up in the middle. Nobody is in charge; each bird is just trying to get out of the wind.</p>
+<p>Run it through the four questions. <strong>Where does the energy come from, and how does it get where it's needed?</strong> A penguin standing alone loses heat from its whole body. Thousands packed together are like episode 10's elephant: a bigger volume, so each bird has far less surface exposed, and the inside of the huddle can be tens of degrees warmer than the air. <strong>Which level is struggling with which?</strong> The warmth belongs to everyone, but someone always has to stand in the coldest spot; here the wind and the shuffling rule make sure everyone gets a turn.</p>`,
+)}
 <p>Give it a go. The terms below are a mix of old and new: some came up earlier, some never did. Pick an episode to hang each one on.</p>
 ${sim("placeit", "Nothing is scored: plenty of things fit on more than one episode.")}`,
     },
@@ -141,6 +153,7 @@ ${sim("placeit", "Nothing is scored: plenty of things fit on more than one episo
 
   keep: "Today's biotechnology all runs on the same old rules: copying and selection, jostling and membranes, lookup tables and folding, switches and levels. Understand the rules and the news stops being a foreign language.",
   caveats: [
+    { kind: "simplified", text: "The penguins' turn-taking emerges from how the whole huddle moves; it is not a rota. How fast birds move and how warm the inside gets vary a lot with the weather and the size of the huddle." },
     { kind: "estimate", text: "Where vaccine mRNA goes: most of it breaks down within days at the injection site and in nearby lymph nodes; one study found small amounts in lymph-node germinal centres up to about two months after vaccination. How long exactly varies from person to person and with the detection method." },
     { kind: "mainstream", text: "Vaccine mRNA does not change human DNA: it does not enter the nucleus, and normal cells have no route for copying it back into DNA and inserting it into the genome. One cell-line experiment reported signs of reverse transcription in a dish, but there is no evidence of this happening in the body or of integration into the genome." },
     { kind: "estimate", text: "A few hours for Cas9 to find a single target was measured in E. coli with single-molecule methods; it varies a lot between cells and conditions." },
@@ -162,5 +175,8 @@ ${sim("placeit", "Nothing is scored: plenty of things fit on more than one episo
     "Hammer SM et al. (1997). A controlled trial of two nucleoside analogues plus indinavir in persons with HIV infection. <i>New England Journal of Medicine</i> 337:725–733. (Three drugs at once)",
     "Varadi M et al. (2024). AlphaFold Protein Structure Database in 2024. <i>Nucleic Acids Research</i> 52:D368–D375. (Over two hundred million predicted structures)",
     "Lau J et al. (2015). Discovery of the once-weekly glucagon-like peptide-1 (GLP-1) analogue semaglutide. <i>Journal of Medicinal Chemistry</i> 58:7370–7380. (An oily tail, one shot a week)",
+    "Gilbert C et al. (2006). Huddling behavior in emperor penguins: dynamics of huddling. <i>Physiology &amp; Behavior</i> 88:479–488. (Temperatures inside a huddle, and birds moving in and out)",
+    "Zitterbart DP et al. (2011). Coordinated movements prevent jamming in an emperor penguin huddle. <i>PLoS ONE</i> 6:e20260. (The whole huddle creeping)",
+    "Waters A, Blanchette F, Kim AD (2012). Modeling huddling penguins. <i>PLoS ONE</i> 7:e50277. (Edge birds moving downwind, so the huddle drifts)",
   ],
 };

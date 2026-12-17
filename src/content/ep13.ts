@@ -124,6 +124,18 @@ ${sim("megaplate", "按 Baym 等人 2016 年的实验画的示意模型。颜色
 <li><strong>信息写在哪，开关在哪？</strong>（第四到第六、第九集）</li>
 <li><strong>哪一层在和哪一层较劲？</strong>（第七、八、十一、十二集）</li>
 </ol>
+<p>拿一个这门课没讲过的场面练练手。南极的冬天，零下几十度，还刮着大风。几千只帝企鹅爸爸挤成一大团，脚背上托着蛋，几个月不吃东西。</p>
+${bet(
+  "huddle",
+  "站在最外圈的企鹅迎着风，比里面的冷得多。几个月下来，这一团会怎样？",
+  [
+    { label: "强壮的占住中间，弱的一直在外圈挨冻", reply: "第一集和第十二集都说过：好处面前，总有想占便宜的。可这一团另有一套……" },
+    { label: "大家轮流，外圈的慢慢挪进了里面", reply: "押中了。" },
+    { label: "整团原地不动，外圈的硬扛到底", reply: "挤得那么紧，看上去确实动不了。可录像里，整团在慢慢挪……" },
+  ],
+  `<p>大家轮流。研究者在冰上架起相机拍了好几个冬天：外圈迎风的企鹅会沿着团的边缘往背风那头挪，挤进去；一只只这么挪下去，整团就像在冰上慢慢滚，刚才的外圈过一阵就到了里面。没有谁在指挥，每只鸟只是想躲开风。</p>
+<p>拿四个问题看一遍。<strong>能量从哪来，东西怎么送到？</strong>一只企鹅单站着，热从全身往外散；几千只挤成一团，就像第十集的大象：体积大了，每只分到的表面少得多，团里头暖得能比外面高出几十度。<strong>哪一层在和哪一层较劲？</strong>挤团的好处归大家，最冷的位置却总得有人站；这一次，风和挪动的规矩让每只鸟都轮得到。</p>`,
+)}
 <p>来试试。下面这些名词有新有旧，有的前面提过，有的从没讲过。点一集，把它挂上去。</p>
 ${sim("placeit", "没有对错分：很多东西挂在两集上都说得通。")}`,
     },
@@ -141,6 +153,7 @@ ${sim("placeit", "没有对错分：很多东西挂在两集上都说得通。")
 
   keep: "今天的生物技术，都是在用前面那几条老规矩：复制和选择、乱撞和膜、查表和折叠、开关和层级。看懂规矩，新闻就不再是天书。",
   caveats: [
+    { kind: "simplified", text: "企鹅的“轮流”是整团动态的结果，不是排好的班；挪动的快慢、团里的温度随天气和团的大小变化很大。" },
     { kind: "estimate", text: "疫苗 mRNA 在体内的去向：大部分在注射部位和附近淋巴结里几天内降解；有研究在接种后约两个月的淋巴结生发中心里仍检测到少量。具体时长因人、因检测方法而异。" },
     { kind: "mainstream", text: "疫苗 mRNA 不会改写人的 DNA：它不进入细胞核，正常细胞里也没有把它反转录成 DNA 并插入基因组的途径。有一项细胞系实验报告在体外看到了反转录的迹象，但没有证据表明在人体内发生或整合进基因组。" },
     { kind: "estimate", text: "Cas9 在细菌里找到单个目标约需几个小时，是在大肠杆菌里用单分子方法测的，不同细胞和条件差别很大。" },
@@ -162,5 +175,8 @@ ${sim("placeit", "没有对错分：很多东西挂在两集上都说得通。")
     "Hammer SM et al. (1997). A controlled trial of two nucleoside analogues plus indinavir in persons with HIV infection. <i>New England Journal of Medicine</i> 337:725–733.（三药联用）",
     "Varadi M et al. (2024). AlphaFold Protein Structure Database in 2024. <i>Nucleic Acids Research</i> 52:D368–D375.（两亿多个预测结构）",
     "Lau J et al. (2015). Discovery of the once-weekly glucagon-like peptide-1 (GLP-1) analogue semaglutide. <i>Journal of Medicinal Chemistry</i> 58:7370–7380.（挂上油性尾巴，一周一针）",
+    "Gilbert C et al. (2006). Huddling behavior in emperor penguins: dynamics of huddling. <i>Physiology &amp; Behavior</i> 88:479–488.（团里的温度和进出）",
+    "Zitterbart DP et al. (2011). Coordinated movements prevent jamming in an emperor penguin huddle. <i>PLoS ONE</i> 6:e20260.（整团慢慢挪动）",
+    "Waters A, Blanchette F, Kim AD (2012). Modeling huddling penguins. <i>PLoS ONE</i> 7:e50277.（外圈往背风处挪，整团随风移动）",
   ],
 };
