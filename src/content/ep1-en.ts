@@ -166,6 +166,7 @@ ${bet(
 )}
 <p>That's what happened with the ${RETINA()}. Our eyes were modified bit by bit from a very simple patch of light-sensing cells. At that starting point, wiring them back to front or front to back may have made no difference. Once the eye had become precise, flipping the whole wiring around would have made the eye worse at every step along the way. So the blind spot stayed, and later the brain learned to cover it up: one patch on top of another.</p>
 <p>The giraffe's nerve is the same story. Our shared ancestor with giraffes was a fish. Fish have no neck, and this nerve ran from the brain under a blood vessel leading to the gills: a short trip. As our ancestors grew necks, the heart and its big vessels moved down into the chest, and the nerve, hooked under that vessel, got dragged down with them. There was never a step where it could be cut and reconnected, so it could only stretch, a little at a time.</p>
+${sim("nerve", "A schematic, not to scale. Drag the slider, or press the button to grow the neck a little at a time: the nerve stays hooked under the vessel and can only stretch along with it.")}
 <p>Notice that there are two kinds of "why" here. Why don't you notice your blind spot? Because your brain is filling it in right now: that is an answer about <em>how it works within one lifetime</em>. Why does the blind spot exist? Because of a fork in the road hundreds of millions of years ago: that is an answer about <em>how it came about over many generations</em>. Both answers are correct, but keep them apart. "The eye evolved a brain that fills in the blind spot so we could see clearly" twists the two together.</p>
 <p>So many oddities in living things don't need to be memorized one by one. They are all examples of the same sentence: <strong>selection can only modify what already exists; it can never start from scratch.</strong></p>
 ${bridge(
@@ -193,7 +194,10 @@ ${bet(
   <div class="genome-bar"><span style="flex:45" class="g-te">left by transposons · about 45%</span><span style="flex:53.5" class="g-other">everything else (switches, introns, parts of unclear function…)</span><span style="flex:1.5" class="g-cds"></span></div>
   <figcaption>What human DNA is made of, in rough proportions. The thin dark strip on the far right is the part that codes for proteins, about 1.5%.</figcaption>
 </figure>
-<p>The vast majority of these are dead: they have collected so many copying mistakes that they can no longer jump, and only their remains are left. But once, round after round, they copied themselves through our ancestors' DNA.</p>`,
+<p>The vast majority of these are dead: they have collected so many copying mistakes that they can no longer jump, and only their remains are left. But once, round after round, they copied themselves through our ancestors' DNA.</p>
+<p>How did they pile up so much? Let a single ${TRANSPOSON("transposon")} loose in a short stretch of DNA and watch.</p>
+${sim("jumping", "A schematic stretch of DNA; each square is a short piece of sequence. Every transposon that can still jump now and then copies itself into a random spot. A copy that lands in a gene breaks it, and offspring carrying it don't survive, so it isn't kept. New copies are often broken from birth, and the cell silences them one by one.")}
+<p>It starts with one, and then comes a burst: the more copies there are, the more sources there are to copy from. Once most have been silenced or broken, the burst burns out, leaving the ground littered with remains. Real genomes went through many rounds of bursts like this over hundreds of millions of years.</p>`,
 )}
 ${story(
   "Spots on corn kernels",
@@ -217,7 +221,7 @@ ${bet(
     { label: "The two kinds live side by side", reply: "Sounds nicely balanced. Press Play and see." },
     { label: "The free riders take over", reply: "You know this soup well. Press Play and see." },
   ],
-  `${sim("freerider", "Green dots: helpers. Red squares: free riders. On the right, the top chart shows the share of helpers and the bottom one the average copying speed of everyone in the pond.", { membrane: "locked" })}
+  `${sim("freerider", "Green dots: helpers. Red squares: free riders. The two small charts show the share of helpers and the average copying speed of everyone in the pond.", { membrane: "locked" })}
 <p>A few dozen generations later, the helpers are gone. The irony is that this ending is bad for everyone: without the ${CATALYST()}, everybody slows down, and the average speed falls from over 3 times back to 1. Yet at every single moment, a free rider copies a little faster than the helpers around it, because the ${CATALYST()} is shared and the free rider pays nothing for it. So every step of selection favours it. <strong>Selection only sees what is in front of it, never the big picture.</strong></p>`,
 )}
 <p>You have seen this ending in human society too: it's called the tragedy of the commons. In an open soup, no "altruistic" chemistry can last.</p>
