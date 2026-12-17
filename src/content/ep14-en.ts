@@ -50,8 +50,8 @@ ${bet(
   "monkeys",
   "Two squirrel monkeys born with red–green colour blindness got a third kind of light-sensitive pigment as adults. Could they now find a patch of coloured dots they had never been able to pick out among grey ones?",
   [
-    { label: "Yes, they found it", reply: "You called it. There was fruit juice in it for them, too." },
     { label: "Their eyes responded, but they still couldn't find it", reply: "A real possibility. That's why the monkeys had to do the pointing." },
+    { label: "Yes, they found it", reply: "You called it. There was fruit juice in it for them, too." },
     { label: "It would take a generation born with the new eyes", reply: "Some skills do have to be learnt young. These two grown-ups settled this one." },
   ],
   `<p>They found it. The dots on the screen came in all sizes and shades, so picking the brightest wouldn't do. Touch the patch, get a sip of juice. For over a year of testing, certain colours had defeated both monkeys. About twenty weeks after treatment, they started picking them out.</p>
@@ -112,9 +112,9 @@ ${bet(
   "dark",
   "When does a single rod in a mouse's eye burn through more ATP, in bright light or in the dark?",
   [
+    { label: "Several times more in the dark", reply: "You called it. Peak demand starts at lights out." },
     { label: "Several times more in bright light", reply: "So much light pouring in, how could it keep up? Watch what the light does to the gate." },
     { label: "Much the same either way", reply: "There's a basic cost to staying alive. The big expense here is an electric current." },
-    { label: "Several times more in the dark", reply: "You called it. Peak demand starts at lights out." },
   ],
   `<p>Several times more in the dark. One rod in darkness spends an estimated hundred million molecules of ${ATP()} a second. Bright light can bring that bill down to less than a quarter.</p>
 ${sim("darkcurrent", "Turn the light on and off. Blue dots are sodium ions. Watch the gate at the top, then the pump working to get the sodium back out below. This is one part of the energy bill.")}
@@ -138,8 +138,8 @@ ${bet(
   "In an early trial reported in 2025, patients received transplants of these islet cells grown from stem cells. Of the 12 who got the full dose and were followed for a year, how many were getting by without any insulin from outside the body on day 365?",
   [
     { label: "None. Even cutting back would be good", reply: "Just sharing the load would be quite something. It went further." },
-    { label: "Two", reply: "You've got the number for the other side of the ledger." },
     { label: "Ten", reply: "You called it." },
+    { label: "Two", reply: "You've got the number for the other side of the ledger." },
   ],
   `<p>Ten. Think about breakfast that morning. You tear open a roll. Somewhere inside you a little cluster of new arrivals keeps pace with the rise and fall of your blood sugar. That loop you fiddled with in episode 10 is closed again.</p>
 <p>There was a price. Everyone in the trial took drugs to suppress the immune response, and there were serious adverse events. These were interim results from a small study. There's a lot of life left to account for after day 365.</p>`,
