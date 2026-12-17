@@ -32,6 +32,21 @@ ${sim("folding-chain", "Solid lines link successive beads. A dash appears when t
 <p>Keep your eye on a dash. Sometimes it holds while a second contact forms beside it. Sometimes two hard-won contacts fall apart. Stretch out the chain a few times: can you catch it taking exactly the same route twice? A real chain also has electric charges, hydrogen bonds and pieces of very different sizes. Our little chain has no single right answer, yet it can make a compact shape without exhausting its options.</p>
 <p>In episode 1, whole populations climbed a landscape over generations. Here we have one chain. Draw the forms it occupies most readily lower down, and you get a landscape with a wide, bumpy rim and many routes downhill, rather like the inside of a battered funnel. <strong>Heat supplies the bends to try; the chemistry of the chain and the water makes some bends last.</strong> What can a bend save you in the way of time?</p>`,
     },
+    {
+      title: "A wait to outlast the dinosaurs",
+      html: `
+<p>A sheet of paper will burn in air. Yet there it sat on your desk all night, in intimate contact with oxygen. A reaction can have a perfectly good destination and still struggle to get started. Old bonds must loosen before new ones can take hold. Heat occasionally throws molecules into just the right strained arrangement, but the more energy it takes, the rarer that throw.</p>
+<p>On the way to making one of the building blocks of RNA, cells take carbon dioxide off a small molecule. Anna Radzicka and Richard Wolfenden asked what seems an admirably patient question: how long would chemistry take to do that job in water without an enzyme?</p>
+${bet("enzyme-clock", "In neutral water at room temperature, how long for half the molecules in their uncatalysed comparison to react?", [
+  { label: "The time it takes to brew tea", reply: "Many reactions in water do zip along. This one has an exceptionally awkward first move." },
+  { label: "A century or so", reply: "You've given it a lifetime. Nearly six more zeros to go." },
+  { label: "About 78 million years", reply: "You called it. A tube set aside late in the age of dinosaurs would be roughly halfway there today." },
+], `<p>About 78 million years. The researchers timed hotter, faster reactions and used the dependence on temperature to estimate the half-life at room temperature. The enzyme in a cell does a round of the corresponding chemistry in tens of milliseconds. Their estimate for the rate enhancement was about 10<sup>17</sup>-fold.</p>`)}
+<p>Picture reactants in one valley and products in another. The pass between them is that strained arrangement, when a bond is partway to breaking. In a folded protein, side chains dozens of letters apart can line one small pocket. Here one can hold a molecule at just the right angle while a charge on the other side steadies it for the instant its bond is coming apart. The height of the pass goes down.</p>
+${sim("enzyme-pass", "Lower the solid pass until the reaction goes ten times as fast. Drop it by the same amount again. What does the speed do? RT measures energy in units set by the temperature.")}
+<p>Did you find tenfold? A drop of about 2.3 RT will do it. Another equal drop gives a hundredfold. The fleeting shape at the top is now much easier to reach. Both valleys stayed put. If molecules can go either way, that same pass speeds up the return trip. With an enzyme the mixture reaches its equilibrium sooner, in proportions that it would otherwise take ages to reach.</p>
+<p><strong>A fold brings chemical helpers to exactly the spots where they turn a fantastically rare event into an everyday one.</strong> If you change one letter in a protein, how big a dent can it make? You might expect to spoil one little pocket. There's a change you can see in the shape of an entire cell.</p>`,
+    },
   ],
   ending: {
     title: "A shelf full of scissors",
