@@ -17,10 +17,6 @@ export function mount(el: HTMLElement): void {
     c.fillRect(0, 0, w, h);
     // Line up the identical waits on the same scale, with a hatch that
     // survives even when the 0.9-day stretch is only a few pixels wide.
-    c.strokeStyle = C.machine;
-    c.setLineDash([3, 4]);
-    c.beginPath(); c.moveTo(end, y); c.lineTo(end, y + h / 2); c.stroke();
-    c.setLineDash([]);
     for (const fast of [false, true]) {
       const top = y + (fast ? h / 2 : 0);
       const days = fast ? 0.9 : 90;
