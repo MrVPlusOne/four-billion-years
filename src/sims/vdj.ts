@@ -79,7 +79,7 @@ export function mount(el: HTMLElement): void {
     ctx.clearRect(0, 0, w, h);
     ctx.font = `12px ${FONT}`;
     // ---- the libraries, as they sit in the DNA of every other cell ----
-    const libY = 34;
+    const libY = 38;
     const libH = 20;
     const gap = narrow ? 8 : 14;
     const cW = narrow ? 30 : 46;
@@ -121,7 +121,7 @@ export function mount(el: HTMLElement): void {
       const left = Math.min(w - tw - 2, Math.max(2, x - tw / 2));
       const below = left < lastRight + 4;
       ctx.textAlign = "left";
-      ctx.fillText(text, left, below ? libY + libH + 15 : libY - 3);
+      ctx.fillText(text, left, below ? libY + libH + 17 : libY - 8);
       if (!below) lastRight = left + tw;
     }
     ctx.textBaseline = "alphabetic";
