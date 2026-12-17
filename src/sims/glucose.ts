@@ -142,6 +142,15 @@ export function mount(el: HTMLElement): void {
     const insTop = bottom + 43;
     label(ctx, tr("起作用的胰岛素 · 相对量", "Active insulin · relative"), 13, bottom + 24, { weight: 600 });
     label(ctx, `${Ie.toFixed(1)}×`, right, bottom + 24, { weight: 600, align: "right" });
+    // Name the changing scale as well as the latest value. A strong
+    // response can exceed five times the initial insulin activity.
+    const maxI = Math.max(5, Math.ceil(Math.max(...iHist) / 5) * 5);
+    for (const v of [0, maxI]) {
+      const y = v ? insTop : lower;
+      ctx.fillStyle = C.line;
+      ctx.fillRect(left, y, width, 1);
+      label(ctx, v + "×", left - 7, y, { size: 11, align: "right" });
+    }
     // Show the direction and extent of the excursion from the model's
     // baseline, even while the peak scrolls away from the current value.
     ctx.save();
@@ -189,7 +198,7 @@ export function mount(el: HTMLElement): void {
       ctx.fill();
     }
     trace(gHist, maxG, top, bottom, sugar);
-    trace(iHist, Math.max(5, Math.ceil(Math.max(...iHist))), insTop, lower, C.membrane);
+    trace(iHist, maxI, insTop, lower, C.membrane);
     for (let i = 1; i < 6; i++) {
       ctx.fillStyle = C.machine;
       ctx.fillRect(left + i * width / 6, lower + 4, 1, 4);

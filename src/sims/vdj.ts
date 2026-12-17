@@ -203,15 +203,31 @@ export function mount(el: HTMLElement): void {
         x += unit * insert;
       }
     }
-    if (page === 3 && !cur.ok) {
-      // Keep all the inserted letters legible even on a failed join.
-      ctx.strokeStyle = C.proton;
+    if (page === 3) {
+      // The net edit can be negative. Mark every third position on both
+      // sides of zero, then locate this join without covering the letters.
+      const pitch = Math.min(18, (w - 48) / 21);
+      const y = (geneY + rowY) / 2 - 5;
+      const X = (n: number) => w / 2 + (n - 1.5) * pitch;
+      ctx.fillStyle = C.dead;
+      ctx.fillRect(X(-9), y, 21 * pitch, 1);
+      for (let n = -9; n <= 12; n++) {
+        const aligned = n % 3 === 0;
+        ctx.fillStyle = aligned ? C.inkSoft : C.dead;
+        ctx.fillRect(X(n) - 0.75, y - (aligned ? 4 : 2), 1.5, aligned ? 9 : 5);
+        if (aligned) label(ctx, signed(n), X(n), y + 16, { align: "center", size: 11 });
+      }
+      ctx.strokeStyle = cur.ok ? C.ok : C.proton;
       ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(w / 2 - 7, geneY - 38);
-      ctx.lineTo(w / 2 + 7, geneY - 24);
-      ctx.moveTo(w / 2 + 7, geneY - 38);
-      ctx.lineTo(w / 2 - 7, geneY - 24);
+      const px = X(net);
+      if (cur.ok) circle(ctx, px, y, 7);
+      else {
+        ctx.beginPath();
+        ctx.moveTo(px - 5, y - 5);
+        ctx.lineTo(px + 5, y + 5);
+        ctx.moveTo(px - 5, y + 5);
+        ctx.lineTo(px + 5, y - 5);
+      }
       ctx.stroke();
     }
     const edit = tr(`添 ${letters} · 删 ${removed} · 净增减 ${signed(net)}`, `+${letters} added  −${removed} cut  ·  net ${signed(net)}`);
