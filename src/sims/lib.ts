@@ -34,7 +34,8 @@ export function stage(parent: HTMLElement, aspect: number, maxH = 520, onResize?
     const narrow = narrowAspect !== undefined && w < NARROW;
     const h = narrow ? Math.round(w * narrowAspect) : Math.min(maxH, Math.round(w * aspect));
     if (w === s.w && h === s.h) return;
-    const dpr = window.devicePixelRatio || 1;
+    // Sharp on high-density screens, but capped: a 3× phone canvas costs more than it shows.
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     canvas.style.height = `${h}px`;
@@ -76,6 +77,46 @@ export function css(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
+/**
+ * Colours with one meaning across the whole course (docs/VISUAL-STYLE.md). They mirror
+ * the `:root` variables in styles.css as plain strings, so drawing code can use them
+ * every frame without asking the browser.
+ */
+export const C = {
+  /** Protons (H⁺) in every membrane and energy figure. */
+  proton: "#c2562b",
+  /** The selfish or rogue type in selection figures; never beside protons. */
+  selfish: "#c2562b",
+  /** Cooperators, healthy or normal cells. */
+  ok: "#3d8b5a",
+  /** Membranes, electrons, water-loving heads. */
+  membrane: "#2f6db5",
+  electron: "#2f6db5",
+  /** ATP, sugar and other energy. */
+  energy: "#d9a520",
+  /** Proteins and molecular machines. */
+  machine: "#6b7f95",
+  water: "#eef5f8",
+  dead: "#b9b4ad",
+  ink: "#1f2328",
+  inkSoft: "#3b4048",
+  muted: "#7a7f87",
+  line: "#e4ded1",
+  paper: "#faf7f0",
+  card: "#ffffff",
+} as const;
+
+/** Eases a 0..1 progress in and out (cubic), for anything that changes state. */
+export function easeInOut(t: number): number {
+  const x = Math.max(0, Math.min(1, t));
+  return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+}
+
+/** True when the reader asked the system for less motion: no autoplay, no tweening. */
+export function reducedMotion(): boolean {
+  return matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 // ---------- controls ----------
 
 export function row(parent: HTMLElement, cls = "controls"): HTMLDivElement {
@@ -97,6 +138,8 @@ export function button(parent: HTMLElement, label: string, onClick: () => void, 
 
 /** A play/pause button; returns a function that reads whether it is playing. */
 export function playButton(parent: HTMLElement, startPlaying = false, onChange?: (playing: boolean) => void) {
+  // Readers who asked for less motion start every figure paused.
+  startPlaying = startPlaying && !reducedMotion();
   let playing = startPlaying;
   const b = button(parent, "", () => set(!playing), "btn-play");
   const set = (p: boolean) => {
