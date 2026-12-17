@@ -168,7 +168,7 @@ ${sim("persisters", "圈里是睡着的细菌。等同一种药再来，看幸�
     { kind: "simplified", text: "乳糖图将浓度分成有、无两档，关闭态的微量本底转录不画出。天然直接诱导物是异乳糖；葡萄糖还会影响乳糖的摄入，图中只画了调节转录的两只开关。" },
     { kind: "simplified", text: "双稳态开关和沃丁顿地形都是小模型。真实细胞命运由调控网络、染色质和周围的信号共同维持；重编程会改变这些条件，不是把发育的每一步严格倒放。" },
     { kind: "mainstream", text: "多能干细胞能产生三胚层的多类细胞；能形成完整个体及胚外组织说的是另一种潜能。2006 年第一代诱导细胞只在多方面接近胚胎干细胞。" },
-    { kind: "simplified", text: "双色图把两种亮度放在同一把尺子上比较。两种蛋白质在细胞里混在一起，图上才分左右。持留菌图里睡着的比例放大了。两图都只画出变化的样子，用的不是实测数据。" },
+    { kind: "simplified", text: "双色图把两种亮度放在同一把尺子上比较。两种蛋白质在细胞里本来混在一起，图上分成左右两半，只是为了比较亮度。持留菌图里睡着的比例放大了。两图都只画出变化的样子，用的不是实测数据。" },
   ],
   sources: [
     "Gurdon JB. The developmental capacity of nuclei taken from intestinal epithelium cells of feeding tadpoles. <i>J Embryol Exp Morphol</i> 10, 622–640 (1962).（移核、刷状缘与第一次移核的结果）",

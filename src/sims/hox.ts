@@ -40,7 +40,7 @@ export function mount(el: HTMLElement): void {
     { label: tr("正常", "Normal"), value: "normal" as Mode },
     { label: tr("<i>Ubx</i> 坏了", "<i>Ubx</i> broken"), value: "ubx" as Mode },
     { label: tr("头上开触角足基因", "<i>Antennapedia</i> in head"), value: "antp" as Mode },
-    { label: tr("关掉腰部开关", "Back switches off"), value: "hox10" as Mode },
+    { label: tr("关掉腰部开关", "Lower back off"), value: "hox10" as Mode },
   ], mode, (v) => {
     start = { ...amt };
     mode = v;
