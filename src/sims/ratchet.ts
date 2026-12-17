@@ -1,6 +1,6 @@
 // First follow two clean stretches into one child. Then watch the least
 // damaged class in each pond, stopping at the first irreversible loss.
-import { FONT, NARROW, animate, button, css, lineChart, playButton, readout, row, stage } from "./lib";
+import { FONT, NARROW, animate, button, circle, css, lineChart, playButton, readout, row, stage } from "./lib";
 import { ease, lerp } from "./cell-kit";
 import { tr } from "../i18n";
 import { POND, Pond, damagePositions, makePond, pondGeneration } from "./ratchet-model";
@@ -67,7 +67,7 @@ export function mount(el: HTMLElement): void {
       return;
     }
 
-    const pondH = narrow ? h * 0.36 : h * 0.57;
+    const pondH = narrow ? h * 0.37 : h * 0.57;
     const pondW = narrow ? w : w / 2;
     const ink = css("--ink-soft");
     const green = css("--green");
@@ -101,11 +101,11 @@ export function mount(el: HTMLElement): void {
         const x = ox + 9 + (i % cols) * cw + cw / 2;
         const y = oy + 30 + Math.floor(i / cols) * ch + ch / 2;
         ctx.fillStyle = marks.length ? ink : green;
-        ctx.fillText(String(marks.length), x, y - ch * 0.15);
+        ctx.fillText(String(marks.length), x, y - ch * 0.20);
         ctx.fillStyle = marks.length ? "#c2ced6" : "#88c49b";
-        ctx.fillRect(x - bw / 2, y + ch * 0.13, bw, 4);
+        ctx.fillRect(x - bw / 2, y + ch * 0.15, bw, 4);
         ctx.fillStyle = ASEX;
-        for (const f of marks) ctx.fillRect(x - bw / 2 + f * (bw - 2), y + ch * 0.13 - 1, 2, 6);
+        for (const f of marks) ctx.fillRect(x - bw / 2 + f * (bw - 1.5), y + ch * 0.15 - 0.5, 1.5, 5);
       });
       if (!k && flash > 0) {
         ctx.strokeStyle = `rgba(194,86,43,${flash / 0.8})`;
@@ -117,30 +117,39 @@ export function mount(el: HTMLElement): void {
     });
     const chartTop = (narrow ? 2 : 1) * pondH + 28;
     const chart = { x: 30, y: chartTop, w: w - 46, h: h - chartTop - 26 };
-    const ymax = 2 * Math.ceil((Math.max(6, ...bestHist.flat()) + 1) / 2);
+    // Give the first click room on the graph before the history fills up.
+    const xmax = Math.max(30, bestHist[0].length - 1);
+    const ymax = 2 * Math.ceil(Math.max(2, ...bestHist.flat()) / 2);
     lineChart(ctx, chart, [
       { data: bestHist[0], color: ASEX, width: 2.5 },
       { data: bestHist[1], color: SEX, width: 2.5 },
-    ], { xmax: HIST, ymin: 0, ymax, yTicks: [0, ymax / 2, ymax], xLabel: tr("代 →", "generations →"), yLabel: tr("池里最干净的那个，带着几处损伤", "Damaged sites in the cleanest individual") });
+    ], { xmax, ymin: 0, ymax, yTicks: [0, ymax / 2, ymax], xLabel: tr("代 →", "generations →"), yLabel: tr("池里最干净的那个，带着几处损伤", "Damaged sites in the cleanest individual") });
 
     const [a, b] = ponds;
+    if (lost) {
+      circle(ctx, chart.x + chart.w * (bestHist[0].length - 1) / xmax, chart.y + chart.h * (1 - a.best / ymax), 4);
+      ctx.fillStyle = ASEX;
+      ctx.fill();
+    }
     out.innerHTML = lost ? tr(
       `第 ${a.generation} 代，咔哒！无性池塘里最后的 <b>0</b> 消失了。按播放继续。`,
       `Click! The asexual pond lost its last <b>0</b> in generation ${a.generation}. Press Play to continue.`,
     ) : tr(
-      `第 <b>${a.generation}</b> 代 · 损伤最少的个体：无性池塘 <b style="color:${ASEX}">${a.best}</b> 处，有性池塘 <b style="color:${SEX}">${b.best}</b> 处`,
-      `Generation <b>${a.generation}</b> · Fewest marks in each pond · asexual <b style="color:${ASEX}">${a.best}</b> · sexual <b style="color:${SEX}">${b.best}</b>`,
+      `第 <b>${a.generation}</b> 代 · 损伤最少的个体：无性池塘 <b style="color:${ASEX}">${a.best}</b> 处，有性池塘 <b style="color:${SEX}">${b.best}</b> 处 · 棘轮响了 <b>${a.clicks}</b> 下`,
+      `Generation <b>${a.generation}</b> · Fewest marks · asexual <b style="color:${ASEX}">${a.best}</b> · sexual <b style="color:${SEX}">${b.best}</b> · Ratchet clicks <b>${a.clicks}</b>`,
     );
   }
 
   animate(host, (dt) => {
     if (!play.isPlaying()) return;
     lost = 0;
+    const redraw = time < BIRTH || flash > 0;
     time += dt;
     if (time >= BIRTH) {
       flash = Math.max(0, flash - dt);
       acc += dt;
       const every = fast ? 0.03 : 0.25;
+      if (!redraw && acc < every) return;
       while (acc >= every && play.isPlaying()) {
         acc -= every;
         step();
@@ -157,7 +166,7 @@ function drawBirth(ctx: CanvasRenderingContext2D, w: number, h: number, t: numbe
   const narrow = w < NARROW;
   const mid = w / 2;
   const r = Math.min(w * 0.215, 126);
-  const top = h * 0.32, bottom = h * 0.74;
+  const top = h * 0.34, bottom = h * 0.71;
   const colors = [SEX, css("--act5")];
   const ink = css("--ink");
   const travel = ease((t - 1.4) / 1.7);
@@ -169,6 +178,19 @@ function drawBirth(ctx: CanvasRenderingContext2D, w: number, h: number, t: numbe
   ctx.font = `600 ${narrow ? 16 : 19}px ${FONT}`;
   ctx.fillStyle = ink;
   ctx.fillText(tr("有性池塘里的一次出生", "One birth in the sexual pond"), mid, h * 0.095);
+
+  function individual(x: number, y: number, name: string, count: string, color: string) {
+    ctx.font = `600 ${narrow ? 14 : 16}px ${FONT}`;
+    const badge = x + ctx.measureText(name).width / 2 + 4;
+    ctx.fillStyle = ink;
+    ctx.fillText(name, x - 16, y);
+    circle(ctx, badge, y, 13);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.fillStyle = css("--card");
+    ctx.font = `bold 17px ${FONT}`;
+    ctx.fillText(count, badge, y);
+  }
 
   function stretch(x: number, y: number, fill: string) {
     ctx.fillStyle = fill;
@@ -182,15 +204,12 @@ function drawBirth(ctx: CanvasRenderingContext2D, w: number, h: number, t: numbe
     const dir = k ? 1 : -1;
     const cx = mid + dir * w * 0.245;
     const from = cx + dir * r / 2, to = mid + dir * r / 2;
-    ctx.fillStyle = colors[k];
-    ctx.font = `600 ${narrow ? 14 : 16}px ${FONT}`;
-    ctx.fillText(k ? tr("亲本 B", "Parent B") : tr("亲本 A", "Parent A"), cx, top - 38);
+    individual(cx, top - 42, k ? tr("亲本 B", "Parent B") : tr("亲本 A", "Parent A"), "1", ASEX);
     stretch(from, top, colors[k]);
     stretch(cx - dir * r / 2, top, "#c6d4dc");
     ctx.fillStyle = ASEX;
     ctx.font = `bold 22px ${FONT}`;
     ctx.fillText("×", cx - dir * r * 0.375, top - 1);
-    ctx.fillText("1", cx, top + 36);
     ctx.strokeStyle = colors[k];
     ctx.lineWidth = 1.8;
     ctx.setLineDash([4, 5]);
@@ -203,10 +222,5 @@ function drawBirth(ctx: CanvasRenderingContext2D, w: number, h: number, t: numbe
     const slide = travel * travel * (3 - 2 * travel);
     stretch(lerp(from, to, slide), lerp(top, bottom, travel), colors[k]);
   }
-  ctx.fillStyle = ink;
-  ctx.font = `600 ${narrow ? 14 : 16}px ${FONT}`;
-  ctx.fillText(tr("孩子", "Child"), mid, bottom - 36);
-  ctx.fillStyle = travel === 1 ? css("--green") : ink;
-  ctx.font = `bold 24px ${FONT}`;
-  ctx.fillText(travel === 1 ? "0" : "?", mid, bottom + 38);
+  individual(mid, bottom + 42, tr("孩子", "Child"), travel === 1 ? "0" : "?", travel === 1 ? css("--green") : ink);
 }
