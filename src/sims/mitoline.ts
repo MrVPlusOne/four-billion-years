@@ -57,7 +57,7 @@ export function mount(el: HTMLElement): void {
       const cy = grid.y + Math.floor(i / COLS) * ch + ch / 2;
       const f = fitness(mitos);
       ctx.save();
-      ctx.globalAlpha = 0.35 + 0.65 * appear;
+      ctx.globalAlpha = 0.7 + 0.3 * appear;
       const r = rad * (0.85 + 0.15 * appear);
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);

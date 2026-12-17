@@ -23,8 +23,8 @@ const LINE_COLOUR: Record<Line, string> = { victoria: "#d9a520", dagmar: "#7a8fa
 const PEOPLE: Person[] = [
   { id: "qv", x: 0.5, gen: 0, female: true, line: "victoria", name: () => tr("维多利亚女王", "Queen Victoria") },
   { id: "al", x: 0.5, gen: 1, female: true, line: "victoria", name: () => tr("女儿爱丽丝", "her daughter Alice") },
-  { id: "vh", x: 0.3, gen: 2, female: true, line: "victoria", name: () => tr("外孙女维多利亚", "granddaughter Victoria") },
-  { id: "ax", x: 0.66, gen: 2, female: true, line: "victoria", name: () => tr("外孙女亚历山德拉\n（沙皇皇后）", "granddaughter Alexandra\n(the Tsarina)") },
+  { id: "vh", x: 0.3, gen: 2, female: true, line: "victoria", name: () => tr("外孙女维多利亚", "granddaughter\nVictoria") },
+  { id: "ax", x: 0.66, gen: 2, female: true, line: "victoria", name: () => tr("外孙女亚历山德拉\n（沙皇皇后）", "granddaughter\nAlexandra\n(the Tsarina)") },
   { id: "n2", x: 0.9, gen: 2, female: false, line: "dagmar", name: () => tr("沙皇\n尼古拉二世", "Tsar\nNicholas II") },
   { id: "ab", x: 0.3, gen: 3, female: true, line: "victoria", name: () => tr("爱丽丝", "Alice") },
   { id: "ph", x: 0.3, gen: 4, female: false, line: "victoria", name: () => tr("菲利普亲王", "Prince Philip") },
@@ -160,7 +160,7 @@ export function mount(el: HTMLElement): void {
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
     ctx.fillStyle = css("--muted");
-    ctx.fillText(tr("圆：女　方：男　颜色：身上的线粒体来自哪一条母系", "circle: female · square: male · colour: whose mitochondria they carry"), 8, 12);
+    ctx.fillText(tr("圆：女　方：男　颜色：身上的线粒体来自哪一条母系", "circle: female · square: male · colour: whose mitochondria"), 8, 12);
     const legendY = h - (narrow ? 34 : 18);
     let lx = 8;
     const entries: [Line, string][] = [
