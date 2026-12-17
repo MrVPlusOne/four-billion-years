@@ -20,7 +20,7 @@ export function mount(el: HTMLElement): void {
     [tr("没有酶，键又缩了回去", "In water, the bond springs back"),
       tr("热碰撞把键拉长了一点，离翻过山口还差得远。", "A jolt stretches the bond, but it rarely stretches far enough to break.")],
     [tr("活性位点把原料扶稳", "The active site grips the ring"),
-      tr("左边的侧链扶住环，让要断的那根键对准带正电的侧链。", "Side chains on the left hold the ring with the bond just above the positive side chain.")],
+      tr("左边的侧链扶住环，让环上连着那根键的地方正挨着带正电的侧链。", "Side chains on the left hold the ring so that the spot where the bond attaches sits right beside the positive side chain.")],
     [tr("正负电荷相吸", "Opposite charges attract"),
       tr("环上积起负电荷，旁边的正电荷稳住了这个半断不断的姿势。", "The positive side chain steadies the ring as its negative charge grows.")],
     [tr("键断了，产物离开", "The bond breaks"),
@@ -57,7 +57,7 @@ export function mount(el: HTMLElement): void {
     next.textContent = i === 0 ? tr("分步看", "Step by step") : i === last ? tr("↺ 重来", "↺ Restart") : tr("下一步", "Next step");
     out.textContent = (i ? stepText(i, last) + " · " : "") + steps[i][1];
     ctx.canvas.ariaDescription = i === last
-      ? tr("无酶时，替代分子约 7800 万年才有一半发生反应。有酶时，处理一份天然原料只需几十毫秒。",
+      ? tr("无酶时，模仿用的小分子约 7800 万年才有一半发生反应。有酶时，处理一份天然原料只需几十毫秒。",
            "Without the enzyme, half of the stand-ins react in about 78 million years. With the enzyme, one round on the natural ingredient takes tens of milliseconds.")
       : steps[i][0];
     f.redraw();
@@ -105,8 +105,6 @@ function reaction(f: Figure) {
   water.addColorStop(0, C.water);
   water.addColorStop(1, mix(C.water, C.machine, 0.13));
   const hex = new Path2D("M28 0 L14 24 L-14 24 L-28 0 L-14 -24 L14 -24 Z");
-  const rim = mix(C.energy, C.ink, 0.35);
-  const shine = mix(C.energy, C.card, 0.56);
   const branch = mix(C.membrane, C.ink, 0.28);
   const reflection = mix(C.membrane, C.card, 0.42);
 
@@ -178,9 +176,7 @@ function reaction(f: Figure) {
       f.line([[28, 0], [length, 0]], C.inkSoft, 6 - 3.5 * pulling);
       ctx.setLineDash([]);
     }
-    ctx.lineWidth = 11; ctx.strokeStyle = rim; ctx.stroke(hex);
     ctx.lineWidth = 8; ctx.strokeStyle = C.energy; ctx.stroke(hex);
-    ctx.lineWidth = 2; ctx.strokeStyle = shine; ctx.stroke(hex);
     for (let i = 0; i < 6; i++) {
       ctx.drawImage(ring, 20, -8, 16, 16);
       ctx.rotate(Math.PI / 3);
@@ -233,7 +229,7 @@ function reaction(f: Figure) {
       ctx.restore();
       const title = withEnzyme ? tr("有酶", "With enzyme") : tr("无酶", "Without enzyme");
       const time = withEnzyme ? tr("几十毫秒", "Tens of milliseconds") : tr("约 7800 万年", "About 78 million years");
-      const measure = withEnzyme ? tr("处理一份天然原料", "One round on the ingredient") : tr("替代分子有一半发生反应", "For half the stand-ins to react");
+      const measure = withEnzyme ? tr("处理一份天然原料", "One round on the ingredient") : tr("模仿用的小分子有一半发生反应", "For half the stand-ins to react");
       label(ctx, title, 137, y - 25, { weight: 600, halo: false });
       label(ctx, time, 137, y - 2, { weight: 700, size: 15, halo: false });
       label(ctx, measure, 137, y + 21, { halo: false });
