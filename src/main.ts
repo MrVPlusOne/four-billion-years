@@ -4,6 +4,7 @@ import { BONUS, PLAN } from "./content/types";
 import { COURSE, HOME } from "./content/home";
 import { lang, setLang, tr } from "./i18n";
 import { courseMap, episodeList, wireMap } from "./content/map";
+import { BET_ORDER } from "./content/bet-order";
 
 // Episodes and figures register themselves by file name, so adding one never
 // touches this file. Episode files are `ep<N>.ts` (Chinese) and `ep<N>-en.ts`
@@ -210,6 +211,8 @@ function wireBets(root: HTMLElement, ep: Episode): void {
   const picks = store.get<Record<string, number>>(`bets.${ep.number}`, {});
   root.querySelectorAll<HTMLElement>(".bet").forEach((b) => {
     const id = b.dataset.bet!;
+    const opts = b.querySelector<HTMLElement>(".bet-opts")!;
+    for (const i of BET_ORDER[`${ep.number}.${id}`] ?? []) opts.appendChild(opts.querySelector(`[data-i="${i}"]`)!);
     const reveal = b.querySelector<HTMLElement>(".bet-reveal")!;
     const skip = b.querySelector<HTMLElement>(".bet-skip")!;
     const open = () => {

@@ -1,5 +1,7 @@
-// What an mRNA vaccine does inside one cell, over about ten days: a fat
-// bubble delivers a few message strands; ribosomes read them and make the
+// What an mRNA vaccine does inside one cell, over about ten days: the cell
+// swallows a fat bubble into a pouch of membrane, a few message strands
+// escape from the pouch and the rest are broken down; ribosomes read the
+// escaped strands and make the
 // spike protein, which ends up on the cell's surface; the messages are
 // chewed up within days and never go into the nucleus; the immune system
 // learns the spike's shape from the surface.
@@ -12,6 +14,11 @@ const DAY = 1.6;
 const DAYS = 10;
 const STRANDS = 5;
 const MAX_SPIKES = 22;
+/** Days: the bubble reaches the cell, is swallowed, and a few strands escape. */
+const ARRIVE = 0.5;
+const ENTER = 1;
+const ESCAPED = 1.5;
+const POUCH_ANGLE = -0.75;
 
 interface Strand {
   /** Angle and distance from the cell centre where it settles. */
@@ -58,7 +65,7 @@ export function mount(el: HTMLElement): void {
     // Each live strand's ribosomes turn out spikes now and then.
     for (const st of strands) {
       const life = Math.max(0, Math.min(1, (st.gone - day) / st.gone));
-      if (day > 0.6 && day < st.gone && spikes.length + flying.length < MAX_SPIKES && Math.random() < dt * 2.5 * life) {
+      if (day > ESCAPED && day < st.gone && spikes.length + flying.length < MAX_SPIKES && Math.random() < dt * 2.5 * life) {
         const [x, y] = polar(g, st.a, st.d);
         flying.push({ a: st.a + (Math.random() - 0.5) * 2.4, from: [x, y], t: 0 });
       }
@@ -103,26 +110,40 @@ export function mount(el: HTMLElement): void {
       }
       ctx.stroke();
     }
-    // The delivery bubble, then the strands it releases.
-    if (day < 0.6) {
-      const k = day / 0.6;
-      const bx = cx + R * 1.5 - k * R * 0.55;
-      const by = cy - R * 0.55 + k * R * 0.2;
+    // The delivery bubble: it reaches the membrane, is swallowed into a
+    // pouch, and fades there once a few strands have escaped.
+    const [px, py] = pouch(g, day);
+    if (day < ESCAPED) {
+      ctx.globalAlpha = day < ENTER ? 1 : 1 - (day - ENTER) / (ESCAPED - ENTER);
+      if (day >= ARRIVE) {
+        ctx.strokeStyle = css("--membrane");
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(px, py, R * 0.22, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.fillStyle = "rgba(217,165,32,0.25)";
       ctx.strokeStyle = css("--gold");
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(bx, by, R * 0.16, 0, Math.PI * 2);
+      ctx.arc(px, py, R * 0.16, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.strokeStyle = css("--accent");
       ctx.lineWidth = 2;
-      for (let i = 0; i < 3; i++) wave(ctx, bx - R * 0.08, by - R * 0.06 + i * R * 0.06, R * 0.16, 1);
-    } else {
+      const kept = day < ENTER ? 3 : 2;
+      for (let i = 0; i < kept; i++) wave(ctx, px - R * 0.08, py - R * 0.06 + i * R * 0.06, R * 0.16, 1);
+      ctx.globalAlpha = 1;
+    }
+    if (day >= ENTER) {
       for (const st of strands) {
-        const left = Math.max(0, 1 - (day - 0.6) / (st.gone - 0.6));
+        const left = Math.max(0, 1 - (day - ESCAPED) / (st.gone - ESCAPED));
         if (left <= 0) continue;
-        const [x, y] = polar(g, st.a, st.d);
+        // Strands drift out of the pouch to where they settle, round the
+        // edge of the cell rather than across the nucleus.
+        const k = Math.min(1, (day - ENTER) / (ESCAPED - ENTER));
+        const turn = ((st.a - POUCH_ANGLE + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        const [x, y] = polar(g, POUCH_ANGLE + turn * k, 0.72 + (st.d - 0.72) * k);
         ctx.strokeStyle = css("--accent");
         ctx.lineWidth = 2.5;
         wave(ctx, x - R * 0.16, y, R * 0.32 * left, 1);
@@ -172,9 +193,13 @@ export function mount(el: HTMLElement): void {
     ctx.fillText(tr("细胞核：DNA 在这里", "nucleus: the DNA"), nx, ny + nr + 16);
     const live = strands.filter((st) => day < st.gone).length;
     const stage =
-      day < 0.6
-        ? tr("一个脂肪小泡把几条 mRNA 送进细胞", "a fat bubble carries a few mRNA strands into the cell")
-        : live > 0
+      day < ARRIVE
+        ? tr("一个脂肪小泡带着 mRNA 靠近细胞", "a fat bubble carrying mRNA reaches the cell")
+        : day < ENTER
+          ? tr("细胞把小泡整个吞进去，裹在一个膜做的小袋里", "the cell swallows the bubble whole, in a pouch of membrane")
+          : day < ESCAPED
+            ? tr("只有一小部分 mRNA 从袋里逃出来，剩下的在袋里被拆掉", "only a few strands escape from the pouch; the rest are broken down inside it")
+            : live > 0
           ? tr("核糖体照着 mRNA 造刺突蛋白；mRNA 一边被拆掉", "ribosomes read the mRNA and make spike protein, while the mRNA is chewed up")
           : tr("mRNA 已经拆完了，它从没进过细胞核；刺突蛋白留在表面，免疫系统照着它认", "the mRNA is gone, and never entered the nucleus; the spikes stay on the surface for the immune system to learn");
     out.innerHTML = tr(`第 <b>${day.toFixed(1)}</b> 天 · ${stage}`, `Day <b>${day.toFixed(1)}</b> · ${stage}`);
@@ -185,6 +210,18 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   reset();
+}
+
+/** Where the delivery bubble is: outside, then at the membrane, then just inside it. */
+function pouch(g: { cx: number; cy: number; R: number }, day: number): [number, number] {
+  const [ex, ey] = polar(g, POUCH_ANGLE, 1);
+  const [ix, iy] = polar(g, POUCH_ANGLE, 0.72);
+  if (day < ARRIVE) {
+    const k = day / ARRIVE;
+    return [ex + (1 - k) * g.R * 0.6, ey - (1 - k) * g.R * 0.25];
+  }
+  const k = Math.min(1, (day - ARRIVE) / (ENTER - ARRIVE));
+  return [ex + (ix - ex) * k, ey + (iy - ey) * k];
 }
 
 function polar(g: { cx: number; cy: number; R: number }, a: number, d: number): [number, number] {

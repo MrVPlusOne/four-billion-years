@@ -69,7 +69,7 @@ const TERMS: Term[] = [
     en: ["Extra fingers", "Some people are born with six fingers"],
     home: 9,
     also: [],
-    why: ["手指的数目不是画在图纸上的，而是由手掌里一个信号分子的浓度梯度决定的。梯度一变，就多长出一根。第九集的发育。", "The number of fingers isn't drawn on a plan; it is read off a gradient of a signalling molecule in the hand bud. Shift the gradient and an extra finger grows: episode 9's development."],
+    why: ["手指的数目不是画在图纸上的：手掌里一个图灵式的花纹把手指排开，一道前后的梯度调节它的间距。梯度或花纹一变，就可能多排出一根。第九集的发育。", "The number of fingers isn't drawn on a plan. A Turing-style pattern in the hand bud spaces the fingers out, and a front-to-back gradient tunes the spacing. Change either and an extra finger can fit in: episode 9's development."],
   },
   {
     zh: ["高原反应", "到了西藏，为什么会头疼、喘不上气？"],
