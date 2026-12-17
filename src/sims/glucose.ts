@@ -109,6 +109,10 @@ export function mount(el: HTMLElement): void {
 
   const sugar = mix(C.energy, C.ink, 0.3);
   const normal = mix(C.ok, C.paper, 0.84);
+  const excursion = s.ctx.createLinearGradient(0, -1, 0, 1);
+  excursion.addColorStop(0, "rgba(217,165,32,.56)");
+  excursion.addColorStop(0.5, "rgba(217,165,32,.06)");
+  excursion.addColorStop(1, "rgba(194,86,43,.47)");
   let last = "";
   function draw() {
     const { ctx, w, h } = s;
@@ -138,6 +142,19 @@ export function mount(el: HTMLElement): void {
     const insTop = bottom + 43;
     label(ctx, tr("起作用的胰岛素 · 相对量", "Active insulin · relative"), 13, bottom + 24, { weight: 600 });
     label(ctx, `${Ie.toFixed(1)}×`, right, bottom + 24, { weight: 600, align: "right" });
+    // Show the direction and extent of the excursion from the model's
+    // baseline, even while the peak scrolls away from the current value.
+    ctx.save();
+    ctx.translate(left, Y(5));
+    ctx.scale(width / (SAMPLES - 1), (bottom - top) * 5 / maxG);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let i = 0; i < SAMPLES; i++) ctx.lineTo(i, 1 - gHist[i] / 5);
+    ctx.lineTo(SAMPLES - 1, 0);
+    ctx.closePath();
+    ctx.fillStyle = excursion;
+    ctx.fill();
+    ctx.restore();
     ctx.strokeStyle = C.machine;
     ctx.setLineDash([3, 4]);
     for (const m of meals) {
@@ -173,6 +190,10 @@ export function mount(el: HTMLElement): void {
     }
     trace(gHist, maxG, top, bottom, sugar);
     trace(iHist, Math.max(5, Math.ceil(Math.max(...iHist))), insTop, lower, C.membrane);
+    for (let i = 1; i < 6; i++) {
+      ctx.fillStyle = C.machine;
+      ctx.fillRect(left + i * width / 6, lower + 4, 1, 4);
+    }
     label(ctx, tr("6 小时前", "6 h ago"), left, h - 14, { size: 11 });
     label(ctx, tr("现在", "Now"), right, h - 14, { align: "right", size: 11 });
     const state = G < 3.9 ? tr("低于绿带", "below the band") : G > 7.8 ? tr("高于绿带", "above the band") : tr("在绿带内", "in the band");

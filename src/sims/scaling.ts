@@ -49,6 +49,7 @@ export function mount(el: HTMLElement): void {
   ], mouseBurn, (v) => { mouseBurn = v; draw(); });
   const out = readout(host);
   let phase = 0;
+  let seconds = 0;
 
   // These silhouettes mark reference masses on the slider. Their dimensions
   // are deliberately independent of mass so the tiny heartbeat stays visible.
@@ -65,8 +66,19 @@ export function mount(el: HTMLElement): void {
     { body: horse, heart: [10, -5], eye: [31, -24] },
     { body: elephant, heart: [9, -6], eye: [32, -13] },
   ];
-  const silhouette = mix(C.machine, C.water, 0.32);
-  const heatColor = mix(C.proton, C.paper, 0.42);
+  function coat(color: string) {
+    const g = s.ctx.createLinearGradient(0, -28, 0, 28);
+    g.addColorStop(0, mix(color, C.ink, 0.14));
+    g.addColorStop(0.39, mix(color, C.paper, 0.25));
+    g.addColorStop(0.67, mix(color, C.paper, 0.58));
+    g.addColorStop(1, color);
+    return g;
+  }
+  const silhouette = coat(C.machine);
+  const innerEar = mix(C.paper, C.proton, 0.29);
+  const heatColor = coat(C.proton);
+  const tusk = new Path2D("M 30 -3 Q 33 5 42 1 Q 39 8 33 7 Q 29 6 27 0");
+  const wrinkles = new Path2D("M-23 19 L-18 19 M13 21 L20 21 M38 9 L42 8 M39 13 L43 12 M-32 -8 Q-36 -4 -32 3");
   let last = "";
 
   function draw() {
@@ -114,22 +126,52 @@ export function mount(el: HTMLElement): void {
       ctx.fill();
       ctx.stroke();
     }
+    if (animal < 2) {
+      ctx.fillStyle = hot ? C.paper : innerEar;
+      circle(ctx, 14, -12, animal === 0 ? 3.3 : 6.3);
+      ctx.fill();
+    }
+    if (animal === 5) {
+      ctx.fillStyle = C.paper;
+      ctx.fill(tusk);
+      ctx.strokeStyle = C.inkSoft;
+      ctx.lineWidth = 0.85;
+      ctx.stroke(tusk);
+      ctx.stroke(wrinkles);
+    }
+    if (animal <= 2) {
+      ctx.strokeStyle = C.inkSoft;
+      ctx.lineWidth = 0.65;
+      const sy = animal < 2 ? 8 : -10;
+      for (let k = -1; k <= 1; k++) {
+        ctx.beginPath();
+        ctx.moveTo(32, sy);
+        ctx.lineTo(49, sy + k * 4 + 2);
+        ctx.stroke();
+      }
+    }
     if (icon.eye) {
       circle(ctx, icon.eye[0], icon.eye[1], 1.65);
       ctx.fillStyle = C.ink;
+      ctx.fill();
+      ctx.fillStyle = C.card;
+      circle(ctx, icon.eye[0] - 0.5, icon.eye[1] - 0.5, 0.55);
       ctx.fill();
     }
     if (hot) {
       ctx.strokeStyle = C.proton;
       for (let i = 0; i < 3; i++) {
-        const x = -27 + 8 * i;
-        const y = animal < 3 ? -20 : -31;
+        const puff = (seconds * 0.68 + i / 3) % 1;
+        ctx.globalAlpha = 0.25 + 0.75 * Math.sin(puff * Math.PI);
+        const x = -27 + 9 * i;
+        const y = (animal < 3 ? -18 : -30) - 10 * puff;
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.bezierCurveTo(x + 6, y - 5, x - 5, y - 9, x, y - 15);
         ctx.stroke();
       }
     }
+    ctx.globalAlpha = 1;
     // A quick contraction then a slower refill. The rate is capped at 600/min.
     const beat = Math.max(0, Math.sin(phase * Math.PI * 2)) ** 2;
     ctx.fillStyle = C.proton;
@@ -181,6 +223,7 @@ export function mount(el: HTMLElement): void {
   }
   animate(host, (dt) => {
     if (!play.isPlaying()) return;
+    seconds += dt;
     phase = (phase + Math.min(heartRate(10 ** logM), 600) / 60 * dt) % 1;
     draw();
   });

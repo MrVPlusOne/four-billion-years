@@ -75,8 +75,18 @@ export function mount(el: HTMLElement): void {
     { color: tissue, label: tr("其余组织", "Other tissue"), shape: "square" as const },
   ];
   let last = "";
+  // All the cutaway anatomy changes only when the reader moves a control.
+  // The air and oxygen stay separate so only the latter needs a new frame.
+  const anatomy = document.createElement("canvas");
+  let size = 0;
+  let ox = 0;
+  let oy = 0;
   function draw() {
-    const { ctx, w, h } = s;
+    const { w, h } = s;
+    anatomy.width = s.canvas.width;
+    anatomy.height = s.canvas.height;
+    const ctx = anatomy.getContext("2d")!;
+    ctx.scale(anatomy.width / w, anatomy.height / h);
     const narrow = w < NARROW;
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
@@ -86,6 +96,9 @@ export function mount(el: HTMLElement): void {
     const bw = narrow ? Math.min(w * 0.69, (h * 0.54 - 45) / 0.93) : Math.min(w * 0.475, (h - 96) / 0.96);
     const bx = narrow ? w / 2 - bw * 0.45 : bw * 0.16;
     const by = narrow ? h * 0.27 + 18 : h * 0.51;
+    size = bw;
+    ox = bx;
+    oy = by;
     const X = (x: number) => bx + bw * x;
     const Y = (y: number) => by + bw * 0.28 * y;
     const jx = narrow ? w / 2 : w * 0.8;
@@ -115,6 +128,15 @@ export function mount(el: HTMLElement): void {
       ctx.lineWidth = bw * 0.046;
       path(leg);
       ctx.stroke();
+      // The femur is muscular, the tibia slim and articulated at the knee.
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = bw * 0.071;
+      path([leg[0], leg[1]]);
+      ctx.stroke();
+      ctx.strokeStyle = C.machine;
+      ctx.lineWidth = bw * 0.052;
+      ctx.stroke();
+      ctx.strokeStyle = shell;
       const [x, y] = leg[2];
       ctx.lineWidth = 2;
       path([[x, y], [x - 0.04, y * 1.09], [x - 0.084, y * 1.08]]);
@@ -134,7 +156,13 @@ export function mount(el: HTMLElement): void {
     for (const [x, rx, ry] of [[0.1, 0.11, 0.44], [0.26, 0.133, 0.73], [0.624, 0.36, 0.96]]) {
       ctx.beginPath();
       ctx.ellipse(X(x), by, bw * rx, bw * 0.28 * ry, 0, 0, 2 * Math.PI);
-      ctx.fillStyle = x === 0.26 ? C.machine : shell;
+      const chitin = ctx.createRadialGradient(X(x - rx * 0.4), Y(-ry * 0.42), 0, X(x), by, bw * rx);
+      chitin.addColorStop(0, mix(C.machine, C.water, 0.48));
+      chitin.addColorStop(0.24, C.machine);
+      chitin.addColorStop(0.64, shell);
+      chitin.addColorStop(0.9, C.ink);
+      chitin.addColorStop(1, C.machine);
+      ctx.fillStyle = chitin;
       ctx.fill();
       ctx.stroke();
     }
@@ -146,29 +174,45 @@ export function mount(el: HTMLElement): void {
       ctx.fillStyle = C.card;
       ctx.fill();
     }
+    // Fine longitudinal grooves follow the convex wing covers.
+    ctx.lineWidth = 1;
+    for (const side of [-1, 1]) {
+      for (let k = 1; k <= 5; k++) {
+        ctx.beginPath();
+        ctx.moveTo(X(0.3 + k * 0.012), Y(side * 0.062 * k));
+        ctx.bezierCurveTo(X(0.49), Y(side * 0.18 * k), X(0.78), Y(side * 0.18 * k), X(0.97 - 0.012 * k), Y(side * 0.066 * k));
+        ctx.strokeStyle = "rgba(238,245,248,.23)";
+        ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 1.5;
     path([[0.29, 0], [0.98, 0]]);
     ctx.stroke();
-    ctx.lineWidth = 2 + Math.min(1, f) * 4;
-    ctx.strokeStyle = air;
     for (const tube of tubes) {
+      const width = 2 + Math.min(1, f) * 4;
       path(tube);
+      ctx.lineWidth = width + 1.6;
+      ctx.strokeStyle = C.membrane;
       ctx.stroke();
+      ctx.lineWidth = width;
+      ctx.strokeStyle = air;
+      ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = C.water;
+      ctx.stroke();
+      const [x, y] = tube[2];
+      if (Math.abs(y) > 1) continue;
+      ctx.lineWidth = 1.35;
+      for (const d of [-1, 1]) {
+        path([[x - 0.014, y * 1.36], [x + d * 0.021, y * 0.91], [x + d * 0.04, y * 0.66]]);
+        ctx.stroke();
+      }
     }
     for (const tube of tubes) {
       circle(ctx, X(tube[0][0]), Y(tube[0][1]), 3);
       ctx.fillStyle = C.ink;
       ctx.fill();
-    }
-    ctx.fillStyle = C.proton;
-    ctx.strokeStyle = C.card;
-    ctx.lineWidth = 1;
-    for (const p of puffs) {
-      const pts = tubes[p.tube];
-      const j = p.s < 0.5 ? 0 : 1;
-      const k = p.s * 2 - j;
-      circle(ctx, X(pts[j][0] + (pts[j + 1][0] - pts[j][0]) * k), Y(pts[j][1] + (pts[j + 1][1] - pts[j][1]) * k), 2.6);
-      ctx.fill();
-      ctx.stroke();
     }
     circle(ctx, px, py, 8);
     ctx.lineWidth = 2;
@@ -183,8 +227,30 @@ export function mount(el: HTMLElement): void {
     ctx.strokeStyle = full ? C.proton : shell;
     ctx.lineWidth = 5;
     ctx.stroke();
-    circle(ctx, jx, jy, R * Math.sqrt(shown));
-    ctx.fillStyle = air;
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = mix(C.proton, C.paper, 0.38);
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 42; i++) {
+      const a = i * 2.4;
+      const d = R * Math.sqrt((i + 0.5) / 42);
+      const x = jx + Math.sin(a) * d;
+      const y = jy + Math.cos(a) * d;
+      circle(ctx, x, y, R * 0.123);
+      ctx.stroke();
+      circle(ctx, x - R * 0.035, y - R * 0.035, R * 0.045);
+      ctx.fillStyle = mix(C.proton, C.paper, 0.4);
+      ctx.fill();
+    }
+    ctx.restore();
+    const radius = R * Math.sqrt(shown);
+    circle(ctx, jx, jy, radius);
+    const lumen = ctx.createRadialGradient(jx - radius * 0.23, jy - radius * 0.35, 0, jx, jy, radius);
+    lumen.addColorStop(0, mix(C.water, C.membrane, 0.33));
+    lumen.addColorStop(0.68, air);
+    lumen.addColorStop(0.95, C.membrane);
+    lumen.addColorStop(1, air);
+    ctx.fillStyle = lumen;
     ctx.fill();
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = C.membrane;
@@ -197,6 +263,25 @@ export function mount(el: HTMLElement): void {
       (full ? tr("，留给肌肉和神经的空间不够了。", ". Too little room for muscles and nerves.")
         : tr(`，按这个趋势，体长上限约 ${maxLen} 厘米。`, `. Estimated length limit ≈ ${maxLen} cm.`));
     if (text !== last) out.textContent = last = text;
+    particles();
+  }
+
+  function particles() {
+    const { ctx, w, h } = s;
+    ctx.drawImage(anatomy, 0, 0, w, h);
+    const X = (x: number) => ox + size * x;
+    const Y = (y: number) => oy + size * 0.28 * y;
+    ctx.fillStyle = C.proton;
+    ctx.strokeStyle = C.card;
+    ctx.lineWidth = 1;
+    for (const p of puffs) {
+      const pts = tubes[p.tube];
+      const j = p.s < 0.5 ? 0 : 1;
+      const k = p.s * 2 - j;
+      circle(ctx, X(pts[j][0] + (pts[j + 1][0] - pts[j][0]) * k), Y(pts[j][1] + (pts[j + 1][1] - pts[j][1]) * k), 2.6);
+      ctx.fill();
+      ctx.stroke();
+    }
   }
 
   function tick(dt: number) {
@@ -220,7 +305,7 @@ export function mount(el: HTMLElement): void {
       tick(1 / 60);
       carry -= 1 / 60;
     }
-    draw();
+    particles();
   });
   draw();
 }
