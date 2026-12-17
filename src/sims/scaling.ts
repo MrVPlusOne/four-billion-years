@@ -59,7 +59,7 @@ export function mount(el: HTMLElement): void {
     const heat = ((perKg * m) / m ** (2 / 3)) / (kleiber(MOUSE) / MOUSE ** (2 / 3));
     // The animal, always drawn the same size: what changes is the pace of its life.
     const ax = narrow ? w * 0.5 : w * 0.3;
-    const ay = narrow ? h * 0.3 : h * 0.5;
+    const ay = narrow ? h * 0.26 : h * 0.5;
     const size = narrow ? Math.min(w * 0.3, h * 0.2) : Math.min(w * 0.18, h * 0.32);
     const glow = mouseBurn ? Math.min(1, Math.log10(heat) / 1.6) : 0;
     animal(ctx, ax, ay, size, glow);
@@ -86,8 +86,8 @@ export function mount(el: HTMLElement): void {
     ];
     const bx = narrow ? 12 : w * 0.56;
     const bw = narrow ? w - 24 : w * 0.4;
-    const top = narrow ? h * 0.56 : h * 0.12;
-    const gap = narrow ? (h * 0.42) / rows.length : (h * 0.8) / rows.length;
+    const top = narrow ? h * 0.6 : h * 0.12;
+    const gap = narrow ? (h * 0.38) / rows.length : (h * 0.8) / rows.length;
     rows.forEach(([name, value, v, lo, hi], i) => {
       const y = top + i * gap;
       ctx.textAlign = "left";
