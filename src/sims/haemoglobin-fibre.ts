@@ -1,20 +1,25 @@
-import { proteinSurface } from "./protein-surface";
+import { proteinSurface, sphere } from "./protein-surface";
 import { tr } from "../i18n";
-import { animate, C, circle, css, easeInOut, label, mix, NARROW, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { animate, C, circle, css, easeInOut, label, mix, readout, reducedMotion, row, segmented, stage } from "./lib";
 
 // A magnified segment, not a count of all the molecules in a real fibre.
-const COUNT = 14;
+const COUNT = 10;
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.45, 340, () => draw(), 1.18);
+  const s = stage(host, 0.66, 435, () => draw(), 1.02);
+  const { ctx } = s;
   const controls = row(host);
-  const red = css("--cell"), rim = css("--accent"), centre = css("--accent-soft");
-  const light = mix(red, C.paper, 0.45), dark = mix(rim, C.ink, 0.16);
-  // The alpha and beta pairs sit diagonally opposite in the tetramer.
-  const alpha = proteinSurface(32, 33, [[15,16,14,15], [21,11,10,9], [7,18,6,7,13], [19,23,10,9,13]], rim);
-  const beta = proteinSurface(33, 33, [[16,15,15,13], [20,20,10,12], [9,19,8,11,14], [25,11,7,7,12]], red);
+  const red = css("--cell"), rim = mix(red, C.ink, 0.45), centre = mix(red, C.paper, 0.6);
+  const light = mix(red, C.paper, 0.45), dark = mix(rim, C.ink, 0.25);
+  // The two beta chains sit opposite one another. Enlarge just the facing sites.
+  const alpha = proteinSurface(58, 60, [[29,30,27,25], [21,17,16,14], [45,28,11,17], [14,36,12,14]]);
+  const beta = proteinSurface(60, 60, [[29,29,27,24], [20,17,15,13], [43,34,14,17], [28,45,16,12]]);
+  const valine = sphere(red), glutamate = sphere(C.membrane), oxygen = sphere(C.electron);
+  const pocket = ctx.createRadialGradient(-47, -4, 1, -49, 0, 18);
+  pocket.addColorStop(0, C.ink); pocket.addColorStop(0.58, dark);
+  pocket.addColorStop(0.86, red); pocket.addColorStop(1, centre);
   const disc = s.ctx.createRadialGradient(-0.1, -0.06, 0.07, 0, 0, 1);
   disc.addColorStop(0, centre); disc.addColorStop(0.31, light);
   disc.addColorStop(0.55, mix(rim, red, 0.48)); disc.addColorStop(0.72, red);
@@ -28,24 +33,34 @@ export function mount(el: HTMLElement): void {
     hatch.quadraticCurveTo(0, -2.38 + i * 0.058, 1.36, 0.27 + i * 0.033);
   }
   const still = reducedMotion();
-  let variant = true, low = false, assembled = 0, clock = 0, previous = "";
+  let sickle = true, low = false, released = 0, approach = 0, assembled = 0;
   segmented(controls, tr("血红蛋白", "Haemoglobin"), [
     { label: tr("普通", "Usual"), value: false }, { label: tr("镰变型", "Sickle"), value: true },
-  ], variant, v => { variant = v; change(); });
+  ], sickle, v => {
+    if (v === sickle) return;
+    sickle = v;
+    // A new comparison starts with free molecules at the selected oxygen level.
+    approach = assembled = 0;
+    change();
+  });
   segmented(controls, tr("氧", "Oxygen"), [
     { label: tr("充足", "High"), value: false }, { label: tr("减少", "Low"), value: true },
   ], low, v => { low = v; change(); });
   const out = readout(host);
+  out.setAttribute("aria-live", "polite");
   function change() {
-    if (still) assembled = variant && low ? COUNT : 0;
+    if (still) {
+      released = Number(low);
+      approach = low ? (sickle ? 1 : 2) : 0;
+      assembled = sickle && low ? COUNT : 0;
+    }
     draw();
   }
 
   function cell(x: number, y: number, k: number) {
-    const { ctx } = s;
     // The membrane bends as a growing bundle stiffens the cell. Its central
     // depression shallows and stays inside that same contour throughout.
-    const a = easeInOut((assembled - 2) / 12);
+    const a = easeInOut((assembled - 2) / (COUNT - 2));
     ctx.save();
     ctx.translate(x, y + k * 0.28 * a); ctx.rotate(-0.22); ctx.scale(k, k);
     ctx.beginPath();
@@ -70,58 +85,134 @@ export function mount(el: HTMLElement): void {
     ctx.restore();
   }
 
-  function draw() {
-    const { ctx, w, h } = s;
-    const narrow = w < NARROW;
-    const x = narrow ? w / 2 : w * 0.205, y = narrow ? h * 0.247 : h * 0.52;
-    const k = narrow ? Math.min(w * 0.23, h * 0.19) : Math.min(w * 0.135, h * 0.33);
-    ctx.fillStyle = C.water; ctx.fillRect(0, 0, w, h);
-    label(ctx, tr("一枚红细胞", "One red blood cell"), 14, 18, { size: 13, weight: 600, halo: false });
-    const left = narrow ? 10 : w * 0.415, top = narrow ? h * 0.465 : 10;
-    const pw = w - left - 10, ph = h - top - 10;
-    const spotX = x + k * 0.56, spotY = y - k * (0.26 + 0.15 * assembled / COUNT);
-    ctx.strokeStyle = C.machine; ctx.lineWidth = 1.5;
-    ctx.setLineDash([3, 4]); ctx.beginPath();
-    ctx.moveTo(spotX, spotY); ctx.lineTo(left + (narrow ? pw * 0.33 : 0), top + (narrow ? 0 : ph * 0.24));
-    ctx.moveTo(spotX, spotY); ctx.lineTo(left + (narrow ? pw * 0.9 : 0), top + (narrow ? 0 : ph * 0.8));
-    ctx.stroke(); ctx.setLineDash([]);
-    cell(x, y, k);
-    circle(ctx, spotX, spotY, k * 0.12); ctx.strokeStyle = C.ink; ctx.stroke();
-    ctx.beginPath(); ctx.roundRect(left, top, pw, ph, 12);
-    ctx.fillStyle = C.paper; ctx.fill();
-    label(ctx, tr("放大看血红蛋白", "Haemoglobin, magnified"), left + 12, top + 19, { size: 13, weight: 600 });
-    const radius = Math.min(14, pw / 33, (ph - 66) / 12);
-    const mid = top + ph / 2;
-    for (let i = 0; i < COUNT; i++) {
-      const t = easeInOut(assembled - i);
-      // Offset two loose rows, leaving room for each tetramer to turn and dock.
-      const col = Math.floor(i / 2), side = i % 2 ? 1 : -1;
-      const bx = left + pw / 2 + (col - 3 + side * 0.2) * 3.55 * radius;
-      const by = mid + side * 1.47 * radius + (col - 3) * 0.58 * radius;
-      const freeX = left + pw * (0.095 + col * 0.135) + radius * (side * 0.19 + 0.15 * Math.sin(clock + i * 4));
-      const freeY = mid + side * (ph - 56) * (0.225 + 0.074 * Math.sin(2.3 * i + clock * 0.7));
-      ctx.save();
-      ctx.translate(freeX + (bx - freeX) * t, freeY + (by - freeY) * t);
-      ctx.rotate((1 - t) * (i * 0.54 % 1.5 + 0.3 * Math.sin(clock + i)) + t * 0.16);
-      for (let l = 0; l < 4; l++) {
-        const lx = (l % 2 - 0.5) * radius * 1.42, ly = (Math.floor(l / 2) - 0.5) * radius * 1.42;
-        ctx.drawImage(l % 3 ? beta : alpha, lx - 1.14 * radius, ly - 1.14 * radius, 2.28 * radius, 2.28 * radius);
-      }
-      ctx.restore();
+  function oxygenPair(x: number, y: number) {
+    ctx.fillStyle = C.water;
+    circle(ctx, x - 3, y + 2, 6); ctx.fill();
+    circle(ctx, x + 3, y - 2, 6); ctx.fill();
+    ctx.drawImage(oxygen, x - 8, y - 3, 10, 10);
+    ctx.drawImage(oxygen, x - 2, y - 7, 10, 10);
+  }
+
+  function molecule(x: number, y: number, scale: number, angle: number, open: number, side = 0) {
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(scale, scale); ctx.rotate(angle);
+    ctx.drawImage(alpha, -35 + open * 4, -54, 58, 60);
+    ctx.drawImage(alpha, -23 - open * 4, -6, 58, 60);
+    ctx.drawImage(beta, -56, -30, 60, 60);
+    ctx.drawImage(beta, -4, -30, 60, 60);
+    if (side >= 0) {
+      // An inset with a dark floor and a raised lip opens on the receiving chain.
+      ctx.beginPath();
+      ctx.ellipse(-50, 0, 1 + open * 16, 16, 0, -Math.PI / 2, Math.PI / 2);
+      ctx.fillStyle = pocket; ctx.fill();
+      ctx.lineWidth = 3.5; ctx.strokeStyle = centre; ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = C.ink; ctx.stroke();
     }
-    const n = Math.floor(assembled);
-    label(ctx, tr(`纤维示意段 · 已接入 ${n} 个`, `Fibre segment · ${n} joined`), left + 12, h - 30, { size: 13 });
-    const message = n && !(low && variant) ? tr(`纤维正在散开，还剩 ${n} 个分子。`, `The fibre is coming apart. ${n} still joined.`)
-      : !variant ? tr("普通血红蛋白在两种氧水平下都保持分散。", "Usual haemoglobin stays dispersed at both oxygen levels.")
-      : !low ? tr("氧气充足，镰变型血红蛋白分散在细胞里。", "With plenty of oxygen, sickle haemoglobin stays dispersed.")
-      : tr(`低氧下，镰变型血红蛋白聚成纤维，已接入 ${n} 个。`, `In low oxygen, sickle haemoglobin assembles into a fibre. ${n} joined.`);
+    if (side <= 0) {
+      circle(ctx, 53, 0, 10.5);
+      ctx.lineWidth = 3; ctx.strokeStyle = C.paper; ctx.stroke();
+      ctx.drawImage(sickle ? valine : glutamate, 43, -10, 20, 20);
+      if (!sickle) {
+        ctx.fillStyle = C.card; ctx.fillRect(47, -1.3, 12, 2.6);
+      }
+    }
+    if (side && released < 0.82) {
+      const t = easeInOut(released / 0.82);
+      ctx.globalAlpha = 1 - t * t;
+      for (let i = 0; i < 4; i++) {
+        // Let oxygen drift clear of the two surface features being compared.
+        const a = i * Math.PI / 2 + 0.12 + (i % 2 ? -0.18 : 0.48) * t;
+        oxygenPair(Math.cos(a) * (29 + 34 * t), Math.sin(a) * (29 + 30 * t));
+      }
+    }
+    ctx.restore();
+  }
+
+  function closeUp(w: number, open: number) {
+    const gap = (sickle ? 24 : 18) * easeInOut(1 - Math.abs(approach - 1));
+    const d = 75 - gap;
+    const mid = w / 2;
+    molecule(mid + d, 91, 1, 0, open, 1);
+    molecule(mid - d, 91, 1, 0, open, -1);
+    const knob = mid - d + 53, lip = mid + d - 50 + open * 10;
+    // Leaders converge on distinct sides of the contact, even once it has closed.
+    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(mid - 67, 29); ctx.lineTo(knob - 14, 29); ctx.lineTo(knob - 3, 78);
+    ctx.moveTo(mid + 67, 29); ctx.lineTo(lip + 18, 29); ctx.lineTo(lip + 1, 76);
+    ctx.stroke();
+    const text = { align: "center", weight: 600, size: 13, halo: false } as const;
+    label(ctx, sickle ? tr("油性的缬氨酸", "Oily valine") : tr("带电的谷氨酸", "Charged glutamate"), mid - 78, 17, text);
+    label(ctx, open > 0.5 ? tr("小窝露出来了", "Pocket open") : tr("小窝合着", "Pocket closed"), mid + 78, 17, text);
+    const oxy = released < 0.5;
+    if (oxy) oxygenPair(mid - 53, 159);
+    label(ctx, oxy ? tr("装着氧气", "Oxygen bound") : tr("已卸下氧气", "Oxygen released"), mid + (oxy ? 9 : 0), 159, text);
+  }
+
+  function overview(w: number, open: number) {
+    const x = w * 0.175, k = Math.min(w * 0.119, 63), left = w * 0.34;
+    const pw = w - left - 9, y = 259;
+    const spotX = x + k * 0.42, spotY = y - k * 0.34;
+    ctx.strokeStyle = C.machine; ctx.lineWidth = 1.25;
+    ctx.setLineDash([3, 4]); ctx.beginPath();
+    ctx.moveTo(spotX, spotY); ctx.lineTo(left, 195);
+    ctx.moveTo(spotX, spotY); ctx.lineTo(left, 318); ctx.stroke(); ctx.setLineDash([]);
+    cell(x, y, k);
+    circle(ctx, spotX, spotY, k * 0.15); ctx.strokeStyle = C.ink; ctx.stroke();
+    label(ctx, tr("红细胞", "Red blood cell"), x, 193, { size: 13, weight: 600, align: "center", halo: false });
+    ctx.beginPath(); ctx.roundRect(left, 179, pw, 149, 12);
+    ctx.fillStyle = C.paper; ctx.fill();
+    label(ctx, assembled === COUNT ? tr("血红蛋白纤维", "Haemoglobin fibre") : tr("血红蛋白", "Haemoglobin"),
+      left + pw / 2, 196, { size: 13, weight: 600, align: "center" });
+    const scale = Math.min(0.411, (pw - 20) / 598);
+    const pitch = 102 * scale;
+    for (let i = COUNT - 1; i >= 0; i--) {
+      const t = easeInOut((assembled - i * 0.85) / 2.35);
+      const col = Math.floor(i / 2) - 2, side = i % 2 ? 1 : -1;
+      const bx = left + pw / 2 + (col + side * 0.16) * pitch;
+      const by = 266 + pitch * (side * 0.407 + col * 0.09);
+      const freeX = left + pw / 2 + col * (pw - 18) / 5 + 3 * Math.sin(i * 1.8);
+      const freeY = 266 + side * (29 + 12 * Math.sin(2.3 * i));
+      molecule(freeX + (bx - freeX) * t, freeY + (by - freeY) * t,
+        scale, (1 - t) * Math.sin(1 + i * 1.13) * 2.7 + t * 0.09, Math.max(open, t));
+    }
+  }
+
+  let previous = "";
+  function draw() {
+    const scale = Math.min(s.w / 340, s.h / 340);
+    const w = s.w / scale;
+    ctx.fillStyle = C.water; ctx.fillRect(0, 0, s.w, s.h);
+    ctx.save();
+    ctx.translate(0, (s.h - 340 * scale) / 2); ctx.scale(scale, scale);
+    const open = easeInOut((released - 0.4) / 0.6);
+    closeUp(w, open);
+    overview(w, open);
+    ctx.restore();
+    const message = !low && assembled > 0 ? tr("氧气回来，分子松开，纤维逐渐散开。", "As oxygen returns, the contacts loosen and the fibre comes apart.")
+      : !low && sickle ? tr("缬氨酸一直在。邻居的小窝合着，它就嵌不进去。", "The valine bump is there. It can’t fit into a closed pocket.")
+      : !low ? tr("小窝合着，普通血红蛋白彼此分散。", "The pocket is closed. Usual haemoglobin stays dispersed.")
+      : released < 1 ? tr("氧气离开，分子换了个姿势，露出小窝。", "Oxygen leaves. Each molecule shifts shape, exposing its pocket.")
+      : !sickle ? tr("小窝虽露出来了，亲水的谷氨酸却粘不住。", "The pocket is open, but water-loving glutamate doesn’t stick.")
+      : assembled === COUNT ? tr("缬氨酸嵌进邻居的小窝，分子接成硬纤维，撑弯了红细胞。", "Valine fits into the open pocket. Stiff fibres form and bend the red blood cell.")
+      : tr("一个分子上的缬氨酸嵌进邻居的小窝。", "Valine on one molecule fits into the pocket on its neighbour.");
     if (message !== previous) out.textContent = previous = message;
   }
   draw();
+  if (still) return;
   animate(host, dt => {
-    if (still || (assembled === COUNT && variant && low)) return;
-    clock += dt;
-    assembled = Math.min(COUNT, Math.max(0, assembled + dt * (variant && low ? 1.8 : -3.2)));
+    if (!low && !released && !assembled) return;
+    if (low && (sickle ? assembled === COUNT : approach === 2)) return;
+    if (low) {
+      released = Math.min(1, released + dt);
+      if (released === 1) approach = Math.min(sickle ? 1 : 2, approach + dt * 1.4);
+      if (sickle && approach === 1) assembled = Math.min(COUNT, assembled + dt * 3.5);
+    } else {
+      if (approach > 1) approach = 2 - approach;
+      approach = Math.max(0, approach - dt * 2.2);
+      if (approach < 0.5) released = Math.max(0, released - dt);
+      assembled = Math.max(0, assembled - dt * 5.5);
+    }
     draw();
   });
 }
