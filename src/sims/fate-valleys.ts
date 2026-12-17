@@ -1,96 +1,111 @@
 import { tr } from "../i18n";
-import { animate, button, circle, css, FONT, readout, row, stage } from "./lib";
+import { animate, button, C, circle, easeInOut, label, mix, readout, reducedMotion, row, stage } from "./lib";
 
-// A drawing of Waddington's metaphor. Position means regulatory state.
+// Waddington's landscape. A horizontal section dips at both stable states.
+// The centre ridge emerges as the two valley floors separate.
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.48, 350, () => draw(), 0.82);
+  const s = stage(host, 0.5, 375, landscape, 0.93);
   const ctl = row(host);
-  let side = -1, depth = 1, destination = 1, bump = 0;
-  let queuedCue = 0;
-  let message = tr("细胞已经定型。试试另一侧的信号。", "The cell has specialised. Try the other signal.");
-  button(ctl, tr("回到岔口", "Reset to the fork"), () => {
-    destination = 0;
-    bump = 0;
-    queuedCue = 0;
-    message = depth > 0 ? tr("沿途退回更早的状态。", "Returning to an earlier state.")
-      : tr("已回到岔口。给一个信号。", "Back at the fork. Choose a cue.");
+  const out = readout(host);
+  const terrain = document.createElement("canvas");
+  let side = -1, depth = 1, destination = 1, bump = 0, queued = 0;
+  let lastMessage = "";
+  let message = tr("细胞已定型。试试右边的信号。", "The cell has specialised. Try the right cue.");
+  const atFork = tr("已回到岔口。给一个信号。", "Back at the fork. Choose a cue.");
+  button(ctl, tr("回到岔口", "Back to fork"), () => {
+    destination = bump = queued = 0;
+    if (reducedMotion()) depth = 0;
+    message = depth ? tr("沿途退回更早的状态。", "Returning to an earlier state.") : atFork;
     draw();
   });
-  const descend = (v: number) => {
-    side = v;
-    destination = 1;
-    queuedCue = 0;
-    message = tr("岔口的小差别决定了接下来走哪条沟。", "At the fork a small difference chooses the valley.");
-  };
-  const choose = (v: number) => {
+  function choose(v: number) {
     if (depth === 0) {
-      descend(v);
-    } else if (destination === 0) {
-      queuedCue = v;
-      message = v < 0 ? tr("到岔口后将接收左边的信号。", "Left cue waiting at the fork.")
-        : tr("到岔口后将接收右边的信号。", "Right cue waiting at the fork.");
+      side = v;
+      destination = 1;
+      queued = 0;
+      if (reducedMotion()) depth = 1;
+      message = tr("岔口的小差别决定了接下来走哪条沟。", "A small push at the fork chooses the valley.");
+    } else if (!destination) {
+      queued = v;
+      message = v < 0 ? tr("到岔口后向左。", "Left cue waiting at the fork.") : tr("到岔口后向右。", "Right cue waiting at the fork.");
     } else if (v === side) {
       bump = 0;
-      message = tr("信号和现在的方向一致，细胞留在原来的沟里。", "This cue favours the current valley. The cell stays put.");
+      message = tr("信号和现在的方向一致，仍在这条沟里。", "This cue favours the same valley.");
     } else {
-      bump = 1;
-      message = tr("轻推了一下，仍滑回原来的沟。", "A nudge, then back into the same valley.");
+      bump = reducedMotion() ? 0 : 1;
+      message = tr("推不出这条沟，细胞又滑了回来。", "The nudge can’t clear the ridge. The cell rolls back.");
     }
     draw();
-  };
-  button(ctl,tr("左边的信号","Left cue"),()=>choose(-1));
-  button(ctl,tr("右边的信号","Right cue"),()=>choose(1));
-  const out=readout(host);
-  function draw(){
-    const {ctx,w,h}=s;
-    const spread=(d:number)=>0.30 * Math.sin(d*Math.PI/2)**1.5;
-    const yAt=(d:number)=>40+d*(h-93);
-    ctx.fillStyle=css("--paper"); ctx.fillRect(0,0,w,h);
-    // Contours curl downhill around the two grooves; the central ridge grows between them.
-    ctx.strokeStyle=css("--line"); ctx.lineWidth=1.5;
-    for(let i=0;i<13;i++){
-      const d=i/12, offset=spread(d);
-      ctx.beginPath();
-      for(let j=0;j<=90;j++){
-        const f=j/90;
-        const hollow=(c:number)=>Math.exp(-((f-c)**2)/0.005);
-        const yy=yAt(d)+9*(hollow(0.5-offset)+hollow(0.5+offset));
-        if(j)ctx.lineTo(w*f,yy); else ctx.moveTo(0,yy);
-      }
-      ctx.stroke();
-    }
-    for(const sign of [-1,1]){
-      ctx.beginPath();
-      for(let j=0;j<=50;j++){
-        const d=j/50,x=w*(0.5+sign*spread(d));
-        if(j)ctx.lineTo(x,yAt(d)); else ctx.moveTo(x,yAt(d));
-      }
-      ctx.strokeStyle=css("--green"); ctx.lineWidth=5; ctx.globalAlpha=0.5; ctx.stroke(); ctx.globalAlpha=1;
-    }
-    const bx=w*(0.5+side*spread(depth)-side*0.06*Math.sin(bump*Math.PI)), by=yAt(depth);
-    circle(ctx,bx,by,10); ctx.fillStyle=css("--accent"); ctx.fill();
-    ctx.strokeStyle=css("--card"); ctx.lineWidth=2; ctx.stroke();
-    ctx.font=`13px ${FONT}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillStyle=css("--ink");
-    ctx.fillText(tr("选择还多的状态","Many fates still open"),w/2,17);
-    ctx.fillText(tr("结缔组织细胞","Connective tissue cell"),w*0.24,h-25);
-    ctx.fillText(tr("神经细胞","Nerve cell"),w*0.78,h-25);
-    // The two valleys are the two settled states of the last act's A/B switch.
-    ctx.font=`11px ${FONT}`; ctx.fillStyle=css("--muted");
-    ctx.fillText(tr("像上一幕的“A 多”","like the last act's \"lots of A\""),w*0.24,h-9);
-    ctx.fillText(tr("像上一幕的“B 多”","like \"lots of B\""),w*0.78,h-9);
-    out.textContent=message;
   }
-  draw();
-  animate(host,dt=>{
-    if(depth===destination && bump===0)return;
-    const dir=Math.sign(destination-depth);
-    depth+=dir*Math.min(Math.abs(destination-depth),dt*0.62);
-    bump=Math.max(0,bump-dt*1.6);
-    if (destination === 0 && depth === 0) {
-      if (queuedCue) descend(queuedCue);
-      else message = tr("已回到岔口。给一个信号。", "Back at the fork. Choose a cue.");
+  button(ctl, tr("左信号", "Left cue"), () => choose(-1));
+  button(ctl, tr("右信号", "Right cue"), () => choose(1));
+  const spread = (d: number) => 0.265 * (1 - Math.cos(Math.PI * d)) / 2;
+  const floor = (d: number) => 48 + d * (s.h - 113);
+  function landscape() {
+    const { w, h, canvas } = s;
+    terrain.width = canvas.width;
+    terrain.height = canvas.height;
+    const ctx = terrain.getContext("2d")!;
+    ctx.scale(canvas.width / w, canvas.height / h);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
+    const n = 24;
+    for (let j = 0; j <= n; j++) {
+      const d = j / n, half = w * (0.32 + d * 0.15);
+      ctx.beginPath();
+      for (let i = -90; i <= 90; i++) {
+        const x = i * half / 90;
+        const distance = Math.abs(x / w) - spread(d);
+        const hollow = Math.exp(-((distance / (0.08 + 0.045 * d)) ** 2));
+        const dy = (10 + d * 34) * (1 - hollow);
+        ctx.lineTo(w / 2 + x, floor(d) - dy);
+      }
+      ctx.strokeStyle = mix(C.water, C.machine, 0.21 + d * 0.22);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.lineTo(w / 2 + half, h - 46); ctx.lineTo(w / 2 - half, h - 46);
+      ctx.fillStyle = mix(C.water, C.machine, 0.03 + d * 0.17);
+      ctx.fill();
+    }
+    ctx.lineCap = "round";
+    for (const dir of [-1, 1]) {
+      const color = dir < 0 ? C.membrane : C.selfish;
+      const x = w * (0.5 + dir * spread(1));
+      ctx.beginPath();
+      for (let j = 0; j <= 90; j++) ctx.lineTo(w * (0.5 + dir * spread(j / 90)), floor(j / 90));
+      ctx.strokeStyle = C.paper; ctx.lineWidth = 9; ctx.stroke();
+      ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
+      label(ctx, dir < 0 ? tr("结缔组织细胞", "Connective tissue cell") : tr("神经细胞", "Nerve cell"), x, h - 32,
+        { align: "center", weight: 600 });
+      label(ctx, dir < 0 ? tr("像“A 多”", "like high A") : tr("像“B 多”", "like high B"), x, h - 15, { align: "center" });
+    }
+    label(ctx, tr("多种可能", "Many fates still open"), w / 2, 17, { align: "center", weight: 600, size: 14 });
+    draw();
+  }
+  function draw() {
+    const { ctx, w, h } = s;
+    ctx.drawImage(terrain, 0, 0, w, h);
+    const d = easeInOut(depth);
+    const sway = Math.sin(Math.PI * easeInOut(bump)) * d;
+    const x = w * (0.5 + side * (spread(d) - sway * 0.08)), y = floor(d) - sway * 18;
+    circle(ctx, x, y, 11);
+    ctx.fillStyle = C.energy; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = C.ink; ctx.stroke();
+    circle(ctx, x - 3, y - 3, 3);
+    ctx.fillStyle = C.paper; ctx.fill();
+    const state = d === 0 ? "" : side < 0 ? tr("左沟 · ", "Left valley · ") : tr("右沟 · ", "Right valley · ");
+    if (lastMessage !== state + message) out.textContent = lastMessage = state + message;
+  }
+  landscape();
+  animate(host, dt => {
+    if (depth === destination && !bump) return;
+    depth += Math.sign(destination - depth) * Math.min(Math.abs(destination - depth), dt / 0.8);
+    bump = Math.max(0, bump - dt / 0.7);
+    if (depth === 0) {
+      if (queued) return choose(queued);
+      message = atFork;
     }
     draw();
   });
