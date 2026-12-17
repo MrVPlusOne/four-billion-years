@@ -10,6 +10,10 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.43, 330, () => draw(), 0.9);
+  const light = s.ctx.createRadialGradient(-0.22, -0.15, 0, 0, 0, 1);
+  light.addColorStop(0, C.paper);
+  light.addColorStop(0.73, C.energy);
+  light.addColorStop(1, C.energy);
   const tween = transition(host);
   const messages = [
     tr("把灯光加起来，两台电脑的预测没有分别。", "Add up all the light and the two predictions agree."),
@@ -82,10 +86,14 @@ export function mount(el: HTMLElement): void {
         c.lineWidth = 1.5;
         c.stroke();
         // Area as well as the numeral distinguishes a half-lit cell from a full one.
-        c.fillStyle = C.energy;
+        c.save();
+        c.translate(x, cy);
+        c.scale(size - 1, size - 1);
+        c.fillStyle = light;
         c.beginPath();
-        c.arc(x, cy, size - 1, 0, Math.PI * 2 * v);
+        c.arc(0, 0, 1, 0, Math.PI * 2 * v);
         c.fill();
+        c.restore();
         label(c, v === 0.5 ? "½" : String(v), x, cy, { size: r < 14 ? 11 : 14, weight: 600, align: "center", halo: false });
       });
       c.globalAlpha = 1;

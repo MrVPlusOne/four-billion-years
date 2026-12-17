@@ -13,6 +13,7 @@
   margin: 0;
   border-radius: 50%;
   background: var(--card);
+  background: radial-gradient(circle at 35% 20%, var(--card) 15%, color-mix(in srgb, var(--part) 21%, white));
   border: 1.5px solid var(--part);
   color: var(--ink);
   font-size: 12px;
@@ -23,7 +24,19 @@
 .placeit .pi-ep.pi-home b { color: var(--ink); }
 .placeit .pi-term:focus { outline: none; }
 .placeit .pi-reply { background: var(--water); font-size: 15px; line-height: 1.6; }
+/* A continuous strand ties the completed placements back to the home map. */
+.placeit .pi-map { position: relative; isolation: isolate; }
+.placeit .pi-map::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 12px auto 12px 9px;
+  width: 4px;
+  border-inline: 1.5px solid var(--dead);
+  background: repeating-linear-gradient(transparent 0 4px, var(--line) 4px 5.5px);
+}
 .placeit .pi-map li { display: grid; grid-template-columns: 24px 1fr; gap: 3px 10px; align-items: center; }
+.placeit .pi-map li .pi-chip { background: var(--water); background: color-mix(in srgb, var(--part) 13%, white); }
 .placeit .pi-chips { grid-column: 2; margin-left: 0; }
 .placeit .pi-chips:empty { display: none; }
 .placeit .pi-map li.empty { color: var(--ink-soft); }
