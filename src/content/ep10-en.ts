@@ -89,7 +89,8 @@ ${sim("capillaries", "Imagine slicing across the vessels. The same volume flows 
 <p>And that's exactly what's wanted. Blood spends a second or two in a ${CAPILLARY()}, plenty of time for oxygen to seep out: the nearby cells are only tens of micrometres away, and as episode 2 worked out, ${DIFFUSION()} covers that in tens of milliseconds.</p>`,
 )}
 <p>That's the division of labour in the whole design: <strong>pumps and pipes carry things over long distances, fast and at a cost; the last fraction of a millimetre is left to diffusion, slow and free.</strong> The heart and blood vessels didn't replace diffusion; they brought every cell within its reach.</p>
-<p>But who drew the plan for billions of ${CAPILLARY()} vessels? The last episode said bodies have no blueprints. The answer is another local rule: cells short of oxygen call out. When a cell is too far from a vessel and runs low on oxygen, it releases a signalling molecule called VEGF; the vessel wall nearby picks up the signal and sprouts towards where it is strongest; once the sprout arrives and there's enough oxygen, the call stops. Wherever there's a shortage, vessels grow there.</p>
+<p>But who drew the plan for billions of ${CAPILLARY()} vessels? The last episode said bodies have no blueprints. The answer is another local rule: cells short of oxygen call out. When a cell is too far from a vessel and runs low on oxygen, it releases a signalling molecule called VEGF.</p>
+<p>Remember the receptors in episode 9? Cells lining nearby vessels have receptors that fit VEGF. On the side where VEGF is more concentrated, more receptors catch it, steering a new sprout that way. Once the sprout arrives and there's enough oxygen, the call stops. Wherever there's a shortage, vessels grow there.</p>
 ${sim("vessels", "Vessels grow towards signals (thin lines) from cells low on oxygen (grey rings). Once supplied, those cells turn pink and stop signalling (schematic).")}
 <p>Notice how thrifty this network is: it reaches nearly every cell, but the vessels themselves take up only a small part of the space. Your blood is only about seven per cent of your body weight.</p>
 ${story(
@@ -111,7 +112,8 @@ ${bet(
   ],
   `<p>Only about 4 grams, less than a teaspoon. A can of cola holds about 35 grams of sugar, eight or nine times all the sugar in your blood. Yet after drinking it, a healthy person's blood sugar only rises from about 5 millimoles per litre to 7 or 8, and is back down within an hour or two.</p>`,
 )}
-<p>Where does the extra sugar go? Scattered through the pancreas are about a million small clusters of cells. When blood sugar rises, one kind of cell in them releases ${INSULIN()}; the liver and muscles respond by linking the sugar into ${GLYCOGEN()} and storing it, and fat cells take sugar in too. When blood sugar falls, another kind of cell releases ${GLUCAGON()}, and the liver releases its stored sugar back into the blood.</p>
+<p>Where does the extra sugar go? Scattered through the pancreas are about a million small clusters of cells. When blood sugar rises, one kind of cell in them releases ${INSULIN()}.</p>
+<p>Like BMP in episode 9, insulin has its own receptors. When insulin fits into one on a liver or muscle cell, the signal inside sets enzymes to work linking sugar into ${GLYCOGEN()} for storage. Fat cells take sugar in too. When blood sugar falls, another kind of cell in the pancreas releases ${GLUCAGON()}, and the liver releases its stored sugar back into the blood.</p>
 <p>This is a negative feedback loop, like a thermostat: too high, and it pulls down; too low, and it pushes up. <strong>The body is full of loops like this: body temperature, blood pressure, the salt and calcium in the blood, each with a set point and a way of pulling back to it.</strong> Physiologists call this homeostasis.</p>
 ${story(
   "A fourteen-year-old boy",

@@ -38,6 +38,7 @@ ${bet(
 <p>How can a few cells give an order? One way is to silence a signal. On the belly, a signal called BMP nudges cells at the surface towards becoming skin. The organizer releases BMP blockers, proteins that catch the signal nearby. With less of that signal, the neighbouring cells can form nerve tissue instead.</p>
 ${sim("organizer", "Follow the pale graft onto the dark embryo’s belly, then look closely at the cells nearby. Switch grafts at any step to compare them (schematic).")}`,
 )}
+<p>BMP can't cross the cell membrane, but its receptors span it, just like the ones on the brown fat cells in episode 3. When BMP brings several receptors together outside, their inner ends meet and tag other proteins with phosphate. Those proteins carry the message into the nucleus, where they help switch particular genes on or off.</p>
 ${story(
   "A result she never saw celebrated",
   `<p>Mangold carried out 259 transplants. Only 73 embryos survived, 28 of them grew a second body axis, and the paper described six in detail. In 1924, the year the paper came out, she was heating food for her newborn baby in the kitchen when petrol spilled while she was refilling the stove and caught fire. She was badly burned and died the next morning, aged 25. Eleven years later Spemann won the Nobel Prize for the organizer. The Nobel Prize is not given to people who have died.</p>`,
@@ -127,6 +128,7 @@ ${bet(
 ${sim("hox", "The colours match the parts of the fly to the genes lined up along its chromosome. Try flipping a switch in the fly’s head or in the lower back of the mouse below (schematic).")}`,
 )}
 <p>These genes don't build legs or wings themselves. They are ${SWITCH()} that tell a part of the body one thing: "you are segment number such-and-such". The rest is done by the whole set of tools that part already has. That's why a broken switch doesn't produce a jumbled mess, but a complete organ in the wrong place. This group of switches is called the ${HOX()}.</p>
+<p>So how does the third segment of a fly's thorax know to switch on <i>Ubx</i>? Think back to the gradient in the fly egg, high at the front and low at the back. Several such gradients overlap, and the mix at each spot sets off a chain of switches that determines which ${HOX()} come on there.</p>
 <p>Two stranger things turned up later. First, along the chromosome, the ${HOX()} are lined up in the same order as the body parts they control, from head to tail. Second, mice and humans have them too: the same set, in the same order (humans have 39, in four clusters). Switch off the whole <i>Hox10</i> group in a mouse and every vertebra in its lower back grows ribs, like the vertebrae of the chest. The last common ancestor of flies and humans lived more than five hundred million years ago, and it already had this set of switches.</p>
 ${bet(
   "pax6",
