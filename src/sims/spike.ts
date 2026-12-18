@@ -6,6 +6,7 @@
 // underneath records the voltage at one point on each fibre.
 
 import { C, animate, button, circle, label, legend, mix, playButton, readout, row, stage } from "./lib";
+import { bloom, fill, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
 /** Seconds of animation for the bare fibre's signal to cross the whole width. */
@@ -37,21 +38,24 @@ export function mount(el: HTMLElement): void {
   });
   button(ctl, tr("重新刺激", "Stimulate again"), () => { t = 0; play.set(true); draw(); });
   const out = readout(host);
-  const myelin = s.ctx.createLinearGradient(0, -6, 0, 6);
-  myelin.addColorStop(0, EDGE);
-  myelin.addColorStop(0.16, SHEATH);
-  myelin.addColorStop(0.38, C.paper);
-  myelin.addColorStop(0.56, SHEATH);
-  myelin.addColorStop(1, EDGE);
-  const interior = s.ctx.createLinearGradient(0, -9, 0, 9);
-  interior.addColorStop(0, C.membrane + "4d");
-  interior.addColorStop(0.26, "rgba(255,255,255,.28)");
-  interior.addColorStop(0.52, "rgba(255,255,255,.07)");
-  interior.addColorStop(1, "rgba(31,35,40,.32)");
-  const current = s.ctx.createRadialGradient(0, 0, 1, 0, 0, 19);
-  current.addColorStop(0, C.paper);
-  current.addColorStop(0.3, C.energy + "ad");
-  current.addColorStop(1, C.energy + "00");
+  // Print the folds once. The open space between successive wraps still
+  // lines up with the channels in the membrane below them.
+  const myelin = plate(84, 16, c => {
+    const wrap = new Path2D("M2 8Q2 2 10 2Q45 1 75 2Q82 2 82 8Q82 14 75 14Q39 15 10 14Q2 14 2 8Z");
+    fill(c, wrap, SHEATH);
+    c.save();
+    c.clip(wrap);
+    bloom(c, 30, 4, 25, 9, C.paper, 0.69, 11);
+    bloom(c, 74, 11, 30, 9, C.energy, 0.48, 2);
+    grain(c, wrap, 0.32);
+    c.restore();
+    line(c, wrap, EDGE, 1.7);
+    line(c, "M7 12Q2 5 12 5Q42 4 73 5Q84 8 74 11L12 11Q8 11 10 8L74 8", EDGE, 0.88);
+  });
+  const current = plate(38, 38, c => {
+    bloom(c, 19, 19, 14, 13, C.energy, 0.32, 42);
+    bloom(c, 19, 19, 6, 10, C.energy, 0.39, 7);
+  });
   const ions = [
     { color: C.energy, label: tr("钠离子进入", "Sodium in") },
     { color: K, label: tr("钾离子流出", "Potassium out"), shape: "square" as const },
@@ -85,11 +89,6 @@ export function mount(el: HTMLElement): void {
         ctx.fillStyle = VOLT[Math.round(volt(t - arrival) + 80)];
         ctx.fillRect(x, y - 9, 2.2, 18);
       }
-      ctx.save();
-      ctx.translate(0, y);
-      ctx.fillStyle = interior;
-      ctx.fillRect(x0, -9, x1 - x0, 18);
-      ctx.restore();
       const count = wrapped ? INTERVALS : Math.floor((x1 - x0) / 8);
       for (const side of [-1, 1]) {
         ctx.lineWidth = 3.5;
@@ -116,25 +115,7 @@ export function mount(el: HTMLElement): void {
         for (let i = 0; i < INTERVALS; i++) {
           const a = x0 + i * gap + 5;
           const b = y + side * 13;
-          ctx.save();
-          ctx.translate(a, b);
-          ctx.fillStyle = myelin;
-          ctx.strokeStyle = EDGE;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.roundRect(0, -6, gap - 10, 12, 5);
-          ctx.fill();
-          ctx.stroke();
-          ctx.clip();
-          ctx.lineWidth = 0.7;
-          ctx.strokeStyle = EDGE;
-          ctx.globalAlpha = 0.65;
-          for (const inset of [2, 4]) {
-            ctx.beginPath();
-            ctx.roundRect(inset, -6 + inset, gap - 10 - 2 * inset, 12 - inset * 2, 5);
-            ctx.stroke();
-          }
-          ctx.restore();
+          ctx.drawImage(myelin, a - 0.5, b - 8, gap - 9, 16);
         }
       }
       // Ions are tied to local elapsed time. No particle can cross a sheath.
@@ -144,10 +125,8 @@ export function mount(el: HTMLElement): void {
         const x = x0 + (x1 - x0) * i / count;
         if (local < 0.32) {
           ctx.save();
-          ctx.translate(x, y);
-          ctx.fillStyle = current;
           ctx.globalAlpha = Math.sin(local / 0.32 * Math.PI);
-          ctx.fillRect(-19, -19, 38, 38);
+          ctx.drawImage(current, x - 19, y - 19, 38, 38);
           ctx.restore();
         }
         for (const side of [-1, 1]) {
@@ -192,6 +171,10 @@ export function mount(el: HTMLElement): void {
       ctx.fillRect(left, y, x1 - left, 1);
       label(ctx, String(v), left - 5, y, { size: 11, align: "right" });
     }
+    ctx.fillStyle = C.machine;
+    ctx.fillRect(left, Y(40), 1, bottom - Y(40));
+    ctx.fillRect(left, bottom, x1 - left, 1);
+    for (let i = 0; i <= TRACE_S; i++) ctx.fillRect(X(i), bottom, 1, 3);
     for (const at of [BARE, WRAPPED]) {
       if (t < 0) break;
       const wrapped = at === WRAPPED;

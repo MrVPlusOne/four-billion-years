@@ -7,6 +7,7 @@
 
 import { C, NARROW, animate, button, label, legend, mix, playButton, readout, row, stage } from "./lib";
 import { tr } from "../i18n";
+import { bloom, grain } from "./illustration";
 import { cellStamp } from "./cell-stamp";
 
 interface Node {
@@ -43,7 +44,8 @@ export function mount(el: HTMLElement): void {
   let front = 0;
   let last = "";
   const supplied = mix(C.proton, C.paper, 0.56);
-  const blood = mix(C.proton, C.ink, 0.35);
+  const blood = mix(C.proton, C.ink, 0.5);
+  const lumen = mix(C.proton, C.paper, 0.26);
   const filled = cellStamp(supplied);
   const tip = cellStamp(C.proton);
   // Each cell changes appearance just once. Stamp it into the tissue then,
@@ -53,7 +55,7 @@ export function mount(el: HTMLElement): void {
   let served = 0;
   const key = [
     { color: C.dead, label: tr("缺氧", "Low O₂") },
-    { color: supplied, label: tr("氧气够了", "Supplied") },
+    { color: supplied, stamp: filled, label: tr("氧气够了", "Supplied") },
     { color: blood, label: tr("血管", "Vessel"), shape: "line" as const },
   ];
 
@@ -74,6 +76,14 @@ export function mount(el: HTMLElement): void {
     layer.scale(tissue.width / w, tissue.height / h);
     layer.fillStyle = C.paper;
     layer.fillRect(0, 0, w, h);
+    const field = new Path2D();
+    field.roundRect(9, 33, w - 18, h - 61, 8);
+    layer.save();
+    layer.clip(field);
+    bloom(layer, w * 0.27, h * 0.43, w * 0.47, h * 0.33, C.machine, 0.08, 42);
+    bloom(layer, w * 0.73, h * 0.6, w * 0.32, h * 0.45, C.machine, 0.086, 13);
+    grain(layer, field, 0.13);
+    layer.restore();
     legend(layer, key, 13, 19, w - 26);
     const r = spacing * 0.275;
     layer.beginPath();
@@ -165,20 +175,19 @@ export function mount(el: HTMLElement): void {
     ctx.globalAlpha = 1;
     ctx.lineCap = "round";
     let area = 0;
-    // The outer wall defines the measured width. Run the highlight through
+    // The outer wall defines the measured width. Run the lumen through
     // all junctions in a second pass so the parent and daughters stay joined.
     for (const wall of [true, false]) {
-      ctx.strokeStyle = wall ? blood : supplied;
+      ctx.strokeStyle = wall ? blood : lumen;
       for (let i = 1; i < nodes.length; i++) {
         const n = nodes[i];
         const p = nodes[n.parent];
         const width = 2.05 * n.r;
         if (wall) area += seg * width;
-        const offset = wall ? 0 : width * 0.09;
-        ctx.lineWidth = width * (wall ? 1 : 0.36);
+        ctx.lineWidth = wall ? width : Math.max(0.8, width - 2.1);
         ctx.beginPath();
-        ctx.moveTo(p.x, p.y - offset);
-        ctx.lineTo(n.x, n.y - offset);
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(n.x, n.y);
         ctx.stroke();
       }
     }

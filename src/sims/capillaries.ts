@@ -1,5 +1,6 @@
+import { bloom, dot, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
-import { arrow, C, circle, css, label, mix, stage } from "./lib";
+import { arrow, C, css, label, mix, stage } from "./lib";
 
 // End-on views of the openings, with the forks showing how the flow divides.
 // Diameters and the number of vessels are schematic.
@@ -13,32 +14,44 @@ export function mount(el: HTMLElement): void {
   ));
   const wall = css("--cell"), blood = mix(C.selfish, C.ink, 0.25);
   const { ctx: c } = s;
-  const lumen = c.createRadialGradient(0.28, 0.35, 0.04, 0, 0, 1);
-  lumen.addColorStop(0, mix(wall, C.selfish, 0.48));
-  lumen.addColorStop(0.78, C.selfish);
-  lumen.addColorStop(1, blood);
-  const rim = c.createLinearGradient(-1, -1, 1, 1);
-  rim.addColorStop(0, C.paper); rim.addColorStop(0.4, wall); rim.addColorStop(1, blood);
-  function opening(x: number, y: number, r: number, large: boolean) {
-    c.save(); c.translate(x, y); c.scale(r, r);
-    circle(c, 0, 0, 1);
-    c.fillStyle = rim; c.fill();
-    c.strokeStyle = blood;
-    c.lineWidth = (large ? 1.4 : 0.75) / r;
-    c.stroke();
-    if (large) {
-      for (let i = 0; i < 4; i++) {
-        circle(c, 0, 0, 0.94 - i * 0.055);
-        c.lineWidth = 0.7 / r;
-        c.strokeStyle = i % 2 ? C.paper : blood;
-        c.setLineDash([0.1 + i * 0.08, 0.035]); c.stroke();
-      }
-      c.setLineDash([]);
+  // Cut across the vessel. The walls are concentric, with short strokes
+  // following each layer. Leave the tiny capillary openings unshaded.
+  const aorta = plate(104, 104, pen => {
+    const ring = (r: number) => {
+      const path = new Path2D();
+      path.arc(52, 52, r, 0, 2 * Math.PI);
+      return path;
+    };
+    const outside = ring(50), lumen = ring(35);
+    pen.fillStyle = wall;
+    pen.fill(outside);
+    pen.save();
+    pen.clip(outside);
+    bloom(pen, 21, 77, 53, 27, blood, 0.42, 2);
+    bloom(pen, 82, 26, 40, 34, C.paper, 0.65, 19);
+    pen.fillStyle = mix(C.selfish, C.paper, 0.14);
+    pen.fill(lumen);
+    pen.save();
+    pen.clip(lumen);
+    bloom(pen, 63, 47, 33, 33, C.selfish, 0.69, 43);
+    bloom(pen, 34, 37, 17, 28, blood, 0.46, 7);
+    pen.restore();
+    grain(pen, outside, 0.57);
+    pen.restore();
+    line(pen, outside, blood, 1.8);
+    line(pen, lumen, blood, 1.5);
+    for (let i = 0; i < 4; i++) {
+      pen.setLineDash([5 + i * 1.6, 1.9]);
+      line(pen, ring(38 + i * 3.1), i % 2 ? blood : C.paper, 1.25);
     }
-    circle(c, 0, 0, large ? 0.7 : 0.82);
-    c.fillStyle = lumen; c.fill();
-    c.restore();
-  }
+  });
+  const small = plate(20, 20, pen => {
+    dot(pen, 10, 10, 9.2, wall);
+    pen.strokeStyle = blood;
+    pen.lineWidth = 1.5;
+    pen.stroke();
+    dot(pen, 10, 10, 7.4, C.selfish);
+  });
   function draw() {
     const { w, h } = s;
     const a = w * 0.205, b = w * 0.736, y = (h - 34) / 2;
@@ -49,13 +62,14 @@ export function mount(el: HTMLElement): void {
     const title = { size: 14, weight: 600, align: "center", halo: false } as const;
     label(c, tr("主动脉", "Aorta"), a, 19, title);
     label(c, tr("毛细血管", "Capillaries"), b, 19, title);
-    opening(a, y, r, true);
+    c.drawImage(aorta, a - r, y - r, 2 * r, 2 * r);
     // Pack the little cut ends close enough for the eye to add their areas.
     for (let i = -8; i <= 8; i++) {
       for (let j = -7; j <= 7; j++) {
         const dx = (j + (i % 2) / 2) * gap, dy = i * gap * 0.88;
         if (Math.hypot(dx, dy) > field - gap * 0.42) continue;
-        opening(b + dx, y + dy, gap * (0.45 + 0.025 * Math.sin(31 * i + 17 * j)), false);
+        const size = gap * (0.9 + 0.05 * Math.sin(31 * i + 17 * j));
+        c.drawImage(small, b + dx - size / 2, y + dy - size / 2, size, size);
       }
     }
     const fork = (a + r + b - field) / 2, tip = b - field - 6;
