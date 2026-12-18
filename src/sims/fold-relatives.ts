@@ -1,6 +1,6 @@
 import { tr } from "../i18n";
-import { animate, arrow, button, C, circle, easeInOut, label, mix, NARROW, playButton, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
-import { disc } from "./illustration";
+import { animate, arrow, button, C, circle, easeInOut, label, mix, NARROW, playButton, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
+import { bloom, disc, fill, grain, hatch, line, plate } from "./illustration";
 
 // An invented alignment. Only 1/8, 2/7 and 3/6 have opposite sizes in every row.
 // All four combinations occur for every other pair, including 2/5.
@@ -20,10 +20,6 @@ export function mount(el: HTMLElement): void {
   const pairStyle = (ink: string) => ({ ink, ball: disc(ink), wash: mix(ink, C.paper, 0.84) });
   const focus = pairStyle(C.electron), outer = pairStyle(C.ok), inner = pairStyle(C.machine);
   const ordinary = inner.ball;
-  const pale = mix(C.machine, C.water, 0.65);
-  const shaded = ctx.createLinearGradient(0, -31, 0, 31);
-  shaded.addColorStop(0, pale); shaded.addColorStop(0.28, C.card);
-  shaded.addColorStop(0.62, C.water); shaded.addColorStop(1, mix(C.machine, C.water, 0.43));
   const faces = [surface(1), surface(-1)];
   const titles = [
     tr("假如第 2 位和第 7 位挨着", "If 2 and 7 touch"),
@@ -63,16 +59,33 @@ export function mount(el: HTMLElement): void {
   // Both complementary surfaces share the same curved boundary. The larger
   // side chain projects into the space left by the smaller one.
   function surface(direction: number) {
-    return [-1, 1].map(side => {
-      const p = new Path2D();
-      p.moveTo(0, -28);
-      p.bezierCurveTo(47 * side, -31, 62 * side, -19, 86 * side, -25);
-      p.bezierCurveTo(116 * side, -18, 112 * side, 25, 82 * side, 26);
-      p.bezierCurveTo(58 * side, 20, 46 * side, 34, 0, 28);
-      p.bezierCurveTo(0, 14, 14 * direction, 17, 14 * direction, 0);
-      p.bezierCurveTo(14 * direction, -17, 0, -14, 0, -28);
-      return p;
+    return plate(224, 66, c => {
+      c.translate(112, 33);
+      for (const side of [-1, 1]) paintFace(c, side, direction);
     });
+  }
+
+  function paintFace(c: CanvasRenderingContext2D, side: number, direction: number) {
+    const p = new Path2D();
+    p.moveTo(0, -28);
+    p.bezierCurveTo(47 * side, -31, 62 * side, -19, 86 * side, -25);
+    p.bezierCurveTo(116 * side, -18, 112 * side, 25, 82 * side, 26);
+    p.bezierCurveTo(58 * side, 20, 46 * side, 34, 0, 28);
+    p.bezierCurveTo(0, 14, 14 * direction, 17, 14 * direction, 0);
+    p.bezierCurveTo(14 * direction, -17, 0, -14, 0, -28);
+    fill(c, p, mix(C.paper, C.machine, 0.18));
+    c.save(); c.clip(p);
+    bloom(c, 54 * side, 6, 59, 26, C.machine, 0.44, 66);
+    bloom(c, 15 * side, -9, 33, 25, C.membrane, 0.18, 73);
+    grain(c, p, 0.47);
+    c.restore();
+    const cuts = new Path2D();
+    for (let i = 0; i < 6; i++) {
+      cuts.moveTo((26 + 9 * i) * side, 29 - 3 * i);
+      cuts.quadraticCurveTo(105 * side, 31 - 3 * i, (108 - 3 * i) * side, -15 + 2 * i);
+    }
+    hatch(c, p, cuts, wash(C.inkSoft, 0.58));
+    line(c, p, C.inkSoft);
   }
 
   function highlighted(n: number) {
@@ -94,8 +107,7 @@ export function mount(el: HTMLElement): void {
     ctx.save();
     ctx.translate(x, y); ctx.scale(scale, scale);
     label(ctx, letters[i], -130, 0, { align: "center", weight: 600, size: 15, halo: false });
-    ctx.lineWidth = 1.4; ctx.strokeStyle = C.machine; ctx.fillStyle = shaded;
-    for (const p of faces[i]) { ctx.fill(p); ctx.stroke(p); }
+    ctx.drawImage(faces[i], -112, -33, 224, 66);
     site(2, -73, 0); site(7, 73, 0);
     for (const n of [2, 7]) {
       const big = family[i][n - 1] === "1", r = big ? 13 : 6;
@@ -184,10 +196,8 @@ export function mount(el: HTMLElement): void {
     ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
     for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
     ctx.lineCap = ctx.lineJoin = "round";
-    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 7; ctx.stroke();
-    ctx.strokeStyle = C.machine; ctx.lineWidth = 5; ctx.stroke();
-    ctx.lineCap = "butt"; ctx.setLineDash([1, 3]);
-    ctx.strokeStyle = C.water; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = C.paper; ctx.lineWidth = 1.25; ctx.stroke();
     points.forEach((p, i) => site(i + 1, p.x, p.y));
   }
 

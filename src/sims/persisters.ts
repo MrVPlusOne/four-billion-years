@@ -1,7 +1,8 @@
 // A schematic family tree seen from above. Each half of the field is filled
 // by the descendants of one sleeper. The rings move to *different* cells.
 import { tr } from "../i18n";
-import { C, NARROW, arrow, circle, easeInOut, label, mix, readout, stage, stepDots, stepText } from "./lib";
+import { bloom, fill, grain, line, plate } from "./illustration";
+import { C, NARROW, arrow, circle, easeInOut, label, mix, readout, stage, stepDots, stepText, wash } from "./lib";
 import { cellSequence } from "./cell-sequence";
 
 const cells = Array.from({ length: 32 }, (_, i) => ({
@@ -42,15 +43,25 @@ export function mount(el: HTMLElement): void {
   cellSequence(host, [tr("持留菌", "Persisters"), tr("抗药性遗传", "Inherited resistance")], 6, draw);
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
-  const rod = (colour: string) => {
-    const fill = ctx.createLinearGradient(0, -1, 0, 1);
-    fill.addColorStop(0, mix(colour, C.ink, 0.34));
-    fill.addColorStop(0.29, mix(colour, C.card, 0.5));
-    fill.addColorStop(0.6, colour);
-    fill.addColorStop(1, mix(colour, C.ink, 0.42));
-    return fill;
-  };
+  const rod = (colour: string) => plate(46, 22, c => {
+    const wall = new Path2D("M12 2Q22 1 35 2C47 3 47 20 35 20Q22 21 11 20C-2 19 0 2 12 2Z");
+    const rim = mix(colour, C.ink, 0.55);
+    fill(c, wall, mix(colour, C.paper, 0.44));
+    c.clip(wall);
+    bloom(c, 17, 12, 23, 11, colour, 0.86, 56);
+    bloom(c, 37, 14, 13, 8, colour, 0.83, 31);
+    grain(c, wall, 0.46);
+    line(c, "M5 12Q8 18 16 16M11 14L18 14M28 17Q38 18 41 12", rim, 1);
+    line(c, wall, rim, 3.6);
+  });
   const growing = rod(C.ok), asleep = rod(C.dead);
+  const water = plate(320, 180, c => {
+    bloom(c, 102, 100, 125, 84, C.membrane, 0.075, 69);
+    bloom(c, 238, 78, 101, 86, C.machine, 0.095, 43);
+    const area = new Path2D();
+    area.rect(0, 0, 320, 180);
+    grain(c, area, 0.17);
+  });
   const titles = [
     tr("用药前", "Before the drug"), tr("换了谁在睡？", "Who’s asleep now?"), tr("药来了", "Drug present"), tr("药撤走了", "Drug gone"),
     tr("看它们的后代", "The next generations"), tr("同一种药又来了", "Same drug again"),
@@ -90,20 +101,23 @@ export function mount(el: HTMLElement): void {
     const fh = narrow ? h * 0.42 : h * 0.58;
     const fy = narrow ? 52 : 0.5 * (h - fh);
     const drug = (t > 0 && t <= 1) || t > 3;
-    // A glass rim and the same tint as the two drug intervals below.
+    // Keep the same water grain through both shaded intervals on the plot.
     ctx.save();
     ctx.translate(12, fy);
     ctx.beginPath();
     ctx.roundRect(0, 0, fw, fh, 22);
     ctx.fillStyle = drug ? shade : C.water;
     ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.drawImage(water, 0, 0, fw, fh);
+    ctx.restore();
     ctx.strokeStyle = C.machine;
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.beginPath();
     ctx.roundRect(3, 3, fw - 6, fh - 6, 19);
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = C.card;
+    ctx.lineWidth = 0.8;
+    ctx.strokeStyle = wash(C.machine, 0.69);
     ctx.stroke();
     const unit = Math.min((fw - 16) / 8, (fh - 16) / 4);
     function bacterium(x: number, y: number, angle: number, sleep: number, alpha = 1) {
@@ -114,28 +128,17 @@ export function mount(el: HTMLElement): void {
       ctx.globalAlpha = alpha;
       const r = unit * 0.156 * (0.5 + 0.5 * alpha);
       const half = r * (2.25 - 0.6 * sleep);
-      ctx.beginPath();
-      ctx.roundRect(-half, -r, half * 2, r * 2, r);
-      ctx.save();
-      ctx.scale(1, r);
-      ctx.fillStyle = growing;
-      ctx.fill();
+      if (sleep < 1) ctx.drawImage(growing, -half, -r, half * 2, r * 2);
       if (sleep > 0) {
-        ctx.globalAlpha = sleep;
-        ctx.fillStyle = asleep;
-        ctx.fill();
-      }
-      ctx.restore();
-      ctx.strokeStyle = sleep > 0.5 ? C.inkSoft : green;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      if (sleep > 0) {
-        ctx.globalAlpha = sleep;
+        ctx.globalAlpha = alpha * sleep;
+        ctx.drawImage(asleep, -half, -r, half * 2, r * 2);
         circle(ctx, 0, 0, unit * 0.41);
         ctx.strokeStyle = C.ink;
         ctx.lineWidth = 1.8;
         ctx.stroke();
       } else {
+        ctx.strokeStyle = green;
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.moveTo(0, -r * 0.8);
         ctx.lineTo(0, r * 0.8);

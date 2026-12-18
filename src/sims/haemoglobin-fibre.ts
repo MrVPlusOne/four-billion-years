@@ -1,5 +1,5 @@
 import { proteinSurface } from "./protein-surface";
-import { disc } from "./illustration";
+import { bloom, disc, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 import { animate, C, circle, css, easeInOut, label, mix, readout, reducedMotion, row, segmented, stage } from "./lib";
 
@@ -13,21 +13,36 @@ export function mount(el: HTMLElement): void {
   const { ctx } = s;
   const controls = row(host);
   const red = css("--cell"), rim = mix(red, C.ink, 0.45), centre = mix(red, C.paper, 0.6);
-  const light = mix(red, C.paper, 0.45), dark = mix(rim, C.ink, 0.25);
+  const dark = mix(rim, C.ink, 0.25);
   // The two beta chains sit opposite one another. Enlarge just the facing sites.
   const alpha = proteinSurface(58, 60, [[29,30,27,25], [21,17,16,14], [45,28,11,17], [14,36,12,14]]);
   const beta = proteinSurface(60, 60, [[29,29,27,24], [20,17,15,13], [43,34,14,17], [28,45,16,12]]);
-  const valine = disc(red), glutamate = disc(C.membrane), oxygen = disc(C.electron);
-  const pocket = ctx.createRadialGradient(-47, -4, 1, -49, 0, 18);
-  pocket.addColorStop(0, C.ink); pocket.addColorStop(0.58, dark);
-  pocket.addColorStop(0.86, red); pocket.addColorStop(1, centre);
-  const cellWash = s.ctx.createRadialGradient(-0.1, -0.06, 0.07, 0, 0, 1);
-  cellWash.addColorStop(0, centre); cellWash.addColorStop(0.31, light);
-  cellWash.addColorStop(0.55, mix(rim, red, 0.48)); cellWash.addColorStop(0.72, red);
-  cellWash.addColorStop(0.85, mix(rim, red, 0.44)); cellWash.addColorStop(1, dark);
-  const edge = s.ctx.createLinearGradient(0, -1.08, 0, 0.26);
-  edge.addColorStop(0, dark); edge.addColorStop(0.19, red); edge.addColorStop(0.35, light);
-  edge.addColorStop(0.58, mix(rim, red, 0.32)); edge.addColorStop(1, dark);
+  const valine = disc(C.oil, "hatched"), glutamate = disc(C.membrane), oxygen = disc(C.electron);
+  const water = plate(380, 340, c => {
+    c.fillStyle = C.water; c.fillRect(0, 0, 380, 340);
+    bloom(c, 139, 107, 165, 73, C.membrane, 0.08, 41);
+    bloom(c, 297, 89, 103, 64, C.machine, 0.09, 25);
+    bloom(c, 63, 268, 96, 90, C.membrane, 0.055, 75);
+    const area = new Path2D();
+    area.rect(0, 0, 380, 340);
+    grain(c, area, 0.15);
+  });
+  // Keep the pigment attached to the changing outline. The pale dimple
+  // is a separate pass so it can fade as the red cell bends.
+  const redWash = plate(180, 144, c => {
+    c.fillStyle = red; c.fillRect(0, 0, 180, 144);
+    bloom(c, 60, 53, 74, 29, centre, 0.85, 71);
+    bloom(c, 120, 80, 65, 38, rim, 0.63, 58);
+    bloom(c, 114, 54, 82, 17, red, 0.68, 33);
+    const area = new Path2D();
+    area.rect(0, 0, 180, 144);
+    grain(c, area, 0.78);
+  });
+  const dimple = plate(100, 70, c => {
+    bloom(c, 51, 35, 39, 20, centre, 0.78, 56);
+    bloom(c, 44, 30, 29, 14, C.paper, 0.61, 23);
+    line(c, "M18 31Q31 12 71 22M23 30Q39 18 59 21", rim, 1.2);
+  });
   const hatch = new Path2D();
   for (let i = 0; i < 26; i++) {
     hatch.moveTo(-1.34, 0.13 + 0.035 * i);
@@ -69,20 +84,20 @@ export function mount(el: HTMLElement): void {
     ctx.bezierCurveTo(-1 - 0.08 * a, -0.89 - 0.48 * a, 1, -0.89 - 0.48 * a, 1 + 0.23 * a, 0.23 * a);
     ctx.bezierCurveTo(1 - 0.21 * a, 0.89 - 1.38 * a, -1 + 0.23 * a, 0.89 - 1.38 * a, -1 - 0.23 * a, 0.29 * a);
     ctx.closePath();
-    ctx.fillStyle = edge; ctx.fill();
-    ctx.strokeStyle = dark; ctx.lineWidth = 1.7 / k; ctx.stroke(); ctx.clip();
+    ctx.fillStyle = red; ctx.fill();
+    ctx.strokeStyle = dark; ctx.lineWidth = 3 / k; ctx.stroke(); ctx.clip();
+    ctx.drawImage(redWash, -1.25, -1, 2.5, 2);
     ctx.globalAlpha = a * 0.65;
     ctx.lineWidth = 0.8 / k; ctx.strokeStyle = dark; ctx.stroke(hatch);
     ctx.globalAlpha = 1 - a;
-    ctx.translate(0, -0.27 * a); ctx.scale(1, 0.69);
-    ctx.fillStyle = cellWash; ctx.fillRect(-1.3, -1.7, 2.6, 3.4);
+    ctx.translate(0, -0.27 * a);
+    ctx.drawImage(dimple, -0.7, -0.49, 1.4, 0.98);
+    ctx.scale(1, 0.69);
     // An engraved crescent follows the high rim around the biconcavity.
     ctx.strokeStyle = dark; ctx.lineWidth = 0.65 / k;
-    for (let i = 0; i < 10; i++) {
-      ctx.beginPath(); ctx.arc(0, 0, 0.72 + 0.029 * i, -0.12 - i * 0.06, 1.8 + i * 0.12); ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath(); ctx.arc(0, 0, 0.7 + 0.052 * i, -0.12 - i * 0.06, 1.8 + i * 0.12); ctx.stroke();
     }
-    ctx.strokeStyle = C.paper; ctx.lineWidth = 1.5 / k;
-    ctx.beginPath(); ctx.arc(-0.03, 0, 0.72, 3.48, 4.82); ctx.stroke();
     ctx.restore();
   }
 
@@ -94,9 +109,7 @@ export function mount(el: HTMLElement): void {
     ctx.drawImage(oxygen, x - 2, y - 7, 10, 10);
   }
 
-  function molecule(x: number, y: number, scale: number, angle: number, open: number, side = 0) {
-    ctx.save();
-    ctx.translate(x, y); ctx.scale(scale, scale); ctx.rotate(angle);
+  function paintMolecule(ctx: CanvasRenderingContext2D, open: number, side: number, sickle: boolean) {
     ctx.drawImage(alpha, -35 + open * 4, -54, 58, 60);
     ctx.drawImage(alpha, -23 - open * 4, -6, 58, 60);
     ctx.drawImage(beta, -56, -30, 60, 60);
@@ -105,7 +118,7 @@ export function mount(el: HTMLElement): void {
       // An inset with a dark floor and a raised lip opens on the receiving chain.
       ctx.beginPath();
       ctx.ellipse(-50, 0, 1 + open * 16, 16, 0, -Math.PI / 2, Math.PI / 2);
-      ctx.fillStyle = pocket; ctx.fill();
+      ctx.fillStyle = C.inkSoft; ctx.fill();
       ctx.lineWidth = 3.5; ctx.strokeStyle = centre; ctx.stroke();
       ctx.lineWidth = 1.5; ctx.strokeStyle = C.ink; ctx.stroke();
     }
@@ -116,6 +129,23 @@ export function mount(el: HTMLElement): void {
       if (!sickle) {
         ctx.fillStyle = C.card; ctx.fillRect(47, -1.3, 12, 2.6);
       }
+    }
+  }
+
+  // In the overview the ten rotating copies usually share one of two poses.
+  // Stamp those as a unit. Draw intermediate openings at their actual widths.
+  const miniatures = [false, true].map(variant => [0, 1].map(open => plate(68, 56, c => {
+    c.translate(34, 28); c.scale(0.5, 0.5);
+    paintMolecule(c, open, 0, variant);
+  })));
+
+  function molecule(x: number, y: number, scale: number, angle: number, open: number, side = 0) {
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(scale, scale); ctx.rotate(angle);
+    if (!side && (open === 0 || open === 1)) {
+      ctx.drawImage(miniatures[Number(sickle)][open], -68, -56, 136, 112);
+    } else {
+      paintMolecule(ctx, open, side, sickle);
     }
     if (side && released < 0.82) {
       const t = easeInOut(released / 0.82);
@@ -183,7 +213,7 @@ export function mount(el: HTMLElement): void {
   function draw() {
     const scale = Math.min(s.w / 340, s.h / 340);
     const w = s.w / scale;
-    ctx.fillStyle = C.water; ctx.fillRect(0, 0, s.w, s.h);
+    ctx.drawImage(water, 0, 0, s.w, s.h);
     ctx.save();
     ctx.translate(0, (s.h - 340 * scale) / 2); ctx.scale(scale, scale);
     const open = easeInOut((released - 0.4) / 0.6);

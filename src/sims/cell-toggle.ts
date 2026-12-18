@@ -1,5 +1,6 @@
+import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { tr } from "../i18n";
-import { animate, button, C, circle, easeInOut, label, lineChart, mix, playButton, randn, readout, row, segmented, stage } from "./lib";
+import { animate, button, C, circle, easeInOut, label, lineChart, mix, playButton, randn, readout, row, segmented, stage, wash } from "./lib";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -37,12 +38,22 @@ export function mount(el: HTMLElement): void {
   }
   // Each dial is a concentration. Keep its circular area proportional to
   // the reading and let a pulse travel along the active inhibitory link.
-  const pools = [C.membrane, C.selfish].map(color => {
-    const g = s.ctx.createRadialGradient(-0.3, -0.45, 0, 0, 0, 1);
-    g.addColorStop(0, mix(color, C.paper, 0.64)); g.addColorStop(0.66, color);
-    g.addColorStop(1, mix(color, C.ink, 0.32));
-    return g;
-  });
+  const pools = [C.membrane, C.selfish].map(colour => plate(44, 44, c => {
+    const basin = new Path2D();
+    basin.arc(22, 22, 21, 0, Math.PI * 2);
+    fill(c, basin, mix(colour, C.paper, 0.36));
+    c.clip(basin);
+    bloom(c, 15, 23, 22, 20, colour, 0.86, 73);
+    bloom(c, 29, 32, 16, 11, C.ink, 0.24, 22);
+    grain(c, basin, 0.55);
+    const cuts = new Path2D();
+    for (let i = 0; i < 4; i++) {
+      cuts.moveTo(7 + i * 4, 40);
+      cuts.quadraticCurveTo(36, 44 - i * 2, 44, 8 + i * 4);
+    }
+    hatch(c, basin, cuts, wash(C.ink, 0.64));
+    line(c, basin, mix(colour, C.ink, 0.52), 2);
+  }));
   let previous = "";
   function draw() {
     const { ctx, w, h } = s;
@@ -73,11 +84,8 @@ export function mount(el: HTMLElement): void {
       circle(ctx, x, y, 24);
       ctx.fillStyle = C.card; ctx.fill();
       ctx.lineWidth = 2; ctx.stroke();
-      const radius = 21 * Math.sqrt(v);
-      if (radius > 0) {
-        ctx.save(); ctx.translate(x, y); ctx.scale(radius, radius);
-        circle(ctx, 0, 0, 1); ctx.fillStyle = pools[dir < 0 ? 1 : 0]; ctx.fill(); ctx.restore();
-      }
+      const radius = 22 * Math.sqrt(v);
+      if (radius > 0) ctx.drawImage(pools[dir < 0 ? 1 : 0], x - radius, y - radius, 2 * radius, 2 * radius);
       if (pulse && target === name) {
         circle(ctx, x, y, 29); ctx.stroke();
       }

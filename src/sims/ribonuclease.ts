@@ -1,6 +1,6 @@
-import { C, circle, css, label, mix, readout, row, segmented } from "./lib";
+import { C, circle, css, label, mix, PEN, readout, row, segmented, wash } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
-import { disc } from "./illustration";
+import { bloom, dot, grain, plate } from "./illustration";
 import { tr } from "../i18n";
 
 // Bovine RNase A, PDB 7RSA, chain A. Orthographic projection of the 124
@@ -36,50 +36,52 @@ export function mount(el: HTMLElement): void {
     Math.round(12 + 2.25 * i + 3 * Math.cos(i * 0.22) + 3 * Math.max(0, i - 118)),
     Math.round(55 + 13 * Math.sin(i * 0.17) + 5 * Math.sin(i * 0.35)),
   ]);
-  // Paint the projection once. The translucent wash underneath the trace
-  // is built from the projected chain itself, not a guessed folding path.
   const colours = [C.ok, C.membrane, C.machine, css("--accent")];
-  const colour = (n: number) => colours[Math.min(3, Math.floor((n - 1) / 30))];
-  const plate = document.createElement("canvas");
-  plate.width = 960; plate.height = 1074;
-  const pen = plate.getContext("2d")!;
-  pen.scale(3, 3); pen.lineCap = pen.lineJoin = "round";
-  const pigment = colours.map(colour => disc(colour));
-  const outline = new Path2D();
-  for (const [x, y] of folded) outline.lineTo(x, y);
-  for (let i = 0; i < 5; i++) {
-    pen.strokeStyle = mix(C.machine, C.paper, 0.965 - i * 0.022);
-    pen.lineWidth = 37 - i * 4;
-    pen.stroke(outline);
-  }
-  // Each interval runs between two midpoints. The diameter and the wash
-  // change with depth, while the Cα coordinates and residue indices stay fixed.
-  function backbone(points: number[][]) {
+  const segment = (n: number) => Math.min(3, Math.floor((n - 1) / 30));
+  const colour = (n: number) => colours[segment(n)];
+  const coloursAtDepth = colours.map(hue => Array.from({ length: 21 }, (_, i) => mix(hue, C.paper, 0.6 - 0.026 * i)));
+  const drawing = plate(320, 358, pen => {
+    // The wash follows the measured footprint without drawing a second
+    // outline that might be mistaken for another strand.
+    for (let i = 0; i < folded.length; i += 6) {
+      const [x, y] = folded[i];
+      bloom(pen, x, y, 28, 23, colour(i + 1), 0.07, 15 + i);
+    }
+    backbone(pen, loose);
+    backbone(pen, folded);
+    const area = new Path2D();
+    area.rect(0, 0, 320, 358);
+    pen.globalCompositeOperation = "source-atop";
+    grain(pen, area, 0.46);
+  });
+
+  // The same quadratic interpolation in x, y and depth gives the crossing
+  // order. Underprint a keyline, then wash over it with the coloured ribbon.
+  function backbone(pen: CanvasRenderingContext2D, points: number[][]) {
     const samples = [];
+    const contour = new Path2D();
     for (let i = 0; i < points.length; i++) {
       const a = points[i - 1] ?? points[i], b = points[i], c = points[i + 1] ?? points[i];
       const steps = points === folded ? 14 : 3;
       for (let j = 0; j < steps; j++) {
         const t = j / steps;
         const at = (k: number) => b[k] + (a[k] - b[k]) * (1 - t) ** 2 / 2 + (c[k] - b[k]) * t ** 2 / 2;
-        samples.push({ x: at(0), y: at(1), z: points === folded ? at(2) : 77, i, j });
+        const x = at(0), y = at(1), z = points === folded ? at(2) : 77;
+        const r = (7 + z * 0.063) / 2;
+        contour.moveTo(x + r, y);
+        contour.arc(x, y, r, 0, Math.PI * 2);
+        samples.push({ x, y, z, r, i, j });
       }
     }
+    pen.fillStyle = C.inkSoft;
+    pen.fill(contour);
     samples.sort((a, b) => a.z - b.z);
-    for (const { x, y, z, i, j } of samples) {
-      const size = 7 + z * 0.063;
-      pen.drawImage(pigment[Math.min(3, Math.floor(i / 30))], x - size / 2, y - size / 2, size, size);
-      if (z < 70) {
-        circle(pen, x, y, size / 2); pen.fillStyle = C.paper;
-        pen.globalAlpha = (70 - z) / 130; pen.fill(); pen.globalAlpha = 1;
-      }
-      if (j === 0) {
-        circle(pen, x, y, size / 2); pen.strokeStyle = C.paper;
-        pen.lineWidth = 0.6; pen.stroke();
-      }
+    pen.strokeStyle = wash(C.ink, 0.5); pen.lineWidth = PEN.hairline;
+    for (const { x, y, z, r, i, j } of samples) {
+      dot(pen, x, y, r - 0.85, coloursAtDepth[segment(i + 1)][Math.round(z / 5)]);
+      if (j === 0) pen.stroke();
     }
   }
-  backbone(loose); backbone(folded);
   let selected = 0;
   const messages = [
     tr("沿着链相隔很远的三处，折起来围住了同一个活性位点。", "Three distant positions on the chain meet around the active site."),
@@ -95,7 +97,7 @@ export function mount(el: HTMLElement): void {
   out.setAttribute("aria-live", "polite");
   f.drawWith(() => {
     ctx.translate(10, 0);
-    ctx.drawImage(plate, 0, 0, 320, 358);
+    ctx.drawImage(drawing, 0, 0, 320, 358);
     label(ctx, tr("展开的链 · 124 个氨基酸", "Unfolded · 124 amino acids"), 10, 18, { size: 14, weight: 600 });
     f.line([[10, 89], [310, 89]], C.line, 1.3);
     label(ctx, tr("折好的核糖核酸酶", "Folded ribonuclease"), 10, 108, { size: 14, weight: 600 });
