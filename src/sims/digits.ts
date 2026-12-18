@@ -6,6 +6,7 @@
 import { C, circle, stepText, label, legend, mix, readout, stage } from "./lib";
 import { sequence } from "./development-sequence";
 import { tr } from "../i18n";
+import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { cellStamp } from "./cell-stamp";
 
 const CORE = mix(C.ink, C.proton, 0.65);
@@ -63,6 +64,23 @@ export function mount(el: HTMLElement): void {
   const web = cells.filter((c) => c.kind === 0).length;
   let last = "";
   const tiles = [WEB, SKIN, CORE, SKIN].map(cellStamp);
+  // A separate high-resolution plate keeps the cut lines and nucleus clear
+  // in the magnifier, even when only a few pixels are left in the web.
+  const detail = plate(64, 64, c => {
+    const shell = new Path2D("M32 2C49 1 62 16 62 32C63 49 49 62 32 62C12 62 2 47 2 32Q3 3 32 2Z");
+    fill(c, shell, WEB);
+    c.save();
+    c.clip(shell);
+    bloom(c, 19, 44, 33, 22, C.proton, 0.31, 5);
+    bloom(c, 40, 12, 28, 19, C.paper, 0.58, 29);
+    grain(c, shell, 0.4);
+    c.restore();
+    line(c, shell, CORE, 1.8);
+    line(c, "M6 36Q8 56 31 58M11 43Q15 54 33 55M44 8Q55 13 57 27", CORE, 1);
+    dot(c, 35, 35, 12, mix(WEB, C.ink, 0.43));
+    dot(c, 39, 32, 3.6, CORE);
+    for (const [x, y] of [[15, 23], [24, 47], [42, 17], [51, 38]]) dot(c, x, y, 1.6, CORE);
+  });
   const fixed = document.createElement("canvas");
   const focus = cells.filter((c) => c.kind === 0).reduce((a, b) =>
     Math.hypot(a.x - 0.5, a.y + 0.54) < Math.hypot(b.x - 0.5, b.y + 0.54) ? a : b);
@@ -85,6 +103,7 @@ export function mount(el: HTMLElement): void {
       fixed.height = s.canvas.height;
       const base = fixed.getContext("2d")!;
       base.scale(dpr, dpr);
+      bloom(base, ox, oy - 0.29 * scale, scale * 0.84, scale * 0.61, C.membrane, 0.065, 18);
       for (const c of cells) if (c.kind !== 0) stamp(base, c);
     }
     ctx.drawImage(fixed, 0, 0, w, h);
@@ -139,17 +158,20 @@ export function mount(el: HTMLElement): void {
     ctx.stroke();
     if (q < 0.38) {
       const r = mag * 0.76 * (1 - q);
-      ctx.drawImage(tiles[0], mx - r, my - r, 2 * r, 2 * r);
+      ctx.drawImage(detail, mx - r, my - r, 2 * r, 2 * r);
     } else if (q < 1) {
       const k = (q - 0.38) / 0.62;
       for (let i = 0; i < 3; i++) {
         const a = focus.jitter + i * Math.PI * 2 / 3;
         const r = mag * 0.24 * (1 - k * k);
         const d = mag * (0.32 + k * 0.62);
-        ctx.drawImage(tiles[0], mx + Math.cos(a) * d - r, my + Math.sin(a) * d - r, 2 * r, 2 * r);
+        dot(ctx, mx + Math.cos(a) * d, my + Math.sin(a) * d, r, WEB);
+        ctx.strokeStyle = CORE;
+        ctx.lineWidth = Math.min(r, 1.4);
+        ctx.stroke();
       }
     } else label(ctx, tr("已清除", "Gone"), mx, my, { align: "center", size: 11 });
-    legend(ctx, [{ color: CORE, label: tr("未来的指骨", "Future bones") }, { color: WEB, label: tr("指间细胞", "Web cells") }], 14, 19, w - 28);
+    legend(ctx, [{ color: CORE, stamp: tiles[2], label: tr("未来的指骨", "Future bones") }, { color: WEB, stamp: tiles[0], label: tr("指间细胞", "Web cells") }], 14, 19, w - 28);
     const stage = T < 0.1 ? 0 : T < 0.4 ? 1 : T < 0.8 ? 2 : 3;
     const phase = stage === 0 ? tr("指间还是一整片", "A continuous web")
       : duck ? tr("大部分蹼保留下来", "Most of the web survives")

@@ -6,6 +6,7 @@
 // shows that a gradient only reaches a fixed distance.
 
 import { C, NARROW, animate, button, circle, label, mix, playButton, randn, readout, row, slider, stage } from "./lib";
+import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
 /** Decay length of the gradient, in units of the normal embryo length. */
@@ -133,12 +134,21 @@ export function mount(el: HTMLElement): void {
 
   const red = mix(C.selfish, C.paper, 0.08);
   const neutral = mix(C.paper, C.dead, 0.6);
-  const surface = s.ctx.createLinearGradient(0, 0, 1, 0);
-  surface.addColorStop(0, "rgba(31,35,40,.25)");
-  surface.addColorStop(0.21, "rgba(255,255,255,.28)");
-  surface.addColorStop(0.52, "rgba(255,255,255,.02)");
-  surface.addColorStop(1, "rgba(31,35,40,.30)");
-  const colour = (v: number) => v >= HIGH ? C.membrane : v >= LOW ? C.card : red;
+  const colours = [C.membrane, C.card, red];
+  const cellsInSection = colours.map(colour => plate(16, 50, c => {
+    const body = new Path2D("M8 1Q15 1 15 11L15 40Q15 49 8 49C3 49 1 46 1 40L1 9Q1 1 8 1Z");
+    const ink = mix(colour, C.ink, 0.64);
+    fill(c, body, colour);
+    c.save();
+    c.clip(body);
+    bloom(c, 5, 14, 12, 15, C.paper, 0.29, 7);
+    bloom(c, 10, 41, 10, 12, ink, 0.18, 3);
+    grain(c, body, 0.33);
+    c.restore();
+    line(c, body, ink, 1.2);
+    line(c, "M3 34Q2 46 8 47M5 39Q5 43 8 44", ink, 0.8);
+    dot(c, 8.5, 30, 4.5, ink);
+  }));
   let last = "";
   function draw() {
     const { ctx, w, h } = s;
@@ -164,31 +174,16 @@ export function mount(el: HTMLElement): void {
       if (v >= HIGH) blue++;
       else if (v >= LOW) white++;
       const gap = Math.min(1.5, cw * 0.18);
-      ctx.fillStyle = colour(v);
+      const index = v >= HIGH ? 0 : v >= LOW ? 1 : 2;
+      ctx.fillStyle = colours[index];
       ctx.fillRect(x + gap / 2, y, cw - gap, bottom - y);
-      // The strip is a row of living cells, each under its own reading.
-      ctx.save();
-      ctx.translate(x + gap / 2, band);
-      ctx.scale(cw - gap, bh);
-      ctx.beginPath();
-      ctx.roundRect(0, 0, 1, 1, { x: 0.44, y: 0.18 });
-      ctx.fill();
-      ctx.fillStyle = surface;
-      ctx.fill();
-      ctx.fillStyle = v >= LOW && v < HIGH ? C.machine : C.ink;
-      ctx.globalAlpha = 0.43;
-      ctx.beginPath();
-      ctx.ellipse(0.5, 0.62 + 0.07 * Math.sin(i * 8.3), 0.28, 0.15, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      if (v >= LOW && v < HIGH) {
+      if (index === 1) {
         ctx.lineWidth = 1;
         ctx.strokeStyle = C.machine;
         ctx.strokeRect(x + gap / 2, y, cw - gap, bottom - y);
-        ctx.beginPath();
-        ctx.roundRect(x + gap / 2, band, cw - gap, bh, { x: 0.44 * (cw - gap), y: bh * 0.18 });
-        ctx.stroke();
       }
+      // One cell under each exact reading, even in the longest embryo.
+      ctx.drawImage(cellsInSection[index], x, band, cw, bh);
     }
     // Label each band, so its meaning survives without colour.
     ctx.strokeStyle = C.inkSoft;
