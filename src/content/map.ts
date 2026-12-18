@@ -60,13 +60,16 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
   const makeSvg = (vertical: boolean) => {
     const compact = vertical && finale;
     const wideH = lang() === "zh" ? 445 : 488;
-    const h = vertical ? compact ? 640 : 1480 : wideH;
     const w = vertical ? 360 : 1000;
+    // On phones the strand is the table of contents: each part gets a heading
+    // above its first episode, so the rows open a little before each part.
+    const partStarts = (i: number) => PLAN.slice(1, i + 1).filter((p, k) => p.act !== PLAN[k].act && p.act !== 5).length;
     const pts: Point[] = PLAN.map((_, i) => {
       if (!vertical) return i < MAIN ? [55 + i * 66, 200 + Math.sin(i * 0.85) * 28] : [944, 119];
       if (compact) return [87 + Math.sin(i * 0.84) * 7, 50 + i * 40 + (i === MAIN ? 35 : 0)];
-      return [78 + Math.sin(i * 0.84) * 10, 76 + i * 99 + (i === MAIN ? 52 : 0)];
+      return [78 + Math.sin(i * 0.84) * 10, 104 + i * 86 + partStarts(i) * 44 + (i === MAIN ? 52 : 0)];
     });
+    const h = vertical ? compact ? 640 : Math.ceil(pts[MAIN][1] + 72) : wideH;
     const radius = (i: number) => compact ? 10.5 + i * 0.21 : vertical ? 18 + i * 0.7 : 17 + i * 0.58;
     const [tx, ty] = pts[MAIN - 1];
     const [bx, by] = pts[MAIN];
@@ -115,6 +118,7 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
       const active = !finale && available.has(p.number);
       const state = done.has(p.number) ? "done" : available.has(p.number) ? "open" : "later";
       let label: string;
+      let heading = "";
       if (vertical) {
         const left = compact ? 119 : 125;
         const lines = wrap(`${mark(p)} · ${p.title[l]}`, w - left - 4, compact ? 13 : 16);
@@ -125,12 +129,14 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
           const sub = wrap(p.line[l], w - left - 2, 13);
           const sy = top + (lines.length - 1) * lh + 20;
           label += sub.map((t, k) => `<text x="${left}" y="${sy + k * 16}" class="cmap-line cmap-sub">${t}</text>`).join("");
-          const linked = connections(p.number).map(mark).join(" · ");
-          label += `<g class="cmap-action" aria-hidden="true">
-            <text class="cmap-line" x="${left}" y="${sy}">↔ ${linked}</text>
-            <text class="cmap-line" x="${left}" y="${sy + 18}">${tr("进入这一集 →", "Open episode →")}</text>
-            <text class="cmap-line" x="${left}" y="${sy + 18}">${tr("再点一下进入 →", "Tap again to open →")}</text></g>
-            <rect x="44" y="${y - 43}" width="316" height="94" fill="transparent"/>`;
+          // The whole row is the link, so a tap anywhere on it opens the episode.
+          label += `<rect x="44" y="${y - 40}" width="316" height="84" fill="transparent"/>`;
+          if (i === 0 || (p.act !== PLAN[i - 1].act && p.act !== 5)) {
+            // 11.7 approximates the 12.5 px semibold sans, whose Latin letters run narrower than wrap()'s estimate.
+            const part = wrap(PART_NAMES[l][p.act - 1], w - left - 4, 11.7);
+            const py = y - (i === 0 ? 42 : 52) - (part.length - 1) * 15;
+            heading = part.map((t, k) => `<text x="${left}" y="${py + k * 15}" class="cmap-part">${t}</text>`).join("");
+          }
         }
       } else {
         // Keep the two title rows below all the arcs. Numbers stay with the
@@ -156,7 +162,7 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
       </g>`;
       const inner = `<g class="cmap-st cmap-${state}" data-n="${p.number}">${bead}${label}</g>`;
       const aria = `${mark(p)} · ${p.title[l]}. ${p.line[l]}${done.has(p.number) ? tr(" · 看过", " · watched") : ""}`;
-      svg += active ? `<a href="#/ep/${p.number}" class="cmap-link" aria-label="${aria}">${inner}</a>` : inner;
+      svg += heading + (active ? `<a href="#/ep/${p.number}" class="cmap-link" aria-label="${aria}">${inner}</a>` : inner);
     });
     const start = tr("约 40 亿年前，一个会复制自己的分子", "4 billion years ago, a molecule that copies itself");
     const end = tr("今天，读着这行字的你", "today, you, reading this");
@@ -243,7 +249,7 @@ function strand(pts: Point[], radius: (i: number) => number, vertical: boolean, 
   return svg;
 }
 
-/** Keep the first tap's note inside the selected row, leaving all other beads visible. */
+/** On the wide map, pointing at an episode shows its connections and a key below. */
 export function wireMap(root: HTMLElement): void {
   const map = root.querySelector<HTMLElement>(".cmap");
   if (!map) return;
@@ -268,23 +274,16 @@ export function wireMap(root: HTMLElement): void {
     });
     map.classList.toggle("has-sel", n > 0);
   };
+  // A tap always opens the episode. The connection arcs only follow a mouse or
+  // the keyboard on the wide map; the phone strand is a plain table of contents.
   let touch = false;
-  const setTouch = (value: boolean) => {
-    touch = value;
-    map.classList.toggle("cmap-touch", value);
-  };
-  map.addEventListener("pointerdown", (e) => setTouch(e.pointerType !== "mouse"));
-  map.addEventListener("keydown", () => setTouch(false));
-  map.querySelectorAll<SVGElement>(".cmap-link").forEach((link) => {
+  const narrow = matchMedia("(max-width: 795px)");
+  map.addEventListener("pointerdown", (e) => (touch = e.pointerType !== "mouse"));
+  map.addEventListener("keydown", () => (touch = false));
+  map.querySelectorAll<SVGElement>(".cmap-wide .cmap-link").forEach((link) => {
     const n = Number(link.querySelector<SVGGElement>(".cmap-st")!.dataset.n);
     link.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && select(n));
-    link.addEventListener("focus", () => !touch && select(n));
-    link.addEventListener("click", (e) => {
-      if (touch && e.detail && map.dataset.sel !== String(n)) {
-        e.preventDefault();
-        select(n);
-      }
-    });
+    link.addEventListener("focus", () => !touch && !narrow.matches && select(n));
   });
   map.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && select(0));
   map.addEventListener("click", (e) => !(e.target as Element).closest(".cmap-link") && select(0));
