@@ -101,7 +101,7 @@ ${bet(
 <p>A tighter grip means the antibodies themselves are changing. The chosen ${BCELL()}s move into a ${LYMPH()} and gather in small clusters called germinal centres. What happens there is very nearly the pond of episode 1:</p>
 <ul>
 <li><strong>Furious copying.</strong> At their fastest, these cells divide roughly every 6 to 12 hours.</li>
-<li><strong>Deliberate mistakes.</strong> As they divide, a dedicated enzyme sprinkles ${MUTATION()} into the tip of the antibody gene, about one per thousand letters, roughly a million times the cell's normal error rate. Every other gene is still copied with great care.</li>
+<li><strong>Deliberate mistakes.</strong> As they divide, a dedicated enzyme sprinkles ${MUTATION()} into the part of the gene that spells out the antibody's tips, about one per thousand letters, roughly a million times the cell's normal error rate. Most other genes are still copied with great care. We still don't quite know how the enzyme singles out that stretch of DNA.</li>
 <li><strong>Competing for something scarce.</strong> Some cells in the germinal centre hold up fragments of the intruder. The ${BCELL()}s have to compete to grab them, then show what they grabbed to a ${TCELL()} in exchange for permission to go on living. Those that fail soon kill themselves, as programmed.</li>
 </ul>
 <p>The winners go back to divide, mutate and compete again, round after round.</p>
@@ -193,6 +193,7 @@ ${bet(
 )}
 <p>So the genome doesn't write a wiring diagram. It writes rules: what kinds of cell to make, roughly where they should grow, and then let experience adjust the rest. In 1949 the Canadian psychologist Donald Hebb guessed at one such rule: if cell A repeatedly helps make cell B fire, the connection from A to B gets stronger. It was later turned into a slogan: cells that fire together wire together.</p>
 <p>In 1973 Tim Bliss and Terje Lømo found it in the hippocampus of rabbits, a part of the brain involved in memory. A burst of rapid stimulation made the synapses on one pathway fire together, and afterwards that pathway passed on stronger signals, for hours. In later experiments the strengthening lasted days, even weeks.</p>
+<p>At many synapses in the hippocampus, A fires and releases a chemical that opens tiny gates called receptors on B's membrane, letting positive ions in. When B fires, the rise in voltage dislodges a magnesium ion blocking a second kind of gate, and calcium ions pour in if A's chemical is bound there too. That rush of calcium can bring more gates of the first kind to this very synapse, so the same puff from A now pushes B closer to firing.</p>
 ${sim("hebb", "Thicker lines mean stronger connections from the bell and food inputs. The salivation neuron fires when the signals arriving together add up to the threshold (schematic).")}
 <p>Ring the bell once and notice the thin blue line. Try Bell + food a few times, letting the neuron on the right fire each time. Once the flashes have died away, look at the blue line again. When its strength reaches the threshold, the bell alone is enough. This little model offers a stripped-down explanation for the salivating dogs in Pavlov’s experiments.</p>
 <p>Notice how local the rule is: each ${SYNAPSE()} only knows what the cells at its two ends have just done, not what the brain as a whole is learning. Like the molecules that paint stripes on an embryo in episode 9, there is no master plan, only one small rule carried out in countless places at once.</p>
@@ -227,6 +228,7 @@ ${sim("hebb", "Thicker lines mean stronger connections from the bell and food in
     { kind: "estimate", text: "Helmholtz's series of measurements ranged from about 26 to 35 metres a second; the squid's giant nerve conducts at about 25 m/s at 20°C, and the fastest human fibres at about 80 to 120 m/s. Conduction speed also depends on temperature." },
     { kind: "estimate", text: "The brain's 2% of body weight and 20% of resting energy are commonly quoted round numbers; that most of the cost of signalling goes on the pumps comes from a model of rodent grey matter (Attwell and Laughlin 2001)." },
     { kind: "estimate", text: "The sum showing the genome can't hold the wiring is rough: it only counts which neuron each synapse connects to, choosing one of 86 billion each time; real wiring follows many regularities and need not be listed one by one." },
+    { kind: "simplified", text: "The two gates illustrate one way synapses strengthen. A large enough rise in voltage at the synapse can dislodge the magnesium ion even if the receiving cell never fires a full impulse." },
     { kind: "mainstream", text: "That synapses strengthen when they fire together is a mainstream view of an important basis of learning and memory; exactly how memories are stored is still being worked out. \"Cells that fire together wire together\" is a later slogan (Shatz 1992), not Hebb's own words." },
     { kind: "mainstream", text: "Multiple sclerosis is caused by the immune system attacking myelin; this is the mainstream view, though why it happens is not fully understood. Type 1 diabetes is likewise an autoimmune disease." },
     { kind: "simplified", text: "The animations and models are schematic: the number of pieces, the shapes of lock and key, the speed ratio of the two fibres and the strengths of the bell and food connections were chosen to make things easy to see." },
@@ -256,6 +258,7 @@ ${sim("hebb", "Thicker lines mean stronger connections from the bell and food in
     "Azevedo FAC et al. (2009). Equal numbers of neuronal and nonneuronal cells make the human brain an isometrically scaled-up primate brain. <i>Journal of Comparative Neurology</i> 513:532–541. (86 billion neurons)",
     "Hebb DO (1949). <i>The Organization of Behavior</i>. Wiley. (Hebb's rule)",
     "Bliss TVP, Lømo T (1973). Long-lasting potentiation of synaptic transmission in the dentate area of the anaesthetized rabbit following stimulation of the perforant path. <i>Journal of Physiology</i> 232:331–356. (Synapses strengthened in the hippocampus)",
+    "Huganir RL, Nicoll RA (2013). AMPARs and synaptic plasticity: the last 25 years. <i>Neuron</i> 80:704–717. (How a synapse gets stronger)",
     "Huttenlocher PR, Dabholkar AS (1997). Regional differences in synaptogenesis in human cerebral cortex. <i>Journal of Comparative Neurology</i> 387:167–178. (Too many synapses first, then pruning)",
   ],
 };

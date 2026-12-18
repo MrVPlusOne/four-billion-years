@@ -7,7 +7,7 @@ const GENE = (w = "基因") => t(w, "DNA 上的一段信息，通常对应一种
 const MUTATION = (w = "突变") => t(w, "复制时抄错的地方。大多数无关紧要或者有害，极少数恰好让细胞长得更快。");
 const APOPTOSIS = (w = "自杀程序") => t(w, "细胞凋亡：细胞按程序把自己拆掉，碎片被邻居收拾干净，不留下乱子。");
 const P53 = (w = "p53") => t(w, "一个“守门”基因造出的蛋白质。DNA 坏了，它让细胞停下来修；修不好，就启动自杀程序。");
-const TELOMERE = (w = "端粒") => t(w, "染色体两头的保护帽。普通的体细胞每分裂一次，它就短一点；短到头，细胞就不再分裂。");
+const TELOMERE = (w = "端粒") => t(w, "染色体两头的保护帽。DNA 的两条链不齐头，照着短的那条抄，会少掉一截。保护帽太短，普通的体细胞就会停止分裂。");
 const RETROVIRUS = (w = "逆转录病毒") => t(w, "一类把自己的 RNA 反着抄成 DNA、再剪进宿主染色体里的病毒，比如艾滋病毒。");
 const GERMLINE = (w = "生殖细胞") => t(w, "卵子、精子，以及将来会变成它们的那一支细胞。只有它们会传给下一代。");
 const TRANSPOSON = (w = "转座子") => t(w, "俗称跳跃基因：能把自己复制或剪切下来、插到基因组别处的 DNA 片段。第一集的老朋友。");
@@ -74,7 +74,7 @@ ${bet(
 <p>身体还在锁外面安排了巡逻。</p>
 <ul>
 <li><strong>检查点。</strong>细胞里有一种叫 ${P53()} 的蛋白质，专门盯着 DNA。DNA 坏了，它让细胞停下来修；修不好，就让细胞自杀。它被叫作“基因组的守护者”。大约一半的人类癌症里，p53 本身是坏的。</li>
-<li><strong>分裂次数的上限。</strong>1961 年，海弗里克发现，人的普通细胞在培养皿里分裂五十次左右就不再分裂了。原因之一是染色体两头的${TELOMERE()}每分了一次就短一点。绝大多数癌细胞都重新打开了一种能把端粒接长的酶。</li>
+<li><strong>分裂次数的上限。</strong>1961 年，海弗里克发现，人的普通细胞在培养皿里分裂五十次左右就不再分裂了。原因之一是细胞每分裂一次，染色体两头的保护帽，也就是${TELOMERE()}，就短一点。染色体末端的两条 DNA 链并不齐头，一条比另一条多伸出去一小截。复制酶照着短的那条抄，抄到头也抄不出多出来的那一截。端粒太短，细胞就停止分裂。绝大多数癌细胞却重新开动了一种酶，能把同一小串字母反复接到末尾，把端粒续长。</li>
 <li><strong>免疫系统。</strong>上一集的学习机也在找长得不对劲的细胞。</li>
 </ul>
 ${sim("tissue", "示意模型。每格是一个细胞，点数是撬开的锁数，四道全开就成了癌细胞。分裂时，后代挤掉邻居，偶尔抄错又开一道锁（白框），检查点能让大部分刚抄错的后代自杀（叉号）。")}
@@ -215,6 +215,7 @@ ${bridge(
     "Vogelstein B et al. (2013). Cancer genome landscapes. <i>Science</i> 339:1546–1558.（一个肿瘤需要几个关键突变）",
     "Lane DP (1992). p53, guardian of the genome. <i>Nature</i> 358:15–16.",
     "Hayflick L, Moorhead PS (1961). The serial cultivation of human diploid cell strains. <i>Experimental Cell Research</i> 25:585–621.（细胞分裂次数的上限）",
+    "Takai H, Aria V, Borges P, Yeeles JTP, de Lange T (2024). CST-polymerase α-primase solves a second telomere end-replication problem. <i>Nature</i> 627:664–670.（染色体的末端为什么抄不全）",
     "Kim NW et al. (1994). Specific association of human telomerase activity with immortal cells and cancer. <i>Science</i> 266:2011–2015.（癌细胞重新打开端粒酶）",
     "Peto R, Roe FJ, Lee PN, Levy L, Clack J (1975). Cancer and ageing in mice and men. <i>British Journal of Cancer</i> 32:411–426.（佩托悖论的源头）",
     "Abegglen LM et al. (2015). Potential mechanisms for cancer resistance in elephants and comparative cellular response to DNA damage in humans. <i>JAMA</i> 314:1850–1860.（大象死于癌症的比例和 20 份 p53）",

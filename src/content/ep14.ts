@@ -155,7 +155,7 @@ ${bet(
   ],
   `<p>在那段观察期里，差不多一样。它们会死。奇怪的是，活过一年，下一年并没有明显更危险。还记得第十二集那架不会磨损、偶尔会摔碎的试管吗？</p>`,
 )}
-<p>还有一种小动物给了我们另一条线索。1993 年，辛西娅·凯尼恩和同事报告，有些线虫身上一个基因发生了变化，活的时间竟能超过普通线虫的两倍。生命肯花多少钱修自己，原来有些账是能改的。</p>
+<p>还有一种小动物给了我们另一条线索。1993 年，辛西娅·凯尼恩和同事报告，有些线虫身上一个基因发生了变化，活的时间竟能超过普通线虫的两倍。线虫也有一种信号，很像第十集讲的胰岛素，大意是“吃的管够”，接收它的蛋白质就是这个基因造的。基因这么一变，信号传得弱了，一批帮着保护和修补蛋白质的基因反倒更活跃了。拿第十二集柯克伍德那笔账来说，细胞似乎把更多的本钱花在了修补自己上。</p>
 <p>这两件事没告诉我们怎么让人多活一百年。它们给了我们一件更根本的礼物。<strong>每过一年，身体就一定得比去年更容易坏，这条规矩并没有写进物理定律。</strong></p>
 <p>第十二集里，年轻时多留一个后代，立刻能在下一代里占到便宜。到老年才兑现的好处，自然选择就看得淡多了。可你六十岁那年才学会的曲子，七十岁想再拉给谁听，轮不到自然选择替你打分。</p>
 <p>如果那些 AI 真来了，我想请它们把同一个人几十年里的变化放在一起读。膝盖先疼，走路少了，肌肉跟着变弱。也可能肌肉先弱了，膝盖才受不了。看最后一张片子，两个人都坐在椅子上。把两条路分清楚，也许就有机会在他们还走得动时帮上忙。</p>
@@ -200,7 +200,7 @@ ${sim("strand", "从第一个复制者到今天的你，再往前一步。")}
     { kind: "simplified", text: "活桥图把人多年的照料和树根生长压在一起。梅加拉亚邦的树根桥是真事，能随着洪水自己抬高的桥、会退场的修补细胞、医院里的虚拟肝细胞和两百岁生日都是想象。星际通信假设两地相距二十光年、彼此相对静止，收到就回信。" },
     { kind: "mainstream", text: "疫苗数字来自 BNT162b2 早期试验无既往感染证据人群，统计第二针至少七天后发病的病例。CAR-T 的 81% 指特定复发或难治性 B 细胞急性淋巴细胞白血病试验中的缓解比例，不能推到其他癌症或当成治愈率。" },
     { kind: "simplified", text: "百万人检查是算术例子，假设无漏报，误报人数按期望值取整。千年寿命图也画期望值，假定每个活着的人每年面临同样的风险。两个模型的参数都不是现实预测。" },
-    { kind: "hypothesis", text: "在实验室条件和有限观察期里，水螅没有显出死亡率随年龄上升的趋势。线虫的寿命可以显著改变。人类能把健康的日子延长多少，依然不知道。" },
+    { kind: "hypothesis", text: "在实验室条件和有限观察期里，水螅没有显出死亡率随年龄上升的趋势。信号减弱，线虫体内许多基因的开关都会跟着变。多活的那些日子有多少该算在修补身体这笔账上，还不清楚。人类能把健康的日子延长多少，依然不知道。" },
   ],
   sources: [
     "Musunuru K et al. (2025). Patient-specific in vivo gene editing to treat a rare genetic disease. <i>New England Journal of Medicine</i> 392:2235–2243.（给一个婴儿定做的治疗）",
@@ -216,5 +216,7 @@ ${sim("strand", "从第一个复制者到今天的你，再往前一步。")}
     "Maude SL et al. (2018). Tisagenlecleucel in children and young adults with B-cell lymphoblastic leukemia. <i>New England Journal of Medicine</i> 378:439–448.（CAR-T 的缓解率和风险）",
     "Schaible R et al. (2015). Constant mortality and fertility over age in Hydra. <i>PNAS</i> 112:15701–15706.（水螅的八年观察）",
     "Kenyon C et al. (1993). A C. elegans mutant that lives twice as long as wild type. <i>Nature</i> 366:461–464.（线虫寿命）",
+    "Kimura KD, Tissenbaum HA, Liu Y, Ruvkun G (1997). daf-2, an insulin receptor-like gene that regulates longevity and diapause in Caenorhabditis elegans. <i>Science</i> 277:942–946.（接收信号的蛋白质）",
+    "Murphy CT et al. (2003). Genes that act downstream of DAF-16 to influence the lifespan of Caenorhabditis elegans. <i>Nature</i> 424:277–283.（信号改变了细胞里哪些工作）",
   ],
 };
