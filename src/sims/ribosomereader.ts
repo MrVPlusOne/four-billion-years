@@ -1,6 +1,6 @@
 import { tr } from "../i18n";
 import { animate, button, C, easeInOut, label, readout, reducedMotion, row, segmented, stepText } from "./lib";
-import { aminoAcid, bond, complement, foldedCarrier, original } from "./ribosome-art";
+import { aminoAcid, bond, carrierPlate, complement, foldedCarrier, original, readingPlate, restingPlate } from "./ribosome-art";
 import { mountInterior, ribosomeWall } from "./ribosome-interior";
 import { molecularFigure } from "./molecular-drawing-kit";
 
@@ -155,7 +155,9 @@ function annotate(f: Figure, action: Action, index: number) {
   const { ctx } = f;
   function pointer(points: number[][], color: string) {
     f.line(points, C.paper, 3);
-    f.line(points, color, 1.5);
+    f.line(points, color, 1.25);
+    f.dot(points[0][0], points[0][1], 2.35, C.paper);
+    f.dot(points[0][0], points[0][1], 1.52, color);
   }
   if (action === "deliver") {
     const tip = (index ? right : left) + 10;
@@ -192,6 +194,7 @@ function ribosome(f: Figure) {
     paint(ctx, shift);
     ctx.restore();
     f.line([[246, 42], [265, 30], [316, 30]], C.inkSoft, 1.3);
+    f.dot(246, 42, 1.8, C.ink);
     label(ctx, tr("核糖体", "Ribosome"), 316, 18, { align: "right" });
   };
 }
@@ -208,7 +211,7 @@ function strip(f: Figure, { seq, codons }: ReturnType<typeof reading>, { index, 
     const x = centre + (i - 3 * index - 1) * pitch;
     if (x < 6 || x > 334) continue;
     const on = Math.floor(i / 3) === active;
-    f.box(x - 10, stripY + 1, 20, 24, on ? f.blue : f.pale);
+    f.ctx.drawImage(on ? readingPlate : restingPlate, x - 10, stripY + 1, 20, 24);
     f.text(seq[i], x, stripY + 13, 15, "center", on ? C.card : f.ink);
   }
   f.ctx.restore();
@@ -228,7 +231,7 @@ function strip(f: Figure, { seq, codons }: ReturnType<typeof reading>, { index, 
     : tr("第四格多了一个 U，从这里开始重新分组", "An extra U changes the groups from here on");
   f.text(guide, 170, 286, 12);
   const start = 35;
-  f.box(start + 54 * active - 8, 300, codons[active] ? 52 : 16, 22, f.blue);
+  f.box(start + 54 * active - 8, 300, codons[active] ? 52 : 16, 22, f.blue, 3);
   for (let i = 0; i < seq.length; i++) {
     const bx = start + i * 18;
     const on = Math.floor(i / 3) === active;
@@ -254,7 +257,7 @@ function carrier(f: Figure, x: number, dy: number, offset: number, word: string,
   f.box(x - 31, y + 58, 62, 26, C.water, 11);
   for (let j = 0; j < 3; j++) {
     const bx = x + (j - 1) * pitch;
-    f.box(bx - 10, y + 60, 20, 23, active && !dy ? f.blue : C.water, 7);
+    f.ctx.drawImage(active && !dy ? readingPlate : carrierPlate, bx - 10, y + 60, 20, 23);
     f.text(complement[word[j]], bx, y + 71, 14, "center", active && !dy ? C.card : f.blue);
     if (dy === 0) f.line([[bx, y + 84], [bx, stripY]], active ? f.blue : C.machine, active ? 2.5 : 1.5);
   }

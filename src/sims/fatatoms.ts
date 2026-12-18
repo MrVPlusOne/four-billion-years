@@ -1,7 +1,8 @@
 // Trace one carbon, but weigh all the atoms originating in the fat.
 import { tr } from "../i18n";
 import { animate, arrow, C, easeInOut, label, legend, mix, playButton, readout, reducedMotion, row, segmented } from "./lib";
-import { disc } from "./illustration";
+import { bloom, disc, fill, grain, hatch, line, plate } from "./illustration";
+import { barInk } from "./energy-art";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 export function mount(el: HTMLElement) {
@@ -25,24 +26,58 @@ export function mount(el: HTMLElement) {
   }
   // A cutaway of a fat droplet and a branching bronchial tree give the
   // atom a recognisable origin and destination. Neither is drawn to scale.
-  const droplet = ctx.createRadialGradient(46, 58, 4, 70, 89, 59);
-  droplet.addColorStop(0, C.paper); droplet.addColorStop(0.62, mix(C.energy, C.paper, 0.75));
-  droplet.addColorStop(0.91, mix(C.energy, C.paper, 0.38)); droplet.addColorStop(1, C.energy);
+  const droplet = plate(120, 120, pen => {
+    const outline = new Path2D("M3 60C3 30 27 3 60 3C93 3 117 28 117 59Q116 86 99 101C85 114 72 117 57 117Q28 116 13 92Q3 77 3 60Z");
+    const ochre = mix(C.oil, C.ink, 0.35);
+    fill(pen, outline, mix(C.paper, C.oil, 0.28));
+    pen.save(); pen.clip(outline);
+    bloom(pen, 38, 19, 56, 36, C.oil, 0.42, 27);
+    bloom(pen, 79, 95, 72, 35, C.oil, 0.69, 38);
+    bloom(pen, 58, 60, 62, 34, C.paper, 0.6, 12);
+    grain(pen, outline, 0.58);
+    const rim = new Path2D();
+    for (let i = 0; i < 6; i++) {
+      const r = 54 - i * 2.4, a = 0.19 + i * 0.18;
+      rim.moveTo(60 + r * Math.cos(a), 60 + r * Math.sin(a));
+      rim.arc(60, 60, r, a, 2.91 - i * 0.18);
+    }
+    line(pen, rim, ochre, 0.65);
+    pen.restore();
+    line(pen, outline, ochre, 1.35);
+  });
+  const fatBar = barInk(f.accent), oxygenBar = barInk(f.blue);
   const chains = [61, 83, 105].map((y, j) => Array.from({ length: 9 }, (_, i) =>
     [30 + 10 * i, y + (i % 2) * 6 + (j - 1) * (i > 4 ? (i - 4) * 2 : 0)]));
   const carbon = disc(C.ink), trace = disc(f.accent), oxygen = disc(C.inkSoft);
   const route = new Path2D("M110 83 Q180 6 260 88");
-  const lungs = new Path2D("M261 63C255 39 244 40 235 52C221 69 211 100 214 120C217 132 237 121 251 119Q260 118 260 101Z M275 63C280 44 290 39 300 53C316 74 323 106 321 122C319 133 299 121 288 120C274 118 282 106 276 100Z");
-  const tissue = ctx.createLinearGradient(226, 43, 291, 131);
-  tissue.addColorStop(0, mix(f.accent, C.paper, 0.85));
-  tissue.addColorStop(1, mix(f.accent, C.paper, 0.54));
-  const hatching = new Path2D();
-  for (let i = 0; i < 50; i++) {
-    const x = 187 + i * 3;
-    hatching.moveTo(x, 133); hatching.quadraticCurveTo(x + 31, 99, x + 37, 39);
-  }
-  const airways = new Path2D("M268 36V63M268 62L244 81L232 109M268 62L293 82L306 108 M244 81L243 62M244 81L226 88M293 82L296 63M293 82L311 91");
-  const twigs = new Path2D("M243 68L250 60M243 75L235 68M241 88L249 108M236 99L224 100M232 108L225 115M232 108L235 119M229 88L230 80M297 69L289 61M295 73L305 67M303 87L306 79M296 88L289 106M300 96L313 99M305 106L301 116M306 108L315 114");
+  // The two lobes on the viewer’s right leave room for the heart.
+  const lungs = plate(124, 103, pen => {
+    pen.translate(-206, -29);
+    const outline = new Path2D("M261 62C259 40 247 36 235 51Q215 75 213 110C211 130 219 130 236 123Q256 120 258 113Q263 94 261 62Z M275 63C277 41 291 38 301 53C316 75 322 100 321 119C320 129 313 129 301 124L285 119Q279 117 282 108Q285 94 276 88Z");
+    const edge = mix(f.accent, C.ink, 0.41);
+    fill(pen, outline, mix(C.paper, f.accent, 0.22));
+    pen.save(); pen.clip(outline);
+    bloom(pen, 238, 97, 20, 56, f.accent, 0.53, 17);
+    bloom(pen, 290, 80, 28, 49, f.accent, 0.49, 25);
+    bloom(pen, 263, 112, 64, 18, C.paper, 0.47, 49);
+    grain(pen, outline, 0.76);
+    const cuts = new Path2D();
+    for (let i = 0; i < 18; i++) {
+      const x = 206 + i * 3.3;
+      cuts.moveTo(x, 131); cuts.quadraticCurveTo(x + 7, 95, x + 27, 50);
+      cuts.moveTo(536 - x, 131); cuts.quadraticCurveTo(529 - x, 95, 509 - x, 50);
+    }
+    hatch(pen, outline, cuts, f.accent);
+    line(pen, "M215 91Q229 94 243 92M225 126Q241 95 259 81M310 126Q298 98 278 82", edge, 0.88);
+    pen.restore();
+    line(pen, outline, edge, 1.32);
+    const airways = new Path2D("M268 36V63Q255 68 244 81L232 109 M268 63Q282 69 293 82L306 108M244 81L243 62M244 81L226 88M293 82L296 63M293 82L311 91");
+    line(pen, airways, C.paper, 4.5);
+    line(pen, airways, C.inkSoft, 1.9);
+    line(pen, "M243 68L250 60M243 75L235 68M241 88L249 108M236 99L224 100M232 108L225 115M232 108L235 119M229 88L230 80M297 69L289 61M295 73L305 67M303 87L306 79M296 88L289 106M300 96L313 99M305 106L301 116M306 108L315 114", C.ink, 0.9);
+    line(pen, "M265 36V61M271 36V61", C.inkSoft, 1);
+    for (let y = 36; y < 62; y += 3.4) line(pen, `M265 ${y}q3 1 6 0`, C.machine, 0.92);
+  });
   const key = [
     { color: f.accent, label: tr("来自脂肪", "From fat"), shape: "square" as const },
     { color: f.blue, label: tr("来自吸入的氧", "From inhaled O₂"), shape: "square" as const },
@@ -51,13 +86,8 @@ export function mount(el: HTMLElement) {
   f.drawWith(() => {
     f.text(tr("储存的脂肪", "Stored fat"), 72, 17, 14);
     f.text(tr("呼出的气体", "In your breath"), 269, 17, 14);
-    ctx.beginPath(); ctx.arc(70, 89, 57, 0, Math.PI * 2); ctx.fillStyle = droplet; ctx.fill();
+    ctx.drawImage(droplet, 10, 29, 120, 120);
     ctx.lineCap = ctx.lineJoin = "round";
-    ctx.beginPath(); ctx.arc(70, 89, 51, 3.65, 4.78); ctx.strokeStyle = C.card; ctx.lineWidth = 3; ctx.stroke();
-    ctx.strokeStyle = C.energy; ctx.lineWidth = 0.65;
-    for (let i = 0; i < 6; i++) {
-      ctx.beginPath(); ctx.arc(70, 89, 43 + 2.4 * i, 0.45 - i * 0.1, 2.0 + i * 0.14); ctx.stroke();
-    }
     f.line([[30, 61], [30, 105]], f.ink, 4);
     for (const chain of chains) {
       f.line(chain, C.machine, 2.5);
@@ -69,12 +99,8 @@ export function mount(el: HTMLElement) {
     const t = easeInOut((time - 0.1) / 0.82);
     const breath = Math.sin(t * Math.PI);
     ctx.save(); ctx.translate(268, 53); ctx.scale(1 + breath * 0.07, 1 + breath * 0.08); ctx.translate(-268, -53);
-    ctx.fillStyle = tissue; ctx.fill(lungs); ctx.strokeStyle = mix(f.accent, C.paper, 0.28); ctx.lineWidth = 1.3; ctx.stroke(lungs);
-    ctx.save(); ctx.clip(lungs); ctx.strokeStyle = f.accent; ctx.globalAlpha = 0.5;
-    ctx.lineWidth = 0.5; ctx.stroke(hatching); ctx.restore();
-    ctx.strokeStyle = C.card; ctx.lineWidth = 5; ctx.stroke(airways);
-    ctx.strokeStyle = C.machine; ctx.lineWidth = 2; ctx.stroke(airways);
-    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 0.95; ctx.stroke(twigs); ctx.restore();
+    ctx.drawImage(lungs, 206, 29, 124, 103);
+    ctx.restore();
     ctx.strokeStyle = f.accent; ctx.lineWidth = 1.8;
     ctx.setLineDash([3, 5]); ctx.stroke(route); ctx.setLineDash([]);
     arrow(ctx, 180, 45, 197, 47, f.accent);
@@ -102,9 +128,9 @@ export function mount(el: HTMLElement) {
       const fromFat = i ? 1.6 : 8.4;
       const value = all ? (i ? 11 : 28) : fromFat;
       f.text(i ? tr("水", "Water") : tr("二氧化碳", "Carbon dioxide"), 13, y - 14, 13, "left");
-      f.box(13, y, 224, 10, f.pale, 2);
-      if (all) f.box(13, y, value * 8, 10, f.blue, 2);
-      f.box(13, y, fromFat * 8, 10, f.accent, 2);
+      ctx.fillStyle = f.pale; ctx.fillRect(13, y, 224, 10);
+      if (all) oxygenBar(ctx, 13, y, value * 8);
+      fatBar(ctx, 13, y, fromFat * 8);
       label(ctx, `≈ ${value} kg`, 327, y + 4, { align: "right", weight: 600, size: 15 });
     }
   });

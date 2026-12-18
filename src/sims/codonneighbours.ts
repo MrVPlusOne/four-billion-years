@@ -1,6 +1,7 @@
 import { tr } from "../i18n";
 import { arrow, C, label, mix, readout, row, segmented } from "./lib";
-import { disc } from "./illustration";
+import { bloom, disc, grain, line, plate } from "./illustration";
+import { carrierPlate, letterPlate, readingPlate } from "./ribosome-art";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 // Nine possible one-letter neighbours of GAA in the standard code.
@@ -16,6 +17,19 @@ export function mount(el: HTMLElement) {
   const { ctx } = f;
   const negative = disc(f.blue), positive = disc(f.accent), neutral = disc(f.pale);
   const changed = mix(f.accent, C.ink, 0.18);
+  const mutation = letterPlate(mix(f.accent, C.paper, 0.84), changed);
+  const branch = plate(340, 244, c => {
+    bloom(c, 60, 114, 49, 40, C.membrane, 0.12, 31);
+    const field = new Path2D();
+    field.ellipse(60, 114, 47, 36, 0, 0, 2 * Math.PI);
+    grain(c, field, 0.18);
+    // The same thin backbone runs through all three alternate triplets.
+    const strand = new Path2D("M13 120 C36 82 71 147 106 112");
+    line(c, strand, f.ink, 5);
+    line(c, strand, C.water, 2.8);
+    c.lineCap = "butt"; c.setLineDash([1, 3.2]);
+    line(c, strand, f.ink, 2.8);
+  });
   ctx.canvas.style.background = C.paper;
   segmented(row(f.host), tr("换一格", "Change letter"), [
     { label: tr("第一格", "1st"), value: 0 },
@@ -27,16 +41,10 @@ export function mount(el: HTMLElement) {
   f.drawWith(() => {
     label(ctx, tr("原词", "Start"), 61, 18, { align: "center", size: 13, weight: 600 });
     label(ctx, tr("三个邻居", "Three neighbours"), 232, 18, { align: "center", size: 13, weight: 600 });
-    // A curved strand carries the same three positions into every branch.
-    ctx.strokeStyle = f.blue; ctx.lineWidth = 2;
-    for (const d of [0, 4]) {
-      ctx.beginPath(); ctx.moveTo(13, 118 + d);
-      ctx.bezierCurveTo(36, 80 + d, 71, 145 + d, 106, 110 + d); ctx.stroke();
-    }
+    ctx.drawImage(branch, 0, 0, 340, 244);
     for (let i = 0; i < 3; i++) {
       const x = 36 + i * 25;
-      f.box(x - 11.5, 96, 23, 34, C.membrane, 11);
-      f.box(x - 10, 97, 20, 30, i === pos ? f.blue : C.water, 10);
+      ctx.drawImage(i === pos ? readingPlate : carrierPlate, x - 11.5, 96, 23, 33);
       label(ctx, "GAA"[i], x, 112, { align: "center", size: 17, weight: 600, color: i === pos ? C.card : f.ink, halo: false });
       if (i === pos) f.line([[x - 6, 123], [x + 6, 123]], C.card, 2);
     }
@@ -45,7 +53,7 @@ export function mount(el: HTMLElement) {
     for (let i = 0; i < 3; i++) {
       const offset = i * 4, y = 56 + i * 58;
       const charge = v[offset + 3], stop = charge === "■";
-      ctx.strokeStyle = C.machine; ctx.lineWidth = 1.6;
+      ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.45;
       ctx.beginPath(); ctx.moveTo(106, 113); ctx.bezierCurveTo(128, 113, 115, y, 136, y); ctx.stroke();
       f.dot(106, 113, 3, C.membrane);
       arrow(ctx, 136, y, 151, y, C.machine);
@@ -53,7 +61,7 @@ export function mount(el: HTMLElement) {
       f.line([[157, y + 22], [326, y + 22]], C.line, 1);
       for (let j = 0; j < 3; j++) {
         const x = 167 + 20 * j;
-        f.box(x - 9.5, y - 16, 19, 32, j === pos ? mix(f.accent, C.paper, 0.82) : C.water, 9);
+        ctx.drawImage(j === pos ? mutation : carrierPlate, x - 9.5, y - 16, 19, 32);
         if (j === pos) f.line([[x - 5, y + 11], [x + 5, y + 11]], f.accent, 2);
         f.text(v[offset][j], x, y - 1, 16, "center", j === pos ? changed : f.ink);
       }
