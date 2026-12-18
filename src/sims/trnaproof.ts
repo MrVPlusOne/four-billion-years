@@ -1,7 +1,6 @@
 import { tr } from "../i18n";
 import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
-import { proteinSurface } from "./protein-surface";
 import { bloom, disc, fill, grain, hatch, line, plate } from "./illustration";
 
 type Figure = ReturnType<typeof molecularFigure>;
@@ -67,7 +66,13 @@ export function mount(el: HTMLElement) {
   }
 
   const right = disc(C.ok), gtp = disc(C.energy);
-  const base = proteinSurface(136, 22, [[24,9,22,8], [49,12,23,9], [73,9,27,9], [107,10,27,8]]);
+  // The reading slot stays neutral: what the ribosome's core is made of is the act 5 bet.
+  const base = plate(136, 22, c => {
+    const slot = new Path2D();
+    slot.roundRect(1, 4, 134, 15, 7.5);
+    fill(c, slot, mix(C.inkSoft, C.paper, 0.8));
+    line(c, slot, mix(C.inkSoft, C.paper, 0.25), 1.1);
+  });
   const wrongMark = plate(22, 22, c => {
     const square = new Path2D();
     square.roundRect(1, 1, 20, 20, 3);
