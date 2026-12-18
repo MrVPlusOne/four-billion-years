@@ -67,19 +67,20 @@ export function mount(el: HTMLElement): void {
     ctx.fillRect(0, 0, w, h);
     ctx.lineJoin = ctx.lineCap = "round";
     const slate = mix(C.machine, C.ink, 0.46);
-    const blueGrey = mix(C.machine, C.membrane, 0.58);
+    // Neutral ink for the land: blue and red are the two fates here, so the hollows stay uncoloured.
+    const earth = mix(C.inkSoft, C.paper, 0.2);
     const land = section(0);
     land.lineTo(w * 0.96, floor(1) - 60);
     land.lineTo(w * 0.96, h - 101);
     land.lineTo(w * 0.04, h - 101);
     land.lineTo(w * 0.04, floor(1) - 60);
     land.closePath();
-    fill(ctx, land, mix(C.paper, blueGrey, 0.1));
+    fill(ctx, land, mix(C.paper, earth, 0.1));
     ctx.save();
     ctx.clip(land);
     const run = floor(1) - floor(0);
-    bloom(ctx, 0.34 * w, 45 + run * 0.47, 0.3 * w, run * 0.53, blueGrey, 0.32, 45);
-    bloom(ctx, 0.73 * w, 43 + run * 0.6, 0.24 * w, run * 0.56, blueGrey, 0.36, 23);
+    bloom(ctx, 0.34 * w, 45 + run * 0.47, 0.3 * w, run * 0.53, earth, 0.32, 45);
+    bloom(ctx, 0.73 * w, 43 + run * 0.6, 0.24 * w, run * 0.56, earth, 0.36, 23);
     bloom(ctx, 0.52 * w, 43 + run * 0.52, 0.09 * w, run * 0.44, C.paper, 0.85, 74);
     // Pigment pools in each hollow. Follow its changing width as the two
     // channels diverge, leaving the crest between them light.
@@ -93,7 +94,7 @@ export function mount(el: HTMLElement): void {
           const x = 0.5 + dir * spread(d) + width * (side - 0.27);
           pool.lineTo(w * x, floor(d) - (13 + d * 51) * width * 4);
         }
-        fill(ctx, pool, wash(blueGrey, 0.15));
+        fill(ctx, pool, wash(earth, 0.15));
       }
     }
     bloom(ctx, 0.12 * w, floor(1) - 65, 0.11 * w, 50, C.paper, 0.5, 92);
@@ -102,7 +103,7 @@ export function mount(el: HTMLElement): void {
     // The cut face exposes the depth of the troughs at the near edge.
     const face = section(1);
     face.lineTo(w * 0.96, h - 101); face.lineTo(w * 0.04, h - 101);
-    fill(ctx, face, mix(blueGrey, C.paper, 0.31));
+    fill(ctx, face, mix(earth, C.paper, 0.31));
     ctx.save(); ctx.clip(face);
     bloom(ctx, w * 0.43, h - 142, w * 0.2, 58, slate, 0.65, 54);
     bloom(ctx, w * 0.66, h - 112, w * 0.48, 21, C.paper, 0.53, 18);
