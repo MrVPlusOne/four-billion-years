@@ -1,5 +1,7 @@
 # Episodes 9–11
 
+## First review of 14 figures
+
 The eight scores in each row rate the original figure from 1 to 5 using the [visual guide](../VISUAL-STYLE.md). The review covered both languages at 390 and 1280 px, from the initial drawing through playback and the final state. All 14 figures changed.
 
 | Episode and figure | Clarity | Process | Accuracy | Craft | Phone | Motion | Performance | Consistency | What got in the way | What changed |
@@ -25,3 +27,34 @@ The eight scores in each row rate the original figure from 1 to 5 using the [vis
 - At 390 px with reduced motion, all 14 figures started still. Each canvas had an accessible name, all measured control heights were at least 40 px and no figure scrolled horizontally. Manual stepping reached the fourth stage of both developmental sequences and antibody joining, and the final selection round.
 - On the final 4× CPU check in Chromium at 390 px, the 95th percentile frame interval was 33.4 ms for the organizer and 16.7–16.8 ms for the other 13 figures. No frame exceeded 50 ms. The standard check leaves figures without a play button idle. Separate checks exercised the Hox switches, bell and food, touch seeding and high slider settings.
 - A repeat run exposed slow frames during vessel growth. Caching the tissue and changing each cell only once brought both halves of the growth sequence to 16.7 ms at the 95th percentile in a separate 4× trace. These figures come from browser emulation. Physical phone performance remains unmeasured.
+
+## Ink and watercolour pass
+
+These scores describe the kit before the episode redraw. The column order follows
+the [visual guide](../VISUAL-STYLE.md). The angelfish is the finished reference
+plate. The newer capillary and thymus figures are included here.
+
+| Figure | Clarity | Process | Accuracy | Craft | Phone | Motion | Performance | Consistency | Drawing decision |
+|---|---|---|---|---|---|---|---|---|---|
+| Organizer | 4 | 5 | 4 | 3 | 4 | 4 | 4 | 3 | Pool colour among the embryo cells and leave the pale graft and rod distinct. |
+| French flag | 4 | 5 | 4 | 3 | 4 | 4 | 5 | 3 | Replace shiny columns with inked cells aligned to the concentration bars. |
+| Turing | 5 | 5 | 5 | 3 | 4 | 4 | 4 | 3 | Use one continuous scale of diluted ink for field and key, with no false patches. |
+| Angelfish | 5 | 5 | 4 | 5 | 5 | 5 | 5 | 5 | Keep the approved plate and moving bands intact. |
+| Hox | 4 | 5 | 4 | 2 | 4 | 4 | 5 | 2 | Draw a tapered, segmented abdomen, veined wings and articulated vertebrae. Keep each colour paired with its gene. |
+| Digits | 4 | 5 | 4 | 3 | 4 | 4 | 5 | 4 | Show a painted cell in the magnifier. Keep the three fragments small and plain. |
+| Beetle | 4 | 5 | 4 | 2 | 4 | 4 | 5 | 2 | Ink the wing cases, joints and cut edge. Keep airways clear above the painted shell. |
+| Scaling | 4 | 4 | 4 | 2 | 4 | 4 | 5 | 3 | Give the six reference figures individual profiles and leave the beat and scale ticks unobstructed. |
+| Capillaries | 5 | 4 | 4 | 2 | 4 | 5 | 5 | 2 | Distinguish the layered artery wall from the many small open cross-sections. |
+| Vessels | 4 | 5 | 4 | 3 | 4 | 4 | 5 | 4 | Separate the inked branches from the soft tissue, keeping their measured widths. |
+| Blood sugar | 4 | 5 | 5 | 3 | 4 | 4 | 5 | 4 | Use a green wash for the normal range and precise marks for meals and current values. |
+| V(D)J | 4 | 5 | 4 | 3 | 4 | 4 | 5 | 4 | Distinguish the picked pieces and ink both sides of the loops. Leave the reading-frame ruler unchanged. |
+| Germinal centre | 4 | 5 | 4 | 3 | 4 | 4 | 5 | 3 | Set families on a pale wash and sharpen the contact edges without obscuring the black marks. |
+| Thymus | 4 | 5 | 4 | 3 | 4 | 4 | 5 | 4 | Paint the sample-bearing tissue and T cells, retaining the precise cavities and keys. |
+| Nerve impulse | 4 | 5 | 4 | 3 | 4 | 4 | 5 | 3 | Draw fine nested layers around the fibre with the channel gaps and probe exposed. |
+| Bell and food | 4 | 5 | 4 | 3 | 4 | 4 | 5 | 3 | Branch the dendrites, paint the cell bodies and keep the pulse distinct from the line weight. |
+
+The redraw covers 15 of the 16 figures. In Chromium, all 15 fit at 390 and
+1280 px in both languages with reduced motion enabled. At 390 px with 4× CPU
+slowdown, the highest measured 95th-percentile frame interval was 33.4 ms.
+The samples included the Hox switch, a meal and the paired bell and food.
+No sampled frame exceeded 50 ms. These measurements use browser emulation.

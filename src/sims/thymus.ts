@@ -1,5 +1,6 @@
 import { tr } from "../i18n";
 import { animate, arrow, C, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { membrane, vesicle, volume } from "./cell-illustration";
 
 // Draw a sample and its key in the same coordinates, with their meeting
@@ -13,6 +14,7 @@ const keys = [
   "M-15 0 H-7 L0 -7 L7 0 H15", insulin,
   "M-15 0 L-8 4 L0 0 L8 4 L15 0",
 ].map(edge => new Path2D(edge + " Q16 11 4 15 V25 H-4 V15 Q-16 11 -15 0 Z"));
+const cuts = new Path2D("M-17 -11L-13 -15M-13 -11L-9 -15M-9 -11L-5 -15M7 -11L11 -15M11 -11L15 -15");
 const holder = new Path2D("M-4 -27 H4 V-17 Q25 -19 18 1 L14 -8 H-14 L-18 1 Q-25 -19 -4 -17 Z");
 
 export function mount(el: HTMLElement): void {
@@ -24,8 +26,28 @@ export function mount(el: HTMLElement): void {
   const colours = [C.machine, C.selfish, C.ok, C.membrane];
   const fills = colours.map(colour =>
     volume(c, C.card, mix(colour, C.water, 0.28)));
-  const wall = c.createLinearGradient(0, -52, 0, -23);
-  wall.addColorStop(0, C.water); wall.addColorStop(1, mix(C.water, C.membrane, 0.28));
+  const wall = plate(180, 34, pen => {
+    pen.fillStyle = C.water;
+    pen.fillRect(0, 0, 180, 34);
+    bloom(pen, 59, 28, 83, 17, C.membrane, 0.22, 12);
+    bloom(pen, 146, 16, 49, 28, C.machine, 0.17, 23);
+    const field = new Path2D();
+    field.rect(0, 0, 180, 34);
+    grain(pen, field, 0.26);
+  });
+  const nuclei = colours.map(colour => plate(40, 40, pen => {
+    const contour = new Path2D("M1 20Q1 2 19 2C30 1 39 9 38 20C37 33 30 39 19 38Q1 38 1 20Z");
+    fill(pen, contour, colour);
+    pen.save();
+    pen.clip(contour);
+    bloom(pen, 15, 10, 12, 13, C.paper, 0.35, 19);
+    bloom(pen, 30, 22, 21, 13, C.ink, 0.26, 29);
+    grain(pen, contour, 0.45);
+    pen.restore();
+    line(pen, contour, C.inkSoft, 1.3);
+    line(pen, "M4 24Q7 36 23 35M7 24Q12 34 22 32", C.inkSoft, 0.85);
+    dot(pen, 24, 16, 4.1, mix(colour, C.ink, 0.58));
+  }));
   const names = [tr("来自眼睛", "From eye"), tr("胰岛素", "Insulin"), tr("来自甲状腺", "From thyroid"), tr("别的样本", "Other sample")];
   const ctl = row(host);
   let faulty = false, middleOnly = false, time = 5;
@@ -67,15 +89,13 @@ export function mount(el: HTMLElement): void {
     c.fillStyle = i === 1 ? C.selfish : C.membrane;
     c.fill(samples[i]);
     c.strokeStyle = C.ink; c.lineWidth = 1; c.stroke(samples[i]);
-    c.fillStyle = C.water + "a6"; c.fillRect(-12, -6, 24, 1.5);
+    line(c, cuts, C.inkSoft, 0.7);
   }
 
   function cell(i: number, radius: number) {
     vesicle(c, 0, 0, radius, fills[i]);
-    circle(c, 2, 2, radius * 0.61);
-    c.fillStyle = colours[i]; c.fill();
-    c.fillStyle = C.card + "65";
-    circle(c, -1, -1, radius * 0.24); c.fill();
+    const r = radius * 0.64;
+    c.drawImage(nuclei[i], 2 - r, 2 - r, 2 * r, 2 * r);
     for (let k = 0; k < 7; k++) {
       const a = k * 0.91;
       circle(c, 0.8 * radius * Math.cos(a), 0.8 * radius * Math.sin(a), 1.2);
@@ -120,12 +140,15 @@ export function mount(el: HTMLElement): void {
       const kind = escaped ? 3 : i;
       c.save(); c.translate(cx, sampleY); c.scale(k, k);
       const span = Math.min(88, w / (6 * k) - 5);
-      c.fillStyle = wall;
+      c.save();
       c.beginPath();
       c.moveTo(-span, -54); c.lineTo(span, -54);
       c.bezierCurveTo(span, -17, span * 0.6, -28, 0, -24);
       c.bezierCurveTo(-span * 0.6, -28, -span, -17, -span, -54);
-      c.fill(); membrane(c);
+      c.clip();
+      c.drawImage(wall, -span, -54, 2 * span, 34);
+      c.restore();
+      membrane(c);
       sample(kind);
       c.restore();
       label(c, names[kind], cx, 44 * k, { ...centre, weight: 600 });

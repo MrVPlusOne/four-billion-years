@@ -4,7 +4,7 @@
 // surroundings: local self-enhancement with inhibition at a distance. Start
 // from scattered random bumps; tap or drag to add more.
 
-import { C, animate, button, easeInOut, label, playButton, readout, row, segmented, stage } from "./lib";
+import { C, mix, animate, button, easeInOut, label, playButton, readout, row, segmented, stage } from "./lib";
 import { tr } from "../i18n";
 
 const COLS = 128;
@@ -111,16 +111,19 @@ export function mount(el: HTMLElement): void {
   // Two steep changes in tone bring out the contours of a dividing spot.
   // Keep the scale monotone and use this same table for the key and field.
   const colours = new Uint8Array(256 * 3);
+  const key = s.ctx.createLinearGradient(0, 0, 72, 0);
+  const light = mix(C.paper, C.water, 0.4);
+  const mid = mix(C.membrane, C.water, 0.2);
+  const dark = mix(C.ink, C.membrane, 0.33);
   for (let i = 0; i < 256; i++) {
     const v = i / 255;
-    const t = v * 0.42 + 0.34 * easeInOut((v - 0.23) / 0.15) + 0.24 * easeInOut((v - 0.61) / 0.15);
-    const low = t < 0.5 ? C.paper : C.membrane;
-    const high = t < 0.5 ? C.membrane : C.ink;
-    const blend = t < 0.5 ? 2 * t : 2 * t - 1;
-    for (let c = 0; c < 3; c++) {
-      const at = 1 + 2 * c;
-      colours[3 * i + c] = parseInt(low.slice(at, at + 2), 16) * (1 - blend) + parseInt(high.slice(at, at + 2), 16) * blend;
-    }
+    const t = v * 0.62 + 0.22 * easeInOut((v - 0.23) / 0.15) + 0.16 * easeInOut((v - 0.61) / 0.15);
+    const ink = t < 0.5 ? mix(light, mid, 2 * t) : mix(mid, dark, 2 * t - 1);
+    key.addColorStop(i / 255, ink);
+    // Read back the same ink in the canvas's canonical hex form.
+    s.ctx.fillStyle = ink;
+    const hex = s.ctx.fillStyle;
+    for (let c = 0; c < 3; c++) colours[3 * i + c] = parseInt(hex.slice(1 + 2 * c, 3 + 2 * c), 16);
   }
   let last = "";
   const scale = () => Math.max((s.w - 24) / COLS, (s.h - 54) / rows);
@@ -154,11 +157,18 @@ export function mount(el: HTMLElement): void {
     ctx.fillRect(0, 0, w, h);
     label(ctx, tr("激活者浓度", "Activator"), 12, 21, { size: 14, weight: 600 });
     label(ctx, tr("低", "Low"), w - 129, 21, { align: "right" });
+    ctx.save();
+    ctx.translate(w - 123, 15);
+    ctx.fillStyle = key;
+    ctx.fillRect(0, 0, 72, 11);
+    ctx.strokeStyle = C.inkSoft;
+    ctx.lineWidth = 0.75;
+    ctx.strokeRect(0, 0, 72, 11);
     for (let i = 0; i <= 5; i++) {
-      const k = i * 153;
-      ctx.fillStyle = `rgb(${colours[k]},${colours[k + 1]},${colours[k + 2]})`;
-      ctx.fillRect(w - 123 + i * 12, 15, 12, 12);
+      ctx.fillStyle = C.inkSoft;
+      ctx.fillRect(14.4 * i - 0.5, 11, 1, 3);
     }
+    ctx.restore();
     label(ctx, tr("高", "High"), w - 12, 21, { align: "right" });
     ctx.save();
     ctx.beginPath();

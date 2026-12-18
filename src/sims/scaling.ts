@@ -4,7 +4,8 @@
 // "Burn like a mouse" keeps a mouse's energy use per kilogram and shows how
 // much more heat each square centimetre of skin would have to shed.
 
-import { C, NARROW, animate, circle, label, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
+import { C, NARROW, animate, label, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
+import { bloom, dot, fill, grain, hatch, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
 const MOUSE = 0.02;
@@ -53,32 +54,102 @@ export function mount(el: HTMLElement): void {
 
   // These silhouettes mark reference masses on the slider. Their dimensions
   // are deliberately independent of mass so the tiny heartbeat stays visible.
-  const mouse = new Path2D("M-40 11 C-40 -6 -18 -25 4 -15 Q27 -12 41 8 Q33 16 20 15 L23 20 H13 L9 15 H-13 L-9 20 H-26 Q-40 19 -40 11 Z");
-  const cat = new Path2D("M-36 2 Q-34 -14 -15 -13 L11 -12 L18 -21 L17 -35 L27 -28 L37 -37 L38 -23 Q44 -10 28 -7 L21 4 L23 26 H14 L10 9 H-12 L-24 25 H-34 L-28 12 Q-36 9 -36 2 Z");
-  const human = new Path2D("M-10 -21 Q0 -25 10 -21 L21 4 L17 6 L9 -9 L9 5 L13 37 H6 L0 11 L-6 37 H-13 L-9 5 L-9 -9 L-17 6 L-21 4 Z");
-  const horse = new Path2D("M-35 -6 Q-35 -15 -24 -15 L5 -13 L23 -33 L27 -39 L30 -32 L43 -17 L39 -11 L26 -16 L20 3 L24 31 H18 L11 6 L-13 6 L-26 16 L-25 31 L-31 31 L-33 14 L-29 4 Q-39 1 -35 -6 Z");
-  const elephant = new Path2D("M-38 2 Q-48 -27 -16 -28 L16 -28 Q33 -34 39 -18 L45 12 Q47 25 53 16 Q56 34 43 29 Q37 28 32 1 L23 1 L22 30 H10 L7 8 L-14 8 L-16 30 H-28 L-29 10 Z");
   const icons = [
-    { body: mouse, heart: [10, 2], eye: [30, 3] },
-    { body: mouse, heart: [10, 2], eye: [30, 3] },
-    { body: cat, heart: [11, -4], eye: [33, -19] },
-    { body: human, heart: [1, -11], eye: null },
-    { body: horse, heart: [10, -5], eye: [31, -24] },
-    { body: elephant, heart: [9, -6], eye: [32, -13] },
+    {
+      body: "M-40 9C-36 -10 -15 -17 7 -11Q18 -9 30 1L48 9Q48 12 29 12L19 16L24 19L13 19L9 16H-12L-9 19H-22Q-39 19 -40 9Z",
+      details: "M-37 8Q-29 -2 -16 1M-28 4Q-18 3 -19 11L-24 17M13 -5Q14 -10 19 -6Q20 -2 15 -1M36 10L46 10",
+      tail: "M-36 12Q-49 13 -57 23", heart: [9, 3], eye: [25, 2],
+    },
+    {
+      body: "M-40 11C-40 -9 -19 -24 2 -15Q13 -9 22 -8Q30 -6 41 8Q39 12 24 13L18 16L24 19L23 21H12L9 16H-15L-9 20H-26Q-40 19 -40 11Z",
+      details: "M-33 6Q-22 -5 -14 5Q-10 10 -18 15M-22 6Q-19 7 -18 10M24 10Q30 13 37 10",
+      tail: "M-36 10C-61 4 -41 31 -64 20", heart: [10, 2], eye: [29, 1],
+    },
+    {
+      body: "M-36 2Q-36 -16 -14 -14Q10 -10 16 -22L15 -34L25 -28L35 -36L36 -22L41 -15Q43 -9 31 -9L24 2L21 22Q28 23 24 26H15L11 6Q-2 11 -15 7L-24 20L-20 26H-30L-32 18Q-24 11 -30 9Z",
+      details: "M19 -28L24 -23M33 -30L30 -24M19 -10Q21 -3 16 5M-30 -4Q-16 -9 -17 5L-24 14M30 -13L39 -13M-19 -13L-15 -5M-11 -12L-9 -7",
+      farLegs: "M-26 2L-15 23H-7L-11 20L-15 4ZM12 3L8 23H14L13 19L20 2Z",
+      tail: "M-33 2Q-50 6 -49 -18Q-50 -38 -42 -29", heart: [10, -4], eye: [32, -19],
+    },
+    {
+      body: "M-4 -24L-4 -27Q-10 -31 -7 -39Q-5 -45 3 -43Q10 -40 6 -31L4 -27V-24Q11 -23 12 -16L16 -4L21 6L18 8L10 -3L8 -11L7 0Q11 9 9 18L11 36L15 40H6L2 21L0 9L-3 22L-6 40H-15L-11 36L-9 19Q-11 10 -7 0L-8 -11L-10 -3L-18 8L-21 6L-16 -4L-12 -16Q-11 -23 -4 -24Z",
+      details: "M-7 -36Q-2 -35 2 -39L7 -35M-3 -21L1 -19L6 -21M-7 0Q0 3 7 0M-8 19L-4 20M4 20L8 19",
+      heart: [1, -12],
+    },
+    {
+      body: "M-36 -5Q-36 -17 -23 -16Q-9 -12 4 -15Q9 -29 22 -33L25 -40L28 -33L31 -37L31 -30L45 -17Q46 -12 40 -11L28 -17L23 -18Q21 -3 19 2L23 27L27 32H19L12 8Q-2 11 -14 6L-25 16L-25 27L-22 32H-29L-31 13L-28 6Q-37 3 -36 -5Z",
+      details: "M4 -14Q14 -26 23 -30M-30 -9Q-20 -9 -17 1M23 -18L25 -25M38 -17L42 -15M-29 27H-25M19 27H23M-1 -13L5 -20M3 -17L9 -27M9 -21L14 -30",
+      farLegs: "M-27 1L-13 14L-10 30H-4L-8 25L-9 12L-15 2ZM14 4L7 30H13L12 26L20 2Z",
+      tail: "M-31 -10Q-43 -16 -46 1L-50 17Q-41 14 -41 5Q-39 -9 -32 -6", heart: [10, -5], eye: [31, -24],
+    },
+    {
+      body: "M-38 2Q-45 -24 -19 -28Q-6 -30 12 -26Q28 -36 39 -18L45 12Q47 25 53 16Q56 34 43 29Q37 28 32 1L23 1L22 27L25 31H10L7 8Q0 11 -14 8L-16 27L-13 31H-28L-29 10Z",
+      details: "M-28 19L-18 19M13 21L20 21M38 9L42 8M39 13L43 12M35 -1L41 -2M37 3L41 2M-33 -9Q-26 -13 -22 -9M-29 4Q-23 6 -21 1",
+      farLegs: "M-21 0L-11 28H-2L-9 0ZM13 0L25 28H33L24 -4Z",
+      tail: "M-34 -11Q-44 -4 -44 14L-47 20", heart: [9, -6], eye: [32, -13],
+    },
   ];
-  function coat(color: string) {
-    const g = s.ctx.createLinearGradient(0, -28, 0, 28);
-    g.addColorStop(0, mix(color, C.ink, 0.14));
-    g.addColorStop(0.39, mix(color, C.paper, 0.25));
-    g.addColorStop(0.67, mix(color, C.paper, 0.58));
-    g.addColorStop(1, color);
-    return g;
+  let reference: HTMLCanvasElement;
+  let painted = -1;
+  function portrait(animal: number, hot: boolean) {
+    const icon = icons[animal];
+    const colour = hot ? C.proton : C.machine;
+    const rim = mix(C.ink, colour, 0.2);
+    return plate(144, 100, c => {
+      c.translate(72, 50);
+      if (icon.tail) {
+        if (animal === 4) fill(c, icon.tail, colour);
+        line(c, icon.tail, rim, animal === 2 ? 4 : 1.35);
+      }
+      if (icon.farLegs) {
+        fill(c, icon.farLegs, mix(colour, C.ink, 0.41));
+        line(c, icon.farLegs, rim, 0.87);
+      }
+      const coat = new Path2D(icon.body);
+      fill(c, coat, mix(colour, C.paper, 0.35));
+      c.save();
+      c.clip(coat);
+      bloom(c, -16, -14, 23, 31, rim, 0.55, 4);
+      bloom(c, 5, 11, 39, 9, C.paper, 0.76, 7);
+      bloom(c, 33, -14, 18, 23, colour, 0.71, 26);
+      grain(c, coat, 0.72);
+      c.restore();
+      const cuts = new Path2D();
+      for (let x = -40; x < 0; x += 2.6) {
+        cuts.moveTo(x, 13);
+        cuts.quadraticCurveTo(x + 4, 3, x + 11, -2 + 2 * Math.cos(x));
+      }
+      hatch(c, coat, cuts, rim);
+      line(c, coat, rim, 1.05);
+      line(c, icon.details, rim, 0.83);
+      if (animal === 1) {
+        const ear = "M10 -6C1 -15 8 -24 16 -21Q25 -19 18 -7";
+        fill(c, ear, mix(C.paper, C.proton, 0.28));
+        line(c, ear, rim, 1.15);
+        line(c, "M11 -10Q6 -18 15 -18Q19 -18 17 -12", rim, 0.85);
+      }
+      if (animal === 5) {
+        const ear = "M27 -21C20 -36 -4 -27 4 -12Q12 3 20 -4Q23 -15 27 -19";
+        fill(c, ear, mix(colour, C.paper, 0.23));
+        line(c, ear, rim, 1.1);
+        line(c, "M8 -21Q18 -29 24 -20M17 -6Q22 -13 22 -18", rim, 0.8);
+        const tusk = "M29 -3Q33 5 42 1Q39 8 33 7Q29 6 27 0";
+        fill(c, tusk, C.paper);
+        line(c, tusk, rim, 0.8);
+      }
+      if (animal <= 2) {
+        const x = animal === 0 ? 42 : 36;
+        const y = animal < 2 ? 8 : -12;
+        for (let i = -1; i <= 1; i++) {
+          c.beginPath();
+          c.moveTo(x - 4, y);
+          c.quadraticCurveTo(x + 6, y + 2 * i, x + 12, y + 5 * i + 2);
+          c.stroke();
+        }
+      }
+      if (icon.eye) dot(c, icon.eye[0], icon.eye[1], 1.65, C.ink);
+    });
   }
-  const silhouette = coat(C.machine);
-  const innerEar = mix(C.paper, C.proton, 0.29);
-  const heatColor = coat(C.proton);
-  const tusk = new Path2D("M 30 -3 Q 33 5 42 1 Q 39 8 33 7 Q 29 6 27 0");
-  const wrinkles = new Path2D("M-23 19 L-18 19 M13 21 L20 21 M38 9 L42 8 M39 13 L43 12 M-32 -8 Q-36 -4 -32 3");
   let last = "";
 
   function draw() {
@@ -102,64 +173,15 @@ export function mount(el: HTMLElement): void {
     ctx.translate(ax, ay);
     ctx.scale(size, size);
     ctx.lineJoin = ctx.lineCap = "round";
-    ctx.fillStyle = hot ? heatColor : silhouette;
-    ctx.strokeStyle = C.inkSoft;
-    ctx.lineWidth = 1.5 / size;
-    if (animal !== 3) {
-      ctx.beginPath();
-      ctx.moveTo(-33, animal < 2 ? 6 : -8);
-      if (animal < 2) ctx.bezierCurveTo(-61, 4, -41, 31, -64, 20);
-      else if (animal === 2) ctx.bezierCurveTo(-55, 0, -52, -34, -43, -31);
-      else ctx.quadraticCurveTo(-49, -19, -46, 17);
-      ctx.lineWidth = animal === 2 || animal === 4 ? 4 : 1.6;
-      ctx.stroke();
+    const choice = animal + (hot ? icons.length : 0);
+    if (choice !== painted) {
+      reference = portrait(animal, hot);
+      painted = choice;
     }
-    ctx.lineWidth = 1.5 / size;
-    ctx.fill(icon.body);
-    ctx.stroke(icon.body);
-    if (animal === 3) {
-      circle(ctx, 0, -32, 7);
-      ctx.fill();
-      ctx.stroke();
-    } else if (animal <= 1 || animal === 5) {
-      circle(ctx, animal === 5 ? 16 : 14, animal === 5 ? -18 : -12, animal === 5 ? 12 : animal === 0 ? 5 : 9);
-      ctx.fill();
-      ctx.stroke();
-    }
-    if (animal < 2) {
-      ctx.fillStyle = hot ? C.paper : innerEar;
-      circle(ctx, 14, -12, animal === 0 ? 3.3 : 6.3);
-      ctx.fill();
-    }
-    if (animal === 5) {
-      ctx.fillStyle = C.paper;
-      ctx.fill(tusk);
-      ctx.strokeStyle = C.inkSoft;
-      ctx.lineWidth = 0.85;
-      ctx.stroke(tusk);
-      ctx.stroke(wrinkles);
-    }
-    if (animal <= 2) {
-      ctx.strokeStyle = C.inkSoft;
-      ctx.lineWidth = 0.65;
-      const sy = animal < 2 ? 8 : -10;
-      for (let k = -1; k <= 1; k++) {
-        ctx.beginPath();
-        ctx.moveTo(32, sy);
-        ctx.lineTo(49, sy + k * 4 + 2);
-        ctx.stroke();
-      }
-    }
-    if (icon.eye) {
-      circle(ctx, icon.eye[0], icon.eye[1], 1.65);
-      ctx.fillStyle = C.ink;
-      ctx.fill();
-      ctx.fillStyle = C.card;
-      circle(ctx, icon.eye[0] - 0.5, icon.eye[1] - 0.5, 0.55);
-      ctx.fill();
-    }
+    ctx.drawImage(reference, -72, -50, 144, 100);
     if (hot) {
       ctx.strokeStyle = C.proton;
+      ctx.lineWidth = 1.45;
       for (let i = 0; i < 3; i++) {
         const puff = (seconds * 0.68 + i / 3) % 1;
         ctx.globalAlpha = 0.25 + 0.75 * Math.sin(puff * Math.PI);
@@ -198,7 +220,7 @@ export function mount(el: HTMLElement): void {
       label(ctx, name, bx, y, { color: C.inkSoft, halo: false });
       label(ctx, text, bx + bw, y, { size: 14, weight: 600, align: "right", halo: false });
       ctx.lineCap = "round";
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
       ctx.moveTo(bx, y + 14);
       ctx.lineTo(bx + bw, y + 14);
@@ -207,8 +229,13 @@ export function mount(el: HTMLElement): void {
       ctx.beginPath();
       ctx.moveTo(bx, y + 14);
       ctx.lineTo(bx + pos(v), y + 14);
+      ctx.lineWidth = 4;
       ctx.strokeStyle = color;
       ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(bx + pos(v), y + 14, 3.6, 0, 2 * Math.PI);
+      ctx.fill();
       ctx.fillStyle = C.ink;
       ctx.fillRect(bx + pos(ref) - 1, y + 8, 2, 12);
     }

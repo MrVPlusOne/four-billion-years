@@ -7,6 +7,7 @@
 // is enough.
 
 import { C, animate, button, circle, easeInOut, label, mix, reducedMotion, readout, row, stage } from "./lib";
+import { bloom, disc, fill, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
 const THRESHOLD = 1;
@@ -90,22 +91,30 @@ export function mount(el: HTMLElement): void {
     }
   }
 
-  const bell = new Path2D("M-12 7 Q-8 3 -8 -4 Q-8 -12 0 -12 Q8 -12 8 -4 Q8 3 12 7 Z");
-  const bowl = new Path2D("M-14 -3 H14 Q12 10 0 10 Q-12 10 -14 -3 Z");
-  const blue = mix(C.membrane, C.water, 0.84);
-  const green = mix(C.ok, C.paper, 0.84);
-  const pink = mix(C.proton, C.paper, 0.78);
-  const membrane = s.ctx.createRadialGradient(-6, -9, 0, 0, 0, 23);
-  membrane.addColorStop(0, "rgba(255,255,255,.75)");
-  membrane.addColorStop(0.62, "rgba(255,255,255,0)");
-  membrane.addColorStop(0.93, "rgba(31,35,40,.21)");
-  membrane.addColorStop(1, "rgba(255,255,255,.3)");
-  const pulse = s.ctx.createRadialGradient(0, 0, 1, 0, 0, 14);
-  pulse.addColorStop(0, C.card);
-  pulse.addColorStop(0.24, C.energy);
-  pulse.addColorStop(1, C.energy + "00");
-  const dendrites = new Path2D("M-18 -7 Q-28 -8 -34 -19 L-41 -23 M-32 -16 L-31 -28 M-25 -11 L-39 -7 M-16 9 Q-30 10 -34 20 L-41 21 M-31 15 L-41 10 M-33 18 L-30 24 M-5 -18 Q-9 -27 -4 -33 M-7 -27 L-14 -33");
-  const body = new Path2D("M-22 -7 Q-17 -23 -4 -22 Q11 -25 18 -11 Q21 -5 25 0 Q17 5 17 12 Q4 30 -13 18 Q-24 13 -22 -7 Z");
+  const bell = new Path2D("M-12 7Q-8 3 -8 -4Q-8 -12 0 -12Q8 -12 8 -4Q8 3 12 7Z");
+  const bowl = new Path2D("M-14 -3H14Q12 10 0 10Q-12 10 -14 -3Z");
+  const fluting = new Path2D("M-8 4H8M-6 1Q-4 -3 -4 -7");
+  const bands = new Path2D("M-11 0H11M-9 3H9");
+  const pulse = disc(C.energy);
+  const bellInk = mix(C.membrane, C.ink, 0.32);
+  const foodInk = mix(C.ok, C.ink, 0.32);
+  const somas = [C.membrane, C.ok, C.proton, C.energy].map((colour, i) => plate(64, 60, c => {
+    c.translate(32, 30);
+    const body = new Path2D("M-22 -7Q-23 -12 -16 -14Q-6 -18 -6 -24C3 -17 12 -24 17 -10Q19 -4 28 0Q18 3 16 13C9 25 -5 20 -13 18Q-19 15 -25 16Q-20 11 -22 -7Z");
+    const edge = i === 3 ? C.proton : colour;
+    fill(c, body, i === 3 ? C.energy : mix(colour, C.paper, 0.83));
+    c.save();
+    c.clip(body);
+    bloom(c, -15, 11, 25, 9, edge, 0.34, 5);
+    bloom(c, 15, -6, 12, 21, edge, 0.32, 11);
+    bloom(c, 0, -6, 14, 19, C.paper, 0.46, 8);
+    grain(c, body, 0.44);
+    c.restore();
+    line(c, body, mix(edge, C.ink, 0.28), 1.5);
+    line(c, "M-19 10Q-14 17 1 18M-17 8Q-11 15 -1 15M9 -16Q16 -13 18 -3", edge, 0.8);
+  }));
+  const dendrites = new Path2D("M-18 -7Q-29 -7 -34 -19L-41 -23M-16 9Q-31 10 -34 20L-41 21M-5 -18Q-9 -27 -4 -33");
+  const twigs = new Path2D("M-34 -19Q-30 -22 -31 -30M-31 -25L-36 -30M-25 -11Q-34 -6 -41 -8M-33 -8L-37 -2M-32 16L-41 10L-44 5M-38 12L-44 13M-33 18L-30 24L-33 29M-7 -27L-14 -33L-20 -32M-5 -30L2 -34");
   function draw() {
     const { ctx, w, h } = s;
     ctx.fillStyle = C.paper;
@@ -128,21 +137,21 @@ export function mount(el: HTMLElement): void {
       const x2 = ox - r - 8;
       const y2 = oy + sign * r * 0.55;
       const mid = (x1 + x2) / 2;
-      ctx.strokeStyle = color;
+      ctx.strokeStyle = sound ? bellInk : foodInk;
       ctx.lineWidth = 1.5 + wt * 5.5;
       ctx.beginPath();
       ctx.moveTo(x1, y);
       ctx.bezierCurveTo(mid, y, mid, y2, x2, y2);
       ctx.stroke();
-      ctx.strokeStyle = "rgba(255,255,255,.42)";
-      ctx.lineWidth = Math.max(0.7, wt * 1.5);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 0.35 + wt * 5.5;
       ctx.stroke();
       ctx.fillStyle = color;
       circle(ctx, x2, y2, 3.5 + 3 * wt);
       ctx.fill();
-      ctx.fillStyle = C.card;
-      circle(ctx, x2 - 1, y2 - 1.8, 1.4);
-      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = sound ? bellInk : foodInk;
+      ctx.stroke();
       label(ctx, (sound ? wBell : FOOD_W).toFixed(2), mid + 4, (y + y2) / 2 + sign * 25, { size: 15, weight: 600 });
       const active = arrivals.some((a) => a.from === source);
       if (active) {
@@ -155,20 +164,19 @@ export function mount(el: HTMLElement): void {
       ctx.translate(x, y);
       ctx.strokeStyle = color;
       ctx.scale(r / 22, r / 22);
-      ctx.lineWidth = 1.7;
+      ctx.lineWidth = 1.9;
       ctx.stroke(dendrites);
-      ctx.fillStyle = sound ? blue : green;
-      ctx.fill(body);
-      ctx.fillStyle = membrane;
-      ctx.fill(body);
-      ctx.stroke(body);
+      line(ctx, twigs, color, 1.05);
+      ctx.drawImage(somas[sound ? 0 : 1], -32, -30, 64, 60);
       ctx.fillStyle = color;
       if (sound) {
         ctx.fill(bell);
+        line(ctx, fluting, C.water, 0.85);
         circle(ctx, 0, 10, 2.5);
         ctx.fill();
       } else {
         ctx.fill(bowl);
+        line(ctx, bands, C.paper, 0.85);
         for (let i = -1; i <= 1; i++) {
           circle(ctx, i * 6, i === 0 ? -10 : -7, 3);
           ctx.fill();
@@ -194,16 +202,10 @@ export function mount(el: HTMLElement): void {
     if (!still) for (const sp of spikes) {
       if (sp.from === "out") dot(ox + r + (end - ox - r) * Math.min(1, sp.t), oy);
     }
-    ctx.fillStyle = since < 0.65 ? C.energy : pink;
-    ctx.strokeStyle = C.proton;
     ctx.save();
     ctx.translate(ox, oy);
     ctx.scale(r / 22, r / 22);
-    ctx.lineWidth = 2;
-    ctx.fill(body);
-    ctx.fillStyle = membrane;
-    ctx.fill(body);
-    ctx.stroke(body);
+    ctx.drawImage(somas[since < 0.65 ? 3 : 2], -32, -30, 64, 60);
     ctx.restore();
     ctx.lineWidth = 2;
     ctx.strokeStyle = C.inkSoft;
@@ -233,20 +235,10 @@ export function mount(el: HTMLElement): void {
       tr(`铃声强度 ${wBell.toFixed(2)} · 配对 ${pairings} 次`, `Bell strength ${wBell.toFixed(2)} · Pairings ${pairings}`);
     if (text !== previous) out.textContent = previous = text;
     function dot(x: number, y: number) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = pulse;
-      ctx.fillRect(-14, -14, 28, 28);
-      ctx.restore();
-      ctx.fillStyle = C.energy;
-      ctx.strokeStyle = C.inkSoft;
-      ctx.lineWidth = 1.5;
-      circle(ctx, x, y, 5.5);
+      ctx.fillStyle = C.paper;
+      circle(ctx, x, y, 7.5);
       ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = C.card;
-      circle(ctx, x - 1.5, y - 1.5, 1.8);
-      ctx.fill();
+      ctx.drawImage(pulse, x - 6, y - 6, 12, 12);
     }
   }
 
@@ -265,7 +257,7 @@ function drop(ctx: CanvasRenderingContext2D, x: number, y: number, color: string
   ctx.bezierCurveTo(x + 7, y - 1, x + 7, y + 7, x, y + 7);
   ctx.bezierCurveTo(x - 7, y + 7, x - 7, y - 1, x, y - 10);
   ctx.fill();
-  ctx.fillStyle = C.water;
-  circle(ctx, x - 1.6, y - 1.4, 1.5);
-  ctx.fill();
+  ctx.strokeStyle = C.inkSoft;
+  ctx.lineWidth = 1;
+  ctx.stroke();
 }

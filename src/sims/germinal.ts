@@ -9,6 +9,7 @@ import { C, NARROW, animate, button, circle, easeInOut, label, mix, reducedMotio
 import { FULL, GRIP, LEN, founders, meanGrip, randomLock, round } from "./germinal-kit";
 import type { Cell } from "./germinal-kit";
 import { tr } from "../i18n";
+import { bloom, fill, grain, line, plate } from "./illustration";
 import { cellStamp } from "./cell-stamp";
 
 const LINES = 10;
@@ -67,10 +68,28 @@ export function mount(el: HTMLElement): void {
   let best: number[] = [];
 
   const ink = COLORS.map(cellStamp);
-  const bed = s.ctx.createRadialGradient(-0.28, -0.33, 0.1, 0, 0, 1);
-  bed.addColorStop(0, C.card);
-  bed.addColorStop(0.83, C.water);
-  bed.addColorStop(1, mix(C.water, C.machine, 0.35));
+  // No intensity scale inside the centre. The family colours and mutation
+  // rings have to read equally well at the middle and at the edge.
+  const bed = plate(300, 300, c => {
+    const field = new Path2D();
+    field.arc(150, 150, 148, 0, Math.PI * 2);
+    fill(c, field, C.water);
+    c.save();
+    c.clip(field);
+    bloom(c, 83, 198, 95, 113, C.membrane, 0.11, 3);
+    bloom(c, 237, 91, 108, 85, C.machine, 0.19, 23);
+    bloom(c, 140, 110, 124, 77, C.card, 0.58, 17);
+    grain(c, field, 0.2);
+    c.restore();
+    line(c, field, C.machine, 2.1);
+    for (let i = 0; i < 3; i++) {
+      c.beginPath();
+      c.arc(150, 150, 143 - i * 3.2, 0.15 + i * 0.19, 2.45 - i * 0.24);
+      c.strokeStyle = C.machine;
+      c.lineWidth = 0.85;
+      c.stroke();
+    }
+  });
   let dividing = false;
   let last = "";
   let strongest: Cell;
@@ -157,17 +176,7 @@ export function mount(el: HTMLElement): void {
     const cy = narrow ? R + 39 : h * 0.53;
     const title = !dividing ? tr("生发中心", "Germinal centre") : phase < 0.37 ? tr("分裂和突变", "Division and mutation") : tr("竞争有限的位置", "Competition for places");
     label(ctx, title, cx, cy - R - 22, { size: 14, weight: 600, align: "center" });
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(R + 4, R + 4);
-    circle(ctx, 0, 0, 1);
-    ctx.fillStyle = bed;
-    ctx.fill();
-    ctx.restore();
-    circle(ctx, cx, cy, R + 4);
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = C.machine;
-    ctx.stroke();
+    ctx.drawImage(bed, cx - R - 4, cy - R - 4, 2 * R + 8, 2 * R + 8);
     for (const d of dots) {
       if (!d.won && judge === 1) continue;
       const a = d.x + (d.tx - d.x) * split;
@@ -260,7 +269,16 @@ function lockAndKey(ctx: CanvasRenderingContext2D, x: number, y: number, u: numb
   const keyBase = lockBase + FULL * step;
   ctx.fillStyle = C.dead;
   ctx.fillRect(x, y, u * LEN, 14);
-  for (let i = 0; i < LEN; i++) ctx.fillRect(x + i * u, lockBase, u, lock[i] * step);
+  ctx.beginPath();
+  for (let i = 0; i < LEN; i++) {
+    const edge = lockBase + lock[i] * step;
+    ctx.fillRect(x + i * u, lockBase, u, lock[i] * step);
+    ctx.lineTo(x + i * u, edge);
+    ctx.lineTo(x + (i + 1) * u, edge);
+  }
+  ctx.strokeStyle = C.inkSoft;
+  ctx.lineWidth = 1.15;
+  ctx.stroke();
   ctx.fillStyle = color;
   ctx.fillRect(x, keyBase, u * LEN, 14);
   for (let i = 0; i < LEN; i++) {
@@ -268,6 +286,12 @@ function lockAndKey(ctx: CanvasRenderingContext2D, x: number, y: number, u: numb
     const lockBottom = lockBase + lock[i] * step;
     ctx.fillStyle = color;
     ctx.fillRect(x + i * u + 1, Math.max(top, lockBottom), u - 2, keyBase - Math.max(top, lockBottom));
+    ctx.strokeStyle = C.inkSoft;
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.moveTo(x + i * u + 1, top);
+    ctx.lineTo(x + (i + 1) * u - 1, top);
+    ctx.stroke();
     if (tip[i] + lock[i] > FULL) {
       ctx.fillStyle = C.inkSoft;
       ctx.fillRect(x + i * u + 1, top, u - 2, lockBottom - top);
