@@ -1,6 +1,7 @@
 // One cell over ten illustrative days. Positions are a function of time, so
 // dragging backwards retraces the same messages and their protein products.
 import { C, NARROW, animate, button, circle, easeInOut, label, mix, playButton, readout, row, slider, stage, stepDots, stepText } from "./lib";
+import { fill, grain, hatch, line, plate } from "./illustration";
 import { helix, membrane, vesicle, volume } from "./cell-illustration";
 import { tr } from "../i18n";
 
@@ -98,12 +99,12 @@ export function mount(el: HTMLElement): void {
       c.arc(x, y, size, 0, Math.PI * 2);
     }
     c.fill();
-    c.lineWidth = 0.021;
+    c.lineWidth = 0.01;
     c.strokeStyle = C.membrane;
-    c.globalAlpha = 0.25;
-    for (let k = 0; k < 4; k++) {
+    c.globalAlpha = 0.35;
+    for (let k = 0; k < 6; k++) {
       c.beginPath();
-      c.ellipse(-0.21, 0, 0.43 + 0.052 * k, 0.41 + 0.047 * k, 0, 2.72 + 0.11 * k, 4.72 - 0.25 * k);
+      c.ellipse(-0.21, 0, 0.43 + 0.035 * k, 0.41 + 0.032 * k, 0, 2.72 + 0.11 * k, 4.72 - 0.25 * k);
       c.stroke();
     }
     c.restore();
@@ -205,37 +206,31 @@ function wave(c: CanvasRenderingContext2D, x: number, y: number, length: number)
 }
 
 // Lobes straddle the message, leaving the strand visible in the cleft.
-const lobes = new Path2D("M-10-2Q-12-8-7-8Q-3-14 2-10Q8-11 8-6Q12-5 9-2Z M-8 2Q-11 6-6 8Q-4 11 2 9Q8 10 8 5L7 2Z");
-const folds = new Path2D("M-8-5Q-5-9-2-6L0-4 M2-8Q5-9 6-6 M-5 5Q0 8 4 5");
+const ribosomePrint = plate(24, 26, c => {
+  c.translate(12, 13);
+  const lobes = new Path2D("M-10-2Q-12-8-7-8Q-3-14 2-10Q8-11 8-6Q12-5 9-2Z M-8 2Q-11 6-6 8Q-4 11 2 9Q8 10 8 5L7 2Z");
+  fill(c, lobes, mix(C.machine, C.paper, 0.19));
+  grain(c, lobes, 0.42);
+  hatch(c, lobes, new Path2D("M-7-10Q-7-4 2-2 M-9-8Q-7-1-1 0 M-8 4Q-3 11 6 7 M-9 6Q-3 13 5 9"));
+  line(c, lobes, C.inkSoft, 1.1);
+  line(c, "M-8-5Q-5-9-2-6L0-4 M2-8Q5-9 6-6 M-5 5Q0 8 4 5", C.water, 1.05);
+});
+
 function ribosome(c: CanvasRenderingContext2D, x: number, y: number) {
-  c.save();
-  c.translate(x, y);
-  c.fillStyle = C.machine;
-  c.fill(lobes);
-  c.strokeStyle = C.inkSoft;
-  c.lineWidth = 1.1;
-  c.stroke(lobes);
-  c.strokeStyle = C.water;
-  c.stroke(folds);
-  c.restore();
+  c.drawImage(ribosomePrint, x - 12, y - 13, 24, 26);
 }
+
+const spikeHead = new Path2D("M-1.3 0L-1.8-10C-8-8-9-17-3-16Q0-21 3-16C9-17 8-8 1.8-10L1.3 0Z");
+const spikeEdge = mix(C.ok, C.ink, 0.49);
+const spikeFolds = new Path2D("M-3-15L-1.4-12M3-15L1.4-12");
 
 function spike(c: CanvasRenderingContext2D, x: number, y: number, angle: number, size: number) {
   c.save();
   c.translate(x, y);
   c.rotate(angle + Math.PI / 2);
   c.scale(size, size);
-  c.fillStyle = C.ok;
-  c.fillRect(-1.5, -13, 3, 13);
-  for (const d of [-1, 0, 1]) {
-    circle(c, d * 4, -13 - (d === 0 ? 2 : 0), 3.2);
-    c.fill();
-    c.fillStyle = C.card;
-    c.globalAlpha = 0.55;
-    circle(c, d * 4 - 0.8, -14 - (d === 0 ? 2 : 0), 1);
-    c.fill();
-    c.fillStyle = C.ok;
-    c.globalAlpha = 1;
-  }
+  fill(c, spikeHead, C.ok);
+  line(c, spikeHead, spikeEdge, 1);
+  line(c, spikeFolds, C.water, 0.85);
   c.restore();
 }

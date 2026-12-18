@@ -3,7 +3,8 @@
 // edges into bands with 3, 30, 300 and 3,000 times the lethal dose. Each band
 // stops them until a mutant that can take it turns up at the front.
 
-import { C, animate, button, label, mix, playButton, readout, row, segmented, stage } from "./lib";
+import { C, animate, button, label, mix, playButton, readout, row, segmented, stage, wash } from "./lib";
+import { bloom, grain, plate } from "./illustration";
 import { tr } from "../i18n";
 
 /** Drug levels of the bands, from the edge to the middle and back, in multiples of the lethal dose (0 = none). */
@@ -20,14 +21,28 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.58, 370, () => draw(), 1.03);
-  const fleck = C.card + "47";
-  const shadow = C.ink + "1a";
-  const glass = s.ctx.createLinearGradient(0, 0, 0, 1);
-  glass.addColorStop(0, C.ink + "30");
-  glass.addColorStop(0.025, C.card + "42");
-  glass.addColorStop(0.08, C.card + "00");
-  glass.addColorStop(0.94, C.card + "00");
-  glass.addColorStop(1, C.ink + "36");
+  // Print each simulated square in a single pass, even on a crowded plate.
+  const colonies = plate(8 * 10, COLORS.length * 10, c => {
+    COLORS.forEach((colour, level) => {
+      c.fillStyle = colour;
+      c.fillRect(0, 10 * level, 80, 10);
+      for (let j = 0; j < 6; j++) {
+        c.fillStyle = j % 2 ? wash(C.paper, 0.32) : wash(C.ink, 0.16);
+        c.beginPath();
+        c.ellipse(j * 10 + 4 + j % 3, level * 10 + 4 + j % 2, 2.8, 1.4, j * 2.4, 0, Math.PI * 2);
+        c.fill();
+      }
+    });
+  });
+  // Transparent overprint across the whole plate. Keep the same surface
+  // through both layouts, including where a colony covers a band.
+  const pigment = plate(500, 240, c => {
+    const field = new Path2D();
+    field.rect(0, 0, 500, 240);
+    bloom(c, 70, 34, 140, 88, C.water, 0.11, 93);
+    bloom(c, 446, 214, 102, 77, C.machine, 0.08, 71);
+    grain(c, field, 0.21);
+  });
   const ctl = row(host);
   const play = playButton(ctl);
   button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
@@ -128,21 +143,10 @@ export function mount(el: HTMLElement): void {
       reached = Math.max(reached, band(col));
       const x = left + col * cw;
       const y = top + Math.floor(i / cols) * ch;
-      c.fillStyle = COLORS[lvl];
-      c.fillRect(x, y, cw + 0.4, ch + 0.4);
-      // Fixed grain follows the colony as its outline advances.
-      const grain = i * 73 % 41;
-      if (grain < 23) {
-        c.fillStyle = grain < 13 ? fleck : shadow;
-        c.fillRect(x + cw * (i % 5) / 10, y + ch * (grain % 5) / 10, cw * 0.4, ch * 0.35);
-      }
+      const variant = Math.imul(i, 2654435761) >>> 29;
+      c.drawImage(colonies, variant * 20, lvl * 20, 20, 20, x, y, cw + 0.4, ch + 0.4);
     }
-    c.save();
-    c.translate(left, top);
-    c.scale(width, height);
-    c.fillStyle = glass;
-    c.fillRect(0, 0, 1, 1);
-    c.restore();
+    c.drawImage(pigment, left, top, width, height);
     c.lineWidth = 1;
     c.strokeStyle = C.machine;
     c.strokeRect(left, top, width, height);

@@ -26,3 +26,29 @@ Each row scores the original figure from 1 to 5 on the [figure rubric](../VISUAL
 - Verified the map’s first and second taps, mouse hover and keyboard navigation. With reduced motion, no figure autoplayed and the finale opened fully lit. With motion enabled, the finale held its place offscreen, in a hidden tab and on manual pause, then reached all 14 beads and 28 links. Replay restarted the sequence.
 - At 390 px and 4× CPU throttling in Chromium, the 95th percentile frame interval was 16.7–16.8 ms for every episode figure. No frame exceeded 50 ms. The standard check leaves some comparisons idle, so a second run exercised map selection, the Peto controls, placements, the lab clock, cell forecast, city, long lives and a full finale replay. Those measurements were also 16.7–16.8 ms at the 95th percentile. These are emulated phone results.
 - Repeated the 188 layout checks with the natural-history page design in a separate preview. An accelerated full-page capture stopped short of the final bead on the English phone page. A viewport capture and a real-time replay both reached the bonus with all 28 links visible.
+
+## Ink and watercolour pass
+
+These scores describe the figures just before this pass, with the shared cell and strand drawings already in place. The two scenes of Provirus appear separately. The switch diagram was added after the earlier audit, and the lab clock and survival plot are now static comparisons.
+
+| Figure | Clarity | Process | Accuracy | Craft | Phone | Motion | Performance | Consistency | Drawing change |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Home map | 5 | 5 | 5 | 4 | 5 | 5 | 5 | 4 | Ink cuts around the episode symbols and fine, bowed rungs on the double helix. The gold halo still marks selection. |
+| 12 · Tissue | 4 | 5 | 5 | 3 | 4 | 5 | 5 | 3 | Removed the repeated highlights. Seven printed cell shapes keep the hit counts on a quiet field. |
+| 12 · Peto | 5 | 5 | 5 | 3 | 4 | 5 | 5 | 3 | Painted the four portraits with individual ink contours and hatched flanks. Kept risk on the same linear bars. |
+| 12 · Provirus | 4 | 5 | 5 | 4 | 4 | 5 | 5 | 4 | The enzyme carries its engraved folds between views. The pale blue wash follows the membrane. |
+| 12 · Fusion | 4 | 5 | 5 | 3 | 4 | 5 | 5 | 4 | Replaced dot highlights with inked nuclei. The green coat protein has the same outline as in the earlier scene. |
+| 12 · Ageing | 5 | 5 | 5 | 3 | 4 | 5 | 5 | 3 | A lip and a curved stroke describe the glass, leaving darkness for age. Fine edges mark the exact bar heights. |
+| 13 · mRNA | 5 | 5 | 5 | 4 | 4 | 5 | 5 | 4 | Small cut lines on the ribosome and matte lobes on the spikes match their keys. |
+| 13 · CRISPR | 5 | 5 | 5 | 3 | 4 | 5 | 5 | 3 | Slate washes and curved hatching travel with the protein behind the white letter discs. |
+| 13 · Fetal haemoglobin | 5 | 5 | 5 | 4 | 4 | 5 | 5 | 4 | Fine contours hold the switch and gene against the DNA. Kept the shared blocker drawing. |
+| 13 · Plate | 4 | 5 | 5 | 3 | 4 | 5 | 5 | 3 | Replaced glass reflections with an ink rim, a light wash across the bands and small flecks within colonies. |
+| 13 · Place it | 5 | 5 | 5 | 3 | 5 | 5 | 5 | 3 | Matte numbered discs with a fine inner rule repeat on the completed map. |
+| Bonus · Lab clock | 5 | 5 | 5 | 4 | 5 | 5 | 5 | 4 | Fine ticks align both strips. The key repeats the hatching on the ten days of waiting. |
+| Bonus · Cell forecast | 5 | 5 | 5 | 3 | 4 | 5 | 5 | 3 | Half and full gold discs replace highlights and glow. The third row stays covered until requested. |
+| Bonus · Root bridge | 4 | 5 | 5 | 2 | 4 | 5 | 5 | 2 | Painted separate layers for the valley, river and banks. Ink traces the growing fibres, also visible through floodwater. |
+| Bonus · Alert city | 5 | 5 | 5 | 4 | 4 | 5 | 5 | 4 | Fine ribs distinguish the dome. Flat facades leave all ten rows of windows clear above a painted proportion bar. |
+| Bonus · Long lives | 5 | 5 | 5 | 3 | 5 | 5 | 5 | 3 | Pooled green wash stays below the exact curve. The three measured points keep paper rims. |
+| Bonus · Strand | 4 | 5 | 5 | 4 | 4 | 5 | 5 | 4 | Uses the same engraved symbols and helix as the map, with finer strokes at phone scale. |
+
+The redraw was checked in the Chromium development preview in Chinese and English at 390 and 1280 px. Each layout covered 34 figure states and the home map, including both taps on a phone, desktop keyboard navigation, all twelve placements, and all fourteen lit stops and twenty-eight links with reduced motion. At 390 px with 4× CPU slowdown, the final samples for the map and the sixteen figure placements measured 16.7–16.8 ms at the 95th percentile. Clipping the landscape paintings once at display resolution kept all four phases of the bridge within that range. These checks used emulation.

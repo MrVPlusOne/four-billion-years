@@ -25,26 +25,26 @@ const THREADS: { name: [string, string]; color: string; links: [number, number][
 
 /** A small line drawing of each episode's key object, centred on 0,0 in a 40×40 box. */
 function icon(n: number): string {
-  const s = `fill="none" stroke="var(--card)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"`;
+  const s = `fill="none" stroke="var(--card)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`;
   const f = `fill="var(--card)"`;
   const spikes = Array.from({ length: 8 }, (_, k) => {
     const a = (k * Math.PI) / 4;
     return `M${(7 * Math.cos(a)).toFixed(1)} ${(7 * Math.sin(a)).toFixed(1)} L${(12 * Math.cos(a)).toFixed(1)} ${(12 * Math.sin(a)).toFixed(1)}`;
   }).join(" ");
   const icons: Record<number, string> = {
-    1: `<g ${s}><circle cx="-6" r="7"/><circle cx="7" r="7" stroke-dasharray="3 2.5"/></g>`,
-    2: `<circle r="12" ${s}/><g ${f}><circle cx="-4" cy="-3" r="1.8"/><circle cx="4" cy="2" r="1.8"/><circle cx="-2" cy="5" r="1.8"/><circle cx="5" cy="-5" r="1.8"/></g>`,
-    3: `<g ${s}><circle r="3"/><path d="M0-3 C4-12 10-8 9-3 M2.6 1.5 C10 4 7 11 2 10 M-2.6 1.5 C-9 7-13 1-10-3"/></g>`,
+    1: `<g ${s}><path d="M1 0C1 9-13 10-13 0S1-9 1 0ZM-10 1Q-10 4-7 4" /><circle cx="7" r="7" stroke-dasharray="3 2.5"/></g>`,
+    2: `<path ${s} d="M-12 0C-13-15 11-17 12-1C13 15-11 17-12 0ZM-9 2Q-8 8-2 9"/><g ${f}><circle cx="-4" cy="-3" r="1.8"/><circle cx="4" cy="2" r="1.8"/><circle cx="-2" cy="5" r="1.8"/><circle cx="5" cy="-5" r="1.8"/></g>`,
+    3: `<g ${s}><circle r="3"/><path d="M0-3C3-14 12-10 9-3Q8-8 3-2M2.6 1.5C13 5 5 14 0 10Q5 9 0 3M-2.6 1.5C-11 8-15-3-9-6Q-11-1-3-1"/></g>`,
     4: [0, 1, 2, 3].map((i) => `<rect x="${-13 + i * 6.8}" y="-5" width="5.6" height="10" rx="1.4" fill="var(--card)" opacity="${0.55 + i * 0.15}"/>`).join(""),
-    5: `<path ${s} d="M-12 8 C-12-4-2-12 4-6 S2 6 8 4 S12-8 6-11"/>`,
+    5: `<path ${s} d="M-12 8C-12-4-2-12 4-6S2 6 8 4S12-8 6-11M-8 9Q-8-3 0-4"/>`,
     6: `<rect x="-12" y="-6" width="24" height="12" rx="6" ${s}/><circle cx="5.5" r="4" ${f}/>`,
-    7: `<g ${s}><ellipse rx="13" ry="10"/><ellipse cx="3" cy="2" rx="5" ry="3"/></g>`,
+    7: `<path ${s} d="M-13 0C-13-13 12-15 13 0C14 13-12 15-13 0ZM-3 2C-3-3 8-4 8 1C8 6-3 7-3 2ZM-10 0Q-10 4-6 5"/>`,
     8: `<g ${s}><circle r="10"/><path d="M-6-3 C-2-6 2 0 6-4 M-6 4 C-2 1 2 7 6 3"/></g>`,
     9: `<g ${s}><ellipse rx="13" ry="8"/><path d="M-6-7.5 V7.5 M0-8 V8 M6-7.5 V7.5"/></g>`,
-    10: `<path ${s} d="M0 12 V2 M0 2 L-8-6 M0 2 L8-6 M-8-6 L-12-12 M-8-6 L-4-12 M8-6 L4-12 M8-6 L12-12"/>`,
+    10: `<path ${s} d="M0 12V3Q-7 0-8-6Q-8-9-12-11M0 3Q7 1 8-6Q9-10 12-11M-8-6Q-5-7-4-12M8-6Q5-7 4-12"/>`,
     11: `<g ${s}><path d="M0 12 V0 M0 0 L-8-9 M0 0 L8-9"/><path d="M-11-7 L-7-11 M11-7 L7-11"/></g>`,
     12: `<g ${s}><circle r="7"/><path d="${spikes}"/></g>`,
-    13: `<g ${s}><circle cx="-7" cy="7" r="3.5"/><circle cx="7" cy="7" r="3.5"/><path d="M-4.5 4.5 L9-11 M4.5 4.5 L-9-11"/></g>`,
+    13: `<g ${s}><circle cx="-7" cy="7" r="3.5"/><circle cx="7" cy="7" r="3.5"/><path d="M-4.5 4.5L9-11Q9-7 1 0M4.5 4.5L-9-11Q-9-7-1 0"/></g>`,
     14: `<path ${f} d="M-2-13 Q-0.6-2.6 10-1 Q-0.6 0.6-2 11 Q-3.4 0.6-14-1 Q-3.4-2.6-2-13Z"/><circle cx="9" cy="-9" r="2" ${f}/><circle cx="12" cy="7" r="1.3" ${f}/>`,
   };
   return icons[n];
@@ -79,6 +79,14 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
         <stop offset=".45" stop-color="var(--gold)" stop-opacity=".62"/>
         <stop offset="1" stop-color="var(--gold)" stop-opacity="0"/>
       </radialGradient>
+      <g id="${id}-print">
+        <path fill="var(--ink)" opacity=".17" d="M-19 2C-16-1-12 3-7 1S-2-6 5-4Q10-2 16-10A19 19 0 0 1-19 2Z"/>
+        <path stroke="var(--ink)" opacity=".38" fill="none" stroke-width=".75"
+          d="M-15 7q1 4 9 8M-13 5q1 4 9 8M-10 5q1 3 7 6M9-13q6 4 6 8M8-10q4 2 5 7"/>
+        <circle r="19.6" stroke="var(--ink)" stroke-opacity=".73" fill="none" stroke-width="1.1"/>
+        <path fill="none" stroke="var(--paper)" stroke-opacity=".72" stroke-width=".8"
+          d="M-17.5 0A17.5 17.5 0 0 1 15-9M17.5 0A17.5 17.5 0 0 1-15 9"/>
+      </g>
     </defs>`;
     svg += strand(pts.slice(0, MAIN), radius, vertical, compact);
     svg += `<path class="cmap-future" d="${next}"/><circle class="cmap-bonus-ring" cx="${bx}" cy="${by}" r="${br}"/>`;
@@ -141,8 +149,7 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
         <circle class="cmap-halo" r="${r + 3}" fill="none" stroke="var(--act${p.act})"/>
         <circle class="cmap-bead" r="${r}" fill="var(--act${p.act})"/>
         <g transform="scale(${(r / 21).toFixed(3)})" pointer-events="none">
-          <circle r="19.6" stroke="var(--ink)" stroke-opacity=".64" fill="none" stroke-width="1.1"/>
-          <circle r="17.7" stroke="var(--paper)" stroke-opacity=".64" fill="none" stroke-width=".9" stroke-dasharray="1.3 1.9"/>
+          <use href="#${id}-print"/>
           ${icon(p.number)}
         </g>
         ${done.has(p.number) ? `<g transform="translate(${r * 0.75} ${r * 0.75})"><circle r="8" fill="var(--paper)"/><path d="M-4 0l3 3 5-6" stroke="var(--ink)" stroke-width="2" fill="none"/></g>` : ""}
@@ -223,14 +230,14 @@ function strand(pts: Point[], radius: (i: number) => number, vertical: boolean, 
       const t = j / count;
       const d = 10.35 * t * (1 - t) * (1 - 2 * t) * height;
       const u = t * (0.63 + t * (1.11 - 0.74 * t));
-      rungs += `M${point(u, d)}L${point(u, -d)}`;
+      rungs += `M${point(u, d)}Q${point(u + 0.026, 0)} ${point(u, -d)}`;
     }
     const front = i % 2 ? 1 : -1;
     svg += `<g class="cmap-coil" data-join="${i + 1}">
       <path class="cmap-far" stroke="${front > 0 ? "var(--accent)" : "var(--ink-soft)"}" d="${curve(-front)}"/>
       <path class="cmap-rung" d="${rungs}"/>
-      <path class="cmap-near" stroke="${front > 0 ? "var(--ink-soft)" : "var(--accent)"}" d="${curve(front)}"/>
-      <path class="cmap-sheen" d="${curve(front)}"/>
+      <path class="cmap-near" d="${curve(front)}"/>
+      <path class="cmap-core" stroke="${front > 0 ? "var(--ink-soft)" : "var(--accent)"}" d="${curve(front)}"/>
     </g>`;
   }
   return svg;
