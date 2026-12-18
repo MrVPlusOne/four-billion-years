@@ -139,7 +139,8 @@ ${bet(
 <p>先看“从父母双方各得一半”：几十代以后，自私的线粒体占了大多数，细胞的平均健康一路往下掉。每个细胞都把自己的线粒体分一半给别人的孩子，自私的就不断跳进干净的家族里，哪个家族也甩不掉它。</p>
 <p>再切到“只从母亲那里得”：自私的冒出来，在一个家族里越积越多，这个家族就病了，生得少，很快被淘汰，连同它一起。<strong>只让线粒体从一方传下去，一个细胞里的线粒体就成了一家人，它们的命运和细胞绑在了一起。</strong>这就是第二集小泡的道理：把帮手和亲戚关在一起，别让搭便车的到处串门。</p>`,
 )}
-<p>再看开头那张家谱。卵子里有几十万份线粒体 DNA。精子也带着线粒体，可孩子的线粒体通常都来自卵子。菲利普亲王的线粒体能帮人认出沙皇皇后，他的儿子查尔斯却从母亲伊丽莎白那里得了另一份。</p>
+<p>再看开头那张家谱。人的卵子里挤满了线粒体，合起来有几十万份线粒体 DNA。一个精子却只带来几十个线粒体，而且在精子成熟的过程中，这些线粒体里的 DNA 通常就丢掉了大半。研究者在牛身上还看到了另一道关卡。受精后不久，精子带来的线粒体被打上记号，受精卵照着记号把它们拆掉。</p>
+<p>所以，孩子的线粒体 DNA 通常都来自卵子。菲利普亲王的线粒体能帮人认出沙皇皇后，他的儿子查尔斯却从母亲伊丽莎白那里得了另一份。</p>
 <details class="story">
 <summary style="cursor:pointer;margin-bottom:10px">玉米不出花粉，怎么倒是好事？</summary>
 <p>玉米的线粒体跟着卵细胞走，花粉这条路通常走不通。有些线粒体带着一个让花粉发育不起来的基因，植株却照样能结籽。细胞核里又演化出了能恢复花粉育性的基因。两套基因在同一株玉米里拔河。</p>
@@ -191,6 +192,7 @@ ${sim("nesting", "疟原虫的顶质体已经不绿了。和上面的叶绿体�
     { kind: "hypothesis", text: "“每块电池附近都要有几个基因随时调整”（艾伦提出的共定位调控假说）解释了线粒体为什么留着少数基因，也是莱恩和马丁“每个基因的能量”论证的一环。另一种解释是有些蛋白质太疏水，难以从外面运进去。两者并不互斥。" },
     { kind: "debated", text: "莱恩和马丁“可供表达的基因种类最多可增至二十万倍”的估算受到林奇等人的质疑，他们按细胞体积换算后认为细菌和真核细胞之间没有这样的断层。这仍是一个开放的问题。" },
     { kind: "hypothesis", text: "线粒体基因搬进细胞核，是为了躲开无性复制里坏突变的积累（下一集的“棘轮”）；只从一方继承线粒体，是为了压住自私的线粒体；性别的分化和这件事有关。这些都是有理论和部分证据支持的假说，还有别的解释（比如为了避免两套线粒体混在一起不协调）。" },
+    { kind: "simplified", text: "人类有些成熟的精子里仍能找到线粒体 DNA。线粒体 DNA 随母亲遗传，靠的是哪几道关卡，各个物种有所不同。这里讲的标记和清除过程是在牛身上观察到的。" },
     { kind: "estimate", text: "一些组织的细胞里有几百到几千个线粒体、肝细胞约一千多个（大鼠的测量）、心肌细胞里线粒体约占三分之一体积、卵子里几十万份线粒体 DNA、约每五百人中一人带 1555 位的变异（英国一个出生队列）、约每一万个新生儿一次新的核内线粒体 DNA 插入：都是量级或特定人群的测量。" },
     { kind: "estimate", text: "保林虫的“叶绿体”住进来的时间，估计上限约 9000 万到 1.4 亿年前。" },
     { kind: "simplified", text: "页面里的图都是示意：合并的动画、两种细胞的比较、基因搬家（60 个基因代替几千个）、自私线粒体的模型，参数都是为了让现象在几十秒内看清楚而选的。" },
@@ -213,6 +215,7 @@ ${sim("nesting", "疟原虫的顶质体已经不绿了。和上面的叶绿体�
     "Rath S et al. (2021). MitoCarta3.0: an updated mitochondrial proteome. <i>Nucleic Acids Research</i> 49:D1541–D1547.（线粒体里约 1100 种蛋白质）",
     "Huang CY, Ayliffe MA, Timmis JN (2003). Direct measurement of the transfer rate of chloroplast DNA into the nucleus. <i>Nature</i> 422:72–76.（每一万六千个花粉一次）",
     "Wei W et al. (2022). Nuclear-embedded mitochondrial DNA sequences in 66,083 human genomes. <i>Nature</i> 611:105–114.（新的核内线粒体 DNA 插入）",
+    "Lee W et al. (2023). Molecular basis for maternal inheritance of human mitochondrial DNA. <i>Nature Genetics</i> 55:1632–1639. Mann JM et al. (2026). Human sperm mitochondrial DNA retention is associated with reduced fecundability. <i>PNAS</i> 123:e2628905123.（人的精子成熟时丢掉线粒体 DNA，有些仍有残留）",
     "Sutovsky P et al. (1999). Ubiquitin tag for sperm mitochondria. <i>Nature</i> 402:371–372.（精子的线粒体被标记、拆掉）",
     "Hurst LD, Hamilton WD (1992). Cytoplasmic fusion and the nature of sexes. <i>Proceedings of the Royal Society B</i> 247:189–194.（只从一方继承和两种性别）",
     "Levings CS (1990). The Texas cytoplasm of maize: cytoplasmic male sterility and disease susceptibility. <i>Science</i> 250:942–947.（让雄性不育的线粒体和 1970 年的玉米小斑病）",

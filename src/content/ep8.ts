@@ -143,7 +143,7 @@ ${bet(
 ${sim("sickle", "每格一个孩子，圆形和镰形代表普通拷贝和镰状拷贝，带框的是两种各一份。滑块调节没有镰状拷贝的孩子死于疟疾的比例，划掉的孩子没能活下来，灰色虚线是模型算出的平衡点。")}
 <p>拖动疟疾的滑块。疟疾越凶，镰状${COPY()}停得越高；把疟疾拉到零，它就一代代少下去。选择没有替任何一个人着想：它只是把两种死法加起来，停在总的损失最小的地方。代价是，每一代总有大约四分之一的“两个携带者的孩子”拿到两份镰状${COPY()}。</p>`,
 )}
-<p>这个交易，在上一集里已经埋下了伏笔：疟原虫就是那个身上带着一个褪了色的叶绿体的寄生虫。</p>`,
+<p>这个交易，在上一集里已经埋下了伏笔：疟原虫就是那个身上带着一个褪了色的叶绿体的寄生虫。在只带一份镰状拷贝的人身上，住进了疟原虫的红细胞一遇到缺氧，可能更容易弯成镰刀形。身体要是把这个变了形的细胞清走，藏在里面的疟原虫也就一起被清走了。</p>`,
     },
     {
       title: "一千个小骰子",
@@ -175,7 +175,8 @@ ${bridge(
     html: `
 <p>回到开头的账。有性生殖要付双倍的代价，换来的是洗牌：它让坏掉的${COPY()}有机会被甩掉，让${PARASITE()}追不上。同一个${GENE()}有两份${COPY()}时，一份坏了，另一份常常还能顶着，有时候还换来一笔划算的交易。至于那些只会克隆的物种，比如开头的鞭尾蜥，大多是生命树上新长出来的小枝：眼下占着双倍的便宜，日子长了，大概很少有能撑下去的。</p>
 <p>这一集，我们把一颗皱豆从 DNA 一路追到了它的皱纹：${GENE()}、${ENZYME()}、淀粉、水、种皮。这条链只有四五环，每一环都看得见。</p>
-<p>大多数性状的链条长得多。美国作家海明威在佛罗里达的旧居，如今住着几十只猫，据说是他当年那只六趾猫的后代，很多只爪子有六个甚至七个脚趾。2008 年，研究者找到了原因：不是哪个“脚趾基因”坏了，而是 DNA 上一个字母变了。这个字母在一段不编码蛋白质的 DNA 里。它藏在另一个基因的内部，却给大约一百万个字母以外的${GENE()}当开关（还记得第六集吗？）。它管的是，在长出来的爪子里，那个${GENE()}在什么地方、什么时候打开。</p>
+<p>大多数性状的链条长得多。美国作家海明威在佛罗里达的旧居，如今住着几十只猫，据说是他当年那只六趾猫的后代，很多只爪子有六个甚至七个脚趾。2008 年，研究者找到了原因：不是哪个“脚趾基因”坏了，而是 DNA 上一个字母变了。这个字母在一段不编码蛋白质的 DNA 里。它藏在另一个基因的内部，却给大约一百万个字母以外的${GENE()}当开关（还记得第六集吗？）。</p>
+<p>沿着 DNA 这根长线数，两个地方确实隔得远。可长线一弯，兜个圈子，趴在开关上的蛋白质就能碰到基因入口处的抄写机器，帮它开工。这个开关管的是，在长出来的爪子里，那个${GENE()}在什么地方、什么时候打开。</p>
 <p>你的基因组里没有一张手的图纸，也没有“这里画五根手指”的指令。它有的是一些${GENE()}，和一大堆决定它们在哪里、在什么时候打开的开关。</p>
 <p>一个细胞，没有图纸，怎么长出头、手指和脚趾？下一集：<strong>发育</strong>。</p>`,
   },
@@ -190,6 +191,7 @@ ${bridge(
     { kind: "simplified", text: "一对等位基因在形成配子时分开。谈到两个不同位置时，还要看它们的距离：不同染色体上的通常独立分配，同一条染色体上挨得很近的则常常一起传下去。真实的豌豆杂交，比例也会因为偶然偏离 3 : 1。费希尔在 1936 年还指出，孟德尔的数字整体上“好得有点过头”，这件事的原因至今仍有争论。" },
     { kind: "mainstream", text: "皱豆的成因（淀粉分支酶基因里插入了一段约 800 个字母的转座子样序列，糖多、吸水多、干燥后起皱）来自 1990 年和 1993 年的研究，是公认的解释。动画中的数量是示意。" },
     { kind: "estimate", text: "每人约 0.6 个隐性致命突变，是对美国一个哈特派社区的估计（0.58 个），别的人群可能略高。只带一份镰状拷贝的孩子重症疟疾风险低约 90%，来自肯尼亚的研究；安哥拉北部约 18% 是地图模型的估计值。" },
+    { kind: "debated", text: "只带一份镰状拷贝能降低重症疟疾的风险。受感染的红细胞是否更容易变形、被清除，不同研究的结果并不一致。这种保护可能有好几种机制。" },
     { kind: "mainstream", text: "身高的遗传力约 80% 主要来自双胞胎和家系研究；2022 年找到的一万两千多个位置，合起来能解释欧洲血统人群身高差别的约 40%，其余部分仍在寻找。" },
     { kind: "estimate", text: "韩国女性平均身高约增加 20 厘米，比较的是 1896 年和 1996 年出生的两代人，数值有不确定范围（约 17.5 到 22.7 厘米）。" },
     { kind: "simplified", text: "页面里的模型都是示意：双倍代价、豌豆、棘轮、镰状细胞、身高的图，参数都是为了让现象在几十秒内看清楚而选的。镰状细胞模型为带两份镰状拷贝的个体设了 80% 的示意死亡率，用只带一份的个体作比较基准。真实风险随暴露和医疗条件而变。" },
@@ -208,10 +210,12 @@ ${bridge(
     "Gao Z, Waggoner D, Stephens M, Ober C, Przeworski M (2015). An estimate of the average number of recessive lethal mutations carried by humans. <i>Genetics</i> 199:1243–1254.（每人约 0.58 个隐性致命突变）",
     "Allison AC (1954). Protection afforded by sickle-cell trait against subtertian malarial infection. <i>British Medical Journal</i> 1:290–294.（镰状细胞和疟疾）",
     "Williams TN et al. (2005). Sickle cell trait and the risk of <i>Plasmodium falciparum</i> malaria and other childhood diseases. <i>Journal of Infectious Diseases</i> 192:178–186.（约 90% 的保护）",
+    "Roth EF et al. (1978). Sickling rates of human AS red cells infected in vitro with Plasmodium falciparum malaria. <i>Science</i> 202:650–652. Diakité SA et al. (2016). Stage-dependent fate of Plasmodium falciparum-infected red blood cells in the spleen and sickle-cell trait-related protection against malaria. <i>Malaria Journal</i> 15:482.（受感染的红细胞是否更容易变形、被清除）",
     "Piel FB et al. (2010). Global distribution of the sickle cell gene and geographical confirmation of the malaria hypothesis. <i>Nature Communications</i> 1:104.（镰状拷贝的地图）",
     "Fisher RA (1918). The correlation between relatives on the supposition of Mendelian inheritance. <i>Transactions of the Royal Society of Edinburgh</i> 52:399–433.（许多小骰子加成一口钟）",
     "Yengo L et al. (2022). A saturated map of common genetic variants associated with human height. <i>Nature</i> 610:704–712.（一万两千多个位置）",
     "NCD Risk Factor Collaboration (2016). A century of trends in adult human height. <i>eLife</i> 5:e13410.（韩国女性高了约 20 厘米）",
     "Lettice LA, Hill AE, Devenney PS, Hill RE (2008). Point mutations in a distant sonic hedgehog cis-regulator generate a variable regulatory output responsible for preaxial polydactyly. <i>Human Molecular Genetics</i> 17:978–985.（海明威的六趾猫）",
+    "Williamson I et al. (2016). Shh and ZRS enhancer colocalisation is specific to the zone of polarising activity. <i>Development</i> 143:2994–3001.（小鼠长出四肢时，远处的开关和基因靠在一起）",
   ],
 };
