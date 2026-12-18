@@ -1,23 +1,30 @@
+import { bloom, grain, line, plate } from "./illustration";
+import { proteinSurface } from "./protein-surface";
 import { tr } from "../i18n";
-import { animate, arrow, C, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { animate, arrow, C, easeInOut, label, playButton, readout, reducedMotion, row, segmented, stage, wash } from "./lib";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.46, 330, draw, 0.81);
-  // A few shaded, overlapping domains give each protein a distinct silhouette.
-  const domain = (color: string) => {
-    const g = s.ctx.createRadialGradient(-0.32, -0.45, 0.05, 0, 0, 1);
-    g.addColorStop(0, mix(color, C.paper, 0.67)); g.addColorStop(0.62, color);
-    g.addColorStop(1, mix(color, C.ink, 0.32));
-    return g;
-  };
-  const helper = domain(C.membrane), repressor = domain(C.selfish), polymerase = domain(C.machine);
-  function lobe(x: number, y: number, rx: number, ry: number, paint: CanvasGradient) {
-    const { ctx } = s;
-    ctx.save(); ctx.translate(x, y); ctx.scale(rx, ry);
-    circle(ctx, 0, 0, 1); ctx.fillStyle = paint; ctx.fill(); ctx.restore();
-  }
+  // Mirror a single painted half about each protein's hinge. The feet
+  // keep their marks as they turn away from the DNA.
+  const half = (blocker: boolean) => proteinSurface(34, 44, [
+    [18, 21, 12, 14], [20, 14, blocker ? 10 : 8, 9, 1],
+    [12, 12, 8, blocker ? 10 : 8, 1], [14, 29, 8, 7], [14, 36, 7, 5],
+  ], blocker ? C.selfish : C.membrane);
+  const helper = half(false), repressor = half(true);
+  const upper = proteinSurface(60, 26, [[42, 12, 15, 10], [27, 11, 18, 9, 1], [14, 15, 11, 8, 1]]);
+  const lower = proteinSurface(60, 18, [[30, 9, 17, 7, 1], [46, 8, 10, 6], [18, 8, 11, 5]]);
+  const ground = plate(340, 140, c => {
+    bloom(c, 126, 76, 142, 47, C.membrane, 0.07, 29);
+    bloom(c, 230, 63, 107, 46, C.machine, 0.08, 56);
+    const strip = new Path2D();
+    strip.rect(0, 0, 340, 140);
+    c.globalCompositeOperation = "source-atop";
+    grain(c, strip, 0.95);
+  });
+  const geneTint = wash(C.machine, 0.3);
   const helix = new Path2D(), back = new Path2D(), pairs = new Path2D();
   // One repeating turn, with the strand in front swapping every half turn.
   for (let i = 0; i < 2; i++) {
@@ -57,6 +64,7 @@ export function mount(el: HTMLElement): void {
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     ctx.lineCap = ctx.lineJoin = "round";
+    ctx.drawImage(ground, 0, y - 98, w, 140);
     const names = { align: "center", size: 13, weight: 600, halo: C.paper } as const;
     label(ctx, tr("细菌 DNA", "Bacterial DNA"), w * 0.18, h - 22, names);
     label(ctx, tr("分解乳糖所需的基因", "Lactose-use genes"), w * 0.71, h - 22, names);
@@ -64,16 +72,18 @@ export function mount(el: HTMLElement): void {
     const span = (w * 0.52 - 14) / 3;
     for (let i = 0; i < 3; i++) {
       const x = w * 0.48 + span * i;
-      ctx.fillStyle = C.machine; ctx.beginPath();
+      ctx.fillStyle = geneTint; ctx.beginPath();
       ctx.moveTo(x, y + 20); ctx.lineTo(x + span - 9, y + 20); ctx.lineTo(x + span - 3, y + 24);
-      ctx.lineTo(x + span - 9, y + 28); ctx.lineTo(x, y + 28); ctx.fill();
+      ctx.lineTo(x + span - 9, y + 28); ctx.lineTo(x, y + 28); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = C.machine; ctx.lineWidth = 1.1; ctx.stroke();
     }
     const turns = Math.round((w - 28) / 56);
     ctx.save(); ctx.translate(14, y); ctx.scale((w - 28) / (turns * 56), 1);
     for (let i = 0; i < turns; i++) {
-      ctx.lineWidth = 1.4; ctx.strokeStyle = C.machine; ctx.stroke(pairs);
-      ctx.lineWidth = 3; ctx.stroke(back);
-      ctx.strokeStyle = C.inkSoft; ctx.stroke(helix);
+      line(ctx, pairs, C.machine, 1.05);
+      line(ctx, back, C.machine, 2.1);
+      line(ctx, helix, C.paper, 4.5);
+      line(ctx, helix, C.ink, 2.5);
       ctx.translate(56, 0);
     }
     ctx.restore();
@@ -96,12 +106,8 @@ export function mount(el: HTMLElement): void {
         ctx.save();
         ctx.translate(x + sign * 10, py);
         ctx.rotate(-sign * (blocker ? dy * 0.55 : 0.24));
-        const paint = blocker ? repressor : helper;
-        lobe(sign * 2, 2, 12, 14, paint);
-        lobe(sign * 4, -5, blocker ? 10 : 8, 9, paint);
-        lobe(-sign * 4, -7, 8, blocker ? 10 : 8, paint);
-        lobe(-sign * 2, 10, 8, 7, paint);
-        lobe(-sign * 2, 17, 7, 5, paint);
+        ctx.scale(sign, 1);
+        ctx.drawImage(blocker ? repressor : helper, -16, -19, 34, 44);
         ctx.restore();
       }
       if (blocker && dy > 0) {
@@ -128,15 +134,8 @@ export function mount(el: HTMLElement): void {
     ctx.beginPath();
     ctx.moveTo(w * 0.75, 33); ctx.lineTo(x, py - 21); ctx.stroke();
     // The upper and lower jaws leave a channel for the DNA.
-    ctx.save(); ctx.translate(x, py);
-    lobe(12, -4, 15, 15, polymerase);
-    lobe(-3, -10, 18, 12, polymerase);
-    lobe(-16, -8, 11, 9, polymerase);
-    lobe(0, 12, 17, 10, polymerase);
-    lobe(16, 9, 10, 8, polymerase);
-    lobe(-12, 9, 11, 6, polymerase);
-    lobe(4, -4, 11, 7, polymerase);
-    ctx.restore();
+    ctx.drawImage(upper, x - 30, py - 25, 60, 26);
+    ctx.drawImage(lower, x - 30, py + 1, 60, 18);
     if (copying) {
       ctx.beginPath();
       ctx.moveTo(x - 12, py - 14);

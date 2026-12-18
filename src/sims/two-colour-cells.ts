@@ -1,7 +1,8 @@
 // One fixed schematic sample. Keeping each gene's deviation unchanged when
 // adding the shared shift makes the direction of the extra spread visible.
 import { tr } from "../i18n";
-import { arrow, C, circle, label, legend, mix, NARROW, readout, row, segmented, stage } from "./lib";
+import { bloom, disc, grain, line, plate } from "./illustration";
+import { arrow, C, circle, label, legend, mix, NARROW, readout, row, segmented, stage, wash } from "./lib";
 
 const sample = Array.from({ length: 40 }, (_, i) => {
   const angle = 2.4 * i;
@@ -21,11 +22,19 @@ export function mount(el: HTMLElement): void {
   ], varied, (v) => { varied = v; draw(); });
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
-  const sheen = ctx.createLinearGradient(0, -1, 0, 1);
-  sheen.addColorStop(0, C.ink + "66");
-  sheen.addColorStop(0.24, C.card + "4d");
-  sheen.addColorStop(0.54, C.card + "00");
-  sheen.addColorStop(1, C.ink + "8c");
+  const cyanMark = disc(C.reporterA), yellowMark = disc(C.reporterB);
+  const water = plate(340, 132, c => {
+    bloom(c, 117, 59, 146, 50, C.membrane, 0.085, 19);
+    bloom(c, 253, 75, 106, 44, C.machine, 0.075, 57);
+    const field = new Path2D();
+    field.rect(0, 0, 340, 132);
+    c.globalCompositeOperation = "source-atop";
+    grain(c, field, 1);
+  });
+  // Only the ink rim carries texture. Keep both readings free of shading.
+  const wall = new Path2D("M-0.25 -0.24Q0 -0.25 0.25 -0.24C0.58 -0.23 0.58 0.24 0.25 0.24Q0 0.25 -0.25 0.24C-0.58 0.23 -0.58 -0.24 -0.25 -0.24Z");
+  const inner = new Path2D("M-0.43 0Q-0.42 0.17 -0.24 0.17L0.24 0.17Q0.42 0.17 0.43 0");
+  const cut = wash(C.ink, 0.6);
 
   function draw() {
     const { w, h } = s;
@@ -36,9 +45,10 @@ export function mount(el: HTMLElement): void {
     const fieldW = narrow ? w : w * 0.49;
     const fieldH = narrow ? w * 0.42 : fieldW * 0.52;
     const top = narrow ? 10 : (h - fieldH) / 2;
+    ctx.drawImage(water, 0, top + 18, fieldW, fieldH - 8);
     legend(ctx, [
-      { color: C.reporterA, label: tr("左边 · 青光", "Left · cyan") },
-      { color: C.reporterB, label: tr("右边 · 黄光", "Right · yellow") },
+      { color: C.reporterA, stamp: cyanMark, label: tr("左边 · 青光", "Left · cyan") },
+      { color: C.reporterB, stamp: yellowMark, label: tr("右边 · 黄光", "Right · yellow") },
     ], 15, top + 9, fieldW - 24);
 
     const plotWidth = narrow ? w : w - fieldW;
@@ -111,26 +121,21 @@ export function mount(el: HTMLElement): void {
     const r = width * 0.245;
     ctx.save();
     ctx.translate(x, y);
-    ctx.beginPath();
-    ctx.roundRect(-width / 2, -r, width, 2 * r, r);
     ctx.save();
-    ctx.clip();
-    for (const [value, colour, start] of [[a, C.reporterA, -width / 2], [b, C.reporterB, 0]] as const) {
+    ctx.scale(width, width);
+    ctx.clip(wall);
+    for (const [value, colour, start] of [[a, C.reporterA, -0.5], [b, C.reporterB, 0]] as const) {
       const intensity = Math.min(1, Math.max(0, (value - 0.14) / 0.68));
       ctx.fillStyle = intensity < 0.66 ? mix(C.ink, colour, intensity / 0.66) : mix(colour, C.card, intensity - 0.66);
-      ctx.fillRect(start, -r, width / 2, r * 2);
+      ctx.fillRect(start, -0.25, 0.5, 0.5);
     }
-    ctx.scale(1, r);
-    ctx.fillStyle = sheen;
-    ctx.fill();
+    line(ctx, inner, cut, 0.65 / width);
+    line(ctx, wall, C.inkSoft, 2.2 / width);
     ctx.restore();
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = C.inkSoft;
-    ctx.stroke();
     if (ring) {
       ctx.beginPath();
       ctx.roundRect(-width / 2 - 2.5, -r - 2.5, width + 5, 2 * r + 5, r + 2.5);
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
       ctx.stroke();
     }
     ctx.restore();
