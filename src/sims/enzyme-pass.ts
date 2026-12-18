@@ -2,7 +2,7 @@ import { tr } from "../i18n";
 import { animate, arrow, button, C, circle, easeInOut as ease, label, mix, playButton, readout, reducedMotion, row, stepDots, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { proteinSurface } from "./protein-surface";
-import { disc } from "./illustration";
+import { bloom, disc, fill, grain, line, plate } from "./illustration";
 
 type Figure = ReturnType<typeof molecularFigure>;
 
@@ -98,16 +98,23 @@ function reaction(f: Figure) {
     [142, 107, 28, 17, 41], [203, 102, 35, 18, 42], [257, 47, 22, 25, 31],
   ]);
   const ring = disc(C.energy), group = disc(C.inkSoft), tip = disc(C.membrane);
-  const field = ctx.createRadialGradient(171, 126, 5, 171, 126, 40);
-  field.addColorStop(0, C.card);
-  field.addColorStop(0.45, C.energy + "72");
-  field.addColorStop(1, C.energy + "00");
-  const water = ctx.createLinearGradient(0, 32, 0, 230);
-  water.addColorStop(0, C.water);
-  water.addColorStop(1, mix(C.water, C.machine, 0.13));
+  const field = plate(82, 82, c => {
+    bloom(c, 41, 42, 24, 36, C.energy, 0.42, 37);
+    bloom(c, 39, 39, 17, 24, C.energy, 0.43, 65);
+  });
+  const water = plate(318, 198, c => {
+    const pool = new Path2D();
+    pool.roundRect(0, 0, 318, 198, 15);
+    fill(c, pool, C.water);
+    c.clip(pool);
+    bloom(c, 130, 107, 138, 75, C.membrane, 0.09, 92);
+    bloom(c, 223, 172, 126, 82, C.machine, 0.12, 39);
+    grain(c, pool, 0.17);
+  });
   const hex = new Path2D("M28 0 L14 24 L-14 24 L-28 0 L-14 -24 L14 -24 Z");
+  const ringEdge = mix(C.energy, C.ink, 0.59);
   const branch = mix(C.membrane, C.ink, 0.28);
-  const reflection = mix(C.membrane, C.card, 0.42);
+  const tint = mix(C.membrane, C.water, 0.55);
 
   function note(text: string, x: number, y: number, toX: number, toY: number) {
     const end = y + (toY > y ? 10 : -10);
@@ -120,9 +127,9 @@ function reaction(f: Figure) {
 
   function arm(x: number, y: number, u: number, v: number, tx: number, ty: number) {
     const points = [[x, y], [u, v], [tx, ty]];
-    f.line(points, C.water, 12);
-    f.line(points, branch, 9);
-    f.line(points, reflection, 4);
+    f.line(points, C.water, 10);
+    f.line(points, branch, 7);
+    f.line(points, tint, 4);
     ctx.drawImage(tip, x - 8, y - 8, 16, 16);
     ctx.drawImage(tip, tx - 9, ty - 9, 18, 18);
   }
@@ -158,7 +165,7 @@ function reaction(f: Figure) {
       arm(222, 178, 195, 170, 175, 145);
       if (pair > 0) {
         ctx.globalAlpha = pair;
-        ctx.fillStyle = field; ctx.fillRect(130, 85, 82, 82);
+        ctx.drawImage(field, 130, 85, 82, 82);
         ctx.globalAlpha = 1;
       }
       charge(175, 145, true);
@@ -177,7 +184,8 @@ function reaction(f: Figure) {
       f.line([[28, 0], [length, 0]], C.inkSoft, 6 - 3.5 * pulling);
       ctx.setLineDash([]);
     }
-    ctx.lineWidth = 8; ctx.strokeStyle = C.energy; ctx.stroke(hex);
+    line(ctx, hex, ringEdge, 7);
+    line(ctx, hex, C.energy, 4.5);
     for (let i = 0; i < 6; i++) {
       ctx.drawImage(ring, 20, -8, 16, 16);
       ctx.rotate(Math.PI / 3);
@@ -240,8 +248,7 @@ function reaction(f: Figure) {
   }
 
   return (pose: number, t: number) => {
-    ctx.fillStyle = water;
-    ctx.beginPath(); ctx.roundRect(11, 32, 318, 198, 15); ctx.fill();
+    ctx.drawImage(water, 11, 32, 318, 198);
     if (pose === 5) return comparison();
     ctx.save();
     scene(pose, t);
@@ -269,11 +276,17 @@ function energyPass(f: Figure) {
     return p;
   }
   const high = path(264), low = path(308);
-  const wash = ctx.createLinearGradient(0, 308, 0, 355);
-  wash.addColorStop(0, mix(C.machine, C.water, 0.32));
-  wash.addColorStop(1, C.paper);
   const area = new Path2D(low);
   area.lineTo(314, 356); area.lineTo(26, 356);
+  const slope = plate(340, 56, c => {
+    c.translate(0, -304);
+    c.clip(area);
+    fill(c, area, mix(C.paper, C.membrane, 0.13));
+    bloom(c, 172, 321, 102, 26, C.membrane, 0.45, 43);
+    bloom(c, 213, 332, 68, 20, C.machine, 0.38, 64);
+    bloom(c, 146, 356, 161, 17, C.paper, 0.87, 78);
+    grain(c, area, 0.53);
+  });
   const hatch = new Path2D();
   for (let x = 26; x < 340; x += 5) {
     hatch.moveTo(x, 260); hatch.lineTo(x - 45, 351);
@@ -290,7 +303,7 @@ function energyPass(f: Figure) {
     ctx.fillStyle = tint; ctx.fill(between, "evenodd");
     ctx.save(); ctx.clip(between, "evenodd");
     ctx.lineWidth = 0.7; ctx.strokeStyle = C.energy; ctx.stroke(hatch); ctx.restore();
-    ctx.fillStyle = wash; ctx.fill(area);
+    ctx.drawImage(slope, 0, 304, 340, 56);
     ctx.lineWidth = 3; ctx.strokeStyle = C.membrane; ctx.stroke(low);
     arrow(ctx, 170, 271, 170, 297);
     label(ctx, tr("有酶", "With enzyme"), 170, 332, { align: "center", size: 13, weight: 600, halo: C.water });
