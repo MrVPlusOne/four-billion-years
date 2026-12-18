@@ -4,7 +4,7 @@
 // "Burn like a mouse" keeps a mouse's energy use per kilogram and shows how
 // much more heat each square centimetre of skin would have to shed.
 
-import { C, NARROW, animate, label, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
+import { C, NARROW, animate, betAnswered, label, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
 import { bloom, dot, fill, grain, hatch, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -28,6 +28,7 @@ const LANDMARKS: [number, string, string][] = [
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
+  const beatsShown = betAnswered("beats");
   const s = stage(host, 0.56, 410, () => draw(), 1.12);
   const ctl = row(host);
   const play = playButton(ctl, true);
@@ -242,7 +243,9 @@ export function mount(el: HTMLElement): void {
     bar(0, tr("心跳", "Heart rate"), tr(`${Math.round(hr)} 次/分`, `${Math.round(hr)} /min`), hr, heartRate(MOUSE), 20, 1500, C.proton);
     bar(1, tr("每公斤每天", "Energy / kg / day"), fmtKcal(perKg), perKg, kleiber(MOUSE) / MOUSE, 5, 600, C.energy);
     bar(2, tr("估计寿命", "Est. lifespan"), tr(`${life.toFixed(1)} 年`, `${life.toFixed(1)} years`), life, lifespan(MOUSE), 1, 100, C.machine);
-    bar(3, tr("一生的心跳", "Lifetime beats"), tr(`${(beats / 1e8).toFixed(1)} 亿次`, `${(beats / 1e9).toFixed(1)} billion`), beats, heartRate(MOUSE) * 525960 * lifespan(MOUSE), 1e8, 1e10, C.machine);
+    // This row answers the next bet, so it waits until that bet is placed.
+    if (beatsShown()) bar(3, tr("一生的心跳", "Lifetime beats"), tr(`${(beats / 1e8).toFixed(1)} 亿次`, `${(beats / 1e9).toFixed(1)} billion`), beats, heartRate(MOUSE) * 525960 * lifespan(MOUSE), 1e8, 1e10, C.machine);
+    else label(ctx, tr("一生的心跳 · 先押下面那一题", "Lifetime beats · place the next bet first"), bx, top + 3 * gap, { color: C.inkSoft, halo: false });
     bar(4, tr("每平方厘米散热", "Heat / cm²"), tr(`小鼠的 ${heat.toFixed(1)} 倍`, `${heat.toFixed(1)}× mouse`), heat, 1, 0.4, 80, hot ? C.proton : C.energy);
     const text = tr(`每天共消耗约 ${fmtKcal(perKg * m)}，心跳每分钟 ${Math.round(hr)} 次，每平方厘米散热是小鼠的 ${heat.toFixed(1)} 倍。`,
       `About ${fmtKcal(perKg * m)} per day · ${Math.round(hr)} beats/min · ${heat.toFixed(1)}× a mouse’s heat per cm².`);
