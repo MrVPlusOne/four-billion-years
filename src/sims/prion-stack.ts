@@ -1,5 +1,6 @@
+import { bloom, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
-import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, stage, stepDots, stepText } from "./lib";
+import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, stage, stepDots, stepText, wash } from "./lib";
 
 // The same continuous strand, from the first turn to the last, in two projections.
 // Each row is a cubic curve. Draw the turns in sequence so they pass over one another.
@@ -16,27 +17,27 @@ const flat = [
 
 /** Draw one fold once for all the copies at the same point in their turn. */
 function strand(t: number) {
-  const image = document.createElement("canvas");
-  image.width = 312; image.height = 180;
-  const ctx = image.getContext("2d")!;
-  ctx.scale(3, 3); ctx.translate(52, 30);
-  ctx.lineJoin = ctx.lineCap = "round";
   const colour = mix(C.ok, C.machine, t);
-  const edge = mix(colour, C.ink, 0.63), sheen = mix(colour, C.paper, 0.7);
+  const edge = mix(colour, C.ink, 0.63), tint = mix(colour, C.paper, 0.19);
   const at = (i: number, j: number) => curled[i][j] * (1 - t) + flat[i][j] * t;
-  let x = at(0, 0), y = at(0, 1);
-  for (let i = 1; i < curled.length; i++) {
-    const path = new Path2D();
-    path.moveTo(x, y);
-    x = at(i, 4); y = at(i, 5);
-    path.bezierCurveTo(at(i, 0), at(i, 1), at(i, 2), at(i, 3), x, y);
-    ctx.lineWidth = 8; ctx.strokeStyle = edge; ctx.stroke(path);
-    ctx.lineWidth = 6; ctx.strokeStyle = colour; ctx.stroke(path);
-    ctx.translate(0, -1.55);
-    ctx.lineWidth = 1.6; ctx.strokeStyle = sheen; ctx.stroke(path);
-    ctx.translate(0, 1.55);
-  }
-  return image;
+  return plate(104, 60, ctx => {
+    ctx.translate(52, 30);
+    let x = at(0, 0), y = at(0, 1);
+    const turns = [];
+    for (let i = 1; i < curled.length; i++) {
+      const path = new Path2D();
+      path.moveTo(x, y);
+      x = at(i, 4); y = at(i, 5);
+      path.bezierCurveTo(at(i, 0), at(i, 1), at(i, 2), at(i, 3), x, y);
+      turns.push(path);
+      line(ctx, path, C.water, 8);
+    }
+    for (const path of turns) {
+      line(ctx, path, edge, 5.9);
+      line(ctx, path, tint, 4);
+      line(ctx, path, wash(edge, 0.58), 0.7);
+    }
+  });
 }
 
 /** Follow a normal copy into a stack, then watch the two pieces grow independently. */
@@ -90,7 +91,15 @@ export function mount(el: HTMLElement) {
     draw();
   }
 
-  // The folds recur at all four ends. Cache their small relief drawings, including
+  const water = plate(340, 318, c => {
+    c.fillStyle = C.water; c.fillRect(0, 0, 340, 318);
+    bloom(c, 123, 136, 145, 89, C.membrane, 0.075, 64);
+    bloom(c, 224, 177, 137, 78, C.machine, 0.09, 48);
+    const bath = new Path2D();
+    bath.rect(0, 0, 340, 318);
+    grain(c, bath, 0.15);
+  });
+  // The folds recur at all four ends. Cache their small drawings, including
   // the in-between poses as they are first seen, instead of painting each turn again.
   const folds = new Map<number, HTMLCanvasElement>();
   function chain(x: number, y: number, t: number, scale = 1, opacity = 1) {
@@ -162,8 +171,7 @@ export function mount(el: HTMLElement) {
   function draw() {
     const k = Math.min(s.w / 340, s.h / 318);
     const spread = Math.min(102, s.w / k * 0.21);
-    ctx.fillStyle = C.water;
-    ctx.fillRect(0, 0, s.w, s.h);
+    ctx.drawImage(water, 0, 0, s.w, s.h);
     ctx.save();
     ctx.translate(s.w / 2, s.h / 2); ctx.scale(k, k);
     const key = { size: 13, weight: 600, halo: false } as const;

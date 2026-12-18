@@ -1,5 +1,6 @@
+import { bloom, disc, dot, fill, grain, hatch, line } from "./illustration";
 import { tr } from "../i18n";
-import { animate, button, C, circle, easeInOut, label, mix, readout, reducedMotion, row, stage } from "./lib";
+import { animate, button, C, easeInOut, label, mix, readout, reducedMotion, row, stage, wash } from "./lib";
 
 // Waddington's landscape. A horizontal section dips at both stable states.
 // The centre ridge emerges as the two valley floors separate.
@@ -43,11 +44,19 @@ export function mount(el: HTMLElement): void {
   button(ctl, tr("右信号", "Right cue"), () => choose(1));
   const spread = (d: number) => 0.265 * (1 - Math.cos(Math.PI * d)) / 2;
   const floor = (d: number) => 56 + d * (s.h - 173);
-  const ball = s.ctx.createRadialGradient(-4, -5, 0, 0, 0, 12);
-  ball.addColorStop(0, C.card); ball.addColorStop(0.32, mix(C.energy, C.paper, 0.48));
-  ball.addColorStop(0.64, C.energy); ball.addColorStop(1, mix(C.energy, C.ink, 0.48));
-  const shadow = s.ctx.createRadialGradient(0, 0, 0, 0, 0, 19);
-  shadow.addColorStop(0, C.inkSoft); shadow.addColorStop(1, C.inkSoft + "00");
+  const ball = disc(C.energy);
+  // Project a cross-section of the same surface the marker travels on.
+  function section(d: number) {
+    const path = new Path2D();
+    for (let i = -80; i <= 80; i++) {
+      const x = i * (0.29 + d * 0.17) / 80;
+      const offset = (Math.abs(x) - spread(d)) / (0.088 + d * 0.03);
+      const rise = (13 + d * 51) * (1 - Math.exp(-offset * offset));
+      path.lineTo(s.w * (0.5 + x), floor(d) - rise);
+    }
+    return path;
+  }
+
   function landscape() {
     const { w, h, canvas } = s;
     terrain.width = canvas.width;
@@ -56,38 +65,57 @@ export function mount(el: HTMLElement): void {
     ctx.scale(canvas.width / w, canvas.height / h);
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
-    // Project a surface with two troughs. The local slope controls how much
-    // light a flank receives. Cache the entire relief, including contour lines.
-    const n = 84;
-    for (let j = 0; j <= n; j++) {
-      const d = j / n, half = w * (0.29 + d * 0.17);
-      const fill = ctx.createLinearGradient(w / 2 - half, 0, w / 2 + half, 0);
-      const span = 0.088 + d * 0.03;
-      ctx.beginPath();
-      for (let i = -60; i <= 60; i++) {
-        const x = i * half / 60;
-        const offset = (Math.abs(x / w) - spread(d)) / span;
-        const hollow = Math.exp(-offset * offset);
-        const rise = (13 + d * 51) * (1 - hollow);
-        const slope = Math.sign(x) * offset * hollow;
-        const shade = Math.min(1, Math.max(0, 0.14 + 0.42 * hollow - 0.78 * slope));
-        fill.addColorStop((i + 60) / 120, mix(C.paper, C.machine, shade * (0.54 + 0.46 * d)));
-        ctx.lineTo(w / 2 + x, floor(d) - rise);
+    ctx.lineJoin = ctx.lineCap = "round";
+    const slate = mix(C.machine, C.ink, 0.46);
+    const blueGrey = mix(C.machine, C.membrane, 0.58);
+    const land = section(0);
+    land.lineTo(w * 0.96, floor(1) - 60);
+    land.lineTo(w * 0.96, h - 101);
+    land.lineTo(w * 0.04, h - 101);
+    land.lineTo(w * 0.04, floor(1) - 60);
+    land.closePath();
+    fill(ctx, land, mix(C.paper, blueGrey, 0.1));
+    ctx.save();
+    ctx.clip(land);
+    const run = floor(1) - floor(0);
+    bloom(ctx, 0.34 * w, 45 + run * 0.47, 0.3 * w, run * 0.53, blueGrey, 0.32, 45);
+    bloom(ctx, 0.73 * w, 43 + run * 0.6, 0.24 * w, run * 0.56, blueGrey, 0.36, 23);
+    bloom(ctx, 0.52 * w, 43 + run * 0.52, 0.09 * w, run * 0.44, C.paper, 0.85, 74);
+    // Pigment pools in each hollow. Follow its changing width as the two
+    // channels diverge, leaving the crest between them light.
+    for (const dir of [-1, 1]) {
+      for (let i = 0; i < 7; i++) {
+        const pool = new Path2D();
+        for (let j = 0; j <= 101; j++) {
+          const d = Math.min(j, 101 - j) / 50;
+          const side = j <= 50 ? -1 : 1;
+          const width = (0.028 + 0.074 * d) * (1 - i / 9) * (1 + 0.07 * Math.sin(17 * d + i));
+          const x = 0.5 + dir * spread(d) + width * (side - 0.27);
+          pool.lineTo(w * x, floor(d) - (13 + d * 51) * width * 4);
+        }
+        fill(ctx, pool, wash(blueGrey, 0.15));
       }
-      if (j % 6 === 0) {
-        ctx.strokeStyle = mix(C.machine, C.water, 0.46);
-        ctx.lineWidth = 1.8; ctx.stroke();
-      }
-      ctx.lineTo(w / 2 + half, h - 101); ctx.lineTo(w / 2 - half, h - 101);
-      if (j === n) {
-        const lip = ctx.createLinearGradient(0, h - 174, 0, h - 101);
-        lip.addColorStop(0, mix(C.water, C.machine, 0.42));
-        lip.addColorStop(1, mix(C.machine, C.ink, 0.12));
-        ctx.fillStyle = lip;
-      } else ctx.fillStyle = fill;
-      ctx.fill();
     }
-    ctx.lineCap = "round";
+    bloom(ctx, 0.12 * w, floor(1) - 65, 0.11 * w, 50, C.paper, 0.5, 92);
+    bloom(ctx, 0.94 * w, floor(1) - 62, 0.09 * w, 70, C.paper, 0.63, 77);
+    for (let j = 1; j < 13; j++) line(ctx, section(j / 13), wash(slate, 0.28), 0.75);
+    // The cut face exposes the depth of the troughs at the near edge.
+    const face = section(1);
+    face.lineTo(w * 0.96, h - 101); face.lineTo(w * 0.04, h - 101);
+    fill(ctx, face, mix(blueGrey, C.paper, 0.31));
+    ctx.save(); ctx.clip(face);
+    bloom(ctx, w * 0.43, h - 142, w * 0.2, 58, slate, 0.65, 54);
+    bloom(ctx, w * 0.66, h - 112, w * 0.48, 21, C.paper, 0.53, 18);
+    ctx.restore();
+    const cuts = new Path2D();
+    for (let x = 0; x < w + 24; x += 3.8) {
+      cuts.moveTo(x, h - 188); cuts.lineTo(x - 23, h - 98);
+    }
+    hatch(ctx, face, cuts, wash(C.ink, 0.35));
+    ctx.restore();
+    grain(ctx, land, 0.55);
+    line(ctx, land, wash(slate, 0.6), 0.95);
+    line(ctx, section(1), slate);
     for (const dir of [-1, 1]) {
       const color = dir < 0 ? C.membrane : C.selfish;
       const x = w * (0.5 + dir * spread(1));
@@ -95,34 +123,7 @@ export function mount(el: HTMLElement): void {
       for (let j = 0; j <= 90; j++) ctx.lineTo(w * (0.5 + dir * spread(j / 90)), floor(j / 90));
       ctx.strokeStyle = C.paper; ctx.lineWidth = 6; ctx.stroke();
       ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
-      // The same starting cell can end with a spindle body or branching processes.
-      ctx.save();
-      ctx.translate(x, h - 72);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.7;
-      ctx.fillStyle = mix(C.paper, color, 0.27);
-      ctx.beginPath();
-      if (dir < 0) {
-        ctx.moveTo(-48, 11);
-        ctx.bezierCurveTo(-12, 5, -23, -12, 13, -9);
-        ctx.quadraticCurveTo(33, -8, 48, -15);
-        ctx.bezierCurveTo(14, 0, 18, 13, -8, 8);
-        ctx.quadraticCurveTo(-28, 6, -48, 11);
-      } else {
-        for (let i = 0; i < 7; i++) {
-          const a = i * Math.PI * 2 / 7;
-          ctx.save(); ctx.scale(1.65, 0.85); ctx.rotate(a);
-          ctx.moveTo(0, 0); ctx.quadraticCurveTo(12, -4, 23, 1);
-          ctx.lineTo(29, -2); ctx.moveTo(18, -1); ctx.lineTo(23, 6); ctx.lineTo(27, 7);
-          ctx.restore();
-        }
-        ctx.stroke();
-        circle(ctx, 0, 0, 10);
-      }
-      ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(0, 0, dir < 0 ? 10 : 5, 4.5, -0.18, 0, Math.PI * 2);
-      ctx.fillStyle = color; ctx.fill();
-      ctx.restore();
+      drawCell(ctx, x, h - 72, dir, color);
       label(ctx, dir < 0 ? tr("结缔组织细胞", "Connective tissue cell") : tr("神经细胞", "Nerve cell"), x, h - 32,
         { align: "center", weight: 600 });
       label(ctx, dir < 0 ? tr("像“A 多”", "like high A") : tr("像“B 多”", "like high B"), x, h - 15, { align: "center" });
@@ -136,14 +137,8 @@ export function mount(el: HTMLElement): void {
     const d = easeInOut(depth);
     const sway = Math.sin(Math.PI * easeInOut(bump)) * d;
     const x = w * (0.5 + side * (spread(d) - sway * 0.08)), y = floor(d) - sway * 18;
-    ctx.save();
-    ctx.translate(x, y - 6);
-    ctx.save(); ctx.translate(3, 11); ctx.scale(1, 0.34);
-    ctx.fillStyle = shadow; ctx.fillRect(-19, -19, 38, 38); ctx.restore();
-    circle(ctx, 0, 0, 12);
-    ctx.fillStyle = ball; ctx.fill();
-    ctx.lineWidth = 1.3; ctx.strokeStyle = C.inkSoft; ctx.stroke();
-    ctx.restore();
+    dot(ctx, x, y - 6, 14, C.paper);
+    ctx.drawImage(ball, x - 13, y - 19, 26, 26);
     const state = d === 0 ? "" : side < 0 ? tr("左沟 · ", "Left valley · ") : tr("右沟 · ", "Right valley · ");
     if (lastMessage !== state + message) out.textContent = lastMessage = state + message;
   }
@@ -158,4 +153,32 @@ export function mount(el: HTMLElement): void {
     }
     draw();
   });
+}
+
+// The same starting cell can end with a spindle body or branching processes.
+function drawCell(ctx: CanvasRenderingContext2D, x: number, y: number, dir: number, color: string) {
+  ctx.save();
+  ctx.translate(x, y);
+  const body = new Path2D(dir < 0
+    ? "M-48 11C-12 5 -23 -12 13 -9Q33 -8 48 -15C14 0 18 13 -8 8Q-28 6 -48 11Z"
+    : "M-14 -3Q-8 -3 -7 -10Q-2 -6 4 -11Q5 -5 14 -4Q10 0 14 5Q6 4 4 11Q-3 7 -9 9Q-7 4 -14 -3Z");
+  if (dir > 0) {
+    const arbor = "M-8 -2Q-19 -1 -27 -9L-40 -11M-21 -5L-25 -16L-32 -20M-25 -16L-21 -21M-30 -9L-36 -5"
+      + "M-6 -5L-11 -15L-9 -22M-10 -13L-16 -16M2 -5Q9 -17 19 -18L24 -22M11 -15L23 -12L29 -15"
+      + "M8 -2Q20 -2 27 -8L39 -10M28 -8L33 -15M20 -3L27 1L39 0M11 3Q18 5 23 13L37 17"
+      + "M23 13L24 20M16 6L28 6L34 10M2 6L-2 16L5 22M-2 16L-8 20M-8 5Q-16 6 -24 13L-38 17"
+      + "M-18 9L-29 7L-36 3M-25 13L-27 20M-12 3L-26 1L-38 -2";
+    line(ctx, arbor, color, 1.25);
+    line(ctx, "M-20 -5L0 1L19 -3M-17 9L1 0L17 7M-9 -13L0 0L-1 13", color, 2.3);
+  }
+  fill(ctx, body, mix(C.paper, color, 0.22));
+  ctx.save(); ctx.clip(body);
+  bloom(ctx, -4, 3, dir < 0 ? 28 : 14, 7, color, 0.47, 69);
+  ctx.restore();
+  grain(ctx, body, 0.48);
+  line(ctx, body, color);
+  if (dir < 0) line(ctx, "M-30 7Q-23 7 -10 0M-18 6Q-5 9 12 4M8 -6Q19 -5 30 -9M10 0L22 -4", color, 0.8);
+  ctx.beginPath(); ctx.ellipse(0, 0, dir < 0 ? 10 : 5, 4.5, -0.18, 0, Math.PI * 2);
+  ctx.fillStyle = color; ctx.fill();
+  ctx.restore();
 }
