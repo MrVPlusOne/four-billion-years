@@ -269,6 +269,25 @@ export function segmented<T>(parent: HTMLElement, label: string, options: { labe
   return { set, buttons: btns };
 }
 
+/**
+ * Whether the reader has answered or skipped the bet with this id. A figure
+ * placed before a bet uses it to hold back the part that would give the answer
+ * away. Kept current by an observer, so it is cheap to call every frame; a bet
+ * not on the page counts as answered.
+ */
+export function betAnswered(id: string): () => boolean {
+  const bet = document.querySelector<HTMLElement>(`.bet[data-bet="${id}"]`);
+  let answered = !bet || bet.classList.contains("revealed");
+  if (!answered) {
+    new MutationObserver((_, watch) => {
+      if (!bet!.classList.contains("revealed")) return;
+      answered = true;
+      watch.disconnect();
+    }).observe(bet!, { attributes: true, attributeFilter: ["class"] });
+  }
+  return () => answered;
+}
+
 export function readout(parent: HTMLElement, cls = "readout"): HTMLDivElement {
   const d = document.createElement("div");
   d.className = cls;
