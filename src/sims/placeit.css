@@ -12,9 +12,10 @@
   height: 24px;
   margin: 0;
   border-radius: 50%;
-  background: var(--card);
-  background: radial-gradient(circle at 35% 20%, var(--card) 15%, color-mix(in srgb, var(--part) 21%, var(--paper)));
-  border: 1.5px solid var(--part);
+  background: color-mix(in srgb, var(--part) 15%, var(--paper));
+  border: 1.5px solid color-mix(in srgb, var(--part), var(--ink) 28%);
+  outline: 1px dotted var(--part);
+  outline-offset: -4px;
   color: var(--ink);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -31,9 +32,9 @@
   position: absolute;
   z-index: -1;
   inset: 12px auto 12px 9px;
-  width: 4px;
-  border-inline: 1.5px solid var(--dead);
-  background: repeating-linear-gradient(transparent 0 4px, var(--line) 4px 5.5px);
+  width: 6px;
+  border-inline: 1px solid var(--muted);
+  background: repeating-linear-gradient(168deg, transparent 0 3px, var(--dead) 3px 4px);
 }
 .placeit .pi-map li { display: grid; grid-template-columns: 24px 1fr; gap: 3px 10px; align-items: center; }
 .placeit .pi-map li .pi-chip { background: var(--water); background: color-mix(in srgb, var(--part) 13%, var(--paper)); }

@@ -3,7 +3,8 @@
 // target, and only then opens the DNA and compares its guide RNA letter by
 // letter. A mismatch sends it off again; a full match cuts both strands.
 
-import { C, animate, button, easeInOut, label, playButton, readout, row, stage } from "./lib";
+import { C, PEN, animate, button, easeInOut, label, mix, playButton, readout, row, stage, wash } from "./lib";
+import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
 /** Guide length shown (real guides are 20 letters). */
@@ -22,11 +23,26 @@ export function mount(el: HTMLElement): void {
   // The lobes surround a pale channel, leaving the letters in the foreground.
   const shell = new Path2D("M-5 1 Q-9-14 5-20 Q8-37 29-33 Q45-47 65-39 Q81-45 99-36 Q112-44 131-36 Q148-48 166-37 Q192-42 197-23 Q212-18 210 2 Q207 24 191 20 Q179 29 156 20 Q146 28 120 21 Q102 32 84 21 Q58 30 38 19 Q3 30-5 1Z");
   const folds = new Path2D("M2-5Q3-17 14-16Q14-29 28-26L40-30 M149-30Q161-38 172-30Q190-32 191-18Q201-16 202-5 M28 14Q45 11 54 19 M124 16Q137 20 147 14");
-  const shade = s.ctx.createLinearGradient(0, -40, 0, 25);
-  shade.addColorStop(0, C.machine);
-  shade.addColorStop(0.27, C.water);
-  shade.addColorStop(0.64, C.machine);
-  shade.addColorStop(1, C.inkSoft);
+  const protein = plate(222, 76, c => {
+    c.translate(9, 45);
+    fill(c, shell, mix(C.machine, C.paper, 0.4));
+    c.save();
+    c.clip(shell);
+    bloom(c, 35, -18, 72, 24, C.machine, 0.75, 39);
+    bloom(c, 144, 17, 115, 32, C.inkSoft, 0.55, 17);
+    bloom(c, 185, -20, 38, 32, C.machine, 0.5, 96);
+    grain(c, shell, 0.7);
+    c.restore();
+    const cuts = new Path2D();
+    for (let y = -46; y < 38; y += PEN.hatchGap) {
+      cuts.moveTo(-10, y);
+      cuts.bezierCurveTo(33, y - 30, 39, y + 21, 92, y + 4);
+      cuts.bezierCurveTo(155, y - 18, 173, y + 18, 215, y - 2);
+    }
+    hatch(c, shell, cuts, wash(C.ink, 0.43));
+    line(c, shell, C.inkSoft);
+    line(c, folds, C.water, 1.2);
+  });
 
   let seq = "";
   let target = 0;
@@ -129,14 +145,7 @@ export function mount(el: HTMLElement): void {
     c.save();
     c.translate(left, guideY);
     c.scale(GUIDE * size / 204, size / 28);
-    c.fillStyle = shade;
-    c.fill(shell);
-    c.lineWidth = 1.5;
-    c.strokeStyle = C.inkSoft;
-    c.stroke(shell);
-    c.strokeStyle = C.water;
-    c.lineWidth = 2;
-    c.stroke(folds);
+    c.drawImage(protein, -9, -45, 222, 76);
     c.restore();
     label(c, tr("Cas9 和向导 RNA", "Cas9 + guide RNA"), left + size * GUIDE / 2, guideY - size * 0.92, { align: "center", weight: 600, halo: C.water });
     c.globalAlpha = 1;
@@ -212,8 +221,8 @@ export function mount(el: HTMLElement): void {
 
 function letter(c: CanvasRenderingContext2D, base: string, x: number, y: number, size: number, rna: boolean, active: boolean) {
   c.fillStyle = active ? C.membrane : C.card;
-  c.strokeStyle = active ? C.membrane : rna ? C.machine : C.dead;
-  c.lineWidth = 1.5;
+  c.strokeStyle = active || rna ? C.inkSoft : C.machine;
+  c.lineWidth = active ? PEN.contour : 1;
   c.beginPath();
   c.roundRect(x - size / 2 + 1.5, y - size / 2 + 1.5, size - 3, size - 3, rna ? size / 2 : 4);
   c.fill();

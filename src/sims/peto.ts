@@ -5,8 +5,9 @@
 // lifetime cancer risk of about 25%. Change the number of locks and compare
 // mouse, human, elephant and bowhead whale with what has been measured.
 
-import { C, NARROW, label, readout, row, segmented, stage } from "./lib";
-import { transition } from "./comparison-kit";
+import { C, NARROW, label, mix, readout, row, segmented, stage } from "./lib";
+import { bloom, fill, grain, hatch, line, plate } from "./illustration";
+import { barInk, transition } from "./comparison-kit";
 import { tr } from "../i18n";
 
 const HUMAN_LOCKS = 4;
@@ -65,23 +66,18 @@ export function mount(el: HTMLElement): void {
   };
 
   const shown = ANIMALS.map((a) => risk(a, locks));
-  // Pictograms are identifiers only. Bar length carries the quantitative scale.
-  const animals = [
-    new Path2D("M9 23Q0 24 3 14Q2 22 10 20C12 9 23 9 30 14C28 5 40 6 37 16L45 22Q34 26 25 25L18 27L18 25Q12 25 9 23"),
-    new Path2D("M21 8a4 4 0 1 1 4 0L27 9Q30 9 31 12L34 21H31L27 14L28 23L29 33H25L23 22L21 33H17L18 21L19 14L15 21H12L15 11Q16 9 21 8"),
-    new Path2D("M4 27L6 14Q8 4 21 6L32 7Q41 6 42 15L43 25Q45 28 47 24Q46 33 40 29L38 19L34 21L33 31H28L27 22L24 23L20 22L19 31H14L13 21L10 30H6L8 16Z"),
-    new Path2D("M1 10Q6 9 10 14L17 12C30 4 45 8 47 17Q47 24 33 25L27 24L19 30L21 23L10 17Q5 24 1 23L5 16Z"),
+  // Portraits identify the rows. Only the bar length encodes risk.
+  const portraits = [
+    portrait("M10 23C10 13 20 9 29 14C26 6 38 5 37 15Q40 16 46 22Q40 26 28 25L31 27H25L23 25H16L18 27H11Q8 25 10 23Z",
+      "M10 22C-1 26 1 13 5 11 M33 16C27 9 36 8 35 13 M16 23Q19 17 24 18 M39 18.5h.9 M42 21l5-1 M42 22l5 2"),
+    portrait("M21 8C16-1 30-1 25 8L26 10Q31 10 31 14L34 23H31L27 15L28 23L29 33H25L23 22L21 33H17L18 21L19 15L15 23H12L15 13Q16 10 20 10Z",
+      "M19 14L20 19M27 15L26 19M21 9Q23 12 25 9 M20 21h6"),
+    portrait("M5 17Q5 4 18 5Q22 4 29 7Q40 3 42 14L43 25Q45 28 47 24Q46 33 40 29L37 18L33 20L34 31H28L27 21Q24 24 19 21L18 31H12L12 22L9 29H5L7 19Z",
+      "M29 10C18 3 17 19 26 21Q32 19 29 10 M35 12h.8 M35 16q5 9 10 3 M14 14l-1 6 M7 11Q3 12 2 24"),
+    portrait("M1 10Q6 9 10 14L17 12C28 8 40 3 46 15Q49 24 33 25L27 24L19 30L21 23L10 17Q5 24 1 23L5 16Z",
+      "M28 22Q39 22 46 15 M33 19h.8 M28 18q-3 0-6 5 M17 14l-7 2"),
   ];
-  const details = [
-    new Path2D("M32 15a2.8 2.8 0 1 1 3-3 M38 18h.4 M17 22q3-5 7-4"),
-    new Path2D("M23 11v8 M20 22h6"),
-    new Path2D("M29 12C19 5 18 20 26 21Q31 19 29 12 M35 13h.4 M39 18q-1 5 5 5 M14 12l-1 6"),
-    new Path2D("M25 22Q40 23 46 17 M39 15h.5 M28 18q-3 0-6 5"),
-  ];
-  const ink = s.ctx.createLinearGradient(0, 4, 0, 30);
-  ink.addColorStop(0, C.machine);
-  ink.addColorStop(0.7, C.inkSoft);
-  ink.addColorStop(1, C.ink);
+  const riskInk = barInk(s.ctx, C.selfish);
   function update() {
     const rates = ANIMALS.map((a) => tr(a.zh, a.en) + " " + fmtPct(risk(a, locks)));
     out.textContent = tr(`${locks} 道防线下，一生得癌的风险：${rates.join("，")}。`, `With ${locks} locks, lifetime risk of getting cancer is ${rates.join(", ")}.`);
@@ -101,20 +97,13 @@ export function mount(el: HTMLElement): void {
       c.stroke();
       c.fillStyle = C.machine;
       c.fillRect(x - 5, 21, 10, 8);
+      c.fillStyle = C.paper;
+      c.fillRect(x - 0.8, 23, 1.6, 3.5);
     }
     const rowH = (h - 105) / 4;
     ANIMALS.forEach((a, i) => {
       const y = 40 + (i + 0.5) * rowH;
-      c.save();
-      c.translate(10, y - 19);
-      c.scale(1.11, 1.11);
-      c.fillStyle = ink;
-      c.fill(animals[i]);
-      c.strokeStyle = C.paper;
-      c.lineWidth = 1.1;
-      c.lineCap = "round";
-      c.stroke(details[i]);
-      c.restore();
+      c.drawImage(portraits[i], 10, y - 19, 54, 38);
       label(c, tr(a.zh, a.en), 68, y - (narrow ? 23 : 11), { weight: 600, size: 14 });
       const facts = tr(`细胞数约为人的 ${fmtRatio(a.cells)} · 寿命 ${a.years} 年`, `${fmtRatio(a.cells)} human cell count · ${a.years} years`);
       label(c, facts, 68, y + (narrow ? -4 : 10), { color: C.inkSoft });
@@ -123,7 +112,7 @@ export function mount(el: HTMLElement): void {
       const barY = y + (narrow ? 16 : 0);
       c.fillStyle = C.line;
       c.fillRect(x, barY - 6, span, 12);
-      c.fillStyle = C.selfish;
+      c.fillStyle = riskInk;
       c.fillRect(x, barY - 6, span * shown[i], 12);
       c.fillStyle = C.paper;
       for (let q = 1; q < 4; q++) c.fillRect(x + q * span / 4 - 0.5, barY - 6, 1, 12);
@@ -147,4 +136,25 @@ function fmtPct(p: number): string {
 function fmtRatio(r: number): string {
   if (r >= 1) return tr(`${r >= 100 ? Math.round(r / 100) * 100 : Math.round(r)} 倍`, `${r >= 100 ? Math.round(r / 100) * 100 : Math.round(r)}×`);
   return `1/${Math.round(1 / r / 100) * 100}`;
+}
+
+function portrait(outline: string, details: string) {
+  return plate(49, 35, c => {
+    const body = new Path2D(outline);
+    fill(c, body, mix(C.machine, C.paper, 0.52));
+    c.save();
+    c.clip(body);
+    bloom(c, 18, 22, 21, 9, C.machine, 0.68, 41);
+    bloom(c, 32, 13, 13, 7, C.water, 0.36, 12);
+    grain(c, body, 0.65);
+    c.restore();
+    const cuts = new Path2D();
+    for (let x = 0; x < 46; x += 2.7) {
+      cuts.moveTo(x, 16 + 4 * Math.cos(x / 6));
+      cuts.quadraticCurveTo(x - 1, 23, x - 7, 28);
+    }
+    hatch(c, body, cuts);
+    line(c, body, C.inkSoft, 1.15);
+    line(c, details, C.ink, 1.05);
+  });
 }

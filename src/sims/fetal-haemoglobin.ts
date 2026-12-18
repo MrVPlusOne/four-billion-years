@@ -1,5 +1,6 @@
 import { tr } from "../i18n";
-import { arrow, C, label, stage } from "./lib";
+import { arrow, C, label, stage, wash } from "./lib";
+import { barInk } from "./comparison-kit";
 import { helix } from "./cell-illustration";
 import { proteinSurface } from "./protein-surface";
 
@@ -10,6 +11,8 @@ export function mount(el: HTMLElement): void {
   const blocker = proteinSurface(42, 34, [
     [12, 17, 11, 12], [28, 16, 13, 11], [19, 9, 9, 8], [9, 26, 7, 7], [31, 24, 7, 9],
   ]);
+  const on = barInk(s.ctx, C.ok), intact = barInk(s.ctx, C.membrane);
+  const rule = wash(C.ink, 0.72);
   s.canvas.setAttribute("aria-label", tr(
     "出生前，胎儿型血红蛋白基因开着。出生后，路障蛋白增多，把它关掉。治疗破坏了控制路障蛋白的开关，路障减少，胎儿型基因重新打开。",
     "The fetal haemoglobin gene is on before birth. More blocker shuts it down after birth. Treatment disrupts the switch for the blocker, so less is made and the fetal gene comes back on.",
@@ -38,8 +41,9 @@ export function mount(el: HTMLElement): void {
       // The edited switch and the gene it indirectly affects are separate DNA sites.
       const half = Math.min(w * 0.12, 55);
       helix(c, left - half, y, 2 * half, 5.6, C.inkSoft);
-      c.fillStyle = cut ? C.dead : C.membrane;
+      c.fillStyle = cut ? C.dead : intact;
       c.beginPath(); c.roundRect(left - 17, y - 8, 34, 16, 4); c.fill();
+      c.lineWidth = 1; c.strokeStyle = rule; c.stroke();
       c.strokeStyle = C.water;
       c.lineWidth = 1.5;
       c.beginPath();
@@ -60,12 +64,13 @@ export function mount(el: HTMLElement): void {
       } else c.drawImage(blocker, mid - 13 * size, y - 11 * size, 26 * size, 22 * size);
 
       helix(c, right - half, y, 2 * half, 5.6, C.inkSoft);
-      c.fillStyle = blocked ? C.dead : C.ok;
+      c.fillStyle = blocked ? C.dead : on;
       c.beginPath();
       c.moveTo(right - 25, y - 7); c.lineTo(right + 14, y - 7);
       c.lineTo(right + 14, y - 11); c.lineTo(right + 27, y);
       c.lineTo(right + 14, y + 11); c.lineTo(right + 14, y + 7);
-      c.lineTo(right - 25, y + 7); c.fill();
+      c.lineTo(right - 25, y + 7); c.closePath(); c.fill();
+      c.lineJoin = "round"; c.lineWidth = 1; c.strokeStyle = rule; c.stroke();
       if (blocked) {
         c.drawImage(blocker, right - 31 * size, y - 25 * size, 42 * size, 34 * size);
       }

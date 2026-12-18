@@ -1,4 +1,5 @@
-import { C, circle, label, stage } from "./lib";
+import { C, PEN, circle, label, mix, stage, wash } from "./lib";
+import { bloom, fill, grain, line } from "./illustration";
 import { tr } from "../i18n";
 
 export function mount(el: HTMLElement): void {
@@ -24,18 +25,24 @@ export function mount(el: HTMLElement): void {
       c.fillRect(left, y(share), right - left, 1);
       label(c, `${share * 100}%`, left - 7, y(share), { align: "right", color: C.inkSoft });
     }
-    c.beginPath();
-    for (let n = 0; n <= 1000; n += 5) c.lineTo(x(n), y(survival(n)));
-    c.lineWidth = 2.5;
-    c.strokeStyle = C.ok;
-    c.stroke();
-    c.lineTo(right, bottom);
-    c.lineTo(left, bottom);
-    const wash = c.createLinearGradient(0, top, 0, bottom);
-    wash.addColorStop(0, C.ok + "55");
-    wash.addColorStop(1, C.ok + "08");
-    c.fillStyle = wash;
-    c.fill();
+    const curve = new Path2D();
+    for (let n = 0; n <= 1000; n += 5) curve.lineTo(x(n), y(survival(n)));
+    const area = new Path2D(curve);
+    area.lineTo(right, bottom);
+    area.lineTo(left, bottom);
+    area.closePath();
+    c.save();
+    c.clip(area);
+    fill(c, area, wash(C.ok, PEN.ground));
+    const dx = right - left, dy = bottom - top;
+    bloom(c, x(175), y(0.77), dx * 0.45, dy * 0.38, C.ok, 0.29, 21);
+    bloom(c, x(725), y(0.46), dx * 0.54, dy * 0.24, C.ok, 0.24, 53);
+    bloom(c, x(420), bottom, dx * 0.79, dy * 0.31, C.paper, 0.68, 84);
+    grain(c, area, 0.38);
+    c.restore();
+    const ink = mix(C.ok, C.ink, 0.29);
+    line(c, curve, ink, PEN.emphasis);
+    line(c, `M${left} ${bottom}H${right}`, C.inkSoft, 0.85);
     for (const n of [100, 700, 1000]) {
       const px = x(n), py = y(survival(n));
       c.strokeStyle = C.ok;
