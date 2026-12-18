@@ -40,8 +40,7 @@ ${bet(
       title: "A message that expires",
       html: `
 <p>Back to episode 4. When your cell makes a ${PROTEIN()}, it doesn't work from the DNA directly. It first makes a working copy, called ${MRNA()}; a ${RIBOSOME()} reads the copy word by word and assembles the ${PROTEIN()}. The copy is soon broken down, while the original stays locked in the nucleus.</p>
-<p>An mRNA vaccine slips a few of these copies into cells. They carry the recipe for just one thing: the ${SPIKE()} on the surface of the coronavirus. Press Play to see the next ten days inside one cell.</p>
-${sim("mrna", "A schematic animation, with time squeezed. A real dose holds huge numbers of these little bubbles, which reach many cells at the injection site and in nearby lymph nodes.")}
+<p>An mRNA vaccine slips a few of these copies into cells. They carry the recipe for just one thing: the ${SPIKE()} on the surface of the coronavirus.</p>
 ${bet(
   "lifetime",
   "Once injected, how long does the mRNA stay in the body?",
@@ -51,7 +50,9 @@ ${bet(
     { label: "For good: it gets written into your DNA", reply: "That's the most common worry, and it deserves a proper answer." },
   ],
   `<p>Days to weeks. mRNA is a delicate molecule, and cells are full of enzymes whose job is to break it down: exactly what you'd expect of the working copy in episode 4. Most of it is gone within days; one study still found small traces in lymph nodes a month or two later, which is where the immune system does its learning.</p>
-<p>Nor does it get written into your DNA. To change DNA, it would have to get into the nucleus and be copied back into DNA by an enzyme that turns RNA into DNA. Vaccine mRNA stays outside the nucleus and is broken down once read. It is a sticky note, not a renovation.</p>`,
+<p>Nor does it get written into your DNA. To change DNA, it would have to get into the nucleus and be copied back into DNA by an enzyme that turns RNA into DNA. Vaccine mRNA stays outside the nucleus and is broken down once read. It is a sticky note, not a renovation.</p>
+<p>Press Play to see the next ten days inside one cell.</p>
+${sim("mrna", "A schematic animation, with time squeezed. A real dose holds huge numbers of these little bubbles, which reach many cells at the injection site and in nearby lymph nodes.")}`,
 )}
 <p>For the note to work, it has to clear three hurdles, and each one uses a rule from an earlier episode.</p>
 <ul>
