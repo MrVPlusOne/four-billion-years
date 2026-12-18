@@ -164,6 +164,7 @@ ${story(
 <p>Here’s the trick. A fixed part beside the rotor has two separate channels. At the entry, open to the crowded outside, a slot soon picks up a proton. At the exit, open to the sparser inside, it lets go and rarely picks up another. Which way can it turn now?</p>
 ${sim("turbine", "Looking down on the rotor, with the two channels drawn out to the side. Follow the slot circled in black as it carries an orange proton.")}
 <p>Try “Equal sides”. The rotor still jiggles, but now it’s just as likely to step back as forward. The difference across the wall is what keeps it turning one way.</p>
+<p>But how does a turn squeeze out ${ATP()}? Next episode opens up the turbine’s head to see.</p>
 <p>The ${ATP()} you make in a day adds up to about your own body weight. Yet at any moment your body holds only a few tens to a few hundred grams of ${ATP()}: it is spent within minutes of being made.</p>
 <p>Every breath you take is to keep these dams full. Next episode: <strong>why you breathe</strong>.</p>`,
   },
