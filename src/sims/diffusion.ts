@@ -4,7 +4,8 @@
 
 import { C, animate, button, circle, fmtDuration, fmtLength, label, legend, playButton, randn, readout, row, segmented, slider, stage } from "./lib";
 import { Landmark, ruler } from "./landmark-ruler";
-import { bead } from "./molecular-art";
+import { disc } from "./illustration";
+import { pondWater } from "./pond-art";
 import { tr } from "../i18n";
 
 export function mount(el: HTMLElement, opts: DOMStringMap): void {
@@ -19,8 +20,9 @@ function mountWalk(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.53, 400, draw, 0.9);
   const ctl = row(host);
-  const walker = bead(C.membrane);
-  const marcher = bead(C.selfish);
+  const water = pondWater();
+  const walker = disc(C.membrane);
+  const marcher = disc(C.selfish);
   const xs = new Float64Array(WALKERS);
   const ys = new Float64Array(WALKERS);
   const D = 30;
@@ -40,8 +42,8 @@ function mountWalk(el: HTMLElement): void {
   button(ctl, tr("↺ 重新放出", "↺ Release again"), reset);
   const out = readout(host);
   const key = [
-    { color: C.membrane, label: tr("乱走的分子", "Random walk") },
-    { color: C.selfish, label: tr("匀速直走", "Steady march") },
+    { color: C.membrane, stamp: walker, label: tr("乱走的分子", "Random walk") },
+    { color: C.selfish, stamp: marcher, label: tr("匀速直走", "Steady march") },
   ];
 
   function draw() {
@@ -52,14 +54,14 @@ function mountWalk(el: HTMLElement): void {
     const cy = h / 2;
     // Pull back continuously so both measurements stay visible on the same scale.
     const u = Math.min((cx - 16) / Math.max(20, rms), (cy - 40) / Math.max(20, rms), (w - cx - 18) / Math.hypot(38, straight));
-    ctx.fillStyle = C.water;
-    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(water, 0, 0, w, h);
+    ctx.lineCap = "round";
     ctx.save();
     ctx.beginPath();
     ctx.rect(10, 34, w - 20, h - 70);
     ctx.clip();
     ctx.globalAlpha = 0.7;
-    for (let i = 0; i < WALKERS; i++) walker(ctx, cx + xs[i] * u, cy + ys[i] * u, 4.6);
+    for (let i = 0; i < WALKERS; i++) ctx.drawImage(walker, cx + xs[i] * u - 2.3, cy + ys[i] * u - 2.3, 4.6, 4.6);
     ctx.restore();
     circle(ctx, cx, cy, rms * u);
     ctx.setLineDash([4, 4]);
@@ -67,12 +69,14 @@ function mountWalk(el: HTMLElement): void {
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.setLineDash([]);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(cx, cy - 2.3, straight * u, 4.6);
     ctx.fillStyle = C.selfish;
-    ctx.fillRect(cx, cy - 1.5, straight * u, 3);
+    ctx.fillRect(cx, cy - 1.25, straight * u, 2.5);
     circle(ctx, cx + straight * u, cy, 7);
     ctx.fillStyle = C.card;
     ctx.fill();
-    marcher(ctx, cx + straight * u, cy, 13);
+    ctx.drawImage(marcher, cx + straight * u - 6.5, cy - 6.5, 13, 13);
     circle(ctx, cx, cy, 3);
     ctx.fillStyle = C.ink;
     ctx.fill();

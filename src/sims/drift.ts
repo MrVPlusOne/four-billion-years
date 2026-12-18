@@ -1,6 +1,7 @@
 // The same pond replayed ten times. Keep the ten end states separate even
 // when several histories meet the same boundary.
-import { C, animate, binomial, button, circle, label, lineChart, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { C, PEN, animate, binomial, button, circle, label, lineChart, mix, readout, reducedMotion, row, segmented, stage, wash } from "./lib";
+import { hatch, plate } from "./illustration";
 import { tr } from "../i18n";
 
 const RUNS = 10;
@@ -10,6 +11,17 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.49, 380, draw, 0.88);
+  const grey = plate(36, 36, c => {
+    const pond = new Path2D(), cuts = new Path2D();
+    pond.arc(18, 18, 18, 0, 2 * Math.PI);
+    c.fillStyle = mix(C.dead, C.paper, 0.27);
+    c.fill(pond);
+    for (let y = -20; y < 42; y += PEN.hatchGap) {
+      cuts.moveTo(0, y + 20);
+      cuts.lineTo(36, y);
+    }
+    hatch(c, pond, cuts, wash(C.inkSoft, 0.56));
+  });
   const ctl = row(host);
   let N = 20;
   let adv = 0;
@@ -70,8 +82,7 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr(`第 ${k} 代`, `Generation ${k}`), w - 14, 17, { align: "right", weight: 600, halo: false });
     ctx.fillStyle = C.water;
     ctx.fillRect(r.x, r.y, r.w, r.h / 2);
-    ctx.fillStyle = C.paper;
-    ctx.fillRect(r.x, r.y + r.h / 2, r.w, r.h / 2);
+
     const lines = runs.map((f) => ({ data: f.subarray(0, k + 1), color: C.membrane, width: 1.6, alpha: focus < 0 ? 0.6 : 0.18 }));
     if (focus >= 0) lines.push({ data: lines[focus].data, color: C.membrane, width: 3, alpha: 1 });
     lineChart(ctx, r, lines, {
@@ -94,9 +105,7 @@ export function mount(el: HTMLElement): void {
       ctx.fill();
       const x = w / 2 + (i - 4.5) * gap;
       const y = h - 30;
-      ctx.fillStyle = C.dead;
-      circle(ctx, x, y, radius);
-      ctx.fill();
+      ctx.drawImage(grey, x - radius, y - radius, 2 * radius, 2 * radius);
       if (p > 0) {
         ctx.fillStyle = C.membrane;
         ctx.beginPath();
@@ -104,10 +113,16 @@ export function mount(el: HTMLElement): void {
         ctx.arc(x, y, radius, -Math.PI / 2, Math.PI * (2 * p - 0.5));
         ctx.fill();
       }
-      circle(ctx, x, y, radius + 1.5);
-      ctx.strokeStyle = focus === i ? C.ink : C.line;
-      ctx.lineWidth = focus === i ? 2 : 1;
+      circle(ctx, x, y, radius);
+      ctx.strokeStyle = C.inkSoft;
+      ctx.lineWidth = 1;
       ctx.stroke();
+      if (focus === i) {
+        circle(ctx, x, y, radius + 2.1);
+        ctx.strokeStyle = C.ink;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
       ctx.globalAlpha = 1;
     });
     const summary = focus >= 0

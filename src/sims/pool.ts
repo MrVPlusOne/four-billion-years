@@ -3,7 +3,8 @@
 
 import { C, animate, arrow, circle, label, mix, playButton, randn, readout, row, segmented, stage, button } from "./lib";
 import { populationHistory } from "./population-history";
-import { sprite, wash } from "./molecular-art";
+import { disc } from "./illustration";
+import { pondWater } from "./pond-art";
 import { tr } from "../i18n";
 
 const COLS = 24;
@@ -39,19 +40,10 @@ export function mount(el: HTMLElement): void {
   const out = readout(host);
 
   const rates = new Float64Array(N);
-  // Keep the continuous copying rates in the model. Only the artwork is
-  // quantized, so the whole pond can share a small set of shaded beads.
-  const swatches = Array.from({ length: 49 }, (_, i) => sprite(52, (ctx) => {
-    ctx.fillStyle = color(i < 8 ? 0.2 + i / 10 : MAX_RATE ** ((i - 8) / 40));
-    circle(ctx, 0, 0, 48);
-    ctx.fill();
-    const lens = ctx.createRadialGradient(-16, -21, 0, -4, -6, 54);
-    lens.addColorStop(0, wash(C.card, 0.73));
-    lens.addColorStop(0.64, wash(C.card, 0.0));
-    lens.addColorStop(1, wash(C.ink, 0.4));
-    ctx.fillStyle = lens;
-    ctx.fill();
-  }));
+  // Only the print palette is quantized. The simulation keeps continuous rates.
+  const swatches = Array.from({ length: 49 }, (_, i) => disc(color(i < 8 ? 0.2 + i / 10 : MAX_RATE ** ((i - 8) / 40))));
+  const legendInks = [1, 4, 30].map(v => ({ v, stamp: disc(color(v)) }));
+  const water = pondWater();
   const inks = new Uint8Array(N);
   let carry = 0;
   let lastGen = -1;
@@ -108,14 +100,16 @@ export function mount(el: HTMLElement): void {
     const gy = 36;
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = C.water;
-    ctx.fillRect(0, 0, w, gy + cell * ROWS + 8);
+    ctx.drawImage(water, 0, 0, w, gy + cell * ROWS + 8);
     label(ctx, tr("复制速度", "Copy speed"), 12, 17, { weight: 600, halo: false });
-    for (const [i, v] of [1, 4, 30].entries()) {
+    for (const [i, { v, stamp }] of legendInks.entries()) {
       const x = w - 163 + i * 54;
-      circle(ctx, x, 17, 5);
-      ctx.fillStyle = color(v);
-      ctx.fill();
+      ctx.drawImage(stamp, x - 5.5, 11.5, 11, 11);
+      if (v >= 4) {
+        ctx.fillStyle = C.card;
+        circle(ctx, x, 17, 1.6);
+        ctx.fill();
+      }
       label(ctx, `${v}×`, x + 9, 17, { halo: false });
     }
     let best = 0;
@@ -124,7 +118,7 @@ export function mount(el: HTMLElement): void {
       const cy = gy + (Math.floor(i / COLS) + 0.5) * cell;
       const age = clock - born[i];
       const radius = cell * 0.39 * (1 - 0.25 * Math.max(0, 1 - age / 0.15));
-      swatches[inks[i]](ctx, cx, cy, 2.12 * radius);
+      ctx.drawImage(swatches[inks[i]], cx - 1.06 * radius, cy - 1.06 * radius, 2.12 * radius, 2.12 * radius);
       // A second mark for the fastest copies, readable without the hue.
       if (rates[i] >= 4) {
         ctx.fillStyle = C.card;

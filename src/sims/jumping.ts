@@ -4,8 +4,8 @@
 // the cell's defences silence more of them the more there are, so the burst
 // burns out and leaves the genome full of dead copies.
 
-import { C, animate, button, easeInOut, label, legend, playButton, readout, row, stage } from "./lib";
-import { wash } from "./molecular-art";
+import { C, animate, button, easeInOut, label, legend, mix, playButton, readout, row, stage, wash } from "./lib";
+import { dot, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
 const TE_LEN = 3;
@@ -117,10 +117,23 @@ export function mount(el: HTMLElement): void {
     broken = broken.filter((b) => b.t < 1.2);
   }
 
+  // The same printing blocks appear in the legend, the strip and the flying copy.
+  const block = (ink: string) => plate(16, 16, c => {
+    c.fillStyle = ink;
+    c.fillRect(0.8, 1.2, 14.4, 13.6);
+    c.strokeStyle = mix(ink, C.ink, 0.56);
+    c.lineWidth = 1.1;
+    c.strokeRect(0.8, 1.2, 14.4, 13.6);
+    if (ink === C.selfish) dot(c, 8, 8, 2.35, C.paper);
+    else if (ink === C.dead) line(c, "M5 11L10 4M9 12L12 8", C.inkSoft, 1.2);
+    else line(c, "M4 8H12", C.paper, 1.8);
+  });
+  const gene = block(C.membrane), activeCopy = block(C.selfish), silent = block(C.dead);
+  const thread = wash(C.inkSoft, 0.52);
   const key = [
-    { color: C.membrane, label: tr("基因", "Gene"), shape: "square" as const },
-    { color: C.selfish, label: tr("还能跳", "Active"), shape: "square" as const },
-    { color: C.dead, label: tr("已失活", "Inactive"), shape: "square" as const },
+    { color: C.membrane, label: tr("基因", "Gene"), stamp: gene },
+    { color: C.selfish, label: tr("还能跳", "Active"), stamp: activeCopy },
+    { color: C.dead, label: tr("已失活", "Inactive"), stamp: silent },
   ];
 
   function draw() {
@@ -141,12 +154,17 @@ export function mount(el: HTMLElement): void {
       const col = row % 2 ? cols - 1 - (u % cols) : u % cols;
       return [x0 + (col + 0.5) * cell, top + (row + 0.5) * cell];
     };
-    ctx.strokeStyle = C.machine;
-    ctx.lineWidth = 1.35;
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.strokeStyle = thread;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
+    for (let j = 0; j < rows; j++) {
+      ctx.moveTo(...at(j * cols));
+      ctx.lineTo(...at(Math.min(n, (j + 1) * cols) - 1));
+    }
     for (let j = 1; j < rows; j++) {
-      const x = j % 2 ? x0 + cols * cell - 1 : x0 + 1;
-      const bend = (j % 2 ? 1 : -1) * cell * 0.76;
+      const x = j % 2 ? x0 + (cols - 0.5) * cell : x0 + 0.5 * cell;
+      const bend = (j % 2 ? 1 : -1) * cell * 1.4;
       const y = top + j * cell;
       ctx.moveTo(x, y - cell / 2);
       ctx.bezierCurveTo(x + bend, y - cell / 2, x + bend, y + cell / 2, x, y + cell / 2);
@@ -155,25 +173,12 @@ export function mount(el: HTMLElement): void {
     let u = 0;
     for (const g of segs) {
       const fresh = clock - g.born < 0.8;
-      ctx.fillStyle = g.kind === "gene" ? C.membrane : g.kind === "dna" ? C.line : g.active ? C.selfish : C.dead;
+      const mark = g.kind === "gene" ? gene : g.active ? activeCopy : silent;
+      ctx.fillStyle = C.line;
       for (let k = 0; k < g.len; k++, u++) {
         const [x, y] = at(u);
-        ctx.fillRect(x - cell / 2 + 0.4, y - cell * 0.43, cell - 0.8, cell * 0.86);
-        if (g.kind === "te" && !g.active) {
-          ctx.fillStyle = wash(C.ink, 0.26);
-          ctx.fillRect(x - 0.5, y - cell * 0.22, 1, cell * 0.44);
-          ctx.fillStyle = C.dead;
-        }
-        if (g.kind === "gene") {
-          ctx.fillStyle = wash(C.card, 0.4);
-          ctx.fillRect(x - cell * 0.29, y - cell * 0.28, cell * 0.58, cell * 0.13);
-          ctx.fillStyle = C.membrane;
-        }
-        if (g.active) {
-          ctx.fillStyle = C.card;
-          ctx.fillRect(x - 1, y - 1, 2, 2);
-          ctx.fillStyle = C.selfish;
-        }
+        if (g.kind === "dna") ctx.fillRect(x - cell * 0.41, y - cell * 0.32, cell * 0.82, cell * 0.64);
+        else ctx.drawImage(mark, x - cell / 2, y - cell / 2, cell, cell);
         if (fresh) {
           ctx.strokeStyle = C.inkSoft;
           ctx.lineWidth = 2;
@@ -190,17 +195,20 @@ export function mount(el: HTMLElement): void {
       const t = easeInOut(j.t);
       const x = Math.max(12 + cell * 1.5, Math.min(w - 12 - cell * 1.5, ax + (bx - ax) * t));
       const y = ay * (1 - t) ** 2 + 2 * midY * t * (1 - t) + by * t ** 2;
-      ctx.strokeStyle = C.inkSoft;
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = C.paper;
+      ctx.lineWidth = 3.8;
       ctx.beginPath();
       ctx.moveTo(ax, ay);
       ctx.quadraticCurveTo((ax + bx) / 2, midY, bx, by);
       ctx.stroke();
+      ctx.strokeStyle = C.inkSoft;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 4]);
+      ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = j.active ? C.selfish : C.dead;
-      // Keep the three copied units distinct, both in flight and on landing.
-      for (let k = -1; k <= 1; k++) ctx.fillRect(x + (k - 0.5) * cell, y - cell / 2, cell - 1, cell);
+      ctx.fillStyle = C.paper;
+      ctx.fillRect(x - 1.5 * cell, y - cell / 2, 3 * cell, cell);
+      for (let k = -1; k <= 1; k++) ctx.drawImage(j.active ? activeCopy : silent, x + (k - 0.5) * cell, y - cell / 2, cell, cell);
       ctx.strokeRect(x - cell * 1.5, y - cell / 2, cell * 3, cell);
     }
     // Copies that landed in a gene: a red cross where the gene would have broken.
