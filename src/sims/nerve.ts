@@ -1,23 +1,97 @@
 // Keep the anatomy in one coordinate system. Resizing the browser must not
 // change the illustrated ratio between the recurrent and direct routes.
-import { C, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, row, slider, stage } from "./lib";
-import { wash } from "./molecular-art";
+import { C, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, row, slider, stage, wash } from "./lib";
+import { bloom, brushRandom, fill, grain, hatch, line, plate } from "./illustration";
 import { tr } from "../i18n";
+
+const brown = mix(mix(C.energy, C.selfish, 0.38), C.ink, 0.47);
+const ochre = mix(C.energy, C.paper, 0.56);
+const blue = mix(C.membrane, C.machine, 0.45);
+
+// The cutaway stays pale from the brain to the vessel. Its two sides carry
+// different marks, fixed to the head and shoulder as the neck lengthens.
+function coatImage() {
+  return plate(160, 330, c => {
+    const rng = brushRandom(115);
+    const skin = new Path2D();
+    skin.rect(0, 0, 160, 330);
+    fill(c, skin, ochre);
+    const spots = new Path2D();
+    for (let row = -1; row < 15; row++) {
+      for (let col = 0; col < 8; col++) {
+        const x = col * 24 + (row % 2) * 12, y = row * 21;
+        for (let i = 0; i < 6; i++) {
+          const a = Math.PI * (i + 0.5) / 3;
+          const r = 8.9 + 4.8 * rng();
+          const u = x + r * Math.cos(a), v = y + r * Math.sin(a);
+          if (!i) spots.moveTo(u, v);
+          else spots.lineTo(u, v);
+        }
+        spots.closePath();
+      }
+    }
+    fill(c, spots, brown);
+    bloom(c, 90, 176, 44, 164, C.energy, 0.33, 22);
+    bloom(c, 124, 321, 74, 52, C.ink, 0.28, 71);
+    grain(c, skin, 0.86);
+  });
+}
+
+function shoulder() {
+  return plate(216, 115, c => {
+    const skin = new Path2D();
+    skin.rect(0, 0, 216, 115);
+    bloom(c, 64, 41, 60, 58, blue, 0.42, 13);
+    bloom(c, 100, 49, 57, 32, C.membrane, 0.26, 57);
+    bloom(c, 83, 88, 100, 23, C.water, 0.72, 57);
+    c.globalCompositeOperation = "source-atop";
+    grain(c, skin, 0.68);
+    c.globalCompositeOperation = "source-over";
+    const scales = new Path2D();
+    for (let j = 0; j < 6; j++) {
+      for (let i = 0; i < 10 - j; i++) {
+        const x = 29 + i * 10 + (j % 2) * 5, y = 34 + j * 9 + 4 * Math.cos(i * 0.47);
+        scales.moveTo(x, y - 4.5);
+        scales.quadraticCurveTo(x - 7, y, x, y + 4.5);
+      }
+    }
+    line(c, scales, wash(C.ink, 0.6), 0.72);
+  });
+}
+
+function heartImage() {
+  return plate(56, 46, c => {
+    const heart = new Path2D("M28 8C19 2 9 7 5 15C-1 28 20 40 36 40Q43 39 48 25C55 7 42 3 35 8Q32 5 28 8Z");
+    fill(c, heart, mix(C.selfish, C.paper, 0.28));
+    c.save();
+    c.clip(heart);
+    bloom(c, 24, 16, 35, 21, C.selfish, 0.83, 32);
+    bloom(c, 37, 34, 24, 16, C.ink, 0.4, 13);
+    grain(c, heart, 0.58);
+    const cuts = new Path2D();
+    for (let i = 0; i < 7; i++) {
+      cuts.moveTo(1 + i * 4, 13);
+      cuts.quadraticCurveTo(5 + i * 4, 27, 23 + i * 3, 36);
+    }
+    hatch(c, heart, cuts, wash(C.paper, 0.72));
+    c.restore();
+    line(c, heart, mix(C.selfish, C.ink, 0.46));
+  });
+}
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.78, 500, draw, 1.33);
-  // These gradients are in anatomical coordinates, before the screen fit.
-  const coat = s.ctx.createLinearGradient(109, 0, 200, 0);
-  coat.addColorStop(0, mix(C.energy, C.ink, 0.2));
-  coat.addColorStop(0.36, mix(C.energy, C.paper, 0.43));
-  coat.addColorStop(0.63, mix(C.energy, C.paper, 0.77));
-  coat.addColorStop(1, C.paper);
-  const heart = s.ctx.createLinearGradient(138, 0, 186, 0);
-  heart.addColorStop(0, mix(C.selfish, C.paper, 0.43));
-  heart.addColorStop(0.7, C.selfish);
-  heart.addColorStop(1, mix(C.selfish, C.ink, 0.28));
+  const coat = coatImage(), flank = shoulder(), heart = heartImage();
+  const face = plate(150, 85, c => {
+    const area = new Path2D();
+    area.rect(0, 0, 150, 85);
+    bloom(c, 61, 31, 55, 23, C.energy, 0.44, 92);
+    bloom(c, 114, 68, 34, 25, brown, 0.44, 12);
+    bloom(c, 77, 39, 13, 10, C.paper, 0.9, 32);
+    grain(c, area, 0.57);
+  });
   const ctl = row(host);
   ctl.style.columnGap = "5px";
   let t = 0;
@@ -48,9 +122,10 @@ export function mount(el: HTMLElement): void {
     const scale = Math.min((h - 46) / 400, w / 335);
     const ox = w / 2 - 168 * scale;
     const oy = 38 + (h - 42 - (vy + 72) * scale) / 2;
+    const fish = Math.max(0, 1 - t * 4);
     const giraffe = easeInOut((t - 0.42) / 0.5);
     const skin = mix(C.water, C.energy, 0.06 + giraffe * 0.15);
-    const edge = mix(C.machine, C.energy, giraffe * 0.5);
+    const edge = mix(C.inkSoft, brown, giraffe);
     const ln = Math.min(140, w * 0.42);
     ctx.lineCap = ctx.lineJoin = "round";
     ctx.lineWidth = 3;
@@ -68,7 +143,7 @@ export function mount(el: HTMLElement): void {
     ctx.save();
     ctx.translate(ox, oy);
     ctx.scale(scale, scale);
-    const shape = (d: string, fill: string | CanvasGradient, stroke = edge) => {
+    const shape = (d: string, fill: string, stroke = edge) => {
       const path = new Path2D(d);
       ctx.fillStyle = fill;
       ctx.fill(path);
@@ -77,25 +152,38 @@ export function mount(el: HTMLElement): void {
       ctx.stroke(path);
     };
     // A cutaway, with the back on the left and the throat on the right.
-    if (t < 0.25) {
-      ctx.globalAlpha = 1 - t * 4;
-      shape(`M49 ${vy + 20} Q23 ${vy + 21} 12 ${vy - 10} Q7 ${vy + 18} 15 ${vy + 28} Q7 ${vy + 41} 12 ${vy + 70} L48 ${vy + 48}Z`, skin);
-      shape(`M73 ${vy - 2}l-4 -26q28 2 48 22Z`, skin);
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 5; i++) {
-        ctx.beginPath();
-        ctx.moveTo(49, vy + 30);
-        ctx.lineTo(16, vy - 4 + i * 17);
-        ctx.stroke();
+    if (fish) {
+      ctx.globalAlpha = fish;
+      ctx.save();
+      ctx.translate(0, vy);
+      const fins = new Path2D("M55 18Q25 12 10 -12Q6 4 17 30Q6 45 10 69Q37 49 50 46Z M73 1L64 -29Q92 -31 118 -6Z");
+      fill(ctx, fins, mix(C.water, blue, 0.41));
+      line(ctx, fins, edge);
+      const rays = new Path2D();
+      for (let i = 0; i < 15; i++) {
+        rays.moveTo(49, 28 + (i - 7));
+        rays.lineTo(6, -14 + i * 6.3);
+        rays.moveTo(88 + i * 2.4, -2);
+        rays.lineTo(54 + i * 3.6, -36);
       }
+      hatch(ctx, fins, rays, blue);
+      ctx.restore();
       ctx.globalAlpha = 1;
     }
-    const body = `M136 72 L${127 - t * 8} ${vy - 28} Q118 ${vy - 18} 90 ${vy - 11}
+    const back = 125 - t * 16 - fish * 24;
+    const base = 127 - t * 24 - fish * 28;
+    const body = `M133 72 Q${back} ${(vy + 38) / 2} ${base} ${vy - 28} Q${105 - 7 * fish} ${vy - 18} 90 ${vy - 11}
       Q30 ${vy - 1} 29 ${vy + 56} Q97 ${vy + 74} 176 ${vy + 64}
       Q213 ${vy + 57} 202 ${vy + 18} L195 98Z`;
     shape(body, skin);
     ctx.save();
     ctx.clip(new Path2D(body));
+    ctx.globalAlpha = 1 - giraffe;
+    ctx.drawImage(flank, 0, vy - 38, 216, 115);
+    ctx.globalAlpha = giraffe;
+    // Clip the pattern at the cut, never across the route the reader follows.
+    ctx.drawImage(coat, -19, 70, 154, 330);
+    ctx.globalAlpha = 1;
     // Contour hatching at the shoulder and neck, outside the nerve path.
     ctx.strokeStyle = wash(C.inkSoft, 0.26);
     ctx.lineWidth = 0.85;
@@ -112,56 +200,38 @@ export function mount(el: HTMLElement): void {
     ctx.restore();
     if (giraffe > 0) {
       ctx.globalAlpha = giraffe;
-      // Keep both paths legible through the unpatterned cutaway.
-      ctx.save();
-      ctx.clip(new Path2D(body));
-      ctx.fillStyle = coat;
-      ctx.fillRect(23, 70, 116, vy);
-      ctx.fillStyle = mix(C.energy, C.ink, 0.5);
-      const patch = new Path2D("M0-8L-6-13L-16-9L-15 5L-6 10L0 6Z");
-      for (let row = 0; row < 12; row++) {
-        const y = 92 + row * 24;
-        ctx.save();
-        ctx.translate(141 - row * 0.54, y);
-        ctx.scale(1, row % 2 ? -1 : 1);
-        ctx.fill(patch);
-        ctx.restore();
+      // A short mane follows the same quadratic as the back of the neck.
+      ctx.beginPath();
+      for (let i = 0; i < 73; i++) {
+        const a = i / 73, b = 1 - a;
+        const x = 133 * b * b + 2 * back * a * b + base * a * a;
+        const y = 72 * b * b + (vy + 38) * a * b + (vy - 28) * a * a;
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - 6 - 1.5 * Math.sin(i * 1.42), y - 4.2);
       }
-      for (let i = 0; i < 4; i++) {
-        ctx.save();
-        ctx.translate(43 + i * 19, vy + 6 + (i % 2) * 8);
-        ctx.fill(new Path2D("M-8-22L6-20L8-1L2 9L-9 5Z M-6 12L5 16L10 33L-5 40L-9 22Z M-8 46L8 38L9 65L-5 68Z"));
-        ctx.restore();
-      }
-      ctx.restore();
-      shape("M151 49L146 18Q140 8 149 7Q157 7 154 17L162 47Z", coat);
-      shape("M175 46L181 14Q178 5 186 6Q195 8 189 17L185 46Z", coat);
-      shape("M143 51Q115 12 94 32Q108 60 143 58Z", coat);
-      shape("M189 49Q214 19 233 36Q214 55 189 56Z", skin);
-      ctx.lineWidth = 2;
-      ctx.stroke(new Path2D("M136 51Q115 34 105 36M194 50Q212 36 223 38"));
+      ctx.strokeStyle = brown;
+      ctx.lineWidth = 1.45;
+      ctx.stroke();
+      shape("M151 49L146 18Q139 9 148 6Q156 4 155 16L162 47Z", ochre);
+      shape("M175 46L181 14Q178 5 186 6Q196 8 189 17L185 46Z", ochre);
+      shape("M143 51Q124 16 91 26Q101 57 143 58Z", ochre);
+      shape("M189 49Q207 21 235 32Q224 54 189 56Z", ochre);
+      fill(ctx, "M139 51Q109 29 101 32Q110 51 139 51M195 50Q212 33 227 37Q219 46 195 50", brown);
+      fill(ctx, "M146 17Q139 9 148 6Q156 4 155 16Z M181 14Q178 5 186 6Q196 8 189 17Z", brown);
+      line(ctx, "M150 19L154 38M185 17L181 38M128 52Q112 48 105 41M201 49L221 40", wash(C.ink, 0.57), 0.85);
       ctx.globalAlpha = 1;
     }
-    // Scale rows behind the gill arches fade with the paired fins.
-    if (t < 0.25) {
-      ctx.save();
-      ctx.clip(new Path2D(body));
-      ctx.strokeStyle = C.machine;
-      ctx.lineWidth = 0.85;
-      ctx.globalAlpha = 0.58 * (1 - t * 4);
-      ctx.beginPath();
-      for (let i = 0; i < 26; i++) {
-        const x = 30 + (i % 9) * 10 + (i > 8 && i < 18 ? 5 : 0);
-        const y = vy + 3 + Math.floor(i / 9) * 10;
-        ctx.moveTo(x + 4, y - 5);
-        ctx.quadraticCurveTo(x - 3, y, x + 4, y + 5);
-      }
-      ctx.stroke();
-      ctx.restore();
-    }
-    const nose = 222 + 30 * giraffe;
-    shape(`M134 88 C103 52 146 29 178 39 Q201 40 208 61
-      L${nose} 84 Q${nose + 5} 106 ${nose - 12} 106 L199 102 Q183 121 153 100`, skin);
+    const nose = 222 + 34 * giraffe + 6 * fish;
+    const skull = new Path2D(`M134 88C105 51 143 33 178 39Q202 39 209 61
+      Q${nose - 13} ${76 - fish * 10} ${nose - 6} 80Q${nose + 7} 83 ${nose} 96Q${nose - 2} 108 ${nose - 14} 105
+      L204 ${100 + fish * 6}Q181 114 157 99`);
+    fill(ctx, skull, skin);
+    ctx.save();
+    ctx.clip(skull);
+    ctx.globalAlpha = 0.22 + 0.78 * giraffe;
+    ctx.drawImage(face, 117, 31, 150, 85);
+    ctx.restore();
+    line(ctx, skull, edge);
     ctx.strokeStyle = wash(C.inkSoft, 0.51);
     ctx.lineWidth = 1.1;
     ctx.stroke(new Path2D("M187 61Q193 53 201 60 M186 66Q190 74 196 72 M182 91Q190 98 202 98"));
@@ -176,8 +246,14 @@ export function mount(el: HTMLElement): void {
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
+    circle(ctx, 195, 65, 5.3 + fish);
+    ctx.fillStyle = ochre;
+    ctx.fill();
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = edge;
+    ctx.stroke();
     ctx.fillStyle = C.ink;
-    circle(ctx, 195, 65, 4.2);
+    circle(ctx, 195, 65, 3.7 + 0.5 * fish);
     ctx.fill();
     ctx.fillStyle = C.card;
     circle(ctx, 194, 63.5, 1.5);
@@ -189,8 +265,8 @@ export function mount(el: HTMLElement): void {
     ctx.moveTo(nose - 1, 98);
     ctx.quadraticCurveTo(nose - 9, 101, nose - 19, 97);
     ctx.stroke();
-    if (t < 0.25) {
-      ctx.globalAlpha = 1 - t * 4;
+    if (fish) {
+      ctx.globalAlpha = fish;
       for (let i = 0; i < 3; i++) {
         ctx.beginPath();
         ctx.arc(171 + 6 * i, 133, 15, -0.85, 0.85);
@@ -202,15 +278,7 @@ export function mount(el: HTMLElement): void {
     ctx.lineWidth = 1;
     ctx.stroke(new Path2D("M147 53Q152 56 148 61T152 70 M158 52Q155 60 161 59T168 69 M138 60Q143 57 144 65 M165 55Q162 60 171 63"));
     shape("M181 102L195 104L193 120L184 120Z", C.card, C.machine);
-    shape(`M160 ${vy + 39}q-19 -26 -29 -6t28 31q18 -6 18 -27q-3 -10 -17 2Z`, heart, C.selfish);
-    ctx.lineWidth = 1.4;
-    ctx.strokeStyle = wash(C.paper, 0.61);
-    ctx.beginPath();
-    for (let i = 0; i < 5; i++) {
-      ctx.moveTo(136 + i * 4, vy + 37);
-      ctx.quadraticCurveTo(136 + i * 4, vy + 47, 148 + i * 3, vy + 53);
-    }
-    ctx.stroke();
+    ctx.drawImage(heart, 126, vy + 23, 56, 46);
     ctx.strokeStyle = C.selfish;
     ctx.lineWidth = 8;
     ctx.beginPath();
@@ -247,8 +315,8 @@ export function mount(el: HTMLElement): void {
       const ax = ox + x * scale;
       const ay = oy + y * scale;
       const end = ox + (right ? 212 : 102) * scale;
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = C.machine;
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = C.inkSoft;
       ctx.beginPath();
       ctx.moveTo(ax, ay);
       ctx.lineTo(end, ay);

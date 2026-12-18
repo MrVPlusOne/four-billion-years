@@ -123,7 +123,7 @@ function drawRotor(f: Figure) {
   const site = proteinSurface(46, 50, [
     [22, 24, 21, 23], [31, 26, 13, 19], [12, 17, 11, 12], [17, 37, 12, 10], [30, 10, 10, 9],
   ]);
-  const core = mix(C.paper, C.line, 0.45);
+  const core = mix(C.paper, C.oil, 0.13);
   const shade = mix(C.machine, C.ink, 0.43);
   const x = 106, y = 177, radius = 67;
   const lipX = x + radius * Math.cos(pitch / 2), offset = radius * Math.sin(pitch / 2);
@@ -132,29 +132,60 @@ function drawRotor(f: Figure) {
     channel.moveTo(lipX, y + side * offset);
     channel.quadraticCurveTo(230, y + side * offset, 230, y + side * 102);
   }
-  const wash = ctx.createRadialGradient(x, y, 80, x, y, 205);
-  wash.addColorStop(0, core); wash.addColorStop(1, C.paper);
-  // A single pair of leaflets encloses the oil. Paint this texture once.
-  const layer = document.createElement("canvas");
-  layer.width = 960; layer.height = 600;
-  const oil = layer.getContext("2d")!;
-  oil.scale(3, 3);
-  oil.translate(-10, -77);
-  oil.fillStyle = wash; oil.fillRect(10, 85, 320, 184);
-  oil.lineCap = "round";
-  oil.strokeStyle = mix(C.membrane, C.paper, 0.66);
-  oil.lineWidth = 1.6;
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 32; i++) {
-      const px = 15 + i * 10, py = y + side * (92 + Math.sin(0.5 * i));
-      for (const d of [-2, 2]) {
-        oil.beginPath(); oil.moveTo(px + d, py);
-        for (let k = 1; k <= 4; k++) oil.lineTo(px + d + Math.sin(i + k * 3), py - side * (k * 4 + Math.cos(i * 2)));
-        oil.stroke();
+  // The membrane and both bodies of water stay fixed behind the rotor.
+  const layer = plate(320, 286, c => {
+    c.translate(-10, -34);
+    const bath = new Path2D();
+    bath.roundRect(10, 34, 320, 286, 12);
+    c.clip(bath);
+    fill(c, bath, C.water);
+    bloom(c, 188, 61, 161, 40, C.membrane, 0.1, 12);
+    bloom(c, 155, 278, 181, 35, C.membrane, 0.1, 37);
+    c.save();
+    c.beginPath();
+    c.rect(10, 85, 320, 184);
+    c.clip();
+    fill(c, bath, core);
+    bloom(c, 110, 88, 186, 36, C.oil, 0.15, 46);
+    bloom(c, 195, 269, 193, 56, C.oil, 0.13, 93);
+    c.restore();
+    grain(c, bath, 0.18);
+    c.strokeStyle = mix(C.oil, C.ink, 0.28);
+    c.lineWidth = 1.3;
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 32; i++) {
+        const px = 15 + i * 10, py = y + side * (92 + Math.sin(0.5 * i));
+        for (const d of [-2, 2]) {
+          c.beginPath(); c.moveTo(px + d, py);
+          for (let k = 1; k <= 4; k++) c.lineTo(px + d + Math.sin(i + k * 3), py - side * (k * 4 + Math.cos(i * 2)));
+          c.stroke();
+        }
+        c.drawImage(lipid, px - 5, py - 5, 10, 10);
       }
-      oil.drawImage(lipid, px - 5, py - 5, 10, 10);
     }
-  }
+  });
+  const wheel = plate(168, 168, c => {
+    c.translate(84, 84);
+    const ring = new Path2D();
+    ring.arc(0, 0, 82, 0, 2 * Math.PI);
+    ring.moveTo(42, 0);
+    ring.arc(0, 0, 42, 0, 2 * Math.PI, true);
+    fill(c, ring, mix(C.machine, C.water, 0.36));
+    c.save();
+    c.clip(ring);
+    bloom(c, 16, 22, 106, 61, C.machine, 0.69, 55);
+    bloom(c, -53, -36, 61, 60, shade, 0.45, 61);
+    grain(c, ring, 0.56);
+    const cuts = new Path2D();
+    for (let i = 0; i < 96; i++) {
+      const a = i * Math.PI / 48;
+      cuts.moveTo(43 * Math.cos(a), 43 * Math.sin(a));
+      cuts.lineTo(53 * Math.cos(a + 0.06), 53 * Math.sin(a + 0.06));
+    }
+    line(c, cuts, shade, 0.75);
+    c.restore();
+    line(c, ring, shade, 1.8);
+  });
 
   function particle(px: number, py: number, size: number, charged = false) {
     ctx.drawImage(proton, px - size / 2, py - size / 2, size, size);
@@ -169,8 +200,7 @@ function drawRotor(f: Figure) {
     else f.line([[px - 5, py], [px + 5, py]], C.ink, 2.6);
   }
   function bath(equal: boolean) {
-    f.box(10, 34, 320, 286, C.water, 12);
-    ctx.drawImage(layer, 10, 77, 320, 200);
+    ctx.drawImage(layer, 10, 34, 320, 286);
     for (const side of [-1, 1]) {
       const n = equal ? 7 : side < 0 ? 14 : 2;
       const by = y + side * 119;
@@ -210,8 +240,12 @@ function drawRotor(f: Figure) {
     const rock = (0.13 * Math.sin(17 * jitter) + 0.05 * Math.sin(31 * jitter)) * Math.sin(Math.PI * jitter);
     const turn = count + easeInOut(phase - 1) + rock;
     bath(equal);
-    f.dot(x, y + 3, 82, shade); f.dot(x, y, 81, C.machine);
-    f.dot(x, y, 46, shade); f.dot(x, y, 41, C.water);
+    f.dot(x, y, 42, C.water);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-turn * pitch);
+    ctx.drawImage(wheel, -84, -84, 168, 168);
+    ctx.restore();
     for (let i = 0; i < 8; i++) {
       const angle = -(i + turn + 0.5) * pitch;
       const px = x + radius * Math.cos(angle), py = y + radius * Math.sin(angle);

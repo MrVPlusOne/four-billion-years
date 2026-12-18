@@ -1,7 +1,8 @@
 // Lipids keep their actual simulated shape, even in the hand-placed vesicle.
 // One stroke follows each chain of oily beads, with a round head at the end.
-import { C, animate, button, circle, legend, playButton, readout, row, segmented, slider, stage } from "./lib";
-import { bead } from "./molecular-art";
+import { C, PEN, animate, button, circle, legend, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
+import { disc } from "./illustration";
+import { pondWater } from "./pond-art";
 import { tr } from "../i18n";
 import { AssemblyMode, assembledFraction, makeVesicle, makeWorld, scatterMolecule, step } from "./assembly-model";
 
@@ -21,11 +22,13 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   const out = readout(host);
   let poke: { x: number; y: number; t: number } | null = null;
   let last = "";
-  const oil = bead(C.oil);
-  const head = bead(C.membrane, "open");
-  const oilKey = [{ color: C.oil, label: tr("油分子", "Oil molecules") }];
+  const water = pondWater();
+  const oil = disc(C.oil);
+  const head = disc(C.membrane, "open");
+  const outline = mix(C.oil, C.ink, 0.39);
+  const oilKey = [{ color: C.oil, stamp: oil, label: tr("油分子", "Oil molecules") }];
   const lipidKey = [
-    { color: C.membrane, label: tr("亲水的头", "Water-loving head") },
+    { color: C.membrane, stamp: head, label: tr("亲水的头", "Water-loving head") },
     { color: C.oil, label: tr("怕水的尾巴", "Oily tail"), shape: "line" as const },
   ];
   button(ctl, "↺", () => {
@@ -96,29 +99,35 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     const sc = (w - 20) / W;
     const rad = sc / 2;
     const { x, y, per } = world;
-    ctx.fillStyle = C.water;
-    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(water, 0, 0, w, h);
     legend(ctx, per === 1 ? oilKey : lipidKey, 12, 18, w - 24);
     ctx.save();
     ctx.translate(10, h - 10 - sc * H);
     if (per > 1) {
       ctx.beginPath();
       for (let m = 0; m < x.length; m += per) {
+        ctx.moveTo(x[m] * sc, y[m] * sc);
         for (let i = m + 1; i < m + per; i++) {
           // Periodic boundaries must not draw a bond across the whole scene.
-          if (Math.abs(x[i] - x[i - 1]) > 3 || Math.abs(y[i] - y[i - 1]) > 3) continue;
-          ctx.moveTo(x[i - 1] * sc, y[i - 1] * sc);
-          ctx.lineTo(x[i] * sc, y[i] * sc);
+          if (Math.abs(x[i] - x[i - 1]) > 3 || Math.abs(y[i] - y[i - 1]) > 3) ctx.moveTo(x[i] * sc, y[i] * sc);
+          else ctx.lineTo(x[i] * sc, y[i] * sc);
         }
       }
+      ctx.lineCap = ctx.lineJoin = "round";
+      // Omit the second pass when a rim would be thinner than a hairline.
+      const wide = rad * 0.18 >= PEN.hairline;
+      if (wide) {
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = rad * 1.55;
+        ctx.stroke();
+      }
       ctx.strokeStyle = C.oil;
-      ctx.lineCap = "round";
-      ctx.lineWidth = rad * 1.55;
+      ctx.lineWidth = rad * (wide ? 1.19 : 1.55);
       ctx.stroke();
     }
     const paint = per === 1 ? oil : head;
     const size = rad * (per === 1 ? 2.06 : 2.45);
-    for (let i = 0; i < x.length; i += per) paint(ctx, x[i] * sc, y[i] * sc, size);
+    for (let i = 0; i < x.length; i += per) ctx.drawImage(paint, x[i] * sc - size / 2, y[i] * sc - size / 2, size, size);
     if (poke && poke.t < 0.6) {
       ctx.strokeStyle = C.inkSoft;
       ctx.globalAlpha = 1 - poke.t / 0.6;
