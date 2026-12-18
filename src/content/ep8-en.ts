@@ -143,7 +143,7 @@ ${bet(
 ${sim("sickle", "Each square holds one child’s two copies, round for ordinary and curved for sickle. A border marks one of each, a slash marks a death, and the dashed line shows the balance predicted as you vary malaria deaths among children with two ordinary copies.")}
 <p>Drag the malaria slider. The worse the malaria, the higher the sickle ${COPY("copies")} settle; pull malaria down to zero and they dwindle generation by generation. Selection isn't looking out for anyone: it just adds up the two ways of dying and settles where the total loss is smallest. The price is that in every generation, about a quarter of the children of two carriers get two sickle copies.</p>`,
 )}
-<p>The last episode already planted this trade: the malaria parasite is the one that carries a faded chloroplast inside it. In someone with one sickle copy, an infected red cell may bend into a sickle more readily when oxygen runs low. If the body clears that cell from the blood, the parasite goes with it.</p>`,
+<p>In someone with one sickle copy, an infected red cell may bend into a sickle more readily when oxygen runs low. If the body clears that cell from the blood, the parasite goes with it. The last episode already planted this trade: the malaria parasite is the one that carries a faded chloroplast inside it.</p>`,
     },
     {
       title: "A thousand small dice",

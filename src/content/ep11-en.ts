@@ -201,7 +201,7 @@ ${sim("hebb", "Thicker lines mean stronger connections from the bell and food in
 <p>So the second time round, what has physically changed? You can point to it in each picture.</p>
 <ul>
 <li>In the lymph node, a family of B cells that recognised the intruder has multiplied and left memory cells behind.</li>
-<li>Even in silence, the blue line is thicker. The connection has grown stronger. The same signal crossing that synapse now has more effect on the next neuron.</li>
+<li>Even in silence, the blue line is thicker: that synapse now has more receptor gates, so the same signal crossing it has more effect on the next neuron.</li>
 </ul>
 <p>Episode 1 described two kinds of "why": how something works within one lifetime, and how it came about over many generations. These two machines slot a layer in between: <strong>where the genome can't write down the answer, it writes down a way of finding the answer within one lifetime.</strong></p>`,
     },
