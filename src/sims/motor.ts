@@ -1,7 +1,9 @@
 // Kinesin, slowed down. One foot stays on a binding site while the other
 // swings to the next free site. The camera follows the motor, not the cargo.
 import { C, animate, button, circle, easeInOut, label, mix, playButton, randn, readout, reducedMotion, row, segmented, stage } from "./lib";
-import { bead, protein, sprite, vesicleRim, wash } from "./molecular-art";
+import { bead, protein, vesicleRim } from "./molecular-art";
+import { bloom, fill, grain, line, plate } from "./illustration";
+import { pondWater } from "./pond-art";
 import { tr } from "../i18n";
 
 const SITE = 34; // 8 nm on the track
@@ -10,20 +12,18 @@ const FREE_D = 1.5; // sites² per second of animation
 const STALK = mix(C.machine, C.ink, 0.32);
 // Two globular tubulin subunits per 8 nm repeat, with a small docking cleft.
 function tubulin() {
-  return sprite(112, (ctx) => {
-    for (const side of [-1, 1]) {
-      const x = side * 24;
-      const light = ctx.createRadialGradient(x - 8, -22, 5, x - 8, -10, 48);
-      light.addColorStop(0, mix(C.water, C.machine, 0.18));
-      light.addColorStop(0.45, mix(C.machine, C.water, side > 0 ? 0.45 : 0.23));
-      light.addColorStop(1, mix(C.machine, C.ink, 0.44));
-      ctx.fillStyle = light;
-      ctx.strokeStyle = STALK;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.roundRect(x - 24, -44, 49, 88, [22, 16, 15, 22]);
-      ctx.fill();
-      ctx.stroke();
+  return plate(36, 18, c => {
+    const lobe = new Path2D("M1 4Q3 0 8 1C14 0 18 4 18 9Q18 17 12 17L5 17C1 17 0 12 1 4Z");
+    for (let i = 0; i < 2; i++) {
+      c.save();
+      c.translate(i * 18, 0);
+      fill(c, lobe, mix(C.water, C.machine, i ? 0.29 : 0.55));
+      c.clip(lobe);
+      bloom(c, 5, 12, 11, 6, C.machine, 0.56, i + 32);
+      grain(c, lobe, 0.46);
+      line(c, "M1 6Q3 12 10 14M1 9Q3 14 8 16M1 12L4 16", STALK, 0.65);
+      line(c, lobe, STALK, 1.8);
+      c.restore();
     }
   });
 }
@@ -36,6 +36,7 @@ export function mount(el: HTMLElement): void {
   const domain = protein(C.machine);
   const atp = bead(C.energy);
   const dimer = tubulin();
+  const water = pondWater();
   const ctl = row(host);
   let single = false;
   const play = playButton(ctl, true, () => { single = false; });
@@ -104,8 +105,7 @@ export function mount(el: HTMLElement): void {
 
   function draw() {
     const { ctx, w, h } = s;
-    ctx.fillStyle = C.water;
-    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(water, 0, 0, w, h - 91);
     ctx.lineCap = ctx.lineJoin = "round";
     const trackY = h - 160;
     const rear = w * 0.43 - SITE / 2 + steps * SITE - camera;
@@ -127,7 +127,8 @@ export function mount(el: HTMLElement): void {
     for (let j = 2; j >= 0; j--) {
       for (let k = Math.floor(-rear / SITE) - 1; k * SITE + rear < w + SITE; k++) {
         const x = rear + (k + j * 0.14) * SITE;
-        dimer(ctx, x, trackY + 8 + j * 12, SITE + 1, 18 - j * 1.5);
+        const height = 18 - j * 1.5;
+        ctx.drawImage(dimer, x - SITE / 2, trackY + 8 + j * 12 - height / 2, SITE + 1, height);
         if (!j) {
           ctx.fillStyle = STALK;
           ctx.fillRect(x - 3.5, trackY + 1, 7, 2.5);
@@ -137,8 +138,8 @@ export function mount(el: HTMLElement): void {
     ctx.restore();
     // Two coiled strands and their diverging linkers.
     for (const side of [-1, 1]) {
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = side === 1 ? STALK : C.machine;
+      ctx.lineWidth = 5.4;
+      ctx.strokeStyle = STALK;
       ctx.beginPath();
       ctx.moveTo(side === 1 ? front : movingX, (side === 1 ? trackY : movingY) - 9);
       ctx.quadraticCurveTo(hingeX + side * 11, hingeY + 25, hingeX, hingeY);
@@ -150,8 +151,8 @@ export function mount(el: HTMLElement): void {
           hingeX + (cx - hingeX) * t, hingeY + (cy + cargoR - hingeY) * t);
       }
       ctx.stroke();
-      ctx.strokeStyle = wash(C.card, 0.45);
-      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = side === 1 ? C.machine : C.water;
+      ctx.lineWidth = 2.6;
       ctx.stroke();
     }
     for (let i = 0; i < 2; i++) {
@@ -169,7 +170,7 @@ export function mount(el: HTMLElement): void {
     }
     // Cargo membrane, with folded proteins inside.
     const lag = (cargoX - steps * SITE) / SITE;
-    ctx.fillStyle = C.card;
+    ctx.fillStyle = C.water;
     circle(ctx, cx, cy, cargoR);
     ctx.fill();
     for (let i = 0; i < 7; i++) {
@@ -207,7 +208,7 @@ export function mount(el: HTMLElement): void {
   }
 
   function drawStrip(ctx: CanvasRenderingContext2D, w: number, y: number) {
-    ctx.fillStyle = C.card;
+    ctx.fillStyle = C.paper;
     ctx.fillRect(0, y, w, 91);
     const mid = w / 2;
     const range = Math.max(12, Math.ceil(Math.max(Math.abs(free), Math.abs(cargoX / SITE)) / 12) * 12);

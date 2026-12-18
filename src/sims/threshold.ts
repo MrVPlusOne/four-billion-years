@@ -1,7 +1,8 @@
 // The error threshold: a population of RNA-like strings where only the exact
 // original copies fast. Raise the error rate and the original "melts".
 
-import { C, FONT, animate, label, playButton, readout, row, slider, stage, button } from "./lib";
+import { C, FONT, animate, button, label, mix, playButton, readout, row, slider, stage, wash } from "./lib";
+import { bloom, grain, plate } from "./illustration";
 import { populationHistory } from "./population-history";
 import { tr } from "../i18n";
 
@@ -12,6 +13,18 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.62, 465, draw, 1.24);
+  const reference = plate(340, 40, c => {
+    const strip = new Path2D();
+    strip.roundRect(0, 0, 340, 40, 4);
+    c.clip(strip);
+    c.fillStyle = C.water;
+    c.fill(strip);
+    bloom(c, 88, 31, 152, 30, C.membrane, 0.12, 3);
+    bloom(c, 260, 16, 115, 19, C.membrane, 0.09, 12);
+    grain(c, strip, 0.14);
+  });
+  const box = wash(C.selfish, 0.16);
+  const changed = mix(C.selfish, C.ink, 0.34);
   const ctl = row(host);
   const play = playButton(ctl);
   button(ctl, tr("下一代", "+1 gen"), () => {
@@ -123,8 +136,7 @@ export function mount(el: HTMLElement): void {
       const first = cols * block;
       const end = Math.min(L, first + cols);
       const top = 31 + block * panel;
-      ctx.fillStyle = C.water;
-      ctx.fillRect(x, top, dx * (end - first), dy);
+      ctx.drawImage(reference, x, top, dx * (end - first), dy);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       for (let r = 0; r <= shown; r++) {
@@ -139,11 +151,14 @@ export function mount(el: HTMLElement): void {
           const c = r ? pop[k * L + i] : master[i];
           const cx = x + (i - first + 0.5) * dx;
           if (c !== master[i]) {
-            ctx.fillStyle = C.selfish;
+            ctx.fillStyle = box;
             ctx.beginPath();
             ctx.roundRect(cx - dx / 2 + 0.5, y - dy / 2 + 0.5, dx - 1, dy - 1, 3);
             ctx.fill();
-            ctx.fillStyle = C.card;
+            ctx.strokeStyle = C.selfish;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = changed;
           } else ctx.fillStyle = exact ? C.ink : C.inkSoft;
           ctx.fillText(LETTERS[c], cx, y);
         }

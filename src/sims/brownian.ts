@@ -1,8 +1,10 @@
 // Brownian motion: a large grain jiggling because invisible water molecules
 // keep hitting it. Toggle the water to see the cause.
 
-import { C, animate, button, circle, label, mix, playButton, readout, row, segmented, stage } from "./lib";
-import { bead, sprite, wash } from "./molecular-art";
+import { C, animate, button, label, mix, playButton, readout, row, segmented, stage } from "./lib";
+import { bead, sprite } from "./molecular-art";
+import { bloom, brushRandom, dot, fill, grain, hatch, line } from "./illustration";
+import { pondWater } from "./pond-art";
 import { tr } from "../i18n";
 
 const SMALL = 400;
@@ -12,29 +14,28 @@ const MASS = 60;
 function grainImage() {
   return sprite(186, (ctx) => {
     const ochre = mix(C.energy, C.ink, 0.37);
-    const skin = ctx.createRadialGradient(-19, -23, 0, -7, -8, 56);
-    skin.addColorStop(0, mix(C.energy, C.paper, 0.79));
-    skin.addColorStop(0.73, mix(C.energy, C.paper, 0.25));
-    skin.addColorStop(1, ochre);
-    ctx.fillStyle = skin;
-    circle(ctx, 0, 0, 48);
-    ctx.fill();
-    ctx.strokeStyle = ochre;
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-    for (let i = 0; i < 56; i++) {
-      const a = i * 2.39996;
-      const d = 43 * Math.sqrt(i / 56);
-      const r = 1.2 + 2.5 * Math.abs(Math.cos(i * 5));
-      const x = d * Math.cos(a);
-      const y = d * Math.sin(a);
-      ctx.fillStyle = wash(C.card, 0.57);
-      circle(ctx, x, y + 1.3, r);
-      ctx.fill();
-      ctx.fillStyle = wash(C.ink, 0.33);
-      circle(ctx, x, y, r);
-      ctx.fill();
+    const seed = brushRandom(437);
+    const skin = new Path2D();
+    skin.arc(0, 0, 48, 0, Math.PI * 2);
+    fill(ctx, skin, mix(C.energy, C.paper, 0.36));
+    ctx.save();
+    ctx.clip(skin);
+    bloom(ctx, 8, -5, 41, 33, C.energy, 0.72, 28);
+    bloom(ctx, -26, 22, 45, 21, ochre, 0.56, 147);
+    grain(ctx, skin, 0.78);
+    const cuts = new Path2D();
+    for (let r = 34; r < 49; r += 4) {
+      cuts.moveTo(-r, 0);
+      cuts.arc(0, 0, r, Math.PI, Math.PI * (0.34 + seed() * 0.35), true);
     }
+    hatch(ctx, skin, cuts, C.inkSoft);
+    for (let i = 0; i < 49; i++) {
+      const a = i * 2.39996;
+      const d = 43 * Math.sqrt(i / 49);
+      dot(ctx, d * Math.cos(a), d * Math.sin(a), 0.8 + 2 * seed(), i % 5 ? ochre : C.paper);
+    }
+    ctx.restore();
+    line(ctx, skin, mix(ochre, C.ink, 0.52), 3.1);
   });
 }
 
@@ -62,7 +63,8 @@ export function mount(el: HTMLElement): void {
   const H = () => (s.h - 36) / s.w;
   let hit = 0;
   let hitAngle = 0;
-  const grain = grainImage();
+  const granule = grainImage();
+  const field = pondWater();
   const water = bead(C.membrane);
   let oldH = H();
 
@@ -125,8 +127,8 @@ export function mount(el: HTMLElement): void {
 
   function draw() {
     const { ctx, w, h } = s;
-    ctx.fillStyle = C.water;
-    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(field, 0, 0, w, h);
+    ctx.lineJoin = ctx.lineCap = "round";
     ctx.save();
     ctx.translate(0, 36);
     if (trail.length > 1) {
@@ -146,7 +148,7 @@ export function mount(el: HTMLElement): void {
     const x = bx.x * w;
     const y = bx.y * w;
     const r = bx.r * w;
-    grain(ctx, x, y, 2.04 * r);
+    granule(ctx, x, y, 2.04 * r);
     if (showWater && hit > 0) {
       ctx.strokeStyle = C.membrane;
       ctx.lineWidth = 3;

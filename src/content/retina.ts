@@ -2,12 +2,13 @@
 // Light comes from the top in both, so the two can be compared directly.
 
 import type { Lang } from "../i18n";
+import { C, mix } from "../sims/lib";
 
-const LIGHT = "#e0a81c";
-const FIBER = "#2f6db5";
-const CELL = "#7a8fa8";
-const RECEPTOR = "#c2562b";
-const PIGMENT = "#5b4636";
+// A shared label margin keeps even the longer English names off the fibres.
+const cx = 420;
+const columns = Array.from({ length: 21 }, (_, i) => cx + (i - 10) * 23);
+const rust = mix(C.selfish, C.energy, 0.26);
+const umber = mix(rust, C.ink, 0.64);
 
 const LABELS = {
   zh: {
@@ -27,7 +28,10 @@ export function retinaFigure(lang: Lang, kind: "ours" | "octopus", caption: stri
   const L = LABELS[lang];
   const body = kind === "ours" ? ours(L) : octopus(L);
   return `<figure class="retina">
-<svg viewBox="0 0 680 330" role="img" aria-label="${kind === "ours" ? L.oursAlt : L.octopusAlt}">
+<svg viewBox="0 0 680 352" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="${kind === "ours" ? L.oursAlt : L.octopusAlt}">
+  <rect width="680" height="352" fill="${C.paper}"/>
+  <path d="M165 85Q261 42 358 50T646 47Q672 74 671 193Q659 251 546 233T342 229Q214 263 173 218Z" fill="${C.water}"/>
+  <path d="M161 88Q221 41 360 69T665 64L658 127Q556 153 373 116T174 145Z" fill="${C.membrane}" opacity=".05"/>
   ${lightArrows(L)}
   ${body}
 </svg>
@@ -36,59 +40,67 @@ export function retinaFigure(lang: Lang, kind: "ours" | "octopus", caption: stri
 }
 
 function lightArrows(L: Labels): string {
-  const xs = [70, 170, 270, 410, 510, 610];
+  const xs = [190, 260, 330, 510, 580, 650];
   const arrows = xs
-    .map((x) => `<line x1="${x}" y1="6" x2="${x}" y2="34" stroke="${LIGHT}" stroke-width="3"/><path d="M${x - 6} 28 L${x} 38 L${x + 6} 28" fill="none" stroke="${LIGHT}" stroke-width="3"/>`)
+    .map((x) => `<line x1="${x}" y1="6" x2="${x}" y2="34" stroke="${C.energy}" stroke-width="3"/><path d="M${x - 6} 28 L${x} 38 L${x + 6} 28" fill="none" stroke="${C.energy}" stroke-width="3"/>`)
     .join("");
-  return `${arrows}<text x="340" y="26" text-anchor="middle" class="r-light">${L.light}</text>`;
+  return `${arrows}<text x="${cx}" y="26" text-anchor="middle" class="r-light">${L.light}</text>`;
 }
 
-/** Photoreceptor: a stalk with its light-sensing end drawn darker, at `up` or bottom. */
-function receptor(x: number, top: number, bottom: number, senseUp: boolean): string {
-  const h = bottom - top;
-  const sense = senseUp ? `<rect x="${x - 7}" y="${top}" width="14" height="${h * 0.45}" rx="7" fill="${RECEPTOR}"/>` : `<rect x="${x - 7}" y="${bottom - h * 0.45}" width="14" height="${h * 0.45}" rx="7" fill="${RECEPTOR}"/>`;
-  return `<rect x="${x - 7}" y="${top}" width="14" height="${h}" rx="7" fill="#f0d2c4"/>${sense}`;
+// One silhouette, reversed between sections. The ink cuts are confined to
+// the dark sensing end so its orientation is visible even without colour.
+function receptors(xs: number[], up: boolean): string {
+  const id = up ? "sensor-up" : "sensor-down";
+  return `<defs><g id="${id}" stroke="${umber}" stroke-width="1.7">
+    <path d="M0 0C-2 12-11 16-9 29L-6 43H6L9 29C11 17 3 11 0 0Z" fill="${mix(rust, C.paper, 0.73)}"/>
+    <path d="M-5 15Q-13 31-3 41L0 40Q-6 27-5 15Z" fill="${rust}" opacity=".42" stroke="none"/>
+    <path d="M-7 41Q0 38 7 41L8 65Q7 76 0 76Q-8 76-8 65Z" fill="${rust}"/>
+    <path d="M-6 46L5 45M-6 51L5 50M-6 56L5 55M-6 61L5 60M-6 66L5 65M-5 71L3 70" stroke="${C.paper}" opacity=".76" stroke-width="1.3"/>
+  </g></defs>
+  <g transform="translate(0 ${up ? 135 : 173}) scale(1 ${up ? -1 : 1})">
+    ${xs.map(x => `<use href="#${id}" x="${x}"/>`).join("")}
+  </g>`;
+}
+
+// Every fibre turns into the same narrow bundle. The steeper central bends
+// let the two innermost columns meet the nerve without folding back.
+function fibres(xs: number[], front: boolean): string {
+  const paths = xs.map((x, i) => {
+    const dir = Math.sign(cx - x);
+    if (!dir) return `<path d="M${cx} 135V337"/>`;
+    const y = (front ? 54 : 185) + (i % 4) * 5;
+    const end = cx - dir * (3 + (i % 4) * 4);
+    const bend = Math.min(24, Math.abs(x - end) / 2);
+    return `<path d="M${x} ${front ? 115 : 135} Q${x} ${y} ${x + dir * bend} ${y}
+      H${end - dir * bend} Q${end} ${y} ${end} ${y + 38} V337"/>`;
+  });
+  return `<g fill="none" stroke="${C.membrane}" stroke-width="2.4" opacity=".92">${paths.join("")}</g>`;
 }
 
 function ours(L: Labels): string {
-  const cx = 340;
-  const gap = 46;
-  const xs: number[] = [];
-  for (let x = 40; x <= 640; x += 30) if (Math.abs(x - cx) > gap) xs.push(x);
-  // Fibre layer: each column's fibre runs along the top toward the centre, then dives through the hole.
-  const fibres = xs
-    .map((x, i) => {
-      const y = 58 + (i % 4) * 4;
-      const ex = cx + (x < cx ? -10 + (i % 4) * 3 : 10 - (i % 4) * 3);
-      return `<path d="M${x} 104 L${x} ${y} L${ex} ${y} L${ex} 318" fill="none" stroke="${FIBER}" stroke-width="1.6" opacity="0.85"/>`;
-    })
-    .join("");
-  const cells = xs.map((x) => `<circle cx="${x}" cy="112" r="8" fill="${CELL}"/><line x1="${x}" y1="120" x2="${x}" y2="160" stroke="${CELL}" stroke-width="2"/>`).join("");
-  const receptors = xs.map((x) => receptor(x, 160, 232, false)).join("");
-  const pigment = `<rect x="20" y="238" width="${cx - gap - 20 + 8}" height="16" fill="${PIGMENT}"/><rect x="${cx + gap - 8}" y="238" width="${660 - cx - gap + 8}" height="16" fill="${PIGMENT}"/>`;
-  return `${fibres}${cells}${receptors}${pigment}
-  <rect x="${cx - 22}" y="150" width="44" height="168" fill="none" stroke="${RECEPTOR}" stroke-width="2" stroke-dasharray="5 4" rx="8"/>
-  <text x="${cx + 30}" y="206" class="r-hot">${L.blind}</text>
-  <text x="${cx + 30}" y="312" class="r-label">${L.nerve}</text>
-  <text x="24" y="92" class="r-label">① ${L.fibres}</text>
-  <text x="24" y="150" class="r-label">② ${L.cells}</text>
-  <text x="24" y="282" class="r-label">③ ${L.receptors}</text>`;
+  const xs = columns.filter(x => Math.abs(x - cx) > 23);
+  const slate = mix(C.machine, C.water, 0.34);
+  const cells = xs.map(x => `<g transform="translate(${x} 122)">
+    <path d="M0 0Q4 26 0 51" fill="none" stroke="${C.machine}" stroke-width="2.4"/>
+    <path d="M0-11C12-9 14 5 1 12C-12 8-15-9 0-11Z" fill="${slate}" stroke="${C.inkSoft}" stroke-width="1.8"/>
+    <circle cx="-2" r="4" fill="${C.inkSoft}"/>
+  </g>`).join("");
+  const pigment = [175, 455].map(x => `<g transform="translate(${x} 252)">
+    <path d="M0 0Q62-3 103 0T210 0L210 14Q177 17 116 14T0 14Z" fill="${umber}"/>
+    <path d="M6 5H204" stroke="${rust}" stroke-width="6" stroke-dasharray="2 6" opacity=".52"/>
+  </g>`).join("");
+  return `${fibres(xs, true)}${cells}${receptors(xs, false)}${pigment}
+  <rect x="${cx - 25}" y="165" width="50" height="132" fill="none" stroke="${rust}" stroke-width="2.4" stroke-dasharray="6 6" rx="10"/>
+  <text x="${cx + 32}" y="293" class="r-hot" style="fill:${C.selfish}">${L.blind}</text>
+  <text x="${cx + 32}" y="334" class="r-label">${L.nerve}</text>
+  <text x="15" y="73" class="r-label">① ${L.fibres}</text>
+  <text x="15" y="129" class="r-label">② ${L.cells}</text>
+  <text x="15" y="225" class="r-label">③ ${L.receptors}</text>`;
 }
 
 function octopus(L: Labels): string {
-  const cx = 340;
-  const xs: number[] = [];
-  for (let x = 40; x <= 640; x += 30) xs.push(x);
-  const receptors = xs.map((x) => receptor(x, 56, 128, true)).join("");
-  const fibres = xs
-    .map((x, i) => {
-      const y = 190 + (i % 4) * 4;
-      const ex = cx + (x < cx ? -10 + (i % 4) * 3 : 10 - (i % 4) * 3);
-      return `<path d="M${x} 128 L${x} ${y} L${ex} ${y} L${ex} 318" fill="none" stroke="${FIBER}" stroke-width="1.6" opacity="0.85"/>`;
-    })
-    .join("");
-  return `${receptors}${fibres}
-  <text x="24" y="160" class="r-label">① ${L.receptors}</text>
-  <text x="24" y="236" class="r-label">② ${L.fibres}</text>
-  <text x="${cx + 30}" y="312" class="r-label">${L.nerve}</text>`;
+  return `${receptors(columns, true)}${fibres(columns, false)}
+  <text x="15" y="93" class="r-label">① ${L.receptors}</text>
+  <text x="15" y="201" class="r-label">② ${L.fibres}</text>
+  <text x="${cx + 32}" y="334" class="r-label">${L.nerve}</text>`;
 }

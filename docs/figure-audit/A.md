@@ -27,3 +27,31 @@ Scores describe the original figures, on a scale of 1–5. I checked both langua
 Chromium at 390 px with 4× CPU throttling passed all 17 placements. The highest 95th-percentile frame time was 16.8 ms. No frame exceeded 50 ms in that run. A separate continuous drag of the oxygen slider went from 83.3 ms to 16.8 ms at the 95th percentile after switching to the repeating pattern.
 
 I compared the oil and lipid models with their original implementations using the same random inputs. Both produced identical positions after 300 physics steps. The turbine produced three ATP in eight single-proton steps and stopped at zero gradient.
+
+## Ink and watercolour
+
+The scores below describe the figures at the start of the ink and watercolour pass. Performance uses the phone check above as a baseline.
+
+| Figure | Clarity | Process | Accuracy | Craft | Phone | Motion | Performance | Consistency | Drawing decision |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 · Blind spot | 5 | 5 | 5 | 4 | 5 | 5 | 5 | 4 | Keep the calibration field blank. Give the target an ink edge inside its existing footprint. |
+| 1 · Human retina | 4 | 5 | 5 | 3 | 3 | 5 | 5 | 3 | Bend the fibres into the central opening and move the blind-spot label off the receptors. |
+| 1 · Octopus retina | 4 | 5 | 5 | 3 | 4 | 5 | 5 | 3 | Turn the same dark tips towards the light. Keep the fibre bundle behind the unbroken row. |
+| 1 · Doubling | 5 | 5 | 5 | 4 | 4 | 5 | 5 | 5 | Retain the engraved ruler and emphasize the last landmark reached with a wash. |
+| 1 · Selection | 5 | 5 | 5 | 3 | 5 | 5 | 5 | 3 | Use flat samples of the speed scale so highlights cannot imitate a faster copy. |
+| 1 · Copying errors | 5 | 5 | 5 | 4 | 4 | 5 | 5 | 4 | Tint the original row and ink the contours of boxed differences. |
+| 1 · Drift | 5 | 5 | 5 | 4 | 4 | 5 | 5 | 4 | Engrave the pond rims and give the two sectors distinct textures. |
+| 1 · Fitness landscape | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Keep the reference drawing unchanged. |
+| 1 · Nerve | 5 | 5 | 5 | 3 | 4 | 5 | 5 | 3 | Paint the coat, fin and heart with separate washes and leave the nerve route clear. |
+| 1 · Transposons | 4 | 5 | 5 | 3 | 4 | 5 | 5 | 3 | Join the folded strip with an ink thread. Repeat the key marks in flight. |
+| 1 · Open water | 5 | 5 | 5 | 3 | 4 | 5 | 5 | 4 | Use the same flat discs and squares in the key and pond. Preserve catalyst intensity. |
+| 2 · Brownian motion | 5 | 5 | 5 | 3 | 4 | 5 | 5 | 3 | Paint a stippled ochre grain with a dark rim for the collision arc. |
+| 2 · Random walk | 5 | 5 | 5 | 4 | 4 | 5 | 5 | 4 | Keep exact distances over a still water wash and separate the marcher's line from the cloud. |
+| 2 · Diffusion time | 5 | 5 | 5 | 4 | 5 | 5 | 5 | 5 | Use the same landmark treatment as the mass ruler. |
+| 2 · Motor | 5 | 5 | 5 | 3 | 4 | 5 | 5 | 3 | Ink the lattice and the two stalk strands, keeping the docking sites distinct. |
+| 2 · Oxygen | 5 | 5 | 5 | 3 | 4 | 5 | 5 | 3 | Use the tissue stamp and preserve the oxygen gradient and square core. |
+| 2 · Assembly | 5 | 5 | 5 | 4 | 4 | 5 | 5 | 4 | Join each tail into one gold stroke over a still wash. Add an ochre rim only where it is wide enough to read. |
+| 2 · Bubbles | 5 | 5 | 5 | 4 | 4 | 5 | 5 | 4 | Keep the double rim and repeat the open-water marks. The orange progress arc is distinct from the red squares. |
+| 2 · Turbine | 5 | 5 | 5 | 3 | 4 | 5 | 5 | 4 | Put a gold wash and paired tails between the membrane faces. Ink the rotor and keep both channels clear. |
+
+The revised drawings were checked in Chinese and English at 390 and 1280 px. All 17 interactive placements met the 34 ms frame budget at the 95th percentile in Chromium at 390 px and 4× CPU slowdown. The additional phone checks included dragging the oxygen slider, showing water molecules, switching to lipids and playing the bubble view. The first lipid pass drew an outline around every short bond and exceeded the budget. Joining the bonds and dropping sub-hairline outlines brought it to 33.4 ms.
