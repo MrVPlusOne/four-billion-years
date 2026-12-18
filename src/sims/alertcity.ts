@@ -1,7 +1,7 @@
 // Keep the hundred true calls fixed. Ten equal blocks make it possible to
 // count even the largest queue, and the lower bar changes the denominator.
 import { C, label, legend, mix, readout, row, segmented, stage } from "./lib";
-import { transition } from "./comparison-kit";
+import { barInk, transition } from "./comparison-kit";
 import { tr } from "../i18n";
 
 export function mount(el: HTMLElement): void {
@@ -9,11 +9,9 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.52, 370, () => draw(), 0.76);
   const tween = transition(host);
-  const wall = s.ctx.createLinearGradient(0, 0, 10, 0);
-  wall.addColorStop(0, C.line);
-  wall.addColorStop(0.19, C.card);
-  wall.addColorStop(1, C.paper);
-  const frame = mix(C.machine, C.paper, 0.49);
+  const trueInk = barInk(s.ctx, C.membrane), falseInk = barInk(s.ctx, C.selfish);
+  const frame = mix(C.machine, C.paper, 0.32);
+  const wall = mix(C.paper, C.water, 0.62);
   let shown = 1000;
   const falseCalls = (per: number) => Math.round(999900 / per);
   segmented(row(host), tr("误报", "False alarms"), [
@@ -73,14 +71,22 @@ export function mount(el: HTMLElement): void {
         c.beginPath();
         c.arc(5, -0.68, 3.25, Math.PI, 2 * Math.PI);
         c.fill();
+        c.strokeStyle = C.inkSoft;
+        c.stroke();
+        c.fillStyle = C.inkSoft;
         c.fillRect(4.9, -5.4, 0.2, 1.6);
         c.strokeStyle = C.card;
         c.beginPath();
-        c.ellipse(5, -0.68, 1.5, 3.25, 0, Math.PI, 2 * Math.PI);
+        for (const rx of [0.8, 1.8, 2.6]) {
+          c.moveTo(5 - rx, -0.68);
+          c.ellipse(5, -0.68, rx, 3.25, 0, Math.PI, 2 * Math.PI);
+        }
         c.stroke();
       } else {
         c.fillRect(1 + k * 5 % 7, -1.38, 1.4, 0.7);
         c.fillRect(0, -0.97, 10, 0.29);
+        c.fillStyle = C.inkSoft;
+        c.fillRect(-0.55, -0.68, 11.1, 0.16);
       }
       for (let j = 0; j < 100; j++) {
         if (j === 0 || j === n) {
@@ -102,9 +108,9 @@ export function mount(el: HTMLElement): void {
     const share = 100 / (100 + shown);
     label(c, tr("接到电话的人里", "Among those called"), 13, h - 53, { weight: 600, size: 13 });
     label(c, tr(`${(share * 100).toFixed(1)}% 真患病`, `${(share * 100).toFixed(1)}% ill`), w - 13, h - 53, { size: 15, weight: 600, align: "right" });
-    c.fillStyle = orange;
+    c.fillStyle = falseInk;
     c.fillRect(13, h - 34, w - 26, 17);
-    c.fillStyle = blue;
+    c.fillStyle = trueInk;
     c.fillRect(13, h - 34, (w - 26) * share, 17);
     c.fillStyle = C.paper;
     c.fillRect(12 + (w - 26) * share, h - 34, 2, 17);

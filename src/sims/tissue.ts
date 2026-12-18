@@ -1,5 +1,6 @@
 // Keep the simulated skin a grid: the marks inside a square count its hits.
 import { C, NARROW, animate, button, label, mix, playButton, readout, row, segmented, stage } from "./lib";
+import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { advance, makeTissue, mutantShare } from "./tissue-kit";
 import { tr } from "../i18n";
 
@@ -41,7 +42,8 @@ export function mount(el: HTMLElement): void {
   }
 
   function square(x: number, y: number, size: number, hits: number, i = 0) {
-    const variant = (i * 37 + Math.floor(i / 5) * 13) % 7;
+    // Break up diagonal repeats without drawing from the model's random stream.
+    const variant = (Math.imul(i ^ (i >>> 4), 2654435761) >>> 16) % 7;
     s.ctx.drawImage(tiles, variant * 48, hits * 48, 48, 48, x, y, size, size);
   }
 
@@ -114,49 +116,46 @@ export function mount(el: HTMLElement): void {
   draw();
 }
 
-// A small atlas keeps each cell's contour and lighting stable as mutations
-// spread. The dark central disc carries the count even in greyscale.
+// Keep the marks on a quiet centre. The seven impressions differ only in
+// their outlines and the way pigment settles against the cell wall.
 function cellTiles(): HTMLCanvasElement {
-  const tiles = document.createElement("canvas");
-  tiles.width = 7 * 48;
-  tiles.height = COLORS.length * 48;
-  const c = tiles.getContext("2d")!;
-  COLORS.forEach((color, hits) => {
-    for (let j = 0; j < 7; j++) {
-      c.setTransform(1, 0, 0, 1, 24 + j * 48, 24 + hits * 48);
-      const a = 6 * Math.sin(9 * j);
-      const b = 5 * Math.cos(11 * j);
-      const fill = c.createRadialGradient(-9, -10, 1, -4, -5, 30);
-      fill.addColorStop(0, mix(color, C.paper, hits < 2 ? 0.8 : 0.45));
-      fill.addColorStop(0.74, [mix(C.ok, C.water, 0.59), mix(C.energy, C.paper, 0.47),
-        mix(C.selfish, C.energy, 0.65), C.selfish, mix(C.selfish, C.ink, 0.42)][hits]);
-      fill.addColorStop(1, mix(color, C.ink, hits < 3 ? 0.08 : 0.4));
-      c.fillStyle = mix(color, C.paper, 0.58);
-      c.fillRect(-24, -24, 48, 48);
-      c.beginPath();
-      c.moveTo(-21, -14 + a);
-      c.quadraticCurveTo(-20, -24, -6 + b, -22);
-      c.bezierCurveTo(8, -21, 22, -25, 22, -8 - a);
-      c.quadraticCurveTo(25, 19, 14 - b, 21);
-      c.bezierCurveTo(-19, 25, -24, 21, -21, -14 + a);
-      c.fillStyle = fill;
-      c.fill();
-      c.lineWidth = 1.6;
-      c.strokeStyle = mix(color, C.ink, 0.36);
-      c.stroke();
-      c.translate(a * 0.6, b * 0.5);
-      c.beginPath();
-      c.ellipse(0, 0, hits ? 15.6 : 9.5, hits ? 15.6 : 8, j, 0, Math.PI * 2);
-      c.fillStyle = [mix(C.ok, C.water, 0.3), mix(C.energy, C.paper, 0.39),
-        mix(C.selfish, C.energy, 0.63), mix(C.selfish, C.ink, 0.22), mix(C.selfish, C.ink, 0.67)][hits];
-      c.fill();
-      c.fillStyle = hits > 2 ? C.card : C.inkSoft;
-      for (const [px, py] of PIPS[hits]) {
-        c.beginPath();
-        c.arc(px * 6.6, py * 6.6, hits === 1 ? 5 : 4.1, 0, Math.PI * 2);
-        c.fill();
+  const tones = [mix(C.ok, C.water, 0.7), mix(C.energy, C.paper, 0.38),
+    mix(C.selfish, C.energy, 0.63), C.selfish, mix(C.selfish, C.ink, 0.53)];
+  return plate(7 * 24, COLORS.length * 24, c => {
+    COLORS.forEach((colour, hits) => {
+      const rim = mix(tones[hits], C.ink, hits ? 0.45 : 0.24);
+      for (let j = 0; j < 7; j++) {
+        c.save();
+        c.translate(12 + j * 24, 12 + hits * 24);
+        const a = 2.4 * Math.sin(9 * j), b = 2.3 * Math.cos(11 * j);
+        const cell = new Path2D();
+        cell.moveTo(-10.8, -7 + a);
+        cell.quadraticCurveTo(-10, -11.8, -3 + b, -11);
+        cell.bezierCurveTo(4, -10.5, 11, -12, 11, -4 - a);
+        cell.quadraticCurveTo(11.7, 9.5, 7 - b, 10.5);
+        cell.bezierCurveTo(-9.5, 11.8, -12, 10.5, -10.8, -7 + a);
+        c.fillStyle = C.paper;
+        c.fillRect(-12, -12, 24, 24);
+        fill(c, cell, tones[hits]);
+        c.save();
+        c.clip(cell);
+        bloom(c, -6 + a, 7, 11, 6, colour, 0.35, 33 + j);
+        bloom(c, 3 - a, -8, 10, 6, C.paper, 0.37, 6 + j);
+        grain(c, cell, 0.44);
+        c.restore();
+        line(c, cell, rim, 1.1);
+        c.translate(a * 0.6, b * 0.5);
+        if (!hits) {
+          c.rotate(j);
+          const nucleus = new Path2D();
+          nucleus.ellipse(0, 0, 4.7, 3.6, 0, 0, 2 * Math.PI);
+          fill(c, nucleus, mix(C.ok, C.water, 0.46));
+          line(c, nucleus, rim, 1);
+        }
+        for (const [px, py] of PIPS[hits])
+          dot(c, px * 3.5, py * 3.5, hits === 1 ? 2.9 : 2.25, hits > 2 ? C.card : C.ink);
+        c.restore();
       }
-    }
+    });
   });
-  return tiles;
 }
