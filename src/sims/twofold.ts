@@ -1,8 +1,8 @@
 // Follow only the maternal lines. A son can father young, but never adds
 // another mother to this count. The whole comparison is visible on entry.
 import { tr } from "../i18n";
-import { C, button, label, legend, mix, readout, row, stage } from "./lib";
-import { disc } from "./illustration";
+import { C, PEN, button, label, legend, mix, readout, row, stage } from "./lib";
+import { bloom, disc, grain, plate } from "./illustration";
 
 export function mount(el: HTMLElement) {
   const host = document.createElement("div");
@@ -14,6 +14,16 @@ export function mount(el: HTMLElement) {
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
   const ordinary = disc(C.membrane), clone = disc(C.energy);
+  // The pigments are clipped separately at the exact generation-ten split.
+  const share = (colour: string) => plate(240, 26, c => {
+    const area = new Path2D();
+    area.rect(0, 0, 240, 26);
+    c.fillStyle = mix(C.paper, colour, 0.28); c.fill(area);
+    bloom(c, 39, 18, 87, 23, colour, 0.25, 16);
+    bloom(c, 182, 2, 93, 17, colour, 0.19, 41);
+    grain(c, area, 0.31);
+  });
+  const clones = share(C.energy), others = share(C.membrane);
   let generation = 0;
 
   function show(g: number) {
@@ -43,7 +53,7 @@ export function mount(el: HTMLElement) {
       const mid = (y(g) + y(g - 1)) / 2;
       ctx.beginPath(); ctx.moveTo(a, y(g - 1));
       ctx.bezierCurveTo(a, mid, b, mid, b, y(g));
-      ctx.lineWidth = 2; ctx.strokeStyle = color; ctx.stroke();
+      ctx.lineWidth = PEN.contour; ctx.strokeStyle = color; ctx.stroke();
     };
     const sonX = left + w * 0.08;
     const motherX = (g: number) => g ? left - w * 0.08 : left;
@@ -65,9 +75,9 @@ export function mount(el: HTMLElement) {
     }
     ctx.globalAlpha = 1;
     legend(ctx, [
-      { label: tr("雌性", "Female"), color: C.membrane },
+      { label: tr("雌性", "Female"), color: C.membrane, stamp: ordinary },
       { label: tr("雄性", "Male"), color: C.dead, shape: "square" },
-      { label: tr("克隆雌性", "Clone female"), color: C.energy },
+      { label: tr("克隆雌性", "Clone female"), color: C.energy, stamp: clone },
     ], 14, h - 94, w - 25);
     ctx.fillStyle = C.line; ctx.fillRect(13, h - 73, w - 26, 1);
     label(ctx, tr("从一千只里的一只开始，十代后", "From 1 in 1,000, after 10 generations"), w / 2, h - 54, { ...heading, size: 13 });
@@ -75,9 +85,11 @@ export function mount(el: HTMLElement) {
     // each contribute two young per generation under the stated assumptions.
     const split = (w - 28) * 1024 / (1024 + 998);
     ctx.save();
-    ctx.beginPath(); ctx.roundRect(14, h - 37, w - 28, 26, 6); ctx.clip();
-    ctx.fillStyle = mix(C.membrane, C.paper, 0.8); ctx.fillRect(14, h - 37, w - 28, 26);
-    ctx.fillStyle = mix(C.energy, C.paper, 0.28); ctx.fillRect(14, h - 37, split, 26);
+    ctx.drawImage(clones, 14, h - 37, split, 26);
+    ctx.drawImage(others, 14 + split, h - 37, w - 28 - split, 26);
+    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = PEN.hairline;
+    ctx.strokeRect(14, h - 37, w - 28, 26);
+    ctx.beginPath(); ctx.moveTo(14 + split, h - 37); ctx.lineTo(14 + split, h - 11); ctx.stroke();
     ctx.restore();
     label(ctx, tr("克隆约占一半", "Clones ≈ half"), 14 + split / 2, h - 24, { ...heading, size: 13 });
     label(ctx, tr("其余的", "All others"), (w + split) / 2, h - 24, { ...heading, size: 13 });

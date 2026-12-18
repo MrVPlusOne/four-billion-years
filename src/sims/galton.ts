@@ -1,12 +1,13 @@
 // Each row of pegs adds one random copy (five at a time in the largest board).
 // The falling ball and the histogram use the very same draw.
-import { C, animate, button, circle, easeInOut, label, mix, playButton, randn, readout, row, segmented, stage } from "./lib";
+import { C, PEN, animate, button, easeInOut, label, mix, playButton, randn, readout, row, segmented, stage } from "./lib";
+import { bloom, disc, grain, plate } from "./illustration";
 import { tr } from "../i18n";
 
 const MAX_ROWS = 20;
 const SPREAD = 0.15;
 const BINS = 101;
-const BAR = mix(C.water, C.membrane, 0.78);
+const BAR_INK = mix(C.membrane, C.ink, 0.42);
 interface Ball {
   path: number[];
   bin: number;
@@ -36,10 +37,8 @@ export function mount(el: HTMLElement): void {
   const copies = () => genes * 2;
   const rows = () => Math.min(copies(), MAX_ROWS);
   let people = 0, spawn = 0, peak = 0, status = "";
-  let pegs: Path2D, paths: Path2D, ink: CanvasGradient;
-  const ball = s.ctx.createRadialGradient(-0.3, -0.36, 0, 0, 0, 1);
-  ball.addColorStop(0, C.card); ball.addColorStop(0.48, C.energy);
-  ball.addColorStop(1, mix(C.energy, C.ink, 0.45));
+  let board: HTMLCanvasElement, ink: CanvasPattern;
+  const ball = disc(C.energy);
   const top = 60;
   const boardH = () => s.h * 0.39;
   const X = (frac: number) => 24 + frac * (s.w - 48);
@@ -88,11 +87,7 @@ export function mount(el: HTMLElement): void {
     const per = copies() / rows();
     const rowH = boardH() / rows();
     const r = Math.min(4, rowH * 0.19);
-    ink = s.ctx.createLinearGradient(0, top + boardH(), 0, s.h - 34);
-    ink.addColorStop(0, mix(C.paper, C.membrane, 0.45));
-    ink.addColorStop(1, BAR);
-    pegs = new Path2D();
-    paths = new Path2D();
+    const pegs = new Path2D(), paths = new Path2D();
     for (let j = 0; j < rows(); j++) {
       const y = top + j * rowH;
       for (let k = 0; k <= j * per; k++) {
@@ -107,6 +102,25 @@ export function mount(el: HTMLElement): void {
         }
       }
     }
+    board = plate(s.w, s.h, c => {
+      c.fillStyle = C.paper; c.fillRect(0, 0, s.w, s.h);
+      c.strokeStyle = C.dead; c.lineWidth = 1; c.setLineDash([3, 4]); c.stroke(paths); c.setLineDash([]);
+      c.fillStyle = r < 2 ? C.machine : C.paper; c.fill(pegs);
+      c.strokeStyle = C.inkSoft; c.lineWidth = r < 2 ? PEN.hairline : PEN.contour; c.stroke(pegs);
+    });
+    // Bin heights change as each ball lands. A fixed sheet of pigment
+    // shows through the bars, so the wash itself never moves with a count.
+    const w = s.w, h = s.h - top - boardH();
+    const paint = plate(w, h, c => {
+      const area = new Path2D();
+      area.rect(0, 0, w, h);
+      c.fillStyle = mix(C.membrane, C.water, 0.56); c.fill(area);
+      bloom(c, w * 0.35, h * 0.67, w * 0.54, h * 0.33, C.membrane, 0.67, 74);
+      bloom(c, w * 0.74, h * 0.76, w * 0.41, h * 0.28, BAR_INK, 0.5, 28);
+      grain(c, area, 0.52);
+    });
+    ink = s.ctx.createPattern(paint, "no-repeat")!;
+    ink.setTransform(new DOMMatrix().translate(0, top + boardH()).scale(0.5));
     draw();
   }
 
@@ -115,14 +129,11 @@ export function mount(el: HTMLElement): void {
     const n = copies(), nr = rows(), rowH = boardH() / nr;
     const ballR = nr > 10 ? 3.2 : 5;
     const bottom = h - 34, baseline = top + boardH();
-    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(board, 0, 0, w, h);
+    ctx.lineCap = ctx.lineJoin = "round";
     const desc = tr(`${genes} 个基因 · 每人 ${n} 份拷贝`, `${genes} ${genes === 1 ? "gene" : "genes"} · ${n} copies per person`);
     label(ctx, desc, w / 2, 19, { align: "center", size: 14, weight: 600, halo: false });
     if (n > nr) label(ctx, tr("每排合并 5 份拷贝", "5 copies per row"), 14, 42, { halo: false });
-    ctx.strokeStyle = C.dead; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.stroke(paths); ctx.setLineDash([]);
-    ctx.save(); ctx.translate(0, 1.5); ctx.fillStyle = C.inkSoft; ctx.fill(pegs); ctx.restore();
-    ctx.fillStyle = C.machine; ctx.fill(pegs);
-    ctx.strokeStyle = C.paper; ctx.lineWidth = 0.55; ctx.stroke(pegs);
     const high = bottom - baseline - 30;
     const barY = (i: number) => bottom - high * bins[i] / Math.max(peak, 4);
     const bw = env ? (w - 48) * 0.028 : Math.min(42, (w - 48) * SPREAD * 1.55 / Math.sqrt(n));
@@ -130,10 +141,12 @@ export function mount(el: HTMLElement): void {
     bins.forEach((count, i) => {
       if (!count) return;
       const x = X(i / (BINS - 1)), y = barY(i);
-      ctx.beginPath(); ctx.roundRect(x - bw / 2, y, bw, bottom - y, [Math.min(5, bw / 3), Math.min(5, bw / 3), 0, 0]); ctx.fill();
+      ctx.fillRect(x - bw / 2, y, bw, bottom - y);
+      ctx.strokeStyle = BAR_INK; ctx.lineWidth = bw < 8 ? PEN.hairline : 1;
+      ctx.strokeRect(x - bw / 2, y, bw, bottom - y);
       if (!env && n <= 4) label(ctx, String(count), x, y - 12, { align: "center", weight: 600, halo: C.paper });
     });
-    ctx.strokeStyle = C.inkSoft;
+    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.1;
     ctx.beginPath(); ctx.moveTo(12, bottom); ctx.lineTo(w - 12, bottom); ctx.stroke();
     label(ctx, tr("← 矮", "← Shorter"), 14, h - 16, { halo: false });
     label(ctx, tr("高 →", "Taller →"), w - 14, h - 16, { align: "right", halo: false });
@@ -152,9 +165,7 @@ export function mount(el: HTMLElement): void {
         ctx.beginPath(); ctx.moveTo(px, py - ballR - 3); ctx.lineTo(x, y - ballR - 3);
         ctx.strokeStyle = C.energy; ctx.lineWidth = 1.5; ctx.stroke();
       }
-      ctx.save(); ctx.translate(x, y - ballR - (j < nr ? 3 : 0)); ctx.scale(ballR, ballR);
-      circle(ctx, 0, 0, 1); ctx.fillStyle = ball; ctx.fill(); ctx.restore();
-      ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1; ctx.stroke();
+      ctx.drawImage(ball, x - ballR, y - 2 * ballR - (j < nr ? 3 : 0), ballR * 2, ballR * 2);
     }
     const factors = env ? tr("基因和环境", "Genes and environment") : tr("只算基因", "Genes alone");
     const msg = people

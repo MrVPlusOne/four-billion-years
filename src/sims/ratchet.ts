@@ -2,6 +2,7 @@
 // damaged class in each pond, stopping at the first irreversible loss.
 import { FONT, NARROW, animate, arrow, button, C, circle, easeInOut as ease, label, lineChart, mix, playButton, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
 import { chromosomePaint } from "./chromosome-art";
+import { pond } from "./inheritance-art";
 import { tr } from "../i18n";
 import { POND, Pond, damagePositions, makePond, pondGeneration } from "./ratchet-model";
 
@@ -92,10 +93,7 @@ export function mount(el: HTMLElement): void {
     ponds.forEach((p, k) => {
       const ox = narrow ? 0 : k * pondW;
       const oy = narrow ? k * pondH : 0;
-      ctx.fillStyle = C.water;
-      ctx.beginPath();
-      ctx.roundRect(ox + 7, oy + 7, pondW - 14, pondH - 14, 8);
-      ctx.fill();
+      ctx.drawImage(pond(), ox + 4, oy + 4, pondW - 8, pondH - 8);
       ctx.textBaseline = "middle";
       ctx.strokeStyle = k ? SEX : ASEX;
       ctx.lineWidth = 3;
@@ -201,13 +199,17 @@ function drawExchange(ctx: CanvasRenderingContext2D, paint: ReturnType<typeof ch
   const top = h * 0.22, gap = h * 0.083, below = h * 0.50, sperm = h * 0.81;
   const swap = ease((t - 2) / 0.8), take = ease((t - 4) / 0.8);
   const heading = { align: "center", size: 15, weight: 600, halo: false } as const;
-  ctx.fillStyle = C.water; ctx.beginPath(); ctx.roundRect(10, h * 0.05, w - 20, h * 0.60, 18); ctx.fill();
+  ctx.drawImage(pond(), 10, h * 0.05, w - 20, h * 0.60);
   label(ctx, tr("一个人身上的一对染色体", "One pair in one parent"), mid, h * 0.12, heading);
   if (swap === 0 || swap === 1) label(ctx, tr("互换一段", "Swap ends"), mid, h * 0.40, heading);
   if (take === 0 || take === 1) label(ctx, tr("精子", "Sperm"), mid, sperm - 31, heading);
   const mark = (x: number, y: number) => {
     label(ctx, "×", x, y - 1, { ...heading, size: 24, color: ASEX, weight: 700, halo: C.paper });
   };
+  ctx.save();
+  ctx.setLineDash([3, 3]); ctx.lineCap = "round"; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(mid, top - 14); ctx.lineTo(mid, top + gap + 14); ctx.stroke();
+  ctx.restore();
   for (const j of [0, 1]) {
     const side = j ? 1 : -1;
     const y = top + gap * j;

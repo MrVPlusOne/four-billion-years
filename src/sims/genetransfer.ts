@@ -4,7 +4,8 @@
 // address tag, and its protein is made outside and shipped back in. The copy
 // left in the mitochondria is then spare, and is soon lost.
 
-import { C, NARROW, animate, button, circle, easeInOut as ease, label, legend, mix, playButton, readout, row, stage } from "./lib";
+import { C, NARROW, PEN, animate, button, circle, easeInOut as ease, label, legend, playButton, readout, row, stage } from "./lib";
+import { bloom, grain, plate } from "./illustration";
 import { tr } from "../i18n";
 import { mito } from "./symbiosis-art";
 
@@ -41,11 +42,25 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.56, 440, () => draw(), 1.2);
-  const lens = s.ctx.createRadialGradient(-0.2, -0.2, 0.15, 0, 0, 1);
-  lens.addColorStop(0, C.card); lens.addColorStop(0.84, C.water);
-  lens.addColorStop(1, mix(C.membrane, C.water, 0.64));
-  const envelope = s.ctx.createLinearGradient(0, 0, 1, 1);
-  envelope.addColorStop(0, C.card); envelope.addColorStop(1, mix(C.water, C.paper, 0.32));
+  // Keep the central count and chromosome rows clear of the pooled pigment.
+  const lens = plate(200, 200, c => {
+    const area = new Path2D();
+    area.arc(100, 100, 99, 0, 2 * Math.PI);
+    c.clip(area);
+    c.fillStyle = C.water; c.fill(area);
+    bloom(c, 18, 160, 107, 50, C.membrane, 0.16, 12);
+    bloom(c, 150, 23, 82, 49, C.membrane, 0.15, 43);
+    bloom(c, 106, 97, 76, 59, C.paper, 0.76, 7);
+    grain(c, area, 0.16);
+  });
+  const envelope = plate(320, 180, c => {
+    const area = new Path2D();
+    area.rect(0, 0, 320, 180);
+    c.fillStyle = C.water; c.fill(area);
+    bloom(c, 30, 158, 116, 74, C.machine, 0.16, 9);
+    bloom(c, 148, 75, 211, 70, C.paper, 0.68, 35);
+    grain(c, area, 0.14);
+  });
   const ctl = row(host);
   const play = playButton(ctl, false, onPlay);
   button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
@@ -160,8 +175,9 @@ export function mount(el: HTMLElement): void {
     const nb = narrow ? { x: 16, y: 46, w: w - 32, h: h * 0.33 } : { x: 16, y: 55, w: w * 0.4, h: h - 80 };
     ctx.strokeStyle = C.machine; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect(nb.x, nb.y, nb.w, nb.h, 17);
-    ctx.save(); ctx.translate(nb.x, nb.y); ctx.scale(nb.w, nb.h);
-    ctx.fillStyle = envelope; ctx.fill(); ctx.restore(); ctx.stroke();
+    ctx.save(); ctx.clip();
+    ctx.drawImage(envelope, nb.x, nb.y, nb.w, nb.h);
+    ctx.restore(); ctx.stroke();
     ctx.lineWidth = 1; ctx.beginPath();
     ctx.roundRect(nb.x + 4, nb.y + 4, nb.w - 8, nb.h - 8, 13); ctx.stroke();
     label(ctx, tr(`细胞核 · ${moved} 个基因在工作`, `Nucleus · ${moved} working genes`), nb.x + 12, nb.y + 16, { weight: 600, size: 13, halo: false });
@@ -170,7 +186,7 @@ export function mount(el: HTMLElement): void {
     const spacing = (n: number) => Math.min(10, (nb.w - 24) / Math.max(1, n));
     for (let i = 0; i < ROWS; i++) {
       const y = rowY(i), bead = spacing(rows[i].length);
-      ctx.strokeStyle = C.line; ctx.lineWidth = 4; ctx.lineCap = "round";
+      ctx.strokeStyle = C.machine; ctx.lineWidth = PEN.hairline; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(nb.x + 12, y); ctx.lineTo(nb.x + nb.w - 12, y); ctx.stroke();
       rows[i].forEach((b, k) => {
         const x = nb.x + 12 + (k + 0.5) * bead;
@@ -194,8 +210,8 @@ export function mount(el: HTMLElement): void {
     ctx.beginPath(); ctx.moveTo(source.x, source.y);
     ctx.lineTo(g.x, g.y + g.r); ctx.lineTo(g.x + g.r, g.y); ctx.closePath();
     ctx.fillStyle = C.membrane; ctx.globalAlpha = 0.12; ctx.fill(); ctx.globalAlpha = 1;
-    ctx.save(); ctx.translate(g.x, g.y); ctx.scale(g.r, g.r);
-    circle(ctx, 0, 0, 1.07); ctx.fillStyle = lens; ctx.fill(); ctx.restore();
+    const radius = g.r * 1.09;
+    ctx.drawImage(lens, g.x - radius, g.y - radius, radius * 2, radius * 2);
     mpos.forEach((m, i) => {
       const b = broke.find((x) => x.mito === i);
       ctx.save();
@@ -224,6 +240,7 @@ export function mount(el: HTMLElement): void {
       ctx.beginPath();
       ctx.arc(g.x + Math.cos(a) * g.r, g.y + Math.sin(a) * g.r, Math.min(5, (Math.PI * g.r) / n) * (1 - 0.5 * gene.fade), 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = C.paper; ctx.lineWidth = PEN.hairline; ctx.stroke();
       ctx.globalAlpha = 1;
     });
     const left = living();

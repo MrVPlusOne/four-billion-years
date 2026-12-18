@@ -3,7 +3,7 @@
 // partner, the partner ending up inside, dividing there, and its descendants
 // becoming mitochondria while the host grows a nucleus.
 
-import { C, NARROW, animate, button, circle, easeInOut as ease, label, playButton, readout, row, segmented, stage, stepDots, stepText } from "./lib";
+import { C, NARROW, PEN, animate, button, circle, easeInOut as ease, label, playButton, readout, row, segmented, stage, stepDots, stepText } from "./lib";
 import { tr } from "../i18n";
 import { blobPath, lerp } from "./cell-kit";
 import { hostSurface, mito, nucleus } from "./symbiosis-art";
@@ -55,6 +55,7 @@ export function mount(el: HTMLElement): void {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
     const clock = t;
+    ctx.lineJoin = ctx.lineCap = "round";
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     const scene = sceneAt(t);
@@ -134,11 +135,14 @@ export function mount(el: HTMLElement): void {
       const bx = hx + Math.cos(a) * R * 0.98;
       const by = hy + Math.sin(a) * R * 0.98;
       const bend = Math.sin(clock + i) * 0.4;
-      ctx.lineWidth = 5;
+      ctx.lineWidth = PEN.membrane;
       ctx.beginPath();
       ctx.moveTo(bx, by);
       ctx.quadraticCurveTo(bx + Math.cos(a + bend) * len * 0.6, by + Math.sin(a + bend) * len * 0.6, bx + Math.cos(a + bend * 1.5) * len, by + Math.sin(a + bend * 1.5) * len);
       ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = C.water; ctx.stroke();
+      ctx.strokeStyle = C.membrane;
     }
     if (wrapK > 0.01) {
       for (const side of [-1, 1]) {
@@ -172,8 +176,8 @@ export function mount(el: HTMLElement): void {
     // Show a loose DNA coil before the membrane of the nucleus appears.
     if (k(4) < 1) {
       ctx.save();
-      ctx.globalAlpha = 0.63 * (1 - k(4));
-      ctx.strokeStyle = C.membrane; ctx.lineWidth = 1.7;
+      ctx.globalAlpha = 0.86 * (1 - k(4));
+      ctx.strokeStyle = C.membrane; ctx.lineWidth = PEN.contour;
       ctx.beginPath();
       for (let i = 0; i <= 96; i++) {
         const a = i * Math.PI / 48;
@@ -191,10 +195,10 @@ export function mount(el: HTMLElement): void {
       ctx.globalAlpha = pocket;
       ctx.beginPath();
       ctx.ellipse(caught.x, caught.y, bl * 0.75, bw * 1.35, Math.atan2(caught.y - hy, caught.x - hx) + Math.PI / 2 + 0.3, 0, Math.PI * 2);
-      ctx.fillStyle = C.paper;
+      ctx.fillStyle = C.water;
       ctx.fill();
       ctx.strokeStyle = C.membrane;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = PEN.emphasis;
       ctx.stroke();
       ctx.restore();
     }

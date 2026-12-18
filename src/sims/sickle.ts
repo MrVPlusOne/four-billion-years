@@ -5,33 +5,35 @@
 // has the highest survival in the model. Survivors become the next generation's parents.
 
 import { C, NARROW, animate, button, circle, label, lineChart, mix, playButton, readout, row, slider, stage } from "./lib";
+import { bloom, fill, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
 const N = 200;
 /** Illustrative mortality for two sickle copies in this model. */
 const SICKLE_DEATH = 0.8;
 const HIST = 80;
-// Each cohort reuses just two miniature illustrations. The dimple catches
-// light at the centre of the normal disc, the sickle tapers to two tips.
+// The outlines need to work at both legend size and six pixels across in
+// the cohort. A flat pale dimple leaves an unmistakable ring at either size.
 function specimen(curved: boolean) {
-  const image = document.createElement("canvas");
-  image.width = image.height = 48;
-  const ctx = image.getContext("2d")!;
-  ctx.translate(24, 24);
-  const color = curved ? C.inkSoft : C.selfish;
-  const g = ctx.createRadialGradient(-3, -3, 0, 0, 0, 21);
-  g.addColorStop(0, mix(color, C.paper, 0.82));
-  g.addColorStop(0.31, mix(color, C.paper, 0.55));
-  g.addColorStop(0.66, color); g.addColorStop(1, mix(color, C.ink, 0.5));
-  if (curved) {
-    ctx.beginPath(); ctx.moveTo(18, -17);
-    ctx.bezierCurveTo(-30, -36, -42, 30, 19, 17);
-    ctx.bezierCurveTo(-6, 9, -4, -6, 18, -17);
-  } else circle(ctx, 0, 0, 20);
-  ctx.fillStyle = g; ctx.fill();
-  ctx.beginPath(); ctx.arc(0, 0, 16, 3.42, 4.45);
-  ctx.strokeStyle = C.paper; ctx.lineWidth = 1.4; ctx.stroke();
-  return image;
+  return plate(24, 24, c => {
+    const ink = curved ? C.ink : mix(C.selfish, C.ink, 0.44);
+    const body = new Path2D(curved
+      ? "M21 3C-2 -4 -6 28 21 21C9 17 9 9 21 3Z"
+      : "M12 2C25 2 25 22 12 22C-1 22 -1 2 12 2Z");
+    fill(c, body, curved ? C.inkSoft : mix(C.selfish, C.paper, 0.21));
+    c.save(); c.clip(body);
+    bloom(c, 14, 17, 15, 9, curved ? C.ink : C.selfish, 0.69, 7);
+    grain(c, body, 0.34); c.restore();
+    line(c, body, ink, 1.4);
+    if (curved) {
+      line(c, "M13 4Q3 8 7 16Q8 19 14 20", C.paper, 0.85);
+    } else {
+      const centre = new Path2D();
+      centre.ellipse(12, 12, 4.8, 4.3, -0.24, 0, Math.PI * 2);
+      fill(c, centre, mix(C.paper, C.selfish, 0.13));
+      line(c, centre, ink, 0.95);
+    }
+  });
 }
 const disc = specimen(false), crescent = specimen(true);
 
@@ -124,9 +126,9 @@ export function mount(el: HTMLElement): void {
       const x = x0 + (i % cols + 0.5) * cell;
       const y = 40 + (Math.floor(i / cols) + 0.5) * cell;
       const gone = showDeaths && dead[i];
-      ctx.fillStyle = kids[i] === 1 ? C.paper : C.card;
+      ctx.fillStyle = kids[i] === 1 ? C.water : C.card;
       ctx.beginPath(); ctx.roundRect(x - cell * 0.45, y - cell * 0.45, cell * 0.9, cell * 0.9, 3); ctx.fill();
-      if (kids[i] === 1) { ctx.lineWidth = 1; ctx.strokeStyle = C.machine; ctx.stroke(); }
+      if (kids[i] === 1) { ctx.lineWidth = 1.2; ctx.strokeStyle = C.inkSoft; ctx.stroke(); }
       ctx.globalAlpha = gone ? 0.18 : 1;
       const r = cell * 0.18;
       bloodCell(ctx, x - r * 1.1, y, r, kids[i] >= 1);
