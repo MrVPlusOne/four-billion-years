@@ -1,6 +1,7 @@
+import { pond } from "./inheritance-art";
 import { tr } from "../i18n";
 import { chromosomePaint } from "./chromosome-art";
-import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, stepDots, stepText } from "./lib";
+import { animate, arrow, button, C, easeInOut, label, playButton, readout, reducedMotion, row, stepDots, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 const pairs = [{ x: 24, width: 131 }, { x: 207, width: 92 }];
@@ -14,7 +15,7 @@ export function mount(el: HTMLElement) {
   const { ctx, host } = f;
   ctx.canvas.style.background = C.paper;
   const paint = chromosomePaint(ctx);
-  const cell = mix(C.water, C.membrane, 0.08);
+  const water = pond();
   const still = reducedMotion();
   const messages = [
     tr("看一个人身上的两对染色体。每对一份来自他母亲，一份来自他父亲。", "Follow two pairs in one man. Each pair has a copy from his mother and one from his father."),
@@ -66,11 +67,11 @@ export function mount(el: HTMLElement) {
     const t = step - 1 + progress;
     const join = easeInOut(t - 2);
     const spermY = 277 + join * 16, eggY = 351 - join * 25;
-    f.box(10, 42, 320, 182, C.water, 18);
-    f.box(10, 248, 320, 55 + join * 50, cell, 18);
+    ctx.drawImage(water, 10, 42, 320, 182);
+    ctx.drawImage(water, 10, 248, 320, 55 + join * 50);
     if (join < 1) {
       ctx.globalAlpha = 1 - join;
-      f.box(10, 322, 320, 50, C.water, 18);
+      ctx.drawImage(water, 10, 322, 320, 50);
       label(ctx, tr("精子", "Sperm"), 170, 259, centre);
       label(ctx, tr("卵子", "Egg"), 170, 334, centre);
       ctx.globalAlpha = 1;
@@ -86,7 +87,7 @@ export function mount(el: HTMLElement) {
       const mid = x + width / 2, cut = width * cuts[i];
       label(ctx, tr(`第${i + 1} 对`, `Pair ${i + 1}`), mid, 56, centre);
       ctx.save();
-      ctx.setLineDash([3, 3]); ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 3]); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(x + cut, 66); ctx.lineTo(x + cut, 119); ctx.stroke();
       ctx.restore();
       // The left pieces keep their places. The two right pieces switch

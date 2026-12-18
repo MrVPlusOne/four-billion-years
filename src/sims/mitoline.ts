@@ -1,5 +1,6 @@
 // Follow the first child's ten copies, then pull back to its place in the grid.
 import { NARROW, Stage, animate, button, C, circle, easeInOut as ease, label, legend, lineChart, mix, playButton, readout, row, segmented, stage, stepDots, stepText } from "./lib";
+import { disc, line, plate } from "./illustration";
 import { tr } from "../i18n";
 import { CELLS, Mode, MitoWorld, PER_CELL, fitness, makeMitoWorld, meanFitness, mitoGeneration, totalSelfish } from "./mitoline-model";
 import { capsulePath, lerp } from "./cell-kit";
@@ -220,23 +221,28 @@ function position(cell: Cell, k: number) {
   return { x: cell.x + Math.sin(angle) * cell.r * 0.62, y: cell.y - Math.cos(angle) * cell.r * 0.62, angle };
 }
 
+// At close range show the turns of the inner membrane. In the population
+// grid a single solid silhouette leaves room to count all ten copies.
+const redCopy = disc(RED);
+const greenCopy = plate(36, 18, c => {
+  capsulePath(c, 18, 9, 34, 16, 0);
+  c.fillStyle = GREEN; c.fill();
+  c.strokeStyle = mix(GREEN, C.ink, 0.5); c.lineWidth = 1.6; c.stroke();
+  line(c, "M6 9Q6 5 10 5C13 5 10 11 14 11S15 5 19 5S20 13 24 13S25 6 30 9", C.paper, 2);
+});
+
 function rod(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, angle: number, red: boolean) {
-  if (red) circle(ctx, x, y, r * 0.155);
-  else capsulePath(ctx, x, y, r * 0.34, r * 0.17, angle);
-  ctx.fillStyle = red ? RED : GREEN;
-  ctx.fill();
-  if (r < 26) return;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
-  ctx.strokeStyle = C.paper;
-  ctx.lineWidth = 1.25; ctx.lineCap = "round"; ctx.beginPath();
-  if (red) ctx.arc(0, 0, r * 0.09, 2.9, 4.8);
-  else {
-    for (const sign of [-1, 1]) {
-      ctx.moveTo(sign * r * 0.08, -r * 0.04);
-      ctx.quadraticCurveTo(sign * r * 0.025, r * 0.08, 0, 0);
-    }
+  if (r < 26) {
+    if (red) circle(ctx, x, y, r * 0.155);
+    else capsulePath(ctx, x, y, r * 0.34, r * 0.17, angle);
+    ctx.fillStyle = red ? RED : GREEN;
+    ctx.fill();
+    return;
   }
-  ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+  if (red) ctx.drawImage(redCopy, -r * 0.165, -r * 0.165, r * 0.33, r * 0.33);
+  else ctx.drawImage(greenCopy, -r * 0.18, -r * 0.09, r * 0.36, r * 0.18);
+  ctx.restore();
 }
 
 function outline(ctx: CanvasRenderingContext2D, cell: Cell, color: string) {
