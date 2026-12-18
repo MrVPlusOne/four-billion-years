@@ -155,7 +155,7 @@ ${bet(
   ],
   `<p>About the same, over the time the scientists watched. Hydra can die. The curious thing is that getting through one year didn't make the next noticeably more dangerous. Remember the test tubes in episode 12 that never wore out but occasionally smashed?</p>`,
 )}
-<p>Another little animal gave us a different clue. In 1993 Cynthia Kenyon and colleagues reported that some worms with a change in one gene could live more than twice as long as ordinary worms. There's room for manoeuvre in the budget life sets aside for keeping itself in repair.</p>
+<p>Another little animal gave us a different clue. In 1993 Cynthia Kenyon and colleagues reported that some worms with a change in one gene could live more than twice as long as ordinary worms. That gene makes a protein that picks up the worm's version of the insulin signal from episode 10, roughly “There's plenty to eat.” The change muffled that message, and genes that help protect and repair proteins became more active. In Tom Kirkwood's terms from episode 12, the cells seem to have spent more of their budget on upkeep.</p>
 <p>Neither finding tells us how to give people another century. Together they offer a more fundamental gift. <strong>There's no law of physics that says a body must be more likely to break down this year than last.</strong></p>
 <p>In episode 12, one extra offspring while you're young buys an immediate advantage in the next generation. Natural selection takes much less notice of benefits that arrive only in old age. But you learnt a tune at sixty. Who you'd like to play it for at seventy is hardly a matter for natural selection.</p>
 <p>If those AI scientists do arrive, I'd ask them to read decades of changes in one person together. A knee starts hurting, so you walk less and your muscles weaken. Or perhaps the muscles weakened first and the knee couldn't take the strain. In the last photograph both people are sitting down. Tell those two stories apart and there's a chance to help while they're still walking.</p>
@@ -200,7 +200,7 @@ ${sim("strand", "The road this course has walked, from the first replicator to y
     { kind: "simplified", text: "The bridge folds years of human care and root growth into one picture. Meghalaya's root bridges exist. The bridge that raises itself after a flood, the temporary repair cells, the hospital's virtual liver cells and the two hundredth birthday are imagined. The exchange of messages assumes a fixed distance of twenty light years, no relative motion and an immediate reply." },
     { kind: "mainstream", text: "The BNT162b2 trial figures are for participants without evidence of prior infection, with onset at least seven days after the second dose. The 81% remission figure is from one study of relapsed or refractory B-cell acute lymphoblastic leukaemia. It isn't a cure rate or a figure for cancer in general." },
     { kind: "simplified", text: "The city is a numerical example with no missed cases and expected false positives rounded to whole people. The thousand-year display also shows expected counts, assuming the same risk for everyone still alive each year. The inputs to both are imaginary." },
-    { kind: "hypothesis", text: "In laboratory conditions, over a limited observation period, Hydra showed no clear rise in mortality with age. The lifespan of worms can change dramatically. How far we might extend healthy human life remains open." },
+    { kind: "hypothesis", text: "In laboratory conditions, over a limited observation period, Hydra showed no clear rise in mortality with age. The weaker signal changes the activity of many genes in the worm. How much of the extra lifespan comes from better repair is still unclear. How far we might extend healthy human life remains open." },
   ],
   sources: [
     "Musunuru K et al. (2025). Patient-specific in vivo gene editing to treat a rare genetic disease. <i>New England Journal of Medicine</i> 392:2235–2243. (A treatment for one baby)",
@@ -216,5 +216,7 @@ ${sim("strand", "The road this course has walked, from the first replicator to y
     "Maude SL et al. (2018). Tisagenlecleucel in children and young adults with B-cell lymphoblastic leukemia. <i>New England Journal of Medicine</i> 378:439–448. (Remission and risks in a CAR T-cell trial)",
     "Schaible R et al. (2015). Constant mortality and fertility over age in Hydra. <i>PNAS</i> 112:15701–15706. (Eight years of Hydra)",
     "Kenyon C et al. (1993). A C. elegans mutant that lives twice as long as wild type. <i>Nature</i> 366:461–464. (Lifespan in worms)",
+    "Kimura KD, Tissenbaum HA, Liu Y, Ruvkun G (1997). daf-2, an insulin receptor-like gene that regulates longevity and diapause in Caenorhabditis elegans. <i>Science</i> 277:942–946. (The protein that receives the signal)",
+    "Murphy CT et al. (2003). Genes that act downstream of DAF-16 to influence the lifespan of Caenorhabditis elegans. <i>Nature</i> 424:277–283. (How the signal changes the work cells do)",
   ],
 };

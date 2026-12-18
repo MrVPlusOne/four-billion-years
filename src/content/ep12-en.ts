@@ -7,7 +7,7 @@ const GENE = (w = "genes") => t(w, "Stretches of DNA that each carry a piece of 
 const MUTATION = (w = "mutation") => t(w, "A copying mistake. Most are harmless or harmful; a very few happen to make a cell grow faster.");
 const APOPTOSIS = (w = "self-destruct programme") => t(w, "Apoptosis: a cell takes itself apart in an orderly way, and its neighbours tidy up the pieces without any mess.");
 const P53 = (w = "p53") => t(w, "A protein made by a gatekeeper gene. When DNA is damaged, it halts the cell for repairs; if they fail, it sets off the self-destruct programme.");
-const TELOMERE = (w = "telomeres") => t(w, "Protective caps on the ends of chromosomes. In an ordinary body cell they get a little shorter with every division; when they run out, the cell stops dividing.");
+const TELOMERE = (w = "telomeres") => t(w, "Protective caps on the ends of chromosomes. One DNA strand sticks out beyond the other, so copying the shorter one misses a bit. When the caps get too short, an ordinary body cell stops dividing.");
 const RETROVIRUS = (w = "retroviruses") => t(w, "Viruses that copy their RNA back into DNA and cut it into the host's chromosomes. HIV is one.");
 const GERMLINE = (w = "germline") => t(w, "Eggs, sperm and the line of cells that will become them. Only they are passed on to the next generation.");
 const TRANSPOSON = (w = "transposons") => t(w, "Jumping genes: stretches of DNA that can copy or cut themselves out and paste themselves elsewhere in the genome. Old friends from episode 1.");
@@ -74,7 +74,7 @@ ${bet(
 <p>And the body posts guards outside the locks.</p>
 <ul>
 <li><strong>Checkpoints.</strong> A protein called ${P53()} keeps watch over the DNA. If the DNA is damaged, it halts the cell for repairs; if repairs fail, it makes the cell kill itself. It has been called the guardian of the genome. In about half of all human cancers, p53 itself is broken.</li>
-<li><strong>A limit on divisions.</strong> In 1961 Leonard Hayflick found that ordinary human cells in a dish stop dividing after about fifty divisions. One reason is that the ${TELOMERE()} at the ends of the chromosomes shorten with each division. The great majority of cancer cells have switched an enzyme back on that rebuilds telomeres.</li>
+<li><strong>A limit on divisions.</strong> In 1961 Leonard Hayflick found that ordinary human cells in a dish stop dividing after about fifty divisions. One reason is that the protective caps on the ends of chromosomes, the ${TELOMERE()}, get shorter with each division. At each tip one DNA strand sticks out a little beyond the other. The enzyme copying the shorter strand runs out of letters before it can reproduce that extra bit. Once the caps get too short, the cell stops dividing. Most cancer cells switch an enzyme back on that rebuilds the caps by adding the same short run of letters over and over.</li>
 <li><strong>The immune system.</strong> The learning machine of the last episode also hunts for cells that look wrong.</li>
 </ul>
 ${sim("tissue", "In this model each square is a cell. Dots count broken locks, four for cancer. A daughter replaces a neighbour and may break another lock (white rim). A working checkpoint makes most such daughters die instead (cross).")}
@@ -117,7 +117,7 @@ ${bet(
   ],
   `<p>About ten million, and more in coastal water. Across all the world's oceans there are around 10<sup>30</sup> viruses, most of them attacking bacteria. Laid end to end, they would stretch about ten million light years.</p>`,
 )}
-<p>Where there are viruses there are defences. Bacteria have an immune memory of their own: they snip out a short piece of an invading virus's DNA and file it in an archive in their own genome; when the same virus comes back, they recognise it from the file and cut it up. The last episode shows how people turned that archive into a tool. The race between viruses and their hosts never ends: episode 8's Red Queen runs fastest here.</p>
+<p>Where there are viruses there are defences. Bacteria have an immune memory of their own: they snip out a short piece of an invading virus's DNA and file it in an archive in their own genome; when the same virus comes back, they recognise it from the file and cut it up. Episode 13 shows how people turned that archive into a tool. The race between viruses and their hosts never ends: episode 8's Red Queen runs fastest here.</p>
 <p>One family of viruses goes further. ${RETROVIRUS("Retroviruses")} copy their RNA back into DNA and cut it into the host's chromosomes. From then on, every time the cell copies its own DNA, it copies the virus as well.</p>
 ${sim("provirus", "Four steps from infection to inheritance. Follow the virus into a cell and its DNA down a family tree (schematic).")}
 ${bet(
@@ -215,6 +215,7 @@ ${bridge(
     "Vogelstein B et al. (2013). Cancer genome landscapes. <i>Science</i> 339:1546–1558. (How many key mutations a tumour needs)",
     "Lane DP (1992). p53, guardian of the genome. <i>Nature</i> 358:15–16.",
     "Hayflick L, Moorhead PS (1961). The serial cultivation of human diploid cell strains. <i>Experimental Cell Research</i> 25:585–621. (A limit on cell divisions)",
+    "Takai H, Aria V, Borges P, Yeeles JTP, de Lange T (2024). CST-polymerase α-primase solves a second telomere end-replication problem. <i>Nature</i> 627:664–670. (Why copying leaves the ends short)",
     "Kim NW et al. (1994). Specific association of human telomerase activity with immortal cells and cancer. <i>Science</i> 266:2011–2015. (Cancer cells switching telomerase back on)",
     "Peto R, Roe FJ, Lee PN, Levy L, Clack J (1975). Cancer and ageing in mice and men. <i>British Journal of Cancer</i> 32:411–426. (The origin of Peto's paradox)",
     "Abegglen LM et al. (2015). Potential mechanisms for cancer resistance in elephants and comparative cellular response to DNA damage in humans. <i>JAMA</i> 314:1850–1860. (Elephant cancer deaths and twenty copies of p53)",
