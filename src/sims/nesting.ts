@@ -4,9 +4,37 @@
 // parasite such a chloroplast is still there, no longer green.
 
 import { C, NARROW, animate, easeInOut as ease, label, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText } from "./lib";
+import { bloom, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 import { blobPath, capsulePath, lerp } from "./cell-kit";
 import { hostSurface, mito, nucleus } from "./symbiosis-art";
+
+// Keep the wash entirely inside the two original membranes. Only the
+// chloroplast has stacks. The parasite keeps the same unpigmented interior.
+const stroma = plate(160, 88, c => {
+  c.fillStyle = C.water; c.fillRect(0, 0, 160, 88);
+  bloom(c, 90, 68, 98, 34, C.machine, 0.22, 37);
+  const area = new Path2D();
+  area.rect(0, 0, 160, 88);
+  grain(c, area, 0.32);
+});
+const grana = plate(160, 88, c => {
+  bloom(c, 61, 61, 99, 51, C.ok, 0.3, 23);
+  bloom(c, 120, 18, 62, 32, C.ok, 0.34, 46);
+  const ink = mix(C.ok, C.ink, 0.36);
+  line(c, "M21 40Q48 46 74 42T140 41", ink, 1.3);
+  for (let i = 0; i < 5; i++) {
+    const x = 31 + i * 24.5, y = 43 + 3 * Math.cos(3 * i);
+    const h = i === 0 || i === 4 ? 14 : 19;
+    for (const offset of [-5, 0, 5]) {
+      const u = x + offset;
+      const lamella = new Path2D();
+      lamella.moveTo(u, y - h); lamella.quadraticCurveTo(u + 2, y, u, y + h);
+      line(c, lamella, ink, 3.8);
+      line(c, lamella, C.ok, 1.8);
+    }
+  }
+});
 
 const STEP_TEXT: [string, string][] = [
   ["蓝细菌变成叶绿体，保留了自己的两层膜。", "The cyanobacterium became a chloroplast, keeping both its membranes."],
@@ -112,33 +140,18 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     }
 
     // The chloroplast: two membranes and stacks of light-catching discs, greying out in the parasite.
-    const fill = mix(C.water, C.ok, 0.22 * (1 - k2));
     const edge = k2 > 0 ? mix(C.ok, C.machine, k2) : C.ok;
-    capsulePath(ctx, pl.x, pl.y, pl.len, pl.wid, -0.25);
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.strokeStyle = edge;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    capsulePath(ctx, pl.x, pl.y, pl.len - 8, pl.wid - 8, -0.25);
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
     ctx.save();
+    ctx.translate(pl.x, pl.y); ctx.rotate(-0.25);
+    capsulePath(ctx, 0, 0, pl.len, pl.wid, 0);
+    ctx.save(); ctx.clip();
+    ctx.drawImage(stroma, -pl.len / 2, -pl.wid / 2, pl.len, pl.wid);
     ctx.globalAlpha = 1 - k2;
-    ctx.strokeStyle = C.ok;
-    ctx.lineWidth = 2.2;
-    // Stacks of discs across the long axis.
-    const c = Math.cos(-0.25);
-    const sn = Math.sin(-0.25);
-    for (let i = -2; i <= 2; i++)
-      for (let j = -1; j <= 1; j++) {
-        const u = i * pl.len * 0.13 + j * 3;
-        const v = pl.wid * 0.22;
-        ctx.beginPath();
-        ctx.moveTo(pl.x + u * c + v * sn, pl.y + u * sn - v * c);
-        ctx.lineTo(pl.x + u * c - v * sn, pl.y + u * sn + v * c);
-        ctx.stroke();
-      }
+    ctx.drawImage(grana, -pl.len / 2, -pl.wid / 2, pl.len, pl.wid);
+    ctx.restore();
+    ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.stroke();
+    capsulePath(ctx, 0, 0, pl.len - 8, pl.wid - 8, 0);
+    ctx.lineWidth = 1.4; ctx.stroke();
     ctx.restore();
 
     const count = step === 0 ? 2 : 4;

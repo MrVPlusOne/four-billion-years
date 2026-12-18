@@ -4,7 +4,8 @@
 // mitochondria fills its inside with small batteries, each looked after by a
 // ring of 37 genes, and keeps a single big genome in the nucleus.
 
-import { C, NARROW, label, legend, readout, row, slider, stage } from "./lib";
+import { C, NARROW, PEN, label, legend, readout, row, slider, stage } from "./lib";
+import { plate } from "./illustration";
 import { tr } from "../i18n";
 import { blobPath, ring } from "./cell-kit";
 import { hostSurface, mito, nucleus } from "./symbiosis-art";
@@ -28,6 +29,7 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.6, 440, draw, 1.19);
+  const loop = plate(12, 12, c => ring(c, 6, 6, 3.6, C.membrane));
   const ctl = row(host);
   const initial = 0.5;
   let d = toD(initial);
@@ -99,13 +101,18 @@ export function mount(el: HTMLElement): void {
     const top = h - 174;
     legend(ctx, [
       { color: C.proton, label: tr("电池膜", "Battery"), shape: "line" },
-      { color: C.membrane, label: tr("基因组环", "DNA rings") },
+      { color: C.membrane, stamp: loop, label: tr("基因组环", "DNA rings") },
       { color: C.machine, label: tr("细胞核", "Nucleus") },
     ], 14, top, w - 28);
     const metric = (i: number, name: string, left: string, right: string) => {
       const cy = top + 35 + i * 46;
-      ctx.fillStyle = i === 2 ? C.water : C.card;
-      ctx.beginPath(); ctx.roundRect(10, cy - 19, w - 20, 42, 6); ctx.fill();
+      if (i === 2) {
+        ctx.fillStyle = C.water;
+        ctx.fillRect(12, cy - 19, w - 24, 42);
+      }
+      ctx.strokeStyle = C.machine; ctx.lineWidth = PEN.hairline;
+      ctx.beginPath(); ctx.moveTo(12, cy - 19); ctx.lineTo(w - 12, cy - 19);
+      ctx.moveTo(half, cy + 3); ctx.lineTo(half, cy + 17); ctx.stroke();
       label(ctx, name, half, cy - 8, { align: "center", halo: false, color: C.inkSoft });
       label(ctx, left, bx, cy + 10, title);
       label(ctx, eukOK ? right : "–", ex, cy + 10, title);

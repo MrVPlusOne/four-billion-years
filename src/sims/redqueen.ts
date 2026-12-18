@@ -1,7 +1,9 @@
 // A worked example, not an epidemiological forecast. The two bits describe
 // the left and right slots. Each has either a round or a pointed profile.
+import { pond } from "./inheritance-art";
 import { tr } from "../i18n";
-import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented } from "./lib";
+import { animate, arrow, button, C, PEN, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, wash } from "./lib";
+import { bloom, grain, hatch, line, plate } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 const order = [0, 1, 3, 2];
@@ -121,7 +123,7 @@ export function mount(el: HTMLElement) {
     ctx.globalAlpha = 1 - fit; key(254, 46, old, 1.2);
     ctx.globalAlpha = fit; key(254, 46, target, 1.2);
     ctx.globalAlpha = 1;
-    f.box(10, 71, 320, 218, C.water, 16);
+    ctx.drawImage(pond(), 10, 71, 320, 218);
     label(ctx, tr(`宿主 · ${count} 只`, `${count} hosts`), 22, 88, { weight: 600, halo: false });
     const keyType = fit < 0.5 ? old : target;
     const matches = hosts.filter(kind => kind === keyType).length - (loss === 1 ? losses.length : 0);
@@ -197,6 +199,7 @@ export function mount(el: HTMLElement) {
     // The last column is now. At the start of a round the parasite
     // population still mostly carries the key for the previous round.
     f.box(276, 324, 52, 79, C.water, 8);
+    ctx.strokeStyle = C.machine; ctx.lineWidth = PEN.hairline; ctx.stroke();
     for (let i = 0; i < 5; i++) {
       const px = 74 + 57 * i, r = round + i - 4;
       lock(px, 344, common(r), 0.74);
@@ -225,43 +228,52 @@ export function mount(el: HTMLElement) {
 
 // Cut the same two profiles into the lock and the blade of the key.
 function hardware(ctx: CanvasRenderingContext2D) {
-  const slot = (ctx: CanvasRenderingContext2D, x: number, pointed: boolean) => {
-    ctx.lineTo(x - 8, -12);
-    if (pointed) { ctx.lineTo(x, 1); ctx.lineTo(x + 8, -12); }
-    else { ctx.lineTo(x - 8, -9); ctx.arc(x, -9, 8, Math.PI, 0, true); ctx.lineTo(x + 8, -12); }
+  const slot = (shape: Path2D, x: number, pointed: boolean) => {
+    shape.lineTo(x - 8, -12);
+    if (pointed) { shape.lineTo(x, 1); shape.lineTo(x + 8, -12); }
+    else { shape.lineTo(x - 8, -9); shape.arc(x, -9, 8, Math.PI, 0, true); shape.lineTo(x + 8, -12); }
   };
-  // Only six small pieces of metal recur throughout the pond and chart.
-  // Paint them once, at a resolution that also holds up in the enlarged key.
-  function stamp(color: string, draw: (c: CanvasRenderingContext2D) => void) {
-    const image = document.createElement("canvas");
-    image.width = 280; image.height = 152;
-    const c = image.getContext("2d")!;
-    c.scale(4, 4); c.translate(44, 24);
-    const g = c.createLinearGradient(0, color === C.selfish ? -19 : -12, 0, color === C.selfish ? 1 : 12);
-    g.addColorStop(0, mix(color, C.paper, 0.55));
-    g.addColorStop(0.36, color); g.addColorStop(0.8, mix(color, C.ink, 0.13));
-    g.addColorStop(1, mix(color, C.ink, 0.36));
-    c.fillStyle = g;
-    c.lineWidth = 1.2; c.strokeStyle = color === C.selfish ? mix(color, C.ink, 0.3) : C.inkSoft;
-    draw(c);
+  // Keep the colour and the engraving attached to the pieces as the two
+  // halves separate. The paper shows through the eye of the key.
+  function stamp(colour: string, shape: Path2D) {
+    const image = plate(140, 76, c => {
+      c.scale(2, 2); c.translate(44, 24);
+      const key = colour === C.selfish;
+      const rim = mix(colour, C.ink, 0.62);
+      c.fillStyle = mix(colour, C.paper, 0.28);
+      c.fill(shape, "evenodd");
+      c.save(); c.clip(shape, "evenodd");
+      bloom(c, key ? -17 : 5, key ? -12 : 9, key ? 43 : 19, 12, colour, 0.83, 31);
+      grain(c, shape, 0.48);
+      c.restore();
+      const cuts = new Path2D();
+      const y = key ? -9 : 6;
+      for (let i = -24; i <= 24; i += PEN.hatchGap) {
+        cuts.moveTo(i, y + 9); cuts.lineTo(i + 6, y);
+      }
+      hatch(c, shape, cuts, wash(rim, 0.78));
+      line(c, shape, rim, 1.35);
+      if (key) line(c, "M-24 -15H20", wash(C.paper, 0.62), PEN.hairline);
+      else line(c, "M-9 5H9", rim, PEN.hairline);
+    });
     return (x: number, y: number, scale: number) => ctx.drawImage(image, x - 44 * scale, y - 24 * scale, 70 * scale, 38 * scale);
   }
-  const halves = [C.membrane, C.energy].map((color, point) => stamp(color, c => {
-    c.moveTo(-12, -12); slot(c, 0, Boolean(point));
-    c.lineTo(12, -12); c.lineTo(12, 7); c.quadraticCurveTo(12, 12, 7, 12);
-    c.lineTo(-7, 12); c.quadraticCurveTo(-12, 12, -12, 7); c.closePath();
-    c.fill(); c.stroke();
-    c.strokeStyle = C.paper; c.globalAlpha = 0.58;
-    c.beginPath(); c.moveTo(-8, 6); c.lineTo(8, 6); c.stroke();
-  }));
-  const keys = [0, 1, 2, 3].map(kind => stamp(C.selfish, c => {
-    c.moveTo(-27, -12);
-    slot(c, -12.5, Boolean(kind & 2)); slot(c, 12.5, Boolean(kind & 1));
-    c.lineTo(23, -12); c.lineTo(23, -18); c.lineTo(-27, -18);
-    c.arc(-34, -15, 7.6, -0.4, 0.4, true); c.closePath();
-    c.moveTo(-31, -15); c.arc(-34, -15, 3, 0, 2 * Math.PI);
-    c.fill("evenodd"); c.stroke();
-  }));
+  const halves = [C.membrane, C.energy].map((color, point) => {
+    const shape = new Path2D();
+    shape.moveTo(-12, -12); slot(shape, 0, Boolean(point));
+    shape.lineTo(12, -12); shape.lineTo(12, 7); shape.quadraticCurveTo(12, 12, 7, 12);
+    shape.lineTo(-7, 12); shape.quadraticCurveTo(-12, 12, -12, 7); shape.closePath();
+    return stamp(color, shape);
+  });
+  const keys = [0, 1, 2, 3].map(kind => {
+    const shape = new Path2D();
+    shape.moveTo(-27, -12);
+    slot(shape, -12.5, Boolean(kind & 2)); slot(shape, 12.5, Boolean(kind & 1));
+    shape.lineTo(23, -12); shape.lineTo(23, -18); shape.lineTo(-27, -18);
+    shape.arc(-34, -15, 7.6, -0.4, 0.4, true); shape.closePath();
+    shape.moveTo(-31, -15); shape.arc(-34, -15, 3, 0, 2 * Math.PI);
+    return stamp(C.selfish, shape);
+  });
   function half(x: number, y: number, kind: number, side: number, scale: number) {
     const point = (kind >> (1 - side)) & 1;
     halves[point](x + (side ? 12.5 : -12.5) * scale, y, scale);
