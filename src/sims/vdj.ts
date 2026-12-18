@@ -5,6 +5,7 @@
 // thrown away. Every cell that succeeds ends up with a different antibody.
 
 import { C, animate, button, circle, easeInOut, label, mix, reducedMotion, stepDots, stepText, playButton, readout, row, segmented, stage } from "./lib";
+import { bloom, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
 const NV = 40;
@@ -86,6 +87,21 @@ export function mount(el: HTMLElement): void {
     }
   }
 
+  const pieces = INKS.map((ink, i) => plate(60, 30, c => {
+    c.fillStyle = ink;
+    c.fillRect(0, 0, 60, 30);
+    bloom(c, 13, 5, 24, 11, COLOURS[i], 0.63, 3);
+    bloom(c, 46, 23, 24, 12, C.ink, 0.25, 12);
+    const area = new Path2D();
+    area.rect(0, 0, 60, 30);
+    grain(c, area, 0.46);
+    const cuts = new Path2D();
+    for (let x = -4; x < 60; x += 3.6) {
+      cuts.moveTo(x, 30);
+      cuts.lineTo(x + 5, 25);
+    }
+    line(c, cuts, C.inkSoft, 0.7);
+  }));
   const names = ["V", "D", "J", tr("底座", "Base")];
   const steps = [tr("各选一段", "Pick one of each"), tr("剪掉中间的 DNA", "Cut out the loops"), tr("接合，添删字母", "Join and edit"), tr("检查读框", "Check the frame")];
   function draw() {
@@ -160,20 +176,12 @@ export function mount(el: HTMLElement): void {
       }
       const piece = pitch + (token - pitch) * drop;
       ctx.save();
-      ctx.fillStyle = INKS[i];
       ctx.beginPath();
-      ctx.roundRect(centre - piece / 2 + 0.5, y - 13, piece - 1, 26, 4);
-      ctx.fill();
+      ctx.roundRect(centre - piece / 2 + 0.5, y - 13, piece - 1, 26, 3);
       ctx.clip();
-      ctx.fillStyle = color;
-      ctx.fillRect(centre - piece / 2, y - 13, piece, 4);
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = C.ink + "5c";
-      ctx.beginPath();
-      for (let dx = -piece / 2; dx < piece / 2; dx += 3) {
-        ctx.moveTo(centre + dx, y + 13);
-        ctx.lineTo(centre + dx + 3, y + 9);
-      }
+      ctx.drawImage(pieces[i], centre - piece / 2, y - 13, piece, 26);
+      ctx.strokeStyle = C.inkSoft;
+      ctx.lineWidth = 1.7;
       ctx.stroke();
       ctx.restore();
       if (drop > 0.85) label(ctx, i < 3 ? names[i] + (selected[i] + 1) : names[i], centre, y, { size: 11, weight: 600, align: "center", color: i === 2 ? C.ink : C.card, halo: false });
@@ -292,8 +300,8 @@ function strand(ctx: CanvasRenderingContext2D, gap: number, height: number, clos
   }
   ctx.stroke();
   for (const d of [-2, 2]) {
-    ctx.strokeStyle = d < 0 ? C.inkSoft : C.machine;
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = d < 0 ? C.inkSoft : C.ink;
+    ctx.lineWidth = d < 0 ? 1.15 : 1.5;
     ctx.beginPath();
     ctx.ellipse(0, 0, rx + d, ry + d, 0, a, b);
     ctx.stroke();
@@ -313,14 +321,17 @@ function antibody(ctx: CanvasRenderingContext2D, x: number, y: number, size: num
   for (const side of [-1, 1]) {
     ctx.save();
     ctx.scale(side, 1);
-    ctx.strokeStyle = C.machine;
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = C.inkSoft;
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.moveTo(2, 15);
     ctx.lineTo(2, 1);
     ctx.lineTo(6, -5);
     ctx.moveTo(7, 0);
     ctx.lineTo(tip + 3, -8);
+    ctx.stroke();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = C.machine;
     ctx.stroke();
     ctx.lineWidth = 3.4;
     ctx.strokeStyle = C.membrane;

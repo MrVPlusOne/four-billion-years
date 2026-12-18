@@ -4,18 +4,19 @@
 // Flip a switch and watch a part turn into a copy of another: a haltere grows
 // into a second wing, antennae become legs, lower-back vertebrae grow ribs.
 
-import { C, FONT, NARROW, animate, easeInOut, label, reducedMotion, readout, row, segmented, stage } from "./lib";
+import { C, FONT, NARROW, PEN, animate, easeInOut, label, mix, reducedMotion, readout, row, segmented, stage, wash } from "./lib";
+import { bloom, fill, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
 const GENES = [
-  { name: "lab", color: blend(C.membrane, C.ink, 0.48) },
+  { name: "lab", color: mix(C.membrane, C.ink, 0.48) },
   { name: "pb", color: C.membrane },
-  { name: "Dfd", color: blend(C.membrane, C.water, 0.38) },
-  { name: "Scr", color: blend(C.ok, C.ink, 0.28) },
-  { name: "Antp", color: blend(C.ok, C.paper, 0.26) },
+  { name: "Dfd", color: mix(C.membrane, C.water, 0.38) },
+  { name: "Scr", color: mix(C.ok, C.ink, 0.28) },
+  { name: "Antp", color: mix(C.ok, C.paper, 0.26) },
   { name: "Ubx", color: C.energy },
-  { name: "abd-A", color: blend(C.proton, C.paper, 0.3) },
-  { name: "Abd-B", color: blend(C.proton, C.ink, 0.21) },
+  { name: "abd-A", color: mix(C.proton, C.paper, 0.3) },
+  { name: "Abd-B", color: mix(C.proton, C.ink, 0.21) },
 ];
 const G = Object.fromEntries(GENES.map((g) => [g.name, g.color])) as Record<string, string>;
 
@@ -26,11 +27,74 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.86, 584, () => draw(), 1.48);
   const ctl = row(host);
-  const cuticle = s.ctx.createRadialGradient(-0.35, -0.46, 0.01, 0, 0, 1);
-  cuticle.addColorStop(0, "rgba(255,255,255,.56)");
-  cuticle.addColorStop(0.46, "rgba(255,255,255,.07)");
-  cuticle.addColorStop(0.91, "rgba(31,35,40,.28)");
-  cuticle.addColorStop(1, "rgba(255,255,255,.22)");
+  // The washes sit over the colour map so switching a gene only changes its hue.
+  const cuticle = plate(320, 64, c => {
+    bloom(c, 104, 48, 132, 22, C.ink, 0.36, 14);
+    bloom(c, 189, 18, 123, 16, C.paper, 0.43, 7);
+    bloom(c, 271, 39, 60, 14, C.ink, 0.25, 12);
+    const field = new Path2D();
+    field.rect(0, 0, 320, 64);
+    grain(c, field, 0.75);
+  });
+  // A single tapering abdomen, with each tergite overlapping the next.
+  const tergites = plate(170, 64, c => {
+    c.translate(8, 32);
+    const flank = new Path2D("M-5 0Q-3 -22 40 -24C94 -28 143 -18 156 -5Q161 0 154 6C136 22 92 27 40 24Q-3 22 -5 0Z");
+    c.save();
+    c.clip(flank);
+    c.fillStyle = G["Abd-B"];
+    c.fill(flank);
+    for (let i = 6; i >= 0; i--) {
+      const x = 18 + i * 20;
+      const seam = new Path2D();
+      seam.moveTo(x - 8, -26);
+      seam.quadraticCurveTo(x + 9, 0, x - 8, 26);
+      seam.lineTo(-6, 26);
+      seam.lineTo(-6, -26);
+      c.fillStyle = i === 0 ? G.Ubx : i < 4 ? G["abd-A"] : G["Abd-B"];
+      c.fill(seam);
+      line(c, seam, C.inkSoft, 1.4);
+      for (let k = 0; k < 5; k++) {
+        const a = x - 13 + k * 2.6;
+        c.beginPath();
+        c.moveTo(a, 26);
+        c.quadraticCurveTo(a + 4, 18, a + 5, 13 - 2 * k);
+        c.strokeStyle = C.inkSoft;
+        c.lineWidth = PEN.hairline;
+        c.stroke();
+      }
+    }
+    c.drawImage(cuticle, -118, -32, 320, 64);
+    c.restore();
+    line(c, flank, C.inkSoft, 1.6);
+  });
+  // Only the last thoracic plate switches colour with Ubx. Its sutures
+  // and bristles stay in exactly the same place through the transition.
+  const thoraces = [G.Ubx, G.Antp].map(rear => plate(100, 64, c => {
+    c.translate(-28, 32);
+    const flank = new Path2D("M32 0Q32 -19 56 -21C68 -33 92 -31 101 -20Q120 -18 122 0Q120 18 101 20C92 31 68 33 56 21Q32 19 32 0Z");
+    c.save();
+    c.clip(flank);
+    fill(c, flank, G.Antp);
+    const collar = new Path2D("M59 -23Q43 0 59 23H30V-23Z");
+    const last = new Path2D("M96 -24Q110 0 96 24H126V-24Z");
+    fill(c, collar, G.Scr);
+    fill(c, last, rear);
+    c.drawImage(cuticle, 0, -32, 320, 64);
+    line(c, collar, C.inkSoft, 1.2);
+    line(c, last, C.inkSoft, 1.2);
+    line(c, "M51 8Q62 11 68 20Q82 27 99 17M58 6Q71 20 98 14M65 -16Q84 -21 95 -12M70 -13Q81 -16 91 -11M103 -13Q117 0 103 13", C.inkSoft, 0.9);
+    for (let x = 42; x < 119; x += 3.6) {
+      c.beginPath();
+      c.moveTo(x, 29);
+      c.quadraticCurveTo(x + 3, 13, x + 7, 9 + 5 * Math.cos(x * 0.3));
+      c.lineWidth = PEN.hairline;
+      c.stroke();
+    }
+    c.restore();
+    line(c, flank, C.inkSoft, 1.5);
+    line(c, "M57 -19L62 -26M69 -22L76 -30M87 -21L96 -28M97 -18L107 -25M61 20L64 27M83 22L90 30M99 19L107 24", C.inkSoft, 1.1);
+  }));
   let mode: Mode = "normal";
   // How far each change has gone, 0 → 1, eased towards its target.
   const amt = { ubx: 0, antp: 0, hox10: 0 };
@@ -81,6 +145,14 @@ export function mount(el: HTMLElement): void {
       ctx.beginPath();
       ctx.roundRect(x + 1, cy - 12, gw - 2, 24, 4);
       ctx.fill();
+      ctx.lineWidth = PEN.hairline;
+      ctx.strokeStyle = C.inkSoft;
+      ctx.stroke();
+      ctx.save();
+      ctx.clip();
+      ctx.globalAlpha *= 0.65;
+      ctx.drawImage(cuticle, 40 * i, 0, 40, 64, x, cy - 12, gw, 24);
+      ctx.restore();
       ctx.globalAlpha = 1;
       // Only the two switches named in the story need labels.
       if (g.name === "Ubx") label(ctx, tr("Ubx", "Ubx"), x + gw / 2, cy, { align: "center", halo: false });
@@ -125,19 +197,13 @@ export function mount(el: HTMLElement): void {
   function fly(ctx: CanvasRenderingContext2D, x0: number, y: number, L: number) {
     const u = amt.ubx;
     const an = amt.antp;
-    // Segment layout along the body, as [start, length] fractions of L.
     const head = { x: x0 + L * 0.06, r: L * 0.06 };
     const thorax = [
-      { x: x0 + L * 0.15, rx: L * 0.04, ry: L * 0.06, color: G.Scr },
-      { x: x0 + L * 0.24, rx: L * 0.06, ry: L * 0.085, color: G.Antp },
-      { x: x0 + L * 0.335, rx: L * 0.035, ry: L * 0.065, color: blend(G.Ubx, G.Antp, u) },
+      { x: x0 + L * 0.15, ry: L * 0.065 },
+      { x: x0 + L * 0.24, ry: L * 0.089 },
+      { x: x0 + L * 0.335, ry: L * 0.064 },
     ];
-    const abdomen = Array.from({ length: 8 }, (_, i) => ({
-      x: x0 + L * (0.4 + i * 0.065),
-      rx: L * 0.036,
-      ry: L * (0.07 - i * 0.006),
-      color: i === 0 ? G.Ubx : i < 4 ? G["abd-A"] : G["Abd-B"],
-    }));
+    const abdomen = x0 + L * 0.37;
     // Legs from each thoracic segment, and legs that grow from the head when Antp is on.
     ctx.strokeStyle = C.inkSoft;
     ctx.lineWidth = 2;
@@ -164,6 +230,9 @@ export function mount(el: HTMLElement): void {
         ctx.beginPath();
         ctx.arc(ex, ey, L * 0.014, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = C.inkSoft;
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
         ctx.globalAlpha = 1;
       }
       if (u > 0) {
@@ -172,9 +241,14 @@ export function mount(el: HTMLElement): void {
         ctx.globalAlpha = 1;
       }
     }
-    // Body segments.
-    for (const seg of [...abdomen].reverse()) ellipse(ctx, seg.x, y, seg.rx, seg.ry, seg.color, cuticle);
-    for (const seg of thorax) ellipse(ctx, seg.x, y, seg.rx, seg.ry, seg.color, cuticle);
+    ctx.drawImage(tergites, abdomen - L * 8 / 320, y - L * 32 / 320, L * 170 / 320, L * 64 / 320);
+    ctx.save();
+    ctx.translate(x0 + 28 * L / 320, y - 32 * L / 320);
+    ctx.scale(L / 320, L / 320);
+    ctx.drawImage(thoraces[0], 0, 0, 100, 64);
+    ctx.globalAlpha = u;
+    if (u > 0) ctx.drawImage(thoraces[1], 0, 0, 100, 64);
+    ctx.restore();
     // Head: lab, pb and Dfd stripes, with the antenna base turning Antp-green.
     ctx.save();
     ctx.beginPath();
@@ -184,14 +258,13 @@ export function mount(el: HTMLElement): void {
       ctx.fillStyle = c;
       ctx.fillRect(head.x - head.r + (i * 2 * head.r) / 3, y - head.r, (2 * head.r) / 3 + 1, 2 * head.r);
     });
-    ctx.fillStyle = blend(G.lab, G.Antp, an);
+    ctx.fillStyle = mix(G.lab, G.Antp, an);
     ctx.fillRect(head.x - head.r, y - head.r, head.r * 0.7, 2 * head.r);
     ctx.translate(head.x, y);
     ctx.scale(head.r, head.r);
-    ctx.fillStyle = cuticle;
-    ctx.fillRect(-1, -1, 2, 2);
+    ctx.drawImage(cuticle, 0, 0, 50, 64, -1, -1, 2, 2);
     ctx.restore();
-    ctx.strokeStyle = "rgba(0,0,0,0.25)";
+    ctx.strokeStyle = C.inkSoft;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(head.x, y, head.r, 0, Math.PI * 2);
@@ -200,7 +273,11 @@ export function mount(el: HTMLElement): void {
     for (const side of [-1, 1]) {
       const ex = head.x + head.r * 0.1;
       const ey = y + side * head.r * 0.73;
-      ellipse(ctx, ex, ey, head.r * 0.54, head.r * 0.37, C.proton, cuticle);
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, head.r * 0.54, head.r * 0.37, 0, 0, Math.PI * 2);
+      ctx.fillStyle = C.proton;
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = C.inkSoft;
       ctx.globalAlpha = 0.52;
       for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
@@ -241,7 +318,7 @@ export function mount(el: HTMLElement): void {
     const ly = s.h * 0.389;
     label(ctx, an > 0.5 ? tr("头上长腿", "Head legs") : tr("头", "Head"), head.x, ly, opts);
     label(ctx, tr("胸", "Thorax"), thorax[1].x + L * 0.04, ly, opts);
-    label(ctx, tr("腹", "Abdomen"), abdomen[4].x, ly, opts);
+    label(ctx, tr("腹", "Abdomen"), abdomen + 0.29 * L, ly, opts);
     if (mode === "ubx") label(ctx, tr("两对翅膀", "Two wing pairs"), s.w - 12, 19, { align: "right", halo: false });
   }
 
@@ -258,16 +335,27 @@ export function mount(el: HTMLElement): void {
     ctx.stroke();
     ctx.lineWidth = Math.max(1.5, len * 0.036);
     ctx.lineTo(fx, fy);
-    ctx.lineTo(fx + len * 0.13 * dir, fy + side * len * 0.015);
+    const foot = fx + len * (dir * 0.09 + (dir < 0 ? -0.07 : 0.07));
+    ctx.lineTo(foot, fy + side * len * 0.05);
+    ctx.lineTo(foot + (dir < 0 ? -1 : 1) * len * 0.04, fy + side * len * 0.035);
+    ctx.stroke();
+    ctx.lineWidth = PEN.hairline;
+    ctx.beginPath();
+    for (let k = 1; k <= 4; k++) {
+      const a = k / 5;
+      const bx = kx + a * (fx - kx), by = ky + a * (fy - ky);
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + len * 0.057, by + side * len * 0.038);
+    }
     ctx.stroke();
   }
 
   function spine(ctx: CanvasRenderingContext2D, x0: number, x1: number, y: number, narrow: boolean) {
     const parts: [number, string, string][] = [
-      [7, blend(C.membrane, C.water, 0.38), tr("颈", "neck")],
-      [13, blend(C.ok, C.paper, 0.26), tr("胸肋", "ribs")],
+      [7, G.Dfd, tr("颈", "neck")],
+      [13, G.Antp, tr("胸肋", "ribs")],
       [6, C.energy, tr("腰", "lower back")],
-      [4, blend(C.proton, C.paper, 0.3), tr("胯", "hips")],
+      [4, G["abd-A"], tr("胯", "hips")],
       [8, G["Abd-B"], tr("尾", "tail")],
     ];
     const total = parts.reduce((a, p) => a + p[0], 0);
@@ -276,6 +364,7 @@ export function mount(el: HTMLElement): void {
     let i = 0;
     ctx.font = `12px ${FONT}`;
     ctx.textAlign = "center";
+    const lumbarColour = mix(C.energy, G.Antp, amt.hox10);
     for (const [count, color, name] of parts) {
       const start = i;
       for (let k = 0; k < count; k++, i++) {
@@ -283,7 +372,7 @@ export function mount(el: HTMLElement): void {
         const lumbar = color === C.energy;
         const sacral = color === G["abd-A"];
         const ribbed = color === G.Antp ? 1 : lumbar ? amt.hox10 : sacral ? amt.hox10 * 0.6 : 0;
-        const fill = lumbar ? blend(color, G.Antp, amt.hox10) : color;
+        const fill = lumbar ? lumbarColour : color;
         const shrink = i >= total - 8 ? 1 - (i - (total - 8)) * 0.09 : 1;
         if (ribbed > 0) {
           ctx.strokeStyle = lumbar || sacral ? C.ink : C.machine;
@@ -295,14 +384,14 @@ export function mount(el: HTMLElement): void {
             ctx.stroke();
           }
         }
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(vw / 10, shrink);
         ctx.fillStyle = fill;
-        ctx.beginPath();
-        ctx.roundRect(x - vw * 0.42, y - 7 * shrink, vw * 0.84, 14 * shrink, 3);
-        ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,.55)";
-        ctx.fillRect(x - vw * 0.31, y - 4 * shrink, vw * 0.6, 2 * shrink);
-        ctx.fillStyle = "rgba(31,35,40,.21)";
-        ctx.fillRect(x - vw * 0.31, y + 3 * shrink, vw * 0.6, 2 * shrink);
+        ctx.fill(vertebra);
+        line(ctx, vertebra, C.inkSoft, 0.9);
+        line(ctx, facet, C.inkSoft, PEN.hairline);
+        ctx.restore();
       }
       ctx.fillStyle = C.inkSoft;
       if (!narrow || count > 5) ctx.fillText(name, x0 + ((start + i) / 2) * vw, y + ribLen + 16);
@@ -328,28 +417,15 @@ export function mount(el: HTMLElement): void {
   draw();
 }
 
-function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, color: string, cuticle: CanvasGradient) {
-  ctx.fillStyle = color;
-  ctx.strokeStyle = "rgba(0,0,0,0.25)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(rx, ry);
-  ctx.fillStyle = cuticle;
-  ctx.fill();
-  ctx.restore();
-}
+const vertebra = new Path2D("M-4 -4Q-6 -10 0 -7Q6 -10 4 -4Q2 0 4 4Q6 10 0 7Q-6 10 -4 4Q-2 0 -4 -4Z");
+const facet = new Path2D("M-3 -4Q0 -2 3 -4M-4 5Q0 2 4 5");
 
 function wing(ctx: CanvasRenderingContext2D, x: number, y: number, side: number, len: number, width: number, angle: number, extra = false) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(side * angle);
   ctx.scale(1, side);
-  ctx.fillStyle = extra ? C.ok + "38" : C.membrane + "30";
+  ctx.fillStyle = wash(extra ? C.ok : C.membrane, 0.15);
   ctx.strokeStyle = extra ? C.inkSoft : C.machine;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -361,6 +437,10 @@ function wing(ctx: CanvasRenderingContext2D, x: number, y: number, side: number,
   ctx.clip();
   ctx.lineWidth = 0.85;
   ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(len * 0.33, -width * 0.09, len * 0.73, -width * 0.42, len, -width * 0.23);
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(len * 0.34, width * 0.23, len * 0.95, width * 0.26);
   ctx.moveTo(0, 0);
   ctx.lineTo(len * 0.44, 0);
   ctx.lineTo(len, -0.17 * width);
@@ -383,12 +463,4 @@ function wing(ctx: CanvasRenderingContext2D, x: number, y: number, side: number,
   }
   ctx.stroke();
   ctx.restore();
-}
-
-/** Mixes two #rrggbb colours into #rrggbb. */
-function blend(a: string, b: string, t: number): string {
-  const pa = parseInt(a.slice(1), 16);
-  const pb = parseInt(b.slice(1), 16);
-  const ch = (s: number) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
-  return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, "0")}`;
 }

@@ -6,6 +6,7 @@
 // overshoot and swing.
 
 import { C, animate, button, circle, label, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
+import { bloom, grain, plate } from "./illustration";
 import { tr } from "../i18n";
 
 /** Model minutes per second of animation. */
@@ -108,7 +109,17 @@ export function mount(el: HTMLElement): void {
   }
 
   const sugar = mix(C.energy, C.ink, 0.3);
-  const normal = mix(C.ok, C.paper, 0.84);
+  const normal = plate(480, 46, c => {
+    const band = new Path2D();
+    band.rect(0, 0, 480, 46);
+    c.fillStyle = mix(C.ok, C.paper, 0.86);
+    c.fill(band);
+    bloom(c, 135, 33, 210, 30, C.ok, 0.16, 8);
+    bloom(c, 385, 17, 104, 21, C.ok, 0.15, 9);
+    grain(c, band, 0.29);
+  });
+  // This gradient encodes distance above and below baseline.
+
   const excursion = s.ctx.createLinearGradient(0, -1, 0, 1);
   excursion.addColorStop(0, C.energy + "8f");
   excursion.addColorStop(0.5, C.energy + "0f");
@@ -127,8 +138,10 @@ export function mount(el: HTMLElement): void {
     const Y = (v: number) => bottom - v / maxG * (bottom - top);
     label(ctx, tr("血糖", "Blood sugar"), 13, 19, { size: 14, weight: 600 });
     label(ctx, `${G.toFixed(1)} mmol/L`, right, 19, { size: 15, weight: 600, align: "right" });
-    ctx.fillStyle = normal;
-    ctx.fillRect(left, Y(7.8), width, Y(3.9) - Y(7.8));
+    ctx.drawImage(normal, left, Y(7.8), width, Y(3.9) - Y(7.8));
+    ctx.fillStyle = C.ok;
+    ctx.fillRect(left, Y(7.8), width, 0.75);
+    ctx.fillRect(left, Y(3.9), width, 0.75);
     ctx.strokeStyle = C.line;
     ctx.lineWidth = 1;
     for (let v = 0; v <= maxG; v += maxG > 20 ? 10 : 5) {
@@ -193,8 +206,14 @@ export function mount(el: HTMLElement): void {
         ctx.lineTo(left + i / (SAMPLES - 1) * width, y);
       }
       ctx.stroke();
-      circle(ctx, right, y, 4);
+      circle(ctx, right, y, 4.8);
+      ctx.strokeStyle = C.paper;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
       ctx.fillStyle = color;
+      ctx.fill();
+      circle(ctx, right, y, 1.6);
+      ctx.fillStyle = C.paper;
       ctx.fill();
     }
     trace(gHist, maxG, top, bottom, sugar);
