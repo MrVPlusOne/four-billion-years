@@ -3,6 +3,7 @@ import { animate, arrow, C, label, mix, playButton, readout, row, segmented } fr
 import { bilayer, pumpBody, turbine } from "./crista";
 import { proteinSurface } from "./protein-surface";
 import { disc } from "./illustration";
+import { barInk, waterField } from "./energy-art";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 type State = "coupled" | "blocked" | "leaky";
@@ -49,9 +50,9 @@ export function mount(el: HTMLElement) {
   const membrane = bilayer(), pumpShape = pumpBody(), rotorHead = turbine();
   const pore = proteinSurface(24, 55, [[12,18,10,16], [10,32,9,20], [16,37,7,13], [16,11,7,10]]);
   const proton = disc(C.proton);
-  const bath = ctx.createLinearGradient(0, 5, 0, 186);
-  bath.addColorStop(0, C.water); bath.addColorStop(0.46, mix(C.membrane, C.water, 0.76));
-  bath.addColorStop(0.66, C.water); bath.addColorStop(1, C.paper);
+  const bath = waterField(318, 181);
+  const gauges = new Map([f.blue, C.proton, C.energy].map(colour => [colour, barInk(colour)]));
+  const scale = mix(C.line, C.paper, 0.42);
   function crossing(x: number, phase: number, up: boolean, flux: number) {
     if (flux < 0.018) return;
     const guide = up ? 26 : x < 200 ? 213 : 315;
@@ -65,9 +66,10 @@ export function mount(el: HTMLElement) {
   }
   function gauge(y: number, name: string, amount: number, normal: number, color: string) {
     f.text(name, 13, y, 12, "left");
-    f.box(134, y - 5, 166, 10, f.pale);
-    if (amount > 0) f.box(134, y - 5, Math.min(1, amount) * 166, 10, color);
+    ctx.fillStyle = scale; ctx.fillRect(134, y - 5, 166, 10);
+    gauges.get(color)!(ctx, 134, y - 5, Math.min(1, amount) * 166);
     const x = 134 + normal * 166;
+    f.line([[x, y - 9], [x, y + 9]], C.paper, 3.6);
     f.line([[x, y - 9], [x, y + 9]], C.ink, 1.5);
     const change = amount - normal;
     if (Math.abs(change) < 0.01) f.text("=", 319, y, 15);
@@ -76,8 +78,7 @@ export function mount(el: HTMLElement) {
 
   f.drawWith(() => {
     const pump = pumpRate() * (1 - gradient), rotor = ROTOR * gradient, leak = leakRate() * gradient;
-    ctx.fillStyle = bath;
-    ctx.beginPath(); ctx.roundRect(11, 8, 318, 181, 14); ctx.fill();
+    ctx.drawImage(bath, 11, 8, 318, 181);
     label(ctx, tr("膜外侧 · 质子", "Outer side · protons"), 21, 22, { size: 12, halo: false });
     for (let i = 0; i < Math.round(cloud.length * gradient); i++) {
       const x = cloud[i].x + 2 * Math.cos(time * 0.8 + i);

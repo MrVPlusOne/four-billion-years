@@ -2,7 +2,7 @@ import { tr } from "../i18n";
 import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { proteinSurface } from "./protein-surface";
-import { disc } from "./illustration";
+import { bloom, disc, fill, grain, hatch, line, plate } from "./illustration";
 
 type Figure = ReturnType<typeof molecularFigure>;
 const hinge = 146, seat = 125, reach = 87, swing = 0.86;
@@ -68,11 +68,32 @@ export function mount(el: HTMLElement) {
 
   const right = disc(C.ok), gtp = disc(C.energy);
   const base = proteinSurface(136, 22, [[24,9,22,8], [49,12,23,9], [73,9,27,9], [107,10,27,8]]);
-  const wrongLight = mix(C.selfish, C.paper, 0.46);
+  const wrongMark = plate(22, 22, c => {
+    const square = new Path2D();
+    square.roundRect(1, 1, 20, 20, 3);
+    fill(c, square, C.selfish);
+    line(c, square, mix(C.selfish, C.ink, 0.65), 1.4);
+    hatch(c, square, new Path2D("M-1 11L10 0M-1 16L15 0M-1 21L20 0M4 22L23 3M9 22L23 8M14 22L23 13"), C.paper + "ad");
+  });
+  const chamber = plate(320, 127, c => {
+    const area = new Path2D();
+    area.roundRect(0, 0, 320, 127, 12);
+    c.clip(area);
+    bloom(c, 151, 81, 121, 57, C.machine, 0.12, 26);
+    bloom(c, 93, 63, 78, 54, C.membrane, 0.08, 44);
+    grain(c, area, 0.08);
+  });
+  const barrier = plate(10, 64, c => {
+    const door = new Path2D();
+    door.roundRect(0.6, 0, 8.8, 64, 3);
+    fill(c, door, C.energy);
+    line(c, door, mix(C.energy, C.ink, 0.41), 1.15);
+    const cuts = new Path2D();
+    for (let y = 6; y < 72; y += 5) { cuts.moveTo(1.8, y); cuts.lineTo(8.2, y - 4); }
+    hatch(c, door, cuts, C.inkSoft);
+  });
   function bead(x: number, y: number, wrong: boolean, r = 8) {
-    if (!wrong) return ctx.drawImage(right, x - r, y - r, 2 * r, 2 * r);
-    f.box(x - r, y - r, 2 * r, 2 * r, C.selfish, r * 0.35);
-    f.line([[x - r * 0.53, y - r * 0.5], [x + r * 0.28, y - r * 0.5]], wrongLight, r * 0.27);
+    ctx.drawImage(wrong ? wrongMark : right, x - r, y - r, 2 * r, 2 * r);
   }
 
   function carrier(x: number, y: number, angle: number, loose = 0) {
@@ -91,7 +112,7 @@ export function mount(el: HTMLElement) {
     ctx.strokeStyle = C.inkSoft;
     ctx.lineCap = "butt";
     ctx.lineWidth = 5;
-    ctx.setLineDash([1.8, 3.5]);
+    ctx.setLineDash([1.25, 3.25]);
     ctx.stroke(arm);
     ctx.setLineDash([]);
     ctx.rotate(-angle + loose);
@@ -114,6 +135,7 @@ export function mount(el: HTMLElement) {
     const bond = !paid && step === Beat.Join ? t : 0;
     const shut = !paid || step === Beat.Start ? 0 : step === Beat.Forward ? easeInOut(progress / lockTime) : 1;
     const angle = (2 * pos - 1) * swing + fall;
+    ctx.drawImage(chamber, 10, 27, 320, 127);
     // The reading slot stays put until rejection breaks the pairing.
     ctx.drawImage(base, hinge - 88, 134, 176, 22);
     f.box(59, 129, 174, 8, C.inkSoft);
@@ -121,8 +143,7 @@ export function mount(el: HTMLElement) {
     if (!paid || step < Beat.Reject) arc(f, paid, step === Beat.Back && !paid);
     if (shut > 0) {
       const door = 55 + 78 * pos;
-      f.box(door - 5, 38, 10, 64 * shut, C.energy);
-      f.line([[door - 2, 40], [door - 2, 40 + 57 * shut]], C.paper + "99", 1.5);
+      ctx.drawImage(barrier, 0, 0, 20, 128 * shut, door - 5, 38, 10, 64 * shut);
       f.dot(door, 38 + 64 * shut, 6, C.energy);
       f.dot(door, 38 + 64 * shut, 2.5, C.inkSoft);
       ctx.drawImage(gtp, door - 8, 30, 16, 16);

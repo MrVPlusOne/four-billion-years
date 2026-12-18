@@ -1,7 +1,8 @@
 import { tr } from "../i18n";
 import { arrow, C, label, mix } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
-import { disc } from "./illustration";
+import { bloom, disc, fill, grain, line, plate } from "./illustration";
+import { waterField } from "./energy-art";
 
 /** Compare the net energy changes after the reader has traced the oxygen. */
 export function mount(el: HTMLElement) {
@@ -10,7 +11,23 @@ export function mount(el: HTMLElement) {
     "Sunlight raises the energy of electrons taken from water and oxygen is released. In respiration, electrons from food lose energy on their way to oxygen, forming water.",
   ));
   const { ctx } = f;
-  const electron = disc(C.electron), sun = disc(C.energy);
+  const electron = disc(C.electron);
+  const field = waterField(320, 157);
+  const sun = plate(44, 44, c => {
+    c.translate(22, 22);
+    const edge = mix(C.energy, C.ink, 0.26);
+    for (let i = 0; i < 28; i++) {
+      c.rotate(Math.PI / 14);
+      line(c, i % 2 ? "M12 0H15" : "M12 0H19", edge, i % 2 ? 0.65 : 1.1);
+    }
+    const rim = new Path2D();
+    rim.arc(0, 0, 10, 0, Math.PI * 2);
+    fill(c, rim, C.energy);
+    line(c, rim, edge, 1.2);
+    c.clip(rim);
+    bloom(c, -3, -4, 11, 9, C.paper, 0.53, 71);
+    grain(c, rim, 0.8);
+  });
   const ray = mix(C.energy, C.ink, 0.16);
   ctx.canvas.style.background = C.paper;
   f.drawWith(() => {
@@ -18,7 +35,7 @@ export function mount(el: HTMLElement) {
     const heading = { ...centre, size: 14, weight: 600 } as const;
     label(ctx, tr("光合作用", "Photosynthesis"), 87, 16, heading);
     label(ctx, tr("呼吸链", "Respiratory chain"), 253, 16, heading);
-    f.box(10, 33, 320, 157, C.water, 12);
+    ctx.drawImage(field, 10, 33, 320, 157);
     f.line([[170, 42], [170, 181]], C.machine, 1);
     label(ctx, tr("用来合成糖", "To make sugar"), 106, 50, centre);
     label(ctx, tr("来自食物", "From food"), 222, 50, centre);
@@ -30,7 +47,7 @@ export function mount(el: HTMLElement) {
       ctx.drawImage(electron, x - 10, y - 10, 20, 20);
       f.line([[x - 4, y], [x + 4, y]], C.card, 2);
     }
-    ctx.drawImage(sun, 28, 62, 25, 25);
+    ctx.drawImage(sun, 19, 52, 42, 42);
     for (const offset of [-6, 0, 6]) {
       f.line([[53 - offset * 0.6, 83 + offset], [70 - offset * 0.6, 95 + offset]], ray, 1.6);
     }
