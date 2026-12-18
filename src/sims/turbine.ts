@@ -5,7 +5,8 @@ import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, 
 import { bilayer, turbine } from "./crista";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { proteinSurface } from "./protein-surface";
-import { disc } from "./illustration";
+import { bloom, disc, fill, grain, line, plate } from "./illustration";
+import { waterField } from "./energy-art";
 
 type Figure = ReturnType<typeof molecularFigure>;
 type View = "rotor" | "equal" | "head";
@@ -273,15 +274,38 @@ function drawHead(f: Figure) {
   const dark = mix(C.ink, C.energy, 0.46);
   const x = 170, y = 235;
   const states = [tr("张开", "Open"), tr("ADP 和磷酸", "ADP + phosphate"), tr("合拢", "Closed")];
-  const rim = ctx.createRadialGradient(x - 6, y - 6, 35, x, y, 90);
-  rim.addColorStop(0, C.machine);
-  rim.addColorStop(0.32, C.water);
-  rim.addColorStop(0.82, mix(C.machine, C.water, 0.64));
-  rim.addColorStop(1, C.machine);
+  const water = waterField(320, 313);
+  // A fixed cut face behind the three moving pockets. Its inner edge stays
+  // sharp where the offset shaft pushes a pair of jaws apart.
+  const rim = plate(184, 184, c => {
+    c.translate(92, 92);
+    const ring = new Path2D();
+    ring.arc(0, 0, 89, 0, 2 * Math.PI);
+    ring.moveTo(33, 0);
+    ring.arc(0, 0, 33, 0, -2 * Math.PI, true);
+    fill(c, ring, mix(C.water, C.machine, 0.23));
+    c.save(); c.clip(ring);
+    for (let i = 0; i < 3; i++) {
+      c.rotate(third);
+      bloom(c, 0, -65, 46, 25, C.machine, 0.47, 19 + i);
+      const cuts = new Path2D();
+      for (let j = 0; j < 15; j++) {
+        const r = 36 + 3.4 * j, a = 0.06 + 0.05 * Math.sin(j * 0.45);
+        cuts.moveTo(r * Math.cos(a), r * Math.sin(a));
+        cuts.arc(0, 0, r, a, 0.82 + 0.13 * Math.cos(0.32 * j));
+      }
+      line(c, cuts, C.machine + "96", 0.65);
+    }
+    grain(c, ring, 0.46);
+    c.restore();
+    line(c, ring, C.inkSoft, 1.25);
+    c.beginPath(); c.arc(0, 0, 86, 0, Math.PI * 2);
+    c.strokeStyle = C.machine; c.lineWidth = 0.74; c.stroke();
+  });
 
   function token(px: number, py: number, atp: boolean) {
     f.box(px - 16, py - 10, 32, 20, dark, 9);
-    f.box(px - 15, py - 9, 30, 17, atp ? gold : C.card, 8);
+    f.box(px - 14.7, py - 8.7, 29.4, 17.4, atp ? gold : C.paper, 7.8);
     label(ctx, atp ? "ATP" : "ADP", px, py, { align: "center", size: 12, weight: 700, halo: false });
   }
 
@@ -338,7 +362,7 @@ function drawHead(f: Figure) {
   }
 
   return (turn: number) => {
-    f.box(10, 34, 320, 313, C.water, 12);
+    ctx.drawImage(water, 10, 34, 320, 313);
     ctx.drawImage(membrane, 18, 38, 130, 32);
     machine(ctx, 73, 54, -turn * third);
     label(ctx, tr("转子", "Rotor"), 163, 51, { size: 13, weight: 600, halo: false });
@@ -352,16 +376,13 @@ function drawHead(f: Figure) {
     f.line([[49, 116], [82, 259]], C.machine, 1);
     f.line([[96, 116], [158, 145]], C.machine, 1);
     ctx.setLineDash([]);
-    ctx.beginPath(); ctx.arc(x, y, 89, 0, 2 * Math.PI);
-    ctx.fillStyle = rim; ctx.fill();
-    ctx.strokeStyle = C.machine; ctx.lineWidth = 1.3; ctx.stroke();
-    f.dot(x, y, 33, C.water);
+    ctx.drawImage(rim, x - 92, y - 92, 184, 184);
     for (let i = 0; i < 3; i++) pocket(i, turn);
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(-third * turn);
     ctx.drawImage(shaft, -22, -47, 44, 68);
-    arrow(ctx, 0, 5, 0, -31, C.card, 2.5);
+    arrow(ctx, 0, 5, 0, -31, C.paper, 2.5);
     ctx.restore();
     const n = Math.floor(turn);
     const turns = ["0", "⅓", "⅔", "1"][n];

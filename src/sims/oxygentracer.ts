@@ -1,6 +1,6 @@
 import { tr } from "../i18n";
 import { animate, arrow, C, easeInOut, label, mix, readout, reducedMotion, row, segmented } from "./lib";
-import { disc } from "./illustration";
+import { bloom, brushRandom, disc, fill, grain, line } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 export function mount(el: HTMLElement) {
@@ -27,31 +27,42 @@ export function mount(el: HTMLElement) {
   blade.width = 420; blade.height = 447;
   const pen = blade.getContext("2d")!;
   pen.scale(3, 3); pen.translate(22, 124); pen.rotate(-0.82);
-  const leaf = new Path2D("M0 0C17 -46 61 -51 101 -29Q117 -19 151 0C114 3 92 44 46 37Q18 33 0 0Z");
-  const green = pen.createLinearGradient(0, -43, 2, 40);
-  green.addColorStop(0, mix(C.ok, C.energy, 0.31));
-  green.addColorStop(0.48, C.ok); green.addColorStop(0.51, mix(C.ok, C.ink, 0.49));
-  green.addColorStop(1, C.ok);
-  pen.fillStyle = green; pen.fill(leaf);
+  const leaf = new Path2D("M0 0Q6-14 16-23Q31-37 54-37C72-39 87-36 104-28Q115-24 123-17Q136-6 151 0Q137 2 120 12C102 24 88 33 72 34Q54 40 39 35Q19 32 9 15Q2 7 0 0Z");
+  const darkLeaf = mix(C.ok, C.ink, 0.56);
+  const lightLeaf = mix(C.energy, C.paper, 0.64);
+  fill(pen, leaf, mix(C.ok, C.paper, 0.27));
   pen.save(); pen.clip(leaf);
-  pen.lineCap = "round";
-  for (const d of [-1, 1]) {
-    for (let i = 0; i < 13; i++) {
-      const x = 5 + i * 10.5;
-      pen.strokeStyle = mix(C.ok, C.paper, 0.63);
-      pen.lineWidth = i % 2 ? 0.45 : 1.15;
-      pen.beginPath(); pen.moveTo(x, 0); pen.quadraticCurveTo(x + 32, d * 16, x + 35, d * 46); pen.stroke();
-      for (let j = 0; j < 7; j++) {
-        pen.lineWidth = 0.29; pen.beginPath();
-        const t = (j + 1) / 9, u = x + 64 * t - 29 * t * t, v = d * (32 * t + 14 * t * t);
-        pen.moveTo(u, v); pen.lineTo(u + 9, v - d * 1.5); pen.stroke();
+  bloom(pen, 53, -25, 74, 27, C.energy, 0.52, 12);
+  bloom(pen, 105, -3, 63, 48, C.ok, 0.95, 6);
+  bloom(pen, 46, 18, 56, 29, C.ok, 0.84, 23);
+  bloom(pen, 72, 4, 83, 13, darkLeaf, 0.72, 46);
+  fill(pen, "M0 0Q79-5 151 0V43H0Z", C.ink + "39");
+  grain(pen, leaf);
+  // Branching secondary veins and the fine cells between them follow the
+  // same gently bowed midrib. Pigment ends at the blade, outside the arrows.
+  const rng = brushRandom(87);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 10; i++) {
+      const a = 3 + 13.8 * i + (side > 0 ? 5 : 0);
+      const x = (t: number) => a + (63 * t - 27 * t * t);
+      const y = (t: number) => -2 * Math.sin(a / 48) + side * (28 * t + 17 * t * t);
+      const vein = new Path2D();
+      vein.moveTo(a, y(0));
+      vein.quadraticCurveTo(a + 31.5, y(0) + 14 * side, x(1), y(1));
+      line(pen, vein, darkLeaf, 1.56);
+      line(pen, vein, lightLeaf, 0.85);
+      for (let j = 1; j < 11; j++) {
+        const t = (j + rng() * 0.65) / 12;
+        const v = y(t), u = x(t), d = side * (1.8 + rng() * 3.8);
+        line(pen, `M${u} ${v}q6 ${-d} 12 ${-d * 0.54}`, C.paper + "aa", 0.46);
+        line(pen, `M${u + 5} ${v - d * 0.6}l4 ${d}`, darkLeaf, 0.35);
       }
     }
   }
   pen.restore();
-  pen.strokeStyle = mix(C.ok, C.energy, 0.52); pen.lineWidth = 3;
-  pen.beginPath(); pen.moveTo(-16, -1); pen.lineTo(3, 0); pen.stroke();
-  pen.fillStyle = mix(C.energy, C.paper, 0.62); pen.fill(new Path2D("M-2 -1Q46 -3 148 0Q52 1 0 2Z"));
+  line(pen, leaf, darkLeaf, 1.2);
+  line(pen, "M-17 2Q41-7 148 0", darkLeaf, 3.7);
+  fill(pen, "M-17 0Q53-6 149 0Q44-1-17 4Z", lightLeaf);
   const blue = disc(f.blue), dark = disc(C.inkSoft);
   function oxygen(x: number, y: number, tag: boolean) {
     f.dot(x, y, 12, C.card); ctx.drawImage(blue, x - 11, y - 11, 22, 22);

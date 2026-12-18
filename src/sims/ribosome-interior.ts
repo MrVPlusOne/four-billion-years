@@ -1,7 +1,8 @@
 import { tr } from "../i18n";
 import { animate, button, C, easeInOut, label, mix, readout, reducedMotion, row, segmented, stepText } from "./lib";
+import { bloom, fill, grain, line, plate } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
-import { aminoAcid, bond, complement, foldedCarrier, original } from "./ribosome-art";
+import { aminoAcid, bond, carrierPlate, complement, foldedCarrier, original, readingPlate, restingPlate } from "./ribosome-art";
 
 type Figure = ReturnType<typeof molecularFigure>;
 const left = 133, right = 211, stride = right - left, reach = 13;
@@ -132,7 +133,7 @@ function adaptor(f: Figure, base: number, tip: number, index: number, loaded: bo
   f.box(base - 38, 230, 76, 27, C.water, 11);
   for (let i = 0; i < 3; i++) {
     const x = base + (i - 1) * stride / 3;
-    f.box(x - 11.5, 231, 23, 25, f.blue, 8);
+    ctx.drawImage(readingPlate, x - 11.5, 231, 23, 25);
     label(ctx, complement[codons[index][i]], x, 243, { size: 15, align: "center", color: C.card, halo: false });
     if (paired) f.line([[x, 257], [x, 268]], f.blue, 2.5);
   }
@@ -148,7 +149,7 @@ function messenger(f: Figure, shift: number, exit: number) {
     if (x < 6 || x > 334) continue;
     const paired = i >= (exit ? 6 : 3) && i < 9;
     const next = exit && i >= 9 && i < 12;
-    f.box(x - 12, 268, 24, 28, paired ? f.blue : next ? C.water : f.pale, 6);
+    ctx.drawImage(paired ? readingPlate : next ? carrierPlate : restingPlate, x - 12, 268, 24, 28);
     f.text(original[i], x, 282, 16, "center", paired ? C.card : f.ink);
   }
   if (exit) {
@@ -164,39 +165,40 @@ function messenger(f: Figure, shift: number, exit: number) {
 
 /** Use the same neutral section in both views before the material is revealed. */
 export function ribosomeWall() {
-  const wall = document.createElement("canvas");
-  wall.width = 680;
-  wall.height = 540;
-  const ctx = wall.getContext("2d")!;
-  ctx.scale(2, 2);
   const rim = new Path2D("M13 222 C8 173 16 114 51 80 Q82 46 136 39 Q216 23 277 74 C320 106 336 177 325 237 C322 270 282 275 273 241 L259 170 Q249 126 204 118 Q177 110 134 114 C93 118 79 146 75 182 L67 238 C62 277 16 270 13 222Z");
   const cavity = new Path2D("M40 267 Q24 65 174 69 Q314 70 304 267Z");
-  const shade = mix(C.machine, C.line, 0.58);
-  const depth = ctx.createLinearGradient(0, 95, 0, 268);
-  depth.addColorStop(0, shade);
-  depth.addColorStop(1, C.water);
-  ctx.fillStyle = depth;
-  ctx.fill(cavity);
-  // Two shallow recesses suggest where the carriers sit without giving
-  // the surrounding material a molecular texture.
-  ctx.save();
-  ctx.translate(0, 187); ctx.scale(1, 1.58);
-  for (const x of [left, right]) {
-    const glow = ctx.createRadialGradient(x - 5, -8, 3, x, 0, 52);
-    glow.addColorStop(0, C.paper);
-    glow.addColorStop(0.68, C.water);
-    glow.addColorStop(1, C.water + "00");
-    ctx.fillStyle = glow;
-    ctx.fillRect(x - 52, -52, 104, 102);
-  }
-  ctx.restore();
-  const face = ctx.createLinearGradient(0, 32, 15, 257);
-  face.addColorStop(0, mix(C.line, C.paper, 0.37));
-  face.addColorStop(1, shade);
-  ctx.fillStyle = face;
-  ctx.fill(rim);
-  ctx.strokeStyle = shade; ctx.lineWidth = 1.5; ctx.stroke(rim);
+  // Before the bet, a single continuous edge and broad neutral washes
+  // describe the section. No chain, subunits or material-specific hatching.
+  const edge = mix(C.line, C.inkSoft, 0.65);
+  const shade = mix(C.line, C.machine, 0.32);
+  const wall = plate(340, 270, c => {
+    fill(c, cavity, C.water);
+    c.save(); c.clip(cavity);
+    bloom(c, 172, 144, 130, 100, edge, 0.25, 38);
+    for (const x of [left, right]) bloom(c, x, 181, 50, 87, C.paper, 0.93, 22);
+    grain(c, cavity, 0.14);
+    c.restore();
+    fill(c, rim, mix(C.line, C.paper, 0.54));
+    c.save(); c.clip(rim);
+    bloom(c, 109, 84, 112, 51, C.dead, 0.48, 53);
+    bloom(c, 275, 157, 69, 142, C.machine, 0.31, 15);
+    bloom(c, 28, 216, 68, 76, C.machine, 0.36, 46);
+    bloom(c, 195, 80, 103, 41, C.paper, 0.62, 35);
+    grain(c, rim, 0.37);
+    c.restore();
+    line(c, rim, edge, 1.25);
+    line(c, "M20 216C17 154 32 104 75 76M319 222Q325 154 294 113", C.paper, 1.25);
+  });
   const rail = new Path2D("M16 294 Q34 335 106 332 Q167 329 210 333 C259 336 315 324 324 294Z");
+  const lower = plate(340, 48, c => {
+    c.translate(0, -290);
+    fill(c, rail, shade);
+    c.save(); c.clip(rail);
+    bloom(c, 138, 336, 196, 28, C.paper, 0.64, 91);
+    grain(c, rail, 0.26);
+    c.restore();
+    line(c, rail, edge, 1.25);
+  });
   return (scene: CanvasRenderingContext2D, rock: number) => {
     scene.save();
     scene.translate(170, 246); scene.rotate(-0.035 * rock);
@@ -204,7 +206,7 @@ export function ribosomeWall() {
     scene.restore();
     scene.save();
     scene.translate(3 * rock, 0);
-    scene.fillStyle = shade; scene.fill(rail);
+    scene.drawImage(lower, 0, 290, 340, 48);
     scene.restore();
   };
 }
@@ -227,14 +229,17 @@ const rna = new Path2D("M65 78 C86 68 117 103 112 123 S85 144 87 122 C89 104 96 
 function foldedRNA(ctx: CanvasRenderingContext2D) {
   ctx.save();
   ctx.lineJoin = ctx.lineCap = "round";
-  ctx.save(); ctx.translate(1.8, 3);
-  ctx.lineWidth = 17; ctx.strokeStyle = C.ink + "4d"; ctx.stroke(rna);
+  // The folded molecule itself is only drawn in the post-reveal lens.
+  const pool = new Path2D("M60 41H280V173H60Z");
+  ctx.save(); ctx.clip(pool);
+  bloom(ctx, 173, 113, 107, 78, C.membrane, 0.12, 37);
+  grain(ctx, pool, 0.15);
   ctx.restore();
-  ctx.lineWidth = 15; ctx.strokeStyle = C.inkSoft; ctx.stroke(rna);
-  ctx.lineWidth = 12; ctx.strokeStyle = C.machine; ctx.stroke(rna);
-  ctx.lineWidth = 10; ctx.strokeStyle = C.water; ctx.stroke(rna);
-  ctx.lineCap = "butt"; ctx.lineWidth = 8; ctx.strokeStyle = C.machine;
-  ctx.setLineDash([1.5, 4.2]); ctx.stroke(rna);
+  line(ctx, rna, C.inkSoft, 15);
+  line(ctx, rna, C.machine, 13.4);
+  line(ctx, rna, C.paper, 10.4);
+  ctx.lineCap = "butt"; ctx.setLineDash([1.05, 3.6]);
+  line(ctx, rna, C.machine, 9.1);
   ctx.restore();
 }
 
@@ -245,7 +250,8 @@ function callouts(f: Figure, phase: number, close: boolean) {
     const width = label(ctx, name, x, y, { align, color, weight: 600 });
     const end = x < 170 ? x + width + 5 : x - width - 5;
     const points = [[tx, ty], [end + (x < 170 ? 8 : -8), y], [end, y]];
-    f.line(points, C.paper, 3.5); f.line(points, color, 1.5);
+    f.line(points, C.paper, 3.5); f.line(points, color, 1.25);
+    f.dot(tx, ty, 2.3, C.paper); f.dot(tx, ty, 1.45, color);
   }
   if (close) {
     point(tr("核糖体 RNA", "Ribosomal RNA"), 324, 18, 231, 71);

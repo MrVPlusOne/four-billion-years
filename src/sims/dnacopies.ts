@@ -1,5 +1,7 @@
 import { tr } from "../i18n";
 import { animate, arrow, button, C, easeInOut, label, legend, mix, playButton, readout, reducedMotion, row, stepDots, stepText } from "./lib";
+import { disc, line, plate } from "./illustration";
+import { letterPlate } from "./ribosome-art";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 export function mount(el: HTMLElement) {
@@ -27,28 +29,46 @@ export function mount(el: HTMLElement) {
     { label: tr("新链", "New strand"), color: f.blue },
   ];
   // A six-rung window on a longer helix opens into the straightened view.
-  const helix = document.createElement("canvas");
-  helix.width = 960; helix.height = 183;
-  const pen = helix.getContext("2d")!;
-  pen.scale(3, 3);
-  for (let i = 0; i < 26; i++) {
-    const x = 10 + i * 12, dy = 22 * Math.sin(2 * Math.PI * i / 10.5);
-    pen.strokeStyle = C.machine; pen.lineWidth = 1.6;
-    pen.beginPath(); pen.moveTo(x, 30 - dy); pen.lineTo(x, 30 + dy); pen.stroke();
-  }
-  for (const front of [false, true]) {
-    for (let i = 0; i <= 150; i++) {
-      const a = 2 * Math.PI * i / 63;
-      const sign = (Math.cos(a) >= 0) === front ? 1 : -1;
-      const depth = Math.cos(a) * sign;
-      pen.beginPath(); pen.arc(10 + 2 * i, 30 + sign * Math.sin(a) * 22, 3.6 + depth, 0, Math.PI * 2);
-      pen.fillStyle = mix(C.inkSoft, C.water, 0.36 - 0.35 * depth);
-      pen.fill(); pen.strokeStyle = C.paper; pen.lineWidth = 0.52; pen.stroke();
+  const helix = plate(320, 61, pen => {
+    const back = mix(C.inkSoft, C.water, 0.58);
+    for (let i = 0; i < 26; i++) {
+      const x = 10 + i * 12, dy = 22 * Math.sin(2 * Math.PI * i / 10.5);
+      line(pen, `M${x} ${30 - dy}V${30 + dy}`, C.machine, 1.32);
     }
-  }
+    // End each half-turn at a crest. A continuous dark ribbon passes over
+    // the near crossing. The short cuts stop there, leaving a clean overlap.
+    for (const front of [false, true]) {
+      for (let part = 0; part <= 5; part++) {
+        const start = Math.max(0, part * 63 - 31.5), end = Math.min(300, part * 63 + 31.5);
+        const dir = (part % 2 === 0) === front ? 1 : -1;
+        const strand = new Path2D();
+        for (let i = start; i < end; i++) strand.lineTo(10 + i, 30 + dir * 22 * Math.sin(i * Math.PI / 63));
+        strand.lineTo(10 + end, 30 + dir * 22 * Math.sin(end * Math.PI / 63));
+        if (front) {
+          // Separate the two ribbons only at a crossing. Their crests join.
+          pen.save();
+          pen.beginPath(); pen.rect(0, 18, 320, 24); pen.clip();
+          line(pen, strand, C.paper, 9.6);
+          pen.restore();
+        }
+        line(pen, strand, front ? C.ink : C.machine, front ? 7.4 : 5.2);
+        line(pen, strand, front ? C.inkSoft : back, front ? 5.6 : 3.6);
+        pen.save(); pen.lineCap = "butt"; pen.setLineDash([0.83, 2.45]);
+        line(pen, strand, C.paper + "9d", front ? 4.8 : 3.1);
+        pen.restore();
+      }
+    }
+  });
+  const template = letterPlate(C.inkSoft, C.ink);
+  const fresh = disc(C.membrane);
+  const lane = plate(316, 85, c => {
+    const frame = new Path2D();
+    frame.roundRect(0, 0, 316, 85, 10);
+    c.fillStyle = C.water; c.fill(frame);
+    line(c, "M12 1H304M12 84H304", mix(C.membrane, C.water, 0.67), 0.9);
+  });
   function base(x: number, y: number, letter: string, copy = false) {
-    f.box(x - 14, y - 12, 28, 26, copy ? C.membrane : C.ink, copy ? 13 : 5);
-    f.box(x - 13, y - 12, 26, 23, copy ? f.blue : f.ink, copy ? 12 : 4);
+    ctx.drawImage(copy ? fresh : template, x - 13.5, y - 13, 27, 26);
     label(ctx, letter, x, y, { size: 15, align: "center", weight: 600, color: C.card, halo: false });
   }
   const openings = new Float32Array(6);
@@ -79,8 +99,8 @@ export function mount(el: HTMLElement) {
       }
     };
     if (gap === 1) {
-      f.box(12, 35, 316, 85, f.water, 12);
-      f.box(12, 149, 316, 85, f.water, 12);
+      ctx.drawImage(lane, 12, 35, 316, 85);
+      ctx.drawImage(lane, 12, 149, 316, 85);
     }
     for (let i = 0; i < old.length; i++) {
       ctx.globalAlpha = 1 - easeInOut(openings[i] * 3);
