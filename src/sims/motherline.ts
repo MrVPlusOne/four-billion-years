@@ -1,7 +1,33 @@
 // Mothers pass their mitochondria to daughters and sons. A spouse's line
 // joins the family tree, but the two colours never merge in a child.
-import { C, NARROW, animate, easeInOut, label, legend, mix, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { C, NARROW, PEN, animate, easeInOut, label, legend, mix, readout, reducedMotion, row, segmented, stage, wash } from "./lib";
+import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { tr } from "../i18n";
+
+// Small pedigree marks share a paper reserve for the maternal DNA loop.
+function marks(colour: string) {
+  return [false, true].map(female => plate(24, 24, c => {
+    const shape = new Path2D();
+    if (female) shape.arc(12, 12, 10.9, 0, Math.PI * 2);
+    else shape.rect(2.2, 2.2, 19.6, 19.6);
+    fill(c, shape, mix(colour, C.paper, 0.24));
+    c.save(); c.clip(shape);
+    bloom(c, 16, 15, 17, 12, colour, 0.85, 31);
+    grain(c, shape, 0.28); c.restore();
+    const cuts = new Path2D();
+    for (let i = 0; i < 4; i++) {
+      cuts.moveTo(4 + i * 3, 24);
+      cuts.lineTo(25, 10 + i * 3);
+    }
+    hatch(c, shape, cuts, wash(C.ink, 0.48));
+    line(c, shape, C.inkSoft);
+    if (colour === C.dead || colour === C.machine) return;
+    const loop = new Path2D();
+    loop.ellipse(12, 12, 6.4, 3, -0.55, 0, Math.PI * 2);
+    line(c, loop, C.inkSoft, 3.6);
+    line(c, loop, C.paper, 1.65);
+  }));
+}
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -9,13 +35,7 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.69, 500, draw, 1.39);
   let focus = "all", trace = 1;
   let description = "";
-  const route = (color: string) => {
-    const g = s.ctx.createLinearGradient(0, -1, 0, 1);
-    g.addColorStop(0, mix(C.paper, color, 0.52));
-    g.addColorStop(0.5, color); g.addColorStop(1, mix(color, C.ink, 0.23));
-    return g;
-  };
-  const victoriaLine = route(C.energy), elizabethLine = route(C.ok);
+  const people = new Map([C.energy, C.ok, C.machine, C.dead].map(c => [c, marks(c)]));
   segmented(row(host), tr("追溯母系", "Trace"), [
     { label: tr("全家", "All"), value: "all" },
     { label: tr("菲利普", "Philip"), value: "philip" },
@@ -49,18 +69,8 @@ export function mount(el: HTMLElement): void {
     ], 12, 17, w - 24);
     function person(x: number, row: number, female: boolean, color: string, name: string, offset = 0) {
       const cy = y(row);
-      ctx.beginPath();
-      if (female) ctx.arc(x, cy, r, 0, Math.PI * 2);
-      else ctx.rect(x - r * 0.9, cy - r * 0.9, 1.8 * r, 1.8 * r);
-      ctx.save(); ctx.translate(x, cy); ctx.scale(r, r);
-      ctx.fillStyle = color === family ? victoriaLine : color === royal ? elizabethLine : color;
-      ctx.fill(); ctx.restore();
-      ctx.lineWidth = 1.5; ctx.strokeStyle = C.ink; ctx.stroke();
-      if (color !== C.dead && color !== C.machine) {
-        ctx.beginPath();
-        ctx.ellipse(x, cy, r * 0.55, r * 0.26, -0.55, 0, Math.PI * 2);
-        ctx.strokeStyle = C.card; ctx.stroke();
-      }
+      const size = r * 1.12;
+      ctx.drawImage(people.get(color)![Number(female)], x - size, cy - size, size * 2, size * 2);
       name.split("\n").forEach((part, i) => label(ctx, part, x + offset, cy + r + 13 + i * 16, {
         align: "center", size: fs, weight: color === C.dead ? 400 : 600,
       }));
@@ -68,13 +78,15 @@ export function mount(el: HTMLElement): void {
     function branch(x: number, row: number, children: number[], color: string) {
       const fork = y(row + 1) - r - 13;
       ctx.strokeStyle = color;
-      ctx.lineWidth = color === C.dead ? 1.5 : 3;
+      ctx.lineWidth = color === C.dead ? PEN.contour : PEN.emphasis;
       const path = new Path2D();
       path.moveTo(x, y(row)); path.lineTo(x, fork);
       for (const child of children) {
         path.moveTo(x, fork); path.lineTo(child, fork); path.lineTo(child, y(row + 1));
       }
       ctx.stroke(path);
+      if (color !== C.dead) line(ctx, path, wash(C.inkSoft, 0.35), PEN.hairline);
+      ctx.strokeStyle = color;
       if (focus === "all" || color === C.dead) return;
       // Follow the selected mother's line a generation at a time. The wider
       // band stays behind the original pedigree, so names are always readable.
@@ -116,7 +128,7 @@ export function mount(el: HTMLElement): void {
     ctx.setLineDash([]);
     const note = focus === "charles" ? tr("父亲带着这份 DNA\n却没传给查尔斯", "Philip carried this DNA\nbut didn’t pass it on")
       : tr("皇后和三个孩子\n与菲利普的序列吻合", "The Tsarina and three\nchildren matched Philip");
-    ctx.fillStyle = mix(C.paper, focus === "charles" ? royal : family, 0.14);
+    ctx.fillStyle = mix(C.paper, focus === "charles" ? royal : family, 0.12);
     const box = Math.min(w * 0.5, 236);
     ctx.beginPath(); ctx.roundRect(x - box / 2, cy - 20, box, 46, 6); ctx.fill();
     note.split("\n").forEach((t, i) => label(ctx, t, x, cy + i * 17 - 6, { size: fs, weight: 600, align: "center", halo: false }));

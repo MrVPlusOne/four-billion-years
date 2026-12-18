@@ -3,13 +3,14 @@
 // wrinkled only if both of its copies are the broken kind. Make seeds one at a
 // time to watch the shuffle, then fast-forward to see the 3 : 1 emerge.
 
-import { C, NARROW, animate, button, easeInOut as ease, label, mix, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { C, NARROW, PEN, animate, button, easeInOut as ease, label, mix, readout, reducedMotion, row, segmented, stage, wash } from "./lib";
+import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { tr } from "../i18n";
 import { lerp } from "./cell-kit";
 
 const ROUND = C.ok;
 const WRINKLED = C.selfish;
-const LEAF = mix(ROUND, C.paper, 0.48);
+const LEAF_INK = mix(ROUND, C.ink, 0.46);
 const R_CARD = mix(ROUND, C.ink, 0.19);
 const BROKEN_CARD = mix(WRINKLED, C.ink, 0.1);
 
@@ -103,22 +104,10 @@ export function mount(el: HTMLElement): void {
     // Parents.
     for (let p = 0; p < 2; p++) {
       const pair = parents[p];
-      const dir = p ? 1 : -1;
-      ctx.save(); ctx.translate(px[p], py); ctx.scale(dir, 1);
-      ctx.strokeStyle = ROUND; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(9, 4); ctx.bezierCurveTo(46, 8, 29, -24, 47, -21);
-      ctx.bezierCurveTo(58, -16, 41, -9, 44, -17); ctx.stroke();
-      // Paired tapering leaflets and a coiling tendril.
-      for (const [x, y, a] of [[29, 1, 0.68], [35, -4, -2.03]]) {
-        ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-        ctx.beginPath(); ctx.moveTo(0, 0);
-        ctx.bezierCurveTo(7, -11, 17, -7, 25, 0);
-        ctx.bezierCurveTo(14, 1, 8, 10, 0, 0);
-        ctx.fillStyle = LEAF; ctx.fill(); ctx.lineWidth = 1.3; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(9, -2, 21, 0);
-        ctx.moveTo(9, -1); ctx.lineTo(13, -4); ctx.moveTo(6, 0); ctx.lineTo(11, 2);
-        ctx.lineWidth = 0.9; ctx.stroke(); ctx.restore();
-      }
+      // Reflect the spray so both tendrils curl into the open centre.
+      const scale = Math.min(pr / 20, (px[0] - 10) / 60);
+      ctx.save(); ctx.translate(px[p], py); ctx.scale(p ? -scale : scale, scale);
+      ctx.drawImage(spray, -60, -40, 138, 74);
       ctx.restore();
       pea(ctx, px[p], py, pr, !(pair[0] || pair[1]), p * 3);
       label(ctx, p === 0 ? tr("一株", "One plant") : tr("另一株", "The other"), px[p], py - pr - 12,
@@ -163,8 +152,8 @@ export function mount(el: HTMLElement): void {
     const round = counts.rr + counts.rw, wrinkled = counts.ww;
     const total = round + wrinkled;
     const tray = cy + cr + cardH + 32;
-    ctx.beginPath(); ctx.roundRect(12, tray, w - 24, h - tray - 12, 8);
-    ctx.fillStyle = C.card; ctx.fill();
+    ctx.strokeStyle = C.machine; ctx.lineWidth = PEN.hairline;
+    ctx.beginPath(); ctx.moveTo(14, tray); ctx.lineTo(w - 14, tray); ctx.stroke();
     label(ctx, tr(`圆粒 ${round}`, `Round ${round}`), 22, tray + 18, { size: 14, weight: 600 });
     label(ctx, tr(`皱粒 ${wrinkled}`, `Wrinkled ${wrinkled}`), w - 22, tray + 18, { size: 14, weight: 600, align: "right" });
     // Both outcomes draw from the same fixed number of slots, at a common scale.
@@ -223,56 +212,74 @@ function card(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h:
   ctx.restore();
 }
 
-// A whole harvest can reuse the two painted seeds. The scar is the hilum,
-// where the developing seed was attached to its stalk.
+// A paired spray. Secondary veins curve forward from the midrib and fade
+// into the margin. The two thinner branches continue as coiling tendrils.
+const spray = plate(138, 74, c => {
+  c.translate(60, 40);
+  line(c, "M-44 13C-29 -2 -25 7 -4 8S33 9 44 -9", LEAF_INK, 2.4);
+  line(c, "M-44 13C-29 -2 -25 7 -4 8S33 9 44 -9", mix(ROUND, C.paper, 0.54), 0.85);
+  line(c, "M42 -6C52 -32 73 -30 71 -18C70 -10 58 -11 60 -18Q61 -22 65 -19M50 -18C52 -29 45 -35 53 -37Q60 -38 57 -33", LEAF_INK, 1.25);
+  line(c, "M29 5Q48 1 57 11C70 25 78 10 72 9Q68 8 68 12", ROUND, 1.3);
+  const leaf = new Path2D("M0 0C4 -12 18 -13 27 -8Q34 -4 40 -5C35 -3 32 5 23 8C14 11 6 8 0 0Z");
+  const veins = new Path2D("M0 0Q14 -4 23 -2T39 -5");
+  for (let i = 0; i < 6; i++) {
+    const x = 3 + i * 4.5;
+    veins.moveTo(x, -1.6);
+    veins.quadraticCurveTo(x + 3, -4, x + 6, -10 + i * 0.5);
+    veins.moveTo(x + 1, -1.5);
+    veins.quadraticCurveTo(x + 5, 4, x + 11, 6);
+  }
+  for (const [x, y, a, k] of [[-23, 5, -2.27, 0.91], [-26, 5, 2.72, 0.89], [22, 6, 0.68, 0.9], [31, 4, -1.35, 0.72]]) {
+    c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k);
+    fill(c, leaf, mix(C.paper, ROUND, 0.33));
+    c.save(); c.clip(leaf);
+    bloom(c, 15, 6, 23, 9, ROUND, 0.79, 17);
+    bloom(c, 35, -6, 11, 12, ROUND, 0.42, 76);
+    grain(c, leaf, 0.56);
+    c.restore();
+    hatch(c, leaf, veins, wash(LEAF_INK, 0.85));
+    line(c, "M0 0Q14 -4 23 -2T39 -5", C.paper, 0.95);
+    line(c, leaf, LEAF_INK, 1.1);
+    c.restore();
+  }
+});
+
+// Both the single seed and the entire harvest use these two impressions.
+// The pale seam of the hilum marks the attachment to the stalk.
 function seedImage(wrinkled: boolean) {
-  const image = document.createElement("canvas");
-  image.width = image.height = 144;
-  const ctx = image.getContext("2d")!;
-  ctx.translate(72, 72);
-  const color = wrinkled ? WRINKLED : ROUND;
-  const shade = ctx.createRadialGradient(-25, -30, 1, 0, 0, 65);
-  shade.addColorStop(0, mix(color, C.paper, 0.84));
-  shade.addColorStop(0.55, mix(color, C.paper, 0.33));
-  shade.addColorStop(0.88, color);
-  shade.addColorStop(1, mix(color, C.ink, 0.52));
-  ctx.beginPath();
-  for (let i = 0; i <= 120; i++) {
-    const a = i * Math.PI / 60;
-    const r = wrinkled ? 57 + 5 * Math.sin(7 * a) + 3 * Math.sin(13 * a) : 64;
-    ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r * (wrinkled ? 0.92 : 1));
-  }
-  ctx.closePath(); ctx.fillStyle = shade; ctx.fill();
-  ctx.strokeStyle = mix(color, C.ink, 0.34); ctx.lineWidth = 3; ctx.stroke();
-  ctx.clip();
-  for (let i = 0; i < 190; i++) {
-    const a = i * 2.4, d = Math.sqrt(i / 190) * 65;
-    ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d, 0.7 + i % 3 * 0.35, 0, Math.PI * 2);
-    ctx.fillStyle = i % 2 ? C.card : color; ctx.globalAlpha = 0.23; ctx.fill();
-  }
-  ctx.strokeStyle = mix(color, C.ink, 0.52);
-  ctx.lineWidth = 0.8;
-  for (let i = 0; i < 18; i++) {
-    ctx.globalAlpha = 0.18 + i / 70;
-    ctx.beginPath(); ctx.arc(-6, -5, 34 + 2 * i, 0.6 - i * 0.07, 1.4 + i * 0.062); ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  if (wrinkled) {
-    ctx.lineCap = "round";
-    for (let i = 0; i < 7; i++) {
-      ctx.rotate(2 * Math.PI / 7);
-      ctx.beginPath(); ctx.moveTo(58, -12);
-      ctx.bezierCurveTo(31, -23, 39, 12, i % 2 ? 23 : 8, -4);
-      ctx.lineWidth = 7; ctx.strokeStyle = mix(color, C.ink, 0.28); ctx.globalAlpha = 0.57; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(55, -5); ctx.quadraticCurveTo(47, -10, 32, 5);
-      ctx.lineWidth = 3.5; ctx.strokeStyle = C.paper; ctx.stroke();
+  return plate(72, 72, c => {
+    c.translate(36, 36);
+    const pigment = wrinkled ? WRINKLED : ROUND;
+    const ink = mix(pigment, C.ink, 0.54);
+    const coat = new Path2D(wrinkled
+      ? "M-9 -29C0 -27 2 -36 13 -29C18 -26 16 -19 24 -18C35 -15 27 -7 31 0C34 7 24 11 24 18Q24 29 10 27C2 26 -1 34 -12 29C-18 25 -16 21 -24 20C-34 18 -26 8 -31 3Q-36 -6 -27 -13C-23 -19 -24 -32 -9 -29Z"
+      : "M-6 -31C12 -35 30 -24 32 -4C34 14 23 29 6 31C-13 35 -30 22 -32 5C-34 -14 -24 -28 -6 -31Z");
+    fill(c, coat, mix(C.paper, pigment, 0.57));
+    c.save(); c.clip(coat);
+    bloom(c, 9, 22, 38, 27, pigment, 0.83, 23);
+    bloom(c, -27, -13, 25, 38, pigment, 0.43, 73);
+    bloom(c, 21, 12, 20, 25, ink, 0.34, 5);
+    grain(c, coat, 0.65);
+    c.restore();
+    const cuts = new Path2D();
+    for (let i = 0; i < 8; i++) {
+      cuts.moveTo(-13 - 2 * i, 12 + i * 1.8);
+      cuts.bezierCurveTo(5, 26 + 2 * i, 25 + i, 14 + i * 2, 21 + i * 1.7, -1 - 3 * i);
     }
-  }
-  ctx.globalAlpha = 0.8;
-  ctx.beginPath(); ctx.ellipse(31, 17, 7, 17, 0.48, 0, 2 * Math.PI);
-  ctx.fillStyle = mix(color, C.ink, 0.6); ctx.fill();
-  ctx.strokeStyle = mix(color, C.paper, 0.7); ctx.lineWidth = 3; ctx.stroke();
-  return image;
+    hatch(c, coat, cuts, wash(ink, 0.68));
+    if (wrinkled) {
+      const folds = new Path2D("M-28 -12Q-24 1 -13 -2T-4 4M-10 -29C-3 -23 -12 -16 -6 -10M16 -23C14 -16 4 -18 5 -8M29 -6Q16 -10 11 1M25 14Q15 11 14 20M7 28Q4 16 -3 16M-19 22Q-12 11 -19 7");
+      c.save(); c.clip(coat);
+      line(c, folds, wash(ink, 0.32), 5);
+      line(c, folds, ink, 1.7);
+      c.translate(-1.6, -1.3); line(c, folds, wash(C.paper, 0.7), 1.15);
+      c.restore();
+    }
+    line(c, coat, ink, 2);
+    const scar = new Path2D("M-23 1C-26 -5 -22 -14 -17 -15C-12 -14 -17 -9 -17 -4C-17 1 -21 5 -23 1Z");
+    fill(c, scar, mix(C.paper, pigment, 0.26)); line(c, scar, ink, 1.2);
+    line(c, "M-21 -1Q-22 -7 -17 -12", ink, 2.4);
+  });
 }
 
 const roundSeed = seedImage(false), wrinkledSeed = seedImage(true);
