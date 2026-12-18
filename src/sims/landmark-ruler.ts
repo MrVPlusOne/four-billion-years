@@ -1,6 +1,6 @@
 // Small pen drawings shared by the mass and distance rulers. Each symbol occupies 32 × 32.
-import { C, FONT, PEN, Stage, circle, wash } from "./lib";
-import { hatch } from "./illustration";
+import { C, FONT, PEN, Stage, circle, mix, wash } from "./lib";
+import { bloom, grain, hatch, plate } from "./illustration";
 import { tr } from "../i18n";
 
 const person = "M16 7a3 3 0 1 0 0-6a3 3 0 1 0 0 6 M9 18l2-8h10l2 8 M13 12v7l-2 11 M19 12v7l2 11";
@@ -9,7 +9,7 @@ const drawings = {
   dust: "M10 11l6-4 8 4-1 6-7 6-8-3Z M4 10l1-1 M25 24l1 1 M14 28h1 M24 4h1 M5 23h1",
   rice: "M5 25C2 20 19 1 26 6S11 34 5 25Z M10 23Q13 17 20 12",
   person,
-  whale: "M2 17C5 9 15 12 19 16Q25 20 26 12L22 7L27 8L31 5Q32 10 29 12C28 28 4 28 2 17Z M3 18Q7 20 12 18 M10 16h.5 M14 9Q15 4 11 4M15 8Q17 3 20 5",
+  whale: "M1 17Q5 12 14 13C21 13 22 18 27 12L22 7Q26 6 28 8L31 4Q32 9 29 13C25 24 7 25 1 19Z M2 18Q7 20 11 18 M10 16h.5 M13 19Q14 25 20 25L17 20 M12 10Q11 5 7 5M13 9Q15 4 18 6",
   people: "M16 11a3 3 0 1 0 0-6a3 3 0 1 0 0 6 M7 14a2.5 2.5 0 1 0 0-5a2.5 2.5 0 1 0 0 5 M25 14a2.5 2.5 0 1 0 0-5a2.5 2.5 0 1 0 0 5 M3 25v-6q1-4 6-3 M29 25v-6q-1-4-6-3 M10 27V19a6 6 0 0 1 12 0v8Z",
   ocean: "M2 10q3 4 7 0t7 0t7 0t7 0 M2 16q3 4 7 0t7 0t7 0t7 0 M2 22q3 4 7 0t7 0t7 0t7 0",
   earth: "M16 2a14 14 0 1 0 .01 0 M6 6l6 4-3 5 7 3-2 4 2 7 M25 6l-6 4 1 5 6 2 1 6",
@@ -18,6 +18,27 @@ const drawings = {
   sand: "M3 17l5-9 12-4 8 8 1 10-14 6-9-3Z M8 8l6 8 14-4 M14 16l1 12",
   finger: "M8 29V12a8 8 0 1 1 16 0v17 M11 15V11a5 5 0 0 1 10 0v4Q16 18 11 15Z M12 23q4 2 8 0",
 };
+
+// One small painted medallion follows the current landmark on each ruler.
+const medallions = new Map<string, HTMLCanvasElement>();
+function medallion(colour: string) {
+  if (!medallions.has(colour)) {
+    medallions.set(colour, plate(40, 40, c => {
+      const round = new Path2D();
+      round.arc(20, 20, 19, 0, 2 * Math.PI);
+      c.fillStyle = mix(colour, C.paper, 0.14);
+      c.fill(round);
+      c.clip(round);
+      bloom(c, 20, 23, 22, 16, colour, 0.86, 9);
+      bloom(c, 27, 30, 16, 12, C.ink, 0.23, 33);
+      grain(c, round, 0.46);
+      c.lineWidth = 2.5;
+      c.strokeStyle = mix(colour, C.ink, 0.47);
+      c.stroke(round);
+    }));
+  }
+  return medallions.get(colour)!;
+}
 
 const hatching = new Path2D();
 for (let j = -3; j < 28; j += PEN.hatchGap) {
@@ -66,11 +87,7 @@ export function ruler(s: Stage, marks: Landmark[], min: number, max: number, val
     ctx.stroke();
     ctx.save();
     ctx.translate(cx, cy);
-    if (active) {
-      circle(ctx, 0, 0, 19);
-      ctx.fillStyle = colour;
-      ctx.fill();
-    }
+    if (active) ctx.drawImage(medallion(colour), -20, -20, 40, 40);
     const size = active ? 0.94 : 0.86;
     ctx.scale(size, size);
     ctx.translate(-16, -16);

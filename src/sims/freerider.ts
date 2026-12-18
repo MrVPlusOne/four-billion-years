@@ -7,12 +7,16 @@
 
 import { C, NARROW, animate, button, easeInOut, label, legend, mix, playButton, readout, row, segmented, stage } from "./lib";
 import { populationHistory } from "./population-history";
-import { bead, vesicleRim, wash } from "./molecular-art";
+import { vesicleRim } from "./molecular-art";
+import { disc, plate } from "./illustration";
+import { pondWater } from "./pond-art";
 import { tr } from "../i18n";
 import { BAGS, FreeRiderWorld, Kind, SOUP_SIZE, Split, bagStep, generation, helperShare, makeFreeRider, meanRate, totalHelperShare, SPLIT_AT } from "./freerider-model";
 
 const GREEN = C.ok;
 const RED = C.selfish;
+// Keep the orange progress arc distinct from the square free riders inside.
+const SPLIT_ARC = mix(C.selfish, C.energy, 0.5);
 /** Copying events per second among the bubbles, in slow motion and fast. */
 const SLOW_EVENTS = 25;
 const FAST_EVENTS = 300;
@@ -27,7 +31,14 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.74, 550, draw, 1.43);
-  const helper = bead(GREEN);
+  const water = pondWater();
+  const helper = disc(GREEN);
+  const rider = plate(12, 12, c => {
+    c.fillStyle = RED;
+    c.fillRect(0.5, 0.5, 11, 11);
+    c.strokeStyle = mix(RED, C.ink, 0.54);
+    c.strokeRect(0.5, 0.5, 11, 11);
+  });
   const rim = vesicleRim();
   const ctl = row(host);
   const play = playButton(ctl);
@@ -106,8 +117,8 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   let clock = 0;
   let last = "";
   const key = [
-    { color: GREEN, label: tr("帮手", "Helpers") },
-    { color: RED, label: tr("搭便车者", "Free riders"), shape: "square" as const },
+    { color: GREEN, stamp: helper, label: tr("帮手", "Helpers") },
+    { color: RED, label: tr("搭便车者", "Free riders"), stamp: rider },
   ];
   function draw() {
     const { ctx, w: W, h: H } = s;
@@ -144,9 +155,15 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   }
 
   function drawSoup(ctx: CanvasRenderingContext2D, r: { x: number; y: number; w: number; h: number }, f: number) {
-    ctx.fillStyle = mix(C.water, C.ok, 0.04 + 0.2 * f);
-    roundRect(ctx, r.x, r.y, r.w, r.h, 12);
-    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(r.x, r.y, r.w, r.h, 12);
+    ctx.clip();
+    ctx.drawImage(water, r.x, r.y, r.w, r.h);
+    ctx.globalAlpha = 0.04 + 0.2 * f;
+    ctx.fillStyle = C.ok;
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.restore();
     const level = f > 0.66 ? 0 : f > 0.33 ? 1 : f > 0 ? 2 : 3;
     label(ctx, tr(`水里的催化剂 · ${["很浓", "变淡了", "几乎没了", "没有了"][level]}`,
       `Catalyst · ${["plentiful", "thinning", "almost gone", "none"][level]}`), r.x + 12, r.y + 18, { weight: 600, halo: false });
@@ -165,6 +182,8 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     const radius = (n: number) => maxR * Math.sqrt(0.32 + (0.68 * n) / SPLIT_AT);
     label(ctx, tr("越绿，催化剂越浓", "Greener means more catalyst"), 12, r.y + 9, { halo: false });
     label(ctx, tr("橙弧满一圈就分裂", "A full orange ring marks a split"), 12, r.y + 27, { halo: false });
+    ctx.drawImage(water, r.x, r.y + 40, r.w, r.h - 40);
+    ctx.lineCap = "round";
     const incoming = new Map(flights.map((f) => [f.victim, f]));
     for (const bag of w.cells) {
       const [cx, cy] = centre(bag.slot);
@@ -178,7 +197,7 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
       const fh = helperShare(bag.members);
       drawBubble(ctx, cx, cy, rad, bag.members, fh, bag.slot);
       // How close to splitting.
-      ctx.strokeStyle = C.selfish;
+      ctx.strokeStyle = SPLIT_ARC;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(cx, cy, rad + 3.5, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * n) / SPLIT_AT);
@@ -257,11 +276,8 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   }
 
   function dot(ctx: CanvasRenderingContext2D, x: number, y: number, k: Kind, radius = 3.5) {
-    if (k) return helper(ctx, x, y, radius * 2.2);
-    ctx.fillStyle = RED;
-    ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
-    ctx.fillStyle = wash(C.card, 0.47);
-    ctx.fillRect(x - radius * 0.72, y - radius * 0.72, radius, radius * 0.4);
+    const r = k ? radius * 1.1 : radius;
+    ctx.drawImage(k ? helper : rider, x - r, y - r, r * 2, r * 2);
   }
 
   let acc = 0;
@@ -292,9 +308,4 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     draw();
   });
   reset();
-}
-
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
 }
