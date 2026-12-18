@@ -9,10 +9,10 @@
 .cmap .sel .cmap-halo, .cmap .linked .cmap-halo { opacity: 1; stroke-width: 2; }
 .cmap .sel .cmap-bead { stroke-width: 2.5; }
 .cmap-coil { fill: none; stroke-linecap: round; }
-.cmap-coil .cmap-rung { stroke: var(--ink-soft); opacity: .38; stroke-width: 1.4; }
-.cmap-far { stroke-width: 3; opacity: .5; }
-.cmap-near { stroke-width: 4; opacity: .9; }
-.cmap-sheen { stroke-width: 4; stroke: var(--paper); opacity: .72; stroke-dasharray: .7 2.5; stroke-linecap: butt; }
+.cmap-coil .cmap-rung { stroke: var(--ink-soft); opacity: .54; stroke-width: 1; }
+.cmap-far { stroke-width: 1.7; opacity: .65; }
+.cmap-near { stroke-width: 4; stroke: var(--ink); }
+.cmap-core { stroke-width: 2.5; }
 .cmap .cmap-link .cmap-halo { transition: stroke-width .25s, opacity .25s; }
 .cmap .sel .cmap-halo { stroke-width: 4; }
 @keyframes strand-arrival {
@@ -41,7 +41,8 @@
 .strand-finale .cmap-st { cursor: default; }
 .strand-finale .cmap-tall .cmap-title { font: 600 13px var(--sans); }
 .strand-finale .cmap-arc.on { opacity: .55; stroke-width: 1.5; }
-.strand-finale .cmap-tall .cmap-near, .strand-finale .cmap-tall .cmap-sheen { stroke-width: 2.5; }
+.strand-finale .cmap-tall .cmap-near { stroke-width: 2.5; }
+.strand-finale .cmap-tall .cmap-core { stroke-width: 1.4; }
 .strand-finale .cmap-tall .cmap-far { stroke-width: 1.8; }
 .strand-finale .cmap-coil { transition: opacity .44s; }
 .strand-finale :is(.cmap-st, .cmap-coil):not(.lit) { opacity: .25; }

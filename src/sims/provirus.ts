@@ -1,6 +1,7 @@
 // Five scenes tracing a viral fragment from one cell to a family and,
 // millions of years later, a protein used by placental cells.
 import { C, FONT, NARROW, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
+import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { helix, membrane, vesicle, volume } from "./cell-illustration";
 import { tr } from "../i18n";
 
@@ -71,22 +72,25 @@ function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, nar
   const start = r + 26;
   const y = start + (my - r - start) * touch + r * merge;
   const cy = y + (h * 0.83 - y) * inside;
-  c.fillStyle = C.water;
-  c.fillRect(12, my, w - 24, h - my);
-  c.fillStyle = C.membrane;
-  c.globalAlpha = 0.13;
-  for (let k = 0; k < 68; k++) {
-    const u = 15 + (w - 30) * (k * 0.618 % 1);
-    circle(c, u, my + 7 + (h - my - 12) * ((k * 0.413 + 1 + Math.sin(k * 35)) % 1), 0.9 + k % 3 * 0.6);
-    c.fill();
-  }
-  c.globalAlpha = 1;
+  // Trace the moving waterline once. Clip the paint to the dipping membrane.
+  c.save();
   c.beginPath();
-  for (let u = 12; u <= w - 12; u += 2) {
+  c.rect(12, my - 5, w - 24, h - my + 5);
+  c.clip();
+  c.beginPath();
+  c.moveTo(7, h + 5);
+  for (let u = 7; u <= w - 7; u += 2) {
     const d = Math.exp(-(((u - x) / (r * 1.4)) ** 2)) * merge * (1 - inside) * r * 0.6;
     c.lineTo(u, my + d + 1.8 * Math.sin((u - x) / 22));
   }
+  c.lineTo(w - 7, h + 5);
+  c.save();
+  c.clip();
+  bath ??= plate(560, 144, paintBath);
+  c.drawImage(bath, 12, my - 2, w - 24, h - my + 2);
+  c.restore();
   membrane(c);
+  c.restore();
   const left = x + r + 24;
   label(c, tr("细胞膜", "Cell membrane"), w - 18, my - 16, { align: "right" });
   // A ghost of the starting envelope keeps the causal picture readable
@@ -96,25 +100,13 @@ function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, nar
   vesicle(c, x, vy, r, envelope);
   circle(c, x, vy, r);
   membrane(c);
-  c.lineWidth = 3;
   for (let k = 0; k < 12; k++) {
     const a = k * Math.PI / 6;
-    c.strokeStyle = ENV;
-    c.beginPath();
-    c.moveTo(x + Math.cos(a) * r, vy + Math.sin(a) * r);
-    c.lineTo(x + Math.cos(a) * (r + 10), vy + Math.sin(a) * (r + 10));
-    c.stroke();
-    c.fillStyle = ENV;
-    for (const d of [-0.052, 0.052]) {
-      circle(c, x + Math.cos(a + d) * (r + 10), vy + Math.sin(a + d) * (r + 10), 3.2);
-      c.fill();
-    }
+    coat(c, x + Math.cos(a) * (r + 9), vy + Math.sin(a) * (r + 9), a);
   }
   c.globalAlpha = 1;
   label(c, tr("病毒", "Virus"), left, start - 8, { size: 14, weight: 600 });
-  c.fillStyle = ENV;
-  circle(c, left + 4, start + 14, 4);
-  c.fill();
+  coat(c, left + 4, start + 11, -Math.PI / 2);
   label(c, tr("外壳蛋白", "Coat protein"), left + 14, start + 14);
   if (inside > 0.6) arrow(c, x, start + r + 15, x, cy - 23, C.inkSoft);
   for (const off of [-6, 6]) squiggle(c, x - r * 0.57, cy + off, r, DNA);
@@ -125,21 +117,44 @@ function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, nar
   }
 }
 
-// The same cleft and curved ridges identify the enzyme after the change of scale.
-const lobes = new Path2D("M-14 0Q-16-8-9-9Q-6-15 1-11Q8-13 12-6L5-3L3 1L14 3Q16 12 5 11Q-1 15-6 10Q-15 10-14 0Z");
-const folds = new Path2D("M-10-3Q-8-8-4-6Q0-11 6-8M-8 5Q-5 2-1 6Q3 10 9 7");
-function enzyme(c: CanvasRenderingContext2D, x: number, y: number, scale: number) {
+let bath: HTMLCanvasElement;
+function paintBath(c: CanvasRenderingContext2D) {
+  const area = new Path2D();
+  area.rect(0, 0, 560, 144);
+  fill(c, area, C.water);
+  bloom(c, 118, 16, 198, 65, C.membrane, 0.12, 91);
+  bloom(c, 404, 2, 177, 95, C.membrane, 0.09, 72);
+  grain(c, area, 0.16);
+}
+
+const head = new Path2D("M-1 9V3C-9 4-6-6 0-2C6-6 9 4 1 3V9Z");
+const edge = mix(ENV, C.ink, 0.48);
+function coat(c: CanvasRenderingContext2D, x: number, y: number, angle: number) {
   c.save();
   c.translate(x, y);
-  c.scale(scale, scale);
-  c.fillStyle = C.machine;
-  c.fill(lobes);
-  c.lineWidth = 1.4;
-  c.strokeStyle = C.inkSoft;
-  c.stroke(lobes);
-  c.strokeStyle = C.water;
-  c.stroke(folds);
+  c.rotate(angle + Math.PI / 2);
+  fill(c, head, ENV);
+  line(c, head, edge, 0.9);
   c.restore();
+}
+
+// The same cleft and curved ridges identify the enzyme after the change of scale.
+const enzymePrint = plate(34, 30, c => {
+  c.translate(17, 15);
+  const lobes = new Path2D("M-14 0Q-16-8-9-9Q-6-15 1-11Q8-13 12-6L5-3L3 1L14 3Q16 12 5 11Q-1 15-6 10Q-15 10-14 0Z");
+  fill(c, lobes, mix(C.machine, C.paper, 0.33));
+  c.save();
+  c.clip(lobes);
+  bloom(c, -8, 0, 15, 11, C.machine, 0.77, 71);
+  grain(c, lobes, 0.62);
+  c.restore();
+  hatch(c, lobes, new Path2D("M-14 1Q-9 9 2 7 M-14 4Q-8 12 5 9 M-11 9Q-4 14 6 11"));
+  line(c, lobes, C.inkSoft, 1.4);
+  line(c, "M-10-3Q-8-8-4-6Q0-11 6-8M-8 5Q-5 2-1 6Q3 10 9 7", C.water, 1.1);
+});
+
+function enzyme(c: CanvasRenderingContext2D, x: number, y: number, scale: number) {
+  c.drawImage(enzymePrint, x - 17 * scale, y - 15 * scale, 34 * scale, 30 * scale);
 }
 
 function reverseCopy(c: CanvasRenderingContext2D, w: number, h: number, p: number, narrow: boolean): void {
@@ -326,25 +341,27 @@ function fossils(c: CanvasRenderingContext2D, w: number, h: number, p: number, n
     c.restore();
     membrane(c);
   }
-  c.fillStyle = C.machine;
   for (const side of [-1, 1]) {
     const cx = x + side * r * (1 + 0.6 * gap);
-    circle(c, cx, cy, r * 0.31);
-    c.fillStyle = C.machine;
-    c.fill();
-    c.fillStyle = C.water;
-    circle(c, cx - r * 0.08, cy - r * 0.08, r * 0.079);
-    c.fill();
+    c.drawImage(nucleus, cx - r * 0.34, cy - r * 0.34, r * 0.68, r * 0.68);
   }
   if (p > 0.4 && gap) {
-    c.fillStyle = ENV;
     for (const side of [-1, 1]) for (const k of [-1, 0, 1]) {
-      circle(c, x + side * (r * 0.6 * gap + 2 * Math.abs(k)), cy + 11 * k, 3.8);
-      c.fill();
+      const offset = r * 0.6 * gap + 2 * Math.abs(k);
+      coat(c, x + side * Math.max(0, offset - 8), cy + 12 * k, side < 0 ? 0 : Math.PI);
     }
   }
   label(c, tr("胎盘细胞", "Placental cells"), x, cy + r + 21, { align: "center", weight: 600 });
 }
+
+const nucleus = plate(32, 32, c => {
+  const body = new Path2D("M2 15C2 7 8 2 16 2S30 8 30 16S24 30 15 30S2 23 2 15Z");
+  fill(c, body, mix(C.machine, C.water, 0.35));
+  grain(c, body, 0.56);
+  line(c, body, C.inkSoft, 1.2);
+  line(c, "M5 16C7 29 24 31 27 17 M8 17Q13 29 24 20", C.inkSoft, 0.7);
+  line(c, "M9 11C15 3 19 18 23 10M9 15C16 7 19 22 24 14", C.water, 1.2);
+});
 
 function squiggle(ctx: CanvasRenderingContext2D, x: number, y: number, len: number, color: string): void {
   ctx.strokeStyle = color;
@@ -361,8 +378,8 @@ function squiggle(ctx: CanvasRenderingContext2D, x: number, y: number, len: numb
 
 function tile(c: CanvasRenderingContext2D, x: number, y: number, s: number, letter: string, active: boolean) {
   c.fillStyle = active ? C.membrane : C.card;
-  c.strokeStyle = C.line;
-  c.lineWidth = 1.5;
+  c.strokeStyle = active ? C.ink : C.machine;
+  c.lineWidth = 1.1;
   c.beginPath();
   c.roundRect(x + 1.5, y, s - 3, s, 4);
   c.fill();
@@ -376,6 +393,12 @@ function chromosome(ctx: CanvasRenderingContext2D, x0: number, x1: number, y: nu
   helix(ctx, x0, y, x1 - x0, 6, color);
 }
 
+const profile = plate(26, 26, c => {
+  const bust = new Path2D("M3 21Q4 17 9 16L10 13C3 7 9-1 15 2Q19 3 18 7L20 10H18Q19 14 15 13V16Q21 17 23 21Q13 29 3 21Z");
+  fill(c, bust, C.inkSoft);
+  hatch(c, bust, new Path2D("M2 23L10 17M4 24L12 18M6 25L14 19M9 26L16 20"), C.water);
+});
+
 function person(ctx: CanvasRenderingContext2D, x: number, y: number): void {
   ctx.fillStyle = C.water;
   ctx.strokeStyle = C.machine;
@@ -383,13 +406,5 @@ function person(ctx: CanvasRenderingContext2D, x: number, y: number): void {
   circle(ctx, x, y, 15);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = C.inkSoft;
-  ctx.beginPath();
-  ctx.arc(x, y - 5, 5.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(x - 10, y + 8);
-  ctx.quadraticCurveTo(x, y - 5, x + 10, y + 8);
-  ctx.quadraticCurveTo(x, y + 18, x - 10, y + 8);
-  ctx.fill();
+  ctx.drawImage(profile, x - 13, y - 13, 26, 26);
 }

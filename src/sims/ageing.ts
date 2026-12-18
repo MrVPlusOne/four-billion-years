@@ -1,6 +1,7 @@
 // Medawar's tubes never wear out. The rack shows one random history while
 // the bars show the theoretical survival of a cohort under the chosen risk.
 import { C, NARROW, animate, label, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
+import { barInk } from "./comparison-kit";
 import { tr } from "../i18n";
 
 const TUBES = 100;
@@ -36,12 +37,7 @@ export function mount(el: HTMLElement): void {
   const ages = Array.from({ length: TUBES }, () => Math.log(1 - Math.random()) / Math.log(1 - hazard));
   const flash = new Float32Array(TUBES);
   const shades = Array.from({ length: 16 }, (_, i) => mix(C.water, C.machine, i / 15));
-  // Draw the rack's common lighting in local tube coordinates, once.
-  const glass = s.ctx.createLinearGradient(-1, 0, 1, 0);
-  glass.addColorStop(0, C.ink + "29");
-  glass.addColorStop(0.26, C.card + "a6");
-  glass.addColorStop(0.45, C.card + "0a");
-  glass.addColorStop(1, C.ink + "1a");
+  const early = barInk(s.ctx, C.machine), late = barInk(s.ctx, C.selfish);
   const survive = (a: number) => (1 - hazard) ** a;
 
   function update() {
@@ -80,16 +76,17 @@ export function mount(el: HTMLElement): void {
       c.arc(x, y + dy - r - 7, r, Math.PI, 0, true);
       c.lineTo(x + r, y);
       c.fill();
-      c.save();
-      c.translate(x, y);
-      c.scale(r, 1);
-      c.fillStyle = glass;
-      c.fill();
-      c.restore();
       c.stroke();
       c.beginPath();
       c.moveTo(x - r - 1.1, y);
       c.lineTo(x + r + 1.1, y);
+      c.stroke();
+      c.lineWidth = 0.7;
+      c.beginPath();
+      c.moveTo(x - r + 1.1, y + 2.1);
+      c.lineTo(x + r - 1.1, y + 2.1);
+      c.moveTo(x - r + 1.6, y + dy - 8 - r);
+      c.quadraticCurveTo(x - r + 1.6, y + dy - 9, x, y + dy - 9);
       c.stroke();
     }
     const cx = (narrow ? 0 : rackW) + 48;
@@ -107,8 +104,10 @@ export function mount(el: HTMLElement): void {
     }
     for (let a = 0; a < MAX_AGE; a++) {
       const height = ch * survive(a);
-      c.fillStyle = a >= lateAge ? C.selfish : C.machine;
+      c.fillStyle = a >= lateAge ? late : early;
       c.fillRect(cx + a * bw + 0.5, base - height, bw - 1, height);
+      c.fillStyle = a >= lateAge ? C.selfish : C.inkSoft;
+      c.fillRect(cx + a * bw + 0.5, base - height, bw - 1, Math.min(1, height));
     }
     const line = cx + lateAge * bw;
     c.fillStyle = C.ink;
