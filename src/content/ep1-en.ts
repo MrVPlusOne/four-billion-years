@@ -199,6 +199,7 @@ ${bet(
 ${sim("jumping", "A schematic stretch of DNA; each square is a short piece of sequence. Every transposon that can still jump now and then copies itself into a random spot. A copy that lands in a gene breaks it, and offspring carrying it don't survive, so it isn't kept. New copies are often broken from birth, and the cell silences them one by one.")}
 <p>It starts with one, and then comes a burst: the more copies there are, the more sources there are to copy from. Once most have been silenced or broken, the burst burns out, leaving the ground littered with remains. Real genomes went through many rounds of bursts like this over hundreds of millions of years.</p>`,
 )}
+<p>How can a cell silence a transposon without changing a single letter? Episode 6 shows how a cell can pack that stretch of DNA out of reach.</p>
 ${story(
   "Spots on corn kernels",
   `<p>In the 1940s, the American geneticist Barbara McClintock was studying the mottled colours of corn kernels when she found that some hereditary factors could jump around between places on the chromosomes, and that they were what gave the kernels their spots. Hardly anyone believed her, and over time she stopped publishing on it. Decades later, jumping genes turned up in bacteria and other organisms too, and in 1983, at the age of 81, she was awarded the Nobel Prize.</p>`,
