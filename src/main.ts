@@ -1,8 +1,8 @@
 import "./styles.css";
-import { arrow, clock, contents, displayTitle, plate, rosette, specimen } from "./book";
+import { arrow, clock, contents, displayTitle, github, plate, rosette, specimen } from "./book";
 import type { Caveat, Episode } from "./content/types";
 import { BONUS, PLAN } from "./content/types";
-import { COURSE, HOME } from "./content/home";
+import { COURSE, HOME, REPO } from "./content/home";
 import { lang, setLang, tr } from "./i18n";
 import { courseMap, episodeList, wireMap } from "./content/map";
 import { BET_ORDER } from "./content/bet-order";
@@ -91,6 +91,7 @@ function renderHome(): void {
     <div class="brand">${rosette}${home.kicker}</div>
     <button class="contents" type="button">${contents}<span>${tr("课程目录", "Episodes")}</span></button>
     ${langSwitch("home-lang")}
+    <a class="source" href="${REPO}" target="_blank" rel="noopener" aria-label="GitHub" title="${tr("源代码在 GitHub 上", "Source on GitHub")}">${github}</a>
   </div>
   <header class="cover">
     <div class="cover-page">

@@ -1,5 +1,6 @@
 // The cover and prologue, in reading order.
 export const COURSE = { zh: "四十亿年", en: "Four Billion Years" };
+export const REPO = "https://github.com/MrVPlusOne/four-billion-years";
 
 export const HOME = {
   zh: {
