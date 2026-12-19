@@ -1,19 +1,9 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, sim, story, t } = markup("en");
+const { bet, sim, story, paper } = markup("en");
 
 // Hover notes.
-const MITO = (w = "mitochondria") => t(w, "Small bodies inside many cells. Their number varies; a liver cell can house over a thousand. The battery of episode 3 sits in their membranes. One is a mitochondrion.");
-const MTDNA = (w = "mitochondrial DNA") => t(w, "The small piece of DNA that mitochondria carry, joined end to end into a ring, separate from the DNA in the nucleus.");
-const GENE = (w = "genes") => t(w, "Stretches of DNA that each carry one piece of information, usually the recipe for one protein or RNA.");
-const NUCLEUS = (w = "nucleus") => t(w, "A room inside the cell wrapped in membrane, where almost all of its DNA is kept. Bacteria don't have one.");
-const RIBOSOME = (w = "ribosomes") => t(w, "The machines that build proteins by reading genes, made mostly of RNA. Bacterial ones differ from ours, and many antibiotics work by jamming bacterial ribosomes.");
-const ARCHAEA = (w = "archaeon") => t(w, "A single-celled microbe, as small as a bacterium and also without a nucleus, but from a separate great branch of the tree of life, with many parts quite unlike a bacterium's. Plural: archaea.");
-const EUKARYOTE = (w = "eukaryotic cells") => t(w, "Cells with a nucleus. Animals, plants and fungi are made of them, and so are single-celled creatures like amoebas.");
-const CYANO = (w = "cyanobacteria") => t(w, "Bacteria that photosynthesize and give off oxygen. In episode 3 they are the ones that filled the air with oxygen.");
-const CHLOROPLAST = (w = "chloroplast") => t(w, "The green bodies in plant and algal cells where photosynthesis happens.");
-const PROTEIN = (w = "proteins") => t(w, "The large molecules that do the work in a cell, each a chain of amino acids folded up.");
 
 export const ep7En: Episode = {
   number: 7,
@@ -28,33 +18,33 @@ export const ep7En: Episode = {
 <p>How do you prove they are the Tsar's family? British and Russian scientists decided to extract DNA from the bones and compare it with living relatives. One of the relatives they asked was Prince Philip, the husband of Queen Elizabeth II.</p>
 <p>Why him? He was the Tsarina Alexandra's great-nephew, not a particularly close relation. The reason is that they were not comparing ordinary DNA, but a kind of DNA that is passed down only by mothers.</p>
 ${sim("motherline", "Follow the gold line from Queen Victoria to Philip and Alexei. Both carried her mitochondria, but Charles inherited his from his mother, Elizabeth II.")}
-<p>Take a liver cell. Besides the big set of DNA in its ${NUCLEUS()}, it holds hundreds to thousands of little bodies called ${MITO()}. When the last episode ended by mentioning tiny power stations inside your cells, these are what it meant: the proton battery of episode 3 sits in their membranes. These mitochondria have DNA of their own.</p>
-<p>This DNA has two features that make it ideal for identifying bones. First, children generally inherit it from their mothers, so relatives several generations apart along the same maternal line can still match. Second, many cells hold hundreds or thousands of copies. That gives it a chance of being readable after seventy years in the ground. In the 1994 paper, the stretch of ${MTDNA()} read from the Tsarina and three children matched Philip's exactly. Identifying the Tsar himself took relatives from his own maternal line. Four attendants lay in the same grave. The other two children were found later, buried nearby.</p>
+<p>Take a liver cell. Besides the big set of DNA in its nucleus, it holds hundreds to thousands of little bodies called mitochondria. When the last episode ended by mentioning tiny power stations inside your cells, these are what it meant: the proton battery of episode 3 sits in their membranes. These mitochondria have DNA of their own.</p>
+<p>This DNA has two features that make it ideal for identifying bones. First, children generally inherit it from their mothers, so relatives several generations apart along the same maternal line can still match. Second, many cells hold hundreds or thousands of copies. That gives it a chance of being readable after seventy years in the ground. In the 1994 paper, the stretch of mitochondrial DNA read from the Tsarina and three children matched Philip's exactly. Identifying the Tsar himself took relatives from his own maternal line. Four attendants lay in the same grave. The other two children were found later, buried nearby.</p>
 ${bet(
   "mtgenes",
-  `The DNA in the ${NUCLEUS()} has about twenty thousand protein-coding ${GENE()} alone. How many ${GENE("genes")} are on this small piece of DNA that belongs to the mitochondria?`,
+  `The DNA in the nucleus has about twenty thousand protein-coding genes alone. How many genes are on this small piece of DNA that belongs to the mitochondria?`,
   [
     { label: "Three or four", reply: "Very few, yes. But a few more than that…" },
     { label: "A few dozen", reply: "You called it." },
     { label: "Thousands", reply: "That would make it about as big as a bacterium's. Oddly enough, that guess isn't as far off as it sounds…" },
     { label: "Also about twenty thousand", reply: "That's what it would be if it were a full backup. But it isn't…" },
   ],
-  `<p>37. The whole of your ${MTDNA()} is just 16,569 letters long, joined end to end into a little ring; the DNA in the ${NUCLEUS()} runs to about 3 billion letter pairs. Of those 37 ${GENE()}, only 13 make ${PROTEIN()}; the other 24 make RNA that helps build ${PROTEIN()}.</p>
-<p>And those 13 ${PROTEIN()} are every one of them parts of the battery from episode 3: several of the pumps in the electron transport chain, and two parts of the little turbine from the end of episode 2.</p>`,
+  `<p>37. The whole of your mitochondrial DNA is just 16,569 letters long, joined end to end into a little ring; the DNA in the nucleus runs to about 3 billion letter pairs. Of those 37 genes, only 13 make proteins; the other 24 make RNA that helps build proteins.</p>
+<p>And those 13 proteins are every one of them parts of the battery from episode 3: several of the pumps in the electron transport chain, and two parts of the little turbine from the end of episode 2.</p>`,
 )}
-<p>That is strange. Why would a cell keep a small separate store of DNA outside its ${NUCLEUS()}? Stranger still is its shape: a little ring. Bacterial DNA happens to be a ring too.</p>
-<p>The last episode ended on a question: your cells are thousands of times bigger than a bacterium, with a ${NUCLEUS()} and power stations inside, so where did cells like that come from? The answer is hidden in this little ring. <strong>In a single liver cell lives a crowd of bacteria's descendants.</strong></p>`,
+<p>That is strange. Why would a cell keep a small separate store of DNA outside its nucleus? Stranger still is its shape: a little ring. Bacterial DNA happens to be a ring too.</p>
+<p>The last episode ended on a question: your cells are thousands of times bigger than a bacterium, with a nucleus and power stations inside, so where did cells like that come from? The answer is hidden in this little ring. <strong>In a single liver cell lives a crowd of bacteria's descendants.</strong></p>`,
   },
 
   acts: [
     {
       title: "The guest that wasn't digested",
       html: `
-<p>The idea that ${MITO()} were once bacteria had been floated as early as the start of the twentieth century, and was treated as a crank theory for decades. In 1967 the American biologist Lynn Margulis set it out afresh in a long paper. By her own account, it was turned down by about fifteen journals before it was finally published.</p>
+<p>The idea that mitochondria were once bacteria had been floated as early as the start of the twentieth century, and was treated as a crank theory for decades. In 1967 the American biologist Lynn Margulis set it out afresh in a long paper. By her own account, it was turned down by about fifteen journals before it was finally published.</p>
 <p>The evidence she laid out reads today like a detective's list:</p>
 <ul>
 <li><strong>They have their own DNA,</strong> a little ring, just like bacteria.</li>
-<li><strong>They have their own ${RIBOSOME()},</strong> the machines that build ${PROTEIN()}, and these look more like a bacterium's than like the ones elsewhere in the cell.</li>
+<li><strong>They have their own ribosomes,</strong> the machines that build proteins, and these look more like a bacterium's than like the ones elsewhere in the cell.</li>
 <li><strong>They multiply by splitting in two,</strong> the way bacteria do. A cell can't make a mitochondrion from scratch; new ones only come from old ones dividing.</li>
 <li><strong>They have two membranes,</strong> like many bacteria.</li>
 </ul>
@@ -66,20 +56,20 @@ ${bet(
     { label: "Their mitochondria are more like bacteria", reply: "You called it." },
     { label: "They were given too high a dose", reply: "Too high a dose can certainly harm the ears. But these people had ordinary doses…" },
   ],
-  `<p>Their mitochondria are more like bacteria. These people have one letter changed in their ${MTDNA()} (at position 1555), which makes their mitochondrial ${RIBOSOME()} look more like a bacterium's at exactly the spot where the drug binds. So a drug aimed at bacteria also wrecks the mitochondria in the cells of the inner ear that detect sound. And because ${MTDNA()} comes only from the mother, the change travels down the mother's line.</p>
+  `<p>Their mitochondria are more like bacteria. These people have one letter changed in their mitochondrial DNA (at position 1555), which makes their mitochondrial ribosomes look more like a bacterium's at exactly the spot where the drug binds. So a drug aimed at bacteria also wrecks the mitochondria in the cells of the inner ear that detect sound. And because mitochondrial DNA comes only from the mother, the change travels down the mother's line.</p>
 <p>In one survey of British children, about one in five hundred carried it, with perfectly normal hearing and no idea they had it.</p>`,
 )}
 <p>Why doesn’t hearing come back once the drug is gone? Damage to the mitochondria can kill the cells that pick up sound, and in humans those cells don’t normally grow back.</p>
-<p>Margulis's evidence was all circumstantial. The decisive step came in the 1980s, when researchers began comparing the RNA of ${RIBOSOME()} from different living things letter by letter and using it to draw family trees. A change of one letter in an ancestor can turn up in all its descendants. A whole pattern of shared changes can tell you which branches are close relatives. The mitochondrial sequences didn't sit with animals or plants. They landed inside one group of bacteria, the alphaproteobacteria. Today that group includes the bacteria that live in the root nodules of peas and beans, fixing nitrogen for them, and the rickettsias that cause typhus and can only live inside other cells.</p>
+<p>Margulis's evidence was all circumstantial. The decisive step came in the 1980s, when researchers began comparing the RNA of ribosomes from different living things letter by letter and using it to draw family trees. A change of one letter in an ancestor can turn up in all its descendants. A whole pattern of shared changes can tell you which branches are close relatives. The mitochondrial sequences didn't sit with animals or plants. They landed inside one group of bacteria, the alphaproteobacteria. Today that group includes the bacteria that live in the root nodules of peas and beans, fixing nitrogen for them, and the rickettsias that cause typhus and can only live inside other cells.</p>
 <p>So who took this bacterium in?</p>
 ${story(
   "A microbe that took twelve years to grow",
-  `<p>In 2006 a Japanese research team took samples of mud from the deep-sea floor, hoping to grow a kind of microbe in it called an ${ARCHAEA()}. These grow extremely slowly and refuse to live alone in a lab. The researchers adjusted the conditions bit by bit, and it took them twelve years in all to get it growing steadily alongside one partner. They published in 2020. It divides only once every two to three and a half weeks.</p>
-<p>Under the microscope this ${ARCHAEA()} puts out many long, branching arms. And it doesn't live alone: as it breaks down its food it gives off hydrogen, and if the hydrogen builds up it can't carry on; the partner next to it happens to live by eating hydrogen. Hydrogen is one of the products of the reaction, and the more it builds up, the less energy the microbe gets from the same amount of food. Its partner clears the hydrogen away, making the reaction pay again. Its genome contains a set of ${GENE()} that were once thought to exist only in ${EUKARYOTE()}.</p>
-<p>The researchers proposed a guess: perhaps the merger two billion years ago began like this. An ${ARCHAEA()} and the bacteria beside it came to depend on each other, its arms wound round them ever more tightly, and in the end it wrapped a partner inside its body.</p>`,
+  `<p>In 2006 a Japanese research team took samples of mud from the deep-sea floor, hoping to grow a kind of microbe in it called an archaeon. These grow extremely slowly and refuse to live alone in a lab. The researchers adjusted the conditions bit by bit, and it took them twelve years in all to get it growing steadily alongside one partner. They ${paper("published in 2020", "10.1038/s41586-019-1916-6", "Imachi et al., Nature 2020")}. It divides only once every two to three and a half weeks.</p>
+<p>Under the microscope this archaeon puts out many long, branching arms. And it doesn't live alone: as it breaks down its food it gives off hydrogen, and if the hydrogen builds up it can't carry on; the partner next to it happens to live by eating hydrogen. Hydrogen is one of the products of the reaction, and the more it builds up, the less energy the microbe gets from the same amount of food. Its partner clears the hydrogen away, making the reaction pay again. Its genome contains a set of genes that were once thought to exist only in eukaryotic cells.</p>
+<p>The researchers proposed a guess: perhaps the merger two billion years ago began like this. An archaeon and the bacteria beside it came to depend on each other, its arms wound round them ever more tightly, and in the end it wrapped a partner inside its body.</p>`,
 )}
 ${sim("merger", "Follow the bacterium in the dashed circle through one proposed sequence of events, with sizes and time compressed. Choose a number to see how that scene ends.")}
-<p>This is only one account of how the merger happened, and the details are still argued over. But two things are clear by now: the host was an ${ARCHAEA()}, and the guest was an alphaproteobacterium. And it probably happened only once. Plot mitochondria from different hosts on the bacterial family tree and they cluster on a single branch. The mitochondria of every animal, plant, fungus and amoeba alive today come from one and the same ancestor. Even the few single-celled creatures that have no mitochondria carry traces of once having had them.</p>`,
+<p>This is only one account of how the merger happened, and the details are still argued over. But two things are clear by now: the host was an archaeon, and the guest was an alphaproteobacterium. And it probably happened only once. Plot mitochondria from different hosts on the bacterial family tree and they cluster on a single branch. The mitochondria of every animal, plant, fungus and amoeba alive today come from one and the same ancestor. Even the few single-celled creatures that have no mitochondria carry traces of once having had them.</p>`,
     },
     {
       title: "How much power each gene gets",
@@ -95,38 +85,38 @@ ${bet(
     { label: "About a hundred", reply: "A hundred is already a hundred times an ordinary bacterium. But this cell is ten thousand times longer than an ordinary one…" },
     { label: "Over half a million", reply: "You called it." },
   ],
-  `<p>Over half a million. At the measured density of genome copies, a two-centimetre cell could hold over seven hundred thousand, packed into a great many little membrane pouches around the edge of the cell. Another big bacterium, which lives in the guts of fish, holds tens of thousands to over a hundred thousand.</p>
+  `<p>Over half a million. At ${paper("the measured density of genome copies", "10.1126/science.abb3634", "Volland et al., Science 2022")}, a two-centimetre cell could hold over seven hundred thousand, packed into a great many little membrane pouches around the edge of the cell. Another big bacterium, which lives in the guts of fish, holds tens of thousands to over a hundred thousand.</p>
 <p>They are both doing the same thing: copying the whole instruction manual over and over and laying the copies out all along the skin.</p>`,
 )}
-<p>Why do that? A popular explanation is that each small patch of battery membrane needs a few ${GENE()} close by, keeping watch and adjusting the number of parts to suit the moment. Too far away and the messages don't get through (remember episode 2: inside a cell, a ${PROTEIN("protein")} takes a few seconds to wander a few tens of micrometres, and much longer to go further). Those few genes sit on a long stretch of DNA alongside thousands of others, and the whole stretch usually gets copied in one go. So a big bacterium that wants power everywhere has to keep a whole set of ${GENE()} everywhere, and every extra patch of battery means maintaining another full set of thousands of ${GENE()}.</p>
-<p>${EUKARYOTE("Eukaryotic cells")} took a different route. They moved the battery from the skin into the body of the cell, spread over hundreds or thousands of ${MITO()}, and each mitochondrion carries only a crib sheet of a few dozen ${GENE()}, just enough to manage its own battery on the spot. The full instruction manual is kept centrally, in the ${NUCLEUS()}. Drag the slider below and grow both kinds of cell together:</p>
+<p>Why do that? A popular explanation is that each small patch of battery membrane needs a few genes close by, keeping watch and adjusting the number of parts to suit the moment. Too far away and the messages don't get through (remember episode 2: inside a cell, a protein takes a few seconds to wander a few tens of micrometres, and much longer to go further). Those few genes sit on a long stretch of DNA alongside thousands of others, and the whole stretch usually gets copied in one go. So a big bacterium that wants power everywhere has to keep a whole set of genes everywhere, and every extra patch of battery means maintaining another full set of thousands of genes.</p>
+<p>Eukaryotic cells took a different route. They moved the battery from the skin into the body of the cell, spread over hundreds or thousands of mitochondria, and each mitochondrion carries only a crib sheet of a few dozen genes, just enough to manage its own battery on the spot. The full instruction manual is kept centrally, in the nucleus. Drag the slider below and grow both kinds of cell together:</p>
 ${sim("powergene", "Each patch of bacterial battery gets a whole genome. Mitochondria keep small rings of 37 genes and share a big nuclear genome. Only some copies are drawn, and the rough numbers show a trend, not a scale drawing.")}
 <p>Slide it to about 20 micrometres and the right-hand cell is an ordinary cell from your body, a liver cell say, which holds well over a thousand mitochondria. In a heart muscle cell, mitochondria take up about a third of the volume.</p>
-<p><strong>The battery moved inside, but the genes didn't have to be copied along with it.</strong> In 2010, Nick Lane and William Martin used this to do a rough sum: their model suggested that spreading respiration across internal membranes might increase the number of genes a cell could afford to express by as much as 200,000-fold. This was an estimate of potential capacity, not a count of the genes in real genomes. Spare energy can pay for a much bigger genome, many more kinds of ${PROTEIN()}, a skeleton that can change shape, a mouth that can swallow other cells: what we call complexity.</p>
+<p><strong>The battery moved inside, but the genes didn't have to be copied along with it.</strong> In 2010, Nick Lane and William Martin used this to do a rough sum: their model suggested that spreading respiration across internal membranes might increase the number of genes a cell could afford to express by as much as 200,000-fold. This was an estimate of potential capacity, not a count of the genes in real genomes. Spare energy can pay for a much bigger genome, many more kinds of proteins, a skeleton that can change shape, a mouth that can swallow other cells: what we call complexity.</p>
 <p>Not everyone accepts the sum. Other researchers have done it differently and concluded that the gap is nowhere near that large. So this is a powerful hypothesis that is still being argued over. But it explains something that is otherwise hard to explain: in all that time, and in those numbers, all known eukaryotes share a common ancestor with mitochondria, despite the huge range of cell sizes and ways of life that bacteria have explored. Which features came first in that ancestor is still open.</p>`,
     },
     {
       title: "Taming a lodger",
       html: `
-<p>The bacterium that moved in probably had thousands of ${GENE()}. Your ${MTDNA()} has just 37. Where did the rest go? Some were lost as old skills fell out of use. Others turned up in the host's ${NUCLEUS()}.</p>
-<p>Now and then one of the ${MITO()} breaks open, spilling bits of DNA. If a chromosome in the nucleus happens to break too, a stray piece can get stitched in during the repair. Would you have to wait a few hundred million years to catch that happening?</p>
+<p>The bacterium that moved in probably had thousands of genes. Your mitochondrial DNA has just 37. Where did the rest go? Some were lost as old skills fell out of use. Others turned up in the host's nucleus.</p>
+<p>Now and then one of the mitochondria breaks open, spilling bits of DNA. If a chromosome in the nucleus happens to break too, a stray piece can get stitched in during the repair. Would you have to wait a few hundred million years to catch that happening?</p>
 ${bet(
   "transfer",
-  `A plant's ${CHLOROPLAST()} also carries its own small piece of DNA. In 2003 someone measured, in tobacco, how often ${CHLOROPLAST()} DNA moves into the ${NUCLEUS()} and gets passed on to the next generation. How often?`,
+  `A plant's chloroplast also carries its own small piece of DNA. In 2003 someone measured, in tobacco, how often chloroplast DNA moves into the nucleus and gets passed on to the next generation. How often?`,
   [
     { label: "It has never been seen", reply: "A very reasonable guess: it sounds like a once-in-an-aeon event. But…" },
     { label: "About once per million pollen grains", reply: "That's already far more often than once in an aeon. It's actually more often still…" },
     { label: "About once per sixteen thousand pollen grains", reply: "You called it." },
   ],
-  `<p>About once in every sixteen thousand pollen grains. The researchers put a drug-resistance gene into the ${CHLOROPLAST()} DNA that could only work once it was in the ${NUCLEUS()}, then counted how many offspring could resist the drug. And that only counts the moves they could detect.</p>
-<p>It is the same in you. Your ${NUCLEUS()} is littered with several hundred old fragments of ${MTDNA()}, and a 2022 study found that roughly one newborn in ten thousand has a new fragment in the ${NUCLEUS()} that neither parent has. The house move that began two billion years ago is still going on today.</p>`,
+  `<p>About once in every sixteen thousand pollen grains. The researchers put a drug-resistance gene into the chloroplast DNA that could only work once it was in the nucleus, then counted how many offspring could resist the drug. And that only counts the moves they could detect.</p>
+<p>It is the same in you. Your nucleus is littered with several hundred old fragments of mitochondrial DNA, and a 2022 study found that roughly one newborn in ten thousand has a new fragment in the nucleus that neither parent has. The house move that began two billion years ago is still going on today.</p>`,
 )}
 <p>Getting stitched in is one thing. Being useful is quite another. Most of those scraps lie silent. Pick a rare one that carries a whole gene, the instructions for a part a mitochondrion needs.</p>
-<p>Suppose the gene acquires a switch that works in the nucleus. An RNA copy goes out into the cell, where a ${RIBOSOME("ribosome")} reads it and builds the part. There’s a snag. The ${PROTEIN("protein")} is now <em>outside</em> the mitochondrion. How does it get back in?</p>
+<p>Suppose the gene acquires a switch that works in the nucleus. An RNA copy goes out into the cell, where a ribosome reads it and builds the part. There’s a snag. The protein is now <em>outside</em> the mitochondrion. How does it get back in?</p>
 <p>It needs an address. A short stretch of the protein itself can serve as a label that a gate in the mitochondrial membrane recognises. Through it goes. The gene stays in the nucleus, and the part goes back to work where it used to.</p>
 ${sim("genetransfer", "Watch for a gene that stays coloured in the nucleus, then a protein of the same colour travelling back as a square. Here 60 genes stand for thousands, and ages pass in seconds.")}
 <p>Now the mitochondria can lose their own copy of that gene and still get the part. Of the roughly 1,100 kinds of protein at work in your mitochondria today, just 13 are made inside. All the rest have to come in from outside.</p>
-<p>The lodger can no longer live without the landlord. But it’s still a ${t("replicator", "Anything that gets itself copied. The protagonist of episode 1.")}. When the cell has offspring, which mitochondria get to move in with them?</p>
+<p>The lodger can no longer live without the landlord. But it’s still a replicator. When the cell has offspring, which mitochondria get to move in with them?</p>
 <p>Baker’s yeast has a particularly troublesome lodger. A large chunk of its DNA is missing and it’s hopeless at supplying power. Yet put it in a cell with ordinary mitochondria and its cut-down DNA can take over. What if every birth gave this free rider a lift into another family?</p>
 ${bet(
   "mitoline",
@@ -154,21 +144,21 @@ ${bet(
       title: "A second merger",
       html: `
 <p>The same thing happened again later.</p>
-<p>Remember the ${CYANO()} from episode 3, the ones that filled the air with oxygen? Over a billion years ago, a ${EUKARYOTE("eukaryotic cell")} that already had ${MITO()} swallowed one of them, and again didn't digest it. Its descendants are ${CHLOROPLAST("chloroplasts")}: they have their own ring of DNA, their own bacterial-style ${RIBOSOME()}, two membranes, and they multiply by splitting in two. The green of every leaf you see is the colour of that cyanobacterium's descendants.</p>
-<p>And this road was travelled more than once. In a single-celled creature called Paulinella, another cyanobacterium moved in only about a hundred million years ago; its ${GENE()} are still moving into the ${NUCLEUS()}, more than a billion years behind the ${CHLOROPLAST()}.</p>
-<p>More often, mergers happened inside mergers: a cell swallowed an entire alga, kept its ${CHLOROPLAST()} and threw away the rest. Many of the algae floating in the sea came about this way. Their ${CHLOROPLAST("chloroplasts")} are wrapped in three or four membranes, and counting them off is like counting the growth rings left by one merger after another.</p>
+<p>Remember the cyanobacteria from episode 3, the ones that filled the air with oxygen? Over a billion years ago, a eukaryotic cell that already had mitochondria swallowed one of them, and again didn't digest it. Its descendants are chloroplasts: they have their own ring of DNA, their own bacterial-style ribosomes, two membranes, and they multiply by splitting in two. The green of every leaf you see is the colour of that cyanobacterium's descendants.</p>
+<p>And this road was travelled more than once. In a single-celled creature called Paulinella, another cyanobacterium moved in only about a hundred million years ago; its genes are still moving into the nucleus, more than a billion years behind the chloroplast.</p>
+<p>More often, mergers happened inside mergers: a cell swallowed an entire alga, kept its chloroplast and threw away the rest. Many of the algae floating in the sea came about this way. Their chloroplasts are wrapped in three or four membranes, and counting them off is like counting the growth rings left by one merger after another.</p>
 ${sim("nesting", "Count the membranes around the chloroplast from the inside out. Which layers come from the second merger?")}
 ${bet(
   "apicoplast",
-  `The malaria parasite is a single-celled creature that lives inside human red blood cells and causes malaria. It never sees the light of day. Does it have a ${CHLOROPLAST()}?`,
+  `The malaria parasite is a single-celled creature that lives inside human red blood cells and causes malaria. It never sees the light of day. Does it have a chloroplast?`,
   [
     { label: "No, what would it want one for?", reply: "Very sensible: a parasite living in blood has no use for photosynthesis. But…" },
     { label: "Yes, and it still photosynthesizes", reply: "If it did, there would be no light for it in a blood vessel. In fact…" },
     { label: "Yes, but it isn't green any more", reply: "You called it." },
   ],
-  `<p>Yes, but it isn't green any more. In 1996, researchers found in malaria parasites a small body wrapped in four membranes, carrying its own ring of DNA: the remains of a ${CHLOROPLAST()}, now called the apicoplast. The parasite's ancestors were relatives of photosynthetic algae that later took up a parasitic life. The ${CHLOROPLAST()} stopped photosynthesizing, but it still makes several raw materials the parasite needs, and the parasite can't live without it.</p>
+  `<p>Yes, but it isn't green any more. In 1996, researchers found in malaria parasites a small body wrapped in four membranes, carrying its own ring of DNA: the remains of a chloroplast, now called the apicoplast. The parasite's ancestors were relatives of photosynthetic algae that later took up a parasitic life. The chloroplast stopped photosynthesizing, but it still makes several raw materials the parasite needs, and the parasite can't live without it.</p>
 ${sim("nesting", "Compare the apicoplast with the chloroplast in the second merger. The green is gone, but all four membranes remain.", { compare: "parasite" })}
-<p>That history became a weak spot. The apicoplast also has bacterial-style ${RIBOSOME()}, which is why an antibiotic meant for bacteria, doxycycline, is used to prevent malaria: what it jams is the machinery of the bacterial descendant inside the parasite.</p>`,
+<p>That history became a weak spot. The apicoplast also has bacterial-style ribosomes, which is why an antibiotic meant for bacteria, doxycycline, is used to prevent malaria: what it jams is the machinery of the bacterial descendant inside the parasite.</p>`,
 )}
 <p>One merger has even been caught in the act. In 2005, Japanese researchers found a single-celled creature in beach sand and named it Hatena, Japanese for "how strange". Inside it lives a green alga. When it divides, only one daughter gets the alga; the other is colourless, grows a mouth, and has to go out and catch one of its own. It hasn't yet learnt to pass its guest on, as if it had stopped halfway through a merger.</p>`,
     },
@@ -177,11 +167,11 @@ ${sim("nesting", "Compare the apicoplast with the chloroplast in the second merg
   ending: {
     title: "Passed down one line",
     html: `
-<p>Now we can answer the question the last episode ended on. Complex cells didn't come from bacteria slowly growing bigger and more elaborate; they came from a partnership between two utterly different microbes. An ${ARCHAEA()} and a power-producing bacterium joined forces, leaving two sets of genetic instructions with different histories inside one cell. Every animal, plant and fungus descends from that pair of partners.</p>
-<p>But two replicators living together don't automatically share interests. We have seen two ways the host tamed its guest: move the guest's ${GENE()} into its own ${NUCLEUS()}, so the guest can't live without it; and pass the guest down one line only, so that the ${MITO()} in a cell are one family.</p>
+<p>Now we can answer the question the last episode ended on. Complex cells didn't come from bacteria slowly growing bigger and more elaborate; they came from a partnership between two utterly different microbes. An archaeon and a power-producing bacterium joined forces, leaving two sets of genetic instructions with different histories inside one cell. Every animal, plant and fungus descends from that pair of partners.</p>
+<p>But two replicators living together don't automatically share interests. We have seen two ways the host tamed its guest: move the guest's genes into its own nucleus, so the guest can't live without it; and pass the guest down one line only, so that the mitochondria in a cell are one family.</p>
 <p>Human eggs and sperm both contain mitochondria, yet children generally inherit their mitochondrial DNA from the egg. Some have suggested that the split into two sexes has to do with exactly this. Suppose the two kinds of sex cell can pair only with each other, and only one kind passes on its mitochondria. Then every pairing leaves the offspring with exactly one family of mitochondria.</p>
 <p>But needing two parents at all is a great puzzle in itself. Imagine a female animal that suddenly no longer needs a male: she produces daughters by herself, and they produce daughters by themselves. Every other female has two offspring, of which only one is a daughter who can have offspring; all of hers are. Within a few generations her descendants would be alarmingly numerous.</p>
-<p>And yet the opposite is true: almost every living thing made of ${EUKARYOTE()} has sex, at least now and then; and the molecular machinery for sex was very likely already present in the common ancestor of all eukaryotic cells, appearing at around the same time as the merger.</p>
+<p>And yet the opposite is true: almost every living thing made of eukaryotic cells has sex, at least now and then; and the molecular machinery for sex was very likely already present in the common ancestor of all eukaryotic cells, appearing at around the same time as the merger.</p>
 <p>It's a bad deal, and yet almost every complex living thing makes it. Next episode: <strong>The Genetic Shuffle</strong>.</p>`,
   },
 
@@ -208,9 +198,9 @@ ${sim("nesting", "Compare the apicoplast with the chloroplast in the second merg
     "Prezant TR et al. (1993). Mitochondrial ribosomal RNA mutation associated with both antibiotic-induced and non-syndromic deafness. <i>Nature Genetics</i> 4:289–294. (Antibiotic deafness)",
     "Bitner-Glindzicz M et al. (2009). Prevalence of mitochondrial 1555A→G mutation in European children. <i>New England Journal of Medicine</i> 360:640–642. (About one child in 500)",
     "Yang D, Oyaizu Y, Oyaizu H, Olsen GJ, Woese CR (1985). Mitochondrial origins. <i>PNAS</i> 82:4443–4447. (Mitochondria among the alphaproteobacteria)",
-    "Imachi H et al. (2020). Isolation of an archaeon at the prokaryote–eukaryote interface. <i>Nature</i> 577:519–525. (The archaeon that took twelve years to grow, and the wrapping guess)",
+    "Imachi H et al. (2020). Isolation of an archaeon at the prokaryote–eukaryote interface. <i>Nature</i> 577:519–525. <a href=\"https://doi.org/10.1038/s41586-019-1916-6\">doi:10.1038/s41586-019-1916-6</a> (The archaeon that took twelve years to grow, and the wrapping guess)",
     "Eme L et al. (2023). Inference and reconstruction of the heimdallarchaeial ancestry of eukaryotes. <i>Nature</i> 618:992–999. (Where eukaryotes sit among the Asgard archaea)",
-    "Volland JM et al. (2022). A centimeter-long bacterium with DNA contained in metabolically active, membrane-bound organelles. <i>Science</i> 376:1453–1458. (The two-centimetre bacterium and its 700,000 genomes)",
+    "Volland JM et al. (2022). A centimeter-long bacterium with DNA contained in metabolically active, membrane-bound organelles. <i>Science</i> 376:1453–1458. <a href=\"https://doi.org/10.1126/science.abb3634\">doi:10.1126/science.abb3634</a> (The two-centimetre bacterium and its 700,000 genomes)",
     "Mendell JE, Clements KD, Choat JH, Angert ER (2008). Extreme polyploidy in a large bacterium. <i>PNAS</i> 105:6730–6734. (The big bacterium in fish guts)",
     "Lane N, Martin W (2010). The energetics of genome complexity. <i>Nature</i> 467:929–934. (Energy per gene)",
     "Lynch M, Marinov GK (2017). Membranes, energetics, and evolution across the prokaryote-eukaryote divide. <i>eLife</i> 6:e20437. (A challenge to that argument)",

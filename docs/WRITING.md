@@ -105,10 +105,38 @@ Each episode is written twice, as two files sharing bet ids, figures and facts:
   intention doesn't. Don't write hypotheses as facts: say "可能" / "probably", and put
   the caveat in `caveats`.
 
-Markup helpers come from `markup("zh")` / `markup("en")`: `t(word, note)` for a hover
-note on a hard word (define a small helper per term and reuse it), `bet`, `sim`,
-`story` (one discovery story per act at most), `bridge` (an everyday analogy and where
-it breaks; rarely).
+Markup helpers come from `markup("zh")` / `markup("en")`: `bet`, `sim`, `story` (one
+discovery story per act at most), `bridge` (an everyday analogy and where it breaks;
+rarely), `paper` and `t` (below).
+
+## Hover notes and paper links
+
+Hover notes (the dotted-underline words) follow one rule across the course:
+
+- **Which terms.** A term gets a note if a reader who has forgotten school biology
+  couldn't explain it in a sentence: organs and hormones (甲状腺, 胰岛素), molecules (ATP,
+  氨基酸), cell parts (线粒体), processes (扩散) and the course's own names (复制者, 涡轮).
+  Everyday words don't (细胞, DNA, 基因, 蛋白质, 病毒, 细菌, 血液), except where the course
+  first defines one.
+- **Where.** At the first use of the term in every act, opening and ending included, so a
+  reader who jumps to an act, or starts at a later episode, can still follow. A concept
+  from an earlier episode gets its note again, and the note says which episode explains it.
+- **How.** Course-wide terms live in `src/content/glossary.ts` (both languages, the forms
+  as they appear in the text, and the episode that explains each). The page marks them by
+  itself, so episode files just write the word. Add a new term there, not in the episode.
+  `t(word, note)` is only for a note one episode needs (a word used in a special sense);
+  repeats of it within an act are dropped too.
+- **Notes never answer a bet.** Notes appear before bets, sometimes episodes earlier, so a
+  note says what a thing is, never a number, result or mechanism a bet asks about (the
+  membrane note doesn't say "two layers" because episode 2 bets on it). Notes are left out
+  of bet questions, options and replies; a bet's hidden reveal is its own stretch.
+
+`paper(text, doi, cite)` links the words that mention a famous recent experiment (roughly
+the last twenty years) to its original paper, for example
+`${paper("2019 年的一项研究", "10.1038/s41586-019-0879-y", "Briney et al., Nature 2019")}`.
+Only a handful, one or two an episode; historical classics (Mendel, Spemann, Anfinsen)
+don't need one. Put the same DOI link in the reference entry, and keep links out of bet
+questions and options.
 
 ## Facts, caveats and sources
 

@@ -1,17 +1,8 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, bridge, sim, story, t } = markup("en");
+const { bet, bridge, sim, story, paper } = markup("en");
 
-const GENE = (w = "genes") => t(w, "Stretches of DNA that each carry a piece of information, usually the recipe for one protein. They are what gets copied down the generations.");
-const MUTATION = (w = "mutation") => t(w, "A copying mistake. Most are harmless or harmful; a very few happen to make a cell grow faster.");
-const APOPTOSIS = (w = "self-destruct programme") => t(w, "Apoptosis: a cell takes itself apart in an orderly way, and its neighbours tidy up the pieces without any mess.");
-const P53 = (w = "p53") => t(w, "A protein made by a gatekeeper gene. When DNA is damaged, it halts the cell for repairs; if they fail, it sets off the self-destruct programme.");
-const TELOMERE = (w = "telomeres") => t(w, "Protective caps on the ends of chromosomes. One DNA strand sticks out beyond the other, so copying the shorter one misses a bit. When the caps get too short, an ordinary body cell stops dividing.");
-const RETROVIRUS = (w = "retroviruses") => t(w, "Viruses that copy their RNA back into DNA and cut it into the host's chromosomes. HIV is one.");
-const GERMLINE = (w = "germline") => t(w, "Eggs, sperm and the line of cells that will become them. Only they are passed on to the next generation.");
-const TRANSPOSON = (w = "transposons") => t(w, "Jumping genes: stretches of DNA that can copy or cut themselves out and paste themselves elsewhere in the genome. Old friends from episode 1.");
-const PLACENTA = (w = "placenta") => t(w, "The organ that grows in the womb during pregnancy, pressed against the mother's blood on one side and joined to the foetus by the umbilical cord on the other, passing oxygen, food and waste between them.");
 
 export const ep12En: Episode = {
   number: 12,
@@ -55,26 +46,26 @@ ${bet(
     {
       title: "The body's free riders",
       html: `
-<p>Inside a body, cells keep a few rules: divide only when told to; stay where they belong; on command, run the ${APOPTOSIS()}. That last one is the most striking: in an adult, some fifty to seventy billion cells die this way every day, mostly to make room for new ones.</p>
-<p>Why do cells put up with this? Look at it through episode 1's eyes: all the cells in your body come from one fertilised egg and carry the same ${GENE()}. A skin cell leaves no descendants of its own, but its siblings in the ${GERMLINE()} pass the same genes on. As long as everyone carries the same genes, helping the body means helping your own genes.</p>
-<p>But within one lifetime, cells also copy themselves, make copying mistakes and compete for space: all three of episode 1's ingredients are present. If a cell happens to miscopy one of the ${GENE()} that decide when to divide, it divides a little more than its neighbours; its descendants multiply, and if one of them miscopies the next key gene, it divides faster still… <strong>Cancer is a cell in the body going back to copying for itself alone.</strong></p>
+<p>Inside a body, cells keep a few rules: divide only when told to; stay where they belong; on command, run the self-destruct programme. That last one is the most striking: in an adult, some fifty to seventy billion cells die this way every day, mostly to make room for new ones.</p>
+<p>Why do cells put up with this? Look at it through episode 1's eyes: all the cells in your body come from one fertilised egg and carry the same genes. A skin cell leaves no descendants of its own, but its siblings in the germline pass the same genes on. As long as everyone carries the same genes, helping the body means helping your own genes.</p>
+<p>But within one lifetime, cells also copy themselves, make copying mistakes and compete for space: all three of episode 1's ingredients are present. If a cell happens to miscopy one of the genes that decide when to divide, it divides a little more than its neighbours; its descendants multiply, and if one of them miscopies the next key gene, it divides faster still… <strong>Cancer is a cell in the body going back to copying for itself alone.</strong></p>
 <p>It's the free rider from episode 1's soup and episode 2's bubbles. Inside the big bubble of the body it out-copies the law-abiding cells around it, but the more it succeeds, the worse things get for the body as a whole. It can crowd out the cells that do the work of an organ without taking over their jobs. And it is almost always a dead end: when the body dies, it dies too. The transmissible cancers from the opening are the rare few that escaped. Living cancer cells rarely get into another body. Even if they do, the new host’s immune system usually recognises them as foreign and clears them away.</p>
 ${bet(
   "skin",
-  `In perfectly normal-looking eyelid skin from healthy middle-aged people, what share of cells already carry at least one ${MUTATION()} of the kind that drives cancer?`,
+  `In perfectly normal-looking eyelid skin from healthy middle-aged people, what share of cells already carry at least one mutation of the kind that drives cancer?`,
   [
     { label: "Almost none, or they'd have cancer", reply: "Reasonable: these mutations sound dangerous. And yet…" },
     { label: "About one in a million", reply: "Sounds sensible: mutations this dangerous ought to be rare. But skin sees sunlight every day, and it has a lot of cells…" },
     { label: "About a quarter", reply: "You called it." },
   ],
-  `<p>About a quarter. In 2015 researchers sequenced normal skin removed during eyelid surgery from four people in their fifties to seventies, and found that roughly 18 to 32% of the cells carried such mutations, in a patchwork of little clones. Three years later the same team found that in normal-looking gullets of middle-aged and older people, mutations in just one such gene already filled 30 to 80% of the cells in most of them.</p>
+  `<p>About a quarter. In 2015 researchers ${paper("sequenced normal skin", "10.1126/science.aaa6806", "Martincorena et al., Science 2015")} removed during eyelid surgery from four people in their fifties to seventies, and found that roughly 18 to 32% of the cells carried such mutations, in a patchwork of little clones. Three years later the same team found that in normal-looking gullets of middle-aged and older people, mutations in just one such gene already filled 30 to 80% of the cells in most of them.</p>
 <p>Your body is a patchwork quilt of mutant families of cells. The vast majority will never become cancer.</p>`,
 )}
 <p>Why not? Because one mutation is nowhere near enough. A common solid tumour usually needs several key mutations, around two to eight, each one picking a lock: one lock on dividing, one on self-destruction, one on staying in place… The chance that one family of cells picks every lock in turn over a few decades is small.</p>
 <p>And the body posts guards outside the locks.</p>
 <ul>
-<li><strong>Checkpoints.</strong> A protein called ${P53()} keeps watch over the DNA. If the DNA is damaged, it halts the cell for repairs; if repairs fail, it makes the cell kill itself. It has been called the guardian of the genome. In about half of all human cancers, p53 itself is broken.</li>
-<li><strong>A limit on divisions.</strong> In 1961 Leonard Hayflick found that ordinary human cells in a dish stop dividing after about fifty divisions. One reason is that the protective caps on the ends of chromosomes, the ${TELOMERE()}, get shorter with each division. At each tip one DNA strand sticks out a little beyond the other. The enzyme copying the shorter strand runs out of letters before it can reproduce that extra bit. An unprotected chromosome end can look to the cell like a break in its DNA and set off the checkpoint above. Once the caps get too short, the cell stops dividing. Most cancer cells switch an enzyme back on that rebuilds the caps by adding the same short run of letters over and over.</li>
+<li><strong>Checkpoints.</strong> A protein called p53 keeps watch over the DNA. If the DNA is damaged, it halts the cell for repairs; if repairs fail, it makes the cell kill itself. It has been called the guardian of the genome. In about half of all human cancers, p53 itself is broken.</li>
+<li><strong>A limit on divisions.</strong> In 1961 Leonard Hayflick found that ordinary human cells in a dish stop dividing after about fifty divisions. One reason is that the protective caps on the ends of chromosomes, the telomeres, get shorter with each division. At each tip one DNA strand sticks out a little beyond the other. The enzyme copying the shorter strand runs out of letters before it can reproduce that extra bit. An unprotected chromosome end can look to the cell like a break in its DNA and set off the checkpoint above. Once the caps get too short, the cell stops dividing. Most cancer cells switch an enzyme back on that rebuilds the caps by adding the same short run of letters over and over.</li>
 <li><strong>The immune system.</strong> The learning machine of the last episode also hunts for cells that look wrong. A copying error can change a protein. When the cell shows a piece of it in one of those surface holders, a T cell may spot something unfamiliar on one of the body’s own cells.</li>
 </ul>
 ${sim("tissue", "In this model each square is a cell. Dots count broken locks, four for cancer. A daughter replaces a neighbour and may break another lock (white rim). A working checkpoint makes most such daughters die instead (cross).")}
@@ -93,10 +84,10 @@ ${bet(
     { label: "About the same", reply: "Maybe cancer is mostly luck? In fact…" },
     { label: "Much lower", reply: "You called it." },
   ],
-  `<p>Much lower. A 2015 study went through the causes of death of more than six hundred zoo elephants and estimated that about 5% die of cancer; for people the figure is 11 to 25%.</p>
+  `<p>Much lower. ${paper("A 2015 study", "10.1001/jama.2015.13134", "Abegglen et al., JAMA 2015")} went through the causes of death of more than six hundred zoo elephants and estimated that about 5% die of cancer; for people the figure is 11 to 25%.</p>
 <p>Back in the 1970s the British epidemiologist Richard Peto had already noticed the oddity: across species, cancer risk does not rise with body size. It is called Peto's paradox.</p>`,
 )}
-<p>Part of the elephant's secret lies with that guardian. The human genome has one copy of ${P53()} (one on each of a pair of chromosomes). The African elephant has twenty: one original and nineteen extra copies, made long ago when an RNA copy of p53 was copied back into DNA and pasted into the genome, then duplicated again and again. Copying back into DNA is exactly the trick of episode 1's ${TRANSPOSON()}. When an elephant cell's DNA is damaged, it is more ready than a human cell to start the ${APOPTOSIS()}: better to sacrifice the cell than to risk a repair.</p>
+<p>Part of the elephant's secret lies with that guardian. The human genome has one copy of p53 (one on each of a pair of chromosomes). The African elephant has twenty: one original and nineteen extra copies, made long ago when an RNA copy of p53 was copied back into DNA and pasted into the genome, then duplicated again and again. Copying back into DNA is exactly the trick of episode 1's transposons. When an elephant cell's DNA is damaged, it is more ready than a human cell to start the self-destruct programme: better to sacrifice the cell than to risk a repair.</p>
 ${sim("peto", "In this model a cell must break every lock in turn. With the same defences, risk rises with cell count and more steeply with lifespan. Four locks give humans about a 25% lifetime risk.")}
 <p>In the model, more cells mean more families trying to pick the locks. Extra years help at every lock, and since the same family has to open them all, those gains multiply.</p>
 <p>Start with "4 (us)": if elephant cells were as easy to keep in line as ours, this sum says nearly every elephant would get cancer in its lifetime, not to mention whales. The figure counts getting cancer, while the 5% above counts dying of it, and those aren't the same thing: an animal with cancer can still die of something else. Even allowing for that, the gap is far too big. Why is the risk you'd predict from the number of cells so much higher than what is actually seen? Give them one more lock, choose 5, and the elephant's risk drops to the same order as what has been measured. How many more would a whale need to reach two hundred?</p>
@@ -106,7 +97,7 @@ ${sim("peto", "In this model a cell must break every lock in turn. With the same
       title: "Pure information",
       html: `
 <p>Cells can betray the body. And inside the cells there are even smaller replicators.</p>
-<p>A virus is little more than a piece of information wrapped in a coat: a handful to more than a thousand ${GENE()}, with no ribosomes and no batteries of its own. It gets into a cell and hands over its genes, and the cell, following episode 4's lookup table, builds its parts and copies its genome, until hundreds or thousands of new viruses burst out. In episode 1's terms, <strong>a virus is the purest of replicators: it does nothing except get itself copied.</strong></p>
+<p>A virus is little more than a piece of information wrapped in a coat: a handful to more than a thousand genes, with no ribosomes and no batteries of its own. It gets into a cell and hands over its genes, and the cell, following episode 4's lookup table, builds its parts and copies its genome, until hundreds or thousands of new viruses burst out. In episode 1's terms, <strong>a virus is the purest of replicators: it does nothing except get itself copied.</strong></p>
 ${bet(
   "ocean",
   "A millilitre of seawater is about twenty drops. Roughly how many viruses does it hold?",
@@ -120,7 +111,7 @@ ${bet(
 )}
 <p>Coastal waters are often richer in nutrients. That can support more bacteria and, in turn, more of the viruses that live off them.</p>
 <p>Where there are viruses there are defences. Bacteria have an immune memory of their own: they snip out a short piece of an invading virus's DNA and file it in an archive in their own genome; when the same virus comes back, they recognise it from the file and cut it up. Episode 13 shows how people turned that archive into a tool. The race between viruses and their hosts never ends: episode 8's Red Queen runs fastest here.</p>
-<p>One family of viruses goes further. ${RETROVIRUS("Retroviruses")} copy their RNA back into DNA and cut it into the host's chromosomes. From then on, every time the cell copies its own DNA, it copies the virus as well.</p>
+<p>One family of viruses goes further. Retroviruses copy their RNA back into DNA and cut it into the host's chromosomes. From then on, every time the cell copies its own DNA, it copies the virus as well.</p>
 ${sim("provirus", "Four steps from infection to inheritance. Follow the virus into a cell and its DNA down a family tree (schematic).")}
 ${bet(
   "erv",
@@ -130,18 +121,18 @@ ${bet(
     { label: "About one part in a thousand", reply: "One in a thousand would already be three million letters. But once a virus gets into the line of cells that makes sperm or eggs, it is copied along with everything else, generation after generation…" },
     { label: "About 8%", reply: "You called it." },
   ],
-  `<p>About 8%, more than five times the share of DNA that codes for proteins. Episode 1 said nearly half your DNA is left over from ${TRANSPOSON()}; this 8% is part of that. Almost all of it has long since broken down: a fossil record of infections in generation after generation of ancestors.</p>`,
+  `<p>About 8%, more than five times the share of DNA that codes for proteins. Episode 1 said nearly half your DNA is left over from transposons; this 8% is part of that. Almost all of it has long since broken down: a fossil record of infections in generation after generation of ancestors.</p>`,
 )}
 <p>Now and then, a part survives among the fossils.</p>
 ${bet(
   "syncytin",
-  `While you were in the womb, a layer of cells in your ${PLACENTA()} fused together into one continuous sheet without cell boundaries, between your mother's blood and you. Where did the gene that fuses those cells come from?`,
+  `While you were in the womb, a layer of cells in your placenta fused together into one continuous sheet without cell boundaries, between your mother's blood and you. Where did the gene that fuses those cells come from?`,
   [
     { label: "A mammalian invention", reply: "The placenta is mammals' trademark, so that's a natural thought. But…" },
     { label: "A virus", reply: "You called it." },
     { label: "Mitochondria, the bacteria that moved in in episode 7", reply: "A good connection: that merger did bring a lot with it. But this one…" },
   ],
-  `<p>A virus. The protein is called syncytin. It began as a protein on the coat of a ${RETROVIRUS("retrovirus")}, which the virus used to fuse its membrane with a cell's: those little green spikes in step one above. The virus is long dead, but its fusing key was kept and put to work fusing the cells of the placenta. Mice with their version of the gene knocked out die in the womb.</p>
+  `<p>A virus. The protein is called syncytin. It began as a protein on the coat of a retrovirus, which the virus used to fuse its membrane with a cell's: those little green spikes in step one above. The virus is long dead, but its fusing key was kept and put to work fusing the cells of the placenta. Mice with their version of the gene knocked out die in the womb.</p>
 ${sim("provirus", "A protein that once helped a virus enter a cell now helps placental cells fuse. Green marks the syncytin gene and its protein (schematic).", { scene: "fusion" })}
 <p>Stranger still, people, mice, cattle, rabbits and other mammals each picked up their own syncytin from a different virus. The same job was handed again and again to parts left behind by viruses.</p>`,
 )}
@@ -179,7 +170,7 @@ ${bridge(
   `<p>Ageing resembles a machine's planned obsolescence: parts built to last only so long. That much fits. But nobody planned it: it is the blank left by selection's failing eyesight in later life, plus a trade between benefits when young and harm when old.</p>
 <p>Nor does it stop on schedule the way a machine does. Different species, and even one species in different surroundings, can have their rate of ageing slowly shifted by selection, like the opossums on that island.</p>`,
 )}
-<p>Seen from further back, this too is a conflict between levels. Episode 1 said your body is a machine built by ${GENE()} to copy themselves, used for one generation and then replaced. From the first replicator down to your eggs or sperm, the ${GERMLINE()} has never been broken in four billion years, and each generation's body is a vehicle that carries it for one leg of the journey. Bodies age not because anyone did the sums and made a choice, but as the result of selection: lineages that spent their resources on building new vehicles early left more descendants than lineages that spent them on keeping old vehicles in repair for ever.</p>`,
+<p>Seen from further back, this too is a conflict between levels. Episode 1 said your body is a machine built by genes to copy themselves, used for one generation and then replaced. From the first replicator down to your eggs or sperm, the germline has never been broken in four billion years, and each generation's body is a vehicle that carries it for one leg of the journey. Bodies age not because anyone did the sums and made a choice, but as the result of selection: lineages that spent their resources on building new vehicles early left more descendants than lineages that spent them on keeping old vehicles in repair for ever.</p>`,
     },
   ],
 
@@ -214,7 +205,7 @@ ${bridge(
     "Baez-Ortega A et al. (2019). Somatic evolution and global expansion of an ancient transmissible cancer lineage. <i>Science</i> 365:eaau9923. (The dog cancer arising 4,000 to 8,500 years ago)",
     "Metzger MJ et al. (2016). Widespread transmission of independent cancer lineages within multiple bivalve species. <i>Nature</i> 534:705–709. (Transmissible leukaemia in shellfish, including across species)",
     "Nowell PC (1976). The clonal evolution of tumor cell populations. <i>Science</i> 194:23–28. (Tumours evolving inside a patient)",
-    "Martincorena I et al. (2015). High burden and pervasive positive selection of somatic mutations in normal human skin. <i>Science</i> 348:880–886. (A patchwork of mutations in normal skin)",
+    "Martincorena I et al. (2015). High burden and pervasive positive selection of somatic mutations in normal human skin. <i>Science</i> 348:880–886. <a href=\"https://doi.org/10.1126/science.aaa6806\">doi:10.1126/science.aaa6806</a> (A patchwork of mutations in normal skin)",
     "Martincorena I et al. (2018). Somatic mutant clones colonize the human esophagus with age. <i>Science</i> 362:911–917.",
     "Vogelstein B et al. (2013). Cancer genome landscapes. <i>Science</i> 339:1546–1558. (How many key mutations a tumour needs)",
     "Lane DP (1992). p53, guardian of the genome. <i>Nature</i> 358:15–16.",
@@ -222,7 +213,7 @@ ${bridge(
     "Takai H, Aria V, Borges P, Yeeles JTP, de Lange T (2024). CST-polymerase α-primase solves a second telomere end-replication problem. <i>Nature</i> 627:664–670. (Why copying leaves the ends short)",
     "Kim NW et al. (1994). Specific association of human telomerase activity with immortal cells and cancer. <i>Science</i> 266:2011–2015. (Cancer cells switching telomerase back on)",
     "Peto R, Roe FJ, Lee PN, Levy L, Clack J (1975). Cancer and ageing in mice and men. <i>British Journal of Cancer</i> 32:411–426. (The origin of Peto's paradox)",
-    "Abegglen LM et al. (2015). Potential mechanisms for cancer resistance in elephants and comparative cellular response to DNA damage in humans. <i>JAMA</i> 314:1850–1860. (Elephant cancer deaths and twenty copies of p53)",
+    "Abegglen LM et al. (2015). Potential mechanisms for cancer resistance in elephants and comparative cellular response to DNA damage in humans. <i>JAMA</i> 314:1850–1860. <a href=\"https://doi.org/10.1001/jama.2015.13134\">doi:10.1001/jama.2015.13134</a> (Elephant cancer deaths and twenty copies of p53)",
     "Sulak M et al. (2016). TP53 copy number expansion is associated with the evolution of increased body size and an enhanced DNA damage response in elephants. <i>eLife</i> 5:e11994. (Where the extra p53 copies came from)",
     "Suttle CA (2005). Viruses in the sea. <i>Nature</i> 437:356–361.",
     "Barrangou R et al. (2007). CRISPR provides acquired resistance against viruses in prokaryotes. <i>Science</i> 315:1709–1712. (The bacterial immune memory)",

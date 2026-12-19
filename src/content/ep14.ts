@@ -1,12 +1,8 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, sim, story, t } = markup("zh");
+const { bet, sim, story, paper } = markup("zh");
 
-const PROTEIN = () => t("蛋白质", "一串氨基酸折成的分子机器。第五集讲过，它能干什么活，跟它折成什么形状大有关系。");
-const ENZYME = () => t("酶", "能让化学反应加快、自己又能反复使用的分子。大多是蛋白质。");
-const GUIDE = () => t("向导 RNA", "带着地址，能和 DNA 上相应的字母配对，把改写 DNA 的工具领过去。第十三集。");
-const CHLOROPLAST = () => t("叶绿体", "植物细胞里靠光的能量制造糖的地方。第七集里，被祖先吞进去的一个老房客。");
 
 export const ep14: Episode = {
   number: 14,
@@ -18,7 +14,7 @@ export const ep14: Episode = {
     title: "只给一个孩子做的药",
     html: `
 <p>上一集问，这条线接下来会往哪里长？有一小段，已经写在一个孩子的病历里了。</p>
-<p>家里人叫他 KJ。刚出生，他血里的氨就高得吓人。小孩得喝奶。拆开奶里的${PROTEIN()}来用，剩下的含氮废物里就有氨。偏偏他身上处理氨的一台机器，配方里有个字母写错了。</p>
+<p>家里人叫他 KJ。刚出生，他血里的氨就高得吓人。小孩得喝奶。拆开奶里的蛋白质来用，剩下的含氮废物里就有氨。偏偏他身上处理氨的一台机器，配方里有个字母写错了。</p>
 <p>医生决定，专为他做一种药，去改 DNA 上那一个字母。从确诊就开始赶。</p>
 ${bet(
   "first-dose",
@@ -28,7 +24,7 @@ ${bet(
     { label: "七个月左右", reply: "押中了。" },
     { label: "没赶上，药还在做", reply: "病情急得等不起，这正是大家最担心的事。" },
   ],
-  `<p>七个月左右。最初几周的随访里，他能吃下更多蛋白质，帮他清除含氮废物的药也能减量了。往后几十年会怎样，这份报告还答不了。</p>
+  `<p>七个月左右。最初几周的随访里，他能吃下更多蛋白质，帮他清除含氮废物的药也能减量了。往后几十年会怎样，${paper("这份报告", "10.1056/NEJMoa2504747", "Musunuru et al., NEJM 2025")}还答不了。</p>
 <p>我读这篇论文的时候，总想到两本日历。实验室撕掉一页，离做出药近了一天。病房里撕掉一页，孩子就得带着那台坏了的机器，再撑过一天。</p>`,
 )}
 <p>第一针满一年，医院又发来消息。KJ 会走路，会说话了。医生说，还没治好，不过连感冒时血里的氨也好管多了。为什么偏要提感冒？孩子生病吃得少，身体可能拆自己的蛋白质来用，照样会多出氨来。</p>
@@ -59,7 +55,7 @@ ${bet(
     { label: "两万轮", reply: "机器不睡觉，可抄写、造蛋白质、干完活，都要时间。" },
     { label: "两百轮", reply: "押中了。" },
   ],
-  `<p>两百轮。蛋白质自己不会生小蛋白质。配方由在细菌里繁殖的病毒带着，配方好用的留下更多后代。第一集那场比赛，连夜都不用停。</p>`,
+  `<p>${paper("两百轮", "10.1038/nature09929", "Esvelt et al., Nature 2011")}。蛋白质自己不会生小蛋白质。配方由在细菌里繁殖的病毒带着，配方好用的留下更多后代。第一集那场比赛，连夜都不用停。</p>`,
 )}
 <p>一轮只用等病毒繁殖一代，大约一个钟头。</p>
 <p>还可以换个等法。灯照久了伤细胞，隔老半天拍一张又容易错过好戏。已经有 AI 能认出线粒体快分成两个的模样，让显微镜平时慢慢拍，快分时切到连拍。</p>
@@ -71,7 +67,7 @@ ${bet(
     {
       title: "进化没去过的海",
       html: `
-<p>第四集那株烟草借了萤火虫的机器才会发光。今天让萤火虫歇歇。给电脑一种原料，请它设计一种${ENZYME()}，让原料起反应，放出光来。</p>
+<p>第四集那株烟草借了萤火虫的机器才会发光。今天让萤火虫歇歇。给电脑一种原料，请它设计一种酶，让原料起反应，放出光来。</p>
 <p>2023 年发表的一项研究，头一批试了七千多份设计，亮了三份。后来研究者把改进过的一盏新灯配上另一盏。两盏灯发的光波长不同，混在一起，仪器也分得开。细胞里的两路消息各管一盏，看发什么光就知道哪路来了消息。</p>
 <p>蛋白质链上，每个位置有约二十种氨基酸可选。一百个位置，就把一百个二十乘起来。</p>
 ${bet(
@@ -97,7 +93,7 @@ ${sim("fold-design", "选个形状，看“设计”怎么给珠子上色，再�
     {
       title: "一个错字，一份药",
       html: `
-<p>拆开 KJ 那一针。油脂小包裹里装着两封信。一封是上集的信使 RNA，教细胞造一支改字的笔。一封是${GUIDE()}，告诉笔去哪儿改。</p>
+<p>拆开 KJ 那一针。油脂小包裹里装着两封信。一封是上集的信使 RNA，教细胞造一支改字的笔。一封是向导 RNA，告诉笔去哪儿改。</p>
 ${bet(
   "address-length",
   "假定又来了个孩子，错在另一个基因上，恰好能用同一种笔，包裹也能照旧。要给这支笔换个地址，得重写多长的一段？",
@@ -171,7 +167,7 @@ ${sim("rewind-valley", "让细胞变老，再往回拨一点、再多些、拨�
     {
       title: "修补旧补丁",
       html: `
-<p>掰开一个馒头。撑起馒头的碳原子，原来飘在麦田上空。麦叶的${CHLOROPLAST()}里有一种${ENZYME()}，叫 Rubisco，专管捉它们。</p>
+<p>掰开一个馒头。撑起馒头的碳原子，原来飘在麦田上空。麦叶的叶绿体里有一种酶，叫 Rubisco，专管捉它们。</p>
 <p>它手里先攥着五个碳。抓一份二氧化碳，添一个碳，六个碳分成两份，每份三个。靠阳光换来的能量，拿一部分去造糖，大半凑回五个一组，接着抓。</p>
 ${bet(
   "rubisco-oxygen",
@@ -248,10 +244,10 @@ ${sim("strand", "从第一份拷贝，到正在读这行字的你。")}
   ],
   sources: [
     "Dawkins R (1986). <i>The Blind Watchmaker</i>. Longman.（盲眼钟表匠）",
-    "Musunuru K et al. (2025). Patient-specific in vivo gene editing to treat a rare genetic disease. <i>NEJM</i> 392:2235–2243 & Supplementary Appendix.（KJ 和向导）",
+    "Musunuru K et al. (2025). Patient-specific in vivo gene editing to treat a rare genetic disease. <i>NEJM</i> 392:2235–2243 & Supplementary Appendix. <a href=\"https://doi.org/10.1056/NEJMoa2504747\">doi:10.1056/NEJMoa2504747</a>（KJ 和向导）",
     "Children’s Hospital of Philadelphia (2026). One-Year Anniversary of World’s First Personalized CRISPR Gene Therapy for Child with Rare Genetic Disease.（一周年）",
     "Prakosa A et al. (2018). Personalized virtual-heart technology for guiding the ablation of infarct-related ventricular tachycardia. <i>Nat Biomed Eng</i> 2:732–740.（虚拟心脏）",
-    "Esvelt KM et al. (2011). A system for the continuous directed evolution of biomolecules. <i>Nature</i> 472:499–503.（八天）",
+    "Esvelt KM et al. (2011). A system for the continuous directed evolution of biomolecules. <i>Nature</i> 472:499–503. <a href=\"https://doi.org/10.1038/nature09929\">doi:10.1038/nature09929</a>（八天）",
     "Mahecic D et al. (2022). Event-driven acquisition for content-enriched microscopy. <i>Nat Methods</i> 19:1262–1267.（显微镜）",
     "Yeh AH et al. (2023). De novo design of luciferases using deep learning. <i>Nature</i> 614:774–780.（新灯）",
     "Dryden DTF et al. (2008). How much of protein sequence space has been explored by life on Earth? <i>J R Soc Interface</i> 5:953–956.（写法）",

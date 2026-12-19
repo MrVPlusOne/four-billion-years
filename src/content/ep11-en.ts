@@ -1,22 +1,9 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, sim, story, t } = markup("en");
+const { bet, sim, story, t, paper } = markup("en");
 
-const ANTIGEN = (w = "antigen") => t(w, "Anything an antibody can grab: a piece of protein on a virus or a bacterium, or a small molecule.");
-const ANTIBODY = (w = "antibody") => t(w, "A Y-shaped protein. The tips of its two arms grab one particular shape of molecule, and whatever they grab is marked for removal.");
-const BCELL = (w = "B cell") => t(w, "A kind of white blood cell. Each B cell wears one antibody of its own on its surface; once chosen, it copies itself many times over, and some of the copies become factories pouring that antibody into the blood.");
-const TCELL = (w = "T cell") => t(w, "Another kind of white blood cell, raised and trained in the thymus. Some kill infected cells; others give B cells the go-ahead.");
-const LYMPH = (w = "lymph node") => t(w, "Bean-sized organs scattered around the body, like the ones you can feel at the sides of your neck. Immune cells meet and compete there.");
-const THYMUS = (w = "thymus") => t(w, "A small organ behind the breastbone where T cells grow up and are trained. It slowly shrinks after puberty.");
-const PROTEIN = (w = "protein") => t(w, "The large molecules that do the work in a cell, each a chain of amino acids folded up. Enzymes, motors, channels, receptors and antibodies are all proteins.");
-const MUTATION = (w = "mutations") => t(w, "Copying mistakes. Most are harmless or harmful; a very few happen to help.");
-const DIFFUSION = (w = "diffusion") => t(w, "Molecules wandering because random collisions knock them about. Episode 2 worked it out: quick within a millimetre, years over a metre.");
-const ION = (w = "ions") => t(w, "Atoms carrying an electric charge. The stars of this episode are sodium (Na⁺) and potassium (K⁺).");
 const CHANNEL = (w = "channels") => t(w, "Protein pores in the membrane that, when open, let one kind of ion through. Some are opened by voltage.");
-const NEURON = (w = "neuron") => t(w, "A nerve cell. It collects signals at one end and sends them out along a long fibre, the axon.");
-const SYNAPSE = (w = "synapse") => t(w, "Where two neurons meet. The first releases a chemical signal there and the second receives it; the connection can be strong or weak.");
-const MYELIN = (w = "myelin") => t(w, "Insulation made by other cells wrapping their own membrane round and round a nerve fibre, with a small gap left about every millimetre.");
 
 export const ep11En: Episode = {
   number: 11,
@@ -28,7 +15,7 @@ export const ep11En: Episode = {
     title: "Molecules no rabbit had ever met",
     html: `
 <p>The last episode ended by saying there are two machines inside your body that learn. Let's start with something strange the first one did.</p>
-<p>From the late 1910s onwards, Karl Landsteiner, the Austrian doctor who discovered the ABO blood groups, ran a long series of experiments, first in Vienna and later in New York. He took all sorts of small molecules off the chemists' shelves, many of them synthetic, things no rabbit, nor any of its ancestors, could ever have come across. He hooked them onto a ${PROTEIN()}, injected rabbits with them, and a few weeks later took blood to see whether it contained ${ANTIBODY("antibodies")} that grabbed them.</p>
+<p>From the late 1910s onwards, Karl Landsteiner, the Austrian doctor who discovered the ABO blood groups, ran a long series of experiments, first in Vienna and later in New York. He took all sorts of small molecules off the chemists' shelves, many of them synthetic, things no rabbit, nor any of its ancestors, could ever have come across. He hooked them onto a protein, injected rabbits with them, and a few weeks later took blood to see whether it contained antibodies that grabbed them.</p>
 ${bet(
   "landsteiner",
   "Would the rabbits make antibodies against molecules they had never met?",
@@ -40,7 +27,7 @@ ${bet(
   `<p>Yes, and they were remarkably picky. Take a ring of carbon atoms and hang the same acid group on it in three places: next door, one along, or directly opposite. Those are three different molecules. Antibodies raised against the "opposite" version grabbed it firmly and all but ignored the "next door" one.</p>
 <p>Landsteiner later collected the results in a book, <i>The Specificity of Serological Reactions</i>. It left biology with a puzzle.</p>`,
 )}
-<p>${ANTIBODY("Antibodies")} are ${PROTEIN()}s, and as episode 4 showed, the shape of every ${PROTEIN()} is written in DNA. But a rabbit's DNA was handed down by its ancestors, written long before these molecules were invented. <strong>How can a genome keep a key ready for a lock that doesn't exist yet?</strong></p>
+<p>Antibodies are proteins, and as episode 4 showed, the shape of every protein is written in DNA. But a rabbit's DNA was handed down by its ancestors, written long before these molecules were invented. <strong>How can a genome keep a key ready for a lock that doesn't exist yet?</strong></p>
 <p>In 1940 Linus Pauling, the most famous chemist of his day, offered a natural answer: an antibody is a floppy chain that, on meeting an intruder, folds itself around it, the way clay takes the shape of a mould. This was called the instructive theory. It is easy to picture, and it is wrong.</p>
 <p>The other answer comes straight out of episode 1: the body has already made an enormous, random variety of antibodies, and an intruder simply <em>picks out</em> the ones that happen to fit.</p>
 ${bet(
@@ -51,7 +38,7 @@ ${bet(
     { label: "About a million", reply: "A million is already fifty times the number of genes. But antibodies aren't made straight from one gene each…" },
     { label: "Ten million to a billion", reply: "You called it." },
   ],
-  `<p>Somewhere between ten million and a billion. A 2019 study sequenced the antibody genes in the blood of ten people on a huge scale and extrapolated from what it found. And that is only what is circulating at the moment: from the way antibodies are assembled, the number that could be made is several orders of magnitude larger, far more than the number of cells in your body.</p>`,
+  `<p>Somewhere between ten million and a billion. ${paper("A 2019 study", "10.1038/s41586-019-0879-y", "Briney et al., Nature 2019")} sequenced the antibody genes in the blood of ten people on a huge scale and extrapolated from what it found. And that is only what is circulating at the moment: from the way antibodies are assembled, the number that could be made is several orders of magnitude larger, far more than the number of cells in your body.</p>`,
 )}
 <p>Yet the gene pieces your DNA uses to build antibodies number only a hundred and something.</p>
 <p>How do a hundred-odd pieces make hundreds of millions of antibodies? And how does anything they make happen to fit a brand-new molecule?</p>
@@ -62,13 +49,13 @@ ${bet(
     {
       title: "Make them first, choose later",
       html: `
-<p>The answer took shape in the 1950s. Niels Jerne in Denmark, David Talmage in the United States and Macfarlane Burnet in Australia argued, one after another, that the body doesn't wait for an intruder before making antibodies to fit it. It has made every sort of antibody already. Each ${BCELL()} makes just one kind and wears it on its surface. When an intruder comes in and happens to be grabbed by some cell's antibody, that cell gets a pass: it divides into two, then four, building a whole army of identical copies, and pours that antibody into the blood. All the other cells stay as they were.</p>
+<p>The answer took shape in the 1950s. Niels Jerne in Denmark, David Talmage in the United States and Macfarlane Burnet in Australia argued, one after another, that the body doesn't wait for an intruder before making antibodies to fit it. It has made every sort of antibody already. Each B cell makes just one kind and wears it on its surface. When an intruder comes in and happens to be grabbed by some cell's antibody, that cell gets a pass: it divides into two, then four, building a whole army of identical copies, and pours that antibody into the blood. All the other cells stay as they were.</p>
 <p>Burnet called this clonal selection. Look at it with the eyes of episode 1 and all three ingredients are there: copying (the chosen cells divide again and again), variety (every cell's antibody is different), limited resources (there is only so much of the intruder, and only the cells that grab some get to divide). The rest is arithmetic.</p>
 <p>One question is left: how are all these different antibodies built from a hundred-odd pieces?</p>
 ${story(
   "Cutting DNA and splicing it back",
   `<p>In 1976, in Basel, the Japanese molecular biologist Susumu Tonegawa and his colleague Nobumichi Hozumi made a blunt comparison. They took DNA from mouse embryos, and DNA from a tumour whose cells churn out one antibody, cut both with the same molecular scissors, and looked at which fragments the two parts of the antibody gene ended up on. In the embryo's DNA the two parts were far apart, on different fragments. In the antibody-making cells they sat side by side.</p>
-<p>In other words, as a ${BCELL()} grows up it really does cut its own DNA, throw away the piece in the middle and splice the ends together. This broke the received wisdom that every cell in the body carries the same DNA. In 1987 Tonegawa received the Nobel Prize, alone.</p>`,
+<p>In other words, as a B cell grows up it really does cut its own DNA, throw away the piece in the middle and splice the ends together. This broke the received wisdom that every cell in the body carries the same DNA. In 1987 Tonegawa received the Nobel Prize, alone.</p>`,
 )}
 <p>Here is how it works, as we now know. First, the shape of an antibody: four protein chains put together in a Y. Two identical long chains, the <strong>heavy chains</strong>, run from the foot of the Y right up to the tips of both arms. Two identical short chains, the <strong>light chains</strong>, each lie along the outside of one arm. The tip of each arm, the part that does the grabbing, is formed by the front ends of one heavy chain and one light chain together.</p>
 <p>The front end of the heavy chain is assembled from three pieces called V, D and J, each picked from its own library: one V out of about 40, one D out of 23, one J out of 6. Once they are picked, the DNA between them is cut out and the three are joined, followed by a "base" that is the same in every B cell and makes up the lower half of the Y. The light chain is built the same way from two pieces (a V and a J).</p>
@@ -91,41 +78,41 @@ ${sim("vdj", "Two joins built slowly, one that slips and one that stays in step,
     {
       title: "Week 2 and week 8",
       html: `
-<p>The first ${BCELL()}s to be chosen usually wear antibodies that only just manage to hold on. But in the weeks after an infection or a vaccine, the antibodies in the blood grip tighter and tighter.</p>
-<p>Anything an antibody can grab is called an ${ANTIGEN()}: a piece of protein on the surface of a virus or a bacterium, say, or one of the little molecules from the opening, hung on a protein and injected into the rabbits.</p>
+<p>The first B cells to be chosen usually wear antibodies that only just manage to hold on. But in the weeks after an infection or a vaccine, the antibodies in the blood grip tighter and tighter.</p>
+<p>Anything an antibody can grab is called an antigen: a piece of protein on the surface of a virus or a bacterium, say, or one of the little molecules from the opening, hung on a protein and injected into the rabbits.</p>
 ${bet(
   "affinity",
-  `In 1964 two American scientists injected rabbits with the same ${ANTIGEN()} and measured how tightly their antibodies gripped at week 2 and at week 8. How much tighter were the later ones?`,
+  `In 1964 two American scientists injected rabbits with the same antigen and measured how tightly their antibodies gripped at week 2 and at week 8. How much tighter were the later ones?`,
   [
     { label: "About the same: antibodies are fixed once made", reply: "If the chosen ones are simply the chosen ones, that would make sense. But…" },
     { label: "Two or three times tighter", reply: "Sounds reasonable: the same cells, a few more weeks of practice, a little better. But it isn't the same cells practising; new ones take over round after round…" },
     { label: "Tens to a thousand times tighter", reply: "You called it." },
   ],
-  `<p>Tens to a thousand times. The most interesting part was the dose: the less the rabbit was given, the more the grip improved, while rabbits given a lot barely improved at all. With little antigen to go round, the ${BCELL()}s compete harder for it; with plenty for everyone, there is nothing to choose between them. Limited resources are what give selection its teeth.</p>`,
+  `<p>Tens to a thousand times. The most interesting part was the dose: the less the rabbit was given, the more the grip improved, while rabbits given a lot barely improved at all. With little antigen to go round, the B cells compete harder for it; with plenty for everyone, there is nothing to choose between them. Limited resources are what give selection its teeth.</p>`,
 )}
-<p>A tighter grip means the antibodies themselves are changing. The chosen ${BCELL()}s move into a ${LYMPH()} and gather in small clusters called germinal centres. What happens there is very nearly the pond of episode 1:</p>
+<p>A tighter grip means the antibodies themselves are changing. The chosen B cells move into a lymph node and gather in small clusters called germinal centres. What happens there is very nearly the pond of episode 1:</p>
 <ul>
 <li><strong>Furious copying.</strong> At their fastest, these cells divide roughly every 6 to 12 hours.</li>
-<li><strong>Deliberate mistakes.</strong> As they divide, a dedicated enzyme sprinkles ${MUTATION()} into the part of the gene that spells out the antibody's tips, about one per thousand letters, roughly a million times the cell's normal error rate. Most other genes are still copied with great care. We still don't quite know how the enzyme singles out that stretch of DNA.</li>
-<li><strong>Competing for something scarce.</strong> Some cells in the germinal centre hold up fragments of the intruder. The ${BCELL()}s have to compete to grab them, then show what they grabbed to a ${TCELL()} in exchange for permission to go on living. Those that fail soon kill themselves, as programmed.</li>
+<li><strong>Deliberate mistakes.</strong> As they divide, a dedicated enzyme sprinkles mutations into the part of the gene that spells out the antibody's tips, about one per thousand letters, roughly a million times the cell's normal error rate. Most other genes are still copied with great care. We still don't quite know how the enzyme singles out that stretch of DNA.</li>
+<li><strong>Competing for something scarce.</strong> Some cells in the germinal centre hold up fragments of the intruder. The B cells have to compete to grab them, then show what they grabbed to a T cell in exchange for permission to go on living. Those that fail soon kill themselves, as programmed.</li>
 </ul>
 <p>The winners go back to divide, mutate and compete again, round after round. A B cell with a tighter grip can usually bring back more fragments to show a T cell, so it’s more likely to get the go-ahead. The winners’ descendants then supply a growing share of the antibodies in the blood.</p>
 ${sim("germinal", "B cells carry their founder’s colour and rings mark mutations. Each half-day round, cells divide and compete for 50 places, with dots beneath the lock and key showing where the best tip fits the invader (schematic).")}
 <p>Press play and watch a few rounds. Little by little, key and lock close up and the curve climbs. Sometimes one colour suddenly fills the whole circle: one of its descendants happened to grip especially well and crowded the others out within a few rounds. In 2016 a team gave mouse B cells random colours, a dozen or so, and saw the same thing in real germinal centres: some were taken over by a single colour within weeks, others stayed multicoloured.</p>
 <p>Now try the mutation rate. Episode 1 gave two rules: without copying mistakes, selection has nothing to work with; with too many, a good version is lost as soon as it is copied. The germinal centre walks between the two. The tip of the antibody gene is some three hundred letters long, and it picks up a new mistake every two or three divisions, much like the RNA viruses of episode 1 living on the edge of the error threshold. Set the rate to "off", then "too high", and watch each.</p>
-<p>So when a ${LYMPH()} swells a little in the days after a vaccine, it is because evolution is running inside it: <strong>episode 1's three ingredients, copying, mistakes and limited room, make a new key inside your body in a few weeks.</strong></p>`,
+<p>So when a lymph node swells a little in the days after a vaccine, it is because evolution is running inside it: <strong>episode 1's three ingredients, copying, mistakes and limited room, make a new key inside your body in a few weeks.</strong></p>`,
     },
     {
       title: "Recognising yourself",
       html: `
-<p>Make enough keys at random and a few are bound to fit your own front door. Take the ${TCELL()} that gives a B cell permission to go on living. Its own key is assembled at random too. What keeps it from turning on you?</p>
-<p>In episode 10, the pancreas released insulin when your blood sugar rose after a meal. Yet a long way from the pancreas, tucked behind your breastbone, some cells make a tiny bit of insulin too. They’re in the ${THYMUS()}, where young T cells grow up.</p>
+<p>Make enough keys at random and a few are bound to fit your own front door. Take the T cell that gives a B cell permission to go on living. Its own key is assembled at random too. What keeps it from turning on you?</p>
+<p>In episode 10, the pancreas released insulin when your blood sugar rose after a meal. Yet a long way from the pancreas, tucked behind your breastbone, some cells make a tiny bit of insulin too. They’re in the thymus, where young T cells grow up.</p>
 <details class="story">
 <summary style="cursor:pointer;margin-bottom:10px">Why would the thymus make insulin? Who might need a look at that tiny sample?</summary>
 <p>A T cell that’s never been outside the thymus. If it’s going to overreact to a scrap of insulin, you’d like to find out while it’s still there.</p>
 </details>
-<p>Some thymus cells make insulin and ${PROTEIN()}s peculiar to the eye, the thyroid and other organs. They display tiny fragments in holders on their surface, a catalogue of “self”. Remember the gene switches in episode 6? One called AIRE turns on many genes that would usually be silent here. When it fails, samples can go missing, and the immune system can attack several organs at once.</p>
-<p>Young T cells face a test in the thymus. Many that react too strongly to the body’s own molecules are eliminated. So are those that can’t even recognise the holders with their samples. The body uses those same holders to show T cells pieces of an intruder. A cell that can’t recognise the holder will miss the warning. Only about 3 to 5% make it out. ${BCELL()}s face a similar test in the bone marrow.</p>
+<p>Some thymus cells make insulin and proteins peculiar to the eye, the thyroid and other organs. They display tiny fragments in holders on their surface, a catalogue of “self”. Remember the gene switches in episode 6? One called AIRE turns on many genes that would usually be silent here. When it fails, samples can go missing, and the immune system can attack several organs at once.</p>
+<p>Young T cells face a test in the thymus. Many that react too strongly to the body’s own molecules are eliminated. So are those that can’t even recognise the holders with their samples. The body uses those same holders to show T cells pieces of an intruder. A cell that can’t recognise the holder will miss the warning. Only about 3 to 5% make it out. B cells face a similar test in the bone marrow.</p>
 <p>Some still slip through. In type 1 diabetes the immune system attacks the insulin-making cells in the pancreas, breaking one link in the blood-sugar loop of episode 10.</p>
 ${sim("thymus", "Three young T cells try their keys against the body’s own samples. Set AIRE to “Faulty” and watch the middle cell (three examples, not proportions).<br>The AIRE setting shows how a missing self sample lets a self-reactive T cell escape. AIRE failure itself is rare and affects several organs; ordinary type 1 diabetes has other causes, although people whose thymus makes less insulin have a somewhat higher risk.")}
 <p>Back at the contest in the lymph node, some winning B cells leave long-lived descendants called memory B cells. When the same intruder returns, they can raise an army within days.</p>
@@ -146,7 +133,7 @@ ${bet(
       html: `
 <p>What do we mean when we say the body remembers? The second time it meets the same thing, what has physically changed in the body? Think of a colour still on the screen at the end of the contest. The intruder can be long gone and that family of B cells still has living descendants with a key that fits.</p>
 <p>Now ring a bell. At first a dog pays little attention. Ring it every time you bring food and soon the sound alone makes the dog salivate. Same bell, same sound. What has changed in the dog?</p>
-<p>First the news has to travel. The contest in a lymph node can run for weeks. A message from ear to brain takes a fraction of a second. Yet in episode 2 we found that by ${DIFFUSION()} a molecule takes years to cover a metre. How do nerves carry messages so fast?</p>
+<p>First the news has to travel. The contest in a lymph node can run for weeks. A message from ear to brain takes a fraction of a second. Yet in episode 2 we found that by diffusion a molecule takes years to cover a metre. How do nerves carry messages so fast?</p>
 ${bet(
   "helmholtz",
   "Before 1850 most people assumed nerve signals were as fast as light, too fast ever to measure. That year the German physicist Hermann von Helmholtz measured one using a frog's leg. How fast does a nerve signal travel?",
@@ -156,9 +143,9 @@ ${bet(
     { label: "About a car on a motorway, 20 or 30 metres a second", reply: "You called it." },
   ],
   `<p>About 27 metres a second, around 100 kilometres an hour. Helmholtz stimulated a frog's nerve at two points, one near the muscle and one farther away, found that the muscle twitched a tiny bit later from the farther point, and divided the distance by the delay. Before this, his teacher Johannes Müller, the most famous physiologist of the day, had written that the speed would probably never be measured.</p>
-<p>It's a slightly alarming result: your thoughts and movements travel through your body at the speed of traffic. But that is more than a billion times faster than ${DIFFUSION()}, and it covers a metre in a few tens of milliseconds.</p>`,
+<p>It's a slightly alarming result: your thoughts and movements travel through your body at the speed of traffic. But that is more than a billion times faster than diffusion, and it covers a metre in a few tens of milliseconds.</p>`,
 )}
-<p>How does it work? Not like a wire, with a current flowing all the way along the nerve. A nerve fibre is a row of charged batteries. As in episode 3, pumps in the membrane work without a break, only this time they move sodium and potassium instead of protons: sodium ${ION()} are pumped out, potassium ions in. Both carry positive charge. But in a resting nerve the open channels let potassium through much more readily than sodium, so some of the potassium crowded inside leaks out, taking positive charge with it. That sets up a difference across the membrane, the inside sitting about 70 millivolts below the outside.</p>
+<p>How does it work? Not like a wire, with a current flowing all the way along the nerve. A nerve fibre is a row of charged batteries. As in episode 3, pumps in the membrane work without a break, only this time they move sodium and potassium instead of protons: sodium ions are pumped out, potassium ions in. Both carry positive charge. But in a resting nerve the open channels let potassium through much more readily than sodium, so some of the potassium crowded inside leaks out, taking positive charge with it. That sets up a difference across the membrane, the inside sitting about 70 millivolts below the outside.</p>
 <p>When a signal comes, the sodium ${CHANNEL()} in one small patch of membrane open, sodium ions rush in down the slope, and the voltage of that patch flips to positive. There’s a short local current inside the fibre as the incoming positive charges push on their neighbours, raising the voltage at the next patch. The flipped voltage opens the sodium channels next door, and that patch flips in turn, and so on: a little wave of flipping runs along the nerve like a lit fuse. Behind it, potassium channels open and potassium flows out, pulling the voltage back; a patch that has just flipped needs a moment's rest before it can flip again, so the wave only runs forward, never back. The sodium gates briefly lock shut after opening and need the voltage to fall before they can open again.</p>
 <p><strong>The ions only cross the membrane, a few nanometres; what runs along the nerve is the opening of doors.</strong></p>
 ${sim("spike", "Two equally thin fibres, the lower one wrapped in sections with gaps between them. The probes record voltage at the same distance. Watch in slow motion where sodium (dots) enters and potassium (squares) leaves during a pulse that lasts just a millisecond or two.")}
@@ -176,17 +163,17 @@ ${bet(
     { label: "About the same as the squid", reply: "Keeping up with the squid at a twentieth of the thickness would already need a trick. In fact the trick does more than that…" },
     { label: "Several times faster than the squid", reply: "You called it." },
   ],
-  `<p>The fastest reach about a hundred metres a second. The secret is insulation. Other cells wrap their own membrane round and round the fibre, dozens of layers, forming ${MYELIN()}, with a small gap left about every millimetre. Ions can only cross at the gaps, so the signal jumps from one gap to the next. Watch the lower fibre in the animation above.</p>`,
+  `<p>The fastest reach about a hundred metres a second. The secret is insulation. Other cells wrap their own membrane round and round the fibre, dozens of layers, forming myelin, with a small gap left about every millimetre. Ions can only cross at the gaps, so the signal jumps from one gap to the next. Watch the lower fibre in the animation above.</p>`,
 )}
 <p>Very little current leaks out through the insulation, so enough reaches the next gap to open the sodium gates there. That saves waiting for sodium gates to open patch by patch along the way.</p>
-<p>${MYELIN("Myelin")} also saves power: the pumps only need to move ions back at the gaps. That matters, because firing is expensive. Your brain is 2% of your body weight but uses about 20% of your energy at rest, and much of that goes on the pumps: after every impulse, the ions that rushed in and out have to be moved back so the batteries are charged again.</p>
-<p>Here the two machines meet. In multiple sclerosis the immune system mistakes ${MYELIN()} for an enemy. As the insulation is stripped away patch by patch, signals slow down and get lost, and patients have blurred vision and weak hands and feet.</p>`,
+<p>Myelin also saves power: the pumps only need to move ions back at the gaps. That matters, because firing is expensive. Your brain is 2% of your body weight but uses about 20% of your energy at rest, and much of that goes on the pumps: after every impulse, the ions that rushed in and out have to be moved back so the batteries are charged again.</p>
+<p>Here the two machines meet. In multiple sclerosis the immune system mistakes myelin for an enemy. As the insulation is stripped away patch by patch, signals slow down and get lost, and patients have blurred vision and weak hands and feet.</p>`,
     },
     {
       title: "Writing experience into connections",
       html: `
-<p>The bell falls silent. The electrical impulse is gone too. How can the dog remember anything the next time the bell rings? Look where the message changes hands. A ${NEURON()} passes it to the next through a ${SYNAPSE()}.</p>
-<p>Your brain has about 86 billion neurons and roughly a hundred trillion synapses. In 2024 a team sliced a single cubic millimetre of human cortex into more than five thousand sections, imaged each one and put them back together; in that one tiny piece they counted 57,000 cells and 150 million synapses.</p>
+<p>The bell falls silent. The electrical impulse is gone too. How can the dog remember anything the next time the bell rings? Look where the message changes hands. A neuron passes it to the next through a synapse.</p>
+<p>Your brain has about 86 billion neurons and roughly a hundred trillion synapses. In 2024 a team sliced ${paper("a single cubic millimetre of human cortex", "10.1126/science.adk4858", "Shapson-Coe et al., Science 2024")} into more than five thousand sections, imaged each one and put them back together; in that one tiny piece they counted 57,000 cells and 150 million synapses.</p>
 ${bet(
   "wiring",
   "Your genome is about 3 billion letters long. Is that enough to write down, for every synapse, which neuron connects to which?",
@@ -202,8 +189,8 @@ ${bet(
 <p>At many synapses in the hippocampus, A fires and releases a chemical that opens receptors on B's membrane (the signal-catching proteins of episode 9); these ones are also gates, letting positive ions in. When B fires, the rise in voltage dislodges a magnesium ion blocking a second kind of gate, and calcium ions pour in if A's chemical is bound there too. That rush of calcium can bring more gates of the first kind to this very synapse, so the same puff from A now pushes B closer to firing.</p>
 ${sim("hebb", "Thicker lines mean stronger connections from the bell and food inputs. The salivation neuron fires when the signals arriving together add up to the threshold (schematic).")}
 <p>Ring the bell once and notice the thin blue line. Try Bell + food a few times, letting the neuron on the right fire each time. Once the flashes have died away, look at the blue line again. When its strength reaches the threshold, the bell alone is enough. This little model offers a stripped-down explanation for the salivating dogs in Pavlov’s experiments.</p>
-<p>Notice how local the rule is: each ${SYNAPSE()} only knows what the cells at its two ends have just done, not what the brain as a whole is learning. Like the molecules that paint stripes on an embryo in episode 9, there is no master plan, only one small rule carried out in countless places at once.</p>
-<p>Children's brains do something even more like episode 1: they first grow far more ${SYNAPSE()}s than an adult has, then prune away the ones that are rarely used. Make too many, then choose by use.</p>
+<p>Notice how local the rule is: each synapse only knows what the cells at its two ends have just done, not what the brain as a whole is learning. Like the molecules that paint stripes on an embryo in episode 9, there is no master plan, only one small rule carried out in countless places at once.</p>
+<p>Children's brains do something even more like episode 1: they first grow far more synapses than an adult has, then prune away the ones that are rarely used. Make too many, then choose by use.</p>
 <p>So the second time round, what has physically changed? You can point to it in each picture.</p>
 <ul>
 <li>In the lymph node, a family of B cells that recognised the intruder has multiplied and left memory cells behind.</li>
@@ -246,7 +233,7 @@ ${sim("hebb", "Thicker lines mean stronger connections from the bell and food in
     "Jerne NK (1955). The natural-selection theory of antibody formation. <i>PNAS</i> 41:849–857.",
     "Talmage DW (1957). Allergy and immunology. <i>Annual Review of Medicine</i> 8:239–256. (Selection acts on cells, not on antibody molecules)",
     "Burnet FM (1957). A modification of Jerne's theory of antibody production using the concept of clonal selection. <i>Australian Journal of Science</i> 20:67–69. (Clonal selection)",
-    "Briney B, Inderbitzin A, Joyce C, Burton DR (2019). Commonality despite exceptional diversity in the baseline human antibody repertoire. <i>Nature</i> 566:393–397. (How many antibodies are in the blood)",
+    "Briney B, Inderbitzin A, Joyce C, Burton DR (2019). Commonality despite exceptional diversity in the baseline human antibody repertoire. <i>Nature</i> 566:393–397. <a href=\"https://doi.org/10.1038/s41586-019-0879-y\">doi:10.1038/s41586-019-0879-y</a> (How many antibodies are in the blood)",
     "Hozumi N, Tonegawa S (1976). Evidence for somatic rearrangement of immunoglobulin genes coding for variable and constant regions. <i>PNAS</i> 73:3628–3632. (Cutting DNA and splicing it back)",
     "IMGT, the international ImMunoGeneTics information system. IG and TR number of genes: human. <a href=\"https://www.imgt.org\">imgt.org</a> (Numbers of gene pieces)",
     "Eisen HN, Siskind GW (1964). Variations in affinities of antibodies during the immune response. <i>Biochemistry</i> 3:996–1008. (Antibodies gripping tighter, most at low doses)",
@@ -260,7 +247,7 @@ ${sim("hebb", "Thicker lines mean stronger connections from the bell and food in
     "Huxley AF (1963). The quantitative analysis of excitation and conduction in nerve. Nobel lecture. (Weeks on a hand-cranked calculator)",
     "Hartline DK, Colman DR (2007). Rapid conduction and the evolution of giant axons and myelinated fibers. <i>Current Biology</i> 17:R29–R35. (Thick nerves and myelin, two routes to speed)",
     "Attwell D, Laughlin SB (2001). An energy budget for signaling in the grey matter of the brain. <i>Journal of Cerebral Blood Flow and Metabolism</i> 21:1133–1145. (The energy cost of firing)",
-    "Shapson-Coe A et al. (2024). A petavoxel fragment of human cerebral cortex reconstructed at nanoscale resolution. <i>Science</i> 384:eadk4858. (Cells and synapses in a cubic millimetre of cortex)",
+    "Shapson-Coe A et al. (2024). A petavoxel fragment of human cerebral cortex reconstructed at nanoscale resolution. <i>Science</i> 384:eadk4858. <a href=\"https://doi.org/10.1126/science.adk4858\">doi:10.1126/science.adk4858</a> (Cells and synapses in a cubic millimetre of cortex)",
     "Azevedo FAC et al. (2009). Equal numbers of neuronal and nonneuronal cells make the human brain an isometrically scaled-up primate brain. <i>Journal of Comparative Neurology</i> 513:532–541. (86 billion neurons)",
     "Hebb DO (1949). <i>The Organization of Behavior</i>. Wiley. (Hebb's rule)",
     "Bliss TVP, Lømo T (1973). Long-lasting potentiation of synaptic transmission in the dentate area of the anaesthetized rabbit following stimulation of the perforant path. <i>Journal of Physiology</i> 232:331–356. (Synapses strengthened in the hippocampus)",

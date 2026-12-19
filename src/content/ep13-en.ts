@@ -1,14 +1,8 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, bridge, sim, story, t } = markup("en");
+const { bet, bridge, sim, story, paper } = markup("en");
 
-const MRNA = (w = "mRNA") => t(w, "Messenger RNA: a working copy taken from the DNA, which ribosomes read to build a protein. It is broken down once used. Episode 4.");
-const RIBOSOME = (w = "ribosome") => t(w, "The machine that reads mRNA one three-letter word at a time and links amino acids into a protein; its core is RNA. Episode 4.");
-const SPIKE = (w = "spike protein") => t(w, "The protein sticking out of the coronavirus like the points of a crown; the virus uses it to get into cells.");
-const GERMINAL = (w = "germinal centres") => t(w, "Little evolution workshops in the lymph nodes, where B cells mutate fast and compete to bind tightest, and the best are kept. Episode 11.");
-const CAS9 = (w = "Cas9") => t(w, "A protein bacteria use to cut viral DNA. It carries a short guide RNA and cuts wherever the guide matches.");
-const PROTEIN = (w = "protein") => t(w, "A chain of amino acids folded into a 3D machine; its shape decides what it does. Episode 5.");
 
 export const ep13En: Episode = {
   number: 13,
@@ -29,10 +23,10 @@ ${bet(
     { label: "About two years", reply: "Vaccines used to take ten years or more. This time, though…" },
   ],
   `<p>About two days. On 13 January, a team at the US National Institutes of Health and Moderna settled the vaccine's sequence. Sixty-three days later, the first volunteer got the first shot.</p>
-<p>How could it be so fast? Because this vaccine is just <strong>a piece of text</strong>. Nobody had to grow virus in eggs or make protein in a factory: write down the recipe for one of the virus's ${PROTEIN()}s, and your own cells do the rest.</p>`,
+<p>How could it be so fast? Because this vaccine is just <strong>a piece of text</strong>. Nobody had to grow virus in eggs or make protein in a factory: write down the recipe for one of the virus's proteins, and your own cells do the rest.</p>`,
 )}
 <p>Behind those two days lay years of work on other coronaviruses. So when the thirty thousand letters arrived, scientists knew to look for the part that spells out the spikes the virus uses to get into a cell.</p>
-<p>Everything this took, you have met in the last twelve episodes: a copy that gets read and then thrown away, an oily skin that builds itself, a ${PROTEIN()} whose shape is everything, and an evolution machine running in your lymph nodes.</p>
+<p>Everything this took, you have met in the last twelve episodes: a copy that gets read and then thrown away, an oily skin that builds itself, a protein whose shape is everything, and an evolution machine running in your lymph nodes.</p>
 <p>This is the last episode. No new rules this time: we take the ones you already have and use them to read a few things you've seen in the news. You'll find they are no more mysterious than a bacterium dividing in a soup.</p>`,
   },
 
@@ -40,8 +34,8 @@ ${bet(
     {
       title: "A message that expires",
       html: `
-<p>Back to episode 4. When your cell makes a ${PROTEIN()}, it doesn't work from the DNA directly. It first makes a working copy, called ${MRNA()}; a ${RIBOSOME()} reads the copy word by word and assembles the ${PROTEIN()}. The copy is soon broken down, while the original stays locked in the nucleus.</p>
-<p>An mRNA vaccine slips a few of these copies into cells. They carry the recipe for just one thing: the ${SPIKE()} on the surface of the coronavirus.</p>
+<p>Back to episode 4. When your cell makes a protein, it doesn't work from the DNA directly. It first makes a working copy, called mRNA; a ribosome reads the copy word by word and assembles the protein. The copy is soon broken down, while the original stays locked in the nucleus.</p>
+<p>An mRNA vaccine slips a few of these copies into cells. They carry the recipe for just one thing: the spike protein on the surface of the coronavirus.</p>
 ${bet(
   "lifetime",
   "Once injected, how long does the mRNA stay in the body?",
@@ -59,12 +53,12 @@ ${sim("mrna", "A schematic animation, with time squeezed. A real dose holds huge
 <ul>
 <li><strong>It has to get in.</strong> Naked mRNA is shredded within minutes and can't cross a cell membrane. So it is packed into tiny fat bubbles. The cell swallows a bubble whole, wrapped in a little pouch of membrane; only a small share of the mRNA escapes from the pouch into the cell to be read, and the rest is broken down inside it. That skin is made of the same kind of molecules as episode 2's, with a water-loving head and an oily tail, arranging themselves.</li>
 <li><strong>It mustn't alarm the cell.</strong> A cell that sees foreign RNA takes it for a viral invasion, sounds the alarm and destroys it (as episode 11 said, telling self from other is the immune system's first job). The fix is to swap one of the mRNA's letters for a slightly modified version, and the cell stops panicking. It's the alarm about the RNA itself that quietens down. The ribosome still reads the altered letter as the original one, so the immune system still gets to see the spike protein.</li>
-<li><strong>It has to be the right shape.</strong> The ${SPIKE()} changes shape violently at the moment it breaks into a cell, and what the immune system needs to learn is its shape before the change. An antibody that fits over the part of the spike that grips a cell can stop the virus attaching in the first place. Researchers changed two amino acids in the sequence, like a pin in a folding knife, to lock it in the "before" shape. Episode 5: shape is function.</li>
+<li><strong>It has to be the right shape.</strong> The spike protein changes shape violently at the moment it breaks into a cell, and what the immune system needs to learn is its shape before the change. An antibody that fits over the part of the spike that grips a cell can stop the virus attaching in the first place. Researchers changed two amino acids in the sequence, like a pin in a folding knife, to lock it in the "before" shape. Episode 5: shape is function.</li>
 </ul>
-<p>The rest is up to episode 11's learning machine. The cells display the ${SPIKE()} on their surface; immune cells learn its look, mutate and select round after round in the ${GERMINAL()}, and make antibodies that fit better and better. By the time the real virus arrives, the exam has already been sat once.</p>
+<p>The rest is up to episode 11's learning machine. The cells display the spike protein on their surface; immune cells learn its look, mutate and select round after round in the germinal centres, and make antibodies that fit better and better. By the time the real virus arrives, the exam has already been sat once.</p>
 ${story(
   "The letter that was swapped",
-  `<p>Katalin Karikó, a Hungarian-born biochemist, wanted to treat disease with mRNA from the 1990s on. Her grant applications were turned down again and again, and in 1995 her university demoted her. The obstacle was that alarm: injected mRNA set off fierce inflammation. In 2005 she and the immunologist Drew Weissman found that swapping one letter in the RNA for a modified version that the cell's own RNA already contains kept the alarm quiet. Fifteen years later this discovery was the basis of billions of vaccine doses, and in 2023 the two of them shared the Nobel Prize.</p>`,
+  `<p>Katalin Karikó, a Hungarian-born biochemist, wanted to treat disease with mRNA from the 1990s on. Her grant applications were turned down again and again, and in 1995 her university demoted her. The obstacle was that alarm: injected mRNA set off fierce inflammation. In 2005 ${paper("she and the immunologist Drew Weissman found", "10.1016/j.immuni.2005.06.008", "Karikó et al., Immunity 2005")} that swapping one letter in the RNA for a modified version that the cell's own RNA already contains kept the alarm quiet. Fifteen years later this discovery was the basis of billions of vaccine doses, and in 2023 the two of them shared the Nobel Prize.</p>`,
 )}`,
     },
     {
@@ -76,9 +70,9 @@ ${story(
   `<p>In the early 1990s the Spanish microbiologist Francisco Mojica was studying a salt-loving microbe from the salt pans near his home town when he noticed something odd in its DNA: the same short sequence repeated dozens of times, with a different "spacer" between each repeat. For more than a decade almost nobody cared. Around 2005 he found that the spacers matched the DNA of certain viruses exactly.</p>
 <p>In 2007 a company that makes yoghurt cultures confirmed it. When their bacteria were attacked by a virus, the survivors had gained a new spacer in that string of repeats, copied straight from the virus. The next time the same virus came along, they recognized it. It is a most-wanted list written into DNA, and passed on to their offspring.</p>`,
 )}
-<p>The list is only a memory; the work is done by a pair of scissors such as ${CAS9()}. It carries a short guide RNA copied from the list and bumps around the cell at random (episode 2: everything in a cell finds everything else by random collisions). Wherever it lands on the DNA, it first checks for a tiny two-letter tag next to it. Only if the tag is there does it pry the DNA open and compare the guide letter by letter (episode 4: A pairs with T, G with C). If everything matches, it cuts. What about the bacterium's own copy on the list? The letters match, but the little tag alongside is missing, so the scissors leave the list alone.</p>
+<p>The list is only a memory; the work is done by a pair of scissors such as Cas9. It carries a short guide RNA copied from the list and bumps around the cell at random (episode 2: everything in a cell finds everything else by random collisions). Wherever it lands on the DNA, it first checks for a tiny two-letter tag next to it. Only if the tag is there does it pry the DNA open and compare the guide letter by letter (episode 4: A pairs with T, G with C). If everything matches, it cuts. What about the bacterium's own copy on the list? The letters match, but the little tag alongside is missing, so the scissors leave the list alone.</p>
 ${sim("crispr", "A schematic animation. Real guides must find their one target among millions to billions of letters; in a bacterium a single Cas9 takes a few hours to find it.")}
-<p>In 2012 Jennifer Doudna and Emmanuelle Charpentier showed that by swapping the guide, these scissors could be sent to cut any stretch of DNA you choose. When the cell patches the cut it often makes a small mistake, and the gene is knocked out; supply a template at the same time, and the cell repairs from the template, rewriting a few letters. In 2020 the two of them shared the Nobel Prize.</p>
+<p>In 2012 ${paper("Jennifer Doudna and Emmanuelle Charpentier showed", "10.1126/science.1225829", "Jinek et al., Science 2012")} that by swapping the guide, these scissors could be sent to cut any stretch of DNA you choose. When the cell patches the cut it often makes a small mistake, and the gene is knocked out; supply a template at the same time, and the cell repairs from the template, rewriting a few letters. In 2020 the two of them shared the Nobel Prize.</p>
 ${bet(
   "casgevy",
   "In 2023 the first CRISPR treatment was approved, for sickle cell disease (episode 5: one wrong amino acid in haemoglobin). What does it change?",
@@ -101,7 +95,7 @@ ${bridge(
       title: "Episode 1 in the hospital",
       html: `
 <p>Episode 1 said: copying, copying mistakes and limited space are all it takes for selection to happen. That wasn't just about four billion years ago.</p>
-<p>In 2016 a lab at Harvard built a giant dish, 60 cm by 120 cm, and laid bands of antibiotic across it: none at the edges, then, moving inwards, 3 times, 30 times and 300 times the dose that kills ordinary bacteria, and 3,000 times in the middle. They put E. coli at both ends and filmed.</p>
+<p>In 2016 ${paper("a lab at Harvard", "10.1126/science.aag0822", "Baym et al., Science 2016")} built a giant dish, 60 cm by 120 cm, and laid bands of antibiotic across it: none at the edges, then, moving inwards, 3 times, 30 times and 300 times the dose that kills ordinary bacteria, and 3,000 times in the middle. They put E. coli at both ends and filmed.</p>
 ${bet(
   "megaplate",
   "The bacteria have to grow all the way into the 3,000× band in the middle. About how long does it take?",
@@ -120,7 +114,7 @@ ${sim("megaplate", "A schematic model after the experiment by Baym and colleague
       title: "Reading the news yourself",
       html: `
 <p>Two more, quickly.</p>
-<p><strong>Predicting protein shapes.</strong> Episode 5 said a ${PROTEIN()}'s shape is almost entirely written in its sequence, and that evolution has left a record, across thousands of related sequences, of which positions change together. Today's programs, such as AlphaFold, which burst onto the scene in 2020, read exactly that record, and have predicted the rough shapes of more than two hundred million ${PROTEIN()}s. They don't get around biology; they read the notes evolution wrote.</p>
+<p><strong>Predicting protein shapes.</strong> Episode 5 said a protein's shape is almost entirely written in its sequence, and that evolution has left a record, across thousands of related sequences, of which positions change together. Today's programs, such as AlphaFold, which burst onto the scene in 2020, read exactly that record, and have predicted the rough shapes of more than two hundred million proteins. They don't get around biology; they read the notes evolution wrote.</p>
 <p><strong>Weight-loss drugs.</strong> After you eat, your gut releases a hormone that tells the pancreas and brain "food has arrived": a signal in episode 10's control loops. The body's own version is broken down in the blood within minutes. The new drugs change a few of its parts and hang an oily tail on it so it clings to a large protein in the blood (episode 2: water-fearing things stick together), and one injection lasts a week. The changes make it harder for the usual enzyme to break the drug down, and the kidneys have trouble filtering it out while it's attached to that big protein. The grip is loose enough for a little of the drug to keep slipping free. The altered molecule still fits the hormone's receptors, the proteins that pick up signals on the cell surface (episode 9). Long after the meal is over, the brain keeps hearing "food has arrived", so people feel less hungry, eat less and can lose weight over time.</p>
 <p>Next time you meet an unfamiliar biological term in the news, try asking it four questions:</p>
 <ol>
@@ -169,14 +163,14 @@ ${sim("placeit", "Nothing is scored: plenty of things fit on more than one episo
   sources: [
     "Moderna, Inc. (2020). Form 8-K exhibit 99.1, 16 March 2020. (Sequence settled on 13 January, first dose on 16 March)",
     "Röltgen K et al. (2022). Immune imprinting, breadth of variant recognition, and germinal center response in human SARS-CoV-2 infection and vaccination. <i>Cell</i> 185:1025–1040. (Traces of mRNA in lymph nodes)",
-    "Karikó K, Buckstein M, Ni H, Weissman D (2005). Suppression of RNA recognition by Toll-like receptors: the impact of nucleoside modification and the evolutionary origin of RNA. <i>Immunity</i> 23:165–175. (The swapped letter)",
+    "Karikó K, Buckstein M, Ni H, Weissman D (2005). Suppression of RNA recognition by Toll-like receptors: the impact of nucleoside modification and the evolutionary origin of RNA. <i>Immunity</i> 23:165–175. <a href=\"https://doi.org/10.1016/j.immuni.2005.06.008\">doi:10.1016/j.immuni.2005.06.008</a> (The swapped letter)",
     "Wrapp D et al. (2020). Cryo-EM structure of the 2019-nCoV spike in the prefusion conformation. <i>Science</i> 367:1260–1263. (The two prolines that lock the shape)",
     "Mojica FJM, García-Martínez J, Soria E (2005). Intervening sequences of regularly spaced prokaryotic repeats derive from foreign genetic elements. <i>Journal of Molecular Evolution</i> 60:174–182.",
     "Barrangou R et al. (2007). CRISPR provides acquired resistance against viruses in prokaryotes. <i>Science</i> 315:1709–1712. (The yoghurt cultures)",
-    "Jinek M, Chylinski K, Fonfara I, Hauer M, Doudna JA, Charpentier E (2012). A programmable dual-RNA-guided DNA endonuclease in adaptive bacterial immunity. <i>Science</i> 337:816–821.",
+    "Jinek M, Chylinski K, Fonfara I, Hauer M, Doudna JA, Charpentier E (2012). A programmable dual-RNA-guided DNA endonuclease in adaptive bacterial immunity. <i>Science</i> 337:816–821. <a href=\"https://doi.org/10.1126/science.1225829\">doi:10.1126/science.1225829</a>",
     "Jones DL et al. (2017). Kinetics of dCas9 target search in Escherichia coli. <i>Science</i> 357:1420–1424. (Hours to find a target)",
     "Frangoul H et al. (2021). CRISPR-Cas9 gene editing for sickle cell disease and β-thalassemia. <i>New England Journal of Medicine</i> 384:252–260. (Switching fetal haemoglobin back on)",
-    "Baym M et al. (2016). Spatiotemporal microbial evolution on antibiotic landscapes. <i>Science</i> 353:1147–1151. (The giant dish)",
+    "Baym M et al. (2016). Spatiotemporal microbial evolution on antibiotic landscapes. <i>Science</i> 353:1147–1151. <a href=\"https://doi.org/10.1126/science.aag0822\">doi:10.1126/science.aag0822</a> (The giant dish)",
     "Hammer SM et al. (1997). A controlled trial of two nucleoside analogues plus indinavir in persons with HIV infection. <i>New England Journal of Medicine</i> 337:725–733. (Three drugs at once)",
     "Varadi M et al. (2024). AlphaFold Protein Structure Database in 2024. <i>Nucleic Acids Research</i> 52:D368–D375. (Over two hundred million predicted structures)",
     "Lau J et al. (2015). Discovery of the once-weekly glucagon-like peptide-1 (GLP-1) analogue semaglutide. <i>Journal of Medicinal Chemistry</i> 58:7370–7380. (An oily tail, one shot a week)",

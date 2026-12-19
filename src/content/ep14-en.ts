@@ -1,12 +1,8 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, sim, story, t } = markup("en");
+const { bet, sim, story, paper } = markup("en");
 
-const PROTEIN = () => t("protein", "A chain of amino acids folded into a little machine. Its shape has a great deal to do with what it can do. Episode 5.");
-const ENZYME = () => t("enzyme", "A molecule that speeds up a chemical reaction and can do the job over and over. Most are proteins.");
-const GUIDE = () => t("guide RNA", "Its address pairs with matching DNA letters to guide an editing tool. Episode 13.");
-const CHLOROPLAST = () => t("chloroplast", "The part of a plant cell that puts sunlight to work making sugar. One of the ancient lodgers of episode 7.");
 
 export const ep14En: Episode = {
   number: 14,
@@ -18,7 +14,7 @@ export const ep14En: Episode = {
     title: "A medicine made for one child",
     html: `
 <p>Where does the thread go from here? We left that question open in episode 13. Part of the answer is in a baby's medical notes.</p>
-<p>His family call him KJ. Soon after birth his blood ammonia rose to dangerous levels. Every feed brings ${PROTEIN()}. Breaking it down leaves waste nitrogen, including ammonia. One of the machines for dealing with it had a spelling mistake in its recipe.</p>
+<p>His family call him KJ. Soon after birth his blood ammonia rose to dangerous levels. Every feed brings protein. Breaking it down leaves waste nitrogen, including ammonia. One of the machines for dealing with it had a spelling mistake in its recipe.</p>
 <p>Doctors set out to make a medicine to correct that one letter of his DNA. The race began at diagnosis.</p>
 ${bet(
   "first-dose",
@@ -28,7 +24,7 @@ ${bet(
     { label: "About seven months", reply: "You called it." },
     { label: "It wasn't ready in time", reply: "That was the terrible worry. His illness wouldn't wait." },
   ],
-  `<p>About seven months. In the first weeks of follow-up he could tolerate more protein in his diet and get by with less medicine to help clear the waste nitrogen. The report can't tell us about the decades ahead.</p>
+  `<p>About seven months. In the first weeks of follow-up he could tolerate more protein in his diet and get by with less medicine to help clear the waste nitrogen. ${paper("The report", "10.1056/NEJMoa2504747", "Musunuru et al., NEJM 2025")} can't tell us about the decades ahead.</p>
 <p>Reading the paper, I kept picturing two calendars. Tear a page off the one in the lab and you're a day closer to having a medicine. Tear a page off the one in the hospital and the child has to get through another day with a broken machine.</p>`,
 )}
 <p>A year after that first dose KJ was walking and talking. No cure, said his doctor, but even with a cold his ammonia was easier to control. Why mention the cold? A sick child who eats very little may start breaking down his own proteins, making more ammonia in the process.</p>
@@ -59,7 +55,7 @@ ${bet(
     { label: "About 20,000", reply: "The machine never sleeps. But copying, building a protein and doing the job all take time." },
     { label: "About 200", reply: "You called it." },
   ],
-  `<p>Two hundred. Proteins can't have baby proteins. Viruses that multiply inside bacteria carried the recipes. Better recipes left more copies. Episode 1's contest ran all night.</p>`,
+  `<p>${paper("Two hundred", "10.1038/nature09929", "Esvelt et al., Nature 2011")}. Proteins can't have baby proteins. Viruses that multiply inside bacteria carried the recipes. Better recipes left more copies. Episode 1's contest ran all night.</p>`,
 )}
 <p>A round here lasts one generation of the virus, about an hour.</p>
 <p>Or change how we wait. Bright light hurts living cells. Occasional photos miss the action. AI can spot a mitochondrion about to divide and switch the microscope to rapid fire just in time.</p>
@@ -72,7 +68,7 @@ ${bet(
     {
       title: "The sea evolution never sailed",
       html: `
-<p>In episode 4 tobacco lit up thanks to a firefly. Give the firefly the night off. Ask a computer to invent an ${ENZYME()} that makes a particular chemical give off light as it reacts.</p>
+<p>In episode 4 tobacco lit up thanks to a firefly. Give the firefly the night off. Ask a computer to invent an enzyme that makes a particular chemical give off light as it reacts.</p>
 <p>A team reporting in 2023 tried over seven thousand designs in its first test. Three lit up. The team improved one and paired it with another lamp. The two lamps gave off light at different wavelengths, so an instrument could tell them apart even when both were shining. Each answered to a different signal in a cell. They could tell which messages had arrived by the light from a single sample.</p>
 <p>Allow twenty possible amino acids at each link of a protein a hundred letters long. That's twenty times twenty, until you've multiplied a hundred twenties together.</p>
 ${bet(
@@ -98,7 +94,7 @@ ${sim("fold-design", "Pick a shape. Design colours the beads by their taste for 
     {
       title: "A medicine for one spelling mistake",
       html: `
-<p>Unpack KJ's injection. Tiny parcels of fat carried two messages. Messenger RNA, from episode 13, told the cell how to make a pen. The ${GUIDE()} told the pen where to change a letter.</p>
+<p>Unpack KJ's injection. Tiny parcels of fat carried two messages. Messenger RNA, from episode 13, told the cell how to make a pen. The guide RNA told the pen where to change a letter.</p>
 ${bet(
   "address-length",
   "Another child has a mistake in a different gene. Suppose the same pen will work and we can use the same packaging. How long a stretch of the instructions do we need to rewrite to change the address?",
@@ -172,7 +168,7 @@ ${sim("rewind-valley", "Let the cell age. Try winding back a little, more or all
     {
       title: "Mending the old patches",
       html: `
-<p>Break open a roll. The carbon holding it together once floated over a wheat field. An ${ENZYME()} called Rubisco caught it inside the ${CHLOROPLAST()} of a wheat leaf.</p>
+<p>Break open a roll. The carbon holding it together once floated over a wheat field. An enzyme called Rubisco caught it inside the chloroplast of a wheat leaf.</p>
 <p>Start with a molecule holding five carbons. Catch carbon dioxide, add one carbon and split the six into threes. Sunlight pays for making sugar from some of the proceeds and reassembling the rest into fives.</p>
 ${bet(
   "rubisco-oxygen",
@@ -249,10 +245,10 @@ ${sim("strand", "From the first copy to you, reading this line.")}
   ],
   sources: [
     "Dawkins R (1986). <i>The Blind Watchmaker</i>. Longman. (The watchmaker)",
-    "Musunuru K et al. (2025). Patient-specific in vivo gene editing to treat a rare genetic disease. <i>NEJM</i> 392:2235–2243 & Supplementary Appendix. (KJ and his guide)",
+    "Musunuru K et al. (2025). Patient-specific in vivo gene editing to treat a rare genetic disease. <i>NEJM</i> 392:2235–2243 & Supplementary Appendix. <a href=\"https://doi.org/10.1056/NEJMoa2504747\">doi:10.1056/NEJMoa2504747</a> (KJ and his guide)",
     "Children’s Hospital of Philadelphia (2026). One-Year Anniversary of World’s First Personalized CRISPR Gene Therapy for Child with Rare Genetic Disease. (One year on)",
     "Prakosa A et al. (2018). Personalized virtual-heart technology for guiding the ablation of infarct-related ventricular tachycardia. <i>Nat Biomed Eng</i> 2:732–740. (Virtual hearts)",
-    "Esvelt KM et al. (2011). A system for the continuous directed evolution of biomolecules. <i>Nature</i> 472:499–503. (Eight days)",
+    "Esvelt KM et al. (2011). A system for the continuous directed evolution of biomolecules. <i>Nature</i> 472:499–503. <a href=\"https://doi.org/10.1038/nature09929\">doi:10.1038/nature09929</a> (Eight days)",
     "Mahecic D et al. (2022). Event-driven acquisition for content-enriched microscopy. <i>Nat Methods</i> 19:1262–1267. (The microscope)",
     "Yeh AH et al. (2023). De novo design of luciferases using deep learning. <i>Nature</i> 614:774–780. (New lights)",
     "Dryden DTF et al. (2008). How much of protein sequence space has been explored by life on Earth? <i>J R Soc Interface</i> 5:953–956. (Spellings)",

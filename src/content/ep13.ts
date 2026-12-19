@@ -1,14 +1,8 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, bridge, sim, story, t } = markup("zh");
+const { bet, bridge, sim, story, paper } = markup("zh");
 
-const MRNA = (w = "mRNA") => t(w, "信使 RNA：从 DNA 上抄下来的一份工作副本，核糖体照着它造蛋白质。用完就被拆掉。第四集。");
-const RIBOSOME = (w = "核糖体") => t(w, "照着 mRNA 一个三字词一个三字词地读、把氨基酸连成蛋白质的机器，核心是 RNA。第四集。");
-const SPIKE = (w = "刺突蛋白") => t(w, "新冠病毒表面那些像皇冠尖角一样的蛋白质，病毒靠它钻进细胞。");
-const GERMINAL = (w = "生发中心") => t(w, "淋巴结里的小“进化车间”：B 细胞在这里快速突变、比赛结合得紧不紧，留下最好的。第十一集。");
-const CAS9 = (w = "Cas9") => t(w, "细菌用来剪断病毒 DNA 的一种蛋白质。它带着一小段向导 RNA，照着向导去找、去剪。");
-const PROTEIN = (w = "蛋白质") => t(w, "一串氨基酸折成的三维机器，形状决定它干什么。第五集。");
 
 export const ep13: Episode = {
   number: 13,
@@ -29,10 +23,10 @@ ${bet(
     { label: "两年左右", reply: "过去的疫苗常常要十年。可这一次……" },
   ],
   `<p>两天左右。1 月 13 日，美国国立卫生研究院和 Moderna 的团队就定下了疫苗的序列。63 天以后，第一位志愿者打上了第一针。</p>
-<p>为什么能这么快？因为这种疫苗本身只是<strong>一段文字</strong>。它不需要在鸡蛋里养病毒，也不需要在工厂里造蛋白质：写下病毒一个${PROTEIN()}的“菜谱”，剩下的活，交给你自己的细胞。</p>`,
+<p>为什么能这么快？因为这种疫苗本身只是<strong>一段文字</strong>。它不需要在鸡蛋里养病毒，也不需要在工厂里造蛋白质：写下病毒一个蛋白质的“菜谱”，剩下的活，交给你自己的细胞。</p>`,
 )}
 <p>在这两天之前，科学家已经花了好多年研究别的冠状病毒，看中了病毒表面帮它钻进细胞的那根刺。三万个字母一到手，他们就知道先找哪一段了。</p>
-<p>这件事用到的每一样东西，你在前面十二集里都已经见过：一份会被读、也会被拆掉的副本，一层自己长出来的油膜，一个形状决定一切的${PROTEIN()}，一台在你淋巴结里跑的进化机器。</p>
+<p>这件事用到的每一样东西，你在前面十二集里都已经见过：一份会被读、也会被拆掉的副本，一层自己长出来的油膜，一个形状决定一切的蛋白质，一台在你淋巴结里跑的进化机器。</p>
 <p>这是最后一集。我们不再讲新的规矩，而是拿已经攒下的这几条，去读几件你在新闻里见过的事。你会发现，它们并不比一个细菌在汤里分裂更神秘。</p>`,
   },
 
@@ -40,8 +34,8 @@ ${bet(
     {
       title: "一条会过期的消息",
       html: `
-<p>先回到第四集。你的细胞要造一个${PROTEIN()}，并不直接去动 DNA，而是先抄一份工作副本，叫 ${MRNA()}；${RIBOSOME()}照着副本一个词一个词地读，把${PROTEIN()}拼出来。副本用不了多久就被拆掉，原件一直锁在细胞核里。</p>
-<p>mRNA 疫苗做的，就是往细胞里塞进几份这样的副本。副本上写的只有一样东西：新冠病毒表面的${SPIKE()}。</p>
+<p>先回到第四集。你的细胞要造一个蛋白质，并不直接去动 DNA，而是先抄一份工作副本，叫 mRNA；核糖体照着副本一个词一个词地读，把蛋白质拼出来。副本用不了多久就被拆掉，原件一直锁在细胞核里。</p>
+<p>mRNA 疫苗做的，就是往细胞里塞进几份这样的副本。副本上写的只有一样东西：新冠病毒表面的刺突蛋白。</p>
 ${bet(
   "lifetime",
   "打进去的 mRNA，在身体里能留多久？",
@@ -59,12 +53,12 @@ ${sim("mrna", "示意动画，时间压缩了。真实的一针里有大量这�
 <ul>
 <li><strong>先得送进去。</strong>mRNA 光着身子打进去，几分钟就被拆了，也穿不过细胞膜。所以它被包在一个个脂肪小泡里。细胞把小泡整个吞进去，裹在一个膜做的小袋里；袋里的 mRNA 只有一小部分能逃出来，到细胞质里被读，剩下的就在袋里被拆掉。这层皮，就是第二集那种一头亲水、一头亲油的分子自己排出来的。</li>
 <li><strong>不能吓到细胞。</strong>细胞看见外来的 RNA，会当成病毒入侵，拉响警报、把它毁掉（第十一集说过，分清自己和外人，是免疫的第一件事）。解决办法是把 mRNA 里的一个字母换成一个稍微改过的版本，细胞就不再大惊小怪。安静下来的是冲着 RNA 去的那声警报。核糖体照样把这个字母当成原来那个读，免疫系统要认的刺突蛋白也就照样造得出来。</li>
-<li><strong>得是对的形状。</strong>${SPIKE()}在钻进细胞的那一刻会剧烈变形。免疫系统要学的，是它变形以前的样子。这时候，抗体要是抢先扣住了刺突蛋白上用来抓住细胞的地方，病毒就很难钻进去了。研究者在序列里改了两个氨基酸，像在折叠的刀上加了一颗销子，把它锁在“变形前”的形状。第五集：形状就是功能。</li>
+<li><strong>得是对的形状。</strong>刺突蛋白在钻进细胞的那一刻会剧烈变形。免疫系统要学的，是它变形以前的样子。这时候，抗体要是抢先扣住了刺突蛋白上用来抓住细胞的地方，病毒就很难钻进去了。研究者在序列里改了两个氨基酸，像在折叠的刀上加了一颗销子，把它锁在“变形前”的形状。第五集：形状就是功能。</li>
 </ul>
-<p>剩下的事，交给第十一集的那台学习机：细胞把造出来的${SPIKE()}挂在表面，免疫细胞照着它认人，在${GERMINAL()}里一轮轮地突变和挑选，造出越来越贴合的抗体。真病毒来的时候，这场考试已经考过一遍了。</p>
+<p>剩下的事，交给第十一集的那台学习机：细胞把造出来的刺突蛋白挂在表面，免疫细胞照着它认人，在生发中心里一轮轮地突变和挑选，造出越来越贴合的抗体。真病毒来的时候，这场考试已经考过一遍了。</p>
 ${story(
   "那个换掉的字母",
-  `<p>匈牙利出生的生物化学家卡里科从 1990 年代起就想用 mRNA 治病，申请经费一次次被拒，1995 年还被所在的大学降了职。麻烦正是那声“警报”：打进去的 mRNA 会引起强烈的炎症。2005 年，她和免疫学家韦斯曼发现，把 RNA 里的一个字母换成细胞自己的 RNA 里本来就有的一种改装版，警报就不响了。十五年后，这个发现成了几十亿剂疫苗的基础；2023 年，两人获得诺贝尔奖。</p>`,
+  `<p>匈牙利出生的生物化学家卡里科从 1990 年代起就想用 mRNA 治病，申请经费一次次被拒，1995 年还被所在的大学降了职。麻烦正是那声“警报”：打进去的 mRNA 会引起强烈的炎症。2005 年，${paper("她和免疫学家韦斯曼发现", "10.1016/j.immuni.2005.06.008", "Karikó et al., Immunity 2005")}，把 RNA 里的一个字母换成细胞自己的 RNA 里本来就有的一种改装版，警报就不响了。十五年后，这个发现成了几十亿剂疫苗的基础；2023 年，两人获得诺贝尔奖。</p>`,
 )}`,
     },
     {
@@ -76,9 +70,9 @@ ${story(
   `<p>1990 年代初，西班牙微生物学家莫希卡在家乡附近的盐田里研究一种嗜盐的微生物，注意到它的 DNA 里有一串奇怪的重复：同一小段序列重复了几十遍，中间夹着一段段各不相同的“间隔”。十多年里，几乎没人关心。2005 年前后，他发现这些间隔和某些病毒的 DNA 一模一样。</p>
 <p>2007 年，一家做酸奶菌种的公司证实了这件事：让酸奶里的细菌遭遇病毒，活下来的细菌在那串重复里多出了一段新的间隔，正是从这种病毒身上抄来的。下次同样的病毒再来，它们就认得了。这是一份写在 DNA 里的“通缉名单”，还会遗传给后代。</p>`,
 )}
-<p>名单只是记忆，干活的是一把剪刀，比如 ${CAS9()}。它带着从名单里抄出来的一小段向导 RNA，在细胞里到处乱撞（第二集：细胞里的一切都靠乱撞来找）。每落到 DNA 上一处，它先看旁边有没有一个两个字母的小标签；有，才把 DNA 掰开，拿向导一个字母一个字母地去配（第四集：A 配 T，G 配 C）。配上了，就剪断。那细菌自己存的那份名单呢？名单里的字母虽然配得上，旁边却少了那个小标签，剪刀就放过了它。</p>
+<p>名单只是记忆，干活的是一把剪刀，比如 Cas9。它带着从名单里抄出来的一小段向导 RNA，在细胞里到处乱撞（第二集：细胞里的一切都靠乱撞来找）。每落到 DNA 上一处，它先看旁边有没有一个两个字母的小标签；有，才把 DNA 掰开，拿向导一个字母一个字母地去配（第四集：A 配 T，G 配 C）。配上了，就剪断。那细菌自己存的那份名单呢？名单里的字母虽然配得上，旁边却少了那个小标签，剪刀就放过了它。</p>
 ${sim("crispr", "示意动画。真实的向导要在几百万到几十亿个字母里找到唯一的目标；在细菌里，一个 Cas9 找到目标大约要几个小时。")}
-<p>2012 年，杜德纳和沙尔庞捷证明，只要换掉向导，这把剪刀就能去剪你指定的任何一段 DNA。细胞修补断口时常常出点小错，一个基因就此坏掉；要是同时给一份模板，细胞就照着模板修，等于改写了几个字母。2020 年，两人获得诺贝尔奖。</p>
+<p>2012 年，${paper("杜德纳和沙尔庞捷证明", "10.1126/science.1225829", "Jinek et al., Science 2012")}，只要换掉向导，这把剪刀就能去剪你指定的任何一段 DNA。细胞修补断口时常常出点小错，一个基因就此坏掉；要是同时给一份模板，细胞就照着模板修，等于改写了几个字母。2020 年，两人获得诺贝尔奖。</p>
 ${bet(
   "casgevy",
   "2023 年，第一种用 CRISPR 的疗法获批，治的是镰状细胞病（第五集：血红蛋白里一个氨基酸换错）。它改的是什么？",
@@ -101,7 +95,7 @@ ${bridge(
       title: "医院里的第一集",
       html: `
 <p>第一集说：会复制、会抄错、地方有限，就一定会有选择。它说的不只是四十亿年前。</p>
-<p>2016 年，哈佛的一个实验室做了一块六十厘米宽、一米二长的大培养皿，在上面铺了几道抗生素：最外面没有药，往里依次是能杀死普通细菌的剂量的 3 倍、30 倍、300 倍，正中间是 3000 倍。然后在两头放上大肠杆菌，拿摄像机拍。</p>
+<p>2016 年，${paper("哈佛的一个实验室", "10.1126/science.aag0822", "Baym et al., Science 2016")}做了一块六十厘米宽、一米二长的大培养皿，在上面铺了几道抗生素：最外面没有药，往里依次是能杀死普通细菌的剂量的 3 倍、30 倍、300 倍，正中间是 3000 倍。然后在两头放上大肠杆菌，拿摄像机拍。</p>
 ${bet(
   "megaplate",
   "细菌要一路长到正中间那道 3000 倍的药里去。大概要多久？",
@@ -120,7 +114,7 @@ ${sim("megaplate", "按 Baym 等人 2016 年的实验画的示意模型。颜色
       title: "自己读新闻",
       html: `
 <p>再快速看两件事。</p>
-<p><strong>预测蛋白质的形状。</strong>第五集说，一个${PROTEIN()}的形状几乎全写在它的序列里，而进化在几千个亲戚序列里留下了“哪两处一起变”的记录。今天的程序，比如 2020 年一鸣惊人的 AlphaFold，读的就是这份记录，已经预测出了两亿多个${PROTEIN()}的大致形状。它没有绕开生物学，它读的正是进化写下的笔记。</p>
+<p><strong>预测蛋白质的形状。</strong>第五集说，一个蛋白质的形状几乎全写在它的序列里，而进化在几千个亲戚序列里留下了“哪两处一起变”的记录。今天的程序，比如 2020 年一鸣惊人的 AlphaFold，读的就是这份记录，已经预测出了两亿多个蛋白质的大致形状。它没有绕开生物学，它读的正是进化写下的笔记。</p>
 <p><strong>减重药。</strong>你吃完饭，肠道会放出一种激素，告诉胰腺和大脑“吃的到了”：这是第十集的控制回路里的一个信号。身体自己放的这种信号，在血里几分钟就被拆掉；新药改了它的几处，还挂上一条油性的尾巴，让它贴在血液里的大蛋白上（第二集：怕水的东西会往一起凑），一针能管一个星期。原来拆它的酶碰上改过的地方，不容易下手，肾脏也很难把贴在大蛋白上的药滤出去。药跟大蛋白又没粘死，时不时就有一点脱开来。改过的分子照样能扣住这种激素的受体（第九集讲过，受体是细胞表面接信号的蛋白质）。饭早吃完了，大脑还一再听到“吃的到了”，人就不那么饿，吃得少了，体重也就能慢慢降下来。</p>
 <p>下次你在新闻里遇到一个陌生的生物学名词，可以先问它四个问题：</p>
 <ol>
@@ -169,14 +163,14 @@ ${sim("placeit", "没有对错分：很多东西挂在两集上都说得通。")
   sources: [
     "Moderna, Inc. (2020). Form 8-K exhibit 99.1, 16 March 2020.（1 月 13 日定下序列，3 月 16 日第一针）",
     "Röltgen K et al. (2022). Immune imprinting, breadth of variant recognition, and germinal center response in human SARS-CoV-2 infection and vaccination. <i>Cell</i> 185:1025–1040.（淋巴结里的 mRNA 痕迹）",
-    "Karikó K, Buckstein M, Ni H, Weissman D (2005). Suppression of RNA recognition by Toll-like receptors: the impact of nucleoside modification and the evolutionary origin of RNA. <i>Immunity</i> 23:165–175.（换掉的那个字母）",
+    "Karikó K, Buckstein M, Ni H, Weissman D (2005). Suppression of RNA recognition by Toll-like receptors: the impact of nucleoside modification and the evolutionary origin of RNA. <i>Immunity</i> 23:165–175. <a href=\"https://doi.org/10.1016/j.immuni.2005.06.008\">doi:10.1016/j.immuni.2005.06.008</a>（换掉的那个字母）",
     "Wrapp D et al. (2020). Cryo-EM structure of the 2019-nCoV spike in the prefusion conformation. <i>Science</i> 367:1260–1263.（锁住变形前形状的两个脯氨酸）",
     "Mojica FJM, García-Martínez J, Soria E (2005). Intervening sequences of regularly spaced prokaryotic repeats derive from foreign genetic elements. <i>Journal of Molecular Evolution</i> 60:174–182.",
     "Barrangou R et al. (2007). CRISPR provides acquired resistance against viruses in prokaryotes. <i>Science</i> 315:1709–1712.（酸奶菌种）",
-    "Jinek M, Chylinski K, Fonfara I, Hauer M, Doudna JA, Charpentier E (2012). A programmable dual-RNA-guided DNA endonuclease in adaptive bacterial immunity. <i>Science</i> 337:816–821.",
+    "Jinek M, Chylinski K, Fonfara I, Hauer M, Doudna JA, Charpentier E (2012). A programmable dual-RNA-guided DNA endonuclease in adaptive bacterial immunity. <i>Science</i> 337:816–821. <a href=\"https://doi.org/10.1126/science.1225829\">doi:10.1126/science.1225829</a>",
     "Jones DL et al. (2017). Kinetics of dCas9 target search in Escherichia coli. <i>Science</i> 357:1420–1424.（找目标要几个小时）",
     "Frangoul H et al. (2021). CRISPR-Cas9 gene editing for sickle cell disease and β-thalassemia. <i>New England Journal of Medicine</i> 384:252–260.（打开胎儿型血红蛋白的开关）",
-    "Baym M et al. (2016). Spatiotemporal microbial evolution on antibiotic landscapes. <i>Science</i> 353:1147–1151.（大培养皿）",
+    "Baym M et al. (2016). Spatiotemporal microbial evolution on antibiotic landscapes. <i>Science</i> 353:1147–1151. <a href=\"https://doi.org/10.1126/science.aag0822\">doi:10.1126/science.aag0822</a>（大培养皿）",
     "Hammer SM et al. (1997). A controlled trial of two nucleoside analogues plus indinavir in persons with HIV infection. <i>New England Journal of Medicine</i> 337:725–733.（三药联用）",
     "Varadi M et al. (2024). AlphaFold Protein Structure Database in 2024. <i>Nucleic Acids Research</i> 52:D368–D375.（两亿多个预测结构）",
     "Lau J et al. (2015). Discovery of the once-weekly glucagon-like peptide-1 (GLP-1) analogue semaglutide. <i>Journal of Medicinal Chemistry</i> 58:7370–7380.（挂上油性尾巴，一周一针）",
