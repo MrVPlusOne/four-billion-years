@@ -5,7 +5,7 @@ const { bet, sim, story, t } = markup("en");
 
 const PROTEIN = () => t("protein", "A chain of amino acids folded into a little machine. Its shape has a great deal to do with what it can do. Episode 5.");
 const ENZYME = () => t("enzyme", "A molecule that speeds up a chemical reaction and can do the job over and over. Most are proteins.");
-const GUIDE = () => t("guide RNA", "It carries a short address that can pair up with matching letters in DNA and lead an editing tool there. Episode 13.");
+const GUIDE = () => t("guide RNA", "Its address pairs with matching DNA letters to guide an editing tool. Episode 13.");
 const CHLOROPLAST = () => t("chloroplast", "The part of a plant cell that puts sunlight to work making sugar. One of the ancient lodgers of episode 7.");
 
 export const ep14En: Episode = {
@@ -46,8 +46,8 @@ ${bet(
 <p>It's a model built from scans, old scars and all. A computer works out how electrical signals spread. In a 2018 study doctors used virtual hearts to help choose where to treat five patients.</p>
 <p>Why burn anything? Like a nerve in episode 11, each stretch of heart muscle needs a rest after carrying a signal. A wave sweeps through, the muscle contracts and the wave can't double back. The ground behind it is still resting.</p>
 <p>An old scar can't conduct. A signal going round it one way can take just long enough for the start to be ready again. Round and round, beat after beat, too fast for the heart to fill.</p>
-<p>A burn blocks the signal. Try to break the loop and still let a normal beat through.</p>
-${sim("spare-heart", "Try A or B. You can undo it. Now try another reading of the blurry edge of the scar. A fictional heart.")}
+<p>A burn blocks the signal. Break the loop but let a normal beat through. Mind the blurry edge of the scar. A sliver of living muscle there could carry the signal along a second path.</p>
+${sim("spare-heart", "Try A or B, undo, then try another reading of the same scan. A fictional heart.")}
 <p>Two hearts, with and without that extra passage, could beat alike until you block the first route. <strong>A rehearsal of tomorrow tells you where to look more closely today.</strong></p>
 <p>I'd ask a virtual cell a similar question. Two medicines seem to bring cancer cells to a standstill. A month later one dish is full again. When could we first have caught a few quietly dividing? Let AI place its bet, then check under a microscope. If it loses, we have a clue to what the model missed.</p>
 <p>A hundred dishes can share one night. If each question needs the previous answer, ten nights are ten nights, however fast AI thinks. Can we shorten each round?</p>
@@ -62,7 +62,7 @@ ${bet(
   `<p>Two hundred. Proteins can't have baby proteins. Viruses that multiply inside bacteria carried the recipes. Better recipes left more copies. Episode 1's contest ran all night.</p>`,
 )}
 <p>Or change how we wait. Bright light hurts living cells. Occasional photos miss the action. AI can spot a mitochondrion about to divide and switch the microscope to rapid fire just in time.</p>
-<p>One such invention could settle a thousand arguments about what moved first. Every lab could use it.</p>
+<p>Where does the mitochondrion pinch in first? Now we can watch. Every lab with the new camera benefits.</p>
 <p><em>Now for a flight of fancy.</em> A wound heals beautifully at both ends but scars badly in the middle. A doctor leaves the puzzle with the lab overnight.</p>
 <p>Some AIs sift through decades of photographs. Others let a hundred thousand wounds heal in a computer. Two rival camps jointly invent a probe to settle what happened in the few minutes they disagree about.</p>
 <p>By breakfast the lab has six seconds of film shot on a scrap of artificial skin. She knew someone who spent a whole PhD trying to see those six seconds.</p>
@@ -79,11 +79,11 @@ ${bet(
   "What fraction of these spellings has life on Earth tried in four billion years, at a generous estimate?",
   [
     { label: "Less than one atom's share of all the atoms in the observable universe", reply: "You called it." },
-    { label: "One in a million", reply: "It would be quite a job to find one book in a million. Wait till you see the size of this library." },
+    { label: "One book's share of a million-volume library", reply: "One book in a million would be hard to find. This library is far bigger." },
     { label: "Most of them", reply: "Think how many bacteria there are just today. Can even they keep up with those hundred twenties?" },
   ],
   `<p>Less than one atom's share. There are about 10<sup>130</sup> spellings, a 1 followed by 130 zeroes. One lavish estimate gives life 4 × 10<sup>43</sup> tries, even counting chains of other lengths. The observable universe has roughly 10<sup>80</sup> atoms.</p>
-<p>Deal out all the spellings equally among the atoms. Spread the ones life has tried as widely as possible. Only about one atom in three million gets even one.</p>`,
+<p>Share all the spellings equally among the atoms. Each gets about 10<sup>50</sup>. Gather every spelling life has tried and you'd fill roughly one three-millionth of a single atom's pile.</p>`,
 )}
 <p>How much treasure is in that sea? Many chains won't fold stably. Many fold almost alike. Luckily for us, different spellings obey common rules.</p>
 <p>In episode 5 oily beads hid from water. Which could meet to form a pocket? Which water-loving beads could face out? AlphaFold predicted shapes from letters. Draw a pocket that fits your molecule and ask AI to guess the letters instead.</p>
@@ -110,7 +110,7 @@ ${bet(
 ${sim("address-swap", "Pick another child. Follow the new address. What does the pen change? The excerpts are invented.")}`,
 )}
 <p>Sometimes you need a different pen too. Every new address needs checks for lookalikes and stray edits nearby. But much of the work of making, packing and inspecting each batch can be shared.</p>
-<p>In 2026 a US trial opened to children with changes in any of seven genes, provided the same kind of pen could help. How many children to begin with? Five. More genes than children.</p>
+<p>In 2026 a US trial opened to children with changes in any of seven genes, provided the same kind of pen could help. The plan in the trial summary? Five children. More genes than children.</p>
 <p>There's another address. Before the guide sees DNA, the parcel must get from the blood into the right cells.</p>
 ${bet(
   "parcel-destination",
@@ -124,7 +124,6 @@ ${bet(
 )}
 <p>In the brain even the seams between cells lining the vessels are sealed. <strong>We can find a line among billions of letters. The hardest trip may be across a vessel wall.</strong></p>
 <p>Some medicines can walk. A cancer cell can share a molecular badge with healthy cells. In mice, researchers gave patrolling immune cells a two-part test. Seeing badge A switches on production of the tool for recognising B. Both badges must be close. Even a neighbour wearing B could be at risk.</p>
-<p>I'd ask AI to look for different mistakes that spoil the same bend in a folded protein. The first child's team may have done half the work for the second.</p>
 <p><em>Imagine a future maternity ward.</em> “Your daughter's the first case in the world.” Her mother sits bolt upright. The doctor ticks the nearest collection point on the discharge slip. “Next Tuesday. Bring a cool bag.”</p>
 <p>Sometimes the cells that should take delivery are already gone.</p>`,
     },
@@ -156,7 +155,7 @@ ${bet(
   ],
   `<p>Generally healthy for their age. Blood pressure and sugar handling looked good. X-rays showed some joint wear. The lambs hadn't inherited all the years on the donor's clock.</p>`,
 )}
-<p>Food and oxygen pay for repairs. Heat escapes. Episode 12 showed why selection often gives little weight to repairs late in life. They do little for the number of descendants we leave. <strong>Physics sets no expiry date. You and natural selection can disagree about which years deserve the upkeep.</strong></p>
+<p>In episode 3 the body took in food and oxygen, shed heat and spent energy replacing worn parts. Late repairs often do little for the number of descendants we leave, so selection gives them little weight (episode 12). <strong>Physics sets no expiry date. You and natural selection can disagree about which years deserve the upkeep.</strong></p>
 <p>Remember the ball in episode 6? Each valley holds a set of gene switches steady, giving us a nerve cell, say, or a connective tissue cell. Shinya Yamanaka's team reset a few master switches and sent some cells back to the fork.</p>
 <p>Perhaps part of ageing is like silt filling a valley. The ball drifts, switches stray. Could we clear out the silt and keep a nerve cell in the eye doing its job? Back at the fork it could lose that identity. In mice, rewinding cells in dividing tissues has even caused tumours.</p>
 ${sim("rewind-valley", "Let the cell age. Try winding back a little, more or all the way. We can get it just right in this game. What about in people?")}
@@ -182,13 +181,13 @@ ${bet(
   ],
   `<p>About once in four or five. Oxygen brings no carbon. The five split into a useful three and an awkward scrap of two. A shame to waste it.</p>
 <p>Save up two scraps. Out of the chloroplast, through a compartment called a peroxisome and on to a mitochondrion. Three carbons return in a useful piece. One escapes as carbon dioxide. This costly trip is photorespiration.</p>
-<p>A shortcut in tobacco releases carbon dioxide inside the chloroplast, right beside a crowd of Rubisco molecules ready to catch it again.</p>
+<p>A shortcut in tobacco releases carbon dioxide inside the chloroplast, where nearby Rubisco molecules have a chance to catch it again.</p>
 ${sim("leaf-detour", "Follow the two spare carbons. Take the shortcut. Who can catch the escaping carbon dioxide?")}`,
 )}
 <p>Rubisco's ancestors probably knew a world with little oxygen. When that changed, some plants evolved extra carbon dioxide supplies for the enzyme. The patched-up city of episode 1 extends into a wheat field.</p>
 <p>In field trials reported in 2019 some tobacco taking the shortcut gained dry weight. In wheat I'd wait for harvest. A farmer knows the difference between extra straw and extra grain.</p>
 <p>A tall stalk wins more sunlight. But if every stalk spends energy on height? <strong>Beating your neighbour and getting more loaves per acre are different problems.</strong> Ask AI to work for the whole field, shifting shadows and all. Let droughts and wet summers judge.</p>
-<p><em>Picture a distant spring.</em> The village votes to retire half its farmland. This bank can feed both now. Across the river, water can pick its own course. You grew up knowing Heron Bay only as a name. Now there are herons.</p>
+<p><em>Imagine a spring far in the future.</em> The village votes to retire half its farmland. This bank can feed both now. Across the river, water can pick its own course. You grew up knowing Heron Bay only as a name. Now there are herons.</p>
 <p>How many springs has Earth got left?</p>`,
     },
   ],
@@ -196,7 +195,7 @@ ${sim("leaf-detour", "Follow the two spare carbons. Take the shortcut. Who can c
   ending: {
     title: "Another four billion years",
     html: `
-<p>Put both calendars away. Take the ruler from episode 1 and measure four billion years ahead.</p>
+<p>Put both calendars away. Take a ruler long enough to span the last thirteen episodes and measure four billion years ahead.</p>
 ${bet(
   "green-earth",
   "Leave people out of it. As the Sun and Earth change on their own, roughly how much longer do current models give green plants on land?",
@@ -208,7 +207,7 @@ ${bet(
   `<p>On the order of a billion years. Some estimates stretch to 1.6 or even 1.9 billion. Either way there's a long stretch of ruler left bare.</p>
 <p>As the Sun turns hydrogen into helium, its core contracts and heats up. The Sun brightens. On a warmer Earth, rain reacting with rocks can remove more carbon dioxide, locking carbon in seabed rocks. That cools the planet but robs the wheat.</p>
 <p>In some models leaves run short of carbon dioxide first. In others they overheat first.</p>
-${sim("deeptime", "Follow the brightening Sun. The span for land plants is estimated. The branch leaving Earth is imaginary.")}`,
+${sim("deeptime", "Come forward four billion years to today, then follow the brightening Sun. The time left for land plants is an estimate. The branch leaving Earth is imaginary.")}`,
 )}
 <p>How odd. Some descendants of a thing that copied itself in a soup can now work out how bright the Sun will be a billion years from now.</p>
 <p>Suppose we wanted to find the family another home. Would a packet of seeds do?</p>
@@ -220,7 +219,7 @@ ${story(
 <p>Give AI the doctor's problem again. Two forests look equally green. Only one loses carbon to the walls. Try a few centuries in a computer. Where should we measure today? Build a real one and see it through the winter.</p>
 <p>Let sunlight in and heat out. Water enters roots, passes through leaves into the air, condenses on the cool dome and rains back down. How many such loops would we need to keep it raining for a thousand years?</p>
 <p><em>From here on it's all science fiction.</em></p>
-<p>You're two hundred. When you left Earth you brought along your discharge slip. A newborn with a disease nobody had seen before. On the back, “Collect medicine next Tuesday.”</p>
+<p>You're two hundred. You were born with a disease nobody had seen before. When you left Earth you took your discharge slip along. On the back, “Collect medicine next Tuesday.”</p>
 <p>You're in the music room in the garden, showing a little girl an old trick. Close your left eye, keep your right eye on the cross and lean in slowly. Her nose nearly touches the screen. She laughs. The red dot's gone.</p>
 <p>You have a go too. Good. After all the repairs your eyes have had, you've still got your blind spot. The optic nerve has to get out somewhere.</p>
 <p>She has a birthday present for you. Two bars in, you recognise the piece you learnt at sixty.</p>
@@ -234,11 +233,11 @@ ${sim("strand", "From the first copy to you, reading this line.")}
 
   keep: "For four billion years, what reached tomorrow depended on who left descendants. Now some of those descendants can get together and choose what to carry forward.",
   caveats: [
-    { kind: "hypothesis", text: "Superhuman AI scientists, the overnight film, moving bridge, Tuesday pickup, rejuvenation, village vote, space garden and birthday are imagined. The birthday guest is fictional." },
-    { kind: "mainstream", text: "The medicine targeted one of KJ's two different CPS1 mistakes. Seven weeks in the paper and a year in the hospital update cannot establish lasting benefit. The seven genes concern a separate trial." },
+    { kind: "hypothesis", text: "Superhuman AI scientists, the overnight film, moving bridge, Tuesday pickup, rejuvenation, village vote, space garden and birthday are imagined. The two-hundred-year-old is not KJ." },
+    { kind: "mainstream", text: "The medicine targeted one of KJ's two different CPS1 mistakes. Seven weeks in the paper and a year in the hospital update cannot establish lasting benefit. The seven-gene trial summary says five children. The registry enrolment field estimates seven." },
     { kind: "simplified", text: "The heart models electrical re-entry. The five-person study tested feasibility. The eight-day result concerns one experiment in continuous directed evolution." },
     { kind: "estimate", text: "Allow every bacterial gene a new spelling each year. Distinct functions may be far fewer. Atoms are approximated by counting protons and neutrons." },
-    { kind: "simplified", text: "The chain uses few rules. The guide omits recognition constraints and stray edits. Some letters of a new address may stay the same." },
+    { kind: "simplified", text: "The chain uses few rules. The address figure omits recognition constraints and stray edits. Some letters of a new address may stay the same." },
     { kind: "mainstream", text: "Two of 14 islet recipients died. Counts alone can't establish why. The 13 clones were assessed against younger sheep and published ranges." },
     { kind: "hypothesis", text: "The silt is a conjecture, the perfect rewind imaginary. Mouse eyesight and whale DNA repair don't establish human rejuvenation." },
     { kind: "debated", text: "Oxygen's share of all catches varies with heat and carbon dioxide. Rubisco's limits are debated. The simplified detour shows the main carbon routes." },
