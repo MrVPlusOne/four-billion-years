@@ -36,7 +36,7 @@ ${bet(
   ],
   `<p>Somewhere between a hundred billion and a trillion times.</p>`,
 )}
-<p>This is the most important change of picture in this episode. Textbooks often draw a cell like a quiet factory: tidy workshops, with parts moving along conveyor belts. A real cell is nothing like that. It is packed with molecules: about a quarter to a third of the space is taken up by big molecules like ${PROTEIN()}s, and every one of them is being knocked about, shaking, spinning and jumping like mad. At this scale there is almost no momentum: if a swimming bacterium stops paddling, it comes to a halt before it has coasted even the width of an atom.</p>
+<p>This is the most important change of picture in this episode. Textbooks often draw a cell like a quiet factory: tidy workshops, with parts moving along conveyor belts. A real cell is nothing like that. It is packed with molecules: about a quarter to a third of the space is taken up by big molecules like ${PROTEIN()}s, and every one of them is being knocked about, shaking, spinning and jumping like mad. At this scale there is almost no momentum: if a swimming bacterium stops paddling, it comes to a halt before it has coasted even the width of an atom. Shrink the swimmer but keep its speed the same. Its mass falls much faster than the drag on it, so the water can stop it almost at once.</p>
 <p>So almost everything in a cell happens in two steps: random collisions bring molecules together, and once they meet, either they fit or they don't.</p>
 <p>This episode is about the rules of this boiling soup. You'll see that the same random battering is the cell's best delivery service and also sets an upper limit on the size of living things. And it can build a skin all by itself, with no design at all: exactly what the soup at the end of the last episode was missing.</p>`,
   },
@@ -47,8 +47,8 @@ ${bet(
       html: `
 <p>First, let's see how random battering delivers things. Below, four hundred molecules are released from the centre, each one knocked about at random. For comparison, the orange dot marches in a straight line at a steady speed.</p>
 ${sim("diffusion", "Dashed circle: the distance a wandering molecule typically reaches.", { mode: "walk" })}
-<p>At first the wandering molecules spread quite quickly, keeping pace with the marcher. But soon they seem to run out of steam. The marcher's distance grows in proportion to time; the wanderers' typical distance only grows with the <em>square root</em> of time. Turned around: <strong>the time a random walk takes grows with the square of the distance.</strong> Ten times further takes a hundred times longer.</p>
-<p>That is the rule of ${DIFFUSION()}. It isn't about any particular molecule; it applies to anything being knocked about at random.</p>
+<p>At first the wandering molecules spread quite quickly, keeping pace with the marcher. But soon they seem to run out of steam. They’re still taking steps just as fast. But a step back undoes a step forward, and only the part that doesn’t cancel out gets them anywhere. The marcher's distance grows in proportion to time; the wanderers' typical distance only grows with the <em>square root</em> of time. Turned around: <strong>the time a random walk takes grows with the square of the distance.</strong> Ten times further takes a hundred times longer.</p>
+<p>That is the rule of ${DIFFUSION()}. It isn't about any particular molecule; it applies to anything being knocked about at random. Any one molecule is equally likely to go either way. But more start on the crowded side, so on balance more cross from there.</p>
 ${bet(
   "meter",
   "How long would it take an oxygen molecule in water to wander 1 metre? (For reference: crossing a bacterium takes less than a millisecond.)",
@@ -67,6 +67,7 @@ ${sim("diffusion", "Each small tick multiplies distance by ten. The time estimat
 <li>Over 1 millimetre, oxygen takes a minute or two.</li>
 <li>Over 1 metre, oxygen takes several years, and a ${PROTEIN()} several hundred.</li>
 </ul>
+<p>A protein is much bigger than an oxygen molecule, so it feels more drag. In a crowded cell it also has to dodge other big molecules.</p>
 <p>Some of your nerve cells reach all the way from your spinal cord to your toes, about a metre. A ${PROTEIN()} made in the cell body would take centuries to wander down to the toe. So nerve cells are laid with tracks, and motor ${PROTEIN()}s carry cargo along them step by step, covering tens to hundreds of millimetres a day. This is one of the few real conveyor belts in a cell, and it only appears where ${DIFFUSION()} really can't cope.</p>
 <p>Watch the motor’s front foot. Before each step it waits for a molecule of ${ATP()}, the cell’s energy currency, to bump into it and power the step.</p>
 ${sim("motor", "A schematic animation, slowed down a lot. The motor has two feet and steps forward with them in turn, the way you walk. The two lanes at the bottom show how far the same cargo gets from the start when a motor pulls it, and when it is left to wander.")}
@@ -120,7 +121,7 @@ ${bet(
 </ul>
 ${story(
   "Membranes from the sky",
-  `<p>In 1969 a meteorite fell near the town of Murchison in Australia, and scientists found all kinds of organic molecules inside it. In 1985 the American biochemist David Deamer extracted some soap-like molecules from it and put them in water, and they formed membrane-like bubbles all by themselves. Later, Jack Szostak's lab found that bubbles made of fatty acids can "eat" fatty acid molecules from around them and grow, and once they have stretched into long thin shapes, a gentle stir splits them into several smaller bubbles.</p>
+  `<p>In 1969 a meteorite fell near the town of Murchison in Australia, and scientists found all kinds of organic molecules inside it. In 1985 the American biochemist David Deamer extracted some soap-like molecules from it and put them in water, and they formed membrane-like bubbles all by themselves. Later, Jack Szostak's lab found that bubbles made of fatty acids can "eat" fatty acid molecules from around them and grow, and once they have stretched into long thin shapes, a gentle stir splits them into several smaller bubbles. The skin grows faster than the volume it encloses, leaving enough spare skin to stretch into a long tube. Where the tube pinches in, the two sides can each seal up.</p>
 <p>These experiments show that the materials for a ${MEMBRANE()} aren't hard to come by, and that ${MEMBRANE()}s can grow and divide without any biological machinery. Whether the first cells really came about this way is still a hypothesis.</p>`,
 )}`,
     },
@@ -146,7 +147,7 @@ ${bet(
 ${story(
   "An experiment that really did this",
   `<p>In 2016, a team of Japanese and Hungarian researchers ran exactly this experiment with tiny water-in-oil droplets. In open solution, useful ${t("RNA", "Ribonucleic acid, a close cousin of DNA. Some RNA molecules can speed up reactions by themselves.")} was quickly wiped out by short, parasitic RNA. But when they repeatedly packed the RNA into droplets, picked out the droplets that were still active and mixed them back together, the useful RNA survived for good.</p>
-<p>Earlier, in 2004, Szostak's lab also found that bubbles containing RNA "steal" membrane material from empty bubbles nearby and grow. That means the more replicators a bubble holds, the faster it grows: for the first time, the interests of genes and their skin were tied together.</p>
+<p>Earlier, in 2004, Szostak's lab also found that bubbles containing RNA "steal" membrane material from empty bubbles nearby and grow. The RNA and the tiny charged particles around it draw water into the bubble, stretching the skin tight. Fatty acids move between bubbles, and joining a taut skin eases its tension, so more come than go. That means the more replicators a bubble holds, the faster it grows: for the first time, the interests of genes and their skin were tied together.</p>
 <p>Whether the earliest life crossed this step in this way is still a hypothesis.</p>`,
 )}
 <p>This pattern runs through the whole course. Every time a new level appears, whether cells, many-celled bodies or ant colonies, it has to solve the same problem: get the members of the level below to cooperate instead of free riding. And once it has solved it, new traitors spring up inside. Later on you'll see that cancer cells are the free riders of the body.</p>`,
@@ -157,8 +158,8 @@ ${story(
     title: "A wall that is also a battery",
     html: `
 <p>Once there is a skin, there is an inside and an outside. That brings a new problem, and a new opportunity.</p>
-<p>The problem: whatever is inside the bubble needs to eat and drink. Raw materials have to come in and waste has to go out, but the ${MEMBRANE()} won't let most things through. So real cell ${MEMBRANE()}s are studded with all kinds of gates and pumps, all of them ${PROTEIN()}s, that let things in and out selectively.</p>
-<p>The opportunity: the two sides of a wall can be different. If there is more of something on one side than the other, that difference itself stores energy, like water held behind a dam.</p>
+<p>The problem: whatever is inside the bubble needs to eat and drink. Raw materials have to come in and waste has to go out, but the ${MEMBRANE()} won't let most things through. A water molecule is slightly positive at one end and slightly negative at the other. A charged particle attracts a whole crowd of these neighbours and would have to give up their company to enter the oily middle of the membrane. So real cell ${MEMBRANE()}s are studded with all kinds of gates and pumps, all of them ${PROTEIN()}s, that let things in and out selectively.</p>
+<p>The opportunity: the two sides of a wall can be different. If there is more of something on one side than the other, that difference itself stores energy, like water held behind a dam. In episode 3 we’ll see where the push comes from.</p>
 <p>Nearly all life on Earth does the same strange thing. It pumps tiny, positively charged particles called protons to one side of a ${MEMBRANE()}, then lets them come back through a little turbine. Every full turn releases three molecules of ${ATP()}.</p>
 <p>Remember the random battering we started with? It rocks the turbine’s ring, the rotor, both ways. Around the rim are slots, each able to hold one proton. An empty slot carries a negative charge, so it can hardly move into the oily middle of the membrane. A proton cancels that charge. Now the slot can swing right in.</p>
 <p>Here’s the trick. A fixed part beside the rotor has two separate channels. At the entry, open to the crowded outside, a slot soon picks up a proton. At the exit, open to the sparser inside, it lets go and rarely picks up another. Which way can it turn now?</p>
