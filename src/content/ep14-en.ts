@@ -31,7 +31,7 @@ ${bet(
   `<p>About seven months. In the first weeks of follow-up he could tolerate more protein in his diet and get by with less medicine to help clear the waste nitrogen. The report can't tell us about the decades ahead.</p>
 <p>Reading the paper, I kept picturing two calendars. Tear a page off the one in the lab and you're a day closer to having a medicine. Tear a page off the one in the hospital and the child has to get through another day with a broken machine.</p>`,
 )}
-<p>A year after that first dose KJ was walking and talking. No cure, said his doctor, but even with a cold his ammonia was easier to control.</p>
+<p>A year after that first dose KJ was walking and talking. No cure, said his doctor, but even with a cold his ammonia was easier to control. Why mention the cold? A sick child who eats very little may start breaking down his own proteins, making more ammonia in the process.</p>
 <p>The eye of episode 1 took generations to make, simply by some creatures leaving more offspring than others. Hence a famous name for natural selection, the blind watchmaker.</p>
 <p>Now several pairs of those eyes had spotted one letter among billions. Their owners had made a decision. Even if there was never another child like this one, they'd like to save him.</p>
 <p>Let's lend them thousands of AI scientists, each better than our best, able to challenge each other and try ideas in automated labs. That's our big assumption.</p>
@@ -61,6 +61,7 @@ ${bet(
   ],
   `<p>Two hundred. Proteins can't have baby proteins. Viruses that multiply inside bacteria carried the recipes. Better recipes left more copies. Episode 1's contest ran all night.</p>`,
 )}
+<p>A round here lasts one generation of the virus. That can be less than an hour.</p>
 <p>Or change how we wait. Bright light hurts living cells. Occasional photos miss the action. AI can spot a mitochondrion about to divide and switch the microscope to rapid fire just in time.</p>
 <p>Where does the mitochondrion pinch in first? Now we can watch. Every lab with the new camera benefits.</p>
 <p><em>Now for a flight of fancy.</em> A wound heals beautifully at both ends but scars badly in the middle. A doctor leaves the puzzle with the lab overnight.</p>
@@ -72,7 +73,7 @@ ${bet(
       title: "The sea evolution never sailed",
       html: `
 <p>In episode 4 tobacco lit up thanks to a firefly. Give the firefly the night off. Ask a computer to invent an ${ENZYME()} that makes a particular chemical give off light as it reacts.</p>
-<p>A team reporting in 2023 tried over seven thousand designs in its first test. Three lit up. The team improved one and paired it with another lamp. Each answered to a different signal in a cell. They could tell which messages had arrived by the light from a single sample.</p>
+<p>A team reporting in 2023 tried over seven thousand designs in its first test. Three lit up. The team improved one and paired it with another lamp. The two lamps gave off light at different wavelengths, so an instrument could tell them apart even when both were shining. Each answered to a different signal in a cell. They could tell which messages had arrived by the light from a single sample.</p>
 <p>Allow twenty possible amino acids at each link of a protein a hundred letters long. That's twenty times twenty, until you've multiplied a hundred twenties together.</p>
 ${bet(
   "untried-sea",
@@ -123,7 +124,7 @@ ${bet(
   `<p>The liver. Its fine vessels have little windows. Parcels also pick up proteins in the blood that liver cells recognise and take in, cargo and all. KJ needed the repair right there.</p>`,
 )}
 <p>In the brain even the seams between cells lining the vessels are sealed. <strong>We can find a line among billions of letters. The hardest trip may be across a vessel wall.</strong></p>
-<p>Some medicines can walk. A cancer cell can share a molecular badge with healthy cells. In mice, researchers gave patrolling immune cells a two-part test. Seeing badge A switches on production of the tool for recognising B. Both badges must be close. Even a neighbour wearing B could be at risk.</p>
+<p>Some medicines can walk. A cancer cell can share a molecular badge with healthy cells. In mice, researchers gave patrolling immune cells a two-part test. Seeing badge A switches on production of the tool for recognising B. Both badges must be close. But the patrolling cell keeps its new tool for a while after it moves on from A. Even a neighbour wearing B could be at risk.</p>
 <p><em>Imagine a future maternity ward.</em> “Your daughter's the first case in the world.” Her mother sits bolt upright. The doctor ticks the nearest collection point on the discharge slip. “Next Tuesday. Bring a cool bag.”</p>
 <p>Sometimes the cells that should take delivery are already gone.</p>`,
     },
@@ -142,7 +143,8 @@ ${bet(
   `<p>Ten. You bite into a bun. Somewhere inside you, a little cluster of new arrivals adjusts the release of insulin as your blood sugar rises and falls. That loop you fiddled with in episode 10 is closed again.</p>
 <p>The cells are using a skill the body already has. And there was a price for taking them in. Everyone in the trial took drugs to suppress the immune response. There were serious adverse events. This was an interim report.</p>`,
 )}
-<p>Missing a hand? An axolotl grows a hand. Missing half an arm? This salamander grows the missing arm first. In 2025 researchers made wound cells misread their position as farther up the arm. Some animals grew a second stretch of forearm. The embryo's question in episode 9, “Where am I?”, matters even in a wound.</p>
+<p>Why hold the immune system back? The new cells do the right job, but they carry someone else’s molecular badges and the body can reject them.</p>
+<p>Missing a hand? An axolotl grows a hand. Missing half an arm? This salamander grows the missing arm first. In 2025 researchers made wound cells misread their position as farther up the arm. Some animals grew a second stretch of forearm. Working out towards the fingers from the wrong starting point, the cells rebuilt a stretch that was still there. The embryo's question in episode 9, “Where am I?”, matters even in a wound.</p>
 <p>A new hand would need nerves and a blood supply. But here's something I'd hate to replace. Would you go back to eight years old in every cell? Think first. Where do you keep the tune you learnt at sixty?</p>
 <p>Dolly the sheep grew from an egg whose nucleus was replaced with one from an adult's mammary gland. Dolly died at six and a half. Could a clone be years old at birth?</p>
 ${bet(
@@ -155,16 +157,17 @@ ${bet(
   ],
   `<p>Generally healthy for their age. Blood pressure and sugar handling looked good. X-rays showed some joint wear. The lambs hadn't inherited all the years on the donor's clock.</p>`,
 )}
+<p>Dolly was put down because of a progressive lung disease. Her age at death alone couldn’t tell us how fast the rest of her body had aged.</p>
 <p>In episode 3 the body took in food and oxygen, shed heat and spent energy replacing worn parts. Late repairs often do little for the number of descendants we leave, so selection gives them little weight (episode 12). <strong>Physics sets no expiry date. You and natural selection can disagree about which years deserve the upkeep.</strong></p>
 <p>Remember the ball in episode 6? Each valley holds a set of gene switches steady, giving us a nerve cell, say, or a connective tissue cell. Shinya Yamanaka's team reset a few master switches and sent some cells back to the fork.</p>
-<p>Perhaps part of ageing is like silt filling a valley. The ball drifts, switches stray. Could we clear out the silt and keep a nerve cell in the eye doing its job? Back at the fork it could lose that identity. In mice, rewinding cells in dividing tissues has even caused tumours.</p>
+<p>Perhaps part of ageing is like silt filling a valley. The ball drifts, switches stray. Could we clear out the silt and keep a nerve cell in the eye doing its job? Back at the fork it could lose that identity. In mice, rewinding cells in dividing tissues has even caused tumours. The cells can multiply and give rise to several tissues again. Without the signals that put each tissue in its place in an embryo, those tissues can grow in a jumble.</p>
 ${sim("rewind-valley", "Let the cell age. Try winding back a little, more or all the way. We can get it just right in this game. What about in people?")}
 <p>In 2020, changing three such switches in the eye improved vision in old mice. A human safety study in optic nerve disease began in 2026.</p>
-<p>Resetting switches needn't mend DNA joined up wrong after a break. Bowhead whales, which can live over two centuries, are unusually good at repairing certain breaks accurately.</p>
+<p>Resetting switches needn't mend DNA joined up wrong after a break. The switches decide which pages to read. A bad join can change the words on the page itself. Bowhead whales, which can live over two centuries, are unusually good at repairing certain breaks accurately.</p>
 <p>I'd ask AI to compare what our long-lived cousins mend well. Could we slow ageing across the body? To find out, keep coming back over the years. How many friends can still walk uphill, read music and learn a new piece? We have no promise yet.</p>
 <p><em>Imagine a routine check-up at 120.</em> You and your doctor look over sixty years of scans. Replace a few vessels at the back of the eye. Mend the finger joints. Remember episode 11? Keep those nerve connections that cost you years of piano practice.</p>
 <p>At the music shop the assistant reaches for the piano scores. “Actually,” you say, “I'd like to start the cello.”</p>
-<p>Even without ageing, a steady annual risk of death of one in a thousand leaves about 37% alive after a millennium. But in a hundred springs, what might grow outside your window?</p>`,
+<p>Even without ageing, a steady annual risk of death of one in a thousand leaves about 37% alive after a millennium. Each year 99.9% of the people still alive make it to the next. Multiply a thousand of those 0.999s together and you get about 0.37. But in a hundred springs, what might grow outside your window?</p>`,
     },
     {
       title: "Mending the old patches",
@@ -184,9 +187,9 @@ ${bet(
 <p>A shortcut in tobacco releases carbon dioxide inside the chloroplast, where nearby Rubisco molecules have a chance to catch it again.</p>
 ${sim("leaf-detour", "Follow the two spare carbons. Take the shortcut. Who can catch the escaping carbon dioxide?")}`,
 )}
-<p>Rubisco's ancestors probably knew a world with little oxygen. When that changed, some plants evolved extra carbon dioxide supplies for the enzyme. The patched-up city of episode 1 extends into a wheat field.</p>
+<p>Rubisco's ancestors probably knew a world with little oxygen. When that changed, some plants evolved extra carbon dioxide supplies for the enzyme. Both gases can react with the five-carbon molecule Rubisco holds. The more carbon dioxide there is within reach, the less often oxygen wins the race. The patched-up city of episode 1 extends into a wheat field.</p>
 <p>In field trials reported in 2019 some tobacco taking the shortcut gained dry weight. In wheat I'd wait for harvest. A farmer knows the difference between extra straw and extra grain.</p>
-<p>A tall stalk wins more sunlight. But if every stalk spends energy on height? <strong>Beating your neighbour and getting more loaves per acre are different problems.</strong> Ask AI to work for the whole field, shifting shadows and all. Let droughts and wet summers judge.</p>
+<p>A tall stalk wins more sunlight. But if every stalk spends energy on height? The light one tall stalk wins might have fallen on its neighbour’s leaves. The field gets no extra sunshine, and it spends more sugar building stalks. <strong>Beating your neighbour and getting more loaves per acre are different problems.</strong> Ask AI to work for the whole field, shifting shadows and all. Let droughts and wet summers judge.</p>
 <p><em>Imagine a spring far in the future.</em> The village votes to retire half its farmland. This bank can feed both now. Across the river, water can pick its own course. You grew up knowing Heron Bay only as a name. Now there are herons.</p>
 <p>How many springs has Earth got left?</p>`,
     },
@@ -209,6 +212,7 @@ ${bet(
 <p>In some models leaves run short of carbon dioxide first. In others they overheat first.</p>
 ${sim("deeptime", "Come forward four billion years to today, then follow the brightening Sun. The time left for land plants is an estimate. The branch leaving Earth is imaginary.")}`,
 )}
+<p>Rain turns slightly acidic as it takes up carbon dioxide, and it generally reacts faster with rock in warmer weather. With less carbon dioxide left in the air to hold in heat, more heat escapes to space.</p>
 <p>How odd. Some descendants of a thing that copied itself in a soup can now work out how bright the Sun will be a billion years from now.</p>
 <p>Suppose we wanted to find the family another home. Would a packet of seeds do?</p>
 ${story(
