@@ -178,9 +178,9 @@ ${bridge(
 <p>Some cats at Ernest Hemingway’s old house in Florida have six toes on a front paw instead of five. In 2008 researchers traced the extra toe to one letter of DNA.</p>
 <p>When the paw is still a tiny paddle, only a patch of cells on the little finger side normally turns on a ${GENE()} called <i>Shh</i>. They make a signal protein that reaches many neighbours, helping to set the number and position of the toes.</p>
 <p>The changed letter lies in the switch for <i>Shh</i>, a stretch of DNA about a million letters from the gene’s entrance. How can it reach that far? Bring the ends of a string together. They touch, with every inch of string still there. DNA can loop like that, letting a protein on the switch reach the copying machine at the entrance and help it start.</p>
-<p>Different parts of the paw have different proteins on hand. One letter can change which ones fit the switch. In these cats a patch on the thumb side turns on <i>Shh</i> too. With the signal coming from that side as well, a sixth row of toe bones can form there.</p>
-${sim("paw-switch", "The same DNA is drawn twice. Try straightening the loop, then change one letter in the switch. Blue marks where Shh turns on in the growing paw.")}
-<p>Starting from one cell, how can signals like these help build a head, fingers and toes without a blueprint? Next episode: <strong>Development</strong>.</p>`,
+<p>Different parts of the paw have different proteins on hand. One letter can change which ones fit the switch. In these cats a patch on the thumb side turns on <i>Shh</i> too, and a sixth toe grows on that side.</p>
+${sim("paw-switch", "The same DNA is drawn twice. Straighten the loop and bend it back, then change one letter in the switch. Blue marks where Shh turns on in the growing paw.")}
+<p>From one cell, with no blueprint, how do we get a head, fingers and toes? How a signal in a growing body decides what grows where is the story of the next episode, <strong>Development</strong>.</p>`,
   },
 
   keep: "Sex pays a twofold cost for shuffling, which lets broken copies be shed and keeps parasites from catching up; two copies of a gene can offer insurance or a trade-off; and most traits are the sum of thousands of small dice.",
