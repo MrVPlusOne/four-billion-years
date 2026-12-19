@@ -25,9 +25,9 @@ ${bet(
     { label: "It wasn't ready in time", reply: "That was the terrible worry. His illness wouldn't wait." },
   ],
   `<p>About seven months. In the first weeks of follow-up he could tolerate more protein in his diet and get by with less medicine to help clear the waste nitrogen. ${paper("The report", "10.1056/NEJMoa2504747", "Musunuru et al., NEJM 2025")} can't tell us about the decades ahead.</p>
-<p>Reading the paper, I kept picturing two calendars. Tear a page off the one in the lab and you're a day closer to having a medicine. Tear a page off the one in the hospital and the child has to get through another day with a broken machine.</p>`,
+<p>Reading the paper, I kept picturing two calendars. Tear a page off the one in the lab and you're a day closer to having a medicine. Tear a page off the one in the hospital and the child has to get through another day with a broken machine.</p>
+<p>A year after that first dose KJ was walking and talking. No cure, said his doctor, but even with a cold his ammonia was easier to control. Why mention the cold? A sick child who eats very little may start breaking down his own proteins, making more ammonia in the process.</p>`,
 )}
-<p>A year after that first dose KJ was walking and talking. No cure, said his doctor, but even with a cold his ammonia was easier to control. Why mention the cold? A sick child who eats very little may start breaking down his own proteins, making more ammonia in the process.</p>
 <p>The eye of episode 1 took generations to make, simply by some creatures leaving more offspring than others. Hence a famous name for natural selection, the blind watchmaker.</p>
 <p>Now several pairs of those eyes had spotted one letter among billions. Their owners had made a decision. Even if there was never another child like this one, they'd like to save him.</p>
 <p>Let's lend them thousands of AI scientists, each better than our best, able to challenge each other and try ideas in automated labs. That's our big assumption.</p>
@@ -55,9 +55,9 @@ ${bet(
     { label: "About 20,000", reply: "The machine never sleeps. But copying, building a protein and doing the job all take time." },
     { label: "About 200", reply: "You called it." },
   ],
-  `<p>${paper("Two hundred", "10.1038/nature09929", "Esvelt et al., Nature 2011")}. Proteins can't have baby proteins. Viruses that multiply inside bacteria carried the recipes. Better recipes left more copies. Episode 1's contest ran all night.</p>`,
+  `<p>${paper("Two hundred", "10.1038/nature09929", "Esvelt et al., Nature 2011")}. Proteins can't have baby proteins. Viruses that multiply inside bacteria carried the recipes. Better recipes left more copies. Episode 1's contest ran all night.</p>
+<p>A round here lasts one generation of the virus, about an hour.</p>`,
 )}
-<p>A round here lasts one generation of the virus, about an hour.</p>
 <p>Or change how we wait. Bright light hurts living cells. Occasional photos miss the action. AI can spot a mitochondrion about to divide and switch the microscope to rapid fire just in time.</p>
 <p>Where does the mitochondrion pinch in first? Now we can watch. Every lab with the new camera benefits.</p>
 <p><em>Now for a flight of fancy.</em> A wound heals beautifully at both ends but scars badly in the middle. A doctor leaves the puzzle with the lab overnight.</p>
@@ -137,9 +137,9 @@ ${bet(
     { label: "Two", reply: "That's how many still needed insulin from outside." },
   ],
   `<p>Ten. You bite into a bun. Somewhere inside you, a little cluster of new arrivals adjusts the release of insulin as your blood sugar rises and falls. That loop you fiddled with in episode 10 is closed again.</p>
-<p>The cells are using a skill the body already has. And there was a price for taking them in. Everyone in the trial took drugs to suppress the immune response. There were serious adverse events. This was an interim report.</p>`,
+<p>The cells are using a skill the body already has. And there was a price for taking them in. Everyone in the trial took drugs to suppress the immune response. There were serious adverse events. This was an interim report.</p>
+<p>Why hold the immune system back? The new cells do the right job, but they carry someone else’s molecular badges and the body can reject them.</p>`,
 )}
-<p>Why hold the immune system back? The new cells do the right job, but they carry someone else’s molecular badges and the body can reject them.</p>
 <p>Missing a hand? An axolotl grows a hand. Missing half an arm? This salamander grows the missing arm first. In 2025 researchers made wound cells misread their position as farther up the arm. Some animals grew a second stretch of forearm. Working out towards the fingers from the wrong starting point, the cells rebuilt a stretch that was still there. The embryo's question in episode 9, “Where am I?”, matters even in a wound.</p>
 <p>A new hand would need nerves and a blood supply. But here's something I'd hate to replace. Would you go back to eight years old in every cell? Think first. Where do you keep the tune you learnt at sixty?</p>
 <p>Dolly the sheep grew from an egg whose nucleus was replaced with one from an adult's mammary gland. Dolly died at six and a half. Could a clone be years old at birth?</p>
@@ -151,9 +151,9 @@ ${bet(
     { label: "Younger than ordinary sheep their age", reply: "An egg can send an adult nucleus back to the beginning. Might the clock go back a little too far?" },
     { label: "Generally healthy for their age", reply: "You called it." },
   ],
-  `<p>Generally healthy for their age. Blood pressure and sugar handling looked good. X-rays showed some joint wear. The lambs hadn't inherited all the years on the donor's clock.</p>`,
+  `<p>Generally healthy for their age. Blood pressure and sugar handling looked good. X-rays showed some joint wear. The lambs hadn't inherited all the years on the donor's clock.</p>
+<p>Dolly was put down because of a progressive lung disease. Her age at death alone couldn’t tell us how fast the rest of her body had aged.</p>`,
 )}
-<p>Dolly was put down because of a progressive lung disease. Her age at death alone couldn’t tell us how fast the rest of her body had aged.</p>
 <p>In episode 3 the body took in food and oxygen, shed heat and spent energy replacing worn parts. Late repairs often do little for the number of descendants we leave, so selection gives them little weight (episode 12). <strong>Physics sets no expiry date. You and natural selection can disagree about which years deserve the upkeep.</strong></p>
 <p>Remember the ball in episode 6? Each valley holds a set of gene switches steady, giving us a nerve cell, say, or a connective tissue cell. Shinya Yamanaka's team reset a few master switches and sent some cells back to the fork.</p>
 <p>Perhaps part of ageing is like silt filling a valley. The ball drifts, switches stray. Could we clear out the silt and keep a nerve cell in the eye doing its job? Back at the fork it could lose that identity. In mice, rewinding cells in dividing tissues has even caused tumours. The cells can multiply and give rise to several tissues again. Without the signals that put each tissue in its place in an embryo, those tissues can grow in a jumble.</p>
@@ -206,10 +206,10 @@ ${bet(
   `<p>On the order of a billion years. Some estimates stretch to 1.6 or even 1.9 billion. Either way there's a long stretch of ruler left bare.</p>
 <p>As the Sun turns hydrogen into helium, its core contracts and heats up. The Sun brightens. On a warmer Earth, rain reacting with rocks can remove more carbon dioxide, locking carbon in seabed rocks. That cools the planet but robs the wheat.</p>
 <p>In some models leaves run short of carbon dioxide first. In others they overheat first.</p>
-${sim("deeptime", "Come forward four billion years to today, then follow the brightening Sun. The time left for land plants is an estimate. The branch leaving Earth is imaginary.")}`,
-)}
+${sim("deeptime", "Come forward four billion years to today, then follow the brightening Sun. The time left for land plants is an estimate. The branch leaving Earth is imaginary.")}
 <p>Rain turns slightly acidic as it takes up carbon dioxide, and it generally reacts faster with rock in warmer weather. With less carbon dioxide left in the air to hold in heat, more heat escapes to space.</p>
-<p>How odd. Some descendants of a thing that copied itself in a soup can now work out how bright the Sun will be a billion years from now.</p>
+<p>How odd. Some descendants of a thing that copied itself in a soup can now work out how bright the Sun will be a billion years from now.</p>`,
+)}
 <p>Suppose we wanted to find the family another home. Would a packet of seeds do?</p>
 ${story(
   "The missing carbon",
