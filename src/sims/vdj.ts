@@ -1,90 +1,79 @@
-// How one young B cell builds its antibody gene: pick one piece from each of
-// three libraries (V, D, J), cut out the DNA between them, join the pieces,
-// and add or nibble a few letters at random at each joint. Only joins whose
-// net change is a multiple of three keep the reading frame; the rest are
-// thrown away. Every cell that succeeds ends up with a different antibody.
+// How one young B cell builds its heavy-chain gene: pick one piece from each
+// of three libraries (V, D, J), cut out the DNA between them, and nibble and
+// add a few letters at random at each joint. The finished gene is read three
+// letters at a time. Only when the net change is a multiple of three do the
+// groups after the joints still line up; otherwise the reading slips and
+// soon hits a stop. One join that slips, one that reads through, then a
+// hundred at once to show how often each happens.
 
-import { C, animate, button, circle, easeInOut, label, mix, reducedMotion, stepDots, stepText, playButton, readout, row, segmented, stage } from "./lib";
-import { bloom, grain, line, plate } from "./illustration";
+import { C, FONT, NARROW, animate, button, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
+import { bloom, disc, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
 const NV = 40;
 const ND = 23;
 const NJ = 6;
+const COUNTS = [NV, ND, NJ, 1];
+/** Letters in V, D, J and the base (schematic). V, J and the base are laid out in threes. */
+const LEN = [9, 6, 6, 9];
+const GROUPED = [true, false, true, true];
 const LETTERS = "ATGC";
+const BATCH = 100;
+const STEPS = 5;
+/** Steps per second while playing; the later steps have more to watch. */
+const RATE = [0.5, 0.4, 0.33, 0.3, 0.4];
+/** Every step's motion has finished by this fraction of the step. */
+const SETTLE = 0.85;
 const COLOURS = [C.membrane, C.ok, C.energy, C.machine];
 const INKS = COLOURS.map((c, i) => i === 2 ? c : mix(c, C.ink, 0.28));
-const COUNTS = [NV, ND, NJ, 1];
 
 interface Build {
-  v: number;
-  d: number;
-  j: number;
+  /** Chosen V, D and J, counted from 0. */
+  pick: [number, number, number];
   /** Letters added at the V–D and D–J joints. */
   add: [string, string];
-  /** Letters nibbled away at each joint. */
+  /** Letters nibbled off the end of V and of D before each joint closes. */
   cut: [number, number];
+  net: number;
   ok: boolean;
 }
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.585, 440, () => draw(), 1.13);
+  const s = stage(host, 0.5, 430, () => draw(), 0.9);
   const ctl = row(host);
   const still = reducedMotion();
   const play = playButton(ctl, false);
-  button(ctl, tr("下一步", "Next step"), () => {
+  const next = button(ctl, "", () => {
     play.set(false);
-    // A manual step always lands on the settled pose for that operation.
-    advance(1 - phase % 1);
-    phase += 0.79;
+    // A step plays its own motion once, then rests on the settled pose.
+    const page = Math.floor(phase);
+    if (page === STEPS - 1) batch = sample();
+    phase = Math.min(page + 1, STEPS - 1);
+    stopAt = phase + SETTLE;
     draw();
   });
-  let speed = 1;
-  segmented(ctl, "", [
-    { label: tr("慢放", "Slow"), value: 1 },
-    { label: tr("快进", "Fast"), value: 6 },
-  ], 1, (v) => (speed = v));
+  button(ctl, tr("从头看", "Start over"), () => {
+    play.set(false);
+    restart();
+    draw();
+  });
   const out = readout(host);
 
-  let cur = newBuild();
-  let phase = 0.7;
+  let first = example(false);
+  let second = example(true);
+  let batch = sample();
+  let phase = SETTLE;
+  let stopAt = SETTLE;
   let last = "";
-  let made = 0;
-  let good = 0;
-  const gallery: Build[] = [];
+  let nextLabel = "";
 
-  function newBuild(): Build {
-    const add: [string, string] = [randLetters(), randLetters()];
-    const cut: [number, number] = [Math.floor(Math.random() * 5), Math.floor(Math.random() * 5)];
-    const net = add[0].length + add[1].length - cut[0] - cut[1];
-    return {
-      v: Math.floor(Math.random() * NV),
-      d: Math.floor(Math.random() * ND),
-      j: Math.floor(Math.random() * NJ),
-      add,
-      cut,
-      ok: ((net % 3) + 3) % 3 === 0,
-    };
-  }
-
-  // Count a join exactly when its verdict appears. The final frame stays
-  // available for inspection until the next cell starts.
-  function advance(delta: number) {
-    if (phase < 3 && phase + delta >= 3) {
-      made++;
-      if (cur.ok) {
-        good++;
-        gallery.push(cur);
-        if (gallery.length > 32) gallery.shift();
-      }
-    }
-    phase += delta;
-    if (phase >= 4) {
-      phase -= 4;
-      cur = newBuild();
-    }
+  function restart() {
+    first = example(false);
+    second = example(true);
+    batch = sample();
+    phase = stopAt = SETTLE;
   }
 
   const pieces = INKS.map((ink, i) => plate(60, 30, c => {
@@ -95,45 +84,52 @@ export function mount(el: HTMLElement): void {
     const area = new Path2D();
     area.rect(0, 0, 60, 30);
     grain(c, area, 0.46);
-    const cuts = new Path2D();
-    for (let x = -4; x < 60; x += 3.6) {
-      cuts.moveTo(x, 30);
-      cuts.lineTo(x + 5, 25);
-    }
-    line(c, cuts, C.inkSoft, 0.7);
   }));
+  const added = mix(C.water, C.machine, 0.35);
+  const beads = [...COLOURS, added, C.dead].map(c => disc(c));
   const names = ["V", "D", "J", tr("底座", "Base")];
-  const steps = [tr("各选一段", "Pick one of each"), tr("剪掉中间的 DNA", "Cut out the loops"), tr("接合，添删字母", "Join and edit"), tr("检查读框", "Check the frame")];
+  const titles = [
+    tr("各选一段", "Pick one of each"),
+    tr("剪掉中间，接起来", "Cut out the loops and join"),
+    tr("三个一组读下去", "Read in threes"),
+    tr("再拼一个", "Another one"),
+    tr("一次拼一百个", "A hundred at once"),
+  ];
+
   function draw() {
     const { ctx, w, h } = s;
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     ctx.lineJoin = ctx.lineCap = "round";
-    const page = Math.floor(phase);
-    const p = still ? page : phase;
-    const drop = still ? 1 : easeInOut(p / 0.66);
-    const join = still ? Number(page >= 1) : easeInOut((p - 1.05) / 0.72);
-    const insert = still ? Number(page >= 2) : easeInOut((p - 2) / 0.61);
-    label(ctx, steps[page], 13, 20, { weight: 600, size: 14 });
-    stepDots(ctx, page + 1, 4, w - 38, 20);
+    const page = Math.min(STEPS - 1, Math.floor(phase));
+    const t = still ? 1 : phase - page;
+    label(ctx, titles[page], 13, 20, { weight: 600, size: 14 });
+    stepDots(ctx, page + 1, STEPS, w - 44, 20);
+    const detail = page === STEPS - 1 ? drawBatch(ctx, w, h, t) : drawGene(ctx, w, h, page, t);
+    const nl = page === STEPS - 1 ? tr("再拼一百个", "Another hundred") : tr("下一步", "Next step");
+    if (nl !== nextLabel) next.textContent = nextLabel = nl;
+    const text = `${stepText(page + 1, STEPS)} · ${titles[page]} · ${detail}`;
+    if (text !== last) out.textContent = last = text;
+  }
+
+  function drawGene(ctx: CanvasRenderingContext2D, w: number, h: number, page: number, t: number): string {
+    const b = page === 3 ? second : first;
+    const E = (a: number, d: number) => easeInOut((t - a) / d);
+    const [drop, join, nib, ins, read] =
+      page === 0 ? [E(0, 0.6), 0, 0, 0, 0]
+      : page === 1 ? [1, E(0, 0.4), E(0.35, 0.2), E(0.5, 0.3), 0]
+      : page === 2 ? [1, 1, 1, 1, Math.min(1, t / 0.75)]
+      : [E(0, 0.15), E(0.15, 0.15), E(0.28, 0.1), E(0.35, 0.12), Math.max(0, Math.min(1, (t - 0.5) / 0.3))];
     const rowY = 68;
-    const geneY = Math.max(143, h * 0.46);
+    // Centre the gene, its reading and the two text lines below the library strip.
+    const geneY = Math.round(rowY + Math.max(60, (h - rowY - 95) * 0.6));
+    const u = Math.min(20, (w - 28) / 40);
     const gap = 9;
     const span = w - 28 - gap * 3;
     const widths = [span * 0.425, span * 0.275, span * 0.14, span * 0.16];
-    const selected = [cur.v, cur.d, cur.j, 0];
-    const letters = cur.add[0].length + cur.add[1].length;
-    const removed = cur.cut[0] + cur.cut[1];
-    const net = letters - removed;
-    const unit = Math.min(13, (w - 28) * 0.033);
-    const token = Math.min(58, (w - 28) * 0.145);
-    const loop = (1 - join) * token * 0.92;
-    const geneWidth = token * 4 + letters * unit * insert + 2 * loop;
-    let x = (w - geneWidth) / 2;
-    let from = 14;
-    const y = rowY + (geneY - rowY) * drop;
-    // The upper strand is a reference map. Each lower piece keeps the
-    // number and colour of its selected site as the gaps close.
+    const selected = [...b.pick, 0];
+
+    // The upper strand is the germline map: every V, D and J the cell could use.
     ctx.strokeStyle = C.inkSoft;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -146,139 +142,256 @@ export function mount(el: HTMLElement): void {
       ctx.lineTo(tx, rowY + 2);
     }
     ctx.stroke();
+    const sources: number[] = [];
+    let from = 14;
     for (let i = 0; i < 4; i++) {
-      const count = COUNTS[i];
-      const width = widths[i];
-      const pitch = width / count;
-      const source = from + pitch * (selected[i] + 0.5);
-      const color = COLOURS[i];
-      label(ctx, i < 3 ? `${names[i]} ×${count}` : names[i], from + width / 2, 44, { align: "center", size: 11, weight: 600 });
-      ctx.fillStyle = color;
-      for (let j = 0; j < count; j++) {
-        const chosen = j === selected[i];
-        ctx.globalAlpha = chosen ? 1 : 0.43;
+      const pitch = widths[i] / COUNTS[i];
+      sources.push(from + pitch * (selected[i] + 0.5));
+      label(ctx, i < 3 ? `${names[i]} ×${COUNTS[i]}` : names[i], from + widths[i] / 2, 44, { align: "center", size: 11, weight: 600 });
+      ctx.fillStyle = COLOURS[i];
+      for (let j = 0; j < COUNTS[i]; j++) {
+        ctx.globalAlpha = j === selected[i] && drop < 1 ? 1 : 0.43;
         ctx.fillRect(from + j * pitch, rowY - 9, pitch - 0.85, 18);
       }
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = C.ink;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(source - pitch / 2 - 1, rowY - 12, pitch + 1, 24);
-      const centre = source + (x + token / 2 - source) * drop;
-      if (!page) {
+      if (drop < 1 || page === 0) {
+        ctx.strokeStyle = C.ink;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(sources[i] - pitch / 2 - 1, rowY - 12, pitch + 1, 24);
+      }
+      from += widths[i] + gap;
+    }
+
+    // Lay the gene out letter by letter: nibbled letters shrink away, the
+    // loops close, then the added letters grow in at each joint.
+    const loop = (1 - join) * 2.5 * u;
+    const kept = LEN.map((n, i) => i < 2 ? n - b.cut[i] * nib : n);
+    const geneW = u * (kept[0] + kept[1] + kept[2] + kept[3] + (b.add[0].length + b.add[1].length) * ins) + 2 * loop;
+    let x = (w - geneW) / 2;
+    const x0 = x;
+    const y = rowY + (geneY - rowY) * drop;
+    for (let i = 0; i < 4; i++) {
+      const pw = kept[i] * u;
+      const centre = sources[i] + (x + pw / 2 - sources[i]) * drop;
+      const pitch = widths[i] / COUNTS[i];
+      const width = pitch + (pw - pitch) * drop;
+      if (page === 0 || drop < 1) {
         ctx.save();
         ctx.strokeStyle = C.machine;
         ctx.setLineDash([3, 4]);
         ctx.beginPath();
-        ctx.moveTo(source, rowY + 14);
-        ctx.lineTo(centre, geneY - 17);
+        ctx.moveTo(sources[i], rowY + 14);
+        ctx.lineTo(centre, y - 15);
         ctx.stroke();
         ctx.restore();
       }
-      const piece = pitch + (token - pitch) * drop;
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(centre - piece / 2 + 0.5, y - 13, piece - 1, 26, 3);
-      ctx.clip();
-      ctx.drawImage(pieces[i], centre - piece / 2, y - 13, piece, 26);
-      ctx.strokeStyle = C.inkSoft;
-      ctx.lineWidth = 1.7;
-      ctx.stroke();
-      ctx.restore();
-      if (drop > 0.85) label(ctx, i < 3 ? names[i] + (selected[i] + 1) : names[i], centre, y, { size: 11, weight: 600, align: "center", color: i === 2 ? C.ink : C.card, halo: false });
-      from += width + gap;
-      x += token;
+      piece(ctx, pieces[i], i, centre - width / 2, y, width, drop > 0.9 ? u : 0);
+      if (drop > 0.85) label(ctx, i < 3 ? names[i] + (selected[i] + 1) : names[i], centre, y, { size: width < 32 ? 9 : 11, weight: 600, align: "center", color: i === 2 ? C.ink : C.card, halo: false });
+      x += pw;
       if (i >= 2) continue;
-      if (drop > 0.96 && page < 3) {
-        // Pull the cut ends together and lift the intervening DNA clear.
-        const height = Math.min(token * 0.76, (geneY - rowY - 24) * 0.65);
-        const lift = join * Math.min(32, height * 0.7);
-        const cx = x + loop / 2;
+      if (nib > 0 && nib < 1) {
+        // The nibbled letters drop off the cut end.
+        ctx.globalAlpha = 1 - nib;
+        ctx.fillStyle = INKS[i];
+        for (let k = 0; k < b.cut[i]; k++) ctx.fillRect(x + k * u + 1, y - 9 + nib * 22, u - 2, 18);
+        ctx.globalAlpha = 1;
+      }
+      if (drop > 0.96 && ins < 1) {
+        // The DNA between the pieces lifts clear as the ends close.
+        const height = Math.min(3 * u, (geneY - rowY - 24) * 0.65);
         ctx.save();
-        ctx.globalAlpha = (1 - insert) * (1 - 0.35 * join);
-        ctx.translate(cx, y - lift);
+        ctx.globalAlpha = (1 - ins) * (1 - 0.35 * join);
+        ctx.translate(x + loop / 2, y - join * Math.min(32, height * 0.7));
         strand(ctx, loop, height, join);
         ctx.restore();
       }
       x += loop;
-      for (const letter of cur.add[i]) {
-        if (!insert) break;
-        ctx.fillStyle = C.water;
-        ctx.fillRect(x, y - 9, unit * insert - 1, 18);
+      for (const letter of b.add[i]) {
+        if (!ins) break;
+        ctx.fillStyle = added;
+        ctx.fillRect(x, y - 9, u * ins - 1, 18);
         ctx.strokeStyle = C.machine;
         ctx.lineWidth = 1;
-        ctx.strokeRect(x, y - 9, unit * insert - 1, 18);
-        if (insert > 0.95) label(ctx, letter, x + unit / 2, y, { size: 11, align: "center", halo: false });
-        x += unit * insert;
+        ctx.strokeRect(x, y - 9, u * ins - 1, 18);
+        if (ins > 0.95 && u >= 12) label(ctx, letter, x + u / 2, y, { size: 11, align: "center", halo: false });
+        x += u * ins;
       }
     }
-    if (page === 3) {
-      // The net edit can be negative. Mark every third position on both
-      // sides of zero, then locate this join without covering the letters.
-      const pitch = Math.min(18, (w - 48) / 21);
-      const y = (geneY + rowY) / 2 - 5;
-      const X = (n: number) => w / 2 + (n - 1.5) * pitch;
-      ctx.fillStyle = C.dead;
-      ctx.fillRect(X(-9), y, 21 * pitch, 1);
-      for (let n = -9; n <= 12; n++) {
-        const aligned = n % 3 === 0;
-        ctx.fillStyle = aligned ? C.inkSoft : C.dead;
-        ctx.fillRect(X(n) - 0.75, y - (aligned ? 4 : 2), 1.5, aligned ? 9 : 5);
-        if (aligned) label(ctx, signed(n), X(n), y + 16, { align: "center", size: 11 });
-      }
-      ctx.strokeStyle = cur.ok ? C.ok : C.proton;
-      ctx.lineWidth = 2.5;
-      const px = X(net);
-      if (cur.ok) circle(ctx, px, y, 7);
-      else {
-        ctx.beginPath();
-        ctx.moveTo(px - 5, y - 5);
-        ctx.lineTo(px + 5, y + 5);
-        ctx.moveTo(px - 5, y + 5);
-        ctx.lineTo(px + 5, y - 5);
-      }
+
+    const nAdd = b.add[0].length + b.add[1].length;
+    const nCut = b.cut[0] + b.cut[1];
+    // The worked examples never cancel out exactly, so the net is never zero.
+    const net = tr(`净${b.net > 0 ? "多" : "少"} ${Math.abs(b.net)} 个`, `net ${signed(b.net)}`);
+    const edit = tr(`啃掉 ${nCut} 个，添上 ${nAdd} 个 · ${net}`, `${nCut} nibbled off, ${nAdd} added · ${net}`);
+    if (read > 0) drawReading(ctx, b, x0, geneY, u, read);
+    const textY = geneY + 72;
+    if (page === 0) {
+      const pick = `V${b.pick[0] + 1}  +  D${b.pick[1] + 1}  +  J${b.pick[2] + 1}`;
+      label(ctx, pick, w / 2, textY, { align: "center", weight: 600 });
+      return pick;
+    }
+    if (ins > 0.95) label(ctx, edit, w / 2, textY, { align: "center", weight: 600 });
+    if (read < 1) return edit;
+    const verdict = b.ok
+      ? tr("是 3 的倍数：后面照样三个一组对齐，造出抗体", "A multiple of 3: the rest stays in step")
+      : tr("不是 3 的倍数：后面全错开，读到“终止”就断了", "Not a multiple of 3: the rest slips out of step");
+    fitted(ctx, verdict, w / 2, textY + 23, w - 24, b.ok ? C.ok : C.ink);
+    return `${edit} · ${verdict}`;
+  }
+
+  /** One codon bracket and amino-acid bead per three letters, revealed left to right. */
+  function drawReading(ctx: CanvasRenderingContext2D, b: Build, x0: number, geneY: number, u: number, read: number) {
+    const owner: number[] = [];
+    const push = (who: number, n: number) => { for (let k = 0; k < n; k++) owner.push(who); };
+    push(0, LEN[0] - b.cut[0]);
+    push(4, b.add[0].length);
+    push(1, LEN[1] - b.cut[1]);
+    push(4, b.add[1].length);
+    push(2, LEN[2]);
+    push(3, LEN[3]);
+    const jStart = owner.indexOf(2);
+    // Out of frame, the codon over the first J letter is already wrong; the
+    // reading runs on a little, then meets a stop.
+    const firstBad = b.ok ? Infinity : Math.floor(jStart / 3);
+    const total = b.ok ? Math.floor(owner.length / 3) : firstBad + 3;
+    const shown = Math.ceil(read * total);
+    const by = geneY + 34;
+    const r = Math.min(1.15 * u, 8);
+    for (let k = 0; k < shown; k++) {
+      const left = x0 + 3 * k * u;
+      const mid = left + 1.5 * u;
+      const bad = k >= firstBad;
+      ctx.strokeStyle = bad ? C.inkSoft : C.machine;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(left + 1.5, geneY + 15);
+      ctx.lineTo(left + 1.5, geneY + 19);
+      ctx.lineTo(left + 3 * u - 1.5, geneY + 19);
+      ctx.lineTo(left + 3 * u - 1.5, geneY + 15);
       ctx.stroke();
-    }
-    const edit = tr(`添 ${letters} · 删 ${removed} · 净增减 ${signed(net)}`, `+${letters} added  −${removed} cut  ·  net ${signed(net)}`);
-    const verdict = cur.ok
-      ? tr("净增减是 3 的倍数，读框对齐", "Multiple of 3 · in frame")
-      : tr("净增减不是 3 的倍数，读框错位", "Not a multiple of 3 · frame shifted");
-    const summary = page === 0 ? `V${cur.v + 1}   +   D${cur.d + 1}   +   J${cur.j + 1}`
-      : page === 1 ? tr("两段多余的 DNA", "Two loops of intervening DNA") : edit;
-    label(ctx, summary, w / 2, geneY + 34, { align: "center", weight: 600 });
-    if (page === 3) label(ctx, verdict, w / 2, geneY + 56, { align: "center", size: 14, weight: 600 });
-    const gy = h - 67;
-    ctx.fillStyle = C.line;
-    ctx.fillRect(12, gy - 14, w - 24, 1);
-    label(ctx, tr("保留的抗体", "Antibodies kept"), 13, gy + 4, { weight: 600 });
-    label(ctx, tr(`${good} / ${made} 次`, `${good} / ${made} ${made === 1 ? "join" : "joins"}`), w - 13, gy + 4, { align: "right" });
-    const slots = Math.floor((w - 24) / 34);
-    const newest = Math.min(gallery.length, slots) - 1;
-    for (let i = 0; i < slots; i++) {
-      const b = gallery[Math.max(0, gallery.length - slots) + i];
-      const cx = 12 + (i + 0.5) * (w - 24) / slots;
-      if (b) {
-        const entering = !still && i === newest && page === 3 && cur.ok;
-        const k = entering ? easeInOut((phase - 3) / 0.4) : 1;
-        antibody(ctx, cx, gy + 35 - 18 * (1 - k), 19 * k, b);
-      } else {
-        ctx.strokeStyle = C.line;
-        ctx.lineWidth = 1.5;
-        circle(ctx, cx, gy + 37, 13);
-        ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(mid, geneY + 19);
+      ctx.lineTo(mid, by - r);
+      ctx.stroke();
+      if (k === firstBad + 2) {
+        ctx.fillStyle = C.ink;
+        ctx.fillRect(mid - r, by - r, 2 * r, 2 * r);
+        label(ctx, tr("终止", "Stop"), mid, by + r + 10, { align: "center", size: 11, weight: 600 });
+        continue;
       }
+      const img = bad ? beads[5] : beads[owner[3 * k + 1]];
+      ctx.drawImage(img, mid - r, by - r, 2 * r, 2 * r);
     }
-    const result = tr(`保留 ${good}，作废 ${made - good}`, `${good} kept · ${made - good} scrapped`);
-    const text = `${stepText(page + 1, 4)} · ${page === 3 ? verdict : steps[page]} · ${page === 3 ? result : summary}`;
-    if (text !== last) out.textContent = last = text;
+    if (b.ok && shown === total) antibody(ctx, Math.min(x0 + 3 * total * u + 16, s.w - 12), by - 2, 15, b);
+  }
+
+  function drawBatch(ctx: CanvasRenderingContext2D, w: number, h: number, t: number): string {
+    const cols = w < NARROW ? 10 : 20;
+    const rows = BATCH / cols;
+    const top = 40;
+    const bottom = h - 42;
+    const cell = Math.min((w - 24) / cols, (bottom - top) / rows);
+    const gx = (w - cell * cols) / 2;
+    const gy = top + (bottom - top - cell * rows) / 2;
+    let shown = 0;
+    let good = 0;
+    batch.forEach((b, i) => {
+      const k = still ? 1 : easeInOut((t - (i / BATCH) * 0.5) / 0.12);
+      if (k <= 0) return;
+      shown++;
+      if (b.ok) good++;
+      const cx = gx + (i % cols + 0.5) * cell;
+      const cy = gy + (Math.floor(i / cols) + 0.5) * cell;
+      if (b.ok) antibody(ctx, cx, cy + cell * 0.04, cell * 0.5 * k, b);
+      else broken(ctx, cx, cy, cell * k);
+    });
+    if (shown < BATCH) {
+      const count = tr(`已拼 ${shown} 个`, `${shown} joined`);
+      label(ctx, count, w / 2, h - 20, { align: "center", weight: 600 });
+      return count;
+    }
+    // A key that doubles as the tally: each icon beside its count.
+    const parts = [tr(`能读通 ${good} 个`, `${good} read through`), tr(`作废 ${BATCH - good} 个`, `${BATCH - good} scrapped`)];
+    ctx.font = `600 13px ${FONT}`;
+    const widths = parts.map(p => ctx.measureText(p).width + 26);
+    let lx = (w - widths[0] - widths[1] - 22) / 2;
+    const ly = h - 20;
+    antibody(ctx, lx + 8, ly + 1, 15, batch.find(b => b.ok) ?? first);
+    label(ctx, parts[0], lx + 22, ly, { size: 13, weight: 600 });
+    lx += widths[0] + 22;
+    broken(ctx, lx + 8, ly, 24);
+    label(ctx, parts[1], lx + 22, ly, { size: 13, weight: 600 });
+    return parts.join(" · ");
   }
 
   animate(host, (dt) => {
-    if (!play.isPlaying()) return;
-    const old = Math.floor(phase);
-    advance(dt * speed);
-    if (!still || Math.floor(phase) !== old) draw();
+    const playing = play.isPlaying();
+    if (!playing && phase >= stopAt) return;
+    const before = phase;
+    phase += dt * RATE[Math.min(STEPS - 1, Math.floor(phase))];
+    if (!playing) phase = Math.min(phase, stopAt);
+    let fresh = false;
+    if (phase >= STEPS) {
+      // Playing on keeps drawing fresh batches of a hundred.
+      batch = sample();
+      phase = STEPS - 1;
+      fresh = true;
+    }
+    if (!still || fresh || Math.floor(phase) !== Math.floor(before)) draw();
   });
   draw();
+}
+
+function newBuild(): Build {
+  const add: [string, string] = [randLetters(), randLetters()];
+  const cut: [number, number] = [rand(4), rand(4)];
+  const net = add[0].length + add[1].length - cut[0] - cut[1];
+  return { pick: [rand(NV), rand(ND), rand(NJ)], add, cut, net, ok: ((net % 3) + 3) % 3 === 0 };
+}
+
+/** A worked example with the wanted outcome, both kinds of edit and a net change that is not zero. */
+function example(ok: boolean): Build {
+  for (;;) {
+    const b = newBuild();
+    if (b.ok === ok && b.net !== 0 && b.cut[0] + b.cut[1] > 0 && b.add[0].length + b.add[1].length > 1) return b;
+  }
+}
+
+function sample(): Build[] {
+  return Array.from({ length: BATCH }, newBuild);
+}
+
+/** A gene piece as a washed bar; with a letter width, ruled into letters and notched at its groups of three. */
+function piece(ctx: CanvasRenderingContext2D, wash: HTMLCanvasElement, i: number, x: number, y: number, width: number, u: number): void {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x + 0.5, y - 13, Math.max(1, width - 1), 26, 3);
+  ctx.clip();
+  ctx.drawImage(wash, x, y - 13, width, 26);
+  if (u) {
+    ctx.strokeStyle = mix(INKS[i], C.ink, 0.4);
+    ctx.lineWidth = 0.65;
+    ctx.beginPath();
+    for (let k = 1; k * u < width - 0.5; k++) {
+      ctx.moveTo(x + k * u, y + 7);
+      ctx.lineTo(x + k * u, y + 13);
+    }
+    ctx.stroke();
+  }
+  ctx.strokeStyle = C.inkSoft;
+  ctx.lineWidth = 1.7;
+  ctx.stroke();
+  ctx.restore();
+  if (!u || !GROUPED[i]) return;
+  // The groups the piece was laid out in, starting from its own first letter.
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let k = i === 0 ? 3 : 0; k * u < width + 0.5; k += 3) {
+    ctx.moveTo(x + k * u, y + 7);
+    ctx.lineTo(x + k * u, y + 17);
+  }
+  ctx.stroke();
 }
 
 /** A bent DNA ladder. When the gap closes, the arc becomes a closed loop. */
@@ -317,7 +430,8 @@ function antibody(ctx: CanvasRenderingContext2D, x: number, y: number, size: num
   ctx.scale(size / 19, size / 19);
   ctx.lineCap = "round";
   // Vary the spread and the tip silhouette with the chosen pieces and edits.
-  const tip = 7 + (b.v + b.d + b.j + b.add[0].length + 2 * b.add[1].length) % 6;
+  const [v, d, j] = b.pick;
+  const tip = 7 + (v + d + j + b.add[0].length + 2 * b.add[1].length) % 6;
   for (const side of [-1, 1]) {
     ctx.save();
     ctx.scale(side, 1);
@@ -343,17 +457,42 @@ function antibody(ctx: CanvasRenderingContext2D, x: number, y: number, size: num
     circle(ctx, tip - 1, -10, 1.9);
     ctx.fill();
     ctx.fillStyle = C.energy;
-    circle(ctx, tip + 0.6, -12, 1.5 + (b.j % 3) * 0.42);
+    circle(ctx, tip + 0.6, -12, 1.5 + (j % 3) * 0.42);
     ctx.fill();
     ctx.restore();
   }
   ctx.restore();
 }
 
+/** A scrapped join: a short grey chain cut off by a stop. */
+function broken(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+  if (size < 1) return;
+  const r = size * 0.09;
+  ctx.fillStyle = C.dead;
+  for (const dx of [-0.3, -0.12]) {
+    circle(ctx, x + dx * size, y, r);
+    ctx.fill();
+  }
+  ctx.fillStyle = C.inkSoft;
+  ctx.fillRect(x + 0.06 * size - r, y - r, 2 * r, 2 * r);
+  line(ctx, `M${x - 0.3 * size + r} ${y}H${x + 0.06 * size - r}`, C.dead, 1);
+}
+
+/** Centred bold text, shrunk until it fits the width. */
+function fitted(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, color: string): void {
+  let size = 13;
+  ctx.font = `600 ${size}px ${FONT}`;
+  while (size > 10 && ctx.measureText(text).width > maxW) ctx.font = `600 ${--size}px ${FONT}`;
+  label(ctx, text, x, y, { align: "center", size, weight: 600, color });
+}
+
+function rand(n: number): number {
+  return Math.floor(Math.random() * n);
+}
+
 function randLetters(): string {
-  const n = Math.floor(Math.random() * 6);
   let s = "";
-  for (let i = 0; i < n; i++) s += LETTERS[Math.floor(Math.random() * 4)];
+  for (let i = rand(5); i > 0; i--) s += LETTERS[rand(4)];
   return s;
 }
 

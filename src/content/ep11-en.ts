@@ -3,6 +3,7 @@ import { markup } from "./markup";
 
 const { bet, sim, story, t } = markup("en");
 
+const ANTIGEN = (w = "antigen") => t(w, "Anything an antibody can grab: a piece of protein on a virus or a bacterium, or a small molecule.");
 const ANTIBODY = (w = "antibody") => t(w, "A Y-shaped protein. The tips of its two arms grab one particular shape of molecule, and whatever they grab is marked for removal.");
 const BCELL = (w = "B cell") => t(w, "A kind of white blood cell. Each B cell wears one antibody of its own on its surface; once chosen, it copies itself many times over, and some of the copies become factories pouring that antibody into the blood.");
 const TCELL = (w = "T cell") => t(w, "Another kind of white blood cell, raised and trained in the thymus. Some kill infected cells; others give B cells the go-ahead.");
@@ -69,8 +70,8 @@ ${story(
   `<p>In 1976, in Basel, the Japanese molecular biologist Susumu Tonegawa and his colleague Nobumichi Hozumi made a blunt comparison. They took DNA from mouse embryos, and DNA from a tumour whose cells churn out one antibody, cut both with the same molecular scissors, and looked at which fragments the two parts of the antibody gene ended up on. In the embryo's DNA the two parts were far apart, on different fragments. In the antibody-making cells they sat side by side.</p>
 <p>In other words, as a ${BCELL()} grows up it really does cut its own DNA, throw away the piece in the middle and splice the ends together. This broke the received wisdom that every cell in the body carries the same DNA. In 1987 Tonegawa received the Nobel Prize, alone.</p>`,
 )}
-<p>Here is how it works, as we now know. An antibody's long chain (the heavy chain) is assembled from three pieces called V, D and J, each picked from its own library: one V out of about 40, one D out of 23, one J out of 6. Once they are picked, the DNA between them is cut out and the three are joined. The short chain (the light chain) is built the same way from two pieces.</p>
-${sim("vdj", "Each B cell takes one V, one D and one J, cuts out the intervening DNA and joins the pieces. Grey marks the fixed base and little squares show letters added at the joins (schematic).")}
+<p>Here is how it works, as we now know. First, the shape of an antibody: four protein chains put together in a Y. Two identical long chains, the <strong>heavy chains</strong>, run from the foot of the Y right up to the tips of both arms. Two identical short chains, the <strong>light chains</strong>, each lie along the outside of one arm. The tip of each arm, the part that does the grabbing, is formed by the front ends of one heavy chain and one light chain together.</p>
+<p>The front end of the heavy chain is assembled from three pieces called V, D and J, each picked from its own library: one V out of about 40, one D out of 23, one J out of 6. Once they are picked, the DNA between them is cut out and the three are joined, followed by a "base" that is the same in every B cell and makes up the lower half of the Y. The light chain is built the same way from two pieces (a V and a J).</p>
 <p>Picking pieces alone gives 40 × 23 × 6, about 5,500 heavy chains, and some 300 light chains; paired up, about 1.8 million combinations. The real variety comes at the joints. As the ends are joined, a few letters are nibbled off either side at random and a few more are added at random, with no rule at all. And these joints fall exactly at the very tips of the antibody's arms, the part that does the grabbing. Think back to the rabbits. The tip grips a little molecule at several points at once, and moving the acid group can put one of them out of reach.</p>
 ${bet(
   "frame",
@@ -80,7 +81,10 @@ ${bet(
     { label: "About a third", reply: "You called it." },
     { label: "About one in a hundred", reply: "Random additions and deletions do throw most joints off. But with words three letters long, there are only three ways to be in or out of step…" },
   ],
-  `<p>About a third. Only when the letters added and removed come to a multiple of three does the rest of the gene read correctly. Otherwise the reading frame slips, and everything after it is the gibberish of episode 4. In the animation above, those are the ones crossed out in red.</p>
+  `<p>About a third.</p>
+<p>Recall episode 4: once DNA is copied into messenger RNA, the ribosome reads it from the start in groups of three letters, one amino acid per group, until it reaches a group that means "stop". V, J and the base are each laid out in groups of three like this. The finished gene is read from the start of V, so whether the groups after a joint line up depends only on how many letters come before them.</p>
+<p>If the letters added and removed at the joints come to a net gain or loss of 3 or 6, or cancel out exactly, the protein just gains or loses an amino acid or two at the joint, and the groups after it still line up. But with a net change of 1, 2 or 4, every group after the joint is out of step. What gets read is a different string of amino acids, the gibberish of episode 4, and before long it usually hits a "stop", so the chain is cut short and no antibody is made. With random additions and removals, the net change lands on a multiple of three about one time in three.</p>
+${sim("vdj", "Two joins built slowly, one that slips and one that stays in step, then a hundred at once. Small squares are letters added at the joints; the long notches under V, J and the base mark their own groups of three (schematic).")}
 <p>A cell that fails gets another chance: the other copy of the chromosome carries a second set of pieces it can try. If everything fails, the cell dies. It is a very wasteful machine. But the waste buys variety, and with variety nobody needs to know in advance what the intruder will look like.</p>`,
 )}`,
     },
@@ -88,9 +92,10 @@ ${bet(
       title: "Week 2 and week 8",
       html: `
 <p>The first ${BCELL()}s to be chosen usually wear antibodies that only just manage to hold on. But in the weeks after an infection or a vaccine, the antibodies in the blood grip tighter and tighter.</p>
+<p>Anything an antibody can grab is called an ${ANTIGEN()}: a piece of protein on the surface of a virus or a bacterium, say, or one of the little molecules from the opening, hung on a protein and injected into the rabbits.</p>
 ${bet(
   "affinity",
-  "In 1964 two American scientists injected rabbits with the same antigen and measured how tightly their antibodies gripped at week 2 and at week 8. How much tighter were the later ones?",
+  `In 1964 two American scientists injected rabbits with the same ${ANTIGEN()} and measured how tightly their antibodies gripped at week 2 and at week 8. How much tighter were the later ones?`,
   [
     { label: "About the same: antibodies are fixed once made", reply: "If the chosen ones are simply the chosen ones, that would make sense. But…" },
     { label: "Two or three times tighter", reply: "Sounds reasonable: the same cells, a few more weeks of practice, a little better. But it isn't the same cells practising; new ones take over round after round…" },
