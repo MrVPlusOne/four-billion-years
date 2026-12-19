@@ -137,26 +137,27 @@ export function mount(el: HTMLElement): void {
     const x = w * 0.239, y = h * 0.236;
     const radius = Math.min(w * 0.135, h * 0.102);
     c.lineCap = c.lineJoin = "round";
-    // The Sun gets brighter without turning into a red giant on this ruler.
-    c.globalAlpha = 0.36 + 0.64 * light;
-    const reach = radius * (1.32 + light * 0.27);
+    // Keep the disc the same size. Bring up the gold halo, then fill the
+    // gaps between rays so the change reads even on the short phone ruler.
+    const reach = radius * (1.08 + 0.56 * light);
+    c.globalAlpha = 0.26 + 0.74 * light;
     c.drawImage(sun.rays, x - reach, y - reach, 2 * reach, 2 * reach);
     c.globalAlpha = 1;
     c.drawImage(sun.body, x - radius, y - radius, radius * 2, radius * 2);
-    c.globalAlpha = light * 0.4;
+    c.globalAlpha = 0.78 * light * light;
     dot(c, x, y, radius * 0.94, C.paper);
-    c.globalAlpha = 1;
-    c.strokeStyle = wash(C.energy, 0.35 + 0.65 * light);
-    c.lineWidth = 1 + light;
-    for (let i = -2; i <= 2; i++) {
-      const dy = i * 0.27 * radius;
-      const a = x + reach * 0.91;
-      const b = w * 0.76 - radius * 0.86;
+    c.strokeStyle = C.energy;
+    for (let i = -6; i <= 6; i++) {
+      const dy = i * radius * 0.114;
+      const fine = i % 2 !== 0;
+      c.globalAlpha = fine ? easeInOut((light - 0.5) * 2) : 0.23 + 0.77 * light;
+      c.lineWidth = fine ? 1.1 : 0.8 + 1.6 * light;
       c.beginPath();
-      c.moveTo(a, y + dy);
-      c.lineTo(b, y + dy * 1.2);
+      c.moveTo(x + radius, y + dy * 0.77);
+      c.lineTo(w * 0.76 - radius * 0.86, y + dy);
       c.stroke();
     }
+    c.globalAlpha = 1;
     const r = radius * 0.85;
     const worldX = w * 0.76;
     c.drawImage(ocean, worldX - r, y - r, r * 2, r * 2);
@@ -228,11 +229,16 @@ function dateLabel(tenths: number) {
 function sunlight() {
   const rays = plate(200, 200, c => {
     const random = brushRandom(148);
-    bloom(c, 100, 100, 76, 76, C.energy, 0.27, 19);
+    const glow = c.createRadialGradient(100, 100, 48, 100, 100, 98);
+    glow.addColorStop(0, C.energy);
+    glow.addColorStop(0.6, wash(C.energy, 0.48));
+    glow.addColorStop(1, wash(C.energy, 0));
+    c.fillStyle = glow;
+    c.fillRect(0, 0, 200, 200);
     c.translate(100, 100);
     for (let i = 0; i < 100; i++) {
       c.rotate(Math.PI / 50);
-      const length = 73 + random() * 11 + (i % 5 ? 0 : 13);
+      const length = 76 + random() * 11 + (i % 5 ? 0 : 11);
       c.beginPath();
       c.moveTo(43, 0);
       c.lineTo(length, 0);
