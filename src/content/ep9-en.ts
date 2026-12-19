@@ -1,16 +1,8 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, bridge, sim, story, t } = markup("en");
+const { bet, bridge, sim, story } = markup("en");
 
-const EMBRYO = (w = "embryo") => t(w, "The young organism growing from a fertilized egg, before it looks like anything much. Newt and frog embryos develop in water, large and see-through, which makes them ideal for experiments.");
-const GENOME = (w = "genome") => t(w, "All the DNA in a cell. Almost every cell in your body carries the same copy.");
-const SWITCH = (w = "switch genes") => t(w, "Genes that build no parts themselves; they turn other genes on or off. Episode 6 showed how they wire up into circuits.");
-const MORPHOGEN = (w = "morphogen") => t(w, "A molecule released from one place that thins out with distance. Cells decide what to become by how much of it they sense. Turing coined the word.");
-const DIFFUSION = (w = "diffusion") => t(w, "Molecules knocked about at random, spreading from where there are many to where there are few. The star of episode 2: fast within a millimetre, hopelessly slow beyond.");
-const HOX = (w = "Hox genes") => t(w, "A set of switch genes that tell each part of the body which part it is. Flies have them, and so do you, lined up in the same order.");
-const APOPTOSIS = (w = "apoptosis") => t(w, "A cell ending its own life on a programme: it shrinks, breaks into tidy packets and is eaten by its neighbours, with no inflammation. Also called programmed cell death.");
-const WORM = (w = "nematode worm") => t(w, "Caenorhabditis elegans, a see-through worm about a millimetre long. Every individual builds its body by exactly the same sequence of cell divisions.");
 
 export const ep9En: Episode = {
   number: 9,
@@ -21,8 +13,8 @@ export const ep9En: Episode = {
   opening: {
     title: "A small piece of a newt embryo",
     html: `
-<p>The last episode ended on a puzzle: a fertilized egg carries a full ${GENOME()}, but no drawing of a body. No stretch of DNA shows where the nose goes or how many fingers there are. So how do a head, fingers and toes come about?</p>
-<p>In 1921, in Freiburg in Germany, a 22-year-old graduate student called Hilde Mangold was doing something that took enormous patience in the lab of her supervisor, Hans Spemann. She was working with newt ${EMBRYO()}s, each about two millimetres across, like tiny beads. On the surface of each bead was a freshly formed curved groove where cells were starting to roll inwards, called the lip. With glass needles and a loop made from a fine hair, she cut a small piece from the lip of one embryo and pushed it into the belly side of another, the side furthest from that embryo's own lip.</p>
+<p>The last episode ended on a puzzle: a fertilized egg carries a full genome, but no drawing of a body. No stretch of DNA shows where the nose goes or how many fingers there are. So how do a head, fingers and toes come about?</p>
+<p>In 1921, in Freiburg in Germany, a 22-year-old graduate student called Hilde Mangold was doing something that took enormous patience in the lab of her supervisor, Hans Spemann. She was working with newt embryos, each about two millimetres across, like tiny beads. On the surface of each bead was a freshly formed curved groove where cells were starting to roll inwards, called the lip. With glass needles and a loop made from a fine hair, she cut a small piece from the lip of one embryo and pushed it into the belly side of another, the side furthest from that embryo's own lip.</p>
 <p>She deliberately used two species of newt: the embryo she cut from was very pale, and the one receiving the piece was a little darker. That way, days later, she could tell which cells had been there all along and which had been moved.</p>
 ${bet(
   "graft",
@@ -43,7 +35,7 @@ ${story(
   "A result she never saw celebrated",
   `<p>Mangold carried out 259 transplants. Only 73 embryos survived, 28 of them grew a second body axis, and the paper described six in detail. In 1924, the year the paper came out, she was heating food for her newborn baby in the kitchen when petrol spilled while she was refilling the stove and caught fire. She was badly burned and died the next morning, aged 25. Eleven years later Spemann won the Nobel Prize for the organizer. The Nobel Prize is not given to people who have died.</p>`,
 )}
-<p>The experiment shows the core of development: <strong>there is no master designer, only cells talking to each other.</strong> Every cell carries the same ${GENOME()}. It can't see the body as a whole; it can only sense a few kinds of molecule around it. Depending on those signals it turns some ${SWITCH()} on and others off, and then sends out new signals of its own to its neighbours.</p>
+<p>The experiment shows the core of development: <strong>there is no master designer, only cells talking to each other.</strong> Every cell carries the same genome. It can't see the body as a whole; it can only sense a few kinds of molecule around it. Depending on those signals it turns some switch genes on and others off, and then sends out new signals of its own to its neighbours.</p>
 <p>This episode looks at a few of these local rules: how a cell knows where it is, how a pattern appears out of an even sheet, how a part of the body knows which part it is, and which cells should die on cue. You'll find that none of them work without the boiling soup of episode 2.</p>`,
   },
 
@@ -52,7 +44,7 @@ ${story(
       title: "Where am I?",
       html: `
 <p>Start with the simplest version. A row of cells has to split into three: the front third turns blue, the middle white, the back third red, like a French flag. Every cell is identical and carries the same instructions. How does each one know which colour to become?</p>
-<p>The British biologist Lewis Wolpert gave a clean answer in 1969. Put a source at one end that keeps releasing a molecule. The molecule spreads towards the other end by ${DIFFUSION()} and keeps getting broken down along the way, so the further from the source, the lower its level. Each cell only has to read the level around it: above one threshold, turn blue; between the two thresholds, white; below the lower one, red. The molecule is called a ${MORPHOGEN()}, and what it provides is called positional information.</p>
+<p>The British biologist Lewis Wolpert gave a clean answer in 1969. Put a source at one end that keeps releasing a molecule. The molecule spreads towards the other end by diffusion and keeps getting broken down along the way, so the further from the source, the lower its level. Each cell only has to read the level around it: above one threshold, turn blue; between the two thresholds, white; below the lower one, red. The molecule is called a morphogen, and what it provides is called positional information.</p>
 ${sim("flag", "Dots sample molecules spreading from the left. Each bar shows one cell’s average reading, and the two dashed thresholds set its colour in the strip below.")}
 <p>Watch the first few seconds: when the source has just opened, every cell is red; blue and white grow in from the left as the molecules spread. Once the levels settle, so does the flag.</p>
 <p>This isn't just a thought experiment. In 1988 Christiane Nüsslein-Volhard and Wolfgang Driever in Germany saw a gradient like this for the first time, in a fruit fly egg. While making the egg, the mother fly tucks the message of a gene called <i>bicoid</i> into its front end. After fertilization, the protein made there spreads backwards, forming a slope from high at the front to low at the back. Cells near the front, reading a high level, become head; those further back become thorax and abdomen.</p>
@@ -68,7 +60,7 @@ ${bet(
 <p>The cells don't know how long the head "should" be. They only check whether the level is above the threshold. Release more, and the threshold is crossed further from the source.</p>`,
 )}
 <p>And they read it precisely. In 2007 a group at Princeton measured that this boundary lands in the same place from one egg to the next to within about one per cent of the egg's length, roughly the width of one cell nucleus. Randomly wandering molecules, plus each cell averaging what it senses over a little time, are enough to draw a line that sharp.</p>
-<p>But the method has a hard limit, one you met in episode 2: ${DIFFUSION()} only works within a millimetre or so. A slope that is laid down by spreading and keeps being broken down is typically a fraction of a millimetre long. In the figure, stretch the embryo to three times its length and see what happens: the slope stays the same length, the flag is drawn over only the front part, and everything behind is red.</p>
+<p>But the method has a hard limit, one you met in episode 2: diffusion only works within a millimetre or so. A slope that is laid down by spreading and keeps being broken down is typically a fraction of a millimetre long. In the figure, stretch the embryo to three times its length and see what happens: the slope stays the same length, the flag is drawn over only the front part, and everything behind is red.</p>
 ${bet(
   "size",
   "The most basic directions of your body, head and tail, back and belly, were set two or three weeks after conception. How big were you then?",
@@ -85,7 +77,7 @@ ${bet(
       title: "Patterns from nothing",
       html: `
 <p>Stretch the French flag and its far end is out of reach. Yet a zebra has stripes from neck to rump. Does each stripe need its own source? Who spaced out the sources?</p>
-<p>In 1952 the British mathematician Alan Turing showed how a pattern could emerge from an even sheet. In one version, two kinds of molecule spread by ${DIFFUSION()}. One, the activator, boosts its own production and that of the other, the inhibitor. The inhibitor travels faster and slows production of the activator.</p>
+<p>In 1952 the British mathematician Alan Turing showed how a pattern could emerge from an even sheet. In one version, two kinds of molecule spread by diffusion. One, the activator, boosts its own production and that of the other, the inhibitor. The inhibitor travels faster and slows production of the activator.</p>
 <p>A little extra activator turns up by chance. Right there, the boost wins and a peak builds up. Why doesn't the inhibitor made right there squash the peak? It thins out faster as it spreads, while the activator is still concentrated in that one spot. A little further off, the inhibitor arrives first and keeps another peak from forming. Beyond that, inhibition is weak enough for another peak to grow.</p>
 ${sim("turing", "Darker areas have more activator. Tap or drag to add some, then compare what happens when inhibition spreads just as fast (1×) or twice as fast (2×).")}
 <p>Switch to “stripes”. How far apart are the dark bands? The further the inhibitor spreads before it breaks down, the wider the gap where no new peak can form. So the spacing depends on how fast both molecules spread and react. In an embryo it can be a fraction of a millimetre.</p>
@@ -107,9 +99,9 @@ ${sim("angelfish", "Schematic. Press Play and watch one gap. Above, the original
 )}
 <p>A Turing pattern may have spaced out your fingers too. As your hand grows, why doesn't a new finger appear between your index and middle fingers? <strong>The difference is when the drawing stops.</strong></p>
 <p>Fingers grow like the stripes on the top fish. When a mouse paw is a tiny paddle a millimetre or two across, interacting molecules make cells cluster in rows a fraction of a millimetre apart. Once the rows start turning to cartilage, the job of marking out digits is over. As bone replaces cartilage and the paw widens, the same digits move further apart.</p>
-<p>Change the spacing early enough and more digits fit. In 2012–14, teams in Spain found that a front-to-back gradient helps tune the pattern. In mice that already had extra digits, reducing the dose of some ${HOX()} packed a dozen or more thinner digits onto one paw.</p>
+<p>Change the spacing early enough and more digits fit. In 2012–14, teams in Spain found that a front-to-back gradient helps tune the pattern. In mice that already had extra digits, reducing the dose of some Hox genes packed a dozen or more thinner digits onto one paw.</p>
 <p>And zebras? One proposal is that several species first mark out their stripes just 0.4 millimetres apart. Start later, on a bigger embryo, and more stripes would fit.</p>
-<p>${DIFFUSION("Diffusion")} has the same short reach as in episode 2. That's what gives the brush its fine tip. To cover a whole body, paint in many places at once, or paint while the body is tiny and let the picture grow with it.</p>`,
+<p>Diffusion has the same short reach as in episode 2. That's what gives the brush its fine tip. To cover a whole body, paint in many places at once, or paint while the body is tiny and let the picture grow with it.</p>`,
     },
     {
       title: "One set of switches",
@@ -128,9 +120,9 @@ ${bet(
 <p>In another fly, a gene called <i>Antennapedia</i> switches on in the head as well as the thorax. A pair of legs grows where the antennae should be.</p>
 ${sim("hox", "The colours match the parts of the fly to the genes lined up along its chromosome. Try flipping a switch in the fly’s head or in the lower back of the mouse below (schematic).")}`,
 )}
-<p>These genes don't build legs or wings themselves. They are ${SWITCH()} that tell a part of the body one thing: "you are segment number such-and-such". The rest is done by the whole set of tools that part already has. That's why a broken switch doesn't produce a jumbled mess, but a complete organ in the wrong place. This group of switches is called the ${HOX()}.</p>
-<p>So how does the third segment of a fly's thorax know to switch on <i>Ubx</i>? Think back to the gradient in the fly egg, high at the front and low at the back. Several such gradients overlap, and the mix at each spot sets off a chain of switches that determines which ${HOX()} come on there.</p>
-<p>Two stranger things turned up later. First, along the chromosome, the ${HOX()} are lined up in the same order as the body parts they control, from head to tail. Second, mice and humans have them too: the same set, in the same order (humans have 39, in four clusters). Switch off the whole <i>Hox10</i> group in a mouse and every vertebra in its lower back grows ribs, like the vertebrae of the chest. The last common ancestor of flies and humans lived more than five hundred million years ago, and it already had this set of switches.</p>
+<p>These genes don't build legs or wings themselves. They are switch genes that tell a part of the body one thing: "you are segment number such-and-such". The rest is done by the whole set of tools that part already has. That's why a broken switch doesn't produce a jumbled mess, but a complete organ in the wrong place. This group of switches is called the Hox genes.</p>
+<p>So how does the third segment of a fly's thorax know to switch on <i>Ubx</i>? Think back to the gradient in the fly egg, high at the front and low at the back. Several such gradients overlap, and the mix at each spot sets off a chain of switches that determines which Hox genes come on there.</p>
+<p>Two stranger things turned up later. First, along the chromosome, the Hox genes are lined up in the same order as the body parts they control, from head to tail. Second, mice and humans have them too: the same set, in the same order (humans have 39, in four clusters). Switch off the whole <i>Hox10</i> group in a mouse and every vertebra in its lower back grows ribs, like the vertebrae of the chest. The last common ancestor of flies and humans lived more than five hundred million years ago, and it already had this set of switches.</p>
 ${bet(
   "pax6",
   "Mice have a switch gene called <i>Pax6</i>; when it's broken, they can't grow proper eyes. In 1995 Walter Gehring's lab in Switzerland put the mouse <i>Pax6</i> into fly cells destined to become a leg, and switched it on there. What grew on the leg?",
@@ -149,11 +141,11 @@ ${bet(
       title: "Sculpted by death",
       html: `
 <p>About six weeks into your mother's pregnancy, your hand was a little paddle, with the beginnings of the finger bones buried inside it like five spokes, joined by a sheet of tissue. Over the next two weeks, the cells between the spokes killed themselves, one after another. That's how your fingers were carved out.</p>
-<p>This kind of suicide is called ${APOPTOSIS()}. It's remarkably tidy: the cell shrinks, cuts itself into little packets, and is swallowed by its neighbours, with no inflammation and no scar. Remember BMP, the signal that nudged cells towards skin in the newt? Here it helps tell the cells between your fingers when to die. The proteins that carry BMP's message into the nucleus work with other proteins they find there. With different partners in the two tissues, the same message can switch on different genes. In 1996, researchers blocked this signal in the feet of chick embryos, and the chicks grew webbed feet like a duck's. And the duck itself? In its webbing, another gene stays switched on, making a molecule called Gremlin that blocks much of the BMP signal, so the web survives. Switch to "duck" below and see.</p>
+<p>This kind of suicide is called apoptosis. It's remarkably tidy: the cell shrinks, cuts itself into little packets, and is swallowed by its neighbours, with no inflammation and no scar. Remember BMP, the signal that nudged cells towards skin in the newt? Here it helps tell the cells between your fingers when to die. The proteins that carry BMP's message into the nucleus work with other proteins they find there. With different partners in the two tissues, the same message can switch on different genes. In 1996, researchers blocked this signal in the feet of chick embryos, and the chicks grew webbed feet like a duck's. And the duck itself? In its webbing, another gene stays switched on, making a molecule called Gremlin that blocks much of the BMP signal, so the web survives. Switch to "duck" below and see.</p>
 ${sim("digits", "The same five-finger diagram compares what happens to web cells in humans and chicks with what happens in ducks. It doesn’t show the number of toes on a bird.")}
 ${bet(
   "worm",
-  `A ${WORM()} about a millimetre long builds its body by exactly the same sequence of divisions every time. It makes 1,090 body cells in all. How many of them are made only to die?`,
+  `A nematode worm about a millimetre long builds its body by exactly the same sequence of divisions every time. It makes 1,090 body cells in all. How many of them are made only to die?`,
   [
     { label: "None: that would be wasteful", reply: "It does feel wasteful. But…" },
     { label: "131, about one in eight", reply: "You called it." },
@@ -162,8 +154,8 @@ ${bet(
   `<p>Exactly 131, and in every worm it's the same 131 cells. In Britain, John Sulston followed every single division of this worm under the microscope and drew its complete family tree, from one cell to a whole worm; in the United States, Robert Horvitz found the genes that make those cells kill themselves. It later turned out that humans have the same suicide machinery. Together with Sydney Brenner, they won the 2002 Nobel Prize.</p>`,
 )}
 <p>Death is everywhere in development. It's how a tadpole's tail is taken back. In parts of your developing brain and spinal cord, nerve cells are first made in large numbers, and those that fail to connect to the right places then die. Some growing nerve cells depend on signals sent back by the cells they connect to. Without enough of that signal, the nerve cell's own suicide programme kicks in. Making a few too many and deleting what isn't needed is easier than getting the number exactly right from the start.</p>
-<p>But why should a cell die for the body? Episode 1 said selection only counts who copies more. A cell willing to kill itself looks like the worst possible ${t("replicator", "Anything that gets itself copied. The protagonist of episode 1.")}.</p>
-<p>The answer lies in the "levels" of episode 2. All the cells in your body come from the same fertilized egg and carry the same ${GENOME()}, and only sperm and eggs can pass that ${GENOME()} on. When a cell between your fingers dies, its genes live on in your reproductive cells and in your children. <strong>Every animal starts as a single cell, and that makes all the cells in a body clones whose interests coincide.</strong> A cell that cheats inside the body and copies itself a little more can at most win until that body dies; it has no way to pass its advantage on to the next generation.</p>
+<p>But why should a cell die for the body? Episode 1 said selection only counts who copies more. A cell willing to kill itself looks like the worst possible replicator.</p>
+<p>The answer lies in the "levels" of episode 2. All the cells in your body come from the same fertilized egg and carry the same genome, and only sperm and eggs can pass that genome on. When a cell between your fingers dies, its genes live on in your reproductive cells and in your children. <strong>Every animal starts as a single cell, and that makes all the cells in a body clones whose interests coincide.</strong> A cell that cheats inside the body and copies itself a little more can at most win until that body dies; it has no way to pass its advantage on to the next generation.</p>
 <p>Of course, the safeguard isn't perfect. Cells in the body keep dividing and keep making copying mistakes, and now and then one turns up that refuses to die and only copies itself. It's called a cancer cell. Episode 12 comes back to it.</p>`,
     },
   ],
@@ -183,7 +175,7 @@ ${bet(
   ],
   `<p>About 45 rounds are enough: 2 to the power 45 is about 35 trillion. A real body, of course, loses and replaces cells as it divides, and most of the doubling happens before you're born. Doubling is the same arithmetic that, in episode 1, let bacteria outweigh the Earth in two days.</p>`,
 )}
-<p>But those forty-five doublings bring a problem that episode 2 warned about. When the layout was drawn, you were a fraction of a millimetre across, and ${DIFFUSION()} could deliver anything. Now you're well over a metre tall. In tissues that use a lot of oxygen, oxygen only gets the last fraction of a millimetre, so nearly every cell there has to live right next to a capillary, or it will starve from the inside out, like the lump of cells with no blood vessels in episode 2.</p>
+<p>But those forty-five doublings bring a problem that episode 2 warned about. When the layout was drawn, you were a fraction of a millimetre across, and diffusion could deliver anything. Now you're well over a metre tall. In tissues that use a lot of oxygen, oxygen only gets the last fraction of a millimetre, so nearly every cell there has to live right next to a capillary, or it will starve from the inside out, like the lump of cells with no blood vessels in episode 2.</p>
 <p>How does a body this big keep every one of its cells breathing? Next episode: <strong>Mice and Elephants</strong>.</p>`,
   },
 

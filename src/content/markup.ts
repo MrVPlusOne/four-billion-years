@@ -12,14 +12,17 @@ export interface BetOption {
 }
 
 const LABELS = {
-  zh: { bet: "押一个", skip: "不猜了，直接看", bridge: "它像什么，又不像什么" },
-  en: { bet: "Place a bet", skip: "Skip the guess, just show me", bridge: "What it is like, and where the comparison breaks" },
+  zh: { bet: "押一个", skip: "不猜了，直接看", bridge: "它像什么，又不像什么", paper: "原论文：" },
+  en: { bet: "Place a bet", skip: "Skip the guess, just show me", bridge: "What it is like, and where the comparison breaks", paper: "Original paper: " },
 };
 
 export function markup(lang: Lang) {
   const L = LABELS[lang];
   return {
-    /** A word with a hover note. Use it at every occurrence of a hard word. */
+    /**
+     * A word with a hover note that only this episode needs. Terms used across the
+     * course belong in glossary.ts, which marks them by itself.
+     */
     t(word: string, note: string): string {
       return `<span class="term" tabindex="0" data-note="${attr(note)}">${word}</span>`;
     },
@@ -39,6 +42,15 @@ export function markup(lang: Lang) {
     <button type="button" class="bet-skip">${L.skip}</button>
     <div class="bet-reveal" hidden>${reveal}</div>
   </div>`;
+    },
+
+    /**
+     * Links the words that mention a famous recent experiment to its original paper,
+     * by DOI; `cite` ("Briney et al., Nature 2019") shows on hover. Not inside a bet's
+     * question or options.
+     */
+    paper(text: string, doi: string, cite: string): string {
+      return `<a class="paper" href="https://doi.org/${doi}" target="_blank" rel="noopener" title="${attr(L.paper + cite)}">${text}</a>`;
     },
 
     /** An interactive figure, mounted when the page is shown. */

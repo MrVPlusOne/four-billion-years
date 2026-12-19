@@ -3,14 +3,7 @@ import { markup } from "./markup";
 
 const { bet, bridge, sim, story, t } = markup("en");
 
-const DIFFUSION = (w = "diffusion") => t(w, "Molecules knocked about at random, spreading from where there are many to where there are few. Episode 2: the time it takes grows with the square of the distance, so it is fast within a millimetre and hopelessly slow beyond.");
 const TRACHEA = (w = "tracheae") => t(w, "An insect's air tubes: pipes that start at small holes along the sides of the body and branch ever finer, all the way to each muscle. Insects have no lungs, and their blood doesn't carry oxygen.");
-const CAPILLARY = (w = "capillary") => t(w, "The finest blood vessels, barely wider than a red blood cell. This is where oxygen seeps out to the cells around them.");
-const METABOLISM = (w = "metabolic rate") => t(w, "How much energy a body burns per day. Most of it ends up as heat.");
-const INSULIN = (w = "insulin") => t(w, "A hormone released by small clusters of cells in the pancreas. When blood sugar is high, more is released, and the liver, muscles and fat take the sugar in.");
-const GLUCAGON = (w = "glucagon") => t(w, "Insulin's opposite: when blood sugar is low, it makes the liver release its stored sugar back into the blood.");
-const GLYCOGEN = (w = "glycogen") => t(w, "A large molecule made of many glucose units linked together: how the liver and muscles store sugar.");
-const BROWN_FAT = (w = "brown fat") => t(w, "From episode 3: fat that deliberately lets protons leak back across the membrane, turning energy straight into heat. Babies have a lot of it.");
 
 export const ep10En: Episode = {
   number: 10,
@@ -21,7 +14,7 @@ export const ep10En: Episode = {
   opening: {
     title: "An insect the size of an elephant",
     html: `
-<p>The last episode ended with this: you have thirty trillion cells, and in tissues that use a lot of oxygen, oxygen only gets the last fraction of a millimetre, so cells have to live next to a ${CAPILLARY()}. That's the trouble with episode 2's square law: when delivery is by random jostling, doubling the distance quadruples the time. There are exceptions. The clear cornea at the very front of your eye has no blood vessels at all; it is thin, uses little oxygen, and takes what it needs straight from tears and air, which is why it can be so transparent. This episode is about how a body builds itself this big while living under that rule.</p>
+<p>The last episode ended with this: you have thirty trillion cells, and in tissues that use a lot of oxygen, oxygen only gets the last fraction of a millimetre, so cells have to live next to a capillary. That's the trouble with episode 2's square law: when delivery is by random jostling, doubling the distance quadruples the time. There are exceptions. The clear cornea at the very front of your eye has no blood vessels at all; it is thin, uses little oxygen, and takes what it needs straight from tears and air, which is why it can be so transparent. This episode is about how a body builds itself this big while living under that rule.</p>
 <p>Start with an animal that took a different road: insects. Science fiction is full of ants and spiders the size of houses. In the real world, the heaviest insects weigh about a hundred grams, roughly a small apple.</p>
 ${bet(
   "giant",
@@ -31,7 +24,7 @@ ${bet(
     { label: "Oxygen couldn't reach deep inside the body", reply: "You called it. It's the most direct limit, and it comes straight from episode 2." },
     { label: "Birds would eat them all", reply: "Later on that may well be true, and there's evidence for it. But even before there were birds, there was a limit…" },
   ],
-  `<p>Insects have no lungs, and their blood doesn't carry oxygen. Along the sides of the body is a row of small holes, and from them runs a set of ever finer air pipes, the ${TRACHEA()}, reaching every muscle. Oxygen mostly travels in along them by ${DIFFUSION()}.</p>
+  `<p>Insects have no lungs, and their blood doesn't carry oxygen. Along the sides of the body is a row of small holes, and from them runs a set of ever finer air pipes, the ${TRACHEA()}, reaching every muscle. Oxygen mostly travels in along them by diffusion.</p>
 <p>In air, oxygen diffuses nearly ten thousand times faster than in water, so for a small insect these pipes are more than enough. But the bigger the insect, the longer the pipes, the more oxygen they must carry, and so the wider they have to be; and wide pipes running through the leg joints and the body take up room faster than the body grows.</p>
 ${sim("trachea", "The blue circle combines all the air tubes in the enlarged joint, leaving pink space for muscle, nerves and blood. Estimates extrapolate from four beetle species measured in 2007.")}`,
 )}
@@ -55,7 +48,7 @@ ${bet(
     { label: "About ten thousand times", reply: "You called it." },
     { label: "About a thousand times", reply: "Right direction: big animals are much thriftier, but not quite that thrifty…" },
   ],
-  `<p>About ten thousand times. In 1932 Max Kleiber in the United States compared animals from rats to steers and found that ${METABOLISM()} rises roughly as body mass to the power three-quarters. Two hundred thousand times heavier, the elephant burns only about ten thousand times as much; kilogram for kilogram, an elephant's flesh burns at one twentieth of a mouse's rate.</p>
+  `<p>About ten thousand times. In 1932 Max Kleiber in the United States compared animals from rats to steers and found that metabolic rate rises roughly as body mass to the power three-quarters. Two hundred thousand times heavier, the elephant burns only about ten thousand times as much; kilogram for kilogram, an elephant's flesh burns at one twentieth of a mouse's rate.</p>
 ${sim("scaling", "Each bar has its own log scale with a tick for the mouse. Silhouettes indicate mass, estimates use Kleiber’s rule and other rough fits, and the animation shows up to 600 beats/min.")}`,
 )}
 <p>A mouse's body is a small, hot, fast fire: its heart beats five or six hundred times a minute, it breathes fast, and it lives two or three years. An elephant's fire burns slowly: its heart beats about thirty times a minute, and it lives sixty or seventy years.</p>
@@ -77,7 +70,7 @@ ${bet(
       title: "Plumbing",
       html: `
 <p>Back to the two ways out in episode 2: flatten yourself, or build the surface into your body. We took the second: pipes.</p>
-<p>Your lungs are an upside-down tree. The windpipe splits in two, each branch splits in two again, and so on about 23 times, ending in roughly half a billion tiny air sacs called alveoli. Spread out, their inner surface is about the size of a badminton court, a membrane only about a thousandth of a millimetre thick, wrapped in ${CAPILLARY()} vessels. Remember the haemoglobin in episode 5? Oxygen crosses that thin wall, binds to the haemoglobin in red blood cells and rides back to the heart to be pumped round the body. Your blood vessels are a tree too: the aorta leaving the heart branches again and again, ending in billions of capillaries.</p>
+<p>Your lungs are an upside-down tree. The windpipe splits in two, each branch splits in two again, and so on about 23 times, ending in roughly half a billion tiny air sacs called alveoli. Spread out, their inner surface is about the size of a badminton court, a membrane only about a thousandth of a millimetre thick, wrapped in capillary vessels. Remember the haemoglobin in episode 5? Oxygen crosses that thin wall, binds to the haemoglobin in red blood cells and rides back to the heart to be pumped round the body. Your blood vessels are a tree too: the aorta leaving the heart branches again and again, ending in billions of capillaries.</p>
 ${bet(
   "slow",
   "Blood rushes from the heart into the aorta at about 30 centimetres a second. How fast does it move in the capillaries?",
@@ -86,12 +79,12 @@ ${bet(
     { label: "About the same: the heart keeps pushing", reply: "The heart does keep pushing, so it seems it should. But…" },
     { label: "A thousand times slower, a fraction of a millimetre a second", reply: "You called it." },
   ],
-  `<p>About 0.3 millimetres a second: a thousand times slower. Here's why: each ${CAPILLARY()} is tiny, but there are so many of them that their combined cross-section is about a thousand times the aorta's. The same amount of blood flowing through a "river" a thousand times wider has to move a thousand times slower.</p>
+  `<p>About 0.3 millimetres a second: a thousand times slower. Here's why: each capillary is tiny, but there are so many of them that their combined cross-section is about a thousand times the aorta's. The same amount of blood flowing through a "river" a thousand times wider has to move a thousand times slower.</p>
 ${sim("capillaries", "Imagine slicing across the vessels. The same volume flows through each side every second, spread over far more space on the right (typical resting values, openings not to scale).")}
-<p>And that's exactly what's wanted. Blood spends a second or two in a ${CAPILLARY()}, plenty of time for oxygen to seep out: the nearby cells are only tens of micrometres away, and as episode 2 worked out, ${DIFFUSION()} covers that in tens of milliseconds.</p>`,
+<p>And that's exactly what's wanted. Blood spends a second or two in a capillary, plenty of time for oxygen to seep out: the nearby cells are only tens of micrometres away, and as episode 2 worked out, diffusion covers that in tens of milliseconds.</p>`,
 )}
 <p>That's the division of labour in the whole design: <strong>pumps and pipes carry things over long distances, fast and at a cost; the last fraction of a millimetre is left to diffusion, slow and free.</strong> The heart and blood vessels didn't replace diffusion; they brought every cell within its reach.</p>
-<p>But who drew the plan for billions of ${CAPILLARY()} vessels? The last episode said bodies have no blueprints. The answer is another local rule: cells short of oxygen call out. When a cell is too far from a vessel and runs low on oxygen, it releases a signalling molecule called VEGF.</p>
+<p>But who drew the plan for billions of capillary vessels? The last episode said bodies have no blueprints. The answer is another local rule: cells short of oxygen call out. When a cell is too far from a vessel and runs low on oxygen, it releases a signalling molecule called VEGF.</p>
 <p>Remember the receptors in episode 9? Cells lining nearby vessels have receptors that fit VEGF. On the side where VEGF is more concentrated, more receptors catch it, steering a new sprout that way. When the sprout joins another vessel, blood has a way in and a way out. Once the sprout arrives and there's enough oxygen, the call stops. Wherever there's a shortage, vessels grow there.</p>
 ${sim("vessels", "Vessels grow towards signals (thin lines) from cells low on oxygen (grey rings). Once supplied, those cells turn pink and stop signalling (schematic).")}
 <p>Notice how thrifty this network is: it reaches nearly every cell, but the vessels themselves take up only a small part of the space. Your blood is only about seven per cent of your body weight.</p>
@@ -114,16 +107,16 @@ ${bet(
   ],
   `<p>Only about 4 grams, less than a teaspoon. A can of cola holds about 35 grams of sugar, eight or nine times all the sugar in your blood. Yet after drinking it, a healthy person's blood sugar only rises from about 5 millimoles per litre to 7 or 8, and is back down within an hour or two.</p>`,
 )}
-<p>Where does the extra sugar go? Scattered through the pancreas are about a million small clusters of cells. When blood sugar rises, one kind of cell in them releases ${INSULIN()}.</p>
-<p>Like BMP in episode 9, insulin has its own receptors. To get from the blood into a muscle or fat cell, sugar has to pass through special carrier proteins in the membrane, like doors. Without insulin, most of these doors are kept inside the cell. When insulin fits into its receptor, the cell moves the doors to its surface and sugar can come in; in muscle and liver it is also linked into ${GLYCOGEN()} for storage. When blood sugar falls, another kind of cell in the pancreas releases ${GLUCAGON()}, and the liver releases its stored sugar back into the blood.</p>
+<p>Where does the extra sugar go? Scattered through the pancreas are about a million small clusters of cells. When blood sugar rises, one kind of cell in them releases insulin.</p>
+<p>Like BMP in episode 9, insulin has its own receptors. To get from the blood into a muscle or fat cell, sugar has to pass through special carrier proteins in the membrane, like doors. Without insulin, most of these doors are kept inside the cell. When insulin fits into its receptor, the cell moves the doors to its surface and sugar can come in; in muscle and liver it is also linked into glycogen for storage. When blood sugar falls, another kind of cell in the pancreas releases glucagon, and the liver releases its stored sugar back into the blood.</p>
 <p>This is a negative feedback loop, like a thermostat: too high, and it pulls down; too low, and it pushes up. <strong>The body is full of loops like this: body temperature, blood pressure, the salt and calcium in the blood, each with a set point and a way of pulling back to it.</strong> Physiologists call this homeostasis.</p>
 ${story(
   "A fourteen-year-old boy",
-  `<p>If the pancreas can't release ${INSULIN()}, the doors of muscle and fat cells stay inside. Brain cells take sugar in without insulin, but muscle and fat, the biggest customers, can't. Sugar piles up in the blood, and blood sugar climbs higher and higher. To the body, no insulin means "no food has come in", so it follows the rules for starving: the liver keeps pouring sugar into the blood, fat is broken down for fuel, and muscle is broken down to make still more sugar. Insulin is also what normally tells the liver to stop; without it, glucagon's message wins. So much sugar builds up that it spills into the urine, carrying a great deal of water with it. The kidneys usually return the sugar they filter out to the blood, but there's a limit to how much they can carry back. The sugar left behind holds water in the urine, just as the sugar in episode 8's wrinkled peas drew water in. A hundred years ago this was type 1 diabetes, and after diagnosis patients usually lived only months to a year or two. All doctors could do was put them on diets that left them skin and bone.</p>
-<p>In January 1922, in Toronto, Frederick Banting and his student Charles Best had extracted something from dogs' pancreases, and it was injected into a 14-year-old boy named Leonard Thompson. It barely worked. Two weeks later, after the chemist James Collip had purified the extract, he was injected again; his blood sugar came down, and he lived another 13 years. Within months, ${INSULIN()} was saving lives across North America.</p>`,
+  `<p>If the pancreas can't release insulin, the doors of muscle and fat cells stay inside. Brain cells take sugar in without insulin, but muscle and fat, the biggest customers, can't. Sugar piles up in the blood, and blood sugar climbs higher and higher. To the body, no insulin means "no food has come in", so it follows the rules for starving: the liver keeps pouring sugar into the blood, fat is broken down for fuel, and muscle is broken down to make still more sugar. Insulin is also what normally tells the liver to stop; without it, glucagon's message wins. So much sugar builds up that it spills into the urine, carrying a great deal of water with it. The kidneys usually return the sugar they filter out to the blood, but there's a limit to how much they can carry back. The sugar left behind holds water in the urine, just as the sugar in episode 8's wrinkled peas drew water in. A hundred years ago this was type 1 diabetes, and after diagnosis patients usually lived only months to a year or two. All doctors could do was put them on diets that left them skin and bone.</p>
+<p>In January 1922, in Toronto, Frederick Banting and his student Charles Best had extracted something from dogs' pancreases, and it was injected into a 14-year-old boy named Leonard Thompson. It barely worked. Two weeks later, after the chemist James Collip had purified the extract, he was injected again; his blood sugar came down, and he lived another 13 years. Within months, insulin was saving lives across North America.</p>`,
 )}
-<p>In type 1 diabetes, the cells that release ${INSULIN()} have been destroyed by the body's own immune system; the next episode looks at why the immune system can mistake friend for foe. In the more common type 2, the body grows "hard of hearing" to ${INSULIN()}, and the pancreas has to shout louder and louder. The same amount of insulin brings fewer doors to the surface of a muscle cell. At first the pancreas can make up the difference by releasing more, but once it can't keep up, blood sugar stays high. Both are broken loops: in one, no one is calling; in the other, no one is listening.</p>
-<p>Loops have another weakness that's easy to overlook: delay. It takes time for ${INSULIN()} to be released, to reach the rest of the body and to take effect.</p>
+<p>In type 1 diabetes, the cells that release insulin have been destroyed by the body's own immune system; the next episode looks at why the immune system can mistake friend for foe. In the more common type 2, the body grows "hard of hearing" to insulin, and the pancreas has to shout louder and louder. The same amount of insulin brings fewer doors to the surface of a muscle cell. At first the pancreas can make up the difference by releasing more, but once it can't keep up, blood sugar stays high. Both are broken loops: in one, no one is calling; in the other, no one is listening.</p>
+<p>Loops have another weakness that's easy to overlook: delay. It takes time for insulin to be released, to reach the rest of the body and to take effect.</p>
 ${bet(
   "delay",
   "Suppose the pancreas responds hard but late: it only pours out insulin half an hour after blood sugar rises. After a meal, what happens to blood sugar?",
@@ -132,7 +125,7 @@ ${bet(
     { label: "It overshoots, then drops too low, swinging a few times", reply: "You called it." },
     { label: "No real difference: it ends up back to normal", reply: "It probably does end up back to normal, but the road there is anything but smooth…" },
   ],
-  `<p>It overshoots; then the insulin arrives too much and too late, blood sugar falls past the mark to below where it started, ${GLUCAGON()} pulls it back up again, and it swings several times. In the figure below, have a meal, then turn up both the "delay" and the "strength" and try again.</p>
+  `<p>It overshoots; then the insulin arrives too much and too late, blood sugar falls past the mark to below where it started, glucagon pulls it back up again, and it swings several times. In the figure below, have a meal, then turn up both the "delay" and the "strength" and try again.</p>
 ${sim("glucose", "Dashed lines mark meals, each with as much sugar as a can of cola. In this sped-up model the green band spans 3.9–7.8 mmol/L, and the lower trace shows relative insulin activity.")}
 <p>In real people, even with glucose infused at a perfectly steady rate, insulin and blood sugar rise and fall about every one and a half to two and a half hours. One mainstream explanation is exactly this: delays in the loop.</p>`,
 )}
@@ -154,7 +147,7 @@ ${bet(
   `<p>About 2 grams. The smallest mammal, the Etruscan shrew, weighs about 1.8 grams, and the smallest bird, the bee hummingbird, about 2 grams. Their hearts can beat over a thousand times a minute, and they eat almost without stopping. At night hummingbirds go into a kind of power-saving mode: their body temperature drops and their heartbeat and breathing slow, so they can last through a night without food. Any smaller, and heat would pour out faster than they could eat and burn to replace it.</p>`,
 )}
 <p>Cold-blooded animals have no such lower limit: insects can be smaller than a millimetre, because they don't heat themselves and their bodies simply follow the temperature around them. The cost of being warm-blooded is burning fuel all the time; the reward is running fast and thinking fast even on a cold day. If your body cooled with the air, many of the chemical reactions your muscles and nerves depend on would slow down too.</p>
-<p>Babies are small too: per kilogram of body weight, a baby has two to three times as much skin as an adult, so it loses heat fast, and it can't yet shiver to warm up. That's why babies carry so much ${BROWN_FAT()}, the fat from episode 3 that deliberately lets protons leak back and turns energy straight into heat. In the figure in the first act, drag the mass down to a few kilograms and see how much energy each kilogram has to burn.</p>
+<p>Babies are small too: per kilogram of body weight, a baby has two to three times as much skin as an adult, so it loses heat fast, and it can't yet shiver to warm up. That's why babies carry so much brown fat, the fat from episode 3 that deliberately lets protons leak back and turns energy straight into heat. In the figure in the first act, drag the mass down to a few kilograms and see how much energy each kilogram has to burn.</p>
 <p>Big animals have the opposite problem: getting rid of heat. That's why, within a species, individuals in cold places tend to be bigger and rounder, with shorter ears and tails, while those in hot places are leaner, with bigger ears. The Arctic fox has small, rounded ears; the desert fennec fox has ears like two sails. A big, thin ear adds two broad surfaces of skin for very little extra weight. Warm blood passing just under that skin can give up heat to cooler air.</p>`,
     },
   ],
@@ -163,7 +156,7 @@ ${bet(
     title: "Slow, clumsy loops",
     html: `
 <p>Looking back over this episode: the body is a piece of engineering built around the diffusion limit. Pumps and pipes bring supplies right up to every cell, leaving the last stretch to diffusion; as bodies get bigger, metabolism has to slow down; and loop after loop of negative feedback holds blood sugar, body temperature and blood pressure at their set points.</p>
-<p>But these loops are slow. Once ${INSULIN()} is released, it takes minutes to tens of minutes to act. If a stone is flying at your head, reacting a few minutes later is far too late.</p>
+<p>But these loops are slow. Once insulin is released, it takes minutes to tens of minutes to act. If a stone is flying at your head, reacting a few minutes later is far too late.</p>
 <p>And there's a nastier problem. This warm, nourishing soup inside you, piped to every corner of the body, is paradise for bacteria. As episode 1 said, bacteria can double every twenty minutes, so mutation and selection run hundreds of thousands of times faster in them than in you. A body that can only pull back to its set points can't keep up with enemies that never stop evolving.</p>
 <p>The body needs something that reacts within a few hundredths of a second, and something that can learn in a few days to recognize enemies it has never met. There are two learning machines inside you. Next episode: <strong>Two Learning Machines</strong>.</p>`,
   },

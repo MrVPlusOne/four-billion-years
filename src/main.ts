@@ -6,6 +6,7 @@ import { COURSE, HOME, REPO } from "./content/home";
 import { lang, setLang, tr } from "./i18n";
 import { courseMap, episodeList, wireMap } from "./content/map";
 import { BET_ORDER } from "./content/bet-order";
+import { markTerms } from "./content/glossary";
 
 // Episodes and figures register themselves by file name, so adding one never
 // touches this file. Episode files are `ep<N>.ts` (Chinese) and `ep<N>-en.ts`
@@ -286,6 +287,7 @@ document.addEventListener("click", (e) => {
 
 function wireEpisode(ep: Episode): void {
   const root = app.querySelector<HTMLElement>(".episode")!;
+  markTerms(root, ep.number);
   wireBets(root, ep);
   mountSimsLazily(root);
   wireProgress(ep);

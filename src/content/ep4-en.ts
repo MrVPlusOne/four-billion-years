@@ -1,12 +1,7 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, sim, story, t } = markup("en");
-const codon = () => t("codon", "Three consecutive letters in messenger RNA. Starting from the right place, each triplet specifies one amino acid or a stop signal.");
-const ribosome = () => t("ribosome", "A two-part machine made of RNA and protein. Messenger RNA runs through it, and transfer RNAs carrying amino acids match their letters here to join them into a chain.");
-const gtp = () => t("GTP", "An energy-carrying small molecule much like ATP. The cell spends it as a toll at a one-way gate: once spent, a step can only go forward, not back.");
-const peptide = (w = "peptide bond") => t(w, "The chemical bond that joins two amino acids. A protein chain is a long string of amino acids linked by peptide bonds.");
-const adaptor = () => t("transfer RNA", "A small RNA molecule. One end carries three letters that pair with a codon on messenger RNA; the other end carries the matching amino acid.");
+const { bet, sim, story } = markup("en");
 
 export const ep4En: Episode = {
   number: 4,
@@ -66,7 +61,7 @@ ${story(
       title: "A strip with no spaces",
       html: `
 <p>Proteins are built from amino acids. There are 20 common kinds, linked end to end like beads on a string into a long chain.</p>
-<p>To make a protein, a cell doesn't haul its DNA onto the factory floor. First it copies the relevant stretch of DNA onto a working slip called messenger RNA. This slip also uses four letters: A, U, G and C (just U in place of DNA's T). The slip feeds into a machine called a ${ribosome()}, which reads the letters and joins amino acids into a chain in that exact order.</p>
+<p>To make a protein, a cell doesn't haul its DNA onto the factory floor. First it copies the relevant stretch of DNA onto a working slip called messenger RNA. This slip also uses four letters: A, U, G and C (just U in place of DNA's T). The slip feeds into a machine called a ribosome, which reads the letters and joins amino acids into a chain in that exact order.</p>
 <p>Right away, that creates an arithmetic puzzle. The strip has only 4 letters, but it has to name 20 different amino acids. One letter per amino acid can cover at most 4, so the cell has to group consecutive letters into short "words", one word per amino acid.</p>
 ${bet(
   "wordwidth",
@@ -76,13 +71,13 @@ ${bet(
     { label: "Three letters", reply: "You called it. Adding a third slot jumps you from 16 combinations to 64." },
     { label: "At least five, since four times five is twenty", reply: "Each extra slot multiplies the existing combinations by four, rather than adding." },
   ],
-  `<p>Three letters will do. Two slots give only 4 × 4 = 16 combinations, not enough for 20 amino acids; three slots give 4 × 4 × 4 = 64. Cells really do read messenger RNA three letters at a time, and each three-letter word is called a ${codon()}.</p>
+  `<p>Three letters will do. Two slots give only 4 × 4 = 16 combinations, not enough for 20 amino acids; three slots give 4 × 4 × 4 = 64. Cells really do read messenger RNA three letters at a time, and each three-letter word is called a codon.</p>
 <p>Line up all 64 codons alongside what each one means, and you have the genetic code from the opening, the one almost every living thing shares, written out as a table: the standard genetic code. Of those 64 words, 61 specify an amino acid; with 61 words shared among 20 building blocks, most amino acids have several synonyms. The remaining 3 words name no amino acid at all. They act like full stops at the end of a sentence, telling the ribosome "stop here, this protein chain is finished, let it go": the stop signals.</p>`,
 )}
-<p>There’s no lookup table inside the ribosome. A fleet of carriers called ${adaptor()}s does the matching. At one end of each carrier are three letters that can pair with a ${codon()} on the messenger RNA. At the other end is the cargo, an amino acid loaded by a dedicated enzyme before the carrier sets out. To pick a carrier, the ribosome checks how its three letters pair with the ones on the strip.</p>
+<p>There’s no lookup table inside the ribosome. A fleet of carriers called transfer RNAs does the matching. At one end of each carrier are three letters that can pair with a codon on the messenger RNA. At the other end is the cargo, an amino acid loaded by a dedicated enzyme before the carrier sets out. To pick a carrier, the ribosome checks how its three letters pair with the ones on the strip.</p>
 <p>About twenty kinds of enzyme do the loading, each with a pocket that grips one particular amino acid and a surface that recognises the right carriers by shape. If a lookalike gets loaded by mistake, many of these enzymes can catch it in a second pocket and snip it off the carrier. The lookup table is built into the way these molecules fit together.</p>
 <p>On the strip below, AUG is the starting signal. It pairs with UAC on a carrier loaded with an amino acid called methionine (Met). The green ovals show amino acids, with their full names under the strip.</p>
-${sim("ribosomereader", `Use “Next step” to follow the chain from one carrier to the next. The orange ring marks the new chemical link between two amino acids, called a ${peptide()}.`)}
+${sim("ribosomereader", `Use “Next step” to follow the chain from one carrier to the next. The orange ring marks the new chemical link between two amino acids, called a peptide bond.`)}
 <p>When the ribosome reaches a stop, a protein that recognises the stop word slips in. It helps the ribosome free the finished chain from the last carrier.</p>
 <p>Look at the brackets under the messenger RNA. We drew them to show the groups of three. On the real strip there are <em>no spaces between words</em>. The ribosome finds a starting point and counts off three letters at a time.</p>
 <p>Replace the fourth letter and at most one word changes. Now try “Insert U at position 4”. The letters that follow shift one place to the right, but the brackets stay put. The first word is still AUG, but the second changes from GCU to UGC. The carrier brings cysteine (Cys) instead of alanine (Ala). Follow the brackets along the strip. Every later amino acid in this example changes, and even the stop signal UAA disappears. Its last A now sits on its own.</p>
@@ -113,7 +108,7 @@ ${sim("codonneighbours", "The small labels name the amino acids. You don't need 
       html: `
 <p>Remember the boiling soup of episode 2. Loaded carriers don't queue up neatly at the ribosome. Water molecules batter them into the reading slot at random. A true match fits snugly and tends to stay; a near-match that is off by one letter fits loosely and usually gets knocked away quickly, though every so often it clings on for a moment.</p>
 <p>If the ribosome welded on every amino acid at first contact, those lucky near-matches would keep sneaking into the protein chain. Instead, the ribosome splits the choice into two gates.</p>
-<p>A carrier has to pass an initial check first: whether it holds fast in the reading slot instead of getting knocked straight back out. Even then, its amino acid isn't welded onto the chain straight away. The ribosome first spends a small energy molecule called ${gtp()}, allowing the carrier to swing fully into place. Between that step and actually joining the amino acid onto the chain, a poor fit still has a second chance to fall away. If it does, the GTP already spent is gone for good.</p>
+<p>A carrier has to pass an initial check first: whether it holds fast in the reading slot instead of getting knocked straight back out. Even then, its amino acid isn't welded onto the chain straight away. The ribosome first spends a small energy molecule called GTP, allowing the carrier to swing fully into place. Between that step and actually joining the amino acid onto the chain, a poor fit still has a second chance to fall away. If it does, the GTP already spent is gone for good.</p>
 ${bet(
   "secondlook",
   "Try a simplified model. In come 100 true matches and 100 near-matches. Each gate lets through 90% of matches and 10% of near-matches. With two independent chances to sift them, how many near-matches make it past both gates?",
@@ -134,9 +129,9 @@ ${sim("trnaproof", "Follow the same near-match in both views. Above, imagine it 
     {
       title: "Inside a machine that makes protein",
       html: `
-<p>Look inside the ribosome as it reads UAU, the third word on our original strip. Two ${adaptor()}s sit side by side. The one on the left holds a short chain of methionine (Met) and alanine (Ala). The one on the right has just brought tyrosine (Tyr).</p>
+<p>Look inside the ribosome as it reads UAU, the third word on our original strip. Two transfer RNAs sit side by side. The one on the left holds a short chain of methionine (Met) and alanine (Ala). The one on the right has just brought tyrosine (Tyr).</p>
 ${sim("ribosomereader", "A schematic cutaway of the ribosome. Follow the two blue carriers up from the messenger RNA to where the chain meets the new amino acid.", { view: "interior" })}
-<p>When the two tips meet, a ${peptide()} forms between alanine and tyrosine. The same reaction breaks the bond between alanine and the carrier on the left. Now the whole chain hangs from the right carrier, and the left one is empty.</p>
+<p>When the two tips meet, a peptide bond forms between alanine and tyrosine. The same reaction breaks the bond between alanine and the carrier on the left. Now the whole chain hangs from the right carrier, and the left one is empty.</p>
 <p>In a cell, almost every enzyme that speeds up a chemical reaction is a protein. Now look right at the tiny pocket where those two ends meet.</p>
 ${bet(
   "rnacentre",
@@ -146,7 +141,7 @@ ${bet(
     { label: "RNA", reply: "You called it. The active centre that positions the two ends and joins them is built of RNA." },
     { label: "A stretch of DNA that templates the bond", reply: "DNA set the order of the letters, but by the time the bond forms, DNA is far away." },
   ],
-  `<p>It is RNA. A ribosome is built from two halves, one large and one small, and it does contain plenty of proteins. Yet deep inside the larger half (the large subunit), the active centre that forms the ${peptide()} is built from the ribosome's own intricately folded ribosomal RNA. That RNA holds the two ends in the exact position needed to react; the surrounding proteins mostly act as scaffolding to steady it. From afar it looks like a protein-making machine; up close, its heart is a different kind of molecule altogether.</p>
+  `<p>It is RNA. A ribosome is built from two halves, one large and one small, and it does contain plenty of proteins. Yet deep inside the larger half (the large subunit), the active centre that forms the peptide bond is built from the ribosome's own intricately folded ribosomal RNA. That RNA holds the two ends in the exact position needed to react; the surrounding proteins mostly act as scaffolding to steady it. From afar it looks like a protein-making machine; up close, its heart is a different kind of molecule altogether.</p>
 ${sim("ribosomereader", "A closer look at the same two tips. The folded strand around them is ribosomal RNA, shown without individual atoms.", { view: "centre" })}`,
 )}
 ${story(
