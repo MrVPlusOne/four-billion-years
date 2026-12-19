@@ -30,15 +30,11 @@ export function mount(el: HTMLElement) {
   });
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
+  let description = "";
 
   function update() {
     bend.textContent = bent ? tr("拉直 DNA", "Straighten DNA") : tr("弯起 DNA", "Bend DNA");
     choices.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(Boolean(i) === altered)));
-    const reach = bent ? tr("DNA 一弯，两处就靠近了。", "The loop brings the two sites together. ")
-      : tr("把 DNA 拉直，两处又隔远了。", "On the straightened DNA the two sites are far apart. ");
-    out.textContent = reach + (altered
-      ? tr("拇指侧也打开了 Shh，这只前爪多长了一趾。", "Shh is on at the thumb edge too. This paw grows an extra toe.")
-      : tr("Shh 只在小指侧打开。", "Only the little finger side makes the signal."));
     if (still) { loop = Number(bent); change = Number(altered); }
     f.redraw();
   }
@@ -66,21 +62,39 @@ export function mount(el: HTMLElement) {
     ctx.beginPath(); ctx.moveTo(42, namesY + 10); ctx.lineTo(left - 11, y - 20);
     ctx.moveTo(270, namesY + 10); ctx.lineTo(right + 12, y - 24); ctx.stroke();
     line(ctx, "M14 202H326", C.line, 1);
+
+    // The straightened drawing tests contact, not the anatomy of a paw
+    // without Shh. Show a toe outcome only once the proteins meet.
+    const contact = bent && loop === 1;
+    const message = !contact
+      ? tr("开关够不着基因入口，Shh 就打不开。", "The switch can’t reach the gene’s entrance, so Shh stays off.")
+      : altered
+        ? tr("拇指侧也打开了 Shh，这只前爪多长了一趾。", "Shh turns on at the thumb side too. This paw grows an extra toe.")
+        : tr("Shh 只在小指侧打开。", "Shh is on only at the little finger side.");
+    if (message !== description) out.textContent = description = message;
+    ctx.save();
+    ctx.translate(84 * (1 - k), 0);
     label(ctx, tr("发育中的前爪", "Growing paw"), 86, 222, centre);
-    label(ctx, altered ? tr("六个趾头", "Six toes") : tr("五个趾头", "Five toes"), 251, 222, centre);
     ctx.drawImage(bud, 19, 239, 134, 130);
+    label(ctx, tr("拇指侧", "Thumb side"), 44, 385, { ...centre, size: 11.5 });
+    label(ctx, tr("小指侧", "Little finger side"), 133, 385, { ...centre, size: 11.5 });
+    if (!contact) {
+      label(ctx, tr("Shh 关闭", "Shh off"), 86, 296, { ...centre, halo: C.paper });
+      ctx.restore();
+      return;
+    }
+    ctx.restore();
+    label(ctx, altered ? tr("六个趾头", "Six toes") : tr("五个趾头", "Five toes"), 251, 222, centre);
     patch(ctx, 128, 283, 1);
     const active = easeInOut(change * 2);
     ctx.globalAlpha = active;
     patch(ctx, 44, 283, -1);
     ctx.globalAlpha = 1;
-    label(ctx, tr("Shh 打开", "Shh on"), 86, 296, { ...centre, size: 12, halo: C.water });
+    label(ctx, tr("Shh 打开", "Shh on"), 86, 296, { ...centre, size: 12, halo: C.paper });
     arrow(ctx, 107, 293, 123, 285, C.inkSoft, 1);
     if (active > 0) {
       ctx.globalAlpha = active; arrow(ctx, 65, 293, 49, 285, C.inkSoft, 1); ctx.globalAlpha = 1;
     }
-    label(ctx, tr("拇指侧", "Thumb side"), 44, 385, { ...centre, size: 11.5 });
-    label(ctx, tr("小指侧", "Little finger side"), 133, 385, { ...centre, size: 11.5 });
     arrow(ctx, 155, 303, 179, 303);
     ctx.drawImage(paw[0], 182, 233, 148, 164);
     const extra = easeInOut(change * 2 - 1);
@@ -142,11 +156,11 @@ function strand(c: Pen, y: number, bend: number, changed: boolean) {
 function growingPaw() {
   return plate(134, 130, c => {
     const shape = new Path2D("M38 123C41 96 11 87 11 53C11 28 40 12 70 11C105 10 125 34 123 60C122 87 97 101 98 123Q69 128 38 123Z");
-    fill(c, shape, C.water);
+    fill(c, shape, C.paper);
     c.save(); c.clip(shape);
-    bloom(c, 80, 114, 73, 60, C.machine, 0.26, 19);
-    bloom(c, 104, 30, 58, 60, C.membrane, 0.12, 32);
-    grain(c, shape, 0.42);
+    bloom(c, 80, 114, 73, 60, C.machine, 0.16, 19);
+    bloom(c, 104, 30, 58, 60, C.water, 0.6, 32);
+    grain(c, shape, 0.27);
     const rng = brushRandom(413);
     for (let i = 0; i < 245; i++) dot(c, 122 * rng() + 8, 123 * rng() + 5, rng() + 0.5, wash(C.machine, 0.23));
     c.restore();
@@ -157,7 +171,7 @@ function growingPaw() {
 function patch(c: Pen, x: number, y: number, side: number) {
   c.save(); c.translate(x, y); c.scale(side, 1);
   const shape = new Path2D("M-7 -11Q-4 -20 4 -11C12 0 11 18 3 18Q-4 18 -5 8Z");
-  fill(c, shape, C.membrane); line(c, shape, C.inkSoft, 1);
+  fill(c, shape, C.membrane); line(c, shape, C.ink, PEN.contour);
   for (const [u, v] of [[-1, -8], [3, -2], [0, 4], [4, 10]]) dot(c, u, v, 1.6, C.water);
   c.restore();
 }
