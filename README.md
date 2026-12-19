@@ -45,6 +45,10 @@ tags; `COURSE_SITE` and `COURSE_BASE` (default `https://ottercopus.com` and
 - `node tools/og-check.mjs https://ottercopus.com/fourbillion/` checks the hosted pages as
   link-preview crawlers and browsers see them.
 
+The hosted site counts readers without cookies: each time a page or episode is shown it
+requests an empty `hit?e=<episode>&l=<language>` from its own server, so the access log
+shows which episodes are read. The offline file sends nothing.
+
 ## License
 
 Course text and figures (`src/content/`, `src/sims/`, `src/plates/`, `web-public/`) are
