@@ -14,8 +14,8 @@ const BROWN_FAT = (w = "brown fat") => t(w, "From episode 3: fat that deliberate
 
 export const ep10En: Episode = {
   number: 10,
-  title: "Bodies",
-  subtitle: "Engineering around the diffusion limit",
+  title: "Mice and Elephants",
+  subtitle: "How do big bodies feed every cell and shed heat?",
   minutes: 45,
 
   opening: {
@@ -163,7 +163,7 @@ ${bet(
 <p>Looking back over this episode: the body is a piece of engineering built around the diffusion limit. Pumps and pipes bring supplies right up to every cell, leaving the last stretch to diffusion; as bodies get bigger, metabolism has to slow down; and loop after loop of negative feedback holds blood sugar, body temperature and blood pressure at their set points.</p>
 <p>But these loops are slow. Once ${INSULIN()} is released, it takes minutes to tens of minutes to act. If a stone is flying at your head, reacting a few minutes later is far too late.</p>
 <p>And there's a nastier problem. This warm, nourishing soup inside you, piped to every corner of the body, is paradise for bacteria. As episode 1 said, bacteria can double every twenty minutes, so mutation and selection run hundreds of thousands of times faster in them than in you. A body that can only pull back to its set points can't keep up with enemies that never stop evolving.</p>
-<p>The body needs something that reacts within a few hundredths of a second, and something that can learn in a few days to recognize enemies it has never met. There are two learning machines inside you. Next episode: <strong>Two Learning Machines Inside You</strong>.</p>`,
+<p>The body needs something that reacts within a few hundredths of a second, and something that can learn in a few days to recognize enemies it has never met. There are two learning machines inside you. Next episode: <strong>Two Learning Machines</strong>.</p>`,
   },
 
   keep: "A body is engineering around the diffusion limit: pumps and branching pipes carry supplies to within a fraction of a millimetre of every cell and leave the last stretch to diffusion; the bigger the body, the further surface falls behind volume, so the slower each kilogram of it must burn; and feedback loops hold blood sugar and temperature at set points, with delays in the loops making them swing.",

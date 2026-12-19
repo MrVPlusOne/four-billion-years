@@ -15,8 +15,8 @@ const DRIFT = (w = "drift") => t(w, "Changes in the mix caused purely by luck. A
 
 export const ep8En: Episode = {
   number: 8,
-  title: "Sex and Heredity",
-  subtitle: "A wrinkled pea, from DNA to fingertip",
+  title: "The Genetic Shuffle",
+  subtitle: "If you can clone yourself, why bother with sex?",
   minutes: 50,
 
   opening: {
@@ -180,7 +180,7 @@ ${bridge(
 <p>The changed letter lies in the switch for <i>Shh</i>, a stretch of DNA about a million letters from the gene’s entrance. How can it reach that far? Bring the ends of a string together. They touch, with every inch of string still there. DNA can loop like that, letting a protein on the switch reach the copying machine at the entrance and help it start.</p>
 <p>Different parts of the paw have different proteins on hand. One letter can change which ones fit the switch. In these cats a patch on the thumb side turns on <i>Shh</i> too, and a sixth toe grows on that side.</p>
 ${sim("paw-switch", "The same DNA is drawn twice. Straighten the loop and bend it back, then change one letter in the switch. Blue marks where Shh turns on in the growing paw.")}
-<p>From one cell, with no blueprint, how do we get a head, fingers and toes? How a signal in a growing body decides what grows where is the story of the next episode, <strong>Development</strong>.</p>`,
+<p>From one cell, with no blueprint, how do we get a head, fingers and toes? How a signal in a growing body decides what grows where is the story of the next episode, <strong>Body Without a Blueprint</strong>.</p>`,
   },
 
   keep: "Sex pays a twofold cost for shuffling, which lets broken copies be shed and keeps parasites from catching up; two copies of a gene can offer insurance or a trade-off; and most traits are the sum of thousands of small dice.",

@@ -12,8 +12,8 @@ const IPS = (w = "induced pluripotent stem cells") => t(w, "Specialised cells re
 
 export const ep6En: Episode = {
   number: 6,
-  title: "How Cells Compute",
-  subtitle: "One genome, many switch settings",
+  title: "Gene Switches",
+  subtitle: "What tells a cell which pages of DNA to read?",
   minutes: 45,
 
   opening: {

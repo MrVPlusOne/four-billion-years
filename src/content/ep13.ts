@@ -12,8 +12,8 @@ const PROTEIN = (w = "蛋白质") => t(w, "一串氨基酸折成的三维机器�
 
 export const ep13: Episode = {
   number: 13,
-  title: "用这几条规律读懂今天",
-  subtitle: "CRISPR、mRNA 疫苗、AlphaFold",
+  title: "老规矩，新工具",
+  subtitle: "疫苗和 CRISPR，借的是谁的本事？",
   minutes: 35,
 
   opening: {

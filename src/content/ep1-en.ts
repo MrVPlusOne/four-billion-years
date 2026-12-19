@@ -19,7 +19,7 @@ const CATALYST = (w = "catalyst") => t(w, "Something that speeds up a chemical r
 export const ep1En: Episode = {
   number: 1,
   title: "Replicators",
-  subtitle: "A design process with no designer",
+  subtitle: "With no designer, why is life both exquisite and patched?",
   minutes: 45,
 
   opening: {

@@ -34,7 +34,7 @@ export function specimen(n: number, preview = false): string {
 
 // Keep short Chinese phrases together without maintaining a second set of titles.
 export function displayTitle(ep: Episode): string {
-  const split: Record<number, number> = { 2: 2, 3: 4, 6: 2, 11: 3, 12: 4, 13: 6, 14: 4 };
+  const split: Record<number, number> = { 2: 2, 3: 3, 5: 4, 9: 5, 10: 3, 12: 4, 13: 4, 14: 4 };
   const i = split[ep.number];
   if (lang() === "en" || !i) return ep.title;
   return `<span>${ep.title.slice(0, i)}</span><span>${ep.title.slice(i)}</span>`;
