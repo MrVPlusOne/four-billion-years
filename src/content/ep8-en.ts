@@ -79,6 +79,7 @@ ${sim("peachain", "A transposon interrupts each broken copy of the gene. Switch 
 <p>What sex does, in the end, is shuffle. Your ${GENE("genes")} lie along lengths of DNA. Each length, packed with proteins, forms a chromosome. Take a pair of chromosomes in one man. One copy came from his mother, the other from his father. When he makes sperm, the two can line up and swap matching stretches.</p>
 ${sim("shuffle", "Follow two pairs into a single sperm. Shuffle again to change where the copies swap stretches and which copy the sperm gets. The grey chromosomes come from the egg.")}
 <p>An egg gets its own shuffled hand in much the same way. Put the two hands together and the child has a pair again, one copy from each parent.</p>
+<p>In the whiptails we met at the start, the chromosomes get an extra round of copying as the egg forms. Each pairs with its own identical copy, so when the pairs split, the egg still has the mother’s full set, with no need for a sperm to supply the other half.</p>
 <p>In episode 7, the many mitochondria in a cell could compete by copying faster, and passing them down one line helped keep the contest in the family. When chromosomes separate to make sperm or eggs, each copy of a nuclear gene normally has a fifty-fifty chance of getting through, so the two sets can mix and shuffle without that race.</p>
 <p>Why would that be worth a twofold cost? Start with something a clone can't do.</p>
 <p>New ${MUTATION()} occur in every generation. For this pond, follow only the mildly harmful changes and suppose none is reversed. In a pond of clones, each child is a copy of its mother: her damage is passed on untouched, plus the child's own new damage. At any time the pond has a batch of "cleanest" individuals, with the least damage. Selection favours them, but there aren't many of them.</p>
@@ -96,7 +97,7 @@ ${sim("ratchet", "Watch a sperm miss both red marks. Then compare two equally la
 <p>The picture pauses when the asexual pond loses its last “0”. Press Play again. Each click takes the red line up a step it can never come back down. The blue line can come back down.</p>
 <p>In episode 7, keeping related mitochondria together made it harder for a selfish one to jump to another family. Here it’s DNA that gets shuffled, and two clean stretches can end up together on the same chromosome.</p>`,
 )}
-<p>The DNA inside ${t("mitochondria", "The cell's power stations, from the last episode: descendants of bacteria that moved into cells. They carry their own small piece of DNA, usually passed down the mother's line in humans, without the routine shuffling of nuclear chromosomes.")} behaves much like the DNA in the asexual pond, and this may be one reason their ${GENE("genes")} moved one after another into the nucleus.</p>
+<p>The DNA inside ${t("mitochondria", "The cell's power stations, from the last episode: descendants of bacteria that moved into cells. They carry their own small piece of DNA, usually passed down the mother's line in humans, without the routine shuffling of nuclear chromosomes.")} behaves much like the DNA in the asexual pond, and this may be one reason their ${GENE("genes")} moved one after another into the nucleus. In the mitochondrion, a perfectly good gene can be stuck travelling with the mistakes elsewhere on the same DNA. In the nucleus, shuffling can part them.</p>
 <p>Shuffling has a second benefit, and it may be the bigger one.</p>
 <p>Your enemies are evolving too, often much faster than you. A bacterium can manage a generation in twenty minutes. You take twenty or thirty years. Think of a host as a lock and a ${PARASITE("parasite")} as a key. If one lock is common, parasites with a key that fits can infect more hosts and leave more offspring.</p>
 <p>Now that common lock is a liability. A rare lock can spread until the parasites catch up with it too. In a family of clones, one key can open every lock. With sex, the two halves of a lock can turn up in new combinations.</p>
@@ -117,6 +118,7 @@ ${bet(
 <p>Here is one way such a chase can play out.</p>
 ${sim("redqueen", "In this example each host has a lock with two slots. Watch the red keys catch up, then try the same chase in a pond of clones.")}`,
 )}
+<p>When a worm fertilises itself, egg and sperm can draw the same version of a gene, leaving just that one version to draw next time. After many generations the cards still get shuffled, but there are far fewer possible hands than if another worm brought in fresh cards.</p>
 <p>The ratchet and the Red Queen are both still hypotheses; each has experiments and observations behind it, and each has its doubters. Most likely they each deserve some of the credit. The common thread: <strong>shuffling doesn't guarantee better children, but it makes children differ from each other,</strong> so good combinations can be assembled, bad ones can be shed, and no enemy can open them all with one key.</p>`,
     },
     {
@@ -143,6 +145,7 @@ ${bet(
 ${sim("sickle", "Each square holds one child’s two copies, round for ordinary and curved for sickle. A border marks one of each, a slash marks a death, and the dashed line shows the balance predicted as you vary malaria deaths among children with two ordinary copies.")}
 <p>Drag the malaria slider. The worse the malaria, the higher the sickle ${COPY("copies")} settle; pull malaria down to zero and they dwindle generation by generation. Selection isn't looking out for anyone: it just adds up the two ways of dying and settles where the total loss is smallest. The price is that in every generation, about a quarter of the children of two carriers (a half times a half) get two sickle copies.</p>`,
 )}
+<p>Where malaria is widespread, a rare sickle copy usually meets an ordinary one, giving the child an advantage. As sickle copies grow more common, two of them meet more often, until the losses from sickle cell disease offset that advantage.</p>
 <p>In someone with one sickle copy, an infected red cell may bend into a sickle more readily when oxygen runs low. If the body clears that cell from the blood, the parasite goes with it. The last episode already planted this trade: the malaria parasite is the one that carries a faded chloroplast inside it.</p>`,
     },
     {
@@ -151,7 +154,7 @@ ${sim("sickle", "Each square holds one child’s two copies, round for ordinary 
 <p>Round or wrinkled peas, sickle cells: each comes down to one ${GENE()}. Most of your traits aren't like that. There is no "tall gene" and "short gene" for height.</p>
 <p>In 2022, a study pooling over five million people found more than twelve thousand places in the DNA linked to height. Each has a tiny effect: swapping one version for another mostly makes a person about a millimetre taller or shorter. Height is the sum of thousands of small dice like these.</p>
 ${sim("galton", "Each ball is a person, and each gene copy adds a little height or none. Compare the heights that pile up with more genes, then include environmental variation.")}
-<p>Leave the environment out for a moment. With one ${GENE()} in the model, either both copies add a little to your height, just one does, or neither does. That gives three heights. With more ${GENE("genes")} the steps get too close together to tell apart and turn into a smooth bell. <strong>Mendel's rules haven't changed at all; there are just more dice.</strong> In 1918 the British statistician Ronald Fisher used exactly this argument to unite Mendel's peas with the smoothly varying heights of real people.</p>
+<p>Leave the environment out for a moment. With one ${GENE()} in the model, either both copies add a little to your height, just one does, or neither does. That gives three heights. With more ${GENE("genes")} the steps get too close together to tell apart and turn into a smooth bell. There are plenty of ways to get a middling total, since it hardly matters which dice roll high. To reach either extreme, every die has to go the same way. <strong>Mendel's rules haven't changed at all; there are just more dice.</strong> In 1918 the British statistician Ronald Fisher used exactly this argument to unite Mendel's peas with the smoothly varying heights of real people.</p>
 <p>Researchers often say the ${HERITABILITY()} of height is about 80%. That figure is often misread as "height is 80% determined by genes".</p>
 ${bet(
   "height",
