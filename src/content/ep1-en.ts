@@ -71,7 +71,7 @@ ${sim("growth", "One bacterium weighs about a trillionth of a gram. The colony d
 )}
 <p>Of course, this never happens, because the parts run out. Anything that copies itself eventually hits a wall: raw materials are limited, and so is space.</p>
 <p>Once it hits the wall, things change. The pond only holds so many, so every extra copy of A means one fewer B. Nobody sets out to compete; it is just arithmetic. Whatever copies itself faster takes up a growing share of the pond.</p>
-<p>Add one more thing: copying isn't perfect. Every so often a part gets copied wrong. This is a ${MUTATION()}. The new molecule is slightly different from the original and copies itself a little slower or a little faster. Usually slower.</p>
+<p>Add one more thing: copying isn't perfect. Every so often a part gets copied wrong. This is a ${MUTATION()}. The new molecule is slightly different from the original and copies itself a little slower or a little faster. Usually slower. The parts already fit together well enough to make a copy. Change one at random and it’s easier to spoil the fit than to improve it.</p>
 <p>So now we have three ingredients: <strong>things copy themselves, copies have mistakes, and space is limited.</strong> The pond below has those three things and nothing else. Each dot is a ${REPLICATOR()}; the redder it is, the faster it copies. Press Play and just watch.</p>
 ${sim("pool", "The pond always has 288 places. At each step a random replicator is copied, and faster copiers are more likely to be picked; the new copy pushes out a random old resident. Now and then a copy has a mistake and its speed changes a little.")}
 <p>After a while the pond gets redder and redder, and the average copying speed keeps climbing. Nobody is choosing anything, nobody knows that fast is good, and there is no rule that says "get better". Yet the result looks as if someone were carefully picking the winners.</p>
@@ -122,7 +122,8 @@ ${bet(
 )}
 <p>This rule shows up everywhere in the real world.</p>
 <p><strong>Viruses living on the edge.</strong> Many ${RNA()} viruses (flu and HIV, for example) copy themselves sloppily, getting roughly one letter in ten thousand to one in a hundred thousand wrong, and their whole message is about ten thousand letters long. Multiply those together, and each copy has about one mistake: they live right on the threshold. That is why they change so quickly and the flu vaccine has to be remade every year. It also makes them fragile. One family of antiviral drugs works by making their copying just a little sloppier, pushing them over the line.</p>
-<p><strong>You, an extremely careful copier.</strong> When your cells copy DNA, they go through several checks: first they try hard to pick the right letter, then they proofread what they just wrote, and finally a separate repair crew fixes any mismatches left over. Together these checks get it down to about one mistake in ten billion letters. Only that accuracy makes room for a long message: your DNA has about 3 billion letter pairs. Even so, every child carries about 70 new ${MUTATION()}s that neither parent had.</p>
+<p>Why a new flu vaccine? As we’ll see in episode 11, a vaccine teaches your body to recognise features on a virus’s surface, and with flu those features can change from one season to the next.</p>
+<p><strong>You, an extremely careful copier.</strong> When your cells copy DNA, they go through several checks: first they try hard to pick the right letter, then they proofread what they just wrote, and finally a separate repair crew fixes any mismatches left over. Together these checks get it down to about one mistake in ten billion letters. Only that accuracy makes room for a long message: your DNA has about 3 billion letter pairs. Even so, every child carries about 70 new ${MUTATION()}s that neither parent had. One in ten billion is the error rate for a single round of copying, measured in the bacterium <i>E. coli</i>. By the time your parents made the egg and sperm that became you, the DNA had been copied many times, and mistakes from earlier rounds could still be there.</p>
 <p><strong>Accuracy has a price.</strong> Every extra check costs energy, slows things down and takes more ${GENE()}s to encode the checking machinery. Life is constantly trading off accurate copying against fast, cheap copying.</p>
 ${story(
   "A chicken-and-egg problem",
@@ -146,6 +147,7 @@ ${bet(
   ],
   `<p>About the same as with no advantage: one or two more wins at most. In a pond of 20, a 2% edge is drowned out by luck. Now set the pond to 2,000: the same 2% is enough for blue to come out ahead every time. A rough rule: <strong>selection beats luck only when the advantage times the population size is well above 1.</strong></p>`,
 )}
+<p>The more draws you make in a generation, the more the lucky runs and unlucky runs tend to cancel out. What’s left is a smaller fraction of the pond, while that 2% edge favours blue every time.</p>
 <p>This has an important consequence: not every feature of a living thing is "for" something. Much of the DNA difference between species is thought to be mostly neither good nor bad changes, drifting around by luck. This is the neutral theory, proposed by the Japanese geneticist Motoo Kimura.</p>
 <p>So when you hear "X evolved in order to do Y", it is worth asking first: could it be for nothing at all? A good evolutionary explanation can tell you which observations would prove it wrong.</p>`,
     },
@@ -179,7 +181,7 @@ ${bridge(
       html: `
 <p>So far our protagonist has been "a ${REPLICATOR()}". So in your body, who is the ${REPLICATOR()}?</p>
 <p>Not you. You don't get copied, and your children are not photocopies of you. What gets copied faithfully, generation after generation, are pieces of information in your DNA, called ${GENE()}s. Seen this way, your body is a machine built by ${GENE()}s to copy themselves, used for one generation and then replaced. The British biologist Richard Dawkins made this view famous in his 1976 book <i>The Selfish Gene</i>.</p>
-<p>This view immediately predicts something strange: if a piece of DNA can get itself copied a few extra times, it will spread, even if it does the body no good at all.</p>
+<p>This view immediately predicts something strange: if a piece of DNA can get itself copied a few extra times, it will spread, even if it does the body no good at all. If the extra copies make it into eggs or sperm, you can pass on more copies without having a single extra child.</p>
 <p>Such things really exist. They are called ${TRANSPOSON()}, or jumping genes: they can copy themselves, or cut themselves out, and paste themselves somewhere else in the DNA.</p>
 ${bet(
   "genome",
@@ -202,7 +204,7 @@ ${sim("jumping", "A schematic stretch of DNA; each square is a short piece of se
 <p>How can a cell silence a transposon without changing a single letter? Episode 6 shows how a cell can pack that stretch of DNA out of reach.</p>
 ${story(
   "Spots on corn kernels",
-  `<p>In the 1940s, the American geneticist Barbara McClintock was studying the mottled colours of corn kernels when she found that some hereditary factors could jump around between places on the chromosomes, and that they were what gave the kernels their spots. Hardly anyone believed her, and over time she stopped publishing on it. Decades later, jumping genes turned up in bacteria and other organisms too, and in 1983, at the age of 81, she was awarded the Nobel Prize.</p>`,
+  `<p>In the 1940s, the American geneticist Barbara McClintock was studying the mottled colours of corn kernels when she found that some hereditary factors could jump around between places on the chromosomes, and that they were what gave the kernels their spots. A jumping gene can interrupt a gene that makes pigment, leaving the kernel pale. If it jumps out again in one cell and the gene gets back to work, that cell and its descendants make a patch of colour. Hardly anyone believed her, and over time she stopped publishing on it. Decades later, jumping genes turned up in bacteria and other organisms too, and in 1983, at the age of 81, she was awarded the Nobel Prize.</p>`,
 )}
 <p>Here's one you may have met before: the wrinkled peas from Mendel's experiments. In 1990, researchers found what makes them wrinkled: a piece of ${TRANSPOSON("transposon")}-like DNA had landed inside a ${GENE()} for making starch and broken it. The "round versus wrinkled" you memorized at school traces back to a parasite that jumped into a ${GENE()}. How a pea gets from a piece of DNA to a wrinkled skin is a story for the episode on heredity.</p>
 <p>So the interests of a ${REPLICATOR()} and the interests of the "machine" carrying it don't always line up. Many of this course's later stories follow this thread of alliance and betrayal: bacteria moved into cells, cells joined up into bodies, and traitors appear inside bodies too.</p>`,
