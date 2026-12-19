@@ -158,7 +158,7 @@ ${story(
   ending: {
     title: "What's left when the chain comes free",
     html: `<p>Turn out the lights one more time and look back at that glowing tobacco plant. That faint light took three steps: DNA copied itself faithfully by letter pairing; the cell copied a gene onto a messenger RNA slip; and a ribosome read it three letters at a time, paid energy to proofread each delivery, and used an RNA core to string amino acids together in order. Because nearly all life shares this code, a tobacco plant could read the gene of a firefly whose lineage parted from its own more than a billion years ago.</p>
-<p>Now freeze the frame the instant the chain leaves the ribosome. All you have is a loose string of beads made from twenty kinds of amino acid. Yet the turbine from episode 3 has a rotor and a shaft, and luciferase needs a pocket shaped just right for luciferin. How does a one-dimensional string turn itself into a three-dimensional machine? Next episode: <strong>Protein Origami</strong>.</p>`,
+<p>Now freeze the frame the instant the chain leaves the ribosome. All you have is a loose string of beads made from twenty kinds of amino acid. Yet the turbine from episode 3 has a rotor and a shaft, and luciferase needs a pocket shaped just right for luciferin. Between a one-dimensional string and a three-dimensional machine, one crucial step is still missing. Next episode: <strong>Protein Origami</strong>.</p>`,
   },
 
   keep: "Pairing lets a cell copy its letters, and loaded transfer RNAs let the ribosome read them three at a time into a chain of amino acids.",

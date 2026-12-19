@@ -132,8 +132,8 @@ export function courseMap(available: Set<number>, done: Set<number>, finale = fa
           // The whole row is the link, so a tap anywhere on it opens the episode.
           label += `<rect x="44" y="${y - 40}" width="316" height="84" fill="transparent"/>`;
           if (i === 0 || (p.act !== PLAN[i - 1].act && p.act !== 5)) {
-            // 11.7 approximates the 12.5 px semibold sans, whose Latin letters run narrower than wrap()'s estimate.
-            const part = wrap(PART_NAMES[l][p.act - 1], w - left - 4, 11.7);
+            // The heading's own 12.5 px size: letter spacing makes up for wrap()'s narrow Latin estimate.
+            const part = wrap(PART_NAMES[l][p.act - 1], w - left - 4, 12.5);
             const py = y - (i === 0 ? 42 : 52) - (part.length - 1) * 15;
             heading = part.map((t, k) => `<text x="${left}" y="${py + k * 15}" class="cmap-part">${t}</text>`).join("");
           }

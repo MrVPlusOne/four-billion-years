@@ -1658,9 +1658,6 @@ a.brand:hover,
     font-size: clamp(31px, 10.5vw, 50px);
     margin: 15px 0 12px;
   }
-  .ep-sub:has(wbr) {
-    word-break: keep-all;
-  }
   .ep-sub,
   :lang(en) .ep-sub {
     font-size: 16px;
