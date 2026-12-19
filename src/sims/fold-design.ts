@@ -223,7 +223,7 @@ export function mount(el: HTMLElement): void {
       const start = position(inWater(beads));
       const x = testing ? start + (position(inWater(proposed)) - start) * test : start;
       dot(c, X(x), Y(x) - 6, 5.8, C.paper);
-      dot(c, X(x), Y(x) - 6, 4.2, C.selfish);
+      dot(c, X(x), Y(x) - 6, 4.2, C.ink);
     }
     const next = elapsed === 1 ? message : testing ? tr("圈出一颗珠子，换个颜色，看看折得像不像。", "Swap the circled bead and see how the chain folds.")
       : mode === "fold" ? tr("金珠在水里往一起挤。", "The gold beads draw together in water.")
