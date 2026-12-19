@@ -33,9 +33,9 @@ ${bet(
     { label: "Breathed out through your nose and mouth", reply: "You called it. Even if you never broke a sweat over those months, most of the fat still left in your breath." },
   ],
   `<p>You breathed most of it out. Of the original ten kilos of fat, about 8.4 kilos left through your lungs as carbon dioxide. The remaining 1.6 kilos or so became water, leaving in urine, sweat and the moisture in your breath.</p>
-${sim("fatatoms", "As fat is broken down, its orange carbon atoms leave in carbon dioxide through your lungs. Switch below to compare the fat alone with the total once inhaled oxygen is included.")}`,
+${sim("fatatoms", "As fat is broken down, its orange carbon atoms leave in carbon dioxide through your lungs. Switch below to compare the fat alone with the total once inhaled oxygen is included.")}
+<p>Click "Include oxygen" in the figure. Ten kilos of fat produce roughly 28 kilos of carbon dioxide and about 11 kilos of water. Where did the extra weight come from? From the roughly 29 kilos of oxygen you breathed in over those months. The carbon and hydrogen in fat changed partners with the oxygen you inhaled. Nobody puts air on the bathroom scale, so the books only balance once you count it.</p>`,
 )}
-<p>Click "Include oxygen" in the figure. Ten kilos of fat produce roughly 28 kilos of carbon dioxide and about 11 kilos of water. Where did the extra weight come from? From the roughly 29 kilos of oxygen you breathed in over those months. The carbon and hydrogen in fat changed partners with the oxygen you inhaled. Nobody puts air on the bathroom scale, so the books only balance once you count it.</p>
 <p>That settles where the atoms went, but not how the energy reached your muscles. Those ten kilos of fat powered you up countless flights of stairs, and from episode 2 you know your muscles spent ${atp()} spun out by the turbine on the proton dam. So: <strong>how do the fat you eat and the oxygen you breathe keep that dam full?</strong> Stop following carbon atoms now; follow a single electron instead, and trace the energy it gives up all the way to ${atp()}.</p>`,
   },
 
