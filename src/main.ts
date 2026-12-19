@@ -168,7 +168,7 @@ function renderEpisode(ep: Episode): void {
     <div class="book">
       <div class="number">${epName(ep.number)}<span>${clock}${ep.minutes} ${tr("分钟", "min")}</span></div>
       <h1>${displayTitle(ep)}</h1>
-      <div class="ep-sub">${ep.subtitle.replaceAll("、", "、<wbr>")}</div>
+      <div class="ep-sub">${ep.subtitle}</div>
     </div>
     ${specimen(ep.number)}
   </div>
