@@ -84,18 +84,14 @@ ${bet(
     {
       title: "Patterns from nothing",
       html: `
-<p>A gradient answers "where am I?", but it needs someone to have put a source at one end first. A zebra's dozens of stripes, a leopard's hundreds of spots, the evenly spaced hairs on your skin: surely each stripe and each spot doesn't have its own source? How does a sheet of tissue that starts out even produce a regular pattern by itself?</p>
-<p>In 1952 the British mathematician Alan Turing published his only paper on biology. He showed that two kinds of molecule that affect each other and both spread by ${DIFFUSION()} will turn an even sheet of tissue into spots or stripes, as long as:</p>
-<ul>
-<li>the first, the activator, boosts its own production and also the production of the second;</li>
-<li>the second, the inhibitor, suppresses the activator;</li>
-<li>and, crucially, the inhibitor spreads <em>faster</em> than the activator.</li>
-</ul>
-<p>Then, wherever there happens to be a little more activator (and in the boiling soup of episode 2, little ups and downs like that are happening all the time), it builds up further; meanwhile the inhibitor it makes runs out into the surroundings and holds the activator down there. The result is a set of peaks separated by suppressed zones. <strong>Self-reinforcement up close and suppression at a distance break an even sheet into a pattern.</strong></p>
-${bridge(`<p>Picture a dry grassland where small fires break out here and there (the activator: fire sets the grass next to it alight). Living by each fire are firefighters who, as soon as they see flames, race outwards on motorbikes, spraying water and cutting firebreaks around the edge (the inhibitor). The firefighters are faster than the fire, so each fire burns only a patch before it is fenced in. The grassland ends up dotted with burnt patches at roughly even spacing.</p>
-<p>Where the comparison breaks: real molecules don't see anything or race anywhere; they are all just wandering at random. And on this grassland, the burnt patches keep burning rather than going out.</p>`)}
+<p>Stretch the French flag and its far end is out of reach. Yet a zebra has stripes from neck to rump. Does each stripe need its own source? Who spaced out the sources?</p>
+<p>In 1952 the British mathematician Alan Turing showed how a pattern could emerge from an even sheet. In one version, two kinds of molecule spread by ${DIFFUSION()}. One, the activator, boosts its own production and that of the other, the inhibitor. The inhibitor travels faster and slows production of the activator.</p>
+<p>A little extra activator turns up by chance. Right there, the boost wins and a peak builds up. A little further off, the inhibitor arrives first and keeps another peak from forming. Beyond that, inhibition is weak enough for another peak to grow.</p>
 ${sim("turing", "Darker areas have more activator. Tap or drag to add some, then compare what happens when inhibition spreads just as fast (1×) or twice as fast (2×).")}
-<p>The same rules, with the reaction rates of the two molecules tweaked, give spots, stripes or a maze. The spacing of the pattern isn't drawn by anyone. It is set by how fast each molecule spreads and how fast it is broken down.</p>
+<p>Switch to “stripes”. How far apart are the dark bands? The further the inhibitor spreads before it breaks down, the wider the gap where no new peak can form. So the spacing depends on how fast both molecules spread and react. In an embryo it can be a fraction of a millimetre.</p>
+<p>How can that cover a whole sheet? The flag had one source at one end. With a Turing pattern, every patch can start at once, each affecting only its neighbours. No molecule has to cross the sheet.</p>
+${bridge(`<p>Stand in line with your hand on the next person's shoulder. The line can cross a field. Nobody needs an arm that long.</p>
+<p>Molecules don't measure distances. Here the inhibitor sets the reach.</p>`)}
 ${bet(
   "angelfish",
   "A young marine angelfish has just three stripes. By the time its body is twice as long, what has happened to the stripes?",
@@ -104,11 +100,16 @@ ${bet(
     { label: "No change: still the same three", reply: "Then they'd look more and more sparse, but in fact…" },
     { label: "New stripes appear between them, keeping the spacing", reply: "You called it." },
   ],
-  `<p>In 1995 Shigeru Kondo and Rihito Asai in Japan followed angelfish as they grew. As the body lengthened, new stripes appeared between the old ones, sometimes as a stripe that forked in two and slowly drew apart, while the spacing between stripes stayed almost the same. That's exactly what a Turing pattern should do: it has its own "wavelength", and it doesn't stretch with the body.</p>
-${sim("angelfish", "Schematic. The top fish's stripes are scaled up with its body like a drawing; the bottom fish's stripes are computed live from the spreading and reactions of two molecules. Press Play to grow them together.")}`,
+  `<p>New stripes appeared between the old ones, keeping the spacing roughly constant. In 1995 Shigeru Kondo and Rihito Asai watched angelfish grow. Sometimes a stripe forked and the two branches slowly drew apart.</p>
+${sim("angelfish", "Schematic. Press Play and watch one gap. Above, the original drawing stretches. Below, a local boost and wider suppression keep shaping the stripes as the fish grows.")}
+<p>Even on the bottom fish the stripes get pulled apart at first. But the skin is still drawing. Once the gap is wide enough, neither stripe can suppress a new one in the middle.</p>
+<p>The rule needn't rely on two diffusing molecules. In another species, the zebrafish, pigment cells signal by touching, sometimes reaching further with long, thin arms.</p>`,
 )}
-<p>Your fingers may have been laid out the same way. Between 2012 and 2014, research groups in Spain found that the early bone templates in a mouse's paw are spaced out by a Turing-type system of a few molecules, adjusted by a front-to-back gradient. Reduce the dose of some of the mouse's ${HOX()}, and the Turing spacing shrinks: a single paw ends up with a dozen or more thinner fingers.</p>
-<p>Look back at episode 2. There, ${DIFFUSION()} was a limit: too far, and nothing arrives. Here the same random battering becomes a paintbrush: precisely because molecules wander, and wander at different speeds, patterns appear by themselves.</p>`,
+<p>A Turing pattern may have spaced out your fingers too. As your hand grows, why doesn't a new finger appear between your index and middle fingers? <strong>The difference is when the drawing stops.</strong></p>
+<p>Fingers grow like the stripes on the top fish. When a mouse paw is a tiny paddle a few millimetres across, interacting molecules make cells cluster in rows a fraction of a millimetre apart. Once the rows start turning to cartilage, the job of marking out digits is over. As bone replaces cartilage and the paw widens, the same digits move further apart.</p>
+<p>Change the spacing early enough and more digits fit. In 2012–14, teams in Spain found that a front-to-back gradient helps tune the pattern. In mice that already had extra digits, reducing the dose of some ${HOX()} packed a dozen or more thinner digits onto one paw.</p>
+<p>And zebras? One proposal is that several species first mark out their stripes just 0.4 millimetres apart. Start later, on a bigger embryo, and more stripes would fit.</p>
+<p>${DIFFUSION("Diffusion")} has the same short reach as in episode 2. That's what gives the brush its fine tip. To cover a whole body, paint in many places at once, or paint while the body is tiny and let the picture grow with it.</p>`,
     },
     {
       title: "One set of switches",
@@ -170,7 +171,7 @@ ${bet(
     title: "From one to thirty trillion",
     html: `
 <p>Back to the opening question: how does a single cell, with no blueprint, grow a head, fingers and toes?</p>
-<p>With a few local rules used over and over: put down a source, and let the level tell cells where they are; use two molecules, one fast and one slow, to break an even sheet into a pattern; use an ancient set of switches to tell each segment which segment it is; and finally, have the cells that should go die on cue. No cell sees the whole body; each one reads only the signals around it and does its own job, and a body comes out. Like ants building an anthill: the plan isn't in any one ant's head.</p>
+<p>With a few local rules used over and over: put down a source, and let the level tell cells where they are; let a local boost and wider suppression space out a pattern; use an ancient set of switches to tell each segment which segment it is; and finally, have the cells that should go die on cue. No cell sees the whole body; each one reads only the signals around it and does its own job, and a body comes out. Like ants building an anthill: the plan isn't in any one ant's head.</p>
 ${bet(
   "doublings",
   "Your body has about thirty trillion cells. Starting from one fertilized egg, one becoming two, two becoming four, how many rounds of doubling does it take to reach thirty trillion?",
@@ -185,13 +186,15 @@ ${bet(
 <p>How does a body this big keep every one of its cells breathing? Next episode: <strong>Mice and Elephants</strong>.</p>`,
   },
 
-  keep: "A body has no blueprint: each cell reads only the signals around it; gradients tell it where it is, self-made patterns give it spacing, an ancient set of switches tells it which part it is, and cells that should go die on cue. These rules only work within a millimetre, so the body's plan is always drawn small first, then grown.",
+  keep: "A body has no blueprint: each cell reads only the signals around it; gradients tell it where it is, self-made patterns give it spacing, an ancient set of switches tells it which part it is, and cells that should go die on cue. Short-range signals can draw patterns in many places at once, or lay out a tiny plan that grows with the body.",
   caveats: [
     { kind: "simplified", text: "\"The second body was built almost entirely from host cells, with the grafted cells mainly forming the notochord down the middle\" simplifies Spemann and Mangold's results: grafted cells also contributed to some muscle blocks and neural tube, and embryos varied a lot. The organizer was later found to work by releasing molecules that block signals such as BMP." },
     { kind: "mainstream", text: "The French flag model (a gradient plus thresholds) is the backbone of the mainstream explanation, but in real embryos cells also compare readings and correct each other, and the shape of a gradient depends on more than diffusion and breakdown. The boundary moves less when bicoid is doubled than the simplest model predicts." },
     { kind: "estimate", text: "The human embryonic disc two to three weeks after conception (Carnegie stages 6 to 7) is about 0.2 to 0.5 mm across, and charts don't fully agree on the ages. The fingers separate at about weeks 6 to 8." },
-    { kind: "mainstream", text: "Turing mechanisms for angelfish stripes and mouse digits are supported by models and genetic evidence and widely accepted, but in many cases it isn't clear which molecules play activator and inhibitor. The angelfish paper showed that the changing pattern matches a reaction–diffusion model; it didn't identify the molecules." },
-    { kind: "simplified", text: "The \"dozen or more thinner fingers\" appeared in mice already missing another gene (Gli3), which on its own gives seven to nine digits; lowering the dose of Hox genes raised that to twelve to fourteen." },
+    { kind: "simplified", text: "An arm's length stands for the approximate reach of inhibition. There is no sharp boundary, and the spacing also depends on local reaction rates. In the mouse paw, spacing is measured from the centre of one developing digit to the next and varies with stage and position." },
+    { kind: "mainstream", text: "Changes in angelfish stripes matched a Turing model. The study didn't establish what carries the signals in angelfish skin. In a different fish, the zebrafish, adjacent black and yellow pigment cells exclude each other, but yellow cells further away help black cells survive. Researchers also filmed long projections from black cells reaching towards yellow ones. The network as a whole can generate a Turing pattern. The two cell types don't map directly onto the two molecules in the toy model." },
+    { kind: "hypothesis", text: "Bard estimated a spacing of about 0.4 mm by working backwards from adult zebra stripes using growth data from horse embryos. It wasn't a direct measurement of stripes in embryos that young." },
+    { kind: "simplified", text: "The \"dozen or more thinner digits\" appeared in mice already missing another gene (Gli3), which on its own gives seven to nine digits; lowering the dose of Hox genes raised that to twelve to fourteen." },
     { kind: "hypothesis", text: "That \"the switch for a light-sensing organ is older than all eyes\" is inferred from Pax6 playing a part in eye development across many animals. Others argue that different animals each recruited the same old switch for their eyes." },
     { kind: "simplified", text: "\"The common ancestor of flies and humans already had Hox genes\" is a simplification: that ancestor probably had a smaller set, which was then duplicated, gained and lost separately in different lineages." },
     { kind: "estimate", text: "The human body has about 3.0×10¹³ cells (not counting the bacteria living in it), most of them red blood cells. The 45 doublings are just arithmetic, ignoring cell death and replacement." },
@@ -208,6 +211,9 @@ ${bet(
     "Turing AM (1952). The chemical basis of morphogenesis. <i>Philosophical Transactions of the Royal Society B</i> 237:37–72. (Reaction–diffusion)",
     "Gierer A, Meinhardt H (1972). A theory of biological pattern formation. <i>Kybernetik</i> 12:30–39. (Local activation, long-range inhibition)",
     "Kondo S, Asai R (1995). A reaction–diffusion wave on the skin of the marine angelfish <i>Pomacanthus</i>. <i>Nature</i> 376:765–768. (New stripes as the fish grows)",
+    "Nakamasu A, Takahashi G, Kanbe A, Kondo S (2009). Interactions between zebrafish pigment cells responsible for the generation of Turing patterns. <i>PNAS</i> 106:8429–8434. (Near and distant interactions between zebrafish pigment cells)",
+    "Hamada H et al. (2014). Involvement of Delta/Notch signaling in zebrafish adult pigment stripe patterning. <i>Development</i> 141:318–324. (Long projections between pigment cells)",
+    "Bard JBL (1977). A unity underlying the different zebra striping patterns. <i>Journal of Zoology</i> 183:527–539. (A proposed early spacing for zebra stripes)",
     "Sheth R et al. (2012). Hox genes regulate digit patterning by controlling the wavelength of a Turing-type mechanism. <i>Science</i> 338:1476–1480.",
     "Raspopovic J, Marcon L, Russo L, Sharpe J (2014). Digit patterning is controlled by a Bmp-Sox9-Wnt Turing network modulated by morphogen gradients. <i>Science</i> 345:566–570.",
     "Lewis EB (1978). A gene complex controlling segmentation in <i>Drosophila</i>. <i>Nature</i> 276:565–570. (The four-winged fly and the order of Hox genes)",
