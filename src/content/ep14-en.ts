@@ -3,9 +3,10 @@ import { markup } from "./markup";
 
 const { bet, sim, story, t } = markup("en");
 
-const ATP = () => t("ATP", "The energy currency of the cell. The turbine in episode 3 makes it as protons flow through.");
-const PROTEIN = (word = "protein") => t(word, "A chain of amino acids folded into a molecular machine. A change of shape can change the job it does. Episode 5.");
-const IMMUNE = () => t("immune system", "The body's defences, with a talent for recognising faces, learning and remembering. Episode 11.");
+const PROTEIN = () => t("protein", "A chain of amino acids folded into a little machine. Its shape has a great deal to do with what it can do. Episode 5.");
+const ENZYME = () => t("enzyme", "A molecule that speeds up a chemical reaction and can do the job over and over. Most are proteins.");
+const GUIDE = () => t("guide RNA", "It carries a short address that can pair up with matching letters in DNA and lead an editing tool there. Episode 13.");
+const CHLOROPLAST = () => t("chloroplast", "The part of a plant cell that puts sunlight to work making sugar. One of the ancient lodgers of episode 7.");
 
 export const ep14En: Episode = {
   number: 14,
@@ -16,9 +17,9 @@ export const ep14En: Episode = {
   opening: {
     title: "A medicine made for one child",
     html: `
-<p>Where does the thread go from here? That was the question at the end of episode 13. A few more lines of the four-billion-year story have already been written in a baby's medical record.</p>
-<p>He was barely out in the world when the ammonia in his blood rose to dangerous levels. Every time you take in ${PROTEIN()} in milk and break it up for use, there's some waste nitrogen to dispose of. One of the little machines in his liver that should have dealt with the ammonia was broken. We saw in episode 5 what a small spelling mistake can do to a machine.</p>
-<p>Doctors and scientists set out to make a medicine that could edit DNA, tailored to this particular mistake in this particular boy. The race began as soon as they had a diagnosis.</p>
+<p>Where does the thread go from here? We left that question open in episode 13. Part of the answer is in a baby's medical notes.</p>
+<p>His family call him KJ. Soon after birth his blood ammonia rose to dangerous levels. Every feed brings ${PROTEIN()}. Breaking it down leaves waste nitrogen, including ammonia. One of the machines for dealing with it had a spelling mistake in its recipe.</p>
+<p>Doctors set out to make a medicine to correct that one letter of his DNA. The race began at diagnosis.</p>
 ${bet(
   "first-dose",
   "In this case, reported in 2025, how old was the boy when he first got his own medicine?",
@@ -30,68 +31,107 @@ ${bet(
   `<p>About seven months. In the first weeks of follow-up he could tolerate more protein in his diet and get by with less medicine to help clear the waste nitrogen. The report can't tell us about the decades ahead.</p>
 <p>Reading the paper, I kept picturing two calendars. Tear a page off the one in the lab and you're a day closer to having a medicine. Tear a page off the one in the hospital and the child has to get through another day with a broken machine.</p>`,
 )}
-<p>Suppose AI keeps improving at its present pace. Soon we can call on thousands of AI scientists who outdo the best human experts. They have different ideas, can find holes in each other's arguments and have automated labs in which to put those ideas to the test.</p>
-<p>That's the big assumption of this bonus episode. At each stop we'll get a foothold in something people have done already before we venture a guess. At the very end we'll give ourselves the run of science fiction.</p>
-<p>What I'd love to know is how much of the time we save in the lab we can give back to somebody on the other calendar.</p>`,
+<p>A year after that first dose KJ was walking and talking. No cure, said his doctor, but even with a cold his ammonia was easier to control.</p>
+<p>The eye of episode 1 took generations to make, simply by some creatures leaving more offspring than others. Hence a famous name for natural selection, the blind watchmaker.</p>
+<p>Now several pairs of those eyes had spotted one letter among billions. Their owners had made a decision. Even if there was never another child like this one, they'd like to save him.</p>
+<p>Let's lend them thousands of AI scientists, each better than our best, able to challenge each other and try ideas in automated labs. That's our big assumption.</p>
+<p><strong>The blind watchmaker has opened its eyes. For once it can pick a tomorrow it likes and work backwards.</strong></p>`,
   },
 
   acts: [
     {
-      title: "How much faster could AI make discovery?",
+      title: "Trying out several tomorrows at once",
       html: `
-<p>We already have machines that can do a little science on their own. In 2009 a machine called Adam came up with some ideas about the jobs of a few mysterious genes in yeast and ran experiments to check. The scientists went back and did the work by hand to confirm what Adam had found.</p>
-<p>Adam had a very narrow field of expertise. Still, put Adam next to another hardworking machine, a washing machine, and there's an interesting difference. When the washing machine finishes a load it'll cheerfully do the next one just the same. The answer Adam got could change the question it asked next. That's a ${t("closed loop", "Make a guess, check it against the world, let what you find guide the next move. Blood sugar ran in a loop in episode 10 too.")}.</p>
-${story(
-  "688 experiments in eight days",
-  `<p>In a British chemistry lab in 2020 a robot on wheels trundled from instrument to instrument. It ran 688 experiments in eight days. With each batch of results the computer reconsidered what to try next. Here was a search for new materials that could go and fetch its own evidence.</p>`,
-)}
-<p>Now let's borrow those future AI scientists and give them an imaginary lab. It takes ten rounds of guesswork and observation to work out how a bit of tissue grows. In each round, reading, arguing, analysing and thinking up the next question take nine days between them. Allow one more day for the cells to grow. Ten rounds, a hundred days.</p>
+<p>Your heart procedure is tomorrow. Tonight there's a heart remarkably like yours on the doctor's desk. She's just burnt a tiny patch of it. She shakes her head and clicks Undo.</p>
+<p>It's a model built from scans, old scars and all. A computer works out how electrical signals spread. In a 2018 study doctors used virtual hearts to help choose where to treat five patients.</p>
+<p>Why burn anything? Like a nerve in episode 11, each stretch of heart muscle needs a rest after carrying a signal. A wave sweeps through, the muscle contracts and the wave can't double back. The ground behind it is still resting.</p>
+<p>An old scar can't conduct. A signal going round it one way can take just long enough for the start to be ready again. Round and round, beat after beat, too fast for the heart to fill.</p>
+<p>A burn blocks the signal. Try to break the loop and still let a normal beat through.</p>
+${sim("spare-heart", "Try A or B. You can undo it. Now try another reading of the blurry edge of the scar. A fictional heart.")}
+<p>Two hearts, with and without that extra passage, could beat alike until you block the first route. <strong>A rehearsal of tomorrow tells you where to look more closely today.</strong></p>
+<p>I'd ask a virtual cell a similar question. Two medicines seem to bring cancer cells to a standstill. A month later one dish is full again. When could we first have caught a few quietly dividing? Let AI place its bet, then check under a microscope. If it loses, we have a clue to what the model missed.</p>
+<p>A hundred dishes can share one night. If each question needs the previous answer, ten nights are ten nights, however fast AI thinks. Can we shorten each round?</p>
 ${bet(
-  "lab-clock",
-  "The rounds have to run in order. You need each answer before you can ask the next question. Speed up all the thinking a hundredfold. How long does the hundred-day project take now?",
+  "eight-days",
+  "In 2011 a machine ran a competition between versions of a protein. The better a version did its job, the better its chances of passing on its recipe. How many rounds did the machine get through in eight days?",
   [
-    { label: "About a day", reply: "That stack of papers on the desk is certainly gone in under a day. What's beside the desk?" },
-    { label: "About fifty days", reply: "That would be close if the cells accounted for half the wait." },
-    { label: "About eleven days", reply: "You called it." },
+    { label: "Eight", reply: "Just right if a person comes in to pick the winners each morning." },
+    { label: "About 20,000", reply: "The machine never sleeps. But copying, building a protein and doing the job all take time." },
+    { label: "About 200", reply: "You called it." },
   ],
-  `<p>Ten days and a little over twenty-one hours. Ninety days of thinking have shrunk to less than one. The ten days we hardly noticed now take up nearly the whole calendar.</p>
-${sim("labclock", "Add up the waits for cells to grow across all ten rounds. They still take ten days in either version of our imaginary experiment.")}`,
+  `<p>Two hundred. Proteins can't have baby proteins. Viruses that multiply inside bacteria carried the recipes. Better recipes left more copies. Episode 1's contest ran all night.</p>`,
 )}
-<p>So the biggest saving might come from an unexpected quarter. Ten labs each had a guess, got it wrong and tucked the result away in a drawer. Now imagine that Tokyo rules out an explanation in the morning. By the afternoon a team in Paris has crossed out a whole family of ideas that depended on it. Tomorrow the ten labs ask ten different questions.</p>
-<p>There's a more intriguing possibility. Give some of those AI scientists a different question. Can you spot a change any earlier than the full day it takes to show up now? If they come up with a new kind of microscope, every lab that gets one might get its answers sooner, round after round. The tools of discovery are themselves something we can make discoveries about.</p>
-<p>Natural selection in episode 1 had to wait for the offspring to show up before the copies could be counted. A scientist can live through several possible futures in the mind first. <strong>The most valuable thing a clever scientist can spot might be the question that saves everybody several rounds of waiting.</strong></p>
-<p>What if we could play through that last day on a computer too, the day we spend waiting for the cells?</p>`,
+<p>Or change how we wait. Bright light hurts living cells. Occasional photos miss the action. AI can spot a mitochondrion about to divide and switch the microscope to rapid fire just in time.</p>
+<p>One such invention could settle a thousand arguments about what moved first. Every lab could use it.</p>
+<p><em>Now for a flight of fancy.</em> A wound heals beautifully at both ends but scars badly in the middle. A doctor leaves the puzzle with the lab overnight.</p>
+<p>Some AIs sift through decades of photographs. Others let a hundred thousand wounds heal in a computer. Two rival camps jointly invent a probe to settle what happened in the few minutes they disagree about.</p>
+<p>By breakfast the lab has six seconds of film shot on a scrap of artificial skin. She knew someone who spent a whole PhD trying to see those six seconds.</p>
+<p>What if the probe calls for a molecule nobody's ever seen?</p>`,
     },
     {
-      title: "A whole cell in a computer",
+      title: "The sea evolution never sailed",
       html: `
-<p>Here's a real cell and here's its double living in a computer. Right now they're the spitting image of each other. Before I'll believe the one in the computer knows how to live, I'd like to run the clock forward.</p>
-<p>Suppose the cell suddenly has a great many ${PROTEIN("proteins")} to make. The ribosomes from episode 4 will be busy reading messages. The supply of ${ATP()} from episode 3 had better keep up. The turbines that make ${ATP()} run on a difference in proton levels across a membrane. And the pumps that maintain that difference are themselves proteins. Should the cell make more pumps first? Give each machine its own set of books and you can spend the same money three times.</p>
-<p>People have begun to put the accounts together. In 2022 a team published a computer model of a minimal cell with just 493 genes. Run the clock and you could watch the cell grow. You could also see shortages of supplies slow the copying and translation of messages. Joining up that many processes in a very simple cell still leaves quite a journey to any given cell of yours.</p>
+<p>In episode 4 tobacco lit up thanks to a firefly. Give the firefly the night off. Ask a computer to invent an ${ENZYME()} that makes a particular chemical give off light as it reacts.</p>
+<p>A team reporting in 2023 tried over seven thousand designs in its first test. Three lit up. The team improved one and paired it with another lamp. Each answered to a different signal in a cell. They could tell which messages had arrived by the light from a single sample.</p>
+<p>Allow twenty possible amino acids at each link of a protein a hundred letters long. That's twenty times twenty, until you've multiplied a hundred twenties together.</p>
 ${bet(
-  "virtual-test",
-  "In a 2025 contest, the challenge was to predict how much of each RNA a cell would make after a change in gene activity. Five big foundation models and two other deep learning models entered. How many beat the deliberately simple competition?",
+  "untried-sea",
+  "What fraction of these spellings has life on Earth tried in four billion years, at a generous estimate?",
   [
-    { label: "None", reply: "You called it." },
-    { label: "Two or three", reply: "Perhaps a couple had a particular knack for this. The researchers wanted to find out." },
-    { label: "All seven", reply: "Surely all those cells they'd studied must give them an edge? The catch is predicting a change they haven't seen." },
+    { label: "Less than one atom's share of all the atoms in the observable universe", reply: "You called it." },
+    { label: "One in a million", reply: "It would be quite a job to find one book in a million. Wait till you see the size of this library." },
+    { label: "Most of them", reply: "Think how many bacteria there are just today. Can even they keep up with those hundred twenties?" },
   ],
-  `<p>In this comparison, none. The simple competitors could get by adding up effects with different weights. Recognising the cell in front of you is one skill. Calling what it'll do tomorrow is quite another.</p>`,
+  `<p>Less than one atom's share. There are about 10<sup>130</sup> spellings, a 1 followed by 130 zeroes. One lavish estimate gives life 4 × 10<sup>43</sup> tries, even counting chains of other lengths. The observable universe has roughly 10<sup>80</sup> atoms.</p>
+<p>Deal out all the spellings equally among the atoms. Spread the ones life has tried as widely as possible. Only about one atom in three million gets even one.</p>`,
 )}
-<p>Your turn to judge. Two computers each have a little colony of virtual cells. Every cell has a lamp. The further its switch is turned up, the brighter it shines. The total light from each colony is exactly half the maximum. You can afford one more observation. Measure the total again, or move in for a close-up?</p>
-${sim("cellforecast", "Start with what both computers got right. Zoom in, then uncover the third row to compare their predictions with a made-up observation in this game.")}
-<p>With the sort of switch that remembers a decision in episode 6, some cells can be going flat out while the rest are off. Take a reading over the whole lot and it can look exactly as if every cell were running at half power. If you're counting on all the cells to be winding down, the difference matters enormously.</p>
-<p><strong>I want a virtual cell that will place a bet it could lose, before the results come in.</strong> And if it loses, I'd like it to help me find the distinction I'd missed.</p>
-<p>Here's a guess. In a future hospital, thousands of possible versions of one child's liver cells might live through the night in a computer. Some versions will start to look different tomorrow. Others won't part company for months. Overnight an AI marks the earliest moments the stories diverge. In the morning the doctor knows which piece of news is most worth waiting for. Just one child has to get through the real night.</p>
-<p>Now turn the question round. If we can get from a string of letters to what a crowd of cells will do, could we start with a job that needs doing and go looking for the letters?</p>`,
+<p>How much treasure is in that sea? Many chains won't fold stably. Many fold almost alike. Luckily for us, different spellings obey common rules.</p>
+<p>In episode 5 oily beads hid from water. Which could meet to form a pocket? Which water-loving beads could face out? AlphaFold predicted shapes from letters. Draw a pocket that fits your molecule and ask AI to guess the letters instead.</p>
+${sim("fold-design", "Pick a shape. Design colours the beads by their taste for water. Let them fold. Evolution here keeps only immediate improvements.")}
+<p>Real populations sometimes drift across the valley in episode 1. Selection can't deliberately save a string of bad moves for a distant peak. <strong>You can start with the far peak and leave the broken drafts on paper.</strong> Water gets the last word.</p>
+<p>I'd like a paintbox of lights to show who called in help at the wound and who worked past closing time. Can we watch without disturbing the healing?</p>
+<p>In Meghalaya in northeast India, people have tended living bridges for generations. The aerial roots of fig trees cross rivers, thicken and grow together.</p>
+<p><em>Now imagine ordering a seed that grows a bridge.</em> It can't know a thousand years of river levels. Give it local rules like those that grew a body in episode 9. Under strain, add a layer. Where water covered a branch, send out another higher up. One day the villagers notice the river has changed course. And the bridge has moved with it.</p>
+<p>A bridge can wait. KJ couldn't. How much work could we finish before the next child is born?</p>`,
     },
     {
-      title: "Designing proteins, cells and whole organisms",
+      title: "A medicine for one spelling mistake",
       html: `
-<p>Let's start small. I'd like something that glows green when light falls on it. Nature's answers include a fluorescent protein from a jellyfish. Can AI come up with another answer?</p>
-<p>In work published in 2025, a model called ESM3 came up with a batch of strings of amino acids. One ${PROTEIN()} the scientists actually made glowed a brilliant green. Line it up with a close relative among known fluorescent proteins and only about 58% of the letters matched.</p>
-<p>In episode 5, evolution had tried so many paths that the sequences left behind gave away a few of the rules of folding. Today a machine can read those traces and venture down paths we haven't seen. The chain in water still gets the last word on whether the fold works.</p>
-<p>Now for a more demanding commission. “If I have two buns for breakfast, do a bit more work. If I sleep in tomorrow and skip breakfast, please don't give me today's ration.” By now you're asking for a living cell that takes readings and changes its mind. The little islands of tissue in your pancreas have just such cells. When blood sugar rises they release more insulin. In type 1 diabetes the immune system attacks them.</p>
+<p>Unpack KJ's injection. Tiny parcels of fat carried two messages. Messenger RNA, from episode 13, told the cell how to make a pen. The ${GUIDE()} told the pen where to change a letter.</p>
+${bet(
+  "address-length",
+  "Another child has a mistake in a different gene. Suppose the same pen will work and we can use the same packaging. How long a stretch of the instructions do we need to rewrite to change the address?",
+  [
+    { label: "One letter", reply: "That's the size of the correction. First we have to find the right letter among billions." },
+    { label: "About twenty letters", reply: "You called it." },
+    { label: "Thousands of letters", reply: "The recipe for making the pen really does run to thousands." },
+  ],
+  `<p>About twenty. Twenty of the hundred letters in KJ's guide carried the address, pairing up with DNA like a line copied from a book to find your page again. The part that codes for the pen alone ran to nearly five thousand letters.</p>
+${sim("address-swap", "Pick another child. Follow the new address. What does the pen change? The excerpts are invented.")}`,
+)}
+<p>Sometimes you need a different pen too. Every new address needs checks for lookalikes and stray edits nearby. But much of the work of making, packing and inspecting each batch can be shared.</p>
+<p>In 2026 a US trial opened to children with changes in any of seven genes, provided the same kind of pen could help. How many children to begin with? Five. More genes than children.</p>
+<p>There's another address. Before the guide sees DNA, the parcel must get from the blood into the right cells.</p>
+${bet(
+  "parcel-destination",
+  "KJ happened to need his medicine in an organ where many of today's little fatty parcels tend to collect after an injection into the bloodstream. Which organ?",
+  [
+    { label: "The liver", reply: "You called it." },
+    { label: "The heart", reply: "All the blood goes through it. But passing through a chamber is quite a way from getting into a heart muscle cell." },
+    { label: "The kidneys", reply: "They do filter the blood. Plenty of small molecules get through the mesh. A whole parcel is much bigger." },
+  ],
+  `<p>The liver. Its fine vessels have little windows. Parcels also pick up proteins in the blood that liver cells recognise and take in, cargo and all. KJ needed the repair right there.</p>`,
+)}
+<p>In the brain even the seams between cells lining the vessels are sealed. <strong>We can find a line among billions of letters. The hardest trip may be across a vessel wall.</strong></p>
+<p>Some medicines can walk. A cancer cell can share a molecular badge with healthy cells. In mice, researchers gave patrolling immune cells a two-part test. Seeing badge A switches on production of the tool for recognising B. Both badges must be close. Even a neighbour wearing B could be at risk.</p>
+<p>I'd ask AI to look for different mistakes that spoil the same bend in a folded protein. The first child's team may have done half the work for the second.</p>
+<p><em>Imagine a future maternity ward.</em> “Your daughter's the first case in the world.” Her mother sits bolt upright. The doctor ticks the nearest collection point on the discharge slip. “Next Tuesday. Bring a cool bag.”</p>
+<p>Sometimes the cells that should take delivery are already gone.</p>`,
+    },
+    {
+      title: "Winding back the clock",
+      html: `
+<p>Take the islets in your pancreas. Buns for breakfast, up goes your blood sugar, out comes extra insulin. Skip breakfast and they won't give you yesterday's ration. In type 1 diabetes immune cells attack the insulin makers. Can we replace them?</p>
 ${bet(
   "islets",
   "Part of the blood sugar loop in episode 10 breaks down in type 1 diabetes. In an early trial reported in 2025, patients received transplants of islet cells grown from stem cells. Of the 12 followed for a year after a full dose, how many needed no insulin from outside the body on day 365?",
@@ -103,120 +143,131 @@ ${bet(
   `<p>Ten. You bite into a bun. Somewhere inside you, a little cluster of new arrivals adjusts the release of insulin as your blood sugar rises and falls. That loop you fiddled with in episode 10 is closed again.</p>
 <p>The cells are using a skill the body already has. And there was a price for taking them in. Everyone in the trial took drugs to suppress the immune response. There were serious adverse events. This was an interim report.</p>`,
 )}
-<p>Let's look ahead. Could a colony of cells take up temporary residence at the site of a broken bone, keep up with the shifting loads as it mends and bow out once you're running again? That last clause might be the hardest to write. The mitochondria of episode 7 handed over much of their business to the nucleus. In episode 12, the family of cells that kept dividing and refused to bow out had an excellent chance of crowding out its neighbours.</p>
-<p>Now ask for a whole organism. In 2020 scientists showed tobacco plants that could keep themselves glowing by their own metabolism, bright enough to see in the dark with the naked eye. People had changed a small part of what a plant could do. The ancient rules of development still ran the business of growing a tobacco plant from a seed.</p>
-<p>Here's a big commission for a future AI. Two villages on opposite banks of a river would like to grow a bridge.</p>
-${story(
-  "People already walk across living bridges",
-  `<p>In Meghalaya in northeast India, generations of people have tended living bridges. The aerial roots of fig trees intertwine above the river, thicken and sometimes grow together. The longest bridge in one survey was over fifty metres long.</p>`,
+<p>Missing a hand? An axolotl grows a hand. Missing half an arm? This salamander grows the missing arm first. In 2025 researchers made wound cells misread their position as farther up the arm. Some animals grew a second stretch of forearm. The embryo's question in episode 9, “Where am I?”, matters even in a wound.</p>
+<p>A new hand would need nerves and a blood supply. But here's something I'd hate to replace. Would you go back to eight years old in every cell? Think first. Where do you keep the tune you learnt at sixty?</p>
+<p>Dolly the sheep grew from an egg whose nucleus was replaced with one from an adult's mammary gland. Dolly died at six and a half. Could a clone be years old at birth?</p>
+${bet(
+  "dolly-sisters",
+  "Four more sheep came from the same line of cells as Dolly. In a study published in 2016, vets examined a group of seven- to nine-year-old clones, including those four. How were they doing?",
+  [
+    { label: "Old before their time", reply: "Dolly had arthritis quite young. There were good grounds for concern." },
+    { label: "Younger than ordinary sheep their age", reply: "An egg can send an adult nucleus back to the beginning. Might the clock go back a little too far?" },
+    { label: "Generally healthy for their age", reply: "You called it." },
+  ],
+  `<p>Generally healthy for their age. Blood pressure and sugar handling looked good. X-rays showed some joint wear. The lambs hadn't inherited all the years on the donor's clock.</p>`,
 )}
-${sim("rootbridge", "Move forward through the years. The first part draws on real root bridges. The last part is fiction. After a flood the bridge can raise itself.")}
-<p>There's no room in a seed for every year's river level. It can't know which bank will wash away. Episode 9 gave us another way to write the plans. Let each part grow in response to its neighbourhood. How close is the water to this root tip? Which branch is bearing weight? Where's the sunlight? All of that could help decide where the next inch grows.</p>
-<p>Imagine the AI putting the bridge through ten thousand monsoons in a computer. The first few go beautifully. Then a whole family of bridges dies on fine sunny days. Episode 10 has presented its bill. How will living cells halfway across the river get a drink? Tens of metres is a long way to wait for diffusion. Even the shape that rides out the worst storms has to accommodate plumbing all the way from the banks to the middle.</p>
-<p><strong>The most interesting part of designing a living thing is giving it a chance to cope with a tomorrow its designer has never seen.</strong> And the people downstream get a say in whether a new organism that can reproduce belongs on a real river. You can call back a drawing. Seeds float away.</p>`,
+<p>Food and oxygen pay for repairs. Heat escapes. Episode 12 showed why selection often gives little weight to repairs late in life. They do little for the number of descendants we leave. <strong>Physics sets no expiry date. You and natural selection can disagree about which years deserve the upkeep.</strong></p>
+<p>Remember the ball in episode 6? Each valley holds a set of gene switches steady, giving us a nerve cell, say, or a connective tissue cell. Shinya Yamanaka's team reset a few master switches and sent some cells back to the fork.</p>
+<p>Perhaps part of ageing is like silt filling a valley. The ball drifts, switches stray. Could we clear out the silt and keep a nerve cell in the eye doing its job? Back at the fork it could lose that identity. In mice, rewinding cells in dividing tissues has even caused tumours.</p>
+${sim("rewind-valley", "Let the cell age. Try winding back a little, more or all the way. We can get it just right in this game. What about in people?")}
+<p>In 2020, changing three such switches in the eye improved vision in old mice. A human safety study in optic nerve disease began in 2026.</p>
+<p>Resetting switches needn't mend DNA joined up wrong after a break. Bowhead whales, which can live over two centuries, are unusually good at repairing certain breaks accurately.</p>
+<p>I'd ask AI to compare what our long-lived cousins mend well. Could we slow ageing across the body? To find out, keep coming back over the years. How many friends can still walk uphill, read music and learn a new piece? We have no promise yet.</p>
+<p><em>Imagine a routine check-up at 120.</em> You and your doctor look over sixty years of scans. Replace a few vessels at the back of the eye. Mend the finger joints. Remember episode 11? Keep those nerve connections that cost you years of piano practice.</p>
+<p>At the music shop the assistant reaches for the piano scores. “Actually,” you say, “I'd like to start the cello.”</p>
+<p>Even without ageing, a steady annual risk of death of one in a thousand leaves about 37% alive after a millennium. But in a hundred springs, what might grow outside your window?</p>`,
     },
     {
-      title: "Getting new treatments to a million people",
+      title: "Mending the old patches",
       html: `
-<p>Back to that boy. If a hospital has to assemble a world-class research team to save one child, what happens to the next child? What happens to the millionth?</p>
-<p>There are two very different ways to help a million people. Take infectious disease first. In episode 13, once you had a vaccine message you could copy it over and over. People get much the same message. Each person's ${IMMUNE()}, the learning machine from episode 11, holds its own rehearsal.</p>
-<p>The message can be written quickly. How do you know if it works? Take a different mRNA vaccine against Covid. An early trial enrolled over forty thousand people. Count from a point agreed in advance and there were 162 cases of symptomatic Covid in the placebo group and 8 in the vaccine group. Until all those people had gone out and lived some of their lives, you couldn't have read those two numbers off a page of letters.</p>
-<p>Next time a new infection comes along, there's something I'd like to hear on the morning news alongside the first design. How many days have we shaved off the gap between the first place to get the vaccine and the last? AI might spot the queue building up at a factory or the stretch of road short of refrigerated trucks. Even the cleverest mind can't deliver a parcel in a truck that never left the yard.</p>
-<p>Cancer points in another direction. In episode 12 a family of cells went its own evolutionary way inside you. Next door's tumour may have taken quite a different path. With a treatment called ${t("CAR T-cell therapy", "A living medicine made from immune cells given the ability to recognise a particular molecular badge. Used for some blood cancers.")}, doctors can already send your own immune cells back to you with a new knack for recognising certain cancer cells.</p>
-<p>In one early study, 75 children and young people whose leukaemia had come back or resisted treatment received these cells. Within three months 81% went into remission. Some later relapsed, and there were serious side effects. A living medicine can keep working inside you, and the people who look after you have to keep an eye on it too.</p>
-<p>Now imagine a million different medicines. What they could share is the journey from spotting a problem to finding an explanation and checking the evidence. Think of the shuffle in episode 8. Every child gets a different hand. You don't have to reinvent genetics for each child. Imagine a child getting a diagnosis in a small local hospital. Has anyone seen another patient with exactly this condition? Heads shake all round the world.</p>
-<p>The AI tries a different question. Has anyone seen a different spelling mistake break the same machine in the same place? A dozen lights come on. Each hospital has a fragment of the story. One knows which explanation fell apart. Another knows what happened only at puberty. Put the pieces together and that child might save years of wrong turns. The lights give us leads worth following. Whether the children could share a medicine is a separate question.</p>
-<p>There's a catch to doing anything a million times. A very small number can suddenly loom large.</p>
+<p>Break open a roll. The carbon holding it together once floated over a wheat field. An ${ENZYME()} called Rubisco caught it inside the ${CHLOROPLAST()} of a wheat leaf.</p>
+<p>Start with a molecule holding five carbons. Catch carbon dioxide, add one carbon and split the six into threes. Sunlight pays for making sugar from some of the proceeds and reassembling the rest into fives.</p>
 ${bet(
-  "false-alarm",
-  "In an imaginary city of a million people, exactly 100 have a disease. A test finds them all and raises a false alarm for just one healthy person in a thousand. Of the people who get a call, how many are actually ill?",
+  "rubisco-oxygen",
+  "Sometimes this little machine that feeds us all picks up oxygen by mistake. On a warm day in an ordinary wheat leaf, how often does it get the wrong gas?",
   [
-    { label: "Over 99%", reply: "One in a thousand sounds tiny. Which crowd do we multiply it by?" },
-    { label: "About half", reply: "That would mean just as many false alarms as true ones. Let's count." },
-    { label: "Fewer than one in ten", reply: "You called it." },
+    { label: "Once in ten thousand tries", reply: "It's had an awfully long time to get good at this one job." },
+    { label: "About once in four or five", reply: "You called it." },
+    { label: "Nine times out of ten", reply: "Oxygen outnumbers carbon dioxide by hundreds to one in air. Taking whatever came along would give even worse odds." },
   ],
-  `<p>About one in eleven. A hundred true alarms, nearly a thousand false ones. Imagine how many people will be waiting for a second phone call tonight.</p>
-${sim("alertcity", "Count just the people who get a call. The city always has a million residents and the test catches every case. Cut false alarms tenfold, then a hundredfold. Watch the queue.")}`,
+  `<p>About once in four or five. Oxygen brings no carbon. The five split into a useful three and an awkward scrap of two. A shame to waste it.</p>
+<p>Save up two scraps. Out of the chloroplast, through a compartment called a peroxisome and on to a mitochondrion. Three carbons return in a useful piece. One escapes as carbon dioxide. This costly trip is photorespiration.</p>
+<p>A shortcut in tobacco releases carbon dioxide inside the chloroplast, right beside a crowd of Rubisco molecules ready to catch it again.</p>
+${sim("leaf-detour", "Follow the two spare carbons. Take the shortcut. Who can catch the escaping carbon dioxide?")}`,
 )}
-<p><strong>At the scale of a whole population, the benefits of getting something right multiply, and so does the cost of getting it very slightly wrong.</strong> There's one more thing I'd like to see at that future hospital. Can it give a straight answer to everyone it wakes up?</p>
-<p>And even if we could cure one disease after another, we'd come up against the same question. Why, as we get older, do we spend more time waiting for that second call?</p>`,
-    },
-    {
-      title: "Could we slow ageing?",
-      html: `
-<p>Consider two wishes. “Please mend my knee.” And “Could my knees, heart, blood vessels and brain all age a little more slowly from now on?” Grant the second wish and you could push back a whole diary of appointments at once.</p>
-${bet(
-  "hydra",
-  "Hydra is a tiny freshwater animal. In a study spanning eight years, scientists followed 2,256 of them. How did the risk of dying in the next stretch of time compare for old and young adults?",
-  [
-    { label: "About the same", reply: "You called it." },
-    { label: "Several times higher for the old", reply: "That's the general direction things go in for adult humans." },
-    { label: "Much lower for the old. Only the sturdy ones lasted", reply: "If the frail go first, that can indeed happen." },
-  ],
-  `<p>About the same, over the time the scientists watched. Hydra can die. The curious thing is that getting through one year didn't make the next noticeably more dangerous. Remember the test tubes in episode 12 that never wore out but occasionally smashed?</p>`,
-)}
-<p>Another little animal gave us a different clue. In 1993 Cynthia Kenyon and colleagues reported that some worms with a change in one gene could live more than twice as long as ordinary worms. That gene makes a protein that picks up the worm's version of the insulin signal from episode 10, roughly “There's plenty to eat.” The change muffled that message, and genes that help protect and repair proteins became more active. In Tom Kirkwood's terms from episode 12, the cells seem to have spent more of their budget on upkeep.</p>
-<p>Neither finding tells us how to give people another century. Together they offer a more fundamental gift. <strong>There's no law of physics that says a body must be more likely to break down this year than last.</strong></p>
-<p>In episode 12, one extra offspring while you're young buys an immediate advantage in the next generation. Natural selection takes much less notice of benefits that arrive only in old age. But you learnt a tune at sixty. Who you'd like to play it for at seventy is hardly a matter for natural selection.</p>
-<p>If those AI scientists do arrive, I'd ask them to read decades of changes in one person together. A knee starts hurting, so you walk less and your muscles weaken. Or perhaps the muscles weakened first and the knee couldn't take the strain. In the last photograph both people are sitting down. Tell those two stories apart and there's a chance to help while they're still walking.</p>
-<p>The tempting shortcut is to measure a number today and declare a person ten years younger. What if we've set the station clock back and the train's gone anyway? I'd put a more specific bet on the table. In ten years, how many of the old hiking party can still make it up the hill on foot?</p>
-${bet(
-  "long-life",
-  "Let's go all the way. Suppose we've solved ageing. In each coming year, everyone still alive has just one chance in a thousand of dying of something else. How many of us will be here a thousand years from now?",
-  [
-    { label: "Nearly everyone", reply: "That's a fine bet for next year. Turn a few more pages." },
-    { label: "About 37%", reply: "You called it." },
-    { label: "Exactly nobody", reply: "One in a thousand each year, but the second year's thousand has already shrunk a little." },
-  ],
-  `<p>About 37%. Each year you multiply the fraction still here by 0.999 again. In episode 1, repeated multiplication gave one bacterium enough descendants to outweigh the Earth. Move the multiplier just over the line to the other side of 1 and time takes us away, little by little.</p>
-${sim("longlives", "With a steady one-in-a-thousand chance of dying each year, about half of us would still be here in 700 years.")}`,
-)}
-<p>Even in this dream, our time together runs out. If you really did get a hundred extra springs, what would you do with them?</p>`,
+<p>Rubisco's ancestors probably knew a world with little oxygen. When that changed, some plants evolved extra carbon dioxide supplies for the enzyme. The patched-up city of episode 1 extends into a wheat field.</p>
+<p>In field trials reported in 2019 some tobacco taking the shortcut gained dry weight. In wheat I'd wait for harvest. A farmer knows the difference between extra straw and extra grain.</p>
+<p>A tall stalk wins more sunlight. But if every stalk spends energy on height? <strong>Beating your neighbour and getting more loaves per acre are different problems.</strong> Ask AI to work for the whole field, shifting shadows and all. Let droughts and wet summers judge.</p>
+<p><em>Picture a distant spring.</em> The village votes to retire half its farmland. This bank can feed both now. Across the river, water can pick its own course. You grew up knowing Heron Bay only as a name. Now there are herons.</p>
+<p>How many springs has Earth got left?</p>`,
     },
   ],
 
   ending: {
-    title: "Science fiction · Your two hundredth birthday",
+    title: "Another four billion years",
     html: `
-<p>From here on, it's all science fiction. You're two hundred today. You have a date you made when you were a child.</p>
-<p>The year you were born, the doctors found a condition nobody had ever seen in another person. Your family still has the slip of paper from the hospital. At the bottom, an entirely ordinary line of print. “Please collect your medicine next Tuesday.”</p>
-<p>When you were eight, you and your classmates stood on the riverbank and picked a site for the first bridge in the district that could raise itself. It might take generations for the two sides to meet, your teacher said. Fine, you said. We'll all go across for breakfast when they do.</p>
-<p>The river changed course twice. Some of the class didn't live to see the day. Some have gone too far away to make it back.</p>
-<p>From twenty light years away, the most distant of your classmates has sent you the sound of rain. You can't breathe outdoors on her planet yet. Under a transparent dome a small forest has grown up. Water the roots drink comes out through the leaves and gathers in drops on the cool dome overhead. The first time it rained, she says, every child in town ran outside and tipped their head back, tongue out.</p>
-<p>That rain fell when you were a hundred and eighty. Write back today and even at the speed of light, the earliest you can hear from her again is your two hundred and fortieth birthday. You circle the date on the calendar.</p>
-<p>Last night a root too slender to put a foot on reached across from the east bank and touched the west. The breakfast place on the far side is already open. You'll have to take the boat.</p>
-${sim("strand", "The road this course has walked, from the first replicator to you today, and one step further.")}
-<p>On the boat a small boy asks who made the bridge. You're tempted to begin four billion years ago, with something in a soup that made a copy of itself. There's time today, you realise. And there's tomorrow.</p>
-<p>You move over a little to make room for him.</p>
-<p>“It's quite a long story. Have you had breakfast?”</p>`,
+<p>Put both calendars away. Take the ruler from episode 1 and measure four billion years ahead.</p>
+${bet(
+  "green-earth",
+  "Leave people out of it. As the Sun and Earth change on their own, roughly how much longer do current models give green plants on land?",
+  [
+    { label: "A billion years or so", reply: "You called it." },
+    { label: "About five billion years", reply: "Waiting for the Sun to swell into a red giant? A leaf will feel the difference long before that." },
+    { label: "A few million years", reply: "Enough for ice sheets to come and go many times. But there can still be green leaves near the equator." },
+  ],
+  `<p>On the order of a billion years. Some estimates stretch to 1.6 or even 1.9 billion. Either way there's a long stretch of ruler left bare.</p>
+<p>As the Sun turns hydrogen into helium, its core contracts and heats up. The Sun brightens. On a warmer Earth, rain reacting with rocks can remove more carbon dioxide, locking carbon in seabed rocks. That cools the planet but robs the wheat.</p>
+<p>In some models leaves run short of carbon dioxide first. In others they overheat first.</p>
+${sim("deeptime", "Follow the brightening Sun. The span for land plants is estimated. The branch leaving Earth is imaginary.")}`,
+)}
+<p>How odd. Some descendants of a thing that copied itself in a soup can now work out how bright the Sun will be a billion years from now.</p>
+<p>Suppose we wanted to find the family another home. Would a packet of seeds do?</p>
+${story(
+  "The missing carbon",
+  `<p>In Arizona, Biosphere 2 enclosed woods, fields and a tiny ocean under glass. In sixteen months oxygen fell from about 21% to 14%. By episode 3's reckoning, that much breathing should have produced a lot of carbon dioxide. Where was it?</p>
+<p>In the concrete. Tiny organisms digesting organic matter in soil used the oxygen. Some of their carbon dioxide reacted with concrete to form calcium carbonate. When you do the books for a world, count the walls.</p>`,
+)}
+<p>Give AI the doctor's problem again. Two forests look equally green. Only one loses carbon to the walls. Try a few centuries in a computer. Where should we measure today? Build a real one and see it through the winter.</p>
+<p>Let sunlight in and heat out. Water enters roots, passes through leaves into the air, condenses on the cool dome and rains back down. How many such loops would we need to keep it raining for a thousand years?</p>
+<p><em>From here on it's all science fiction.</em></p>
+<p>You're two hundred. When you left Earth you brought along your discharge slip. A newborn with a disease nobody had seen before. On the back, “Collect medicine next Tuesday.”</p>
+<p>You're in the music room in the garden, showing a little girl an old trick. Close your left eye, keep your right eye on the cross and lean in slowly. Her nose nearly touches the screen. She laughs. The red dot's gone.</p>
+<p>You have a go too. Good. After all the repairs your eyes have had, you've still got your blind spot. The optic nerve has to get out somewhere.</p>
+<p>She has a birthday present for you. Two bars in, you recognise the piece you learnt at sixty.</p>
+<p>Halfway through, a patter on the glass roof makes you both look up. High above the garden, almost out of sight, the drops on the great dome have grown heavy enough to fall.</p>
+<p>She's heard recordings of rain on Earth. This is the first time she's had to play a little louder to be heard above it.</p>
+${sim("strand", "From the first copy to you, reading this line.")}
+<p>When the rain stops she asks if anyone heard the first rain fall on Earth.</p>
+<p>You slide along the piano stool to make room.</p>
+<p>“Well, we'll have to go back a long way. Before there were ears.”</p>`,
   },
 
-  keep: "If we can make discoveries come a little earlier and old age come a little later, the time in between is yours.",
+  keep: "For four billion years, what reached tomorrow depended on who left descendants. Now some of those descendants can get together and choose what to carry forward.",
   caveats: [
-    { kind: "mainstream", text: "The baby had severe carbamoyl phosphate synthetase 1 deficiency. The report describes a first treatment at about seven months and seven weeks of early follow-up. A single case with short follow-up can't establish long-term benefit. The child in the closing scene is someone else, entirely fictional." },
-    { kind: "hypothesis", text: "AI soon outdoing human experts across research is our premise. There are precedents for automation. Adam studied yeast, and the 688 experiments were in materials chemistry. There is no known single speed-up factor for all biology." },
-    { kind: "simplified", text: "The calendar counts only rounds that depend on previous results, ignoring parallel work and queues. The virtual cell contest in the figure uses invented explanations and observations. The minimal cell had 493 genes. The comparison of seven models was specific to the tasks, data and scores in that study." },
-    { kind: "mainstream", text: "58% is the fraction of matching positions in an alignment. The interim islet study covered 14 people, 12 of whom received the full dose. Two deaths were reported in the study population. The counts alone can't establish causation. Insulin independence on day 365 doesn't establish a permanent cure." },
-    { kind: "simplified", text: "The bridge folds years of human care and root growth into one picture. Meghalaya's root bridges exist. The bridge that raises itself after a flood, the temporary repair cells, the hospital's virtual liver cells and the two hundredth birthday are imagined. The exchange of messages assumes a fixed distance of twenty light years, no relative motion and an immediate reply." },
-    { kind: "mainstream", text: "The BNT162b2 trial figures are for participants without evidence of prior infection, with onset at least seven days after the second dose. The 81% remission figure is from one study of relapsed or refractory B-cell acute lymphoblastic leukaemia. It isn't a cure rate or a figure for cancer in general." },
-    { kind: "simplified", text: "The city is a numerical example with no missed cases and expected false positives rounded to whole people. The thousand-year display also shows expected counts, assuming the same risk for everyone still alive each year. The inputs to both are imaginary." },
-    { kind: "hypothesis", text: "In laboratory conditions, over a limited observation period, Hydra showed no clear rise in mortality with age. The weaker signal changes the activity of many genes in the worm. How much of the extra lifespan comes from better repair is still unclear. How far we might extend healthy human life remains open." },
+    { kind: "hypothesis", text: "Superhuman AI scientists, the overnight film, moving bridge, Tuesday pickup, rejuvenation, village vote, space garden and birthday are imagined. The birthday guest is fictional." },
+    { kind: "mainstream", text: "The medicine targeted one of KJ's two different CPS1 mistakes. Seven weeks in the paper and a year in the hospital update cannot establish lasting benefit. The seven genes concern a separate trial." },
+    { kind: "simplified", text: "The heart models electrical re-entry. The five-person study tested feasibility. The eight-day result concerns one experiment in continuous directed evolution." },
+    { kind: "estimate", text: "Allow every bacterial gene a new spelling each year. Distinct functions may be far fewer. Atoms are approximated by counting protons and neutrons." },
+    { kind: "simplified", text: "The chain uses few rules. The guide omits recognition constraints and stray edits. Some letters of a new address may stay the same." },
+    { kind: "mainstream", text: "Two of 14 islet recipients died. Counts alone can't establish why. The 13 clones were assessed against younger sheep and published ranges." },
+    { kind: "hypothesis", text: "The silt is a conjecture, the perfect rewind imaginary. Mouse eyesight and whale DNA repair don't establish human rejuvenation." },
+    { kind: "debated", text: "Oxygen's share of all catches varies with heat and carbon dioxide. Rubisco's limits are debated. The simplified detour shows the main carbon routes." },
+    { kind: "estimate", text: "Land plants depend on weathering and heat tolerance. Microbes could last far longer." },
   ],
   sources: [
-    "Musunuru K et al. (2025). Patient-specific in vivo gene editing to treat a rare genetic disease. <i>New England Journal of Medicine</i> 392:2235–2243. (A treatment for one baby)",
-    "King RD et al. (2009). The automation of science. <i>Science</i> 324:85–89. (Adam the robot scientist)",
-    "Burger B et al. (2020). A mobile robotic chemist. <i>Nature</i> 583:237–241. (688 experiments in eight days)",
-    "Thornburg ZR et al. (2022). Fundamental behaviors emerge from simulations of a living minimal cell. <i>Cell</i> 185:345–360.e28. (Energy and materials in a minimal cell)",
-    "Ahlmann-Eltze C, Huber W, Anders S (2025). Deep-learning-based gene perturbation effect prediction does not yet outperform simple linear baselines. <i>Nature Methods</i> 22:1657–1661. (Testing seven models)",
-    "Hayes T et al. (2025). Simulating 500 million years of evolution with a language model. <i>Science</i> 387:850–858. (A green fluorescent protein)",
-    "Reichman TW et al. (2025). Stem cell–derived, fully differentiated islets for type 1 diabetes. <i>New England Journal of Medicine</i> 393:858–868. (The islet trial)",
-    "Mitiouchkina T et al. (2020). Plants with genetically encoded autoluminescence. <i>Nature Biotechnology</i> 38:944–946. (Plants that glow)",
-    "Ludwig F et al. (2019). Living bridges using aerial roots of Ficus elastica – an interdisciplinary perspective. <i>Scientific Reports</i> 9:12226. (Field survey of living bridges)",
-    "Polack FP et al. (2020). Safety and efficacy of the BNT162b2 mRNA Covid-19 vaccine. <i>New England Journal of Medicine</i> 383:2603–2615. (The vaccine trial)",
-    "Maude SL et al. (2018). Tisagenlecleucel in children and young adults with B-cell lymphoblastic leukemia. <i>New England Journal of Medicine</i> 378:439–448. (Remission and risks in a CAR T-cell trial)",
-    "Schaible R et al. (2015). Constant mortality and fertility over age in Hydra. <i>PNAS</i> 112:15701–15706. (Eight years of Hydra)",
-    "Kenyon C et al. (1993). A C. elegans mutant that lives twice as long as wild type. <i>Nature</i> 366:461–464. (Lifespan in worms)",
-    "Kimura KD, Tissenbaum HA, Liu Y, Ruvkun G (1997). daf-2, an insulin receptor-like gene that regulates longevity and diapause in Caenorhabditis elegans. <i>Science</i> 277:942–946. (The protein that receives the signal)",
-    "Murphy CT et al. (2003). Genes that act downstream of DAF-16 to influence the lifespan of Caenorhabditis elegans. <i>Nature</i> 424:277–283. (How the signal changes the work cells do)",
+    "Dawkins R (1986). <i>The Blind Watchmaker</i>. Longman. (The watchmaker)",
+    "Musunuru K et al. (2025). Patient-specific in vivo gene editing to treat a rare genetic disease. <i>NEJM</i> 392:2235–2243 & Supplementary Appendix. (KJ and his guide)",
+    "Children’s Hospital of Philadelphia (2026). One-Year Anniversary of World’s First Personalized CRISPR Gene Therapy for Child with Rare Genetic Disease. (One year on)",
+    "Prakosa A et al. (2018). Personalized virtual-heart technology for guiding the ablation of infarct-related ventricular tachycardia. <i>Nat Biomed Eng</i> 2:732–740. (Virtual hearts)",
+    "Esvelt KM et al. (2011). A system for the continuous directed evolution of biomolecules. <i>Nature</i> 472:499–503. (Eight days)",
+    "Mahecic D et al. (2022). Event-driven acquisition for content-enriched microscopy. <i>Nat Methods</i> 19:1262–1267. (The microscope)",
+    "Yeh AH et al. (2023). De novo design of luciferases using deep learning. <i>Nature</i> 614:774–780. (New lights)",
+    "Dryden DTF et al. (2008). How much of protein sequence space has been explored by life on Earth? <i>J R Soc Interface</i> 5:953–956. (Spellings)",
+    "Page DN (2016). Are most particles gravitons? arXiv:1605.04351. (Cosmic inventory)",
+    "Ludwig F et al. (2019). Living bridges using aerial roots of Ficus elastica – an interdisciplinary perspective. <i>Sci Rep</i> 9:12226. (Root bridges)",
+    "ClinicalTrials.gov (2026). NCT07667387, LNP.UCD.ABE. (Seven genes)",
+    "Saber N et al. (2024). Lipid nanoparticles for nucleic acid delivery beyond the liver. <i>Hum Gene Ther</i> 35:617–627. (Delivery)",
+    "Roybal KT et al. (2016). Precision tumor recognition by T cells with combinatorial antigen-sensing circuits. <i>Cell</i> 164:770–779. (Two badges)",
+    "Reichman TW et al. (2025). Stem cell–derived, fully differentiated islets for type 1 diabetes. <i>NEJM</i> 393:858–868. (Islets)",
+    "Duerr TJ et al. (2025). Retinoic acid breakdown is required for proximodistal positional identity during axolotl limb regeneration. <i>Nat Commun</i> 16:4798. (Regrowth)",
+    "Sinclair KD et al. (2016). Healthy ageing of cloned sheep. <i>Nat Commun</i> 7:12359. (Cloned sheep)",
+    "Abad M et al. (2013). Reprogramming in vivo produces teratomas and iPS cells with totipotency features. <i>Nature</i> 502:340–345. (Tumours in mice)",
+    "Lu Y et al. (2020). Reprogramming to recover youthful epigenetic information and restore vision. <i>Nature</i> 588:124–129. (Mouse vision)",
+    "ClinicalTrials.gov (2026). NCT07290244, ER-100. (Eye safety study)",
+    "Firsanov D et al. (2025). Evidence for improved DNA repair in the long-lived bowhead whale. <i>Nature</i> 648:717–725. (Bowheads)",
+    "Walker BJ et al. (2016). The costs of photorespiration to food production now and in the future. <i>Annu Rev Plant Biol</i> 67:107–129. (Photorespiration)",
+    "South PF et al. (2019). Synthetic glycolate metabolism pathways stimulate crop growth and productivity in the field. <i>Science</i> 363:eaat9077, erratum 365:eaay8818. (The shortcut)",
+    "Graham RJ et al. (2024). Substantial extension of the lifetime of the terrestrial biosphere. <i>Planet Sci J</i> 5:255. (Land plants)",
+    "Severinghaus JP et al. (1994). Oxygen loss in Biosphere 2. <i>Eos</i> 75:33–37. (Missing carbon)",
   ],
 };
