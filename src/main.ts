@@ -69,6 +69,16 @@ function route(): void {
     renderHome();
     if (location.hash === "#/index") openIndex();
   }
+  count(ep?.number ?? 0);
+}
+
+// Episodes are `#` links, which never reach the server, so the hosted site
+// asks for a tiny empty response naming the page shown; the server's access
+// log is all that counts it. No cookies, nothing kept in the browser, and the
+// offline file sends nothing.
+function count(episode: number): void {
+  if (import.meta.env.MODE !== "web") return;
+  fetch(`${import.meta.env.BASE_URL}hit?e=${episode}&l=${lang()}`, { cache: "no-store", keepalive: true }).catch(() => {});
 }
 
 function openIndex(): void {
