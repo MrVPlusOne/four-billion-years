@@ -19,8 +19,8 @@ const MYELIN = (w = "myelin") => t(w, "Insulation made by other cells wrapping t
 
 export const ep11En: Episode = {
   number: 11,
-  title: "Two Learning Machines Inside You",
-  subtitle: "Nerves and immunity",
+  title: "Two Learning Machines",
+  subtitle: "How do nerves and immunity remember a virus or a bell?",
   minutes: 55,
 
   opening: {
@@ -213,7 +213,7 @@ ${sim("hebb", "Thicker lines mean stronger connections from the bell and food in
 <p>Both learning machines work for the body as a whole. The immune system keeps out replicators from outside; the nervous system makes thirty trillion cells run, dodge and forage as one.</p>
 <p>But remember what episode 2 said: whenever a new level appears, it has to keep its own members in line. Every cell in your body carries a complete genome, and every one of them can copy itself. They are part of you, and they are replicators too.</p>
 <p>The immune system's skill is spotting what isn't you, and it goes to great lengths to learn to leave you alone. So what if the trouble is you?</p>
-<p>What if the body's own cells stop cooperating? Next episode: <strong>Conflict Between Levels</strong>.</p>`,
+<p>What if the body's own cells stop cooperating? Next episode: <strong>Traitors Within</strong>.</p>`,
   },
 
   keep: "Your body has two learning machines: the immune system reruns episode 1's evolution in your lymph nodes and makes a new key in weeks; the nervous system sends a signal in milliseconds on membrane batteries and rewrites its connections by \"fire together, strengthen\". Where the genome can't write down the answer, it writes down a way to find it.",

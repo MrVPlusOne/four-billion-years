@@ -12,8 +12,8 @@ const IPS = (w = "诱导多能干细胞") => t(w, "已经分工定型的细胞�
 
 export const ep6: Episode = {
   number: 6,
-  title: "细胞怎么计算",
-  subtitle: "同一份基因组，不同的开关",
+  title: "基因开关",
+  subtitle: "同一本说明书，细胞怎么知道读哪页？",
   minutes: 45,
 
   opening: {

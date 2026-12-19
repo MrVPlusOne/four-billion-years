@@ -14,8 +14,8 @@ const uncoupling = (w = "uncoupling") => t(w, "Electrons still run downhill and 
 
 export const ep3En: Episode = {
   number: 3,
-  title: "Why You Breathe",
-  subtitle: "A proton battery in a membrane",
+  title: "The Membrane Battery",
+  subtitle: "How do food and every breath keep it charged?",
   minutes: 50,
 
   opening: {
@@ -159,7 +159,7 @@ ${sim("electronenergy", "Height shows the energy of the blue electrons. The arro
   ending: {
     title: "Freeze the rotor",
     html: `<p>Step back onto the bathroom scale, and you can now trace the whole chain in one breath. The carbon dioxide going out carries away carbon from your fat; the oxygen coming in catches spent electrons at the bottom of the respiratory chain and becomes water. As electrons step downhill, their drops at three pumping stations push protons outside the inner membrane; crowded, positively charged protons then rush back through the only open channel, turning the turbine's shaft to squeeze ${adp()} and phosphate into the ${atp()} your muscles spend.</p>
-<p>That turbine is built from dozens of protein parts, and the shape of every one of them is written in DNA. How does a string of letters become a machine? Next episode: <strong>Information</strong>.</p>`,
+<p>That turbine is built from dozens of protein parts, and the shape of every one of them is written in DNA. How does a string of letters become a machine? Next episode: <strong>Four Letters</strong>.</p>`,
   },
 
   keep: "The oxygen you breathe catches food's electrons at the bottom of the respiratory chain, their descent clicks protein pumps to push protons across the membrane, and protons rushing back through the turbine turn its shaft to squeeze out ATP.",

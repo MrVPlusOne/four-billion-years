@@ -18,7 +18,7 @@ const PROTEIN = (w = "proteins") => t(w, "The large molecules that do the work i
 export const ep7En: Episode = {
   number: 7,
   title: "The Great Merger",
-  subtitle: "Your cells house the descendants of bacteria",
+  subtitle: "Why do a cell's power stations have their own DNA?",
   minutes: 45,
 
   opening: {
@@ -180,7 +180,7 @@ ${sim("nesting", "Compare the apicoplast with the chloroplast in the second merg
 <p>Human eggs and sperm both contain mitochondria, yet children generally inherit their mitochondrial DNA from the egg. Some have suggested that the split into two sexes has to do with exactly this.</p>
 <p>But needing two parents at all is a great puzzle in itself. Imagine a female animal that suddenly no longer needs a male: she produces daughters by herself, and they produce daughters by themselves. Every other female has two offspring, of which only one is a daughter who can have offspring; all of hers are. Within a few generations her descendants would be alarmingly numerous.</p>
 <p>And yet the opposite is true: almost every living thing made of ${EUKARYOTE()} has sex, at least now and then; and the molecular machinery for sex was very likely already present in the common ancestor of all eukaryotic cells, appearing at around the same time as the merger.</p>
-<p>If it's such a bad deal, why does almost every complex living thing have sex? Next episode: <strong>Sex and Heredity</strong>.</p>`,
+<p>If it's such a bad deal, why does almost every complex living thing have sex? Next episode: <strong>The Genetic Shuffle</strong>.</p>`,
   },
 
   keep: "The mitochondria powering a liver cell descend from bacteria and depend on genes in the nucleus for most of their working parts.",

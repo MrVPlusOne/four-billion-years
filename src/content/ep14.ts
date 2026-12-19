@@ -10,7 +10,7 @@ const IMMUNE = () => t("免疫系统", "身体里会认人、会学习、会留�
 export const ep14: Episode = {
   number: 14,
   title: "接下来的四十亿年",
-  subtitle: "当 AI 加速生物学，这些老规矩会长出什么",
+  subtitle: "AI 能让研究快些，让人老得慢些吗？",
   minutes: 45,
 
   opening: {

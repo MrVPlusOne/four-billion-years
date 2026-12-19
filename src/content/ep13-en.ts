@@ -12,8 +12,8 @@ const PROTEIN = (w = "protein") => t(w, "A chain of amino acids folded into a 3D
 
 export const ep13En: Episode = {
   number: 13,
-  title: "Reading Today with a Few Old Rules",
-  subtitle: "CRISPR, mRNA vaccines, AlphaFold",
+  title: "Old Rules, New Tools",
+  subtitle: "Whose tricks do CRISPR and mRNA vaccines borrow?",
   minutes: 35,
 
   opening: {

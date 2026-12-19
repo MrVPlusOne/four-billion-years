@@ -14,8 +14,8 @@ const WORM = (w = "nematode worm") => t(w, "Caenorhabditis elegans, a see-throug
 
 export const ep9En: Episode = {
   number: 9,
-  title: "Development",
-  subtitle: "A body without a blueprint",
+  title: "Body Without a Blueprint",
+  subtitle: "How does a cell know where it is in an embryo?",
   minutes: 45,
 
   opening: {
@@ -182,7 +182,7 @@ ${bet(
   `<p>About 45 rounds are enough: 2 to the power 45 is about 35 trillion. A real body, of course, loses and replaces cells as it divides, and most of the doubling happens before you're born. Doubling is the same arithmetic that, in episode 1, let bacteria outweigh the Earth in two days.</p>`,
 )}
 <p>But those forty-five doublings bring a problem that episode 2 warned about. When the layout was drawn, you were a fraction of a millimetre across, and ${DIFFUSION()} could deliver anything. Now you're well over a metre tall. In tissues that use a lot of oxygen, oxygen only gets the last fraction of a millimetre, so nearly every cell there has to live right next to a capillary, or it will starve from the inside out, like the lump of cells with no blood vessels in episode 2.</p>
-<p>How does a body this big keep every one of its cells breathing? Next episode: <strong>Bodies</strong>.</p>`,
+<p>How does a body this big keep every one of its cells breathing? Next episode: <strong>Mice and Elephants</strong>.</p>`,
   },
 
   keep: "A body has no blueprint: each cell reads only the signals around it; gradients tell it where it is, self-made patterns give it spacing, an ancient set of switches tells it which part it is, and cells that should go die on cue. These rules only work within a millimetre, so the body's plan is always drawn small first, then grown.",

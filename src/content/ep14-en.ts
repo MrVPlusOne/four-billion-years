@@ -10,7 +10,7 @@ const IMMUNE = () => t("immune system", "The body's defences, with a talent for 
 export const ep14En: Episode = {
   number: 14,
   title: "The Next Four Billion Years",
-  subtitle: "What the old rules could grow into when AI speeds up biology",
+  subtitle: "Could AI speed up discovery and slow down ageing?",
   minutes: 45,
 
   opening: {

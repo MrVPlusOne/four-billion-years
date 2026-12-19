@@ -19,7 +19,7 @@ const CATALYST = (w = "催化剂") => t(w, "能让化学反应变快、自己却
 export const ep1: Episode = {
   number: 1,
   title: "复制者",
-  subtitle: "一个没有设计师的设计过程",
+  subtitle: "没人设计，生命为何精巧又满是补丁？",
   minutes: 45,
 
   opening: {

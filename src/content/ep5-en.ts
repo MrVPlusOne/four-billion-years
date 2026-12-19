@@ -12,8 +12,8 @@ const PRION = (w = "prion") => t(w, "An infectious agent made only of misfolded 
 
 export const ep5En: Episode = {
   number: 5,
-  title: "Proteins",
-  subtitle: "A string that folds into a machine",
+  title: "Protein Origami",
+  subtitle: "How does a floppy chain become a machine?",
   minutes: 45,
 
   opening: {
@@ -174,7 +174,7 @@ ${sim("fold-relatives", "The numbers on the chain match the columns in this tabl
 <p>Return to Anfinsen's test tube of ${RNASE()}. The genetic code from episode 4 only determines the one-dimensional order of ${AMINO()}. Water, thermal jostling and the push and pull of ${SIDECHAIN("side chains")} fold that order into a working pair of RNA-cutting scissors. By the end of this episode we have even walked the trail backwards, reading the letters of distant cousins to spot which parts of an ancient fold touched.</p>
 <p>Now look at your own body. A liver cell pours albumin into your bloodstream to help keep blood fluid balanced; a nerve cell stretches down to your fingertip carrying electrical pulses. The two cells do completely different jobs and are packed with completely different protein machines.</p>
 <p>Yet pull the nuclear DNA out of a liver cell and a nerve cell, and you will find essentially the same set of instructions, down to the order the pages sit on the shelf. Both shelves hold the page for albumin and the pages for electrical channels. The liver cell opens one; the nerve cell opens the other. Who is turning the pages?</p>
-<p>How does one genome make more than two hundred different kinds of cell? Next episode: <strong>How Cells Compute</strong>.</p>`,
+<p>How does one genome make more than two hundred different kinds of cell? Next episode: <strong>Gene Switches</strong>.</p>`,
   },
 
   keep: "The order of an amino-acid chain decides which parts settle comfortably together; once folded, distant parts meet and work as a machine.",

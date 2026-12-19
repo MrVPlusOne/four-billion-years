@@ -15,7 +15,7 @@ const ATP = (w = "ATP") => t(w, "Adenosine triphosphate, the cell's universal en
 export const ep2En: Episode = {
   number: 2,
   title: "A Boiling Soup",
-  subtitle: "No conveyor belts in a cell",
+  subtitle: "Can a cell deliver cargo by random collisions?",
   minutes: 40,
 
   opening: {
@@ -166,7 +166,7 @@ ${sim("turbine", "Looking down on the rotor, with the two channels drawn out to 
 <p>Try “Equal sides”. The rotor still jiggles, but now it’s just as likely to step back as forward. The difference across the wall is what keeps it turning one way.</p>
 <p>But how does a turn squeeze out ${ATP()}? Next episode opens up the turbine’s head to see.</p>
 <p>The ${ATP()} you make in a day adds up to about your own body weight. Yet at any moment your body holds only a few tens to a few hundred grams of ${ATP()}: it is spent within minutes of being made.</p>
-<p>Every breath you take is to keep these dams full. Next episode: <strong>why you breathe</strong>.</p>`,
+<p>Every breath you take is to keep these dams full. Next episode: <strong>The Membrane Battery</strong>.</p>`,
   },
 
   keep: "A cell is a soup boiling with random collisions: they deliver things within a millimetre and no further, and they make a skin build itself; and once there is a skin, cooperation can beat free riding.",
