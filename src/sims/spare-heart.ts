@@ -29,6 +29,7 @@ export function mount(el: HTMLElement) {
     second = !second;
     test(site);
   });
+  reveal.style.textWrap = "balance";
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
 
@@ -47,13 +48,13 @@ export function mount(el: HTMLElement) {
     }
     undo.disabled = !site;
     reveal.textContent = second ? tr("回到原来的模型", "Back to the first model")
-      : tr("看看扫描没看清的地方", "What might the scan have missed?");
+      : tr("扫描图上，疤痕边缘很模糊。换种读法试试。", "The scan is blurry at the scar’s edge. Try another reading.");
     route = circuit(site, second);
     scene = illustration(site, second, route);
     elapsed = still ? 1 : 0;
     result = site === "B"
       ? second
-        ? tr("同样烧了 B，电信号却从旁边绕回来了。手术前，得再查查这条路。", "Same burn at B. The signal gets back by another route. That’s where to look again before surgery.")
+        ? tr("同样烧了 B，电信号却从旁边绕回来了。做消融前，得再查查这条路。", "Same burn at B. The signal gets back by another route. That’s where to look again before the procedure.")
         : tr("B 堵住了两块疤痕间的窄路。电信号不再打转，正常的一跳仍能传过去。", "B closes the gap between the scars. The loop stops, but a normal beat still gets through.")
       : site === "A"
         ? tr("A 旁边有空，电信号绕过去了。撤销，再试试 B。", "There’s room to go around A. Undo the burn and try B.")
@@ -129,7 +130,7 @@ function illustration(site: Site, second: boolean, route: ReturnType<typeof circ
     c.fillStyle = C.paper; c.fillRect(0, 0, 340, height);
     heart(c);
     const heading = second ? tr("同一张扫描，另一种可能", "Same scan, another model")
-      : tr("手术前夜的虚拟心脏", "A virtual heart for tonight");
+      : tr("消融前夜的虚拟心脏", "A virtual heart for tonight");
     label(c, heading, 115, 25, { size: 16, weight: 600, halo: false });
     const prompt = second ? tr("右边也许还藏着一条路。", "There may be a second path.")
       : site === "B" ? tr("电信号在 B 停住了。", "The signal stops at B.")
