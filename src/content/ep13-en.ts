@@ -77,7 +77,7 @@ ${story(
 <p>In 2007 a company that makes yoghurt cultures confirmed it. When their bacteria were attacked by a virus, the survivors had gained a new spacer in that string of repeats, copied straight from the virus. The next time the same virus came along, they recognized it. It is a most-wanted list written into DNA, and passed on to their offspring.</p>`,
 )}
 <p>The list is only a memory; the work is done by a pair of scissors such as ${CAS9()}. It carries a short guide RNA copied from the list and bumps around the cell at random (episode 2: everything in a cell finds everything else by random collisions). Wherever it lands on the DNA, it first checks for a tiny two-letter tag next to it. Only if the tag is there does it pry the DNA open and compare the guide letter by letter (episode 4: A pairs with T, G with C). If everything matches, it cuts. What about the bacterium's own copy on the list? The letters match, but the little tag alongside is missing, so the scissors leave the list alone.</p>
-${sim("crispr", "A schematic animation. Real guides are 20 letters long and must find their one target among millions to billions of letters; in a bacterium a single Cas9 takes a few hours to find it.")}
+${sim("crispr", "A schematic animation. Real guides must find their one target among millions to billions of letters; in a bacterium a single Cas9 takes a few hours to find it.")}
 <p>In 2012 Jennifer Doudna and Emmanuelle Charpentier showed that by swapping the guide, these scissors could be sent to cut any stretch of DNA you choose. When the cell patches the cut it often makes a small mistake, and the gene is knocked out; supply a template at the same time, and the cell repairs from the template, rewriting a few letters. In 2020 the two of them shared the Nobel Prize.</p>
 ${bet(
   "casgevy",
@@ -129,7 +129,7 @@ ${sim("megaplate", "A schematic model after the experiment by Baym and colleague
 <li><strong>Where is the information written, and where are the switches?</strong> (episodes 4 to 6, and 9)</li>
 <li><strong>Which level is at odds with which?</strong> (episodes 7, 8, 11 and 12)</li>
 </ol>
-<p>Try it on a scene this course never covered. An Antarctic winter: tens of degrees below zero, and a gale blowing. Thousands of male emperor penguins press together in one great crowd, each with an egg on his feet, going months without food. The fuel keeping them warm is the fat they put on while feeding at sea.</p>
+<p>Try it on a scene this course never covered. An Antarctic winter: tens of degrees below zero, and a gale blowing. Thousands of male emperor penguins press together in one great crowd, each with an egg on his feet, going months without food.</p>
 ${bet(
   "huddle",
   "The penguins on the outside face the wind and are far colder than those inside. What happens to the huddle over the months?",
@@ -139,7 +139,7 @@ ${bet(
     { label: "The huddle stays put and the edge just endures", reply: "Packed that tight, it does look as if nobody could move. But on film the whole huddle is creeping…" },
   ],
   `<p>They take turns. Researchers set up cameras on the ice through several winters. Birds on the windward edge shuffle along the side of the huddle to the sheltered end and squeeze in. As one after another does this, the whole huddle creeps across the ice as if slowly rolling, and the birds who were on the outside end up in the middle. Nobody is in charge; each bird is just trying to get out of the wind.</p>
-<p>Run it through the four questions. <strong>Where does the energy come from, and how does it get where it's needed?</strong> A penguin standing alone loses heat from its whole body. Thousands packed together are like episode 10's elephant: a bigger volume, so each bird has far less surface exposed, and the inside of the huddle can be tens of degrees warmer than the air. <strong>Which level is struggling with which?</strong> The warmth belongs to everyone, but someone always has to stand in the coldest spot; here the wind and the shuffling rule make sure everyone gets a turn.</p>`,
+<p>Run it through the four questions. <strong>Where does the energy come from, and how does it get where it's needed?</strong> The fuel keeping them warm is the fat they put on while feeding at sea. A penguin standing alone loses heat from its whole body. Thousands packed together are like episode 10's elephant: a bigger volume, so each bird has far less surface exposed, and the inside of the huddle can be tens of degrees warmer than the air. <strong>Which level is struggling with which?</strong> The warmth belongs to everyone, but someone always has to stand in the coldest spot; here the wind and the shuffling rule make sure everyone gets a turn.</p>`,
 )}
 <p>Give it a go. The terms below are a mix of old and new: some came up earlier, some never did. Pick an episode to hang each one on.</p>
 ${sim("placeit", "Nothing is scored: plenty of things fit on more than one episode.")}`,
