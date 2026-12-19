@@ -61,7 +61,7 @@ ${bet(
   ],
   `<p>Two hundred. Proteins can't have baby proteins. Viruses that multiply inside bacteria carried the recipes. Better recipes left more copies. Episode 1's contest ran all night.</p>`,
 )}
-<p>A round here lasts one generation of the virus. That can be less than an hour.</p>
+<p>A round here lasts one generation of the virus, about an hour.</p>
 <p>Or change how we wait. Bright light hurts living cells. Occasional photos miss the action. AI can spot a mitochondrion about to divide and switch the microscope to rapid fire just in time.</p>
 <p>Where does the mitochondrion pinch in first? Now we can watch. Every lab with the new camera benefits.</p>
 <p><em>Now for a flight of fancy.</em> A wound heals beautifully at both ends but scars badly in the middle. A doctor leaves the puzzle with the lab overnight.</p>
