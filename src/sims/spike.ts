@@ -14,6 +14,8 @@ const BARE_CROSS = 7;
 /** Seconds of animation the signal spends at each gap of the wrapped fibre. */
 const NODE_DELAY = 0.16;
 const TRACE_S = 9;
+/** Real seconds per second of the model above: slow enough to watch the gaps fire one by one. */
+const SLOW = 2.5;
 
 // Six identical internodes at every width. Record at the fifth gap in both
 // lanes. Pixel dimensions must never change conduction time.
@@ -31,12 +33,12 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.69, 500, () => draw(), 1.28);
   const ctl = row(host);
-  let t = -1;
+  let clock = -1;
   let last = "";
   const play = playButton(ctl, false, (on) => {
-    if (on && (t < 0 || t >= TRACE_S)) t = 0;
+    if (on && (clock < 0 || clock >= TRACE_S * SLOW)) clock = 0;
   });
-  button(ctl, tr("重新刺激", "Stimulate again"), () => { t = 0; play.set(true); draw(); });
+  button(ctl, tr("重新刺激", "Stimulate again"), () => { clock = 0; play.set(true); draw(); });
   const out = readout(host);
   // Print the folds once. The open space between successive wraps still
   // lines up with the channels in the membrane below them.
@@ -63,6 +65,7 @@ export function mount(el: HTMLElement): void {
 
   function draw() {
     const { ctx, w, h } = s;
+    const t = clock < 0 ? -1 : clock / SLOW;
     const x0 = 16;
     const x1 = w - 16;
     const gap = (x1 - x0) / INTERVALS;
@@ -80,7 +83,7 @@ export function mount(el: HTMLElement): void {
       const at = wrapped ? WRAPPED : BARE;
       const title = wrapped ? tr("包着的", "Wrapped") : tr("裸露的", "Bare");
       label(ctx, title, x0, y - 34, { size: 14, weight: 600, halo: false });
-      label(ctx, t < at ? tr("电极", "Probe") : tr(`${at.toFixed(1)} 秒`, `${at.toFixed(1)} s`), px, y - 34, { align: "center", weight: 600, halo: false });
+      label(ctx, t < at ? tr("电极", "Probe") : tr(`${(at * SLOW).toFixed(1)} 秒`, `${(at * SLOW).toFixed(1)} s`), px, y - 34, { align: "center", weight: 600, halo: false });
       // The current spreads quickly under each wrap. Regeneration only takes
       // place at exposed nodes, which have their own delay.
       for (let x = x0; x < x1; x += 2) {
@@ -193,8 +196,8 @@ export function mount(el: HTMLElement): void {
       ctx.fill();
     }
     label(ctx, "0", left, h - 13, { size: 11 });
-    label(ctx, tr("动画时间 · 9 秒", "Animation time · 9 s"), x1, h - 13, { align: "right", size: 11 });
-    const elapsed = (a: number) => t < a ? "…" : tr(`${a.toFixed(1)} 秒`, `${a.toFixed(1)} s`);
+    label(ctx, tr(`动画时间 · ${TRACE_S * SLOW} 秒`, `Animation time · ${TRACE_S * SLOW} s`), x1, h - 13, { align: "right", size: 11 });
+    const elapsed = (a: number) => t < a ? "…" : tr(`${(a * SLOW).toFixed(1)} 秒`, `${(a * SLOW).toFixed(1)} s`);
     const text = t < 0 ? tr("按播放，同时刺激两根神经纤维的左端。", "Press Play to stimulate both fibres at the left end.")
       : tr(`到达电极 · 裸露的 ${elapsed(BARE)}，包着的 ${elapsed(WRAPPED)}（动画时间）。`,
         `At the probe · bare ${elapsed(BARE)} · wrapped ${elapsed(WRAPPED)} (animation time).`);
@@ -203,8 +206,8 @@ export function mount(el: HTMLElement): void {
 
   animate(host, (dt) => {
     if (!play.isPlaying()) return;
-    t = Math.min(TRACE_S, t + dt);
-    if (t === TRACE_S) play.set(false);
+    clock = Math.min(TRACE_S * SLOW, clock + dt);
+    if (clock === TRACE_S * SLOW) play.set(false);
     draw();
   });
   draw();
