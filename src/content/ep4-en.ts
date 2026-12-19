@@ -31,7 +31,8 @@ ${bet(
 ${sim("tobacco", "The tobacco plant gave off so little light that it took a long exposure to bring out the leaves and veins. Reconstruction of the 1986 experiment.")}`,
 )}
 <p>Even earlier, in 1978, researchers had done something similar with bacteria: they put the genes for the two chains of human insulin into bacteria separately, and the bacteria built both chains. Researchers then collected them and joined them into working human insulin. The bacteria didn't grow a pancreas, and the tobacco didn't grow wings, yet both could read another organism's genes.</p>
-<p>Across billions of years of evolution, from bacteria to tobacco, fireflies and humans, almost every living thing uses the same rules to read DNA. The reason is simple: this genetic code was handed down from the common ancestor of all life on Earth.</p>
+<p>Across billions of years of evolution, from bacteria to tobacco, fireflies and humans, almost every living thing uses the same rules to read DNA. The reason is simple: this genetic code was handed down from the common ancestor of all life on Earth. It’s a hard dictionary to revise. Change the meaning of one common word and you change how it’s read wherever it appears, which could spoil many proteins at once.</p>
+<p>So why did the tobacco need a start signal it could recognise? The dictionary tells you what each word means, and the signal tells the plant where to start copying the message from DNA into RNA (episode 6).</p>
 <p>This episode is about how that information system works. It has to solve two problems: first, how does a cell copy such a long string of letters faithfully for its children? Second, how does it read those letters into a protein?</p>`,
   },
 
@@ -82,6 +83,7 @@ ${bet(
 <p>About twenty kinds of enzyme do the loading, each with a pocket that grips one particular amino acid and a surface that recognises the right carriers by shape. If a lookalike gets loaded by mistake, many of these enzymes can catch it in a second pocket and snip it off the carrier. The lookup table is built into the way these molecules fit together.</p>
 <p>On the strip below, AUG is the starting signal. It pairs with UAC on a carrier loaded with an amino acid called methionine (Met). The green ovals show amino acids, with their full names under the strip.</p>
 ${sim("ribosomereader", `Use “Next step” to follow the chain from one carrier to the next. The orange ring marks the new chemical link between two amino acids, called a ${peptide()}.`)}
+<p>When the ribosome reaches a stop, a protein that recognises the stop word slips in. It helps the ribosome free the finished chain from the last carrier.</p>
 <p>Look at the brackets under the messenger RNA. We drew them to show the groups of three. On the real strip there are <em>no spaces between words</em>. The ribosome finds a starting point and counts off three letters at a time.</p>
 <p>Replace the fourth letter and at most one word changes. Now try “Insert U at position 4”. The letters that follow shift one place to the right, but the brackets stay put. The first word is still AUG, but the second changes from GCU to UGC. The carrier brings cysteine (Cys) instead of alanine (Ala). Follow the brackets along the strip. Every later amino acid in this example changes, and even the stop signal UAA disappears. Its last A now sits on its own.</p>
 <p><strong>To turn letters into a protein, a cell needs both the meaning of each triplet and the right place to start counting.</strong> Adding or dropping a single letter scrambles everything that follows. What if you only swap one letter, keeping the boundaries intact: is that usually just as bad?</p>`,
@@ -125,7 +127,8 @@ ${sim("trnaproof", "Follow the same near-match in both views. Above, imagine it 
 )}
 <p>Why spend a GTP at all? If the carrier just stayed a little longer for free, wouldn't that be a second look too?</p>
 <p>No. A step that costs nothing can run both ways: a carrier that moves forward can slide back, and a near-match that slid back can push in again. However long you wait, the ratio of matches to near-matches left in the machine depends only on how tightly each one binds, which is the same as a single check.</p>
-<p>Spending a GTP shuts a one-way door behind the carrier. Only the 90 matches and 10 near-matches that passed the first check get a second look. If a near-match comes loose now, it leaves with its amino acid. It can’t just swing back in. It has to start again at the first check. So a near-match has to get lucky twice in a row. In this model the two checks are independent, leaving about 1 of the 10 near-matches. Some good matches drop out too, and each new trip through the door costs another GTP and more time. Buying accuracy with energy this way is called kinetic proofreading.</p>
+<p>Spending a GTP shuts a one-way door behind the carrier. A protein escorts the carrier in. Splitting the GTP makes it change shape and let go, and it needs a fresh GTP to pick up a carrier again.</p>
+<p>Only the 90 matches and 10 near-matches that passed the first check get a second look. If a near-match comes loose now, it leaves with its amino acid. It can’t just swing back in. It has to start again at the first check. So a near-match has to get lucky twice in a row. In this model the two checks are independent, leaving about 1 of the 10 near-matches. Some good matches drop out too, and each new trip through the door costs another GTP and more time. Buying accuracy with energy this way is called kinetic proofreading.</p>
 <p><strong>Adding a one-way gate and a second chance to reject a poor fit multiplies errors down, at a real cost in energy and time.</strong> In episode 1, a sloppy replicator hit an error threshold and lost its text; here, even if the DNA is word-perfect, reading it accurately still has to be paid for. Yet that raises one last puzzle: what is the ribosome itself built from?</p>`,
     },
     {
@@ -133,7 +136,7 @@ ${sim("trnaproof", "Follow the same near-match in both views. Above, imagine it 
       html: `
 <p>Look inside the ribosome as it reads UAU, the third word on our original strip. Two ${adaptor()}s sit side by side. The one on the left holds a short chain of methionine (Met) and alanine (Ala). The one on the right has just brought tyrosine (Tyr).</p>
 ${sim("ribosomereader", "A schematic cutaway of the ribosome. Follow the two blue carriers up from the messenger RNA to where the chain meets the new amino acid.", { view: "interior" })}
-<p>When the two tips meet, a ${peptide()} forms between alanine and tyrosine. Now the whole chain hangs from the right carrier, and the left one is empty.</p>
+<p>When the two tips meet, a ${peptide()} forms between alanine and tyrosine. The same reaction breaks the bond between alanine and the carrier on the left. Now the whole chain hangs from the right carrier, and the left one is empty.</p>
 <p>In a cell, almost every enzyme that speeds up a chemical reaction is a protein. Now look right at the tiny pocket where those two ends meet.</p>
 ${bet(
   "rnacentre",
