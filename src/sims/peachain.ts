@@ -179,7 +179,7 @@ export function mount(el: HTMLElement): void {
         ctx.beginPath(); ctx.roundRect(gx + gw / 2 - 42, y - 10, 84, 20, 5); ctx.fill();
         label(ctx, tr("转座子", "transposon"), gx + gw / 2, y, { align: "center", color: C.card, weight: 600, halo: false });
       }
-      label(ctx, broken ? tr("r · 坏了", "r · broken") : tr("R · 好的", "R · works"), gx + gw + 6, y, { weight: 600, halo: false });
+      label(ctx, broken ? tr("坏了", "Broken") : tr("好的", "Works"), gx + gw + 6, y, { weight: 600, halo: false });
     }
     const cx = narrow ? w / 2 : w * 0.3;
     const cy = narrow ? 93 + (h - 178) / 2 : 92 + (h - 100) / 2;

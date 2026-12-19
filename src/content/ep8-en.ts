@@ -5,7 +5,7 @@ const { bet, bridge, sim, story, t } = markup("en");
 
 // Words with hover notes, reused at every occurrence.
 const GENE = (w = "gene") => t(w, "A stretch of DNA that carries one piece of information, usually the recipe for one protein or RNA.");
-const COPY = (w = "copies") => t(w, "For a gene such as the human beta-globin gene, one copy usually comes from each parent. The two can be identical or different versions.");
+const COPY = (w = "copies") => t(w, "Here the sperm brings one copy of the gene and the egg brings another. The two can be identical or different versions.");
 const ENZYME = (w = "enzyme") => t(w, "A protein that speeds up a chemical reaction. As episode 5 showed, its power comes from the shape it folds into.");
 const TRANSPOSON = (w = "transposon") => t(w, "A jumping gene: a piece of DNA that can copy or cut itself out and paste itself in elsewhere in the genome. It first appeared in episode 1.");
 const MUTATION = (w = "mutations") => t(w, "Copying mistakes. Most are harmless or harmful; a rare few happen to help.");
@@ -45,34 +45,33 @@ ${bet(
 
   acts: [
     {
-      title: "Two copies, one given at random",
+      title: "Two peas in a pod",
       html: `
-<p>Between 1856 and 1863, in the kitchen garden of a monastery in Moravia (now in the Czech Republic), a friar called Gregor Mendel grew tens of thousands of pea plants. He chose a few traits you could tell apart at a glance: round seeds or wrinkled, yellow or green, purple flowers or white. He pollinated different plants by hand and then counted their offspring, seed by seed.</p>
-<p>What he found comes down, in today's words, to one sentence: <strong>a pea plant usually has two ${COPY()} of its seed-shape ${GENE()}, and each pollen grain or egg receives one at random.</strong> The sperm brings one copy, the egg brings one, and together they make two again.</p>
-<p>Take seed shape. The ${GENE()} comes in two versions: a working one (written R) and a broken one (written r). A seed is wrinkled only if both its copies are r; one R is enough to make it round.</p>
+<p>Imagine standing beside Gregor Mendel in his monastery garden. You snap open a dry pea pod. One pea is perfectly round. Its neighbour is as wrinkled as a raisin.</p>
+<p>The pea that grew into this plant was round. The flower that made the pod used its own pollen. Where did those wrinkles come from?</p>
+<p>The secret was inside that first round pea. It carried two ${COPY()} of a ${GENE()} that helps make starch. One copy worked and one was broken. You couldn’t tell by looking.</p>
+<p>Mendel couldn’t see DNA, but he worked out a rule by following his peas from one generation to the next. Here’s how we’d put it today. <strong>Each egg gets one of the plant’s two copies at random. So does each grain of pollen.</strong> Even in the same flower, it’s a separate toss of a fair coin for each.</p>
+<p>The pollen delivers a sperm to the egg, and the new pea has two copies again. This happens separately for every pea in the pod. The round one in your hand got at least one working copy. Its wrinkled neighbour happened to get the broken one from both sides.</p>
+<p>But why is one working copy enough? And how does breaking both copies put a crease in the skin of a pea?</p>
+<p>Remember the ${TRANSPOSON()} that jumped into a pea’s DNA in episode 1? In 1990 researchers found just such a stretch of DNA, about 800 letters long, interrupting the broken copy. The ${GENE()} makes an ${ENZYME()} that helps pack sugar into compact, branching starch. With both copies broken, the pea can’t make that enzyme.</p>
 ${bet(
-  "mendel",
-  "Cross pure-bred round peas (both copies R) with pure-bred wrinkled peas (both copies r), and all the seeds come out round. Now grow plants from those round seeds and pollinate them with each other. In the next generation, what share of the seeds will be wrinkled?",
+  "pea-water",
+  "Wind the clock back to when the two peas were still growing in the pod, before they dried out. Which one took up more water?",
   [
-    { label: "None: round has covered wrinkled up", reply: "There wasn't a single wrinkled seed last time. But the r didn't disappear…" },
-    { label: "About a quarter", reply: "You called it." },
-    { label: "About half", reply: "Two versions, half each, sounds fair. But…" },
+    { label: "The one that ended up round", reply: "It does look plump enough to have had a good drink. But you’re looking at it after the water has gone." },
+    { label: "The one that ended up wrinkled", reply: "You called it. It swelled up so much it stretched its skin." },
+    { label: "Much the same, growing side by side in one pod", reply: "Both drew water from the same plant. How much went in also depended on what was inside each pea." },
   ],
-  `<p>About a quarter. Each plant grown from that first cross is a hybrid, with one R and one r. Try crossing two of them.</p>
-${sim("peas", "Each plant gives a random copy, working (R) or broken (r). The colours mark seed shape here, so look for the two copies a wrinkled pea receives.")}
-<p>Which copy each plant passes on is a coin toss. The chance that both give r is a half times a half, a quarter; in the other three quarters there is at least one R, and the seed is round. You don't need to memorize "3 : 1": two copies and one given at random, and out it comes.</p>
-<p>Mendel published these results in 1866. Almost nobody understood what they meant. More than thirty years later, in 1900, three botanists rediscovered them at almost the same time; Mendel had been dead for sixteen years.</p>`,
-)}
-<p>One question is left: why is one R enough? For Mendel this was just a rule, called dominance. But today a wrinkled pea can be followed all the way from its DNA to its wrinkles.</p>
-<p>Episode 1 mentioned it: in 1990, researchers found that the wrinkled pea's ${GENE()} has a ${TRANSPOSON()} about 800 letters long inserted into it. The ${GENE()} makes an ${ENZYME()} that helps assemble sugar into compact, branched starch. The ${TRANSPOSON()} breaks the ${GENE()} in two, and the ${ENZYME()} can't be made. Everything after that is physics:</p>
+  `<p>The wrinkled pea took up more water as it grew. Take away that one enzyme and the rest is physics.</p>
 ${sim("peachain", "A transposon interrupts each broken copy of the gene. Switch combinations to see how much water the pea takes up and what becomes of its coat as it dries.")}
 <ul>
-<li><strong>Less starch, more sugar.</strong> A wrinkled pea's embryo holds nearly twice as much sugar as a round one's.</li>
-<li><strong>Loose sugar draws water in.</strong> Water always seeps towards where more is dissolved, so as it develops the pea soaks up water and swells bigger than a round one.</li>
-<li><strong>The pea ripens and dries, and the water leaves again.</strong> The stretched seed coat has nowhere to go, so it wrinkles. A round pea is full of starch, never took up much water, and stays round when it dries.</li>
-</ul>
-<p>So dominance is no mystery: <strong>one good copy of the ${GENE()} makes enough ${ENZYME()},</strong> which is why a pea with one of each is round. Much of what is called "dominant" and "recessive" is just this: the broken copy does nothing, and the good copy can cope on its own.</p>
-<p>And because wrinkled peas hold more sugar, they taste sweeter; many frozen garden peas are wrinkled varieties. The "round versus wrinkled" you memorized at school comes down to a stretch of parasitic DNA that jumped into a ${GENE()}, plus a little osmotic pressure.</p>`,
+<li><strong>Less starch, more sugar.</strong> The tiny plant inside a seed is called the embryo. In a wrinkled pea it holds nearly twice as much sugar as in a round one.</li>
+<li><strong>Loose sugar draws water in.</strong> A great many sugar molecules can join up to make a single molecule of starch. Left loose, they make a much denser crowd of dissolved particles. Water seeps across the cell membrane towards the more crowded side, so the embryo swells up even bigger than its neighbour.</li>
+<li><strong>The pea ripens and dries, and the water leaves again.</strong> The embryo shrinks. The stretched seed coat has nowhere to go, so it wrinkles.</li>
+</ul>`,
+)}
+<p>Back to the round pea Mendel planted. An enzyme can do the same job over and over. <strong>One working copy of the ${GENE()} makes enough ${ENZYME()}</strong> to pack the sugar away as starch in time. With one copy of each kind, the pea still comes out round. We call roundness the dominant trait and the hidden one, wrinkling, recessive.</p>
+<p>You’ve probably eaten these wrinkled peas. The extra sugar makes them sweeter, so many frozen garden peas are wrinkled varieties. Why are the ones on your plate so plump? They were picked before they dried.</p>`,
     },
     {
       title: "What shuffling buys",
@@ -122,7 +121,7 @@ ${sim("redqueen", "In this example each host has a lock with two slots. Watch th
     {
       title: "Two copies: insurance, and a trade",
       html: `
-<p>Having two ${COPY()} of a ${GENE()} has another benefit: if one breaks, the other can often cope, just like the pea with one of each. So everyone carries some broken ${COPY("copies")} without knowing it. One study estimated that on average each person carries about 0.6 recessive ${MUTATION("mutations")} of a kind that, in two copies, would cause death before reproductive age or sterility. This is why marrying a close relative is risky: two relatives are more likely to carry the same broken copy, so their child is more likely to get it twice.</p>
+<p>Having two ${COPY()} of a ${GENE()} has another benefit: if one breaks, the other can often cope, as it did in the round pea Mendel planted. So everyone carries some broken ${COPY("copies")} without knowing it. One study estimated that on average each person carries about 0.6 recessive ${MUTATION("mutations")} of a kind that, in two copies, would cause death before reproductive age or sterility. This is why marrying a close relative is risky: two relatives are more likely to carry the same broken copy, so their child is more likely to get it twice.</p>
 <p>But two ${COPY()} can also be a trade.</p>
 <p>The haemoglobin from episode 5 with just one letter changed clumps into long fibres when oxygen is low, twisting red blood cells into sickles: this is sickle-cell disease. Children with two sickle copies, where there is no modern medicine, mostly don't live to adulthood.</p>
 ${bet(
@@ -151,7 +150,7 @@ ${sim("sickle", "Each square holds one child’s two copies, round for ordinary 
 <p>Round or wrinkled peas, sickle cells: each comes down to one ${GENE()}. Most of your traits aren't like that. There is no "tall gene" and "short gene" for height.</p>
 <p>In 2022, a study pooling over five million people found more than twelve thousand places in the DNA linked to height. Each has a tiny effect: swapping one version for another mostly makes a person about a millimetre taller or shorter. Height is the sum of thousands of small dice like these.</p>
 ${sim("galton", "Each ball is a person, and each gene copy adds a little height or none. Compare the heights that pile up with more genes, then include environmental variation.")}
-<p>With one ${GENE()} there are only three heights, in the ratio 1 : 2 : 1, just like Mendel's peas. With more ${GENE("genes")} the steps get too close together to tell apart and turn into a smooth bell. <strong>Mendel's rules haven't changed at all; there are just more dice.</strong> In 1918 the British statistician Ronald Fisher used exactly this argument to unite Mendel's peas with the smoothly varying heights of real people.</p>
+<p>Leave the environment out for a moment. With one ${GENE()} in the model, either both copies add a little to your height, just one does, or neither does. That gives three heights. With more ${GENE("genes")} the steps get too close together to tell apart and turn into a smooth bell. <strong>Mendel's rules haven't changed at all; there are just more dice.</strong> In 1918 the British statistician Ronald Fisher used exactly this argument to unite Mendel's peas with the smoothly varying heights of real people.</p>
 <p>Researchers often say the ${HERITABILITY()} of height is about 80%. That figure is often misread as "height is 80% determined by genes".</p>
 ${bet(
   "height",
@@ -188,7 +187,7 @@ ${bridge(
     { kind: "simplified", text: "The shuffle shows two pairs and one possible exchange per pair. Each chromosome is copied first, making four copies in all per pair. Only two take part in any one exchange, one from each side of the pair. We follow one sperm and leave out the other products of cell division. The ratchet ponds simplify inheritance further by tracking just one strip per individual." },
     { kind: "simplified", text: "The locks and keys illustrate one possible chase. In both ponds five out of six hosts whose locks fit the common key are lost in one attack. These numbers are illustrative. Clone populations can survive, and sex does not guarantee escape. Self-fertilisation in the worm experiment still involves shuffling, unlike cloning." },
     { kind: "hypothesis", text: "Muller's ratchet and the Red Queen are the two main hypotheses for why sex pays; others include beneficial mutations coming together faster, and harmful mutations being purged in batches. Which matters most is unsettled; probably more than one is at work." },
-    { kind: "simplified", text: "The two versions at one site separate when a plant makes pollen or eggs. For two different sites, distance also matters: sites on different chromosomes generally assort independently, while close neighbours on one chromosome are often inherited together. Real crosses also stray from 3 : 1 by chance. In 1936 Fisher also pointed out that Mendel's numbers as a whole fit \"too well\", and why is still argued over." },
+    { kind: "simplified", text: "The pea story follows one gene. Its two copies separate when the plant makes pollen and eggs, even when both come from one plant. For two genes, location matters too. Genes on different chromosomes are usually passed on independently, while close neighbours on one chromosome often travel together." },
     { kind: "mainstream", text: "The cause of the wrinkled pea (an insertion of about 800 letters, like a transposon, in the gene for a starch-branching enzyme, leading to more sugar, more water taken up, and wrinkling on drying) comes from studies in 1990 and 1993 and is the accepted explanation. The quantities in the animation are illustrative." },
     { kind: "estimate", text: "About 0.6 recessive lethal mutations per person is an estimate for one Hutterite community in the United States (0.58); other populations may be slightly higher. The roughly 90% lower risk of severe malaria for children with one sickle copy comes from a study in Kenya; about 18% in northern Angola is an estimate from a map model." },
     { kind: "debated", text: "Carrying one sickle copy lowers the risk of severe malaria. Studies disagree on whether infected red cells are more likely to sickle and be cleared. Several mechanisms may contribute to the protection." },
@@ -200,7 +199,7 @@ ${bridge(
     "Cole CJ, Dessauer HC, Barrowclough GF (1988). Hybrid origin of a unisexual species of whiptail lizard, <i>Cnemidophorus neomexicanus</i>, in western North America: new evidence and a review. <i>American Museum Novitates</i> 2905. (The all-female whiptail)",
     "Watts PC et al. (2006). Parthenogenesis in Komodo dragons. <i>Nature</i> 444:1021–1022. (Komodo dragons in zoos)",
     "Maynard Smith J (1978). <i>The Evolution of Sex</i>. Cambridge University Press. (The twofold cost of sex)",
-    "Mendel G (1866). Versuche über Pflanzen-Hybriden. <i>Verhandlungen des naturforschenden Vereines in Brünn</i> 4:3–47. (5,474 round, 1,850 wrinkled)",
+    "Mendel G (1866). Versuche über Pflanzen-Hybriden. <i>Verhandlungen des naturforschenden Vereines in Brünn</i> 4:3–47. (Round and wrinkled seeds on the same plant)",
     "Bhattacharyya MK, Smith AM, Ellis THN, Hedley C, Martin C (1990). The wrinkled-seed character of pea described by Mendel is caused by a transposon-like insertion in a gene encoding starch-branching enzyme. <i>Cell</i> 60:115–122. (The transposon in the wrinkled pea)",
     "Bhattacharyya MK, Martin C, Smith AM (1993). The importance of starch biosynthesis in the wrinkled seed shape character of peas studied by Mendel. <i>Plant Molecular Biology</i> 22:525–531. (Sugar, water and wrinkles)",
     "Muller HJ (1964). The relation of recombination to mutational advance. <i>Mutation Research</i> 1:2–9. (Muller's ratchet)",
