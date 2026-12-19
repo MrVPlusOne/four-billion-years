@@ -36,7 +36,7 @@ export function mount(el: HTMLElement) {
     [tr("就地放出二氧化碳", "CO₂ is released here"),
       tr("两个碳各变成一份二氧化碳，都在叶绿体里放出来。", "Each carbon leaves as a molecule of carbon dioxide. Both are released inside the chloroplast.")],
     [tr("谁有机会再捉住它？", "Who could catch it again?"),
-      tr("一份零头放出两份二氧化碳。Rubisco 就在旁边，有机会再捉住它们。", "One scrap releases two molecules of CO₂. Nearby Rubisco has a chance to catch them again.")],
+      tr("近路把两个碳都放了，比远路还多。可二氧化碳就在 Rubisco 旁边放出来，有机会再被捉回去。省下跑远路的能量，还能拿来造糖。", "The shortcut releases both carbons as CO₂, more than the long trip does. But Rubisco is right there and may catch the CO₂ again. The leaf can use the energy it saves to make sugar.")],
   ];
   const field = leafCell();
   const routes = paths();
