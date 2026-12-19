@@ -15,13 +15,13 @@ export function mount(el: HTMLElement): void {
     [tr("年轻时", "Young"), tr("沟很深", "Deep valley"),
       tr("小球稳稳待在沟底。让它变老，再试试往回拨。", "The ball sits deep in its valley. Let it age, then try winding back the clock.")],
     [tr("老了以后", "Old"), tr("沟变浅了", "Shallow valley"),
-      tr("年纪大了，沟底像淤了一层泥。能让沟重新变深，又把小球留在这条沟里吗？", "With age, the valley silts up. Can you deepen it and keep the cell in the same valley?")],
+      tr("有一种看法是，细胞老去就像沟底渐渐淤了泥。能让沟重新变深，又把小球留在这条沟里吗？", "One idea is that ageing is like silt building up in the valley. Can you deepen the valley and keep the cell in it?")],
     [tr("一点", "A little"), tr("沟还是浅", "Still shallow"),
       tr("拨得太少，淤泥还在，细胞的状态没什么变化。", "Too little. The silt stays put and the cell barely changes.")],
     [tr("再多些", "More"), tr("沟又深了", "Deep again"),
       tr("这正是我们盼着的结果。细胞变年轻了，还是个神经细胞。", "That’s the hope. The cell regains its youthful state and stays a nerve cell.")],
     [tr("拨到底", "All the way"), tr("回到了岔口", "Back at the fork"),
-      tr("拨过头了。细胞忘了自己是神经细胞，在体内还可能长成肿瘤。", "Too far. The cell has lost its identity as a nerve cell. In the body, it could form a tumour.")],
+      tr("拨过头了。它忘了自己是神经细胞，也干不了原来的活了。小鼠体内其他组织里，一些还在分裂的细胞被拨回这么远后，长成了肿瘤。", "Too far. The cell forgets it was a nerve cell and can no longer do its job. In mice, some dividing cells in other tissues formed tumours when wound back this far.")],
   ];
   const options = states.map(([label], value) => ({ label, value }));
   const age = segmented(controls, tr("同一个细胞", "Same cell"), options.slice(0, 2), 1, choose);
