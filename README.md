@@ -46,8 +46,9 @@ tags; `COURSE_SITE` and `COURSE_BASE` (default `https://ottercopus.com` and
   link-preview crawlers and browsers see them.
 
 The hosted site counts readers without cookies: each time a page or episode is shown it
-requests an empty `hit?e=<episode>&l=<language>` from its own server, so the access log
-shows which episodes are read. The offline file sends nothing.
+requests an empty `hit?e=<episode>&l=<language>` from its own server, and when the page is
+left or put away, `hit?e=<episode>&t=<seconds on screen>`, so the access log shows which
+episodes are read and for how long. The offline file sends nothing.
 
 ## License
 

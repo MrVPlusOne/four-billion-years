@@ -73,12 +73,45 @@ function route(): void {
 }
 
 // Episodes are `#` links, which never reach the server, so the hosted site
-// asks for a tiny empty response naming the page shown; the server's access
-// log is all that counts it. No cookies, nothing kept in the browser, and the
-// offline file sends nothing.
+// asks for a tiny empty response naming the page shown, and when a page is
+// left or put away, how many seconds an episode was on screen (`t`); the server's
+// access log is all that counts them. No cookies, nothing kept in the browser,
+// and the offline file sends nothing.
+let shown = 0;
+let shownSince = performance.now();
+let onScreen = !document.hidden;
+
 function count(episode: number): void {
   if (import.meta.env.MODE !== "web") return;
-  fetch(`${import.meta.env.BASE_URL}hit?e=${episode}&l=${lang()}`, { cache: "no-store", keepalive: true }).catch(() => {});
+  if (onScreen) reportTime();
+  shown = episode;
+  shownSince = performance.now();
+  hit(`e=${episode}&l=${lang()}`);
+}
+
+function reportTime(): void {
+  const seconds = Math.round((performance.now() - shownSince) / 1000);
+  if (shown && seconds > 0) hit(`e=${shown}&t=${seconds}`);
+}
+
+function hit(query: string): void {
+  const url = `${import.meta.env.BASE_URL}hit?${query}`;
+  // A beacon still goes out while the page is closing or the app is put away.
+  if (!navigator.sendBeacon?.(url)) fetch(url, { cache: "no-store", keepalive: true }).catch(() => {});
+}
+
+// Browsers differ in which of these they fire, and in what order, when the
+// page is put away, closed or left, and when it comes back.
+function setOnScreen(on: boolean): void {
+  if (onScreen && !on) reportTime();
+  if (on && !onScreen) shownSince = performance.now();
+  onScreen = on;
+}
+
+if (import.meta.env.MODE === "web") {
+  document.addEventListener("visibilitychange", () => setOnScreen(!document.hidden));
+  addEventListener("pagehide", () => setOnScreen(false));
+  addEventListener("pageshow", () => setOnScreen(!document.hidden));
 }
 
 function openIndex(): void {
