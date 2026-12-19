@@ -107,7 +107,7 @@ ${bet(
     { label: "Thousands of letters", reply: "The recipe for making the pen really does run to thousands." },
   ],
   `<p>About twenty. Twenty of the hundred letters in KJ's guide carried the address, pairing up with DNA like a line copied from a book to find your page again. The part that codes for the pen alone ran to nearly five thousand letters.</p>
-${sim("address-swap", "Pick another child. Follow the new address. What does the pen change? The excerpts are invented.")}`,
+${sim("address-swap", "Pick another child. Follow the new address. What does the pen change? The magnified letters are invented.")}`,
 )}
 <p>Sometimes you need a different pen too. Every new address needs checks for lookalikes and stray edits nearby. But much of the work of making, packing and inspecting each batch can be shared.</p>
 <p>In 2026 a US trial opened to children with changes in any of seven genes, provided the same kind of pen could help. The plan in the trial summary? Five children. More genes than children.</p>
