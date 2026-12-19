@@ -50,7 +50,7 @@ ${bet(
 <p>Imagine standing beside Gregor Mendel in his monastery garden. You snap open a dry pea pod. One pea is perfectly round. Its neighbour is as wrinkled as a raisin.</p>
 <p>The pea that grew into this plant was round. The flower that made the pod used its own pollen. Where did those wrinkles come from?</p>
 <p>The secret was inside that first round pea. It carried two ${COPY()} of a ${GENE()} that helps make starch. One copy worked and one was broken. You couldn’t tell by looking.</p>
-<p>Mendel couldn’t see DNA, but he worked out a rule by following his peas from one generation to the next. Here’s how we’d put it today. <strong>Each egg gets one of the plant’s two copies at random. So does each grain of pollen.</strong> Even in the same flower, it’s a separate toss of a fair coin for each.</p>
+<p>Mendel couldn’t see DNA, but he worked out a rule by following his peas from one generation to the next. Here’s how we’d put it today. <strong>Each egg gets one of the plant’s two copies at random. So does each grain of pollen.</strong> Even in the same flower, it’s a separate toss of a fair coin for each. In animals like us, the egg and the sperm come from two different parents. This pea plant plays both parts.</p>
 <p>The pollen delivers a sperm to the egg, and the new pea has two copies again. This happens separately for every pea in the pod. The round one in your hand got at least one working copy. Its wrinkled neighbour happened to get the broken one from both sides.</p>
 <p>But why is one working copy enough? And how does breaking both copies put a crease in the skin of a pea?</p>
 <p>Remember the ${TRANSPOSON()} that jumped into a pea’s DNA in episode 1? In 1990 researchers found just such a stretch of DNA, about 800 letters long, interrupting the broken copy. The ${GENE()} makes an ${ENZYME()} that helps pack sugar into compact, branching starch. With both copies broken, the pea can’t make that enzyme.</p>
@@ -79,6 +79,7 @@ ${sim("peachain", "A transposon interrupts each broken copy of the gene. Switch 
 <p>What sex does, in the end, is shuffle. Your ${GENE("genes")} lie along lengths of DNA. Each length, packed with proteins, forms a chromosome. Take a pair of chromosomes in one man. One copy came from his mother, the other from his father. When he makes sperm, the two can line up and swap matching stretches.</p>
 ${sim("shuffle", "Follow two pairs into a single sperm. Shuffle again to change where the copies swap stretches and which copy the sperm gets. The grey chromosomes come from the egg.")}
 <p>An egg gets its own shuffled hand in much the same way. Put the two hands together and the child has a pair again, one copy from each parent.</p>
+<p>In episode 7, the many mitochondria in a cell could compete by copying faster, and passing them down one line helped keep the contest in the family. When chromosomes separate to make sperm or eggs, each copy of a nuclear gene normally has a fifty-fifty chance of getting through, so the two sets can mix and shuffle without that race.</p>
 <p>Why would that be worth a twofold cost? Start with something a clone can't do.</p>
 <p>New ${MUTATION()} occur in every generation. For this pond, follow only the mildly harmful changes and suppose none is reversed. In a pond of clones, each child is a copy of its mother: her damage is passed on untouched, plus the child's own new damage. At any time the pond has a batch of "cleanest" individuals, with the least damage. Selection favours them, but there aren't many of them.</p>
 ${bet(
@@ -140,7 +141,7 @@ ${bet(
 <li>two sickle copies: sickle-cell disease, especially dangerous without medical care.</li>
 </ul>
 ${sim("sickle", "Each square holds one child’s two copies, round for ordinary and curved for sickle. A border marks one of each, a slash marks a death, and the dashed line shows the balance predicted as you vary malaria deaths among children with two ordinary copies.")}
-<p>Drag the malaria slider. The worse the malaria, the higher the sickle ${COPY("copies")} settle; pull malaria down to zero and they dwindle generation by generation. Selection isn't looking out for anyone: it just adds up the two ways of dying and settles where the total loss is smallest. The price is that in every generation, about a quarter of the children of two carriers get two sickle copies.</p>`,
+<p>Drag the malaria slider. The worse the malaria, the higher the sickle ${COPY("copies")} settle; pull malaria down to zero and they dwindle generation by generation. Selection isn't looking out for anyone: it just adds up the two ways of dying and settles where the total loss is smallest. The price is that in every generation, about a quarter of the children of two carriers (a half times a half) get two sickle copies.</p>`,
 )}
 <p>In someone with one sickle copy, an infected red cell may bend into a sickle more readily when oxygen runs low. If the body clears that cell from the blood, the parasite goes with it. The last episode already planted this trade: the malaria parasite is the one that carries a faded chloroplast inside it.</p>`,
     },
