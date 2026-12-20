@@ -5,7 +5,7 @@
 // dose moves the boundaries away from the source; stretching the embryo
 // shows that a gradient only reaches a fixed distance.
 
-import { C, NARROW, animate, button, circle, label, mix, playButton, randn, readout, row, slider, stage } from "./lib";
+import { C, NARROW, animate, betAnswered, button, circle, label, mix, playButton, randn, readout, row, slider, stage } from "./lib";
 import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -30,21 +30,33 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.5, 380, () => draw(), 0.94);
   const ctl = row(host);
-  const play = playButton(ctl, true);
-  button(ctl, tr("↺ 重来", "↺ Reset"), () => { reset(); draw(); });
+  const play = playButton(ctl);
+  const unlocked = betAnswered("dose", () => {
+    source.input.disabled = false;
+    draw();
+  });
+  button(ctl, tr("下一步", "Next step"), () => {
+    play.set(false);
+    if (time >= 9) reset();
+    const stop = time < 1 ? 1 : time < 3 ? 3 : 9;
+    while (time < stop) tick(1 / 30);
+    draw();
+  });
+  button(ctl, tr("↺ 重来", "↺ Reset"), () => { play.set(false); reset(); draw(); });
   let dose = 1;
   let len = 1;
   const ranges = row(host);
   ranges.style.alignItems = "end";
-  slider(ranges, {
-    label: tr("源放出的量", "Amount released at the source"),
+  const source = slider(ranges, {
+    label: tr("源放出的量", "Source output"),
     min: 0.5,
     max: 4,
     step: 0.5,
     value: dose,
     fmt: (v) => `×${v}`,
-    onInput: (v) => { dose = v; draw(); },
+    onInput: (v) => { if (!unlocked()) return; dose = v; play.set(true); draw(); },
   });
+  source.input.disabled = !unlocked();
   slider(ranges, {
     label: tr("胚胎长度", "Embryo length"),
     min: 1,
@@ -55,6 +67,7 @@ export function mount(el: HTMLElement): void {
     onInput: (v) => {
       len = v;
       resize();
+      play.set(true);
       draw();
     },
   });
@@ -185,6 +198,15 @@ export function mount(el: HTMLElement): void {
       // One cell under each exact reading, even in the longest embryo.
       ctx.drawImage(cellsInSection[index], x, band, cw, bh);
     }
+    // Follow the sixth cell, then mark the original one-third boundary.
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(left + 5 * cw, band - 3, cw, bh + 6);
+    if (dose !== 1) {
+      const boundary = left + 8 * cw;
+      ctx.fillStyle = C.ink;
+      ctx.fillRect(boundary - 1, band - 8, 2, bh + 16);
+    }
     // Label each band, so its meaning survives without colour.
     ctx.strokeStyle = C.inkSoft;
     ctx.lineWidth = 1.5;
@@ -225,10 +247,16 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr("源", "Source"), left, h - 16, { weight: 600 });
     label(ctx, tr("胚胎另一端", "Far end"), right, h - 16, { align: "right" });
     const pct = (count: number) => Math.round(count / m * 100);
-    const text = tr(`蓝 ${pct(blue)}% · 白 ${pct(white)}% · 红 ${pct(m - blue - white)}%`,
-      `Blue ${pct(blue)}% · white ${pct(white)}% · red ${pct(m - blue - white)}%`) +
-      (time < 3 ? tr(" · 分子正从左端散开。", " · Molecules spread from the left.")
-      : len > 1 && time > 6 ? tr(" · 胚胎变长，分子扩散的特征距离不变。", " · A longer embryo, the same diffusion length.") : "");
+    const text = time === 0 ? tr("按下一步。左端的源一打开，分子会往哪儿去？", "Press Next step. Where will the molecules go when the source opens?")
+      : time < 2 ? tr("分子从左端散开，一路上不断分解，越往右柱子就越矮。",
+        "The bars fall off to the right as molecules spread from the left and break down along the way.")
+      : time < 5 ? tr("看框里的细胞，柱子低于两条线是红色，超过下边的变白，再超过上边的变蓝。",
+        "The boxed cell is red below both lines, white above the lower line and blue above the upper one.")
+      : tr(`蓝 ${pct(blue)}% · 白 ${pct(white)}% · 红 ${pct(m - blue - white)}%`,
+        `Blue ${pct(blue)}% · white ${pct(white)}% · red ${pct(m - blue - white)}%`) +
+        (dose !== 1 ? tr(" · 黑线是原来蓝色的大致边界。", " · The black mark is the old blue boundary.")
+        : len > 1 ? tr(" · 胚胎变长，扩散的距离没变。", " · A longer embryo, the same diffusion length.")
+        : unlocked() ? "" : tr(" · 押完下一题就能调源放出的量。", " · Try the next bet to unlock the source."));
     if (text !== last) out.textContent = last = text;
   }
 

@@ -57,12 +57,7 @@ ${bet(
     { label: "Much the same, growing side by side in one pod", reply: "Both drew water from the same plant. How much went in also depended on what was inside each pea." },
   ],
   `<p>The wrinkled pea took up more water as it grew. Take away that one enzyme and the rest is physics.</p>
-${sim("peachain", "A transposon interrupts each broken copy of the gene. Switch combinations to see how much water the pea takes up and what becomes of its coat as it dries.")}
-<ul>
-<li><strong>Less starch, more sugar.</strong> The tiny plant inside a seed is called the embryo. In a wrinkled pea it holds nearly twice as much sugar as in a round one.</li>
-<li><strong>Loose sugar draws water in.</strong> A great many sugar molecules can join up to make a single molecule of starch. Left loose, they make a much denser crowd of dissolved particles. Water seeps across the cell membrane towards the more crowded side, so the embryo swells up even bigger than its neighbour.</li>
-<li><strong>The pea ripens and dries, and the water leaves again.</strong> The embryo shrinks. The stretched seed coat has nowhere to go, so it wrinkles.</li>
-</ul>`,
+${sim("peachain", "Red bars mark the inserted transposon. Follow the sugar in both growing seeds. The bars below show relative amounts.")}`,
 )}
 <p>Back to the round pea Mendel planted. An enzyme can do the same job over and over. <strong>One working copy of the gene makes enough enzyme</strong> to pack the sugar away as starch in time. With one copy of each kind, the pea still comes out round. We call roundness the dominant trait and the hidden one, wrinkling, recessive.</p>
 <p>You’ve probably eaten these wrinkled peas. The extra sugar makes them sweeter, so many frozen garden peas are wrinkled varieties. Why are the ones on your plate so plump? They were picked before they dried.</p>`,
@@ -86,16 +81,17 @@ ${bet(
     { label: "Yes, sooner or later a mutation will repair the damage", reply: "In principle, yes, but changing a wrong letter back at exactly the same spot is very unlikely." },
   ],
   `<p>Almost never. A child is just a copy of its mother, and nobody can produce offspring cleaner than themselves. Once the cleanest class is lost, it is lost for good; the next class becomes the new "cleanest", and sooner or later meets the same bad luck. The damage can only go up, step by step, like a ratchet that turns only one way. This is called Muller's ratchet.</p>
-${sim("ratchet", "Watch a sperm miss both red marks. Then compare two equally large ponds with the same average damage added per birth. Each strip counts the damage in one individual. The graph follows the least damaged, boxed at the top left.")}
-<p>For the ponds we keep just one strip per individual. A clone gets its mother's whole strip. In the sexual pond each position on the new strip comes at random from one of two parents. Two strips marked “1” can make a “0” if the marks are in different places.</p>
+<p>What if two copies each carry one mark? Could shuffling make a clean copy?</p>
+${sim("ratchet", "Follow just the two strands that take part in the swap. A red cross marks damage.", { view: "sperm" })}
+<p>Now switch from one person to two ponds. We’ll use just one strip per individual. Its number counts the marks.</p>
+${sim("ratchet", "See how a child inherits a strip, then run both ponds. In each generation the box picks out one of the cleanest strips.")}
 <p>The picture pauses when the asexual pond loses its last “0”. Press Play again. Each click takes the red line up a step it can never come back down. The blue line can come back down.</p>
 <p>In episode 7, keeping related mitochondria together made it harder for a selfish one to jump to another family. Here it’s DNA that gets shuffled, and two clean stretches can end up together on the same chromosome.</p>`,
 )}
 <p>The DNA inside mitochondria behaves much like the DNA in the asexual pond, and this may be one reason their genes moved one after another into the nucleus. In the mitochondrion, a perfectly good gene can be stuck travelling with the mistakes elsewhere on the same DNA. In the nucleus, shuffling can part them.</p>
 <p>Shuffling has a second benefit, and it may be the bigger one.</p>
-<p>Your enemies are evolving too, often much faster than you. A bacterium can manage a generation in twenty minutes. You take twenty or thirty years. Think of a host as a lock and a ${PARASITE("parasite")} as a key. If one lock is common, parasites with a key that fits can infect more hosts and leave more offspring.</p>
-<p>Now that common lock is a liability. A rare lock can spread until the parasites catch up with it too. In a family of clones, one key can open every lock. With sex, the two halves of a lock can turn up in new combinations.</p>
-<p>This is called the Red Queen hypothesis, after the Red Queen in <i>Through the Looking-Glass</i>: "it takes all the running you can do, to keep in the same place."</p>
+<p>Your enemies are evolving too, often much faster than you. A bacterium can manage a generation in twenty minutes. You take twenty or thirty years. Think of a host as a lock and a ${PARASITE("parasite")} as a key.</p>
+<p>One idea is that as parasites keep changing their keys, hosts have to shuffle their locks just to keep up. It’s called the Red Queen hypothesis, after the Red Queen in <i>Through the Looking-Glass</i>: "it takes all the running you can do, to keep in the same place."</p>
 ${story(
   "Snails in the lakes",
   `<p>The lakes and streams of New Zealand are home to a small snail whose populations, within the same species, reproduce in different ways: some by mating, some made up entirely of cloning females. In the 1980s, the American biologist Curtis Lively surveyed dozens of lakes and streams, counting in each how many snails were male (where there are males, there is sex) and how many were infected by a parasitic worm. The result: the more parasites, the more males.</p>`,
@@ -109,10 +105,10 @@ ${bet(
     { label: "The self-fertilizers all died out", reply: "You called it." },
   ],
   `<p>Self-fertilisation still involves eggs and sperm, but does not bring in genes from a second individual. ${paper("In this experiment", "10.1126/science.1206360", "Morran et al., Science 2011")} every population that could only self-fertilize was extinct within twenty generations; the populations that could mate all survived. When the bacterium was not allowed to evolve, not one self-fertilizing population died out. What killed them wasn't the bacterium itself, but an enemy that kept changing to follow them.</p>
-<p>Here is one way such a chase can play out.</p>
-${sim("redqueen", "In this example each host has a lock with two slots. Watch the red keys catch up, then try the same chase in a pond of clones.")}`,
-)}
 <p>When a worm fertilises itself, egg and sperm can draw the same version of a gene, leaving just that one version to draw next time. After many generations the cards still get shuffled, but there are far fewer possible hands than if another worm brought in fresh cards.</p>
+<p>Take that resemblance to an extreme, a family of clones with twelve identical locks. Selfing worms still shuffle their genes. The picture is an illustration of the chase, separate from the experiment.</p>
+${sim("redqueen", "Each lock has two slots. Watch the red key catch up, then try the sexual pond and see who leaves offspring.")}`,
+)}
 <p>The ratchet and the Red Queen are both still hypotheses; each has experiments and observations behind it, and each has its doubters. Most likely they each deserve some of the credit. The common thread: <strong>shuffling doesn't guarantee better children, but it makes children differ from each other,</strong> so good combinations can be assembled, bad ones can be shed, and no enemy can open them all with one key.</p>`,
     },
     {
@@ -130,14 +126,10 @@ ${bet(
     { label: "As much as a sixth or so", reply: "You called it." },
   ],
   `<p>In northern Angola, an estimated 18% or so. And the places where it is common are the places where malaria is rife.</p>
-<p>The reason lies with people who carry one copy. Their red blood cells usually keep their disc shape. One proposed contributor to protection is that infected red cells are more readily cleared. In one study in Kenya, children with one copy had about a 90% lower risk of severe malaria. So where malaria is common:</p>
-<ul>
-<li>two ordinary copies: at risk of dying of malaria;</li>
-<li>one ordinary, one sickle: usually no sickle-cell disease and a much lower risk of severe malaria;</li>
-<li>two sickle copies: sickle-cell disease, especially dangerous without medical care.</li>
-</ul>
-${sim("sickle", "Each square holds one child’s two copies, round for ordinary and curved for sickle. A border marks one of each, a slash marks a death, and the dashed line shows the balance predicted as you vary malaria deaths among children with two ordinary copies.")}
-<p>Drag the malaria slider. The worse the malaria, the higher the sickle ${COPY("copies")} settle; pull malaria down to zero and they dwindle generation by generation. Selection isn't looking out for anyone: it just adds up the two ways of dying and settles where the total loss is smallest. The price is that in every generation, about a quarter of the children of two carriers (a half times a half) get two sickle copies.</p>`,
+<p>The reason lies with people who carry one copy. Their red blood cells usually keep their disc shape. One proposed contributor to protection is that infected red cells are more readily cleared. In one study in Kenya, children with one copy had about a 90% lower risk of severe malaria.</p>
+<p>Where malaria is common, which children will live to pass on their copies, those with zero, one or two sickle copies?</p>
+${sim("sickle", "Start with three children. Then press Play and vary the malaria death rate among children with two ordinary copies. A slash marks a death.")}
+<p>More malaria raises the balance point for sickle ${COPY("copies")}. At zero malaria the trend is down, but a small group draws afresh each generation. The share can rise for a while or the variant can disappear altogether. Whenever two carriers have a child, the chance of two sickle copies is one in four.</p>`,
 )}
 <p>Where malaria is widespread, a rare sickle copy usually meets an ordinary one, giving the child an advantage. As sickle copies grow more common, two of them meet more often, until the losses from sickle cell disease offset that advantage.</p>
 <p>In someone with one sickle copy, an infected red cell may bend into a sickle more readily when oxygen runs low. If the body clears that cell from the blood, the parasite goes with it. The last episode already planted this trade: the malaria parasite is the one that carries a faded chloroplast inside it.</p>`,
@@ -148,7 +140,7 @@ ${sim("sickle", "Each square holds one child’s two copies, round for ordinary 
 <p>Round or wrinkled peas, sickle cells: each comes down to one gene. Most of your traits aren't like that. There is no "tall gene" and "short gene" for height.</p>
 <p>In 2022, a study pooling over five million people found more than twelve thousand places in the DNA linked to height. Each has a tiny effect: swapping one version for another mostly makes a person about a millimetre taller or shorter. Height is the sum of thousands of small dice like these.</p>
 ${sim("galton", "Each ball is a person, and each gene copy adds a little height or none. Compare the heights that pile up with more genes, then include environmental variation.")}
-<p>Leave the environment out for a moment. With one gene in the model, either both copies add a little to your height, just one does, or neither does. That gives three heights. With more genes the steps get too close together to tell apart and turn into a smooth bell. There are plenty of ways to get a middling total, since it hardly matters which dice roll high. To reach either extreme, every die has to go the same way. <strong>Mendel's rules haven't changed at all; there are just more dice.</strong> In 1918 the British statistician Ronald Fisher used exactly this argument to unite Mendel's peas with the smoothly varying heights of real people.</p>
+<p>With more genes the steps get too close together to tell apart and turn into a smooth bell. There are plenty of ways to get a middling total, since it hardly matters which dice roll high. To reach either extreme, every die has to go the same way. <strong>Mendel's rules haven't changed at all; there are just more dice.</strong> In 1918 the British statistician Ronald Fisher used exactly this argument to unite Mendel's peas with the smoothly varying heights of real people.</p>
 <p>Researchers often say the heritability of height is about 80%. That figure is often misread as "height is 80% determined by genes".</p>
 ${bet(
   "height",

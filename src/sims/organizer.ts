@@ -63,9 +63,9 @@ export function mount(el: HTMLElement): void {
     label(ctx, titles[step], w / 2, 19, { size: 14, weight: 600, align: "center", halo: false });
     stepDots(ctx, step + 1, titles.length, w / 2, 37);
     const line = [
-      belly ? tr("这回取浅色胚胎腹侧的一小块。", "This time the pale patch comes from the belly.") : tr("把浅色背唇移过去，它能挡住附近的 BMP。", "The pale lip can block BMP where it lands."),
-      tr("浅色小块移到了深色胚胎的腹侧。", "The pale patch now sits on the dark embryo’s belly."),
-      tr("腹侧的 BMP 会催表面的细胞长成皮肤。", "BMP nudges cells on the belly’s surface towards becoming skin."),
+      belly ? tr("这回取浅色胚胎腹侧的一小块。", "This time the pale patch comes from the belly.") : tr("取浅色胚胎的背唇，看看它会让邻居变成什么。", "Take the pale lip. Watch what happens to its neighbours."),
+      position < 1 ? tr("把浅色小块移到深色胚胎的腹侧。", "Move the pale graft onto the dark embryo’s belly.") : tr("浅色小块移到了深色胚胎的腹侧。", "The pale patch now sits on the dark embryo’s belly."),
+      tr("小黑点是 BMP。下排细胞表面的受体一接到它，就会催细胞长成皮肤。", "The dark dots are BMP. When receptors on the cells below catch it, the signal nudges those cells towards becoming skin."),
       belly ? tr("这块组织挡不住 BMP，附近的细胞也收到了信号。", "The belly graft leaves BMP free to reach the cells beside it.") : tr("组织者放出的蛋白质抓住了附近的 BMP。", "Proteins from the organizer catch BMP close to the graft."),
       belly ? tr("这一带的表面细胞都长成了皮肤。", "Skin forms all along this stretch.") : tr("信号弱的地方长成神经组织，远处仍长成皮肤。", "Where the signal is weak, nerve tissue forms. Farther away, skin forms."),
       belly ? tr("浅色小块只长成普通的腹侧组织。", "The pale patch just becomes ordinary belly tissue.") : tr("浅色小块长成细棒，第二个身体大多由深色细胞搭成。", "A pale rod runs through the second body, built mostly by the dark cells."),
@@ -323,6 +323,9 @@ export function mount(el: HTMLElement): void {
       const d = pitch * 1.03;
       const tall = near ? fate * pitch * 0.46 : 0;
       ctx.drawImage(skinCell, x - d / 2, y - d / 2, d, d);
+      // Receptors at the upper rim are within reach of unbound BMP.
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(x, y - pitch * 0.49 - 5, 5.8, 0.08, Math.PI - 0.08); ctx.stroke();
       if (tall) {
         ctx.save();
         ctx.globalAlpha *= fate;

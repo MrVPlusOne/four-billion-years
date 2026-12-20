@@ -26,11 +26,11 @@ ${bet(
   ],
   `<p>Insects have no lungs, and their blood doesn't carry oxygen. Along the sides of the body is a row of small holes, and from them runs a set of ever finer air pipes, the ${TRACHEA()}, reaching every muscle. Oxygen mostly travels in along them by diffusion.</p>
 <p>In air, oxygen diffuses nearly ten thousand times faster than in water, so for a small insect these pipes are more than enough. But the bigger the insect, the longer the pipes, the more oxygen they must carry, and so the wider they have to be; and wide pipes running through the leg joints and the body take up room faster than the body grows.</p>
+<p>A wider tube doesn't speed up any one oxygen molecule, but more can travel side by side. The muscle keeps using up oxygen at its end, so the richer the air outside, the bigger the difference between the two ends and the more oxygen diffuses in each second.</p>
+<p>In 2007 a team in the United States X-rayed beetles of many sizes using a synchrotron, and found that the larger the beetle, the larger the share of its body taken up by air tubes, especially in the leg joints: in the smallest beetle the tubes took 2% of the joint opening; in the largest, 18%. Extend that trend and the tubes would occupy 90% of the joint opening once a beetle reached about 16 centimetres. The longest beetle alive today is about 17 centimetres.</p>
+<p>Around 300 million years ago, at the end of the Carboniferous and the start of the Permian, the air may have held over 30% oxygen (today it's 21%). There were dragonfly-like insects then with wingspans of 60 to 70 centimetres, like a hawk. With richer air, the tubes could be narrower. Dragonflies raised in high-oxygen air today really do grow bigger, by up to about 15%. Later, after birds took to the air around 150 million years ago, the size of the largest insects stopped following the oxygen level, perhaps because the sky now held things that ate them.</p>
 ${sim("trachea", "The blue circle combines all the air tubes in the enlarged joint, leaving pink space for muscle, nerves and blood. Estimates extrapolate from four beetle species measured in 2007.")}`,
 )}
-<p>A wider tube doesn't speed up any one oxygen molecule, but more can travel side by side. The muscle keeps using up oxygen at its end, so the richer the air outside, the bigger the difference between the two ends and the more oxygen diffuses in each second.</p>
-<p>In 2007 a team in the United States X-rayed beetles of many sizes using a synchrotron, and found that the larger the beetle, the larger the share of its body taken up by air tubes, especially in the leg joints: in the smallest beetle the tubes took 2% of the joint opening; in the largest, 18%. Extend that trend and the joint opening would be completely filled once a beetle reached about 16 centimetres. The longest beetle alive today is about 17 centimetres.</p>
-<p>Around 300 million years ago, at the end of the Carboniferous and the start of the Permian, the air may have held over 30% oxygen (today it's 21%). There were dragonfly-like insects then with wingspans of 60 to 70 centimetres, like a hawk. With richer air, the tubes could be narrower. Dragonflies raised in high-oxygen air today really do grow bigger, by up to about 15%. Later, after birds took to the air around 150 million years ago, the size of the largest insects stopped following the oxygen level, perhaps because the sky now held things that ate them.</p>
 <p>Our own branch, the vertebrates, took another road: instead of letting gases make their slow way in, pump them through pipes. This episode is about that engineering: what changes as bodies get bigger, how pipes get laid to every cell, how the body keeps what's in the blood steady, and how big and small animals cope with heat.</p>`,
   },
 
@@ -49,7 +49,11 @@ ${bet(
     { label: "About a thousand times", reply: "Right direction: big animals are much thriftier, but not quite that thrifty…" },
   ],
   `<p>About ten thousand times. In 1932 Max Kleiber in the United States compared animals from rats to steers and found that metabolic rate rises roughly as body mass to the power three-quarters. Two hundred thousand times heavier, the elephant burns only about ten thousand times as much; kilogram for kilogram, an elephant's flesh burns at one twentieth of a mouse's rate.</p>
-${sim("scaling", "Each bar has its own log scale with a tick for the mouse. Silhouettes indicate mass, estimates use Kleiber’s rule and other rough fits, and the animation shows up to 600 beats/min.")}`,
+${sim("scaling", "Drag from mouse to elephant. Compare the daily total, then the cost per kilogram. Each row has its own log scale, so equal distances mean equal factors. The tick marks the mouse. The animation shows up to 600 beats/min.")}
+<p>Why three-quarters, and not the two-thirds you'd expect from surface area? One well-known idea says it comes from the delivery network itself: a branching network that must reach every cell while wasting as little effort as possible works out to three-quarters. In this model each tiny vessel at the end delivers about the same amount of oxygen. Longer routes tie up more blood on the way to each tip, so doubling body mass and blood volume buys fewer than twice as many tips. That idea is still argued over. Whoever turns out to be right, the network itself is worth a close look, and the next act takes one.</p>
+<p>One more experiment. If an elephant burned as much per kilogram as a mouse, how much heat would each square centimetre of skin have to shed?</p>
+${sim("scaling", "Switch between the two rates on the same elephant. Each row has its own log scale and the tick marks the mouse.", { view: "heat" })}
+<p>Each square centimetre would have to shed dozens of times as much heat. The elephant would cook itself. As bodies get bigger, metabolism per kilogram has to slow down.</p>`,
 )}
 <p>A mouse's body is a small, hot, fast fire: its heart beats five or six hundred times a minute, it breathes fast, and it lives two or three years. An elephant's fire burns slowly: its heart beats about thirty times a minute, and it lives sixty or seventy years.</p>
 ${bet(
@@ -62,9 +66,7 @@ ${bet(
   ],
   `<p>About the same: both are around a billion. Add it up across many mammals and the lifetime number of heartbeats mostly falls within the same order of magnitude. It's only a rough rule: humans are a striking exception, at two to three billion. Drag the mass from small to large in the figure above and watch that line.</p>`,
 )}
-<p>That doesn't mean a heart comes with a fixed allowance of beats. Episode 12 looks at why some animals age so much faster than others.</p>
-<p>Why three-quarters, and not the two-thirds you'd expect from surface area? One well-known idea says it comes from the delivery network itself: a branching network that must reach every cell while wasting as little effort as possible works out to three-quarters. In this model each tiny vessel at the end delivers about the same amount of oxygen. Longer routes tie up more blood on the way to each tip, so doubling body mass and blood volume buys fewer than twice as many tips. That idea is still argued over. Whoever turns out to be right, the network itself is worth a close look, and the next act takes one.</p>
-<p>One more experiment: in the figure above, switch to "burn like a mouse" and drag the mass up to an elephant. If an elephant burned like a mouse, kilogram for kilogram, every square centimetre of its skin would have to shed dozens of times more heat than a mouse's, and it would cook itself from the inside. As bodies get bigger, metabolism <em>has</em> to slow down.</p>`,
+<p>That doesn't mean a heart comes with a fixed allowance of beats. Episode 12 looks at why some animals age so much faster than others.</p>`,
     },
     {
       title: "Plumbing",
@@ -84,9 +86,8 @@ ${sim("capillaries", "Imagine slicing across the vessels. The same volume flows 
 <p>And that's exactly what's wanted. Blood spends a second or two in a capillary, plenty of time for oxygen to seep out: the nearby cells are only tens of micrometres away, and as episode 2 worked out, diffusion covers that in tens of milliseconds.</p>`,
 )}
 <p>That's the division of labour in the whole design: <strong>pumps and pipes carry things over long distances, fast and at a cost; the last fraction of a millimetre is left to diffusion, slow and free.</strong> The heart and blood vessels didn't replace diffusion; they brought every cell within its reach.</p>
-<p>But who drew the plan for billions of capillary vessels? The last episode said bodies have no blueprints. The answer is another local rule: cells short of oxygen call out. When a cell is too far from a vessel and runs low on oxygen, it releases a signalling molecule called VEGF.</p>
-<p>Remember the receptors in episode 9? Cells lining nearby vessels have receptors that fit VEGF. On the side where VEGF is more concentrated, more receptors catch it, steering a new sprout that way. When the sprout joins another vessel, blood has a way in and a way out. Once the sprout arrives and there's enough oxygen, the call stops. Wherever there's a shortage, vessels grow there.</p>
-${sim("vessels", "Vessels grow towards signals (thin lines) from cells low on oxygen (grey rings). Once supplied, those cells turn pink and stop signalling (schematic).")}
+<p>Who drew the plan for billions of capillaries? As we saw last time, the body has no blueprint. Find a cell too far from a vessel and see how oxygen reaches it.</p>
+${sim("vessels", "Follow one sprout and watch for the first moment blood can flow through. Then grow the whole network. The overview leaves out the return paths.")}
 <p>Notice how thrifty this network is: it reaches nearly every cell, but the vessels themselves take up only a small part of the space. Your blood is only about seven per cent of your body weight.</p>
 ${story(
   "Tumours call too",
@@ -125,12 +126,12 @@ ${bet(
     { label: "It overshoots, then drops too low, swinging a few times", reply: "You called it." },
     { label: "No real difference: it ends up back to normal", reply: "It probably does end up back to normal, but the road there is anything but smooth…" },
   ],
-  `<p>It overshoots; then the insulin arrives too much and too late, blood sugar falls past the mark to below where it started, glucagon pulls it back up again, and it swings several times. In the figure below, have a meal, then turn up both the "delay" and the "strength" and try again.</p>
-${sim("glucose", "Dashed lines mark meals, each with as much sugar as a can of cola. In this sped-up model the green band spans 3.9–7.8 mmol/L, and the lower trace shows relative insulin activity.")}
-<p>In real people, even with glucose infused at a perfectly steady rate, insulin and blood sugar rise and fall about every one and a half to two and a half hours. One mainstream explanation is exactly this: delays in the loop.</p>`,
-)}
+  `<p>It shoots up, then falls too far. Replay the same meal to see which part of the response comes late.</p>
+${sim("glucose", "Each meal has as much sugar as a can of cola. The green band spans the model’s normal range of 3.9–7.8 mmol/L. Below, the blue line shows relative insulin activity.")}
+<p>In real people, even with glucose infused at a perfectly steady rate, insulin and blood sugar rise and fall about every one and a half to two and a half hours. One mainstream explanation is exactly this: delays in the loop.</p>
 ${bridge(`<p>A shower with a long hot-water pipe: the water's too cold, so you turn the tap towards hot; the hot water takes ages to arrive, so you turn it further; by the time it gets there it's scalding, so you yank it back towards cold, and overshoot again. Delay plus too hard a hand makes things swing.</p>
 <p>Where the comparison breaks: you learn, and next time turn the tap gently and wait longer; the pancreas doesn't, because its strength and delay are fixed by the properties of cells and hormones. Fortunately, in a real body several hormones and organs share the job of managing blood sugar, and swings driven by delay alone rarely reach dangerous levels.</p>`)}`,
+)}`,
     },
     {
       title: "Heat",
@@ -147,7 +148,7 @@ ${bet(
   `<p>About 2 grams. The smallest mammal, the Etruscan shrew, weighs about 1.8 grams, and the smallest bird, the bee hummingbird, about 2 grams. Their hearts can beat over a thousand times a minute, and they eat almost without stopping. At night hummingbirds go into a kind of power-saving mode: their body temperature drops and their heartbeat and breathing slow, so they can last through a night without food. Any smaller, and heat would pour out faster than they could eat and burn to replace it.</p>`,
 )}
 <p>Cold-blooded animals have no such lower limit: insects can be smaller than a millimetre, because they don't heat themselves and their bodies simply follow the temperature around them. The cost of being warm-blooded is burning fuel all the time; the reward is running fast and thinking fast even on a cold day. If your body cooled with the air, many of the chemical reactions your muscles and nerves depend on would slow down too.</p>
-<p>Babies are small too: per kilogram of body weight, a baby has two to three times as much skin as an adult, so it loses heat fast, and it can't yet shiver to warm up. That's why babies carry so much brown fat, the fat from episode 3 that deliberately lets protons leak back and turns energy straight into heat. In the figure in the first act, drag the mass down to a few kilograms and see how much energy each kilogram has to burn.</p>
+<p>Babies are small too: per kilogram of body weight, a baby has two to three times as much skin as an adult, so it loses heat fast, and it can't yet shiver to warm up. That's why babies carry so much brown fat, the fat from episode 3 that deliberately lets protons leak back and turns energy straight into heat.</p>
 <p>Big animals have the opposite problem: getting rid of heat. That's why, within a species, individuals in cold places tend to be bigger and rounder, with shorter ears and tails, while those in hot places are leaner, with bigger ears. The Arctic fox has small, rounded ears; the desert fennec fox has ears like two sails. A big, thin ear adds two broad surfaces of skin for very little extra weight. Warm blood passing just under that skin can give up heat to cooler air.</p>`,
     },
   ],
@@ -164,7 +165,7 @@ ${bet(
   keep: "A body is engineering around the diffusion limit: pumps and branching pipes carry supplies to within a fraction of a millimetre of every cell and leave the last stretch to diffusion; the bigger the body, the further surface falls behind volume, so the slower each kilogram of it must burn; and feedback loops hold blood sugar and temperature at set points, with delays in the loops making them swing.",
   caveats: [
     { kind: "debated", text: "Oxygen limiting insect size is a widely discussed explanation, but not the only one: the exoskeleton and moulting, the mechanics of flight and predation once birds appeared are all thought to play a part. Ancient oxygen levels are model estimates, and the numbers vary. Insects raised in high oxygen sometimes grow bigger and sometimes don't." },
-    { kind: "estimate", text: "\"The joint opening fills up at about 16 cm\" is the 2007 study's extrapolation from four species of darkling beetle, assuming at least 10% of the opening must be left for nerves, tendons and blood. The figure on this page follows that extrapolation and also assumes that richer air needs proportionally narrower tubes." },
+    { kind: "estimate", text: "\"The tubes occupy 90% of the joint opening at about 16 cm\" is the 2007 study's extrapolation from four species of darkling beetle, assuming at least 10% of the opening must be left for nerves, tendons and blood. The figure on this page follows that extrapolation and also assumes that richer air needs proportionally narrower tubes." },
     { kind: "simplified", text: "\"Oxygen travels down an insect's tubes by diffusion\" holds for small insects and for large ones at rest; large, active insects also ventilate their tubes actively by pumping the abdomen and using air sacs." },
     { kind: "debated", text: "Metabolic rate rising with body mass to the power three-quarters is a rough empirical rule. Different animal groups and mass ranges give exponents between two-thirds and three-quarters, and the curve isn't a straight line. The theory that three-quarters comes from branching networks has supporters and many critics." },
     { kind: "estimate", text: "About a billion heartbeats per lifetime is an order-of-magnitude pattern (an average of about 7×10⁸, with a wide spread), and humans are a striking exception. The figure uses common rules of thumb (heart rate ≈ 241×mass^-0.25 per minute, lifespan ≈ 11.8×mass^0.2 years, mass in kg), and individual species can differ a lot." },
