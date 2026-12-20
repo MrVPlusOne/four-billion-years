@@ -178,6 +178,10 @@ Use these primitives in both kinds of scene. There is no per-episode style switc
 - Order: play/pause first, then step or reset, then choices. At most two rows on a phone.
 - Labels are verbs or states the reader understands (「读一组」, "Add sugar"), not
   internal names. Both languages through `tr()`.
+- An animation whose steps each need explaining always has a button that advances one
+  step, with that step's sentence, besides any autoplay or fast stage
+  (`docs/WRITING.md`, Pictures and animations). The CRISPR search's 「落一脚」 and the
+  myelin race's 「走一跳」 are examples.
 - A step-through shows where you are (step 3 of 5) and what just happened in the
   `readout` line, in one short sentence. On phones the readout moves above the picture
   (styles.css), so the sentence and the drawing it describes are on screen together.
