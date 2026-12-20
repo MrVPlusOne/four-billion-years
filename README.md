@@ -47,8 +47,9 @@ tags; `COURSE_SITE` and `COURSE_BASE` (default `https://ottercopus.com` and
 
 The hosted site counts readers without cookies: each time a page or episode is shown it
 requests an empty `hit?e=<episode>&l=<language>` from its own server, and when the page is
-left or put away, `hit?e=<episode>&t=<seconds on screen>`, so the access log shows which
-episodes are read and for how long. The offline file sends nothing.
+left or put away, `hit?e=<episode>&t=<seconds on screen>&a=<seconds active>&r=<furthest section>&n=<last section>`
+(active: the reader scrolled, tapped, clicked or typed in the last 45 seconds), so the access log
+shows which episodes are read, for how long and how far. The offline file sends nothing.
 
 ## License
 

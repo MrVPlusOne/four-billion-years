@@ -73,25 +73,52 @@ function route(): void {
 }
 
 // Episodes are `#` links, which never reach the server, so the hosted site
-// asks for a tiny empty response naming the page shown, and when a page is
-// left or put away, how many seconds an episode was on screen (`t`); the server's
-// access log is all that counts them. No cookies, nothing kept in the browser,
-// and the offline file sends nothing.
+// asks for a tiny empty response naming the page shown, and when an episode
+// stops being on screen (another page, tab or app put away, closed) how long
+// it was on screen (`t`), how much of that the reader was active (`a`: they
+// scrolled, tapped, clicked or typed in the last IDLE_MS), and the furthest
+// section they reached (`r` of `n`, from the opening to the ending). The
+// server's access log is all that counts them. No cookies, nothing kept in
+// the browser, and the offline file sends nothing.
+const IDLE_MS = 45_000; // long enough to read a paragraph or study a figure without touching the screen
 let shown = 0;
 let shownSince = performance.now();
 let onScreen = !document.hidden;
+let activeMs = 0;
+let lastActive = performance.now();
+const reached = new Map<number, { at: number; of: number }>();
 
 function count(episode: number): void {
   if (import.meta.env.MODE !== "web") return;
   if (onScreen) reportTime();
   shown = episode;
-  shownSince = performance.now();
+  startStretch();
   hit(`e=${episode}&l=${lang()}`);
 }
 
+function startStretch(): void {
+  shownSince = lastActive = performance.now();
+  activeMs = 0;
+}
+
+function noteActivity(): void {
+  if (!onScreen) return;
+  const now = performance.now();
+  activeMs += Math.min(now - lastActive, IDLE_MS);
+  lastActive = now;
+}
+
 function reportTime(): void {
+  noteActivity();
   const seconds = Math.round((performance.now() - shownSince) / 1000);
-  if (shown && seconds > 0) hit(`e=${shown}&t=${seconds}`);
+  const active = Math.min(seconds, Math.round(activeMs / 1000));
+  const r = reached.get(shown);
+  if (shown && seconds > 0) hit(`e=${shown}&t=${seconds}&a=${active}${r ? `&r=${r.at}&n=${r.of}` : ""}`);
+}
+
+/** Records the furthest section of an episode the reader has scrolled to. */
+function noteSection(episode: number, at: number, of: number): void {
+  reached.set(episode, { at: Math.max(at, reached.get(episode)?.at ?? 0), of });
 }
 
 function hit(query: string): void {
@@ -104,7 +131,7 @@ function hit(query: string): void {
 // page is put away, closed or left, and when it comes back.
 function setOnScreen(on: boolean): void {
   if (onScreen && !on) reportTime();
-  if (on && !onScreen) shownSince = performance.now();
+  if (on && !onScreen) startStretch();
   onScreen = on;
 }
 
@@ -112,6 +139,8 @@ if (import.meta.env.MODE === "web") {
   document.addEventListener("visibilitychange", () => setOnScreen(!document.hidden));
   addEventListener("pagehide", () => setOnScreen(false));
   addEventListener("pageshow", () => setOnScreen(!document.hidden));
+  for (const type of ["scroll", "wheel", "pointerdown", "pointermove", "touchstart", "keydown"])
+    document.addEventListener(type, noteActivity, { capture: true, passive: true });
 }
 
 function openIndex(): void {
@@ -439,6 +468,7 @@ function wireProgress(ep: Episode): void {
       if (a.getBoundingClientRect().top < innerHeight * 0.4) cur = i;
     });
     bar.style.transform = `scaleX(${progress})`;
+    noteSection(ep.number, cur, acts.length - 1);
     if (cur !== currentAct) {
       currentAct = cur;
       for (const d of dots) {
