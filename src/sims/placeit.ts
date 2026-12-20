@@ -51,7 +51,7 @@ const TERMS: Term[] = [
     en: ["Epigenetics", "Identical twins share their genes; why do they grow more different with age?"],
     home: 6,
     also: [8],
-    why: ["基因一样，开关的状态不一样，而且开关能被记住、也会慢慢走样。这是第六集的“基因开关”。", "Same genes, different switch settings, and the settings are remembered and slowly drift: episode 6's computing cell."],
+    why: ["基因一样，开关的状态不一样，而且开关能被记住、也会慢慢走样。这是第六集的“基因开关”。", "Same genes, different switch settings, and the settings are remembered and slowly drift: episode 6's gene switches."],
   },
   {
     zh: ["抗生素为什么不伤你", "很多抗生素专打细菌的核糖体，可你的细胞也有核糖体"],
