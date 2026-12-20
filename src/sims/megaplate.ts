@@ -10,10 +10,14 @@ import { tr } from "../i18n";
 /** Drug levels of the bands, from the edge to the middle and back, in multiples of the lethal dose (0 = none). */
 const LEVELS = [0, 3, 30, 300, 3000];
 const BAND_ORDER = [0, 1, 2, 3, 4, 3, 2, 1, 0];
-/** Chance that a daughter carries one more resistance mutation. */
-const MUTATION = 0.0025;
-/** Steps of the model per animated day (the real plate took about 10 days to reach the middle). */
-const STEPS_PER_DAY = 30;
+/**
+ * Chance that a daughter carries one more resistance mutation. High enough
+ * that each wait at a band is a visible pause rather than a long lottery, so
+ * the day the middle is reached varies little from run to run.
+ */
+const MUTATION = 0.01;
+/** Animated days per second of playback. */
+const DAYS_PER_S = 0.6;
 const COLORS = [mix(C.energy, C.paper, 0.38), C.energy, mix(C.energy, C.selfish, 0.66), C.selfish, mix(C.selfish, C.ink, 0.52)];
 const BANDS = LEVELS.map((_, i) => mix(C.water, C.machine, i * 0.145));
 
@@ -44,7 +48,10 @@ export function mount(el: HTMLElement): void {
     grain(c, field, 0.21);
   });
   const ctl = row(host);
-  const play = playButton(ctl);
+  // Play again after the run has settled starts a fresh plate.
+  const play = playButton(ctl, false, (running) => {
+    if (running && settled) reset();
+  });
   button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
   let steep = false;
   segmented(ctl, tr("药怎么摆", "How the drug is laid out"), [
@@ -62,6 +69,15 @@ export function mount(el: HTMLElement): void {
   let grid = new Int8Array(0);
   let steps = 0;
   let acc = 0;
+  /**
+   * Model steps per day, per grid size: set so a typical run reaches the
+   * middle on about day 10, as on the real plate (most runs land on day 8 to 12).
+   */
+  let stepsPerDay = 1;
+  /** Step on which a colony first entered the middle band, or 0. */
+  let centreStep = 0;
+  /** True once the run has made its point: a day after the middle is reached, or when nothing can grow any further. */
+  let settled = false;
 
   const band = (c: number) => {
     const b = BAND_ORDER[Math.min(BAND_ORDER.length - 1, Math.floor((c / cols) * BAND_ORDER.length))];
@@ -69,8 +85,10 @@ export function mount(el: HTMLElement): void {
   };
 
   const reset = () => {
-    cols = s.w < 520 ? 72 : 108;
-    rows = s.w < 520 ? 40 : 34;
+    const narrow = s.w < 520;
+    cols = narrow ? 72 : 108;
+    rows = narrow ? 40 : 34;
+    stepsPerDay = narrow ? 17.5 : 22.5;
     grid = new Int8Array(cols * rows).fill(-1);
     for (let r = 0; r < rows; r++) {
       grid[r * cols] = 0;
@@ -78,7 +96,21 @@ export function mount(el: HTMLElement): void {
     }
     steps = 0;
     acc = 0;
+    centreStep = 0;
+    settled = false;
     draw();
+  };
+
+  /** Whether some empty square has a neighbour whose daughter, with at most one new mutation, could live there. */
+  const canGrow = () => {
+    for (let i = 0; i < grid.length; i++) {
+      if (grid[i] >= 0) continue;
+      const c = i % cols;
+      const need = band(c) - 1;
+      if ((c > 0 && grid[i - 1] >= need) || (c < cols - 1 && grid[i + 1] >= need)
+        || (i >= cols && grid[i - cols] >= need) || (i + cols < grid.length && grid[i + cols] >= need)) return true;
+    }
+    return false;
   };
 
   const step = () => {
@@ -96,9 +128,12 @@ export function mount(el: HTMLElement): void {
       const j = nr * cols + nc;
       if (next[j] >= 0) continue;
       const child = Math.min(4, lvl + (Math.random() < MUTATION ? 1 : 0));
-      if (child >= band(nc)) next[j] = child;
+      if (child < band(nc)) continue;
+      next[j] = child;
+      if (band(nc) === 4 && !centreStep) centreStep = steps;
     }
     grid = next;
+    settled = (centreStep > 0 && steps >= centreStep + stepsPerDay) || !canGrow();
   };
 
   let previous = "";
@@ -111,7 +146,7 @@ export function mount(el: HTMLElement): void {
     const cw = width / cols;
     const ch = height / rows;
     const bandWidth = width / BAND_ORDER.length;
-    const days = (steps / STEPS_PER_DAY).toFixed(1);
+    const days = (steps / stepsPerDay).toFixed(1);
     c.fillStyle = C.paper;
     c.fillRect(0, 0, w, h);
     label(c, tr("药物浓度（倍）", "Drug level (×)"), left, 21, { weight: 600, size: 14 });
@@ -160,19 +195,31 @@ export function mount(el: HTMLElement): void {
       label(c, String(i), x + 13, y, { size: 11, halo: false });
     }
     const dose = (lvl: number) => (lvl === 0 ? tr("无药", "drug-free") : `${LEVELS[lvl].toLocaleString("en")}×`);
-    const text = tr(
-      `第 ${days} 天 · 最耐药的一支有 ${best} 个耐药突变（${best ? "能耐受 " + dose(best) : "只在无药区存活"}）。菌落到达${dose(reached)}区。`,
-      `Day ${days} · Most resistant line: ${best} ${best === 1 ? "mutation" : "mutations"} (${best ? "tolerates " + dose(best) : "drug-free only"}). Furthest band reached: ${dose(reached)}.`,
-    );
+    const centreDays = (centreStep / stepsPerDay).toFixed(1);
+    const text = !settled
+      ? tr(
+        `第 ${days} 天 · 最耐药的一支有 ${best} 个耐药突变（${best ? "能耐受 " + dose(best) : "只在无药区存活"}）。菌落到达${dose(reached)}区。`,
+        `Day ${days} · Most resistant line: ${best} ${best === 1 ? "mutation" : "mutations"} (${best ? "tolerates " + dose(best) : "drug-free only"}). Furthest band reached: ${dose(reached)}.`,
+      )
+      : centreStep
+        ? tr(
+          `细菌在第 ${centreDays} 天长进了正中间 3000 倍的药里，那 4 个耐药突变是一道一道攒下来的。按播放可以再跑一次。`,
+          `The bacteria reached the 3,000× band in the middle on day ${centreDays}, picking up their four resistance mutations one band at a time. Press Play to run it again.`,
+        )
+        : tr(
+          "细菌长满了两边没有药的地方，就停在 3000 倍的药前面。没有台阶可踩，一步跳不过 3000 倍。真实的实验也这样摆过，等了十天多，细菌也没长进去。",
+          "The bacteria have filled the drug-free edges and stopped at the 3,000× band. With no step to climb, they can't jump 3,000× in one go. The real experiment tried this layout too: after more than ten days, nothing had grown in.",
+        );
     if (text !== previous) out.textContent = previous = text;
   }
 
   animate(s.canvas, (dt) => {
     if (!play.isPlaying()) return;
-    acc += dt * STEPS_PER_DAY * 0.6;
+    acc += dt * stepsPerDay * DAYS_PER_S;
     if (acc < 1) return;
     acc--;
     step();
+    if (settled) play.set(false);
     draw();
   });
   reset();
