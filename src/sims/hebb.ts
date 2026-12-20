@@ -345,7 +345,16 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr("流口水神经元", "Salivation neuron"), cx, b.y + b.h - 12, { size: 11, align: "center", halo: false, color: mix(C.proton, C.ink, 0.3) });
 
     // Doors of the first kind on the left, the second kind on the right.
-    const slot = Math.min(22, (b.w * 0.62) / MAX_DOORS);
+    // The doors are what each step is about, so they grow with the box.
+    const z = Math.max(1, Math.min(1.5, b.h / 160));
+    const big = (x: number, y: number, open: number, edge: string, half?: number) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(z, z);
+      door(ctx, 0, 0, open, edge, half);
+      ctx.restore();
+    };
+    const slot = Math.min(22 * z, (b.w * 0.62) / MAX_DOORS);
     const first = b.x + b.w * 0.08;
     const nmdaX = b.x + b.w * 0.84;
     const bound = st.bellOn ? st.arrived : 0;
@@ -355,25 +364,25 @@ export function mount(el: HTMLElement): void {
       const dx = first + (i + 0.5) * slot;
       ctx.globalAlpha = isNew ? st.grow : 1;
       const yy = isNew ? my + (1 - st.grow) * 18 : my;
-      door(ctx, dx, yy, isNew ? 0 : bound, C.machine);
+      big(dx, yy, isNew ? 0 : bound, C.machine);
       // Positive charge passes an open first-kind door.
       if (!isNew && bound > 0.5 && st.fire < 0.9) {
         ctx.globalAlpha = bound;
-        label(ctx, "+", dx, my + 14 + (bound - 0.5) * 8, { size: 11, weight: 700, align: "center", color: C.proton, halo: false });
+        label(ctx, "+", dx, my + 12 * z + 2 + (bound - 0.5) * 8, { size: 13, weight: 700, align: "center", color: C.proton, halo: false });
       }
       ctx.globalAlpha = 1;
     }
-    label(ctx, tr("第一种门", "First kind"), first + slot * 1.5, my + 22, { size: 11, align: "center", halo: false });
-    door(ctx, nmdaX, my, st.bellOn && st.calcium > 0 ? 1 : 0.2, C.inkSoft, 7);
-    label(ctx, tr("第二种门", "Second kind"), nmdaX, my + 22, { size: 11, align: "center", halo: false });
+    label(ctx, tr("第一种门", "First kind"), first + slot * 1.5, my + 12 * z + 12, { size: 12, align: "center", halo: false });
+    big(nmdaX, my, st.bellOn && st.calcium > 0 ? 1 : 0.2, C.inkSoft, 7);
+    label(ctx, tr("第二种门", "Second kind"), nmdaX, my + 12 * z + 12, { size: 12, align: "center", halo: false });
 
     // Magnesium plug: pushed up and out when the voltage rises.
-    const mgY = my - 1 - st.fire * 24;
+    const mgY = my - 1 - st.fire * 24 * z;
     ctx.globalAlpha = 1 - st.fire * 0.4;
     ctx.fillStyle = C.muted;
-    circle(ctx, nmdaX, mgY, 4.5);
+    circle(ctx, nmdaX, mgY, 4.5 * z);
     ctx.fill();
-    label(ctx, tr("镁", "Mg"), nmdaX + 12, mgY, { size: 10, halo: false, color: C.inkSoft });
+    label(ctx, tr("镁", "Mg"), nmdaX + 8 + 6 * z, mgY, { size: 12, weight: 600, color: C.inkSoft });
     ctx.globalAlpha = 1;
 
     // Signal molecules fall from the ending onto every door.
@@ -381,8 +390,8 @@ export function mount(el: HTMLElement): void {
       ctx.fillStyle = C.energy;
       const targets = [...Array.from({ length: st.doorsNow }, (_, i) => first + (i + 0.5) * slot), nmdaX];
       for (const tx of targets) {
-        const yy = tBot - 4 + (my - 12 - (tBot - 4)) * st.arrived;
-        circle(ctx, tx, yy, 3);
+        const yy = tBot - 4 + (my - 10 * z - 2 - (tBot - 4)) * st.arrived;
+        circle(ctx, tx, yy, 3 * z);
         ctx.fill();
       }
     }
@@ -392,10 +401,10 @@ export function mount(el: HTMLElement): void {
         const q = Math.max(0, Math.min(1, st.calcium * 1.5 - j * 0.25));
         if (!q) continue;
         ctx.fillStyle = C.ink;
-        circle(ctx, nmdaX + (j - 1) * 5 - Math.max(0, q - 0.5) * 36, my - 14 + Math.min(q, 0.5) * 50, 2.6);
+        circle(ctx, nmdaX + (j - 1) * 5 * z - Math.max(0, q - 0.5) * 36 * z, my - 14 * z + Math.min(q, 0.5) * 50 * z, 2.6 * z);
         ctx.fill();
       }
-      label(ctx, tr("钙", "Ca"), nmdaX - 18, my - 14, { size: 10, weight: 600, halo: false });
+      label(ctx, tr("钙", "Ca"), nmdaX - 14 - 8 * z, my - 16 * z, { size: 12, weight: 600, align: "right" });
     }
     ctx.restore();
   }

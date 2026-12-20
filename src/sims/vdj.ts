@@ -21,7 +21,7 @@ const LETTERS = "ATGC";
 const BATCH = 100;
 const STEPS = 5;
 /** Steps per second while playing; the later steps have more to watch. */
-const RATE = [0.5, 0.4, 0.33, 0.3, 0.4];
+const RATE = [0.5, 0.4, 0.33, 0.2, 0.4];
 /** Every step's motion has finished by this fraction of the step. */
 const SETTLE = 0.85;
 const COLOURS = [C.membrane, C.ok, C.energy, C.machine];
@@ -44,7 +44,9 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.5, 430, () => draw(), 0.9);
   const ctl = row(host);
   const still = reducedMotion();
-  const play = playButton(ctl, false);
+  const play = playButton(ctl, false, (on) => {
+    if (on && phase >= STEPS - 1 + SETTLE) { restart(); phase = stopAt = 0; }
+  });
   const next = button(ctl, "", () => {
     play.set(false);
     // A step plays its own motion once, then rests on the settled pose.
@@ -213,7 +215,7 @@ export function mount(el: HTMLElement): void {
         ctx.strokeStyle = C.machine;
         ctx.lineWidth = 1;
         ctx.strokeRect(x, y - 9, u * ins - 1, 18);
-        if (ins > 0.95 && u >= 12) label(ctx, letter, x + u / 2, y, { size: 11, align: "center", halo: false });
+        if (ins > 0.95 && u >= 8) label(ctx, letter, x + u / 2, y, { size: Math.min(11, u - 1), align: "center", halo: false });
         x += u * ins;
       }
     }
@@ -330,14 +332,15 @@ export function mount(el: HTMLElement): void {
     const before = phase;
     phase += dt * RATE[Math.min(STEPS - 1, Math.floor(phase))];
     if (!playing) phase = Math.min(phase, stopAt);
-    let fresh = false;
-    if (phase >= STEPS) {
-      // Playing on keeps drawing fresh batches of a hundred.
-      batch = sample();
-      phase = STEPS - 1;
-      fresh = true;
+    // Play stops on the first hundred, so its tally stays up; another
+    // hundred is one press away.
+    let done = false;
+    if (phase >= STEPS - 1 + SETTLE) {
+      phase = stopAt = STEPS - 1 + SETTLE;
+      play.set(false);
+      done = true;
     }
-    if (!still || fresh || Math.floor(phase) !== Math.floor(before)) draw();
+    if (!still || done || Math.floor(phase) !== Math.floor(before)) draw();
   });
   draw();
 }

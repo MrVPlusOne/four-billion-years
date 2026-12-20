@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { animate, arrow, C, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { animate, arrow, button, C, circle, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots } from "./lib";
 import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { membrane, vesicle, volume } from "./cell-illustration";
 
@@ -16,6 +16,22 @@ const keys = [
 ].map(edge => new Path2D(edge + " Q16 11 4 15 V25 H-4 V15 Q-16 11 -15 0 Z"));
 const cuts = new Path2D("M-17 -11L-13 -15M-13 -11L-9 -15M-9 -11L-5 -15M7 -11L11 -15M11 -11L15 -15");
 const holder = new Path2D("M-4 -27 H4 V-17 Q25 -19 18 1 L14 -8 H-14 L-18 1 Q-25 -19 -4 -17 Z");
+
+// One press per step: each young T cell meets its sample in turn, then the
+// same test runs again with AIRE faulty and the insulin page missing.
+const STEPS: [string, string][] = [
+  ["胸腺里的细胞把身体各处的蛋白质切成小片，用托架举起来。三个年轻的 T 细胞，各拿着一把随机拼出来的钥匙来过关。",
+    "Cells in the thymus cut proteins from all over the body into small pieces and hold them up on holders. Three young T cells, each with a randomly assembled key, come to be tested."],
+  ["左边这个连托架都认不出。将来入侵者的碎片也要靠托架送到它眼前，它看不见，所以活不下来。",
+    "The one on the left can't even recognise the holder. Later, fragments of an invader will also be brought to it on holders; it would never see them, so it dies."],
+  ["中间这个紧紧咬住了胰岛素的碎片。出了胸腺，它会去攻击造胰岛素的细胞，所以在这里就被淘汰。",
+    "The middle one grips the insulin fragment tightly. Outside the thymus it would attack the cells that make insulin, so it is eliminated here."],
+  ["右边这个认得托架，对自身的样本又只是轻轻一碰，可以离开胸腺。通常每一百个里只有三到五个走得出去。",
+    "The one on the right recognises the holder and only lightly touches the body's own sample, so it may leave. Usually only 3 to 5 in 100 make it out."],
+  ["再来一遍，这次让 AIRE 失灵：样本册里没有胰岛素这一页。中间那个只碰到别的样本，轻轻一碰就混了出去；到了胸腺外，它遇上了造胰岛素的细胞。",
+    "Once more, with AIRE faulty: the sample book has no insulin page. The middle cell meets only some other sample, touches it lightly and slips out. Outside the thymus, it meets an insulin-making cell."],
+];
+const STEP_S = 2.2;
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -50,37 +66,26 @@ export function mount(el: HTMLElement): void {
   }));
   const names = [tr("来自眼睛", "From eye"), tr("胰岛素", "Insulin"), tr("来自甲状腺", "From thyroid"), tr("别的样本", "Other sample")];
   const ctl = row(host);
-  let faulty = false, middleOnly = false, time = 5;
-  const play = still ? null : playButton(ctl, false, running => {
-    if (running && time >= duration()) {
-      middleOnly = false;
-      time = 0;
-    }
-  });
-  const choice = segmented(ctl, "AIRE", [
-    { label: tr("正常", "Working"), value: false },
-    { label: tr("失灵", "Faulty"), value: true },
-  ], faulty, value => {
-    if (value === faulty) return;
-    faulty = value;
-    middleOnly = true;
-    time = still ? duration() : 0;
-    play?.set(true);
-    describe();
-    draw();
-  });
+  let step = 0, time = STEP_S;
+  const back = button(ctl, tr("← 上一步", "← Back"), () => go(step - 1));
+  const next = button(ctl, tr("下一步 →", "Next →"), () => go(step === STEPS.length - 1 ? 0 : step + 1));
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
-  function duration() { return middleOnly ? 2.6 : 5; }
-  function describe() {
-    choice.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === Number(faulty))));
-    out.textContent = faulty
-      ? tr("这次少了胰岛素样本。中间的 T 细胞可能漏过这一关，碰上胰岛里造胰岛素的细胞。", "This time the insulin sample is missing. The middle T cell can slip through and meet an insulin-making cell in the pancreas.")
-      : tr("中间的 T 细胞紧紧抓住胰岛素碎片，在胸腺里就被淘汰了。", "The middle T cell grips the insulin fragment so tightly that it’s eliminated in the thymus.");
-    s.canvas.setAttribute("aria-label", tr(
-      "左边的 T 细胞认不出托架和样本，活不下来。右边的轻轻一碰，能离开胸腺。",
-      "The left T cell cannot recognise the holder and sample and dies. The right one makes light contact and can leave. ",
-    ) + out.textContent);
+  function go(i: number) {
+    if (i < 0) return;
+    // Going back shows that step's end; going forward plays it.
+    time = i < step || still || i === 0 ? STEP_S : 0;
+    step = i;
+    back.disabled = step === 0;
+    next.textContent = step === STEPS.length - 1 ? tr("从头看", "Start over") : tr("下一步 →", "Next →");
+    out.textContent = tr(...STEPS[step]);
+    s.canvas.setAttribute("aria-label", out.textContent);
+    draw();
+  }
+  // How far cell i is through its own test: 0 waiting, STEP_S done.
+  function local(i: number) {
+    if (step === STEPS.length - 1) return i === 1 ? time : STEP_S;
+    return i + 1 < step ? STEP_S : i + 1 === step ? time : 0;
   }
 
   function sample(i: number) {
@@ -120,7 +125,7 @@ export function mount(el: HTMLElement): void {
     c.lineJoin = c.lineCap = "round";
     c.fillStyle = C.paper; c.fillRect(0, 0, w, h);
     label(c, tr("胸腺里的 T 细胞", "T cells in the thymus"), 12, 17, title);
-    label(c, tr("通常每百个有 3–5 个能离开", "Usually 3–5 in 100 leave"), w - 12, 17, { align: "right", color: C.inkSoft, halo: false });
+    stepDots(c, step + 1, STEPS.length, w - 14 - STEPS.length * 12, 17);
     c.fillStyle = C.water; c.fillRect(0, 219 * k, w, h);
     c.strokeStyle = C.machine; c.lineWidth = 1; c.setLineDash([3, 5]);
     c.beginPath(); c.moveTo(12, 219 * k); c.lineTo(w - 12, 219 * k); c.stroke(); c.setLineDash([]);
@@ -134,6 +139,7 @@ export function mount(el: HTMLElement): void {
     c.restore();
     label(c, tr("造胰岛素的细胞", "Insulin-making cell"), isletX, 325 * k, centre);
 
+    const faulty = step === STEPS.length - 1;
     for (let i = 0; i < 3; i++) {
       const cx = x(i), sampleY = 85 * k;
       const escaped = i === 1 && faulty, leaves = i === 2 || escaped;
@@ -151,17 +157,19 @@ export function mount(el: HTMLElement): void {
       membrane(c);
       sample(kind);
       c.restore();
-      label(c, names[kind], cx, 44 * k, { ...centre, weight: 600 });
+      label(c, escaped ? tr("缺了胰岛素页", "No insulin page") : names[kind], cx, 44 * k, { ...centre, weight: 600 });
 
-      // Keep a faint imprint of the test as cells die or travel beyond it.
-      const local = middleOnly && i !== 1 ? duration() : time;
-      const arrive = easeInOut(local / 0.72);
-      const depart = easeInOut((local - (middleOnly ? 1.15 : 1.25 + i * 1.25)) / (leaves ? 1.1 : 0.74));
-      const gap = i === 0 ? 21 : escaped ? 1 : i === 2 ? 7 : 1;
+      const t = local(i);
+      const arrive = easeInOut(t / 0.72);
+      const depart = easeInOut((t - 0.95) / (leaves ? 1.1 : 0.74));
+      const gap = i === 0 ? 21 : escaped ? 7 : i === 2 ? 7 : 1;
       const cy = sampleY + (44 + gap) * k;
-      c.globalAlpha = leaves && depart > 0 ? 0.6 * depart : 1 - depart * 0.52;
-      young(i, cx, cy + (1 - arrive) * 35 * k, k);
-      c.globalAlpha = 1;
+      // A cell that leaves is drawn only where it travels, not twice.
+      if (!(leaves && depart > 0)) {
+        c.globalAlpha = 1 - depart * 0.52;
+        young(i, cx, cy + (1 - arrive) * 35 * k, k);
+        c.globalAlpha = 1;
+      }
       if (depart > 0 && !leaves) {
         c.strokeStyle = C.ink; c.lineWidth = 2.6;
         c.globalAlpha = depart;
@@ -179,18 +187,15 @@ export function mount(el: HTMLElement): void {
       }
       const contact = i === 0 ? tr("认不出", "No grip") : leaves ? tr("轻轻碰到", "Light touch") : tr("抓得太紧", "Too tight");
       const fate = escaped ? tr("可能漏过", "Can slip out") : i === 2 ? tr("能离开", "Can leave") : i === 0 ? tr("活不下来", "Dies") : tr("被淘汰", "Eliminated");
-      c.globalAlpha = arrive * (leaves ? Math.abs(2 * depart - 1) : 1);
+      if (t < 0.72) continue;
       label(c, contact, cx, 183 * k, { ...centre, weight: 600, size: 14 });
       label(c, fate, cx, 201 * k, centre);
-      c.globalAlpha = 1;
     }
   }
-  describe();
-  draw();
-  if (play) animate(s.canvas, dt => {
-    if (!play.isPlaying()) return;
-    time = Math.min(duration(), time + dt);
-    if (time >= duration()) play.set(false);
+  go(0);
+  animate(s.canvas, dt => {
+    if (time >= STEP_S) return;
+    time = Math.min(STEP_S, time + dt);
     draw();
   });
 }
