@@ -16,8 +16,8 @@ export const ep1En: Episode = {
   opening: {
     title: "There is a hole in your eye",
     html: `
-<p>You can find it right now. You need no equipment.</p>
-<p>Close your left eye or cover it. Keep your right eye on the cross. Slowly move closer. When the red dot disappears, what takes its place? A little closer and it’s back.</p>
+<p>You can find it right now, with no equipment.</p>
+<p>Close your left eye or cover it. Keep your right eye on the cross, away from the dot. Slowly move closer. When the red dot disappears, what takes its place? A little closer and it’s back.</p>
 ${sim("blindspot", "Missed it? Read on and you’ll see why it happens. Found it? Open your left eye. The dot was there all along.")}
 <p>Where the dot was, you see the same white as all around it. For a moment the dot’s image fell on a patch of your right retina that can’t sense light. Each eye has a blind spot big enough to hide an egg at arm’s length. Your brain quietly fills in the gap from the surroundings, just as it filled in that patch of white.</p>
 <p>Why the gap? Nerve fibres carry signals from the light-sensing cells to your brain. Where the fibres bundle up and pass through the retina, there’s no room for light-sensing cells.</p>
@@ -34,7 +34,7 @@ ${retinaFigure("en", "ours", "A slice through your retina. Light comes from abov
 <p>We’re wired back to front. Light has to get past the wiring to reach the sensors. Imagine building a camera with the cables between the lens and the film, then punching a hole in the film to let them out.</p>
 ${retinaFigure("en", "octopus", "An octopus retina. The light sensors ① face the light. The nerve fibres ② run along the back, so there’s no need for a hole.")}
 <p>An octopus eye has a lens, an iris and a retina, just like yours. Yet the two camera eyes evolved independently. Our ancestors happened to put the wiring in front, theirs behind.</p>
-<p>If an octopus can do it, why haven’t our eyes been rewired?</p>`,
+<p>So a camera eye can do without that hole.</p>`,
 )}
 <p>How could the same process that built something as precise as your eye leave a hole in it? And why is the hole still there?</p>
 <p>To find out, let’s meet the process. It has no designer and no foresight. It needs so little that all the ingredients were there in the sea about four billion years ago.</p>`,
@@ -63,32 +63,32 @@ ${sim("growth", "One bacterium weighs about a trillionth of a gram. The colony d
 <p>Of course, this never happens, because the parts run out. Anything that copies itself eventually hits a wall: raw materials are limited, and so is space.</p>
 <p>Once it hits the wall, things change. The pond only holds so many, so every extra copy of A means one fewer B. Nobody sets out to compete; it is just arithmetic. Whatever copies itself faster takes up a growing share of the pond.</p>
 <p>Add one more thing: copying isn't perfect. Every so often a part gets copied wrong. This is a mutation. The new molecule is slightly different from the original and copies itself a little slower or a little faster. Usually slower. The parts already fit together well enough to make a copy. Change one at random and it’s easier to spoil the fit than to improve it.</p>
-<p>So now we have three ingredients: <strong>things copy themselves, copies have mistakes, and space is limited.</strong> The pond below has those three things and nothing else. Each dot is a replicator; the redder it is, the faster it copies. Press Play and just watch.</p>
+<p>So now we have three ingredients: <strong>things copy themselves, copies have mistakes, and space is limited.</strong> The pond below has those three things and nothing else. Each dot is a replicator; the redder it is, the faster it copies. Just watch.</p>
 ${sim("pool", "The pond always has 288 places. At each step a random replicator is copied, and faster copiers are more likely to be picked; the new copy pushes out a random old resident. Now and then a copy has a mistake and its speed changes a little.")}
 <p>After a while the pond gets redder and redder, and the average copying speed keeps climbing. Nobody is choosing anything, nobody knows that fast is good, and there is no rule that says "get better". Yet the result looks as if someone were carefully picking the winners.</p>
-${bet(
-  "noerror",
-  "Now switch copying to \"never wrong\" and press Restart. What happens in a pond where copying is always perfect?",
-  [
-    { label: "It still speeds up, just more slowly", reply: "Accuracy does seem like it should always help. Let's see." },
-    { label: "Nothing changes at all", reply: "You called it." },
-    { label: "It slows down", reply: "An interesting thought: with no mistakes there is also nothing to go wrong. But…" },
-  ],
-  `<p>Nothing changes at all. Everyone starts identical, and perfect copies of identical things are still identical, so there are no differences to select. <strong>Copying mistakes are the raw material of selection.</strong> In the real world most mistakes are bad, but as long as a good one turns up now and then, the pond will magnify it.</p>`,
-)}
+<p>What if we started over and nobody ever made a mistake? Try “never wrong” in the figure.</p>
+<p>The pond stays grey. Everyone starts out identical, and perfect copies leave no differences to choose from. <strong>Copying mistakes are the raw material of selection.</strong> Even if most changes slow things down, the pond can magnify a rare gain in speed.</p>
 <p>This is natural selection. When Darwin wrote <i>On the Origin of Species</i> in 1859, he didn't even know which molecule carried heredity. He only needed three things: heritable differences, differences that affect how many offspring are left behind, and limited resources. The rest is arithmetic.</p>
-${story(
-  "The monster in the test tube",
-  `<p>In the 1960s the American biologist Sol Spiegelman actually built a pond like this. He took the RNA out of Qβ, a virus that infects bacteria, and put it in a test tube with an enzyme that copies RNA and a supply of raw materials. The RNA was copied over and over. After a while he moved a drop into a fresh tube, and each round he waited a little less time than the round before, so whichever RNA copied fastest would make up most of the next tube.</p>
-<p>In the virus, this RNA has to make the virus's coat and get it into bacteria. In a test tube those skills are useless; only copying speed counts. By the 74th tube the RNA had thrown away 83% of its length and copied about 15 times faster. Later experiments produced a version only 218 letters long; the original virus has about 4,200. It became known as Spiegelman's monster.</p>`,
+<p>In the 1960s Sol Spiegelman and his colleagues made a pond like this in a test tube. It held RNA from a virus called Qβ, about 4,200 letters long, along with a copying enzyme and raw materials. Every so often a drop went into a fresh tube. As the time allowed grew shorter, speed paid off.</p>
+${bet(
+  "spiegelman",
+  "By the 74th transfer, what had become of the RNA?",
+  [
+    { label: "It grew longer and picked up new skills", reply: "It’s easy to picture evolution adding ever more tricks. What would a new skill buy you in that tube?" },
+    { label: "Much the same length, with a few letters changed", reply: "Viral RNA is pretty compact to begin with. But a few of its tricks were going to waste…" },
+    { label: "It shrank to a fraction of its old length", reply: "You called it." },
+  ],
+  `<p>It lost 83% of its length and copied about 15 times as fast. Qβ infects bacteria. Its RNA carries instructions for making a coat and getting inside a bacterium. In a test tube those instructions were dead weight. Later experiments yielded a version just 218 letters long, known as Spiegelman’s monster.</p>
+<p>Evolution needn’t make you more sophisticated. Fitness is how many copies you leave in the world you happen to live in. In this little glass world, simpler won.</p>`,
 )}
-<p>The experiment shows something people often get wrong: evolution does not mean "more and more advanced". fitness means only one thing: how many copies you leave in the environment you are in right now. If the environment rewards speed, evolution throws away everything else and makes things simpler.</p>`,
+<p>Back to your eyes. Suppose an animal sees a little more clearly than its neighbours. It finds more food, raises more young, and passes on its good eyesight. Eyes like that become more common. The next improvement can build on the first. Bit by bit, a patch of light-sensitive cells can become an eye.</p>
+<p>If natural selection can do all that, why can’t it fix the hole?</p>`,
     },
     {
       title: "Two hills",
       html: `
-<p>Back to the opening question. If natural selection is so powerful, why can't it fix the back-to-front retina?</p>
-<p>Line up all the possible designs. The more offspring a design leaves, the higher we draw it. That gives us a fitness landscape. Picture two hills with a deep valley between them. Pick two individuals at random. The higher one leaves an offspring a small random step from its parent. Repeat to fill the next generation. Picture the first hundred generations.</p>
+<p>To see why, let’s draw a picture.</p>
+<p>Line up all the possible designs. The more offspring a design leaves, the higher we draw it. That gives us a ${t("fitness landscape", "Each position represents a possible design. Its height shows how many offspring that design leaves on average.")}. Picture two hills with a deep valley between them. Pick two individuals at random. The higher one leaves an offspring a small random step from its parent. Repeat to fill the next generation. Picture the first hundred generations.</p>
 ${bet(
   "landscape",
   "The population starts on the left. There is a higher hill on the right. Will they get there?",
@@ -98,17 +98,29 @@ ${bet(
   ],
   `<p>With small steps they almost always get stuck on the left. Press Play. Do the dots stop moving when they reach the top?</p>
 ${sim("landscape", "Each dot is one individual. Tap a slope to start the population somewhere else.")}
-<p>Even at the summit, offspring still land on either side of their parents. But the further down into the valley they go, the more often they lose the next contest. A downhill streak is hard to sustain. <strong>Selection can only see the ground under its feet.</strong> Try “wild jumps” and an individual can sometimes leap across in one go. In a small population, luck can also carry a lineage across a shallow valley.</p>`,
+<p>Even at the summit, offspring still land on either side of their parents. But the further down into the valley they go, the more often they lose the next contest. A downhill streak is hard to sustain. <strong>Selection can only see the ground under its feet.</strong> Try “wild jumps” and an individual can sometimes leap across in one go.</p>`,
 )}
-<p>That's what happened with the retina. Our eyes were modified bit by bit from a very simple patch of light-sensing cells. At that starting point, wiring them back to front or front to back may have made no difference. Once the eye had become precise, flipping the whole wiring around would have made the eye worse at every step along the way. So the blind spot stayed, and later the brain learned to cover it up: one patch on top of another.</p>
-<p>What about the detour in the giraffe’s neck? Go back to a fish-like ancestor we share with giraffes. Where does the blue nerve turn back?</p>
-${sim("nerve", "Try “Short neck”, then “Giraffe”. Compare the detour with the direct route. Distances are schematic.")}
+<p>Here’s one possible route to an eye. Curve a patch of light sensors into a cup and you can tell which way the light is coming from. Narrow the opening and you get a dim image, like a pinhole camera. A nautilus sees that way today. Add a lens to focus the light and the picture gets sharper. Each step can pay off straight away.</p>
+<p>How about rewiring the eye? On a flat patch it might hardly matter which side the wires ran along. In a working eye, if moving them to the back meant several generations of worse sight first, selection alone would have a hard time getting there. The hole remains. The brain fills it in. One patch on top of another.</p>
+${bet(
+  "giraffe",
+  "Take another piece of wiring. In a giraffe, a nerve carries signals from the brain to the voice box, just below the head. In the tallest giraffes, how far does the signal travel?",
+  [
+    { label: "Ten or twenty centimetres, straight there", reply: "That’s the shortest route. Pity the nerve doesn’t take it." },
+    { label: "About half a metre, with a slight detour", reply: "There is a detour, but it’s a good deal longer than half a metre." },
+    { label: "Nearly five metres", reply: "You called it." },
+  ],
+  `<p>Nearly five metres. The signal travels down the neck into the chest, loops under a large blood vessel by the heart and comes all the way back up the recurrent laryngeal nerve to the throat. Yours takes the same turn on a shorter journey.</p>
+<p>How did it get there? Go back to a fish-like ancestor we share with giraffes. Where does the blue nerve turn back?</p>
+${sim("nerve", "Try “Short neck”, then “Giraffe”. Compare the detour with the direct route. Distances are schematic.")}`,
+)}
 <p>Notice that there are two kinds of "why" here. Why don't you notice your blind spot? Because your brain is filling it in right now: that is an answer about <em>how it works within one lifetime</em>. Why does the blind spot exist? Because of a fork in the road hundreds of millions of years ago: that is an answer about <em>how it came about over many generations</em>. Both answers are correct, but keep them apart. "The eye evolved a brain that fills in the blind spot so we could see clearly" twists the two together.</p>
 <p>So many oddities in living things don't need to be memorized one by one. They are all examples of the same sentence: <strong>selection can only modify what already exists; it can never start from scratch.</strong></p>
 ${bridge(
-  `<p>Evolution looks a lot like hill climbing: a crowd of candidates, each changed a little at random, with the better ones kept. Engineers use exactly this kind of method on optimization problems, so they run into the same troubles, like getting stuck on a small local hill. But the comparison breaks in two places.</p>
-<p>First, nobody ever set the goal. "How many offspring you leave" is decided moment by moment by the environment and everything else living in it. Your competitors are evolving too, so the landscape itself keeps changing shape. Second, nothing "intends" to optimize anything: it is just a side effect of the arithmetic that whatever copies more becomes more common.</p>`,
-)}`,
+  `<p>A body is like a patched-up old city. Why does this street run at an angle? Why does that alley take a sudden turn? Once you know a river ran here and the city wall stood there, the map makes sense. Each builder had to work around what was already there.</p>
+<p>The comparison breaks down twice. You can close a street for repairs. An eye has to stay in use. And a city has planners. Selection has no plan. Even what counts as good changes with the surroundings and the competition. Whatever makes more copies becomes more common.</p>`,
+)}
+<p>But what if switching to “wild jumps” could take you across the valley in one go? Why doesn’t life make more copying mistakes and take bigger leaps every generation?</p>`,
     },
     {
       title: "The limit on mistakes",
