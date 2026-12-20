@@ -123,68 +123,65 @@ ${bridge(
 <p>But what if switching to “wild jumps” could take you across the valley in one go? Why doesn’t life make more copying mistakes and take bigger leaps every generation?</p>`,
     },
     {
-      title: "The limit on mistakes",
+      title: "When a virus makes more mistakes",
       html: `
-<p>Copying mistakes are the raw material of selection. So is sloppier copying always better?</p>
-<p>The replicators in the pond below are strings of 20 letters, using RNA's four letters A, U, G and C. There is just one rule: a string that matches the original at the top letter for letter copies 5 times faster; one wrong letter and it loses the bonus. Each row below is a random sample from the pond, with wrong letters lit up.</p>
-${sim("threshold", "The pond holds 300 replicators. Each generation is drawn from the last in proportion to copying speed, and every letter has some chance of being copied wrong.")}
+<p>In 2001 a team in the US looked at just that question. In cells grown in a dish, poliovirus already made a mistake or two, on average, every time it copied its RNA. A certain molecule made it slip up a few more times.</p>
 ${bet(
-  "threshold",
-  "Press Play, then slowly drag the error rate to the right. What happens to the original?",
+  "mutagen",
+  "With just over four times the usual number of mistakes, how did the virus fare?",
   [
-    { label: "It slowly dwindles", reply: "That seems natural. Watch the curve below as you drag." },
-    { label: "At some point it suddenly collapses", reply: "You called it." },
-    { label: "It stays in the majority; it is 5 times faster", reply: "Five times is a big advantage. But…" },
+    { label: "Harder to fight. More variety, more chances of a winner", reply: "A fair worry. Mistakes really are the raw material of selection. This time, though…" },
+    { label: "About the same. It’s a sloppy copier anyway", reply: "What’s another slip or two if you’re used to making mistakes? Let’s add them up." },
+    { label: "It lost most of its ability to infect cells", reply: "You called it." },
   ],
-  `<p>At first the original just becomes a bit less common. But past a certain point (for 20 letters, roughly 8% per letter) it vanishes within a few dozen generations and never comes back. This is the error threshold, worked out by the German chemist Manfred Eigen in 1971.</p>
-<p>The reason is simple: if every copy gets about one letter wrong on average, the copies of the original are no longer the original the moment they are made. However fast it is, it can't hold on.</p>`,
+  `<p>Infectivity plummeted. Compare equal amounts of viral RNA. When the average went from about 1.5 to 6.9 mistakes per copy, the RNA was only one eighteenth as infectious. At nearly ten times the usual number of mistakes, less than 1% of the original infectivity remained.</p>
+<p>How can a few slips make such a difference? Each replicator in this pond is a string of 20 letters drawn from RNA’s alphabet, A, U, G and C. An exact match to the original at the top copies five times as fast as any other string. One wrong letter costs it the whole advantage. Press Play and slowly drag “Error per letter” to the right.</p>
+${sim("threshold", "Each generation of 300 is drawn from the last, weighted by copying speed. Each row shows one sample, with mistakes boxed.")}
+<p>At first you just see fewer exact matches. Around 8% per letter, you’ll often be down to almost none within a few dozen generations. What good is speed if hardly any of the new copies match the original? This is the error threshold the German chemist Manfred Eigen worked out in 1971.</p>
+<p>Turn “Letters” up from 20 to 40 and try sweeping “Error per letter” from left to right again. The threshold roughly halves. As a rule of thumb, <strong>a copy can afford only about one wrong letter. The longer the message, the more accurately it has to be copied.</strong> Leap too often and you can lose the hill you’re standing on.</p>
+<p><strong>Viruses living on the edge.</strong> Many RNA viruses, including flu and HIV, get roughly one letter wrong in ten thousand to a hundred thousand. With messages about ten thousand letters long, that can mean a whole mistake per copy. They change fast enough to keep flu vaccine makers busy every year. It also takes very little to tip them over the edge. The molecule in the dish was an antiviral drug. An oral treatment for COVID-19 approved in the UK in late 2021 works on the same principle.</p>
+<p>Why a new flu vaccine? As we’ll see in episode 11, a vaccine teaches your body to recognise features on a virus’s surface, and with flu those features can change from one season to the next.</p>`,
 )}
-${bet(
-  "length",
-  "Now drag the length from 20 up to 40. What happens to the error rate the original can survive?",
-  [
-    { label: "It stays the same", reply: "The rule hasn't changed, so it seems it shouldn't. Try it." },
-    { label: "It roughly halves", reply: "You called it." },
-    { label: "It roughly doubles", reply: "Longer messages are sturdier? Try it." },
-  ],
-  `<p>It roughly halves. Very loosely: each copy can't afford more than about one wrong letter, so the longer the message, the more accurately it has to be copied.</p>`,
-)}
-<p>This rule shows up everywhere in the real world.</p>
-<p><strong>Viruses living on the edge.</strong> Many RNA viruses (flu and HIV, for example) copy themselves sloppily, getting roughly one letter in ten thousand to one in a hundred thousand wrong, and their whole message is about ten thousand letters long. Multiply those together, and each copy has about one mistake: they live right on the threshold. That is why they change so quickly and the flu vaccine has to be remade every year. It also makes them fragile. One family of antiviral drugs works by making their copying just a little sloppier, pushing them over the line.</p>
-<p>Why a new flu vaccine? As we’ll see in episode 11, a vaccine teaches your body to recognise features on a virus’s surface, and with flu those features can change from one season to the next.</p>
+<p>Now consider your own cells.</p>
 <p><strong>You, an extremely careful copier.</strong> When your cells copy DNA, they go through several checks: first they try hard to pick the right letter, then they proofread what they just wrote, and finally a separate repair crew fixes any mismatches left over. Together these checks get it down to about one mistake in ten billion letters. Only that accuracy makes room for a long message: your DNA has about 3 billion letter pairs. Even so, every child carries about 70 new mutations that neither parent had. One in ten billion is the error rate for a single round of copying, measured in the bacterium <i>E. coli</i>. By the time your parents made the egg and sperm that became you, the DNA had been copied many times, and mistakes from earlier rounds could still be there.</p>
 <p><strong>Accuracy has a price.</strong> Every extra check costs energy, slows things down and takes more ${GENE()}s to encode the checking machinery. Life is constantly trading off accurate copying against fast, cheap copying.</p>
 ${story(
   "A chicken-and-egg problem",
-  `<p>Copying accurately takes complicated proofreading machinery, which takes a lot of information. But storing a lot of information requires copying accurately first. How the earliest replicators got past this is still an open question, known as Eigen's paradox. The next episode introduces a possible helper.</p>`,
-)}`,
+  `<p>Copying accurately takes complicated proofreading machinery, which takes a lot of information. But storing a lot of information requires copying accurately first. How the earliest replicators got past this is still an open question, known as Eigen's paradox. Episode 4 picks up a clue in living cells today. RNA can both store a message and do chemical work.</p>`,
+)}
+<p>Accurate copying lets a useful change stick around. What else does selection need? Let’s visit a tiny island in the Pacific.</p>`,
     },
     {
-      title: "Luck",
+      title: "After the typhoon",
       html: `
-<p>At this point you might think: so whatever survives must be better? Not necessarily.</p>
-<p>Below is the same pond replayed ten times. It starts out half blue and half grey, and the chart shows blue's share. First, give blue no advantage at all and make the pond hold just 20.</p>
-${sim("drift", "Each new generation is drawn from the last, weighted by copying speed. Tap a pie or use the arrow keys to trace one pond.")}
-<p>The two kinds are exactly alike, yet several of the ten lines shoot up to 100% or drop to 0 within a few dozen generations. That is pure luck: whoever happens to get copied a few more times is more common next time, and in a small pond these accidents quickly add up to a final outcome. This is called genetic drift.</p>
+<p>Pingelap is a tiny ring of coral in the Pacific. According to one island account, a typhoon struck around 1775. The famine that followed left only about twenty people alive.</p>
+<p>One survivor carried a change in a gene. With one copy you see colours as usual. Inherit a copy from each parent and the cells that detect colour don’t work. The world is all shades of grey, and bright light hurts. This is achromatopsia. Worldwide, about one person in 30,000 has it.</p>
 ${bet(
-  "drift",
-  "Now give blue a +2% advantage, with the pond still at 20. Out of ten replays, how many will blue win?",
+  "pingelap",
+  "When researchers surveyed the survivors’ descendants, how common was complete colour blindness?",
   [
-    { label: "Almost every time", reply: "Selection is powerful. But the pond is small…" },
-    { label: "Seven or eight", reply: "Sounds reasonable. Replay a few times and see." },
-    { label: "About the same as with no advantage", reply: "You called it." },
+    { label: "Almost gone. Bright daylight would be such a handicap", reply: "Daylight can be hard on the eyes. But what about people who carry just one copy?" },
+    { label: "About the same as elsewhere, one in tens of thousands", reply: "The world average is a natural starting point. How many families did this island start over with?" },
+    { label: "Roughly one in fifteen", reply: "You called it." },
   ],
-  `<p>About the same as with no advantage: one or two more wins at most. In a pond of 20, a 2% edge is drowned out by luck. Now set the pond to 2,000: the same 2% is enough for blue to come out ahead every time. A rough rule: <strong>selection beats luck only when the advantage times the population size is well above 1.</strong></p>`,
+  `<p>Roughly one in fifteen. Surveys put the figure between 4% and 10%. About another 30% carried one copy.</p>
+<p>When the population crashed, a carrier happened to be among the few survivors. Island accounts suggest he was the ruler and had many children. Pingelap then spent generations in isolation. The chances grew that both parents would carry a copy from the same ancestor.</p>
+<p>How much can chance matter in a small group? Replay one pond ten times. Start with 20, half blue, half grey, neither with an advantage. Watch blue’s share.</p>
+${sim("drift", "Each new generation is drawn from the last, weighted by copying speed. Tap a pie or use the arrow keys to trace one pond.")}
+<p>Both colours copy equally fast. Yet within a few dozen generations several lines usually hit 100% or 0. Whichever colour happens to get copied more often has a head start next time. In a small pond a few such accidents can settle things for good. That’s genetic drift.</p>
+<p>Give blue a +2% advantage. Keep the pond at 20 and hit Replay a few times. Sometimes blue wins more often, sometimes grey. It’s hard to spot that 2%. Now try 2,000. The same edge puts blue firmly ahead. A rough rule is that <strong>selection beats luck only when the advantage times the population size is well above 1.</strong></p>
+<p>The more draws you make in a generation, the more the lucky runs and unlucky runs tend to cancel out. What’s left is a smaller fraction of the pond, while that 2% edge favours blue every time.</p>`,
 )}
-<p>The more draws you make in a generation, the more the lucky runs and unlucky runs tend to cancel out. What’s left is a smaller fraction of the pond, while that 2% edge favours blue every time.</p>
-<p>This has an important consequence: not every feature of a living thing is "for" something. Much of the DNA difference between species is thought to be mostly neither good nor bad changes, drifting around by luck. This is the neutral theory, proposed by the Japanese geneticist Motoo Kimura.</p>
-<p>So when you hear "X evolved in order to do Y", it is worth asking first: could it be for nothing at all? A good evolutionary explanation can tell you which observations would prove it wrong.</p>`,
+<p>Does every feature of a living thing have a purpose? Many DNA differences between species seem to have spread by chance, doing little good or harm. This is the neutral theory, proposed by the Japanese geneticist Motoo Kimura.</p>
+<p>So when you hear "X evolved in order to do Y", it is worth asking first: could it be for nothing at all? A good evolutionary explanation can tell you which observations would prove it wrong.</p>
+<p>Remember the valley between the hills? In a small population, luck can sometimes carry a lineage across a shallow valley to a place selection alone would struggle to reach.</p>
+<p>Enough of viruses and islands. In your own body, who gets copied down the generations?</p>`,
     },
     {
       title: "Selfish replicators",
       html: `
-<p>So far our protagonist has been "a replicator". So in your body, who is the replicator?</p>
-<p>Not you. You don't get copied, and your children are not photocopies of you. What gets copied faithfully, generation after generation, are pieces of information in your DNA, called ${GENE()}s. Seen this way, your body is a machine built by ${GENE()}s to copy themselves, used for one generation and then replaced. The British biologist Richard Dawkins made this view famous in his 1976 book <i>The Selfish Gene</i>.</p>
+<p>It isn’t you. You don’t get copied, and your children are not photocopies of you.</p>
+<p>What gets copied faithfully, generation after generation, are pieces of information in your DNA, called ${GENE()}s. Seen this way, your body is a machine built by ${GENE()}s to copy themselves, used for one generation and then replaced. The British biologist Richard Dawkins made this view famous in his 1976 book <i>The Selfish Gene</i>.</p>
 <p>This view immediately predicts something strange: if a piece of DNA can get itself copied a few extra times, it will spread, even if it does the body no good at all. If the extra copies make it into eggs or sperm, you can pass on more copies without having a single extra child.</p>
 <p>Such things really exist. They are called transposons, or jumping genes: they can copy themselves, or cut themselves out, and paste themselves somewhere else in the DNA.</p>
 ${bet(
