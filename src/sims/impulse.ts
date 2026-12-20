@@ -97,8 +97,8 @@ export function mount(el: HTMLElement): void {
     },
     {
       title: tr("为什么不往回走", "Why it never goes back"),
-      text: tr("第 2 块的电流同样往两边推。往前，第 3 块越过门槛，接着开门；往回，第 1 块的钠通道还堵着，推不开，要等电压落回来才能重新待命。所以波只往前走。",
-        "Patch 2's current pushes both ways too. Ahead, patch 3 passes the threshold and opens next. Behind, patch 1's sodium channels are still plugged and cannot open until the voltage has settled back. So the wave only moves forward."),
+      text: tr("第 2 块的电流同样往两边推。往前，第 3 块越过门槛，接着开门；往回，第 1 块的钠通道还堵着，推不开，要在低电压下歇上一小会儿，才能重新待命。所以波只往前走。",
+        "Patch 2's current pushes both ways too. Ahead, patch 3 passes the threshold and opens next. Behind, patch 1's sodium channels are still plugged and cannot reopen until they have rested a moment at low voltage. So the wave only moves forward."),
       patches: [{ v: -74, na: 0, plug: 1, k: 0.3, naIn: 1, kOut: 1 }, opened, { v: THRESHOLD }],
       pushes: [{ from: 1, to: 2 }, { from: 1, to: 0, blocked: true }],
     },
