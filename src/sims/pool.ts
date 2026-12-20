@@ -19,7 +19,7 @@ export function mount(el: HTMLElement): void {
   const ctl = row(host);
   ctl.style.columnGap = "9px";
   let trace: { parent: number; copy: number; sourceRate: number } | null = null;
-  const play = playButton(ctl, false, (on) => { if (on) trace = null; });
+  const play = playButton(ctl, true, (on) => { if (on) trace = null; });
   button(ctl, tr("抄一次", "Copy one"), () => {
     play.set(false);
     event(true);
@@ -36,7 +36,12 @@ export function mount(el: HTMLElement): void {
   segmented(ctl, "", [
     { label: tr("偶尔抄错", "can err"), value: true },
     { label: tr("永不出错", "never wrong"), value: false },
-  ], true, (v) => (mutate = v));
+  ], true, (v) => {
+    if (v === mutate) return;
+    mutate = v;
+    // Compare both rules from the same starting speeds.
+    reset();
+  });
   const out = readout(host);
 
   const rates = new Float64Array(N);
