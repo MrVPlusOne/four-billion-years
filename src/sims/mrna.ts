@@ -76,8 +76,8 @@ export function mount(el: HTMLElement): void {
     },
     {
       title: tr("几天过去", "Days pass"),
-      text: tr("一天天过去，细胞里专门拆 RNA 的酶把 mRNA 一条条拆光了。它们一直在细胞核外面，从没进去过。拖动“天数”可以来回看。",
-        "Day by day, the cell's RNA-cutting enzymes take the messages apart until none is left. They stayed outside the nucleus the whole time. Drag the Day slider to look back and forth."),
+      text: tr("一天天过去，细胞里专门拆 RNA 的酶把 mRNA 一条条拆光了。它们一直在细胞核外面，从没进去过。便条没了，被它教会的免疫细胞还在。拖动“天数”可以来回看。",
+        "Day by day, the cell's RNA-cutting enzymes take the messages apart until none is left. They stayed outside the nucleus the whole time. The note is gone, but the immune cells it trained remain. Drag the Day slider to look back and forth."),
     },
   ];
   const LAST = STEPS.length - 1;

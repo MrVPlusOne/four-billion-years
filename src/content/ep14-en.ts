@@ -81,7 +81,7 @@ ${bet(
 <p>Share all the spellings equally among the atoms. Each gets about 10<sup>50</sup>. Gather every spelling life has tried and you'd fill roughly one three-millionth of a single atom's pile.</p>`,
 )}
 <p>How much treasure is in that sea? Many chains won't fold stably. Many fold almost alike. Luckily for us, different spellings obey common rules.</p>
-<p>In episode 5 oily beads hid from water. In the last episode, AlphaFold predicted shapes from letters. Now turn it round: draw a pocket that fits your molecule and ask AI to guess the letters. Then see how evolution would do.</p>
+<p>In episode 5 oily beads hid from water, and AlphaFold predicted shapes from letters. Now turn it round: draw a pocket that fits your molecule and ask AI to guess the letters. Then see how evolution would do.</p>
 ${sim("fold-design", "Step through: colour the beads from the pocket, then watch evolution change one bead at a time.")}
 <p>Real populations sometimes drift across the valley in episode 1. Selection can't deliberately head downhill towards a distant peak. <strong>You can start with the far peak and leave the broken drafts on paper.</strong> Water gets the last word.</p>
 <p>I'd like a paintbox of lights to show who called in help at the wound and who worked past closing time. Can we watch without disturbing the healing?</p>
