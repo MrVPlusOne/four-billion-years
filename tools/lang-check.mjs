@@ -138,7 +138,7 @@ await phone.evaluate(() => {
   localStorage.setItem("bio.lang", "en");
   // Bets already placed, so figures inside reveals are showing.
   const all = (ids) => JSON.stringify(Object.fromEntries(ids.map((id) => [id, 0])));
-  localStorage.setItem("bio.bets.1", all(["octopus", "growth", "noerror", "threshold", "length", "drift", "landscape", "genome", "freerider"]));
+  localStorage.setItem("bio.bets.1", all(["octopus", "growth", "spiegelman", "landscape", "giraffe", "mutagen", "pingelap", "genome", "freerider"]));
   localStorage.setItem("bio.bets.2", all(["hits", "meter", "lump", "lipid", "bags"]));
 });
 for (const [hash, sel, name] of [

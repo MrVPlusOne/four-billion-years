@@ -7,10 +7,11 @@
 
 export const BET_ORDER: Record<string, number[]> = {
   "1.octopus": [1, 0, 2],
-  "1.threshold": [0, 2, 1],
-  "1.length": [0, 2, 1],
-  "1.drift": [2, 0, 1],
+  "1.spiegelman": [1, 2, 0],
   "1.landscape": [1, 0],
+  "1.giraffe": [0, 2, 1],
+  "1.mutagen": [1, 0, 2],
+  "1.pingelap": [0, 2, 1],
   "2.meter": [2, 1, 0],
   "2.lipid": [0, 2, 1],
   "3.fatexits": [0, 3, 1, 2],
