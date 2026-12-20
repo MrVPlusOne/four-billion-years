@@ -40,10 +40,8 @@ ${bet(
       html: `
 <p>Your heart procedure is tomorrow. Tonight there's a heart remarkably like yours on the doctor's desk. She's just burnt a tiny patch of it. She shakes her head and clicks Undo.</p>
 <p>It's a model built from scans, old scars and all. A computer works out how electrical signals spread. In a 2018 study doctors used virtual hearts to help choose where to treat five patients.</p>
-<p>Why burn anything? Like a nerve in episode 11, each stretch of heart muscle needs a rest after carrying a signal. A wave sweeps through, the muscle contracts and the wave can't double back. The ground behind it is still resting.</p>
-<p>An old scar can't conduct. A signal going round it one way can take just long enough for the start to be ready again. Round and round, beat after beat, too fast for the heart to fill.</p>
-<p>A burn blocks the signal. Break the loop but let a normal beat through. Mind the blurry edge of the scar. A sliver of living muscle there could carry the signal along a second path.</p>
-${sim("spare-heart", "Try A or B, undo, then try another reading of the same scan. A fictional heart.")}
+<p>Why burn anything? Like a nerve in episode 11, heart muscle needs a rest after carrying a signal. Yet an old scar, which can't conduct at all, can set a signal circling and drive the heart into beat after beat. Burnt muscle can't conduct either. Burn the right spot and the circling stops.</p>
+${sim("spare-heart", "Step through how a signal circles an old scar, then try burns at A and B, and read the same scan another way. A fictional heart.")}
 <p>Two hearts, with and without that extra passage, could beat alike until you block the first route. <strong>A rehearsal of tomorrow tells you where to look more closely today.</strong></p>
 <p>I'd ask a virtual cell a similar question. Two medicines seem to bring cancer cells to a standstill. A month later one dish is full again. When could we first have caught a few quietly dividing? Let AI place its bet, then check under a microscope. If it loses, we have a clue to what the model missed.</p>
 <p>A hundred dishes can share one night. If each question needs the previous answer, ten nights are ten nights, however fast AI thinks. Can we shorten each round?</p>
