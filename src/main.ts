@@ -4,7 +4,7 @@ import type { Caveat, Episode } from "./content/types";
 import { BONUS, PLAN } from "./content/types";
 import { COURSE, HOME, REPO } from "./content/home";
 import { lang, setLang, tr } from "./i18n";
-import { courseMap, episodeList, wireMap } from "./content/map";
+import { courseMap, episodeList, episodeMenu, wireMap } from "./content/map";
 import { BET_ORDER } from "./content/bet-order";
 import { markTerms } from "./content/glossary";
 
@@ -59,13 +59,22 @@ const doneSet = () => new Set(store.get<number[]>("done", []));
 
 const app = document.getElementById("app")!;
 
-function route(): void {
+/**
+ * Shows the page the hash names. An episode opens where this reader last
+ * stopped in it, unless `keep` gives the place to show instead (`null`: the
+ * top), as when the language changes.
+ */
+function route(keep?: Place | null): void {
   const m = location.hash.match(/^#\/ep\/(\d+)/);
   const ep = m ? episodes().find((e) => e.number === Number(m[1])) : undefined;
+  stopSettling();
   window.scrollTo(0, 0);
   document.querySelector(".resume")?.remove();
-  if (ep) renderEpisode(ep);
-  else {
+  if (ep) {
+    renderEpisode(ep);
+    if (keep) goToPlace(keep);
+    else if (keep === undefined) resume(ep);
+  } else {
     renderHome();
     if (location.hash === "#/index") openIndex();
   }
@@ -205,9 +214,11 @@ function renderEpisode(ep: Episode): void {
   const sections = [ep.opening, ...ep.acts, ep.ending];
   const label = (i: number) =>
     i === 0 ? tr("开场", "Opening") : i === sections.length - 1 ? tr("尾声", "Ending") : tr(`第${ZH_NUM[i]}幕`, `Act ${i}`);
-  const toc = tr("本集目录", "This episode");
-  const links = (compact: boolean) => sections.map((s, i) =>
-    `<a href="#a${i}" data-i="${i}" title="${s.title.replaceAll('"', "&quot;")}"><span>${label(i)}</span>${compact ? "" : s.title}</a>`).join("");
+  const toc = tr("本集各幕", "Acts in this episode");
+  const menu = tr("课程目录", "Episodes");
+  const done = doneSet();
+  const started = new Set(PLAN.map((p) => p.number).filter((n) => !done.has(n) && store.get(`place.${n}`, null)));
+  const links = sections.map((s, i) => `<a href="#a${i}" data-i="${i}" title="${s.title.replaceAll('"', "&quot;")}"><span>${label(i)}</span></a>`).join("");
   const previous = episodes().find((e) => e.number === ep.number - 1);
   const nextPlan = PLAN.find((p) => p.number === ep.number + 1);
   const nextEp = episodes().find((e) => e.number === ep.number + 1);
@@ -226,12 +237,10 @@ function renderEpisode(ep: Episode): void {
   <div class="masthead">
     <a href="#/" class="brand tb-home" title="${tr("回到首页", "Home")}">${rosette}${COURSE[l]}</a>
     <span class="tb-ep">${title}</span>
-    <button type="button" class="contents" popovertarget="chapters">${contents}<span>${toc}</span></button>
-    <nav popover id="chapters" class="tb-acts" aria-label="${toc}">
-      <div class="menu-title">${title}</div>
-      ${links(false)}
-      <a href="#notes">${tr("注释与参考文献", "Notes and references")}</a>
-      <a href="#/index">${tr("课程地图", "Course map")} ${arrow}</a>
+    <button type="button" class="contents" popovertarget="episodes">${contents}<span>${menu}</span></button>
+    <nav popover id="episodes" aria-label="${menu}">
+      ${episodeMenu(ep.number, new Set(episodes().map((e) => e.number)), done, started)}
+      <a class="menu-map" href="#/index">${tr("课程地图", "Course map")}${arrow}</a>
     </nav>
     ${langSwitch("tb-lang")}
   </div>
@@ -248,7 +257,7 @@ function renderEpisode(ep: Episode): void {
   </div>
 </header>
 <main class="episode">
-  <nav class="tb-acts rail" aria-label="${toc}">${links(true)}</nav>
+  <nav class="tb-acts rail" aria-label="${toc}">${links}</nav>
   <article>
   ${sections
     .map(
@@ -294,8 +303,7 @@ function switchLang(): void {
   // On the web, move to the other language's entry page (without reloading),
   // so a link copied now opens in the language the reader is using.
   if (import.meta.env.MODE === "web") history.replaceState(null, "", `${import.meta.env.BASE_URL}${lang() === "en" ? "en/" : ""}${location.hash}`);
-  route();
-  if (place) goToPlace(place);
+  route(place);
 }
 
 // ---------- reading place ----------
@@ -314,13 +322,20 @@ interface Place {
 /** The reading line: this far down the window counts as "here". */
 const READ_LINE = 0.4;
 
+/**
+ * The landmarks on screen, in page order. Figures inside an unopened bet
+ * answer still count towards the numbering, but have no position, so they
+ * are left out.
+ */
 function landmarks(): { key: string; el: HTMLElement }[] {
   const seen: Record<string, number> = {};
-  return [...app.querySelectorAll<HTMLElement>(".act, .bet, [data-sim]")].map((el) => {
-    const base = el.classList.contains("act") ? `act:${el.dataset.i}` : el.classList.contains("bet") ? `bet:${el.dataset.bet}` : `sim:${el.dataset.sim}`;
-    seen[base] = (seen[base] ?? 0) + 1;
-    return { key: `${base}:${seen[base]}`, el };
-  });
+  return [...app.querySelectorAll<HTMLElement>(".act, .bet, [data-sim]")]
+    .map((el) => {
+      const base = el.classList.contains("act") ? `act:${el.dataset.i}` : el.classList.contains("bet") ? `bet:${el.dataset.bet}` : `sim:${el.dataset.sim}`;
+      seen[base] = (seen[base] ?? 0) + 1;
+      return { key: `${base}:${seen[base]}`, el };
+    })
+    .filter((m) => m.el.getClientRects().length);
 }
 
 function readingPlace(): Place | null {
@@ -333,22 +348,69 @@ function readingPlace(): Place | null {
   return { key: marks[k].key, frac: Math.max(0, Math.min(1, (line - marks[k].top) / Math.max(1, next - marks[k].top))) };
 }
 
+/** How long a jump to a saved place is held while figures and fonts settle. */
+const SETTLE_MS = 1500;
+let stopSettling = () => {};
+
 /**
- * Scrolls to a saved place. Figures mount as they come near and change the
- * page's height above the landmark, so the jump is repeated once they settle.
+ * Scrolls to a saved place and holds it there while the page settles: figures
+ * mount as they come near and fonts arrive, changing the height above the
+ * landmark. Holding stops after SETTLE_MS, on a new page, or as soon as the
+ * reader (or anything else) scrolls, so it never fights them.
  */
 function goToPlace(place: Place): void {
+  stopSettling();
+  const root = document.documentElement;
+  let at = -1;
   const jump = () => {
     const marks = landmarks();
     const k = marks.findIndex((m) => m.key === place.key);
     if (k < 0) return;
     const top = marks[k].el.getBoundingClientRect().top + scrollY;
-    const next = marks[k + 1] ? marks[k + 1].el.getBoundingClientRect().top + scrollY : document.documentElement.scrollHeight;
+    const next = marks[k + 1] ? marks[k + 1].el.getBoundingClientRect().top + scrollY : root.scrollHeight;
     window.scrollTo({ top: top + place.frac * (next - top) - innerHeight * READ_LINE, behavior: "auto" });
+    at = scrollY;
   };
+  const onScroll = () => Math.abs(scrollY - at) > 2 && stopSettling();
+  const input = ["wheel", "touchstart", "pointerdown", "keydown"];
+  const resized = new ResizeObserver(jump);
+  const timer = setTimeout(() => stopSettling(), SETTLE_MS);
+  stopSettling = () => {
+    resized.disconnect();
+    clearTimeout(timer);
+    removeEventListener("scroll", onScroll);
+    for (const type of input) removeEventListener(type, stopSettling, true);
+    root.style.overflowAnchor = "";
+    stopSettling = () => {};
+  };
+  // The browser's own scroll anchoring would move the page as well.
+  root.style.overflowAnchor = "none";
   jump();
-  setTimeout(jump, 250);
-  setTimeout(jump, 700);
+  resized.observe(app);
+  addEventListener("scroll", onScroll, { passive: true });
+  for (const type of input) addEventListener(type, stopSettling, { capture: true, passive: true });
+}
+
+/**
+ * Opens an episode where this reader last stopped in it, with a note that
+ * offers the top instead. The opening's first stretch counts as the top.
+ */
+function resume(ep: Episode): void {
+  const saved = store.get<Place | null>(`place.${ep.number}`, null);
+  if (!saved || saved.key === "act:0:1") return;
+  goToPlace(saved);
+  const note = document.createElement("div");
+  note.className = "resume";
+  note.role = "status";
+  note.innerHTML = `<span>${tr("接着上次看到的地方", "Where you left off")}</span><button type="button">${tr("从头看", "From the top")}</button>`;
+  note.querySelector("button")!.addEventListener("click", () => {
+    stopSettling();
+    store.set(`place.${ep.number}`, null);
+    window.scrollTo(0, 0);
+    note.remove();
+  });
+  document.body.appendChild(note);
+  setTimeout(() => note.remove(), 7000);
 }
 
 document.addEventListener("click", (e) => {
@@ -371,31 +433,27 @@ function wireEpisode(ep: Episode): void {
     store.set("done", [...done]);
     obs.disconnect();
   }).observe(close);
-  // Local links must not replace the episode route in the URL.
-  app.querySelectorAll<HTMLAnchorElement>('.tb-acts a:not([href^="#/"])').forEach((a) =>
+  // The act rail's links must not replace the episode route in the URL.
+  app.querySelectorAll<HTMLAnchorElement>(".rail a").forEach((a) =>
     a.addEventListener("click", (e) => {
       e.preventDefault();
-      a.closest<HTMLElement>("[popover]")?.hidePopover();
       const target = document.getElementById(a.hash.slice(1))!;
-      if (target instanceof HTMLDetailsElement) {
-        target.open = true;
-        target.querySelector("summary")!.focus({ preventScroll: true });
-      } else target.focus({ preventScroll: true });
+      target.focus({ preventScroll: true });
       target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }),
   );
-  const saved = store.get<Place | null>(`place.${ep.number}`, null);
-  if (saved && saved.key !== "act:0:1") {
-    const resume = document.createElement("button");
-    resume.className = "resume";
-    resume.textContent = tr("回到上次看到的地方 ↓", "Back to where you left off ↓");
-    resume.addEventListener("click", () => {
-      goToPlace(saved);
-      resume.remove();
-    });
-    document.body.appendChild(resume);
-    setTimeout(() => resume.remove(), 9000);
-  }
+  wireMenu();
+}
+
+/** The episode menu opens with the episode being read in view, and any choice closes it. */
+function wireMenu(): void {
+  const menu = app.querySelector<HTMLElement>("#episodes")!;
+  menu.addEventListener("toggle", (e) => {
+    if ((e as ToggleEvent).newState !== "open") return;
+    const here = menu.querySelector<HTMLElement>("[aria-current]")!;
+    menu.scrollTop = here.offsetTop - (menu.clientHeight - here.offsetHeight) / 2;
+  });
+  menu.addEventListener("click", (e) => (e.target as Element).closest("a") && menu.hidePopover());
 }
 
 function wireBets(root: HTMLElement, ep: Episode): void {
@@ -551,5 +609,7 @@ function wireNotes(): void {
 }
 
 wireNotes();
-window.addEventListener("hashchange", route);
+// Episodes choose their own scroll position (resume), so the browser mustn't restore one.
+history.scrollRestoration = "manual";
+window.addEventListener("hashchange", () => route());
 route();

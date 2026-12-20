@@ -292,6 +292,34 @@ export function wireMap(root: HTMLElement): void {
   });
 }
 
+/**
+ * The course-wide episode menu on episode pages: every episode by part, with
+ * the one being read marked, so a reader can jump straight to another.
+ * `started` are episodes with a saved reading place that aren't finished.
+ */
+export function episodeMenu(current: number, available: Set<number>, done: Set<number>, started: Set<number>): string {
+  const l = lang();
+  const parts = [1, 2, 3, 4, 5].map((a) => {
+    const items = PLAN.filter((p) => p.act === a)
+      .map((p) => {
+        const state =
+          p.number === current
+            ? `<span class="mi-state here">${tr("正在看", "reading")}</span>`
+            : done.has(p.number)
+              ? `<span class="mi-state done">${tr("看过", "watched")}</span>`
+              : started.has(p.number)
+                ? `<span class="mi-state">${tr("看到一半", "part read")}</span>`
+                : "";
+        const body = `<span class="el-num act${p.act}">${p.act === 5 ? "✦" : p.number}</span><span class="mi-title">${p.title[l]}</span><span class="mi-line">${p.line[l]}</span>${state}`;
+        if (!available.has(p.number)) return `<li class="later">${body}</li>`;
+        return `<li><a href="#/ep/${p.number}"${p.number === current ? ' aria-current="page"' : ""}>${body}</a></li>`;
+      })
+      .join("");
+    return `<div class="mi-part">${a === 5 ? BONUS_PART[l === "zh" ? 0 : 1] : PART_NAMES[l][a - 1]}</div><ol>${items}</ol>`;
+  });
+  return parts.join("");
+}
+
 export function episodeList(available: Set<number>, done: Set<number>): string {
   const l = lang();
   const acts = [1, 2, 3, 4, 5] as const;
