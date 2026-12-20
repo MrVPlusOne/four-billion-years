@@ -1,11 +1,17 @@
 // Keep the simulated skin a grid: the marks inside a square count its hits.
-import { C, NARROW, animate, button, label, mix, playButton, readout, row, segmented, stage } from "./lib";
+import { C, FONT, NARROW, animate, button, label, mix, playButton, readout, row, segmented, stage } from "./lib";
 import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { advance, makeTissue, mutantShare } from "./tissue-kit";
 import { tr } from "../i18n";
 
-const MU = 0.005;
-const YEARS_PER_S = 3;
+/**
+ * Phones get fewer, larger cells so the marks stay readable. Fewer cells mean
+ * fewer divisions, so a higher mutation rate keeps a lifetime's odds of cancer
+ * about the same on both grids.
+ */
+const GRIDS = { wide: { cols: 48, rows: 24, mu: 0.005 }, narrow: { cols: 15, rows: 15, mu: 0.01 } };
+/** Years of life per second, slow and fast: one lifetime takes 30 s or 10 s. */
+const SPEEDS = [3, 9];
 const MAX_YEARS = 90;
 const COLORS = [C.ok, C.energy, C.selfish, C.selfish, C.selfish];
 const PIPS = [[], [[0, 0]], [[-1, -1], [1, 1]], [[-1, 1], [0, -1], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]]];
@@ -16,14 +22,20 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.6, 470, () => draw(), 1.19);
   const tiles = cellTiles();
   const ctl = row(host);
-  const fresh = () => s.w < NARROW ? makeTissue(30, 30) : makeTissue(48, 24);
+  const grid = () => s.w < NARROW ? GRIDS.narrow : GRIDS.wide;
+  const fresh = () => makeTissue(grid().cols, grid().rows);
   let tissue = fresh();
+  let speed = SPEEDS[0];
   let elapsed = 0;
   let check = 0.85;
   const play = playButton(ctl, false, (running) => {
     if (running && tissue.years >= MAX_YEARS) reset();
   });
   button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
+  segmented(ctl, "", [
+    { label: tr("慢放", "Slow"), value: SPEEDS[0] },
+    { label: tr("快进", "Fast"), value: SPEEDS[1] },
+  ], speed, (v) => (speed = v));
   segmented(ctl, tr("检查点（p53）", "Checkpoint (p53)"), [
     { label: tr("正常", "working"), value: 0.85 },
     { label: tr("坏了", "broken"), value: 0 },
@@ -32,7 +44,7 @@ export function mount(el: HTMLElement): void {
     reset();
   });
   const out = readout(host);
-  const labels = [tr("正常", "normal"), tr("1 道", "1 hit"), "2", "3", tr("癌 · 4", "cancer · 4")];
+  const labels = [tr("正常", "normal"), tr("1 道", "1 hit"), "2", "3", tr("癌 · 4", "cancer · 4"), tr("拦下", "caught")];
   let previous = "";
 
   function reset() {
@@ -47,12 +59,51 @@ export function mount(el: HTMLElement): void {
     s.ctx.drawImage(tiles, variant * 48, hits * 48, 48, 48, x, y, size, size);
   }
 
+  /** The key under the grid: one row if it fits, else two, centred. */
+  function keyLayout(c: CanvasRenderingContext2D, w: number) {
+    c.font = `12px ${FONT}`;
+    const widths = labels.map((l) => 18 + c.measureText(l).width + 14);
+    const all = widths.reduce((a, b) => a + b, 0);
+    const rows = all - 14 <= w - 24 ? [[0, 1, 2, 3, 4, 5]] : [[0, 1, 2, 3, 4], [5]];
+    const at: [number, number, number][] = [];
+    rows.forEach((row, r) => {
+      let x = (w - row.reduce((a, i) => a + widths[i], 0) + 14) / 2;
+      for (const i of row) {
+        at.push([i, x, s.h - 21 - (rows.length - 1 - r) * 22]);
+        x += widths[i];
+      }
+    });
+    return { at, height: rows.length * 22 };
+  }
+
+  function rim(x: number, y: number, size: number) {
+    const c = s.ctx;
+    c.lineWidth = 1.6;
+    c.strokeStyle = C.ink;
+    c.strokeRect(x + 0.6, y + 0.6, size - 1.2, size - 1.2);
+    c.strokeStyle = C.card;
+    c.strokeRect(x + 1.7, y + 1.7, size - 3.4, size - 3.4);
+  }
+
+  function cross(x: number, y: number, size: number) {
+    const c = s.ctx;
+    c.lineWidth = 1.6;
+    c.strokeStyle = C.ink;
+    c.beginPath();
+    c.moveTo(x + 2, y + 2);
+    c.lineTo(x + size - 2, y + size - 2);
+    c.moveTo(x + size - 2, y + 2);
+    c.lineTo(x + 2, y + size - 2);
+    c.stroke();
+  }
+
   function draw() {
     const { ctx: c, w, h } = s;
     const t = tissue;
-    const size = Math.min((w - 24) / t.cols, (h - 83) / t.rows);
+    const key = keyLayout(c, w);
+    const size = Math.min((w - 24) / t.cols, (h - 42 - key.height) / t.rows);
     const gx = (w - size * t.cols) / 2;
-    const gy = (h - size * t.rows) / 2;
+    const gy = 34 + (h - 42 - key.height - size * t.rows) / 2;
     const share = Math.round(mutantShare(t) * 100);
     const age = Math.floor(t.years);
     c.fillStyle = C.paper;
@@ -66,27 +117,13 @@ export function mount(el: HTMLElement): void {
       const f = t.flash[i];
       if (!f) continue;
       c.globalAlpha = Math.min(1, Math.abs(f) * 2.5);
-      c.strokeStyle = C.ink;
-      c.lineWidth = 1.6;
-      if (f > 0) {
-        c.strokeRect(x + 0.6, y + 0.6, size - 1.2, size - 1.2);
-        c.strokeStyle = C.card;
-        c.strokeRect(x + 1.7, y + 1.7, size - 3.4, size - 3.4);
-      } else {
-        c.beginPath();
-        c.moveTo(x + 2, y + 2);
-        c.lineTo(x + size - 2, y + size - 2);
-        c.moveTo(x + size - 2, y + 2);
-        c.lineTo(x + 2, y + size - 2);
-        c.stroke();
-      }
+      if (f > 0) rim(x, y, size);
+      else cross(x, y, size);
       c.globalAlpha = 1;
     }
-    const width = Math.min(w - 24, 370);
-    const y = h - 21;
-    for (let i = 0; i < labels.length; i++) {
-      const x = (w - width) / 2 + width * [0, 0.25, 0.45, 0.59, 0.73][i];
-      square(x, y - 7, 14, i);
+    for (const [i, x, y] of key.at) {
+      square(x, y - 7, 14, i === 5 ? 0 : i, i);
+      if (i === 5) cross(x, y - 7, 14);
       label(c, labels[i], x + 18, y, { halo: false });
     }
     const cancer = t.cancerAt < 0 ? tr("还没有", "none yet")
@@ -104,11 +141,13 @@ export function mount(el: HTMLElement): void {
     if (elapsed < 1 / 24) return;
     while (elapsed >= 1 / 24 && tissue.years < MAX_YEARS) {
       elapsed -= 1 / 24;
+      // Marks fade a little faster when fast, so the grid doesn't fill with them.
+      const fade = Math.sqrt(speed / SPEEDS[0]) / 24;
       for (let i = 0; i < tissue.flash.length; i++) {
         const f = tissue.flash[i];
-        if (f) tissue.flash[i] = Math.sign(f) * Math.max(0, Math.abs(f) - 1 / 24);
+        if (f) tissue.flash[i] = Math.sign(f) * Math.max(0, Math.abs(f) - fade);
       }
-      advance(tissue, YEARS_PER_S / 24, MU, check);
+      advance(tissue, speed / 24, tissue.cols === GRIDS.narrow.cols ? GRIDS.narrow.mu : GRIDS.wide.mu, check);
     }
     if (tissue.years === MAX_YEARS) play.set(false);
     draw();
