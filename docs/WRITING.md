@@ -86,6 +86,14 @@ stages with the text between them. Good examples: episode 9's organizer, episode
 V(D)J, nerve impulse and Hebb figures. Nothing that plays once should run before the
 reader is looking at it (`docs/VISUAL-STYLE.md`, Motion).
 
+**Every animation that needs explaining has a step button.** Wherever each step of an
+animation needs its own explanation and a careful look, the reader can always advance it
+one step at a time, with that step's sentence, whatever else it offers (autoplay, a fast
+"run many" stage, a speed toggle). A fast random search, a race or a replay counts too:
+give it a "one at a time" button (one landing, one jump) beside "run on". Continuous
+simulations whose point is the overall pattern (a drifting population, diffusing
+particles, a Galton board) don't need one.
+
 Figures are `src/sims/<name>.ts` exporting `mount(el, data)`; they register by file
 name and are placed with `sim("<name>", caption, {data})`. Use `src/sims/lib.ts`
 (`stage`, `animate`, `playButton`, `slider`, `segmented`, `readout`, `lineChart`,
