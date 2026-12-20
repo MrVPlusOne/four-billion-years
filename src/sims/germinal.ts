@@ -3,7 +3,9 @@
 // divide, the daughters' antibody tips may mutate (a dark ring), and only
 // those that grip the invader's patch well enough win a place (the rest fade
 // out). Beside it: the invader's patch as a lock, the best tip so far as a
-// key, and how much tighter the average grip has become.
+// key, and how much tighter the average grip has become. The first round is
+// walked through one press per stage, with narration; after that a press
+// plays a whole round, and play runs them on.
 
 import { C, NARROW, animate, button, circle, easeInOut, label, mix, reducedMotion, playButton, readout, row, segmented, stage } from "./lib";
 import { FULL, GRIP, LEN, founders, meanGrip, randomLock, round } from "./germinal-kit";
@@ -14,7 +16,11 @@ import { cellStamp } from "./cell-stamp";
 
 const LINES = 10;
 const CAP = 50;
-const ROUND_S = 1.5;
+const ROUND_S = 2;
+// Where each stage of the walked-through first round holds: start, divided,
+// mutations marked, losers gone, round settled.
+const BEATS = [0, 0.31, 0.36, 0.64, 1];
+const WALK = 0.6;
 const MAX_ROUNDS = 60;
 // Ten founders identified with light/dark variants of four ink families.
 const COLORS = [C.membrane, C.proton, C.ok, C.energy, C.inkSoft, mix(C.membrane, C.water, 0.44),
@@ -37,15 +43,17 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.61, 458, () => draw(), 1.48);
   const ctl = row(host);
   const still = reducedMotion();
-  const play = playButton(ctl, false, (on) => { if (on && rounds === MAX_ROUNDS && !dividing) reset(); });
-  button(ctl, tr("一轮", "1 round"), () => {
+  const play = playButton(ctl, false, (on) => { if (on && rounds === MAX_ROUNDS && !dividing) { reset(true); draw(); } });
+  const next = button(ctl, tr("下一步", "Next step"), () => {
     play.set(false);
-    if (rounds === MAX_ROUNDS && !dividing) reset();
+    if (rounds === MAX_ROUNDS && !dividing) { reset(true); draw(); return; }
     if (!dividing) step();
-    settle();
+    if (guided) beat = Math.min(4, beat + 1);
+    goal = (guided ? BEATS[beat] : 1) * ROUND_S;
+    if (still) advance(goal - t);
     draw();
   });
-  button(ctl, tr("↺ 重来", "↺ Reset"), () => { reset(); draw(); });
+  button(ctl, tr("↺ 重来", "↺ Reset"), () => { play.set(false); reset(false); draw(); });
   let mu = 0.04;
   segmented(ctl, tr("出错率", "Mutation rate"), [
     { label: tr("关掉", "off"), value: 0 },
@@ -53,7 +61,10 @@ export function mount(el: HTMLElement): void {
     { label: tr("太高", "too high"), value: 0.3 },
   ], mu, (v) => {
     mu = v;
-    reset();
+    // Same invader, so the new run can be compared with the last one.
+    const previous = rounds > 1 ? mean.slice() : ghost;
+    reset(true);
+    ghost = previous;
     draw();
   });
 
@@ -91,6 +102,12 @@ export function mount(el: HTMLElement): void {
     }
   });
   let dividing = false;
+  // The walked-through first round: which stage it has reached, and where
+  // the current round's animation should stop.
+  let guided = true;
+  let beat = 0;
+  let goal = 0;
+  let ghost: number[] | null = null;
   let last = "";
   let strongest: Cell;
   let lines = LINES;
@@ -103,8 +120,13 @@ export function mount(el: HTMLElement): void {
     return { x: Math.cos(a) * r, y: Math.sin(a) * r };
   }
 
-  function reset() {
-    lock = randomLock();
+  function reset(keepLock: boolean) {
+    if (!keepLock) lock = randomLock();
+    guided = !keepLock;
+    beat = 0;
+    goal = 0;
+    ghost = null;
+    next.textContent = guided ? tr("下一步", "Next step") : tr("下一轮", "Next round");
     const cells = founders(lock, LINES, CAP / LINES);
     dots = cells.map((cell, i) => {
       const { x, y } = site(i);
@@ -159,6 +181,19 @@ export function mount(el: HTMLElement): void {
     rounds++;
     dividing = false;
     t = 0;
+    if (guided) {
+      guided = false;
+      beat = 4;
+      next.textContent = tr("下一轮", "Next round");
+    } else beat = 0;
+  }
+
+  // Moves the current round forward by dt seconds, settling it at the end.
+  function advance(dt: number) {
+    t = Math.min(goal, t + dt);
+    if (t < ROUND_S) return;
+    settle();
+    if (rounds === MAX_ROUNDS) play.set(false);
   }
 
   function draw() {
@@ -185,7 +220,7 @@ export function mount(el: HTMLElement): void {
       const y = cy + (b + ((d.destination?.y ?? b) - b) * settle) * R;
       const r = R * (0.075 - 0.021 * split + 0.021 * settle);
       ctx.globalAlpha = d.won ? 1 : 1 - judge;
-      if (d.mutated && dividing && phase < 0.62) {
+      if (d.mutated && dividing && phase < 0.62 && (!guided || beat >= 2 || play.isPlaying())) {
         circle(ctx, x, y, r + 1.5);
         ctx.strokeStyle = C.ink;
         ctx.lineWidth = 1.3;
@@ -208,7 +243,7 @@ export function mount(el: HTMLElement): void {
     const left = x + 44;
     const right = w - 16;
     const X = (i: number) => left + (right - left) * i / MAX_ROUNDS;
-    const low = Math.min(0, Math.floor(Math.log10(Math.min(...mean)) + 1e-8));
+    const low = Math.min(0, Math.floor(Math.log10(Math.min(...mean, ...(ghost ?? [1]))) + 1e-8));
     const Y = (v: number) => bottom - (bottom - top) * (Math.log10(v) - low) / (3.1 - low);
     label(ctx, tr("结合力 · 相对第 1 天", "Grip vs day one"), x, top - 20, { weight: 600 });
     for (let i = low; i <= 3; i++) {
@@ -220,6 +255,15 @@ export function mount(el: HTMLElement): void {
       ctx.moveTo(left, y);
       ctx.lineTo(right, y);
       ctx.stroke();
+    }
+    if (ghost) {
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = mix(C.inkSoft, C.paper, 0.55);
+      ctx.beginPath();
+      for (let i = 0; i < ghost.length; i++) ctx.lineTo(X(i), Y(ghost[i]));
+      ctx.stroke();
+      const end = ghost.length - 1;
+      label(ctx, tr("上一次", "last run"), Math.min(X(end) + 4, right - 40), Y(ghost[end]) - 9, { size: 11, color: C.inkSoft });
     }
     for (const values of [best, mean]) {
       const avg = values === mean;
@@ -237,22 +281,43 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr("实线 · 平均", "Solid · mean"), left, h - 13, { size: 11 });
     label(ctx, tr("虚线 · 最强", "Dashed · best"), right, h - 13, { align: "right", size: 11 });
     label(ctx, tr(`${rounds}/60 轮`, `${rounds}/60 rounds`), right, top - 20, { align: "right", weight: 600 });
-    const g = fmt(mean[rounds]);
-    const text = tr(`完成 ${rounds} 轮 · 平均结合力是第一天的 ${g} 倍 · 还剩 ${lines} 个家族。`,
-      `${rounds} ${rounds === 1 ? "round" : "rounds"} complete · average grip ${g}× day one · ${lines} founder ${lines === 1 ? "line" : "lines"} left.`);
+    const text = narration();
     if (text !== last) out.textContent = last = text;
   }
 
-  reset();
+  function narration(): string {
+    const g = fmt(mean[rounds]);
+    const summary = tr(`完成 ${rounds} 轮 · 平均结合力是第一天的 ${g} 倍 · 还剩 ${lines} 个家族。`,
+      `${rounds} ${rounds === 1 ? "round" : "rounds"} complete · average grip ${g}× day one · ${lines} founder ${lines === 1 ? "line" : "lines"} left.`);
+    const mutants = dots.filter((d) => d.mutated).length;
+    if (guided && !dividing) return tr(
+      "开始：五十个 B 细胞，颜色代表十个家族，抗体都只是勉强抓得住。右上方，入侵者表面的一小块画成一把锁，下面是眼下抓得最好的抗体尖端：黑点是严丝合缝，空隙是没贴紧，斜线是顶住了。",
+      "Start: fifty B cells, their colours marking ten families, all with antibodies that only just grip. Top right, a patch of the invader's surface is drawn as a lock, with the best antibody tip so far below it: a dot is a snug fit, a gap is loose, a slash is a clash.");
+    if (guided && beat === 1) return tr(
+      "第 1 步 · 分裂：每个细胞一分为二。真实的生发中心里，扩张最快时大约 6 到 12 小时分裂一次。",
+      "Step 1 · Divide: every cell splits in two. In a real germinal centre, at the fastest stage, they divide about every 6 to 12 hours.");
+    if (guided && beat === 2) return tr(
+      `第 2 步 · 抄错：分裂时，一种专门的酶故意在写抗体尖端的那段基因里制造突变。黑圈是尖端变了的子细胞，这一轮有 ${mutants} 个；大多没变好，偶尔有一个更贴合。`,
+      `Step 2 · Miscopy: as they divide, a dedicated enzyme deliberately puts mutations into the gene for the antibody's tip. Rings mark the daughters whose tip changed, ${mutants} this round; most are no better, now and then one fits more snugly.`);
+    if (guided && beat === 3) return tr(
+      "第 3 步 · 抢位置：位置只有 50 个。B 细胞得抢着抓入侵者的碎片，拿给 T 细胞看，换一张活下去的许可；抓得越牢，越容易抢到。淡出的是没抢到的，它们按程序自杀。",
+      "Step 3 · Compete: there are only 50 places. B cells must grab fragments of the invader and show them to a T cell to earn permission to live; the tighter the grip, the better their chances. The ones that fade out lost, and kill themselves as programmed.");
+    if (beat === 4 && rounds === 1 && !dividing) return tr(
+      `一轮结束：赢家各占一个位置，平均结合力是第一天的 ${g} 倍。按“下一轮”再看一轮，或者按播放，让它一轮接一轮地跑。`,
+      `One round done: each winner takes a place, and the average grip is ${g}× day one. Press "Next round" for another, or play to run round after round.`);
+    return summary;
+  }
+
+  reset(false);
   animate(host, (dt) => {
-    if (!play.isPlaying()) return;
-    if (!dividing) step();
-    t += dt;
-    if (t >= ROUND_S) {
-      settle();
-      if (rounds === MAX_ROUNDS) play.set(false);
-      draw();
-    } else if (!still) draw();
+    const playing = play.isPlaying();
+    if (playing) {
+      if (!dividing) step();
+      goal = ROUND_S;
+    }
+    if (!dividing || t >= goal) return;
+    advance(playing ? dt : dt * WALK);
+    if (!still || !dividing) draw();
   });
   draw();
 }

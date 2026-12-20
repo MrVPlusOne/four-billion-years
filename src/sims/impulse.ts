@@ -69,8 +69,8 @@ export function mount(el: HTMLElement): void {
   const STEPS: Step[] = [
     {
       title: tr("歇着", "At rest"),
-      text: tr("泵把钠离子搬到膜外，把钾离子搬进纤维里面。歇着的时候，钾离子不停往外漏，带走一点正电，所以膜里面比外面低：下面的曲线处处都在 −70 毫伏。",
-        "Pumps have moved sodium outside and potassium inside. At rest some potassium keeps leaking out, taking positive charge with it, so the inside sits below the outside: the curve below is at −70 millivolts all along."),
+      text: tr("膜外挤着钠离子，纤维里面多是钾离子，这是细胞一直用泵搬出来的。歇着的时候，总有少量钾离子往外漏，带走一点正电，所以膜里面比外面低：下面的曲线处处都在 −70 毫伏。",
+        "Sodium crowds outside the membrane and potassium fills the fibre, an arrangement the cell keeps up with pumps. At rest a little potassium always leaks out, taking positive charge with it, so the inside sits below the outside: the curve below is at −70 millivolts all along."),
       patches: [],
       pushes: [],
     },
@@ -167,7 +167,7 @@ export function mount(el: HTMLElement): void {
     stepDots(ctx, step + 1, STEPS.length, w - 50, 18);
     const keyH = legend(ctx, key, 14, 42, w - 28);
     const top = 30 + keyH;
-    const M = top + Math.max(56, (h - top) * 0.22);
+    const M = top + Math.max(62, (h - top) * 0.22);
     const bottom = M + Math.max(68, (h - top) * 0.26);
 
     // Outside: tissue fluid. Inside: the fibre.
@@ -175,7 +175,7 @@ export function mount(el: HTMLElement): void {
     ctx.fillRect(0, top, w, M - top);
     ctx.fillStyle = mix(C.paper, C.energy, 0.07);
     ctx.fillRect(0, M, w, bottom - M);
-    label(ctx, tr("膜外", "Outside"), 12, top + 25, { size: 11, color: C.muted, halo: false });
+    label(ctx, tr("膜外", "Outside"), 12, top + 21, { size: 11, color: C.muted, halo: false });
     label(ctx, tr("纤维里面", "Inside the fibre"), 12, bottom - 10, { size: 11, color: C.muted, halo: false });
     for (let i = 0; i < N; i++) label(ctx, String(i + 1), X(i), top + 11, { size: 11, weight: 600, align: "center", color: C.inkSoft, halo: false });
 
@@ -261,7 +261,8 @@ export function mount(el: HTMLElement): void {
     ctx.lineTo(w - x0, V(THRESHOLD));
     ctx.stroke();
     ctx.restore();
-    label(ctx, tr("门槛", "Threshold"), w - x0, V(THRESHOLD) + 9, { size: 10, align: "right", color: C.muted });
+    // Above its dashed line, clear of the resting line just below it.
+    label(ctx, tr("门槛 −55", "Threshold −55"), w - x0, V(THRESHOLD) - 8, { size: 11, align: "right", color: C.inkSoft });
     // Faint guides tie each patch to its point on the curve.
     ctx.fillStyle = mix(C.line, C.paper, 0.3);
     for (let i = 0; i < N; i++) ctx.fillRect(X(i), bottom + 22, 1, gBottom - bottom - 22);

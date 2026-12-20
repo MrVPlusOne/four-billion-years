@@ -5,7 +5,7 @@
 // Gold dots: sodium rushing in; purple squares: potassium flowing out. A trace
 // underneath records the voltage at one point on each fibre.
 
-import { C, animate, button, circle, label, legend, mix, playButton, readout, row, stage } from "./lib";
+import { C, animate, button, circle, label, legend, mix, playButton, readout, row, segmented, stage } from "./lib";
 import { bloom, fill, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -39,6 +39,14 @@ export function mount(el: HTMLElement): void {
     if (on && (clock < 0 || clock >= TRACE_S * SLOW)) clock = 0;
   });
   button(ctl, tr("重新刺激", "Stimulate again"), () => { clock = 0; play.set(true); draw(); });
+  // Stimulating one fibre on its own lets the eye follow it.
+  let lanes: "both" | "bare" | "wrapped" = "both";
+  segmented(ctl, tr("刺激", "Stimulate"), [
+    { label: tr("两根", "both"), value: "both" as const },
+    { label: tr("只刺激裸露的", "bare only"), value: "bare" as const },
+    { label: tr("只刺激包着的", "wrapped only"), value: "wrapped" as const },
+  ], lanes, (v) => { lanes = v; clock = 0; play.set(true); draw(); });
+  const fired = (wrapped: boolean) => lanes === "both" || lanes === (wrapped ? "wrapped" : "bare");
   const out = readout(host);
   // Print the folds once. The open space between successive wraps still
   // lines up with the channels in the membrane below them.
@@ -65,7 +73,7 @@ export function mount(el: HTMLElement): void {
 
   function draw() {
     const { ctx, w, h } = s;
-    const t = clock < 0 ? -1 : clock / SLOW;
+    const now = clock < 0 ? -1 : clock / SLOW;
     const x0 = 16;
     const x1 = w - 16;
     const gap = (x1 - x0) / INTERVALS;
@@ -78,6 +86,7 @@ export function mount(el: HTMLElement): void {
     ctx.fillRect(0, top - 12, w, h - top + 12);
     legend(ctx, ions, 14, 17, w - 28);
     for (const wrapped of [false, true]) {
+      const t = fired(wrapped) ? now : -1;
       const y = wrapped ? top * 0.736 : top * 0.338;
       const color = wrapped ? C.membrane : C.proton;
       const at = wrapped ? WRAPPED : BARE;
@@ -159,7 +168,7 @@ export function mount(el: HTMLElement): void {
       ctx.fillStyle = t >= at ? color : C.ink;
       ctx.fill();
       if (wrapped) {
-        label(ctx, tr("包裹层", "Wrap"), x0 + gap * 1.5, y + 34, { align: "center", halo: false });
+        label(ctx, tr("髓鞘", "Myelin"), x0 + gap * 1.5, y + 34, { align: "center", halo: false });
         label(ctx, tr("缺口", "Gap"), x0 + gap * 3, y + 34, { align: "center", halo: false });
       }
     }
@@ -178,9 +187,11 @@ export function mount(el: HTMLElement): void {
     ctx.fillRect(left, Y(40), 1, bottom - Y(40));
     ctx.fillRect(left, bottom, x1 - left, 1);
     for (let i = 0; i <= TRACE_S; i++) ctx.fillRect(X(i), bottom, 1, 3);
+    const t = now;
     for (const at of [BARE, WRAPPED]) {
       if (t < 0) break;
       const wrapped = at === WRAPPED;
+      if (!fired(wrapped)) continue;
       ctx.strokeStyle = wrapped ? C.membrane : C.proton;
       ctx.lineWidth = 2.5;
       ctx.setLineDash(wrapped ? [5, 3] : []);
@@ -198,9 +209,11 @@ export function mount(el: HTMLElement): void {
     label(ctx, "0", left, h - 13, { size: 11 });
     label(ctx, tr(`动画时间 · ${TRACE_S * SLOW} 秒`, `Animation time · ${TRACE_S * SLOW} s`), x1, h - 13, { align: "right", size: 11 });
     const elapsed = (a: number) => t < a ? "…" : tr(`${(a * SLOW).toFixed(1)} 秒`, `${(a * SLOW).toFixed(1)} s`);
-    const text = t < 0 ? tr("按播放，同时刺激两根神经纤维的左端。", "Press Play to stimulate both fibres at the left end.")
-      : tr(`到达电极 · 裸露的 ${elapsed(BARE)}，包着的 ${elapsed(WRAPPED)}（动画时间）。`,
-        `At the probe · bare ${elapsed(BARE)} · wrapped ${elapsed(WRAPPED)} (animation time).`);
+    const bare = tr(`裸露的 ${elapsed(BARE)}`, `bare ${elapsed(BARE)}`);
+    const wrap = tr(`包着的 ${elapsed(WRAPPED)}`, `wrapped ${elapsed(WRAPPED)}`);
+    const text = t < 0 ? tr("按播放，同时刺激两根神经纤维的左端；也可以只刺激一根，看清它怎么传。", "Press Play to stimulate both fibres at the left end, or stimulate one at a time to follow it.")
+      : tr(`到达电极 · ${lanes === "both" ? `${bare}，${wrap}` : lanes === "bare" ? bare : wrap}（动画时间）。`,
+        `At the probe · ${lanes === "both" ? `${bare} · ${wrap}` : lanes === "bare" ? bare : wrap} (animation time).`);
     if (text !== last) out.textContent = last = text;
   }
 
