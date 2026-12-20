@@ -2,7 +2,7 @@
 // is an estimate. A separate dotted stem leads into the imagined future.
 import { tr } from "../i18n";
 import { bloom, brushRandom, dot, fill, grain, hatch, line, plate, type Pen } from "./illustration";
-import { animate, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, slider, stage, wash } from "./lib";
+import { animate, button, C, easeInOut, label, mix, NARROW, playButton, readout, reducedMotion, row, slider, stage, wash } from "./lib";
 
 const green = mix(C.ok, C.ink, 0.36);
 const amber = mix(C.energy, C.ink, 0.39);
@@ -93,9 +93,11 @@ export function mount(el: HTMLElement): void {
         const len = i % 10 === 0 ? 9 : i % 5 === 0 ? 6 : 3;
         c.fillRect(x - 0.5, y - len, 1, len + (i % 10 ? 0 : 4));
       }
-      label(c, tr("40 亿年前", "4 billion years ago"), X(-4) - 4, y + 19, { weight: 600 });
+      // Short English end labels on phones, so they don't run into "Today".
+      const short = w < NARROW;
+      label(c, tr("40 亿年前", short ? "4 bn yrs ago" : "4 billion years ago"), X(-4) - 4, y + 19, { weight: 600 });
       label(c, tr("今天", "Today"), X(0), y + 19, centre);
-      label(c, tr("40 亿年后", "In 4 billion years"), X(4) + 4, y + 19, { align: "right", weight: 600 });
+      label(c, tr("40 亿年后", short ? "In 4 bn yrs" : "In 4 billion years"), X(4) + 4, y + 19, { align: "right", weight: 600 });
       // A double thread recalls the course strand. The future branch has
       // no dated destination. Its whole route is marked as imagination.
       const stem = h * 0.735;
@@ -213,7 +215,8 @@ export function mount(el: HTMLElement): void {
       return;
     }
     const next = stops.find(year => year > time) ?? 4;
-    time = Math.min(next, time + dt * 0.5);
+    // The long past goes by quickly; the future, where the stops are, more slowly.
+    time = Math.min(next, time + dt * (time < -0.5 ? 1.2 : 0.5));
     if (time === 4) play.set(false);
     else if (time === next) hold = 1.7;
     if (!still || Math.round(time * 10) !== last) draw();

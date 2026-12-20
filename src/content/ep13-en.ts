@@ -23,9 +23,9 @@ ${bet(
     { label: "About two years", reply: "Vaccines used to take ten years or more. This time, though…" },
   ],
   `<p>About two days. On 13 January, a team at the US National Institutes of Health and Moderna settled the vaccine's sequence. Sixty-three days later, the first volunteer got the first shot.</p>
-<p>How could it be so fast? Because this vaccine is just <strong>a piece of text</strong>. Nobody had to grow virus in eggs or make protein in a factory: write down the recipe for one of the virus's proteins, and your own cells do the rest.</p>`,
+<p>How could it be so fast? Because this vaccine is just <strong>a piece of text</strong>. Nobody had to grow virus in eggs or make protein in a factory: write down the recipe for one of the virus's proteins, and your own cells do the rest.</p>
+<p>Behind those two days lay years of work on other coronaviruses. So when the thirty thousand letters arrived, scientists knew to look for the part that spells out the spikes the virus uses to get into a cell.</p>`,
 )}
-<p>Behind those two days lay years of work on other coronaviruses. So when the thirty thousand letters arrived, scientists knew to look for the part that spells out the spikes the virus uses to get into a cell.</p>
 <p>Everything this took, you have met in the last twelve episodes: a copy that gets read and then thrown away, an oily skin that builds itself, a protein whose shape is everything, and an evolution machine running in your lymph nodes.</p>
 <p>This is the last episode. No new rules this time: we take the ones you already have and use them to read a few things you've seen in the news. You'll find they are no more mysterious than a bacterium dividing in a soup.</p>`,
   },
@@ -34,7 +34,7 @@ ${bet(
     {
       title: "A message that expires",
       html: `
-<p>Back to episode 4. When your cell makes a protein, it doesn't work from the DNA directly. It first makes a working copy, called mRNA; a ribosome reads the copy word by word and assembles the protein. The copy is soon broken down, while the original stays locked in the nucleus.</p>
+<p>Back to episode 4. When your cell makes a protein, it doesn't work from the DNA directly. It first makes a working copy, called mRNA; a ribosome reads the copy word by word and assembles the protein. The original stays locked in the nucleus.</p>
 <p>An mRNA vaccine slips a few of these copies into cells. They carry the recipe for just one thing: the spike protein on the surface of the coronavirus.</p>
 ${bet(
   "lifetime",
@@ -84,12 +84,13 @@ ${bet(
   `<p>It turns back on a gene that switched off after birth. Before birth a baby relies mostly on fetal haemoglobin. Soon after birth, developing red blood cells make more of a protein that acts like the blocker in episode 6. It shuts down the fetal haemoglobin gene. The adult kind takes over. In this patient, that’s sickle haemoglobin, which can make red cells sickle when oxygen runs low.</p>
 <p>Doctors take the patient’s own blood stem cells out of the body, use CRISPR to disrupt a small stretch of DNA and return the cells. That stretch is a switch for the blocker. New red cells make less of the blocker as they develop, so fetal haemoglobin can help carry oxygen again.</p>
 ${sim("fetal-haemoglobin", "Cutting the switch on the left lets the fetal gene on the right come back on. The original wrong letter is still there (schematic).")}
-<p>That's episode 6's lesson: a genome is more like a circuit of switches than a list you can correct line by line.</p>`,
-)}
+<p>That's episode 6's lesson: a genome is more like a circuit of switches than a list you can correct line by line.</p>
 <p>Remember the stiff fibres that bent red blood cells out of shape in episode 5? With more fetal haemoglobin sharing the space, sickle haemoglobin is less concentrated, so its molecules are less likely to stick together into long fibres when oxygen runs low.</p>
 ${bridge(
   `<p>People often say DNA is life's source code and gene editing is fixing bugs. That's half right: it really is editing a written text. But it misleads in two places. First, most traits aren't set by one line of code: height is thousands of small effects added together (episode 8), and changing one line does almost nothing. Second, the same text is read through different switches in different cells (episode 6), so changing it often has knock-on effects everywhere. The treatment above succeeded by sidestepping both: it flipped a single switch, and only in the cells that make blood.</p>`,
 )}`,
+)}
+`,
     },
     {
       title: "Episode 1 in the hospital",

@@ -17,14 +17,14 @@ export function mount(el: HTMLElement): void {
     [tr("老了以后", "Old"), tr("沟变浅了", "Shallow valley"),
       tr("有一种看法是，细胞老去就像沟底渐渐淤了泥。能让沟重新变深，又把小球留在这条沟里吗？", "One idea is that ageing is like silt building up in the valley. Can you deepen the valley and keep the cell in it?")],
     [tr("一点", "A little"), tr("沟还是浅", "Still shallow"),
-      tr("拨得太少，淤泥还在，细胞的状态没什么变化。", "Too little. The silt stays put and the cell barely changes.")],
+      tr("拨得太少，只冲掉了一点淤泥，沟还是浅的，细胞的状态没什么变化。", "Too little. A bit of silt washes away, but the valley stays shallow and the cell barely changes.")],
     [tr("再多些", "More"), tr("沟又深了", "Deep again"),
       tr("这正是我们盼着的结果。细胞变年轻了，还是个神经细胞。", "That’s the hope. The cell regains its youthful state and stays a nerve cell.")],
     [tr("拨到底", "All the way"), tr("回到了岔口", "Back at the fork"),
       tr("拨过头了。它忘了自己是神经细胞，也干不了原来的活了。小鼠体内其他组织里，一些还在分裂的细胞被拨回这么远后，长成了肿瘤。", "Too far. The cell forgets it was a nerve cell and can no longer do its job. In mice, some dividing cells in other tissues formed tumours when wound back this far.")],
   ];
   const options = states.map(([label], value) => ({ label, value }));
-  const age = segmented(controls, tr("同一个细胞", "Same cell"), options.slice(0, 2), 1, choose);
+  const age = segmented(controls, tr("同一个细胞", "Same cell"), options.slice(0, 2), 0, choose);
   const rewind = segmented(controls, tr("往回拨", "Rewind"), options.slice(2), -1, choose);
   const buttons = [...age.buttons, ...rewind.buttons];
   const gold = disc(C.energy);
@@ -33,8 +33,9 @@ export function mount(el: HTMLElement): void {
   const silt = mix(C.dead, C.energy, 0.27);
   const centre = { align: "center", weight: 600 } as const;
   let terrain: HTMLCanvasElement, sediment: HTMLCanvasElement;
-  let state = 1, progress = 1;
-  let level = 1, distance = 1, startLevel = 1, startDistance = 1;
+  // Start young, so "Old" visibly fills the valley with silt.
+  let state = 0, progress = 1;
+  let level = 0, distance = 1, startLevel = 0, startDistance = 1;
 
   function choose(next: number) {
     startLevel = level;
@@ -156,10 +157,11 @@ export function mount(el: HTMLElement): void {
 
   function draw() {
     const { ctx: c, w, h } = s;
-    const shallow = state === 1 || state === 2;
+    // "A little" clears some of the silt, not enough to deepen the valley.
+    const silted = state === 1 ? 1 : state === 2 ? 0.7 : 0;
     const back = state === 4;
     const moving = progress < 1;
-    level = startLevel + (Number(shallow) - startLevel) * easeInOut(progress);
+    level = startLevel + (silted - startLevel) * easeInOut(progress);
     distance = startDistance + (Number(!back) - startDistance) * easeInOut(progress);
     c.drawImage(terrain, 0, 0, w, h);
     c.lineCap = c.lineJoin = "round";
@@ -184,7 +186,7 @@ export function mount(el: HTMLElement): void {
     c.drawImage(gold, x + sway - 13, y - 20, 26, 26);
   }
   resize();
-  choose(1);
+  choose(0);
   animate(host, dt => {
     if (progress === 1) return;
     progress = Math.min(1, progress + dt / (state === 4 ? 1.05 : 0.8));

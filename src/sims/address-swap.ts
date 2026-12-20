@@ -15,6 +15,8 @@ const blue = C.membrane;
 const text = { size: 13, weight: 600, halo: false } as const;
 const middle = { ...text, align: "center" } as const;
 const height = 370;
+/** Where each of the three steps holds, as a fraction of the whole animation. */
+const STOPS = [0.1, 0.74, 1];
 
 export function mount(el: HTMLElement) {
   const f = molecularFigure(el, height, tr(
@@ -30,16 +32,13 @@ export function mount(el: HTMLElement) {
   ]);
   const sheet = recipe(pen);
   const still = reducedMotion();
-  let child = 0, time = still ? 1 : 0;
+  // One press per step; changing child keeps the step and its held view.
+  let child = 0, stage = 0, time = STOPS[0];
   const ctl = row(host);
+  const next = button(ctl, "", () => go(stage === STOPS.length - 1 ? 0 : stage + 1), "btn-primary");
   const choices = segmented(ctl, tr("孩子", "Child"), examples.map((_, i) => ({
     label: String(i + 1), value: i,
   })), 0, select);
-  const replay = button(ctl, "", () => {
-    if (!still) return select(child);
-    time = time === 1 ? 0.73 : 1;
-    f.redraw();
-  });
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
   const messages = [
@@ -52,7 +51,13 @@ export function mount(el: HTMLElement) {
   function select(i: number) {
     child = i;
     choices.buttons.forEach((b, n) => b.setAttribute("aria-pressed", String(n === child)));
-    time = still ? 1 : 0;
+    time = STOPS[stage];
+    f.redraw();
+  }
+  function go(n: number) {
+    stage = n;
+    time = n === 0 || still ? STOPS[n] : Math.min(time, STOPS[n]);
+    next.textContent = n === STOPS.length - 1 ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
     f.redraw();
   }
 
@@ -61,11 +66,9 @@ export function mount(el: HTMLElement) {
     const arrive = ease((time - 0.13) / 0.36);
     const pair = ease((time - 0.49) / 0.21);
     const change = ease((time - 0.77) / 0.15);
-    const step = time < 0.42 ? 0 : time < 0.84 ? 1 : 2;
+    const step = stage;
     if (step !== previous) {
       out.textContent = messages[step];
-      replay.textContent = !still ? tr("再看一次", "Replay")
-        : step === 2 ? tr("看改之前", "Before") : tr("看改之后", "After");
       previous = step;
     }
     ctx.lineCap = ctx.lineJoin = "round";
@@ -123,9 +126,10 @@ export function mount(el: HTMLElement) {
       : tr("要改的字母 · A", "The letter to change · A"), 170, 351, { ...middle, size: 15 });
   });
   select(0);
+  go(0);
   animate(host, dt => {
-    if (time === 1) return;
-    time = Math.min(1, time + dt / 4.8);
+    if (time >= STOPS[stage]) return;
+    time = Math.min(STOPS[stage], time + dt / 3.2);
     f.redraw();
   });
 }

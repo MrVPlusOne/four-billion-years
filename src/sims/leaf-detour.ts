@@ -45,7 +45,7 @@ export function mount(el: HTMLElement) {
     t = position;
     short = alternative;
     f.redraw();
-  });
+  }, true);
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
   f.drawWith(() => {
