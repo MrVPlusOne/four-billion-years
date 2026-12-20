@@ -14,11 +14,11 @@ export const ep2En: Episode = {
   opening: {
     title: "Specks from pollen",
     html: `
-<p>In the summer of 1827, the Scottish botanist Robert Brown was looking through his microscope at pollen soaking in water. He noticed that some tiny particles released from the pollen were jiggling about in the water and never stopped. The water wasn't flowing, and it wasn't evaporating.</p>
+<p>Who could wall off little rooms in last episode’s soup before there were any cells? Start with a drop of water.</p>
+<p>Soak some pollen in the drop and look through a microscope. Pick out one tiny speck that’s come loose from the pollen.</p>
 ${sim("brownian", "A two-dimensional model. The water molecules are drawn much too large and there are far too few of them.")}
-<p>Press "If you could see the water molecules" above.</p>
-<p>At first Brown thought he was seeing some kind of life force; after all, the particles came from a living plant. So he did something very scientific: he tried other things. Dried specimens many years old, crushed rock, even a chip of stone from the Egyptian Sphinx. Whenever the particles were small enough, he found the same restless jiggling. It had nothing to do with life.</p>
-<p>So what was it? The mystery hung around for nearly eighty years. In 1905, a 26-year-old Albert Einstein gave the answer: the particles are being battered from all sides by invisible water molecules. If, at some instant, a few more hit from the left, the particle jumps to the right. A few years later the French physicist Jean Perrin measured the jiggling carefully, used Einstein's formula to work out the size of molecules, and won over the last people who still doubted that atoms existed.</p>
+<p>Tap “If you could see the water molecules”.</p>
+<p>Now think of the water inside you.</p>
 ${bet(
   "hits",
   `About how many times a second does a ${PROTEIN()} molecule in one of your cells get hit by water molecules?`,
@@ -27,11 +27,18 @@ ${bet(
     { label: "About a million", reply: "A million sounds like it must be the limit. But every water molecule is jostling non-stop, and thousands of them touch the protein…" },
     { label: "About a trillion", reply: "You called it, and you weren't afraid to guess big." },
   ],
-  `<p>Somewhere between a hundred billion and a trillion times.</p>`,
+  `<p>A trillion comes closest, and even that can be low. Take a protein found in egg white. Just counting visits by water molecules to its surface can give you tens of trillions a second.</p>
+<p>Why doesn’t the protein go flying? While water molecules push from the left, others push from the right. Most of the pushes from all sides cancel out. A little extra shove here or there is enough to send the protein jiggling and spinning.</p>`,
 )}
-<p>This is the most important change of picture in this episode. Textbooks often draw a cell like a quiet factory: tidy workshops, with parts moving along conveyor belts. A real cell is nothing like that. It is packed with molecules: about a quarter to a third of the space is taken up by big molecules like ${PROTEIN()}s, and every one of them is being knocked about, shaking, spinning and jumping like mad. At this scale there is almost no momentum: if a swimming bacterium stops paddling, it comes to a halt before it has coasted even the width of an atom. Shrink the swimmer but keep its speed the same. Its mass falls much faster than the drag on it, so the water can stop it almost at once.</p>
-<p>So almost everything in a cell happens in two steps: random collisions bring molecules together, and once they meet, either they fit or they don't.</p>
-<p>This episode is about the rules of this boiling soup. You'll see that the same random battering is the cell's best delivery service and also sets an upper limit on the size of living things. And it can build a skin all by itself, with no design at all: exactly what the soup at the end of the last episode was missing.</p>`,
+${story(
+  "A chip off the Sphinx",
+  `<p>In the summer of 1827 the Scottish botanist Robert Brown wondered if the jiggling was a sign of life. The pollen did come from a living plant. So he tried specimens that had been dry for years, then powdered rock, even a chip of stone from the Sphinx in Egypt. Make the specks small enough and they all jiggled. Life had nothing to do with it.</p>
+<p>Nearly eighty years later, in 1905, a 26-year-old Albert Einstein worked out how far a speck would typically stray from its starting point in a given time if invisible water molecules were pushing it around. A few years later the French physicist Jean Perrin measured that distance under a microscope and used Einstein’s formula backwards to work out how small molecules were. Even sceptics began to believe in atoms.</p>`,
+)}
+<p>Textbooks often draw a cell as a quiet factory, with tidy workshops and parts gliding along conveyor belts. In a real cell, big molecules like ${PROTEIN()}s take up about a quarter to a third of the space, and every one of them is shaking, spinning and jumping.</p>
+<p>At this scale, almost nothing coasts. A swimming bacterium that stops paddling comes to a halt in less than the width of an atom. Shrink the swimmer but keep its speed the same. Its mass falls much faster than the drag on it, so the water can stop it almost at once.</p>
+<p>Almost everything in a cell happens in two steps. Random collisions bring molecules together, and once they meet, either they fit or they don’t.</p>
+<p>Some of your nerve cells stretch a metre, all the way from your spinal cord to your toes. Can random collisions deliver a protein made at one end to the other?</p>`,
   },
 
   acts: [
@@ -164,7 +171,8 @@ ${sim("turbine", "Looking down on the rotor, with the two channels drawn out to 
 
   keep: "A cell is a soup boiling with random collisions: they deliver things within a millimetre and no further, and they make a skin build itself; and once there is a skin, cooperation can beat free riding.",
   caveats: [
-    { kind: "estimate", text: "A protein being hit by water molecules a hundred billion to a trillion times a second, a quarter to a third of a cell's volume being taken up by big molecules, and a bacterium coasting only about a tenth of an atom's width after it stops paddling: all order-of-magnitude estimates." },
+    { kind: "estimate", text: "In liquid water there’s no sharp boundary between hits. We count one arrival at the protein surface, however many times the visitor nudges it before leaving. Two simulation studies give a sense of scale for hen egg-white lysozyme. About 600 water molecules cover it in a single layer. A surface visit lasts about 20 to 24 picoseconds on average (a picosecond is a trillionth of a second). Dividing 600 by that time gives roughly 3×10¹³ arrivals per second. The protein’s size, its surroundings and where we draw the boundary all matter." },
+    { kind: "estimate", text: "A quarter to a third of a cell’s volume taken up by big molecules and a bacterium coasting about a tenth of an atom’s width after it stops paddling are both rough estimates." },
     { kind: "estimate", text: "Diffusion times use t ≈ L²/6D, with D = 2×10⁻⁹ m²/s for oxygen in water and 10⁻¹¹ m²/s for a protein in a cell. Real tissue also has consumption and flow, so only the order of magnitude counts." },
     { kind: "estimate", text: "Oxygen reaching about 0.1 to 0.2 mm into tissue, cells lying within about 0.2 mm of a capillary, and tumour spheroids developing a dead core at about half a millimetre across: these vary a lot with the tissue and how fast it uses oxygen." },
     { kind: "simplified", text: "\"Holding hands\" is a simplification of the hydrophobic effect: for small molecules it is mostly about the water's freedom (entropy); for large blobs of oil, energy matters too." },
@@ -178,6 +186,8 @@ ${sim("turbine", "Looking down on the rotor, with the two channels drawn out to 
     "Brown R (1828). A brief account of microscopical observations made in the months of June, July and August 1827, on the particles contained in the pollen of plants. <i>Philosophical Magazine</i> 4:161–173. (The pollen particles, and the stone from the Sphinx)",
     "Einstein A (1905). Über die von der molekularkinetischen Theorie der Wärme geforderte Bewegung von in ruhenden Flüssigkeiten suspendierten Teilchen. <i>Annalen der Physik</i> 17:549–560.",
     "Perrin J (1909). Mouvement brownien et réalité moléculaire. <i>Annales de Chimie et de Physique</i> 18:5–114.",
+    "Oleinikova A, Smolin N, Brovchenko I (2007). Influence of water clustering on the dynamics of hydration water at the surface of a lysozyme. <i>Biophysical Journal</i> 93:2986–3000. <a href=\"https://doi.org/10.1529/biophysj.107.108753\">doi:10.1529/biophysj.107.108753</a> (Number of water molecules in a single layer on lysozyme)",
+    "Sterpone F, Ceccarelli M, Marchi M (2001). Dynamics of hydration in hen egg white lysozyme. <i>Journal of Molecular Biology</i> 311:409–419. <a href=\"https://doi.org/10.1006/jmbi.2001.4860\">doi:10.1006/jmbi.2001.4860</a> (How long water molecules stay at the surface of lysozyme)",
     "Purcell EM (1977). Life at low Reynolds number. <i>American Journal of Physics</i> 45:3–11. (Why a bacterium can't coast)",
     "Milo R, Phillips R (2015). <i>Cell Biology by the Numbers</i>. Garland Science. Online edition and the BioNumbers database: <a href=\"https://book.bionumbers.org\">book.bionumbers.org</a> (Diffusion times, molecular crowding, ATP turnover)",
     "Sleigh JN, Rossor AM, Fellows AD, Tosolini AP, Schiavo G (2019). Axonal transport and neurological disease. <i>Nature Reviews Neurology</i> 15:691–703. (The tracks inside nerve cells)",
