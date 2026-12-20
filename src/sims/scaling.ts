@@ -28,7 +28,7 @@ const LANDMARKS: [number, string, string][] = [
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const beatsShown = betAnswered("beats");
+  const beatsShown = betAnswered("beats", () => draw());
   const s = stage(host, 0.56, 410, () => draw(), 1.12);
   const ctl = row(host);
   const play = playButton(ctl, true);
