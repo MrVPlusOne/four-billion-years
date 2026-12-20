@@ -65,14 +65,14 @@ export function mount(el: HTMLElement): void {
     },
     {
       title: tr("单独摇铃", "The bell alone"),
-      text: tr("铃声神经元放电，末梢放出信号分子，扣在两种门上。第一种门一扣就开，放进一点正电荷，可只有 0.20，没过门槛，右边不放电。第二种门也扣上了，但电压没升起来，镁离子还堵在门里，钙进不来。铃声这条连接不变。",
-        "The bell neuron fires and its ending releases signal molecules, which latch onto both kinds of door. The first kind opens at once and lets in a little positive charge, but 0.20 is below the threshold, so the right-hand neuron stays quiet. The second kind has its signal too, but the voltage hasn't risen, so magnesium still plugs it and no calcium gets in. The bell connection stays the same."),
+      text: tr("铃声神经元放电，末梢放出信号分子，扣在两种门上。第一种门一扣就开，放进一点正电荷，可只有 0.20，没过门槛，右边不放电。第二种门也扣上了，可电压只升了一点，不够把镁离子顶出去，钙进不来。铃声这条连接不变。",
+        "The bell neuron fires and its ending releases signal molecules, which latch onto both kinds of door. The first kind opens at once and lets in a little positive charge, but 0.20 is below the threshold, so the right-hand neuron stays quiet. The second kind has its signal too, but the voltage rises only a little, not enough to push the magnesium out, so no calcium gets in. The bell connection stays the same."),
       events: [ring],
     },
     {
       title: tr("单独给食物", "Food alone"),
-      text: tr("食物这条送来 1.20，过了门槛，右边放电，电压升高，把第二种门里的镁离子顶了出去。可这回铃声神经元没放电，门上没有信号分子，第二种门还是关着，钙照样进不来，铃声这条不变。食物这条按同样的规则本来也会变强，但它天生已经到顶，再也加不上去。",
-        "The food connection delivers 1.20, past the threshold: the right-hand neuron fires, and its rising voltage pushes the magnesium out of the second kind of door. But the bell neuron was silent, so no signal molecule sits on that door, it stays shut, and still no calcium gets in. The bell connection stays the same. By the same rule the food connection would grow, but it was born at its ceiling and can't get any stronger."),
+      text: tr("食物这条送来 1.20，过了门槛，右边整个细胞放电，电压升高，连铃声突触这里第二种门里的镁离子也被顶了出去。可这回铃声神经元没放电，门上没有信号分子，第二种门还是关着，钙照样进不来，铃声这条不变。食物这条按同样的规则本来也会变强，但它天生已经到顶，再也加不上去。",
+        "The food connection delivers 1.20, past the threshold: the whole right-hand neuron fires, and its rising voltage pushes the magnesium out of the second kind of door even here, at the bell synapse. But the bell neuron was silent, so no signal molecule sits on that door, it stays shut, and still no calcium gets in. The bell connection stays the same. By the same rule the food connection would grow, but it was born at its ceiling and can't get any stronger."),
       events: [feed],
     },
     {

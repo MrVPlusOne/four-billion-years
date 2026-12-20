@@ -24,12 +24,12 @@ ${bet(
     { label: "Yes, but vague ones that grab anything similar", reply: "A net that catches anything similar sounds good enough. But the rabbits did something much finer…" },
     { label: "Yes, and they tell apart near-identical twins", reply: "You called it." },
   ],
-  `<p>Yes, and they were remarkably picky. Take a ring of carbon atoms and hang the same acid group on it in three places: next door, one along, or directly opposite. Those are three different molecules. Antibodies raised against the "opposite" version grabbed it firmly and all but ignored the "next door" one.</p>
+  `<p>Yes, and they were remarkably picky. Take a ring of carbon atoms joined to the protein at one point, and hang the same acid group on it in three places relative to that point: next door, one along, or directly opposite. Those are three different molecules. Antibodies raised against the "opposite" version grabbed it firmly and all but ignored the "next door" one.</p>
 <p>Landsteiner later collected the results in a book, <i>The Specificity of Serological Reactions</i>. It left biology with a puzzle.</p>`,
 )}
 <p>Antibodies are proteins, and as episode 4 showed, the shape of every protein is written in DNA. But a rabbit's DNA was handed down by its ancestors, written long before these molecules were invented. <strong>How can a genome keep a key ready for a lock that doesn't exist yet?</strong></p>
 <p>In 1940 Linus Pauling, the most famous chemist of his day, offered a natural answer: an antibody is a floppy chain that, on meeting an intruder, folds itself around it, the way clay takes the shape of a mould. This was called the instructive theory. It is easy to picture, and it is wrong.</p>
-<p>The other answer comes straight out of episode 1: the body has already made an enormous, random variety of antibodies, and an intruder simply <em>picks out</em> the ones that happen to fit.</p>
+<p>Antibodies are made by white blood cells called B cells, which wear the antibodies they make on their surface. The other answer comes straight out of episode 1: the body has already made an enormous, random variety of antibodies, and an intruder simply <em>picks out</em> the ones that happen to fit.</p>
 ${bet(
   "repertoire",
   "Roughly how many different antibodies are worn by the B cells flowing through your blood right now?",
@@ -42,7 +42,7 @@ ${bet(
 )}
 <p>Yet the gene pieces your DNA uses to build antibodies number only a hundred and something.</p>
 <p>How do a hundred-odd pieces make hundreds of millions of antibodies? And how does anything they make happen to fit a brand-new molecule?</p>
-<p>This episode is about the two learning machines inside you. The first is the immune system, which reruns the evolution of episode 1 inside your body, in a matter of weeks. The second is the nervous system, which sends its messages on the membrane batteries of episode 3: the fastest nerves carry a signal a metre in about ten milliseconds. Both machines do the same job: they learn, <em>within one lifetime</em>, things the genome could never have written down in advance.</p>`,
+<p>This episode is about the two learning machines inside you. The first is the immune system, which reruns the evolution of episode 1 inside your body, in a matter of weeks. The second is the nervous system, which sends its messages on the membrane batteries of episode 3, fast enough to pull your hand back in the blink of an eye. Both machines do the same job: they learn, <em>within one lifetime</em>, things the genome could never have written down in advance.</p>`,
   },
 
   acts: [
@@ -54,11 +54,11 @@ ${bet(
 <p>One question is left: how are all these different antibodies built from a hundred-odd pieces?</p>
 ${story(
   "Cutting DNA and splicing it back",
-  `<p>In 1976, in Basel, the Japanese molecular biologist Susumu Tonegawa and his colleague Nobumichi Hozumi made a blunt comparison. They took DNA from mouse embryos, and DNA from a tumour whose cells churn out one antibody, cut both with the same molecular scissors, and looked at which fragments the two parts of the antibody gene ended up on. In the embryo's DNA the two parts were far apart, on different fragments. In the antibody-making cells they sat side by side.</p>
+  `<p>In 1976, in Basel, the Japanese molecular biologist Susumu Tonegawa and his colleague Nobumichi Hozumi made a blunt comparison. They took DNA from mouse embryos, and DNA from a tumour whose cells churn out one antibody, cut both with the same molecular scissors, and looked at which fragments the two parts of the antibody gene ended up on. In the embryo's DNA the two parts were far apart, on different fragments. In the antibody-making cells they lay on the same fragment, much closer together.</p>
 <p>In other words, as a B cell grows up it really does cut its own DNA, throw away the piece in the middle and splice the ends together. This broke the received wisdom that every cell in the body carries the same DNA. In 1987 Tonegawa received the Nobel Prize, alone.</p>`,
 )}
 <p>Here is how it works, as we now know. First, the shape of an antibody: four protein chains put together in a Y. Two identical long chains, the heavy chains, run from the foot of the Y right up to the tips of both arms. Two identical short chains, the light chains, each lie along the outside of one arm. The tip of each arm, the part that does the grabbing, is formed by the front ends of one heavy chain and one light chain together.</p>
-<p>The front end of the heavy chain is assembled from three pieces called V, D and J, each picked from its own library: one V out of about 40, one D out of 23, one J out of 6. Once they are picked, the DNA between them is cut out and the three are joined, followed by a "base" that is the same in every B cell and makes up the lower half of the Y. The light chain is built the same way from two pieces (a V and a J).</p>
+<p>The front end of the heavy chain is assembled from three pieces called V, D and J, each picked from its own library: one V out of about 40, one D out of 23, one J out of 6. Once they are picked, the DNA between them is cut out and the three are joined, followed by a "base" that is much the same in every B cell and makes up the lower half of the Y. The light chain is built the same way from two pieces (a V and a J).</p>
 <p>Picking pieces alone gives 40 × 23 × 6, about 5,500 heavy chains, and some 300 light chains; paired up, about 1.8 million combinations. The real variety comes at the joints. As the ends are joined, a few letters are nibbled off either side at random and a few more are added at random, with no rule at all. And these joints fall exactly at the very tips of the antibody's arms, the part that does the grabbing. Think back to the rabbits. The tip grips a little molecule at several points at once, and moving the acid group can put one of them out of reach.</p>
 ${bet(
   "frame",
@@ -78,11 +78,11 @@ ${sim("vdj", "Two joins built slowly, one that slips and one that stays in step,
     {
       title: "Week 2 and week 8",
       html: `
-<p>The first B cells to be chosen usually wear antibodies that only just manage to hold on. But in the weeks after an infection or a vaccine, the antibodies in the blood grip tighter and tighter.</p>
+<p>The first B cells to be chosen usually wear antibodies that only just manage to hold on. What happens to the antibodies in the blood over the weeks after an infection or a vaccine?</p>
 <p>Anything an antibody can grab is called an antigen: a piece of protein on the surface of a virus or a bacterium, say, or one of the little molecules from the opening, hung on a protein and injected into the rabbits.</p>
 ${bet(
   "affinity",
-  `In 1964 two American scientists injected rabbits with the same antigen and measured how tightly their antibodies gripped at week 2 and at week 8. How much tighter were the later ones?`,
+  `In 1964 two American scientists injected rabbits with the same antigen and measured how tightly their antibodies gripped at week 2 and at week 8. How did the week-8 antibodies compare with the week-2 ones?`,
   [
     { label: "About the same: antibodies are fixed once made", reply: "If the chosen ones are simply the chosen ones, that would make sense. But…" },
     { label: "Two or three times tighter", reply: "Sounds reasonable: the same cells, a few more weeks of practice, a little better. But it isn't the same cells practising; new ones take over round after round…" },
@@ -99,8 +99,8 @@ ${bet(
 <p>The winners go back to divide, mutate and compete again, round after round. A B cell with a tighter grip can usually bring back more fragments to show a T cell, so it’s more likely to get the go-ahead. The winners’ descendants then supply a growing share of the antibodies in the blood.</p>
 ${sim("germinal", "B cells carry their founder’s colour and rings mark mutations. Each half-day round, cells divide and compete for 50 places, with dots beneath the lock and key showing where the best tip fits the invader (schematic).")}
 <p>Press play and watch a few rounds. Little by little, key and lock close up and the curve climbs. Sometimes one colour suddenly fills the whole circle: one of its descendants happened to grip especially well and crowded the others out within a few rounds. In 2016 a team gave mouse B cells random colours, a dozen or so, and saw the same thing in real germinal centres: some were taken over by a single colour within weeks, others stayed multicoloured.</p>
-<p>Now try the mutation rate. Episode 1 gave two rules: without copying mistakes, selection has nothing to work with; with too many, a good version is lost as soon as it is copied. The germinal centre walks between the two. The tip of the antibody gene is some three hundred letters long, and it picks up a new mistake every two or three divisions, much like the RNA viruses of episode 1 living on the edge of the error threshold. Set the rate to "off", then "too high", and watch each.</p>
-<p>So when a lymph node swells a little in the days after a vaccine, it is because evolution is running inside it: <strong>episode 1's three ingredients, copying, mistakes and limited room, make a new key inside your body in a few weeks.</strong></p>`,
+<p>Now try the mutation rate. Episode 1 gave two rules: without copying mistakes, selection has nothing to work with; with too many, a good version is lost as soon as it is copied. The germinal centre walks between the two. The tip of the antibody gene is some three hundred letters long, and it picks up a new mistake every two or three divisions, a mistake rate on the same scale as the RNA viruses of episode 1. Set the rate to "off", then "too high", and watch each.</p>
+<p>So when a lymph node swells a little after a vaccine, it is partly because evolution is running inside it: <strong>episode 1's three ingredients, copying, mistakes and limited room, make a new key inside your body in a few weeks.</strong></p>`,
     },
     {
       title: "Recognising yourself",
@@ -132,7 +132,7 @@ ${bet(
       title: "Signals that run on batteries",
       html: `
 <p>We can now say where the immune system keeps its memory. The intruder is gone, but the family of B cells that recognised it still has living descendants, holding the key that fits. In the germinal-centre figure, that's the colour still in the circle when the contest ends.</p>
-<p>Where does the nervous system keep its memory? Ring a bell instead. At first a dog pays it little attention. Ring it every time before you feed the dog, and soon the sound alone makes it salivate. The bell hasn't changed; the dog has. What has the bell left behind inside it?</p>
+<p>Where does the nervous system keep its memory? Leave viruses aside and ring a bell. At first a dog pays it little attention. Ring it every time before you feed the dog, and soon the sound alone makes it salivate. The bell hasn't changed; the dog has. What has the bell left behind inside it?</p>
 <p>To answer that, first follow the sound into the brain. The contest in a lymph node can take weeks; a message from ear to brain takes a fraction of a second. Yet in episode 2 we found that by diffusion a molecule takes years to cover a metre. How do nerves carry messages so fast?</p>
 ${bet(
   "helmholtz",
@@ -145,14 +145,14 @@ ${bet(
   `<p>About 27 metres a second, around 100 kilometres an hour. Helmholtz stimulated a frog's nerve at two points, one near the muscle and one farther away, found that the muscle twitched a tiny bit later from the farther point, and divided the distance by the delay. Before this, his teacher Johannes Müller, the most famous physiologist of the day, had written that the speed would probably never be measured.</p>
 <p>It's a slightly alarming result: your thoughts and movements travel through your body at the speed of traffic. But that is more than a billion times faster than diffusion, and it covers a metre in a few tens of milliseconds.</p>`,
 )}
-<p>How does it work? Not like a wire, with a current flowing all the way along the nerve. A nerve fibre is a row of charged batteries. As in episode 3, pumps in the membrane work without a break, only this time they move sodium and potassium instead of protons: sodium ions are pumped out, potassium ions in. Both carry positive charge. But in a resting nerve the open channels let potassium through much more readily than sodium, so some of the potassium crowded inside leaks out, taking positive charge with it. That sets up a difference across the membrane, the inside sitting about 70 millivolts below the outside.</p>
+<p>How does it work? Not like a wire, with a current flowing all the way along the nerve. A nerve is really a bundle of long, thin fibres, each one an outgrowth of a single nerve cell, and each fibre is more like a row of charged batteries. As in episode 3, pumps in the membrane work without a break, only this time they move sodium and potassium instead of protons: sodium ions are pumped out, potassium ions in. Both carry positive charge. But in a resting nerve the open channels let potassium through much more readily than sodium, so some of the potassium crowded inside leaks out, taking positive charge with it. That sets up a difference across the membrane, the inside sitting about 70 millivolts below the outside.</p>
 <p>When a signal comes, the membrane opens its doors one small patch after another. The figure below takes this apart step by step. The top half is a short stretch of membrane seen side on: outside above, the inside of the fibre below, and in each patch one sodium ${CHANNEL("channel")} and one potassium channel. The bottom half shows the voltage inside the fibre at every point, lined up with the patches above. Press “Next step” to go through it.</p>
 ${sim("impulse", "A schematic, not to scale. A real pulse lasts a millisecond or two at each patch, slowed down here more than a thousand times, and real ions are far more numerous.")}
 <p><strong>The ions only cross the membrane, a few nanometres; what runs along the nerve is the opening of doors.</strong></p>
 ${story(
   "The squid's giant nerve",
   `<p>From 1939, Alan Hodgkin and Andrew Huxley in Britain studied nerves using squid. A squid has a nerve that fires its jet-propelled escape, half a millimetre to a millimetre thick, wide enough to slide a fine silver wire inside as an electrode. The war interrupted them; afterwards they took up the measurements again, split a nerve impulse into two currents, one of sodium and one of potassium, and wrote down a set of equations.</p>
-<p>Could the equations produce, on their own, a signal that travels? There were no usable computers yet, so Huxley worked it through step by step on a hand-cranked calculator. It took him about three weeks. The shape and speed of the wave he computed came out close to those of a real squid nerve. In 1963 the two shared a Nobel Prize.</p>`,
+<p>Could the equations produce, on their own, a signal that travels? There were no usable computers yet, so Huxley worked it through step by step on a hand-cranked calculator. It took him about three weeks. The shape and speed of the wave he computed came out close to those of a real squid nerve. In 1963 the two shared the Nobel Prize with John Eccles.</p>`,
 )}
 <p>The squid's trick is size: the thicker a nerve fibre, the faster the signal. A wider fibre puts up less resistance to the local current, so the voltage rises faster in the stretch ahead. But your nerves are packed with thousands of fibres; they can't all be that thick.</p>
 ${bet(
@@ -160,7 +160,7 @@ ${bet(
   "In the squid's nerve, about half a millimetre thick, the signal travels at about 25 metres a second. Your fastest nerve fibres are about one twenty-fifth as thick. How fast do they go?",
   [
     { label: "Much slower, a metre or two a second", reply: "If thicker is faster, that's what you'd expect. But…" },
-    { label: "About the same as the squid", reply: "Keeping up with the squid at a twentieth of the thickness would already need a trick. In fact the trick does more than that…" },
+    { label: "About the same as the squid", reply: "Keeping up with the squid at a twenty-fifth of the thickness would already need a trick. In fact the trick does more than that…" },
     { label: "Several times faster than the squid", reply: "You called it." },
   ],
   `<p>The fastest reach about a hundred metres a second. The secret is insulation. Other cells wrap their own membrane round and round the fibre, dozens of layers, forming myelin, with a small gap left about every millimetre. Ions can only cross at the gaps, so the signal jumps from one gap to the next.</p>
@@ -186,14 +186,14 @@ ${bet(
   `<p>Short by hundreds of thousands of times. A rough sum: a hundred trillion synapses, each needing to say which of 86 billion neurons it connects to. Written in DNA's four letters, that takes about 18 letters per synapse, close to two million billion letters in all, six hundred thousand times the whole genome. And that's before saying how strong each connection is.</p>`,
 )}
 <p>So the genome doesn't write a wiring diagram. It writes rules: what kinds of cell to make, roughly where they should grow, and then let experience adjust the rest. In 1949 the Canadian psychologist Donald Hebb guessed at one such rule: if cell A repeatedly helps make cell B fire, the connection from A to B gets stronger. It was later turned into a slogan: cells that fire together wire together.</p>
-<p>In 1973 Tim Bliss and Terje Lømo found it in the hippocampus of rabbits, a part of the brain involved in memory. A burst of rapid stimulation made the synapses on one pathway fire together, and afterwards that pathway passed on stronger signals, for hours. In later experiments the strengthening lasted days, even weeks.</p>
+<p>In 1973 Tim Bliss and Terje Lømo found something very like it in the hippocampus of rabbits, a part of the brain involved in memory. A burst of rapid stimulation made the fibres of one pathway fire together and drove the receiving cells to fire too, and afterwards that pathway passed on stronger signals, for hours. In later experiments the strengthening lasted days, even weeks.</p>
 <p>How does a synapse get stronger? At many synapses in the hippocampus it comes down to two kinds of door in the membrane of the receiving cell. Both are receptors (the signal-catching proteins of episode 9):</p>
 <ul>
 <li><strong>The first kind</strong> opens as soon as a signal molecule from the sending cell latches on, and lets positive ions in, nudging the receiving cell towards firing.</li>
 <li><strong>The second kind</strong> is normally plugged by a magnesium ion. It lets anything through only when two things happen at once: a signal molecule sits on it, <em>and</em> the receiving cell's voltage is high enough (because it is firing, say) to push the magnesium out. Then calcium pours in.</li>
 <li><strong>Once the calcium is in,</strong> it gets the synapse to install more doors of the first kind. Next time the same amount of signal arrives, more doors open and the receiving cell is easier to fire.</li>
 </ul>
-<p>So a synapse strengthens only when two things coincide: its own side is sending a signal, <em>and</em> the receiving cell is firing. That is Hebb's rule. Below, a bell and some food show, step by step, how it teaches a dog to salivate at a bell.</p>
+<p>So a synapse strengthens only when two things coincide: the sending side is delivering a signal, <em>and</em> the receiving cell is firing. That is Hebb's rule. Below, a bell and some food show, step by step, how it teaches a dog to salivate at a bell.</p>
 ${sim("hebb", "A schematic: the connection strengths, the threshold and the size of each increase are numbers chosen to make the steps easy to see.")}
 <p>Notice how local the rule is: each synapse only knows what the cells at its two ends have just done, not what the brain as a whole is learning. Like the molecules that paint stripes on an embryo in episode 9, there is no master plan, only one small rule carried out in countless places at once.</p>
 <p>Children's brains do something even more like episode 1: they first grow far more synapses than an adult has, then prune away the ones that are rarely used. Make too many, then choose by use.</p>
@@ -228,6 +228,7 @@ ${sim("hebb", "A schematic: the connection strengths, the threshold and the size
     { kind: "estimate", text: "The brain's 2% of body weight and 20% of resting energy are commonly quoted round numbers; that most of the cost of signalling goes on the pumps comes from a model of rodent grey matter (Attwell and Laughlin 2001)." },
     { kind: "estimate", text: "The sum showing the genome can't hold the wiring is rough: it only counts which neuron each synapse connects to, choosing one of 86 billion each time; real wiring follows many regularities and need not be listed one by one." },
     { kind: "simplified", text: "The two kinds of door illustrate one way synapses strengthen. A large enough rise in voltage at the synapse can dislodge the magnesium ion even if the receiving cell never fires a full impulse." },
+    { kind: "simplified", text: "In real conditioning, ringing the bell again and again without food makes the response fade; this one rule doesn't explain that." },
     { kind: "simplified", text: "In the bell-and-food figure the food connection is drawn as born at its ceiling, so it never grows. Real synapses can be strengthened too, but only up to a limit, and a connection that starts strong has little room left." },
     { kind: "mainstream", text: "That synapses strengthen when they fire together is a mainstream view of an important basis of learning and memory; exactly how memories are stored is still being worked out. \"Cells that fire together wire together\" is a later slogan (Shatz 1992), not Hebb's own words." },
     { kind: "mainstream", text: "Multiple sclerosis is caused by the immune system attacking myelin; this is the mainstream view, though why it happens is not fully understood. Type 1 diabetes is likewise an autoimmune disease." },
