@@ -709,24 +709,97 @@ a.brand:hover,
   transform-origin: left;
   background: var(--accent);
 }
-#chapters {
+/* Episode menu: every episode, from any episode page */
+#episodes {
   position: fixed;
   inset: calc(var(--bar) + 1px) max(5vw, 50% - 564px) auto auto;
   margin: 0;
-  padding: 10px 20px 12px;
-  width: min(90vw, 420px);
+  padding: 4px 20px 6px;
+  width: min(90vw, 440px);
   max-height: calc(100dvh - var(--bar) - 22px);
   background: #fffdf7;
   border: 1px solid var(--line);
   border-top: none;
   color: var(--ink);
-  font: 15px/1.5 var(--sans);
+  font: 15px/1.45 var(--sans);
   box-shadow: 0 18px 30px #24383320;
   overscroll-behavior: contain;
 }
-.menu-title {
-  font: 700 20px/1.45 var(--serif);
-  padding: 12px 0;
+.mi-part {
+  padding: 16px 0 8px;
+  border-bottom: 1px solid #a69d89;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+#episodes ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#episodes li > a,
+#episodes li.later {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  column-gap: 12px;
+  row-gap: 1px;
+  padding: 10px 20px;
+  margin-inline: -20px;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+#episodes [aria-current] {
+  background: #f5ecdf;
+}
+.mi-title {
+  font: 700 17px/1.4 var(--serif);
+}
+#episodes a:hover .mi-title,
+#episodes [aria-current] .mi-title {
+  color: var(--accent);
+}
+.mi-line {
+  grid-column: 2 / 4;
+  font-size: 13px;
+  color: var(--muted);
+}
+.mi-state {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.mi-state.here {
+  color: var(--accent);
+}
+.mi-state.done {
+  color: #276849;
+}
+.mi-state.done::before {
+  content: "✓ ";
+}
+.menu-map {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 6px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.menu-map:hover {
+  color: var(--accent);
+}
+@media (max-width: 560px) {
+  #episodes {
+    inset: calc(var(--bar) + 1px) 0 auto;
+    width: 100%;
+    max-height: calc(100dvh - var(--bar) - 1px);
+    border-inline: none;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
 }
 .tb-acts a {
   display: flex;
@@ -735,18 +808,8 @@ a.brand:hover,
   text-decoration: none;
   min-height: 44px;
 }
-#chapters a {
-  border-top: 1px solid var(--line);
-  padding-block: 10px;
-}
-#chapters span {
-  min-width: 4.5em;
-  font-size: 13px;
-  color: var(--muted);
-}
 .tb-acts a[aria-current],
-.tb-acts a:hover,
-#chapters [aria-current] span {
+.tb-acts a:hover {
   color: var(--accent);
 }
 .tb-acts [aria-current] {
@@ -1458,21 +1521,36 @@ a.brand:hover,
   z-index: 20;
   max-width: 92%;
   width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 14px;
   font: 15px/1.5 var(--sans);
-  padding: 12px 20px;
+  padding: 5px 5px 5px 20px;
   border-radius: 24px;
-  border: none;
   background: var(--ink);
   color: var(--paper);
-  cursor: pointer;
   box-shadow: 0 6px 20px #17302c30;
+}
+.resume button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid #ffffff66;
+  border-radius: 20px;
+  padding: 6px 14px;
+  min-height: 38px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.resume button:hover {
+  background: #ffffff1f;
 }
 @media (prefers-reduced-motion: no-preference) {
   .cover-page,
   .title-page,
   .bet-reveal,
   .resume,
-  #chapters:popover-open {
+  #episodes:popover-open {
     animation: enter 0.25s ease-out;
   }
   .start,
