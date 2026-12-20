@@ -300,7 +300,7 @@ function renderEpisode(ep: Episode, markTerms: MarkTerms): void {
 <header class="ep-hero">
   <div class="title-page">
     <div class="book">
-      <div class="number">${epName(ep.number)}<span>${clock}${ep.minutes} ${tr("分钟", "min")}</span></div>
+      <div class="number">${epName(ep.number)}<span>${clock}${tr(`分 ${sections.length} 段，可以分几次看`, `${sections.length} parts, for several sittings`)}</span></div>
       <h1>${displayTitle(ep)}</h1>
       <div class="ep-sub">${ep.subtitle}</div>
     </div>
@@ -441,6 +441,11 @@ function goToPlace(place: Place): void {
 function resume(ep: Episode): void {
   const saved = store.get<Place | null>(`place.${ep.number}`, null);
   if (!saved || saved.key === "act:0:1") return;
+  // A place in a part of the episode that has since been rewritten away: start at the top, without the note.
+  if (!landmarks().some((m) => m.key === saved.key)) {
+    store.set(`place.${ep.number}`, null);
+    return;
+  }
   goToPlace(saved);
   const note = document.createElement("div");
   note.className = "resume";
