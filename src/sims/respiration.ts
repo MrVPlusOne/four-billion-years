@@ -35,7 +35,7 @@ export function mount(el: HTMLElement) {
     out.textContent = state === "blocked"
       ? tr("泵停了，涡轮靠剩下的质子差再转一阵，随后也停下。", "The pump stops. The remaining gradient turns the turbine until it runs down.")
       : state === "leaky"
-      ? tr("质子绕过涡轮，耗氧加快，ATP 产量下降，旁路散热增加。", "Protons bypass the turbine. Oxygen use and heat rise as ATP output falls.")
+      ? tr("质子走旁路，膜两边的落差变小。泵的阻力小了，耗氧反而加快。经过涡轮的质子少了，造的 ATP 也少了。", "The bypass drains the gradient. With less pressure to push against, the pump runs faster and uses more oxygen. Fewer protons turn the turbine, so ATP output falls.")
       : tr("正常运转时，泵送出去的质子和经涡轮回来的质子一样多。", "At steady flow, as many protons return through the turbine as the pump sends out.");
   }
   describe();

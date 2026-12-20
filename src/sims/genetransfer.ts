@@ -1,10 +1,7 @@
-// Genes moving house. Now and then a mitochondrion breaks and pieces of its
-// DNA drift into the nucleus and get stitched into a chromosome. Most pieces
-// are junk there; once in a while a gene lands, gets switched on and gets an
-// address tag, and its protein is made outside and shipped back in. The copy
-// left in the mitochondria is then spare, and is soon lost.
-
-import { C, NARROW, PEN, animate, button, circle, easeInOut as ease, label, legend, playButton, readout, row, stage } from "./lib";
+// Follow one protein-coding gene before fast-forwarding through many moves.
+import { guidedExample } from "./guided-example";
+import { proteinSurface } from "./protein-surface";
+import { C, NARROW, PEN, animate, arrow, circle, easeInOut as ease, label, legend, playButton, reducedMotion, stage } from "./lib";
 import { bloom, grain, plate } from "./illustration";
 import { tr } from "../i18n";
 import { mito } from "./symbiosis-art";
@@ -61,10 +58,30 @@ export function mount(el: HTMLElement): void {
     bloom(c, 148, 75, 211, 70, C.paper, 0.68, 35);
     grain(c, area, 0.14);
   });
-  const ctl = row(host);
-  const play = playButton(ctl, false, onPlay);
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
-  const out = readout(host);
+  const ribosome = proteinSurface(65, 47, [[23,20,20,13], [40,15,19,12], [34,36,25,8]]);
+  const still = reducedMotion();
+  let example: number | null = 0, progress = 1;
+  const guide = guidedExample(host, [
+    tr("左边的线粒体破了，漏出几截 DNA，右边的线粒体还留着同一份基因。", "One mitochondrion spills DNA while its neighbour still holds a copy of the same gene."),
+    tr("修补染色体时缝进去的碎片，大多像这个灰点一样，留在核里却派不上用场。", "Most scraps stitched into a chromosome during a repair sit there unused, like this grey dot."),
+    tr("绿点是个完整的基因，碰巧接在一个能让它开工的开关旁边。", "The green dot is a whole gene that happens to land beside a switch that can turn it on."),
+    tr("基因留在染色体上，照它抄出的信使 RNA 把做零件的说明带出细胞核。", "The gene stays put while a messenger RNA copy carries its instructions out of the nucleus."),
+    tr("核糖体照着 RNA 造出蛋白质，其中一小段氨基酸恰好能当地址。", "A ribosome reads the RNA and makes a protein with a short stretch of amino acids that serves as an address."),
+    tr("线粒体膜上的入口认出了这个地址，把蛋白质送了进去。", "A gate in the mitochondrial membrane recognises the address and brings the protein inside."),
+    tr("往后就算线粒体丢了自己的那份基因，细胞也能照着核里的那份继续给它供货。", "The mitochondrial copy can now be lost over generations because the gene in the nucleus still supplies the part."),
+  ], tr("快进看许多次", "Many transfers"), i => {
+    example = i;
+    if (i === null) {
+      reset();
+      play.set(!still);
+    } else {
+      play.set(false);
+      progress = still || i === 0 ? 1 : 0;
+      draw();
+    }
+  });
+  const play = playButton(guide.extra, false, onPlay);
+  const { out } = guide;
 
   let ring: { id: number; fade: number }[] = [];
   let rows: Bead[][] = [];
@@ -91,6 +108,7 @@ export function mount(el: HTMLElement): void {
     elapsed = clock = 0;
     working.length = 0;
     finished = false;
+    status = "";
     moved = 0;
     junk = 0;
     acc = 0;
@@ -119,10 +137,7 @@ export function mount(el: HTMLElement): void {
         moved++;
         working.push(id);
         // Highlight the first shipment from each new working gene.
-        ships.push({ id, to: f.from, t: 0 });
-        // The copy back in the mitochondria is spare now; it starts to fade.
-        const g = ring.find((r) => r.id === id)!;
-        g.fade = 0.001;
+        ships.push({ id, to: (f.from + 1) % MITOS.length, t: 0 });
       } else junk++;
     }
   }
@@ -145,7 +160,13 @@ export function mount(el: HTMLElement): void {
     // Proteins of moved genes are made outside and shipped into the mitochondria.
     if (living() > KEEP && working.length && Math.random() < dt * Math.min(6, 1 + working.length * 0.3))
       ships.push({ id: working[Math.floor(Math.random() * working.length)], to: Math.floor(Math.random() * MITOS.length), t: 0 });
-    for (const sh of ships) sh.t += dt / SHIP;
+    for (const sh of ships) {
+      sh.t += dt / SHIP;
+      if (sh.t < 1) continue;
+      // Only after an import can the mitochondrial copy become dispensable.
+      const original = ring.find(g => g.id === sh.id);
+      if (original && !original.fade) original.fade = 0.001;
+    }
     ships = ships.filter((sh) => sh.t < 1);
     if (ring.length === KEEP && !ships.length && !flights.length) {
       finished = true;
@@ -162,11 +183,108 @@ export function mount(el: HTMLElement): void {
     { x: -1.25, y: 0.0, a: 1.4 },
   ];
 
+  function drawExample(i: number, t: number) {
+    const { ctx, w, h } = s;
+    const scale = Math.min(w / 320, h / 350);
+    const width = Math.min(465, w / scale);
+    const left = width * 0.24, right = width * 0.73;
+    const k = ease(t);
+    const centre = { align: "center", size: 13, weight: 600 } as const;
+    ctx.save();
+    ctx.translate((w - width * scale) / 2, (h - 350 * scale) / 2);
+    ctx.scale(scale, scale);
+    ctx.lineCap = ctx.lineJoin = "round";
+
+    ctx.beginPath(); ctx.roundRect(10, 9, width - 20, 103, 16);
+    ctx.save(); ctx.clip();
+    ctx.drawImage(envelope, 10, 9, width - 20, 103);
+    ctx.restore();
+    ctx.lineWidth = 2; ctx.strokeStyle = C.machine; ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(14, 13, width - 28, 95, 12);
+    ctx.lineWidth = 1; ctx.stroke();
+    label(ctx, tr("细胞核里的染色体", "Chromosome in the nucleus"), width / 2, 31, centre);
+    for (const y of [64, 70]) {
+      ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(28, y); ctx.lineTo(width - 28, y); ctx.stroke();
+    }
+    for (let x = 30; x < width - 28; x += 6) {
+      ctx.beginPath(); ctx.moveTo(x, 64); ctx.lineTo(x, 70); ctx.lineWidth = 1; ctx.stroke();
+    }
+    function dot(x: number, y: number, color: string) {
+      circle(ctx, x, y, 7); ctx.fillStyle = color; ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = C.ink; ctx.stroke();
+    }
+
+    // A broken donor and an intact recipient keep the two copies distinct.
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(left + side * 9, 278); ctx.rotate(side * 0.21);
+      ctx.beginPath(); ctx.rect(side < 0 ? -60 : 0, -30, 60, 60); ctx.clip();
+      mito(ctx, 0, 0, 108, 54, 0);
+      ctx.restore();
+    }
+    label(ctx, tr("破裂的线粒体", "Broken mitochondrion"), left + 5, 330, { ...centre, size: 12 });
+    mito(ctx, right, 281, 137, 68, 0);
+    ctx.save();
+    ctx.globalAlpha = i === 6 ? 1 - k : 1;
+    dot(right - 8, 280, C.ok);
+    ctx.restore();
+    label(ctx, i === 6 && k === 1 ? tr("原来的基因丢失", "Original gene lost") : tr("线粒体里的原件", "Mitochondrial copy"), right, 330, centre);
+
+    const scrap = i === 0 ? 0 : i === 1 ? k : 1;
+    dot(left - 20 * (1 - scrap), 211 - 144 * scrap, scrap === 1 ? C.dead : C.machine);
+    if (scrap === 1) label(ctx, tr("沉默片段", "Silent DNA"), left, 92, centre);
+    const gene = i < 2 ? 0 : i === 2 ? k : 1;
+    const gx = left + 16 + (right - left - 16) * gene;
+    dot(gx, 227 - 160 * gene, C.ok);
+    if (i < 2) label(ctx, tr("DNA 碎片", i === 0 ? "DNA fragments" : "DNA fragment"), left, 185, centre);
+    if (i >= 2) {
+      arrow(ctx, right - 44, 53, right - 12, 53, C.ok, 2.5);
+      label(ctx, tr("开关", "Switch"), right - 34, 92, centre);
+      if (gene === 1) label(ctx, tr("基因", "Gene"), right + 24, 92, centre);
+    }
+
+    if (i >= 3) {
+      const y = i === 3 ? 74 + k * 87 : 161;
+      ctx.beginPath();
+      for (let dx = -54; dx <= 54; dx++) ctx.lineTo(right + dx, y + 4 * Math.sin(dx * 0.28));
+      ctx.lineWidth = 2.5; ctx.strokeStyle = C.ink; ctx.stroke();
+      label(ctx, tr("信使 RNA", "Messenger RNA"), left + 5, 161, centre);
+      if (i === 3) arrow(ctx, right, 86, right, 141, C.membrane, 2);
+    }
+    if (i >= 4) {
+      const rx = right - 27 * (1 - (i === 4 ? k : 1));
+      ctx.drawImage(ribosome, rx - 32, 132, 65, 47);
+      label(ctx, tr("核糖体", "Ribosome"), rx, 125, centre);
+      const y = i === 4 ? 175 + k * 38 : i === 5 ? 213 + k * 65 : 278;
+      const x = right + 18;
+      ctx.save(); ctx.globalAlpha = i === 4 ? k : 1;
+      ctx.fillStyle = C.ok; ctx.fillRect(x - 9, y - 9, 18, 18);
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.strokeRect(x - 9, y - 9, 18, 18);
+      ctx.beginPath(); ctx.moveTo(x, y + 9); ctx.lineTo(x, y + 17); ctx.lineTo(x + 7, y + 17);
+      ctx.strokeStyle = C.membrane; ctx.lineWidth = 4; ctx.stroke();
+      ctx.restore();
+      if (i >= 5) {
+        ctx.fillStyle = C.machine;
+        for (const side of [-1, 1]) {
+          ctx.beginPath(); ctx.roundRect(x + side * 14 - 4, 241, 8, 19, 3); ctx.fill();
+        }
+      }
+      label(ctx, i === 4 ? tr("带地址的蛋白质", "Protein with address") : tr("蛋白质入口", "Import gate"), left + 5, 216, centre);
+      arrow(ctx, left + 82, 216, x - 18, i === 4 ? 224 : 247);
+    }
+    ctx.restore();
+  }
+
   function draw() {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
+    if (example !== null) {
+      drawExample(example, progress);
+      return;
+    }
     legend(ctx, [
       { color: C.ok, label: tr("基因", "Gene") },
       { color: C.dead, label: tr("沉默片段", "Silent DNA") },
@@ -243,10 +361,10 @@ export function mount(el: HTMLElement): void {
       ctx.strokeStyle = C.paper; ctx.lineWidth = PEN.hairline; ctx.stroke();
       ctx.globalAlpha = 1;
     });
-    const left = living();
+    const left = ring.length;
     label(ctx, String(left), g.x, g.y - 14, { align: "center", weight: 600, size: 16, halo: false });
-    label(ctx, tr("线粒体基因", "mitochondrial"), g.x, g.y + 4, { align: "center", halo: false });
-    label(ctx, tr("放大图", "genes · zoom"), g.x, g.y + 20, { align: "center", halo: false });
+    label(ctx, tr("编码蛋白质", "protein-coding"), g.x, g.y + 4, { align: "center", halo: false });
+    label(ctx, tr("的基因", "genes"), g.x, g.y + 20, { align: "center", halo: false });
 
     // DNA pieces drifting from a broken mitochondrion to a chromosome.
     for (const f of flights) {
@@ -265,7 +383,7 @@ export function mount(el: HTMLElement): void {
         ctx.lineWidth = 1.5; ctx.strokeStyle = C.paper; ctx.stroke();
       });
     }
-    // Proteins shipped from the nucleus into the mitochondria.
+    // Proteins made outside the nucleus travel into the mitochondria.
     for (const sh of ships) {
       const m = mpos[sh.to];
       const sx = narrow ? g.x : nb.x + nb.w + 9;
@@ -286,8 +404,14 @@ export function mount(el: HTMLElement): void {
 
   let elapsed = 0;
   animate(host, dt => {
+    if (example !== null) {
+      if (progress === 1) return;
+      progress = Math.min(1, progress + dt / 1.15);
+      draw();
+      return;
+    }
     if (!play.isPlaying()) return;
-    elapsed += dt;
+    elapsed += dt * 4;
     while (elapsed >= 1 / 60 && !finished) {
       elapsed -= 1 / 60;
       clock += 1 / 60;
@@ -295,7 +419,7 @@ export function mount(el: HTMLElement): void {
     }
     draw();
   });
-  reset();
+  guide.start();
 }
 
 const GENE_COLOURS = [C.ok, C.membrane, C.energy];

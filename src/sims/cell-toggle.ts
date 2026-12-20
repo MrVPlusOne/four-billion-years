@@ -10,11 +10,18 @@ export function mount(el: HTMLElement): void {
   const play = playButton(ctl, true);
   let a = 0.98, b = 0.015, pulse = 0, target = "A", noise = false, acc = 0, sample = 0;
   const as = [a], bs = [b], pulses = [""];
+  // Mark only the cohort present at release. It decays at the same rate
+  // as the other molecules, but newly made protein never joins it.
+  let cohort = 0, pulsed = false;
+  const remaining: number[] = [];
   for (const name of ["A", "B"]) button(ctl, tr(`推一下 ${name}`, `Pulse ${name}`), () => {
     pulse = 90;
+    pulsed = true;
+    remaining.length = 0;
+    cohort = 0;
     target = name;
     // A paused reader can inspect a full pulse and its aftermath without any motion.
-    if (!play.isPlaying()) for (let i = 0; i < 240; i++) step();
+    if (!play.isPlaying()) for (let i = 0; i < 420; i++) step();
     draw();
   });
   segmented(ctl, tr("抖动", "Noise"), [
@@ -29,9 +36,16 @@ export function mount(el: HTMLElement): void {
     const db = make(a) - b + (pulse && target === "B" ? 2 : 0);
     a = clamp(a + da / 60 + randn() * jitter);
     b = clamp(b + db / 60 + randn() * jitter);
+    const total = target === "A" ? a : b;
+    if (pulse === 1) cohort = total;
+    else if (!pulse) cohort = Math.min(total, cohort * (1 - 1 / 60));
     if (++sample === 6) {
       sample = 0;
       as.push(a); bs.push(b); pulses.push(pulse ? target : "");
+      if (pulsed && pulse <= 1) {
+        remaining.push(cohort);
+        if (remaining.length > 160) remaining.shift();
+      }
       if (as.length > 160) { as.shift(); bs.shift(); pulses.shift(); }
     }
     if (pulse) pulse--;
@@ -107,6 +121,14 @@ export function mount(el: HTMLElement): void {
     lineChart(ctx, plot, [{ data: as, color: C.membrane, width: 2.5 }, { data: bs, color: C.selfish, width: 2.5 }], {
       xmax, ymin: 0, ymax: 1, yTicks: [0, 0.5, 1], yFmt: v => `${100 * v}%`, xLabel: tr("时间 →", "Time →"),
     });
+    if (remaining.length > 1 && remaining[0] > 0.005) {
+      ctx.save();
+      ctx.beginPath();
+      remaining.forEach((v, i) => ctx.lineTo(plot.x + (as.length - remaining.length + i) * dx, plot.y + (1 - v) * plot.h));
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+    }
     const x = plot.x + (as.length - 1) * dx;
     for (const [name, v, colour] of [["A", a, C.membrane], ["B", b, C.selfish]] as const) {
       const y = plot.y + (1 - v) * plot.h;
@@ -114,8 +136,13 @@ export function mount(el: HTMLElement): void {
       ctx.fillStyle = colour; ctx.fill();
       if (Math.abs(a - b) * plot.h > 16) label(ctx, name, x + 7, y, { weight: 600, halo: C.paper });
     }
-    const status = pulse ? tr(`正在推 ${target}`, `Pulsing ${target}`) : tr("外力已撤", "Pulse off");
-    const msg = `${status} · A ${Math.round(a * 100)}% · B ${Math.round(b * 100)}%`;
+    const old = Math.round(100 * cohort);
+    const status = pulse ? tr(`正在推 ${target}`, `Pulsing ${target}`) : !pulses.includes(target) && !old
+      ? tr("推一下较少的一方", "Pulse the scarcer protein")
+      : tr(`虚线 · 老一批 ${target} ${old}%`, `Dashed · old ${target} ${old}%`);
+    const replaced = !pulse && !old && pulses.includes(target) && (target === "A" ? a : b) > 0.8;
+    const msg = `${status} · A ${Math.round(a * 100)}% · B ${Math.round(b * 100)}%` +
+      (replaced ? tr(`。老一批几乎没了，细胞新造的 ${target} 补上了。`, `. Fresh ${target} has replaced nearly all of the old batch.`) : "");
     if (msg !== previous) out.textContent = previous = msg;
   }
   draw();

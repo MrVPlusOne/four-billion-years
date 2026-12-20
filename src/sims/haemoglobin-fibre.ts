@@ -1,7 +1,8 @@
+import { guidedExample } from "./guided-example";
 import { proteinSurface } from "./protein-surface";
 import { bloom, disc, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
-import { animate, C, circle, css, easeInOut, label, mix, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { animate, C, circle, css, easeInOut, label, mix, reducedMotion, segmented, stage } from "./lib";
 
 // A magnified segment, not a count of all the molecules in a real fibre.
 const COUNT = 10;
@@ -11,7 +12,6 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.66, 435, () => draw(), 1.02);
   const { ctx } = s;
-  const controls = row(host);
   const red = css("--cell"), rim = mix(red, C.ink, 0.45), centre = mix(red, C.paper, 0.6);
   const dark = mix(rim, C.ink, 0.25);
   // The two beta chains sit opposite one another. Enlarge just the facing sites.
@@ -50,25 +50,44 @@ export function mount(el: HTMLElement): void {
   }
   const still = reducedMotion();
   let sickle = true, low = false, released = 0, approach = 0, assembled = 0;
-  segmented(controls, tr("血红蛋白", "Haemoglobin"), [
+  let step: number | null = 0;
+  const guide = guidedExample(host, [
+    tr("左边油性的缬氨酸一直凸在外面，可带着氧的时候，右边分子的小窝还合着。", "The oily valine on the left sticks out, but while oxygen is bound the pocket on its neighbour is closed."),
+    tr("氧气从分子里面的铁原子上脱落，分子换了个姿势，右边露出一个油性小窝。", "Oxygen leaves the iron atoms inside. The molecules shift shape, exposing an oily pocket on the right."),
+    tr("缬氨酸嵌进小窝，两块油性表面接触的水少了，贴得就稳了。", "Valine nestles in the pocket, shielding both oily surfaces from water and making the contact more stable."),
+    tr("再看下图，许多分子这样连成硬纤维，把柔软的红细胞撑弯了。", "In the lower view, many molecules link up into stiff fibres that bend the soft red blood cell into a sickle."),
+  ], tr("自己试试", "Try it yourself"), i => {
+    step = i;
+    if (i === null) {
+      kind.set(true);
+      oxygenLevel.set(true);
+    } else {
+      sickle = true;
+      low = i >= 1;
+      // Each press starts at the preceding stop, even after rapid taps.
+      released = Number(i > 1);
+      approach = Number(i > 2);
+      assembled = 0;
+    }
+    change();
+  });
+  const controls = guide.extra;
+  const kind = segmented(controls, tr("血红蛋白", "Haemoglobin"), [
     { label: tr("普通", "Usual"), value: false }, { label: tr("镰变型", "Sickle"), value: true },
   ], sickle, v => {
     if (v === sickle) return;
     sickle = v;
-    // A new comparison starts with free molecules at the selected oxygen level.
     approach = assembled = 0;
     change();
   });
-  segmented(controls, tr("氧", "Oxygen"), [
+  const oxygenLevel = segmented(controls, tr("氧", "Oxygen"), [
     { label: tr("充足", "High"), value: false }, { label: tr("减少", "Low"), value: true },
   ], low, v => { low = v; change(); });
-  const out = readout(host);
-  out.setAttribute("aria-live", "polite");
   function change() {
     if (still) {
       released = Number(low);
-      approach = low ? (sickle ? 1 : 2) : 0;
-      assembled = sickle && low ? COUNT : 0;
+      approach = !low || step === 1 ? 0 : sickle ? 1 : 2;
+      assembled = sickle && low && (step === null || step === 3) ? COUNT : 0;
     }
     draw();
   }
@@ -209,7 +228,6 @@ export function mount(el: HTMLElement): void {
     }
   }
 
-  let previous = "";
   function draw() {
     const scale = Math.min(s.w / 340, s.h / 340);
     const w = s.w / scale;
@@ -220,6 +238,7 @@ export function mount(el: HTMLElement): void {
     closeUp(w, open);
     overview(w, open);
     ctx.restore();
+    if (step !== null) return;
     const message = !low && assembled > 0 ? tr("氧气回来，分子松开，纤维逐渐散开。", "As oxygen returns, the contacts loosen and the fibre comes apart.")
       : !low && sickle ? tr("缬氨酸一直在。邻居的小窝合着，它就嵌不进去。", "The valine bump is there. It can’t fit into a closed pocket.")
       : !low ? tr("小窝合着，普通血红蛋白彼此分散。", "The pocket is closed. Usual haemoglobin stays dispersed.")
@@ -227,17 +246,18 @@ export function mount(el: HTMLElement): void {
       : !sickle ? tr("小窝虽露出来了，亲水的谷氨酸却粘不住。", "The pocket is open, but water-loving glutamate doesn’t stick.")
       : assembled === COUNT ? tr("缬氨酸嵌进邻居的小窝，分子接成硬纤维，撑弯了红细胞。", "Valine fits into the open pocket. Stiff fibres form and bend the red blood cell.")
       : tr("一个分子上的缬氨酸嵌进邻居的小窝。", "Valine on one molecule fits into the pocket on its neighbour.");
-    if (message !== previous) out.textContent = previous = message;
+    if (message !== guide.out.textContent) guide.out.textContent = message;
   }
-  draw();
+  guide.start();
   if (still) return;
   animate(host, dt => {
     if (!low && !released && !assembled) return;
+    if (step === 1 && released === 1 || step === 2 && approach === 1) return;
     if (low && (sickle ? assembled === COUNT : approach === 2)) return;
     if (low) {
       released = Math.min(1, released + dt);
-      if (released === 1) approach = Math.min(sickle ? 1 : 2, approach + dt * 1.4);
-      if (sickle && approach === 1) assembled = Math.min(COUNT, assembled + dt * 3.5);
+      if (released === 1 && step !== 1) approach = Math.min(sickle ? 1 : 2, approach + dt * 1.4);
+      if (sickle && approach === 1 && step !== 2) assembled = Math.min(COUNT, assembled + dt * 3.5);
     } else {
       if (approach > 1) approach = 2 - approach;
       approach = Math.max(0, approach - dt * 2.2);

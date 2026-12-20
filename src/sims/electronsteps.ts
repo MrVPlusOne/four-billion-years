@@ -31,7 +31,7 @@ export function mount(el: HTMLElement) {
   const messages = [
     tr("看蓝色电子降一级，橙色质子会去哪里？", "Watch the blue electron drop. Where does the orange proton go?"),
     tr("电子降了一级，泵从内侧接住一颗质子。", "The electron loses energy. The pump binds a proton from inside."),
-    tr("电荷一变，泵就换形，先关上内口，再打开外口，放出质子。", "The change in charge closes the inner gate, then opens the outer gate to release the proton."),
+    tr("电子的负电荷牵动泵里的带电部位，泵就换了形，先关内口，再开外口放出质子。", "The electron’s charge reshapes the pump, closing the inner gate before the outer gate opens to release the proton."),
     tr("下一个载体 Q 接走电子，空泵又朝内侧打开。", "Carrier Q takes the electron. The empty pump opens inward again."),
   ];
 

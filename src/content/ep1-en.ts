@@ -143,11 +143,10 @@ ${bet(
 <p>So when you hear "X evolved in order to do Y", it is worth asking first: could it be for nothing at all? A good evolutionary explanation can tell you which observations would prove it wrong.</p>`,
     },
     {
-      title: "No foresight",
+      title: "Two hills",
       html: `
 <p>Back to the opening question. If natural selection is so powerful, why can't it fix the back-to-front retina?</p>
-<p>Imagine lining up every possible "design" along a line, and plotting how many offspring each design leaves as a height. You get a rolling landscape. Selection moves a population uphill bit by bit: each generation can only change a little, and only changes that are better right now are kept.</p>
-${sim("landscape", "Each orange dot is an individual. Each generation, individuals are compared in pairs, the higher one is kept, and a small random change is added. Click the curve to drop the population somewhere else.")}
+<p>Line up all the possible designs. The more offspring a design leaves, the higher we draw it. That gives us a fitness landscape. Picture two hills with a deep valley between them. Pick two individuals at random. The higher one leaves an offspring a small random step from its parent. Repeat to fill the next generation. Picture the first hundred generations.</p>
 ${bet(
   "landscape",
   "The population starts on the left. There is a higher hill on the right. Will they get there?",
@@ -155,11 +154,13 @@ ${bet(
     { label: "Yes, sooner or later they will find it", reply: "Given enough time, it seems they always would. Watch what they actually do." },
     { label: "No, they will stay on the small hill", reply: "You called it." },
   ],
-  `<p>They stay on the left; in this model, however long you wait, they never get across. Heading right means going downhill first and crossing the valley, and every step into the valley is worse than where they are now. Under these rules, small steps in a big pond, selection removes it at once. (In the last act's small ponds, luck can sometimes carry a population across a shallow valley; the bigger the pond and the deeper the valley, the rarer that luck becomes.) <strong>Selection can't see into the distance, only the ground under its feet.</strong> Switch the step size to "wild jumps" and now and then an individual leaps across in one go. In the real world, a change that big is almost always fatal.</p>`,
+  `<p>With small steps they almost always get stuck on the left. Press Play. Do the dots stop moving when they reach the top?</p>
+${sim("landscape", "Each dot is one individual. Tap a slope to start the population somewhere else.")}
+<p>Even at the summit, offspring still land on either side of their parents. But the further down into the valley they go, the more often they lose the next contest. A downhill streak is hard to sustain. <strong>Selection can only see the ground under its feet.</strong> Try “wild jumps” and an individual can sometimes leap across in one go. In a small population, luck can also carry a lineage across a shallow valley.</p>`,
 )}
 <p>That's what happened with the retina. Our eyes were modified bit by bit from a very simple patch of light-sensing cells. At that starting point, wiring them back to front or front to back may have made no difference. Once the eye had become precise, flipping the whole wiring around would have made the eye worse at every step along the way. So the blind spot stayed, and later the brain learned to cover it up: one patch on top of another.</p>
-<p>The giraffe's nerve is the same story. Our shared ancestor with giraffes was a fish. Fish have no neck, and this nerve ran from the brain under a blood vessel leading to the gills: a short trip. As our ancestors grew necks, the heart and its big vessels moved down into the chest, and the nerve, hooked under that vessel, got dragged down with them. There was never a step where it could be cut and reconnected, so it could only stretch, a little at a time.</p>
-${sim("nerve", "A schematic, not to scale. Drag the slider, or press the button to grow the neck a little at a time: the nerve stays hooked under the vessel and can only stretch along with it.")}
+<p>What about the detour in the giraffe’s neck? Go back to a fish-like ancestor we share with giraffes. Where does the blue nerve turn back?</p>
+${sim("nerve", "Try “Short neck”, then “Giraffe”. Compare the detour with the direct route. Distances are schematic.")}
 <p>Notice that there are two kinds of "why" here. Why don't you notice your blind spot? Because your brain is filling it in right now: that is an answer about <em>how it works within one lifetime</em>. Why does the blind spot exist? Because of a fork in the road hundreds of millions of years ago: that is an answer about <em>how it came about over many generations</em>. Both answers are correct, but keep them apart. "The eye evolved a brain that fills in the blind spot so we could see clearly" twists the two together.</p>
 <p>So many oddities in living things don't need to be memorized one by one. They are all examples of the same sentence: <strong>selection can only modify what already exists; it can never start from scratch.</strong></p>
 ${bridge(
