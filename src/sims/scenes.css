@@ -1,0 +1,49 @@
+/* Episode 13's closing exercise: one scene per card, options in the course's bet style. */
+.scenes {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+.sc-count { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--ink-soft); }
+.sc-progress { display: flex; gap: 3px; flex: 1; }
+.sc-progress i { height: 5px; flex: 1; border-radius: 3px; background: var(--line); }
+.sc-progress i.done { background: var(--muted); }
+.sc-progress i.here { background: var(--ink); }
+.sc-intro { margin: 12px 0 0; color: var(--ink-soft); }
+.sc-title { font-family: var(--serif); font-size: 24px; font-weight: 700; margin: 10px 0 4px; }
+.sc-title:focus { outline: none; }
+.sc-scene { margin: 0 0 6px; line-height: 1.7; }
+.sc-ask { margin: 16px 0 8px; line-height: 1.6; }
+.sc-ask span { color: var(--ink-soft); }
+.scenes .bet-opt:disabled { pointer-events: none; }
+/* The right option, once both picks are in: a tick, not only a colour. */
+.scenes .bet-opt.sc-right { border-color: var(--blue); }
+.scenes .bet-opt.sc-right::after { content: "✓"; margin-inline-start: auto; color: var(--blue); font-weight: 700; }
+.sc-reply { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--water); font-size: 15px; line-height: 1.65; }
+.sc-reply:empty { display: none; }
+.sc-reply p { margin: 0 0 10px; }
+.sc-where a { display: inline-block; margin-inline-end: 12px; overflow-wrap: anywhere; }
+.sc-next { margin-top: 4px; }
+.sc-list { list-style: none; margin: 12px 0 16px; padding: 0; }
+.sc-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.sc-again {
+  font: inherit;
+  font-weight: 600;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: start;
+  text-decoration: underline dotted var(--muted);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.sc-marks { display: inline-flex; gap: 10px; color: var(--ink-soft); }
+.sc-mark.miss { color: var(--muted); }
+.sc-list .sc-where { flex-basis: 100%; }
+@media (max-width: 480px) {
+  .sim .scenes { padding: 14px 12px; }
+  .sc-title { font-size: 21px; }
+}
