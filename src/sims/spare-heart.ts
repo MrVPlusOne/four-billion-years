@@ -113,8 +113,8 @@ export function mount(el: HTMLElement) {
     },
     {
       title: tr("绕着旧疤走", "Round the old scar"),
-      text: tr("这回出了岔子：一支信号走到左边那块旧疤旁边，从起点出发，贴着疤痕绕了过去。它身后照样拖着一段歇着的心肌。",
-        "This time something goes wrong. One branch of the signal reaches the left-hand scar and, from the start, goes round it. It trails its own band of resting muscle."),
+      text: tr("这回出了岔子：一支信号从左边那块旧疤旁的起点出发，只往一个方向，贴着疤痕绕了过去。它身后照样拖着一段歇着的心肌。",
+        "This time something goes wrong. A signal sets off from the start beside the left-hand scar, in one direction only, and travels round it, trailing its own band of resting muscle."),
       seconds: 2.6,
       frame: t => ({ scene: { ...before, tracks: plainLoop }, loop: -0.3 + 2.6 * t, beat: Infinity }),
     },

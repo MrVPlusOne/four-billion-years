@@ -207,8 +207,8 @@ export function mount(el: HTMLElement): void {
           `The bacteria reached the 3,000× band in the middle on day ${centreDays}, picking up their four resistance mutations one band at a time. Press Play to run it again.`,
         )
         : tr(
-          "细菌长满了两边没有药的地方，就停在 3000 倍的药前面。没有台阶可踩，一步跳不过 3000 倍。真实的实验也这样摆过，等了十天多，细菌也没长进去。",
-          "The bacteria have filled the drug-free edges and stopped at the 3,000× band. With no step to climb, they can't jump 3,000× in one go. The real experiment tried this layout too: after more than ten days, nothing had grown in.",
+          "细菌长满了两边没有药的地方，就停在 3000 倍的药前面。没有台阶可踩，一步跳不过 3000 倍。真实的实验也这样摆过，等了十天左右，细菌也没长进去。",
+          "The bacteria have filled the drug-free edges and stopped at the 3,000× band. With no step to climb, they can't jump 3,000× in one go. The real experiment tried this layout too: after about ten days, nothing had grown in.",
         );
     if (text !== previous) out.textContent = previous = text;
   }

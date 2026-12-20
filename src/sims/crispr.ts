@@ -131,7 +131,7 @@ export function mount(el: HTMLElement): void {
       title: tr("Cas9 在找目标", "Cas9 is searching"),
       say: tr(
         "Cas9 带着一小段向导 RNA 在细胞里乱撞。按“下一步”，看它落到 DNA 上会怎样。",
-        "Cas9 carries a short guide RNA and bumps around the cell. Press Next to see what happens when it lands on DNA.",
+        "Cas9 carries a short guide RNA and bumps around the cell. Press Next step to see what happens when it lands on DNA.",
       ),
       l: landing(NO_TAG), from: 0, to: 0,
     },

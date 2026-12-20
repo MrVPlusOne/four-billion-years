@@ -1,7 +1,8 @@
 // Why cutting a switch treats sickle cell disease, one row per press. Before
-// birth the switch for the blocker is not in use yet, so the fetal gene is on.
-// After birth the switch comes into use, blocker builds up and shuts the
-// fetal gene off, and the adult gene with its wrong letter takes over.
+// birth the switch is intact but fetal red cells hold back making the blocker
+// (the message is there; its translation is blocked), so the fetal gene is on.
+// After birth blocker builds up and shuts the fetal gene off, and the adult
+// gene with its wrong letter takes over.
 // Treatment cuts the switch: little blocker, the fetal gene comes back on,
 // and the adult gene still carries its wrong letter.
 
@@ -11,7 +12,7 @@ import { barInk } from "./comparison-kit";
 import { helix } from "./cell-illustration";
 import { proteinSurface } from "./protein-surface";
 
-type Switch = "idle" | "active" | "cut";
+type Switch = "early" | "active" | "cut";
 
 interface Panel {
   when: string;
@@ -39,26 +40,26 @@ export function mount(el: HTMLElement): void {
   const on = barInk(s.ctx, C.ok), intact = barInk(s.ctx, C.membrane);
   const rule = wash(C.ink, 0.72);
   s.canvas.setAttribute("aria-label", tr(
-    "出生前，控制路障蛋白的开关还没用上，胎儿型血红蛋白基因开着。出生后开关用上了，路障增多，把胎儿型基因关掉，带着错字的成人型基因接班。治疗剪坏这个开关，路障减少，胎儿型基因重新打开，成人型基因里的错字还在。",
-    "Before birth the switch for the blocker is not in use yet and the fetal haemoglobin gene is on. After birth the switch comes into use, more blocker shuts the fetal gene off, and the adult gene with its wrong letter takes over. Treatment cuts the switch, so less blocker is made and the fetal gene comes back on, while the adult gene keeps its wrong letter.",
+    "出生前，路障蛋白还造得很少，胎儿型血红蛋白基因开着。出生后路障造多了，把胎儿型基因关掉，带着错字的成人型基因接班。治疗剪坏这个开关，路障减少，胎儿型基因重新打开，成人型基因里的错字还在。",
+    "Before birth little blocker is made yet and the fetal haemoglobin gene is on. After birth more blocker shuts the fetal gene off, and the adult gene with its wrong letter takes over. Treatment cuts the switch, so less blocker is made and the fetal gene comes back on, while the adult gene keeps its wrong letter.",
   ));
   const panels: Panel[] = [
     {
       when: tr("出生前", "Before birth"), kind: tr("主要是胎儿型", "Mostly fetal"),
-      switch: "idle", switchText: tr("开关没在用", "Switch idle"),
+      switch: "early", switchText: tr("开关", "Switch"),
       adultText: tr("成人型基因（有错字）：用得少", "Adult gene (wrong letter): little used"), adultOn: false,
       say: tr(
-        "出生前：控制路障的开关还没用上，路障很少，胎儿型基因开着。成人型基因已经带着那个错字，只是还用得少。",
-        "Before birth: the switch for the blocker isn't in use yet, so there is little blocker and the fetal gene is on. The adult gene already carries the wrong letter, but it is little used.",
+        "出生前：路障蛋白还造得很少，胎儿型基因开着。成人型基因已经带着那个错字，只是还用得少。",
+        "Before birth: very little blocker is made yet, so the fetal gene is on. The adult gene already carries the wrong letter, but it is little used.",
       ),
     },
     {
       when: tr("出生后", "After birth"), kind: tr("主要是镰变型", "Mostly sickle"),
-      switch: "active", switchText: tr("开关在用", "Switch in use"),
+      switch: "active", switchText: tr("开关", "Switch"),
       adultText: tr("成人型基因（有错字）：开", "Adult gene (wrong letter): on"), adultOn: true,
       say: tr(
-        "出生后：开关用上了，造出很多路障，把胎儿型基因关掉。成人型基因接班，造出的是镰变型。",
-        "After birth: the switch comes into use, lots of blocker is made, and it shuts the fetal gene off. The adult gene takes over and makes sickle haemoglobin.",
+        "出生后：路障蛋白造多了，把胎儿型基因关掉。成人型基因接班，造出的是镰变型。",
+        "After birth: lots of blocker is made, and it shuts the fetal gene off. The adult gene takes over and makes sickle haemoglobin.",
       ),
     },
     {
@@ -115,10 +116,11 @@ export function mount(el: HTMLElement): void {
       // The edited switch and the gene it indirectly affects are separate DNA sites.
       const half = Math.min(w * 0.12, 55);
       helix(c, left - half, y, 2 * half, 5.6, C.inkSoft);
-      c.fillStyle = blocked ? intact : C.dead;
+      // The switch is intact until it is cut, before birth too.
+      c.fillStyle = cut ? C.dead : intact;
       c.beginPath(); c.roundRect(left - 17, y - 8, 34, 16, 4); c.fill();
-      c.lineWidth = blocked ? 2 : 1; c.strokeStyle = blocked ? C.ink : rule; c.stroke();
-      c.strokeStyle = blocked ? C.water : C.paper;
+      c.lineWidth = cut ? 1 : 2; c.strokeStyle = cut ? rule : C.ink; c.stroke();
+      c.strokeStyle = cut ? C.paper : C.water;
       c.lineWidth = 1.5;
       c.beginPath();
       for (let j = -2; j <= 2; j++) {
@@ -130,7 +132,8 @@ export function mount(el: HTMLElement): void {
         c.strokeStyle = C.paper; c.lineWidth = 7; c.stroke();
         c.strokeStyle = C.ink; c.lineWidth = 3; c.stroke();
       }
-      // A switch in use makes plenty of blocker; an idle or cut one, little.
+      // Plenty of blocker after birth; little before birth (fetal cells hold
+      // back making it) or once the switch is cut.
       if (blocked) arrow(c, left + half + 4, y, mid - size * 29, y);
       else {
         c.save();

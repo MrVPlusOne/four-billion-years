@@ -26,13 +26,13 @@ ${bet(
 <p>How could it be so fast? Because this vaccine is just <strong>a piece of text</strong>. Nobody had to grow virus in eggs or make protein in a factory: write down the recipe for one of the virus's proteins, and your own cells do the rest.</p>
 <p>Behind those two days lay years of work on other coronaviruses. So when the thirty thousand letters arrived, scientists knew to look for the part that spells out the spikes the virus uses to get into a cell.</p>`,
 )}
-<p>Everything this took, you have met in the last twelve episodes: a copy that gets read and then thrown away, an oily skin that builds itself, a protein whose shape is everything, and an evolution machine running in your lymph nodes.</p>
+<p>Everything this took, you have met in the last twelve episodes: a working copy that gets read, an oily skin that builds itself, a protein whose shape is everything, and an evolution machine running in your lymph nodes.</p>
 <p>This is the last episode. No new rules this time: we take the ones you already have and use them to read a few things you've seen in the news. You'll find they are no more mysterious than a bacterium dividing in a soup.</p>`,
   },
 
   acts: [
     {
-      title: "A message that expires",
+      title: "A recipe slipped into cells",
       html: `
 <p>Back to episode 4. When your cell makes a protein, it doesn't work from the DNA directly. It first makes a working copy, called mRNA; a ribosome reads the copy word by word and assembles the protein. The original stays locked in the nucleus.</p>
 <p>An mRNA vaccine slips a few of these copies into cells. They carry the recipe for just one thing: the spike protein on the surface of the coronavirus.</p>
@@ -51,7 +51,7 @@ ${sim("mrna", "A schematic animation, with time squeezed. A real dose holds huge
 )}
 <p>For the note to work, it has to clear three hurdles, and each one uses a rule from an earlier episode.</p>
 <ul>
-<li><strong>It has to get in.</strong> That is the fat bubble's job, as you just saw. Its skin is made of episode 2's molecules, with a water-loving head and an oily tail, arranging themselves.</li>
+<li><strong>It has to get in.</strong> That is the fat bubble's job, as you just saw. Its skin is made of the same kind of molecules as episode 2's, with a water-loving head and an oily tail, arranging themselves.</li>
 <li><strong>It mustn't alarm the cell.</strong> A cell that sees foreign RNA takes it for a viral invasion, sounds the alarm and destroys it (as episode 11 said, telling self from other is the immune system's first job). The fix is to swap one of the mRNA's letters for a slightly modified version, and the cell stops panicking. It's the alarm about the RNA itself that quietens down. The ribosome still reads the altered letter as the original one, so the immune system still gets to see the spike protein.</li>
 <li><strong>It has to be the right shape.</strong> The spike protein changes shape violently at the moment it breaks into a cell, and what the immune system needs to learn is its shape before the change. An antibody that fits over the part of the spike that grips a cell can stop the virus attaching in the first place. Researchers changed two amino acids in the sequence, like a pin in a folding knife, to lock it in the "before" shape. Episode 5: shape is function.</li>
 </ul>

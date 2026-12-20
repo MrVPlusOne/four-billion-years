@@ -86,13 +86,14 @@ ${bet(
   ],
   `<p>Much lower. ${paper("A 2015 study", "10.1001/jama.2015.13134", "Abegglen et al., JAMA 2015")} went through the causes of death of more than six hundred zoo elephants and estimated that about 5% die of cancer; for people the figure is 11 to 25%.</p>
 <p>Back in the 1970s the British epidemiologist Richard Peto had already noticed the oddity: across species, cancer risk does not rise with body size. It is called Peto's paradox.</p>
-<p>Part of the elephant's secret lies with that guardian. The human genome has one copy of p53 (one on each of a pair of chromosomes). The African elephant has twenty: one original and nineteen extra copies, made long ago when an RNA copy of p53 was copied back into DNA and pasted into the genome, then duplicated again and again. Copying back into DNA is exactly the trick of episode 1's transposons. When an elephant cell's DNA is damaged, it is more ready than a human cell to start the self-destruct programme: better to sacrifice the cell than to risk a repair.</p>`,
-)}
+<p>Part of the elephant's secret lies with that guardian. The human genome has one copy of p53 (one on each of a pair of chromosomes). The African elephant has twenty: one original and nineteen extra copies, made long ago when an RNA copy of p53 was copied back into DNA and pasted into the genome, then duplicated again and again. Copying back into DNA is exactly the trick of episode 1's transposons. When an elephant cell's DNA is damaged, it is more ready than a human cell to start the self-destruct programme: better to sacrifice the cell than to risk a repair.</p>
 <p>In the small model below, each "lock" is one of the controls that keep a cell in line: a cell family has to pick every one of them before it turns cancerous. Start by assuming every animal has four, as we do.</p>
 ${sim("peto", "In this model a cell must break every lock in turn. With the same defences, risk rises with cell count and more steeply with lifespan. Four locks give humans about a 25% lifetime risk.")}
 <p>In the model, more cells mean more families trying to pick the locks. Extra years help at every lock, and since the same family has to open them all, those gains multiply.</p>
-<p>Start with "4 (as ours)": if elephant cells were as easy to keep in line as ours, this sum says nearly every elephant would get cancer in its lifetime, not to mention whales. The figure counts getting cancer, while the 5% above counts dying of it, and those aren't the same thing: an animal with cancer can still die of something else. Even allowing for that, the gap is far too big. Why is the risk you'd predict from the number of cells so much higher than what is actually seen? Give them one more lock, choose 5 (humans stay at 4), and the elephant's risk drops to the same order as what has been measured. How many more would a whale need to reach two hundred?</p>
+<p>Start with "4 (like ours)": if elephant cells were as easy to keep in line as ours, this sum says nearly every elephant would get cancer in its lifetime, not to mention whales. The figure counts getting cancer, while the 5% above counts dying of it, and those aren't the same thing: an animal with cancer can still die of something else. Even allowing for that, the gap is far too big. Why is the risk you'd predict from the number of cells so much higher than what is actually seen? Give them one more lock, choose 5 (humans stay at 4), and the elephant's risk drops to the same order as what has been measured. How many more would a whale need to reach two hundred?</p>
 <p>A rule is hiding here: <strong>every time a lineage of animals grows bigger or longer-lived, its body has to tighten its control over its cells by another notch.</strong> Elephants use extra copies of p53; other large animals probably have their own ways, still being worked out. But a hair-trigger self-destruct programme can cost you cells you could have repaired, and the tissue has to replace them. The defences have costs, so a mouse that lives two or three years can do without such strict ones: lab mice that reach old age very often have tumours.</p>`,
+)}
+`,
     },
     {
       title: "Pure information",
@@ -108,9 +109,9 @@ ${bet(
     { label: "About ten million", reply: "You called it." },
     { label: "About a hundred billion", reply: "Then the drop would be practically virus soup. The real number is ten thousand times smaller, which is still startling…" },
   ],
-  `<p>About ten million, and more in coastal water. Across all the world's oceans there are around 10<sup>30</sup> viruses, most of them attacking bacteria. Laid end to end, they would stretch about ten million light years.</p>`,
+  `<p>About ten million, and more in coastal water. Across all the world's oceans there are around 10<sup>30</sup> viruses, most of them attacking bacteria. Laid end to end, they would stretch about ten million light years.</p>
+<p>Coastal waters are often richer in nutrients. That can support more bacteria and, in turn, more of the viruses that live off them.</p>`,
 )}
-<p>Coastal waters are often richer in nutrients. That can support more bacteria and, in turn, more of the viruses that live off them.</p>
 <p>Where there are viruses there are defences. Bacteria have an immune memory of their own: they snip out a short piece of an invading virus's DNA and file it in an archive in their own genome; when the same virus comes back, they recognise it from the file and cut it up. Episode 13 shows how people turned that archive into a tool. The race between viruses and their hosts never ends: episode 8's Red Queen runs fastest here.</p>
 <p>One family of viruses goes further. Retroviruses copy their RNA back into DNA and cut it into the host's chromosomes. From then on, every time the cell copies its own DNA, it copies the virus as well.</p>
 ${sim("provirus", "Four steps from infection to inheritance. Follow the virus into a cell and its DNA down a family tree (schematic).")}
@@ -148,7 +149,7 @@ ${sim("provirus", "A protein that once helped a virus enter a cell now helps pla
 <p>A car wears out the longer it's driven, and a body seems to do the same. But the comparison doesn't hold up: a body isn't a car built once and left as it is; it repairs itself all the time. Wounds heal, and the surface of your skin is replaced every month or two. Why would something that can repair itself not keep repairing itself forever?</p>
 <p>In 1951 the British biologist Peter Medawar gave the first half of the answer in a lecture. He asked his audience to imagine a laboratory with a thousand test tubes. The tubes never age; it's just that every month a tenth of them get broken by accident and are replaced with new ones. How old will the tubes on the rack be? The rack below shows a hundred of them, starting from new.</p>
 ${sim("ageing", "A hundred tubes that never wear out. Each month a tenth break at random and are replaced with new ones (schematic).")}
-<p>Now swap the tubes for animals in the wild, which get eaten, starve or freeze. Suppose a tenth of them die like this every month, and suppose a harmful gene only strikes at two years old (24 months). Fewer than one in ten live that long: most carriers of the gene die before it strikes, though not before having young.</p>
+<p>Now swap the tubes for animals in the wild, which get eaten, starve or freeze. Suppose a tenth of them die like this every month, and suppose a harmful gene only strikes at two years old (24 months). Fewer than one in ten live that long: most carriers die of something else before the gene strikes, so it never costs them a single offspring.</p>
 ${sim("ageing", "The same rack, still losing a tenth a month, after it has run for a long time. Move the slider to change when the harmful gene strikes (schematic).", { scene: "onset" })}
 <p>So the gene goes almost unpunished. <strong>The force of selection fades with age, and what happens late in life selection can barely see.</strong> Every generation brings new copying mistakes, and the ones that do their harm late are hard to weed out. So harmful genes that act late pile up generation after generation.</p>
 ${story(
@@ -166,12 +167,12 @@ ${bet(
     { label: "They aged faster, with life too easy", reply: "An interesting thought. But it went the other way…" },
   ],
   `<p>They aged more slowly, just as the theory predicts: the fewer accidental deaths a species suffers, the more slowly it should age. Female opossums on the island lived over 20% longer on average; the longest-lived reached 45 months, against 31 on the mainland, and their tendons aged more slowly too. The price was smaller litters: living longer went with breeding more slowly.</p>
-<p>The same pattern turns up everywhere. Animals that fly are hard to catch, and bats live far longer than mice of the same size: one small wild bat was confirmed to be at least 41 years old.</p>`,
-)}
+<p>The same pattern turns up everywhere. Animals that fly are hard to catch, and bats live far longer than mice of the same size: one small wild bat was confirmed to be at least 41 years old.</p>
 <p>With fewer predators, more opossums live to breed another season. If spending more on repairs buys a few extra litters, even a mother with smaller litters may leave more young in all, passing on the genes that helped her stay in good repair.</p>
 ${bridge(
   `<p>Ageing resembles a machine's planned obsolescence: parts built to last only so long. That much fits. But nobody planned it: it is the blank left by selection's failing eyesight in later life, plus a trade between benefits when young and harm when old.</p>
 <p>Nor does it stop on schedule the way a machine does. Different species, and even one species in different surroundings, can have their rate of ageing slowly shifted by selection, like the opossums on that island.</p>`,
+)}`,
 )}
 <p>Seen from further back, this too is a conflict between levels. Episode 1 said your body is a machine built by genes to copy themselves, used for one generation and then replaced. From the first replicator down to your eggs or sperm, the germline has never been broken in four billion years, and each generation's body is a vehicle that carries it for one leg of the journey. Bodies age not because anyone did the sums and made a choice, but as the result of selection: lineages that spent their resources on building new vehicles early left more descendants than lineages that spent them on keeping old vehicles in repair for ever.</p>`,
     },

@@ -291,8 +291,8 @@ export function mount(el: HTMLElement): void {
       `${rounds} ${rounds === 1 ? "round" : "rounds"} complete · average grip ${g}× day one · ${lines} founder ${lines === 1 ? "line" : "lines"} left.`);
     const mutants = dots.filter((d) => d.mutated).length;
     if (guided && !dividing) return tr(
-      "开始：五十个 B 细胞，颜色代表十个家族，抗体都只是勉强抓得住。右上方，入侵者表面的一小块画成一把锁，下面是眼下抓得最好的抗体尖端：黑点是严丝合缝，空隙是没贴紧，斜线是顶住了。",
-      "Start: fifty B cells, their colours marking ten families, all with antibodies that only just grip. Top right, a patch of the invader's surface is drawn as a lock, with the best antibody tip so far below it: a dot is a snug fit, a gap is loose, a slash is a clash.");
+      "开始：五十个 B 细胞，颜色代表十个家族，抗体都只是勉强抓得住。入侵者表面的一小块画成一把锁（标着“入侵者”），下面是眼下抓得最好的抗体尖端：黑点是严丝合缝，空隙是没贴紧，斜线是顶住了。",
+      "Start: fifty B cells, their colours marking ten families, all with antibodies that only just grip. A patch of the invader's surface is drawn as a lock (labelled Invader), with the best antibody tip so far beneath it: a dot is a snug fit, a gap is loose, a slash is a clash.");
     if (guided && beat === 1) return tr(
       "第 1 步 · 分裂：每个细胞一分为二。真实的生发中心里，扩张最快时大约 6 到 12 小时分裂一次。",
       "Step 1 · Divide: every cell splits in two. In a real germinal centre, at the fastest stage, they divide about every 6 to 12 hours.");

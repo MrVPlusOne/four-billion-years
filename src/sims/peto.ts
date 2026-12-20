@@ -41,7 +41,7 @@ export function mount(el: HTMLElement): void {
   let locks = HUMAN_LOCKS;
   segmented(ctl, tr("别的动物每个细胞的防线", "Locks per cell, other animals"), [
     { label: "3", value: 3 },
-    { label: tr("4（和人一样）", "4 (as ours)"), value: 4 },
+    { label: tr("4（和人一样）", "4 (like ours)"), value: 4 },
     { label: "5", value: 5 },
     { label: "6", value: 6 },
     { label: "7", value: 7 },
