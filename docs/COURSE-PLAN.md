@@ -255,14 +255,19 @@ over with the line given below.
 
 ## 13 · 用这几条规律读懂今天 / Reading Today with a Few Old Rules
 
-*CRISPR、mRNA 疫苗、AlphaFold.* ~35 min. Written by the owner.
+*mRNA 疫苗、CRISPR、耐药、减重药.* ~45 min. Written by the owner; reworked 2026-12-20.
 
-- CRISPR is a bacterial immune memory of viruses (ep 11, 12), turned into a text
-  editor (ep 4). mRNA vaccines: a message, not a change to DNA (ep 4), and a rehearsal
-  for the immune system (ep 11). Antibiotic resistance: ep 1 running in hospitals.
-  Structure prediction: evolution's record (ep 5). GLP-1 drugs: a control loop (ep 10).
-- The closing: the whole map lit up; a final game where the reader places unfamiliar
-  terms (telomeres, prions, C4 plants, …) on the map, and the thread from the first
+- The frame: each of today's tools got stuck somewhere (the body's defences, or
+  evolution hitting back) and the episode shows how people got past it, using the old
+  rules where they explain something rather than as tags. Why mRNA took thirty years:
+  delivery, the RNA alarm (Karikó's modified letter), and locking the spike in its
+  before shape (with the RSV payoff). CRISPR: the search, how cuts are repaired, the
+  sickle-cell switch and its bedside outcome. The giant dish and three-drug HIV therapy.
+  GLP-1 drugs: a two-minute signal made to last a week, and what happens when people stop.
+- The closing: five scenes the course never covered (hand gel and norovirus, a cold and
+  leftover antibiotics, a glass of milk, an edited patient's children, two babies with
+  borrowed antibodies). The reader predicts what happens, then picks a reason, then sees
+  feedback linking back to where each rule was taught. Then the thread from the first
   replicator to the reader, retold in a few lines.
 - **Hand-over:** the course ends but the thread doesn't; the tools that read and write it
   keep getting smarter. "番外篇里，我们带着这些老规矩，放开胆子往前猜一猜。"

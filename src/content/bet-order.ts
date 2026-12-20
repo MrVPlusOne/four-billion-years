@@ -51,4 +51,8 @@ export const BET_ORDER: Record<string, number[]> = {
   "12.opossum": [0, 2, 1],
   "13.lifetime": [2, 1, 0],
   "13.megaplate": [0, 2, 1],
+  "13.alarm": [1, 0, 2],
+  "13.spike-shape": [0, 2, 1],
+  "13.half-life": [1, 0, 2],
+  "13.stopping": [0, 2, 1],
 };

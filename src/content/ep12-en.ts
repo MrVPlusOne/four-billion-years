@@ -182,7 +182,7 @@ ${bridge(
     title: "Traitors at every level",
     html: `
 <p>Look back over this episode: viruses inside cells, jumping DNA inside genomes, rogue cells inside bodies, ageing between a body and its offspring. At every level some members want to copy themselves a little more, and at every level there are ways to rein them in: a membrane, mitochondria passed down only from the mother, checkpoints, self-destruct programmes, an immune system. None of them settles things for good. The conflict never ends; it is only kept in check. Now and then it isn't, and you get a devil with a tumour on its face.</p>
-<p>From that soup four billion years ago to here, this course has used only a dozen or so building blocks, adding one per episode. The newest-sounding techniques of today, cutting DNA, delivering messenger RNA, predicting a protein's shape, also come apart into these same blocks.</p>
+<p>From that soup four billion years ago to here, this course has used only a dozen or so building blocks, adding one per episode. The newest-sounding techniques of today, cutting DNA, delivering messenger RNA, making one shot of a drug last a week in the blood, also come apart into these same blocks.</p>
 <p>Copying, diffusion, batteries, lookup tables, folding, switches, mergers, shuffling, parallel local rules, learning: today people have learned to use these rules as tools. Next: <strong>Old Rules, New Tools</strong>.</p>`,
   },
 
