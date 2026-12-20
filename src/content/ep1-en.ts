@@ -17,7 +17,7 @@ export const ep1En: Episode = {
     title: "There is a hole in your eye",
     html: `
 <p>No equipment needed. Try it now.</p>
-<p>Close or cover your left eye. Stare at the cross. Inch closer. The red dot vanishes. What’s left? Closer still, it’s back.</p>
+<p>Close your left eye (or cover it with your hand) and stare at the black cross with your right eye; don’t look at the red dot. Slowly lean in. At some distance the dot suddenly vanishes; a little closer, it comes back. When it vanishes, notice what takes its place.</p>
 ${sim("blindspot", "Missed it? Read on and you’ll see why it happens. Found it? Open your left eye. The dot was there all along.")}
 <p>The spot where the dot vanished looks just as white as the rest of the page. For a moment the dot’s image fell on a patch of your right retina that can’t sense light. Each eye has a blind spot big enough to hide an egg at arm’s length. Your brain quietly fills in the gap from the surroundings, just as it filled in that patch of white.</p>
 <p>Why the gap? Nerve fibres carry signals from the light-sensing cells to your brain. Where the fibres bundle up and pass through the retina, there’s no room for light-sensing cells.</p>
@@ -164,7 +164,7 @@ ${bet(
     { label: "Roughly one in fifteen", reply: "You called it." },
   ],
   `<p>Roughly one in fifteen. Surveys put the figure between 4% and 10%. Another 30% or so carried one copy.</p>
-<p>When the population crashed, a carrier happened to be among the few survivors. Island accounts suggest he was the ruler and had many children. Pingelap then spent generations in isolation. The chances grew that both parents would carry a copy from the same ancestor.</p>
+<p>The variant did nobody any good. When the population crashed, a carrier just happened to be among the few survivors; island accounts say he was the ruler and had many children. Pingelap then spent generations in isolation, and every later generation descended from those twenty or so people. As everyone grew related to everyone else, the chance rose that a child got a copy from both parents.</p>
 <p>How much can chance matter in a small group? Replay one pond ten times. Start with 20, half blue, half grey, neither with an advantage. Watch blue’s share.</p>
 ${sim("drift", "Each new generation is drawn from the last, weighted by copying speed. Tap a pie or use the arrow keys to trace one pond.")}
 <p>Both colours copy equally fast. Yet within a few dozen generations several lines usually hit 100% or 0. Whichever colour happens to get copied more often has a head start next time. In a small pond a few such accidents can settle things for good. That’s genetic drift.</p>

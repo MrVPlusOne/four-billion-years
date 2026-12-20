@@ -14,7 +14,7 @@ export const ep2En: Episode = {
   opening: {
     title: "Specks from pollen",
     html: `
-<p>Who’d build walls in last episode’s soup? Watch this speck in a drop of water.</p>
+<p>With no cells yet, who could have built walls to divide last episode’s soup into rooms? Start with a speck in a drop of water.</p>
 ${sim("brownian", "The speck came loose from a grain of pollen. In this two-dimensional model the water molecules are far too big and too few.")}
 <p>Tap “If you could see the water molecules”.</p>
 <p>Now think of the water inside you.</p>
@@ -26,7 +26,7 @@ ${bet(
     { label: "About a million", reply: "A million sounds like it must be the limit. But every water molecule is jostling non-stop, and thousands of them touch the protein…" },
     { label: "About a trillion", reply: "You called it, and you weren't afraid to guess big." },
   ],
-  `<p>A trillion comes closest, and even that can be low. Take a protein found in egg white. Just counting visits by water molecules to its surface can give you tens of trillions a second.</p>
+  `<p>A trillion comes closest, and even that is too low. Take a protein found in egg white. Count only each water molecule’s arrival at its surface and you already get more than ten trillion a second; count every nudge while it’s there and it’s far more.</p>
 <p>Why doesn’t the protein go flying? While water molecules push from the left, others push from the right. Most of the pushes from all sides cancel out. A little extra shove here or there is enough to send the protein jiggling and spinning.</p>`,
 )}
 ${story(
@@ -53,11 +53,11 @@ ${bet(
     { label: "About a day", reply: "You've already allowed for the wandering, which is right. But the slowness of a random walk grows with the square of the distance…" },
     { label: "Several years", reply: "You called it." },
   ],
-  `<p>Several years, about two or three. And it never stops moving. Watch four hundred molecules set off from the same spot, each knocked about at random. Compare them with the orange dot marching straight ahead at a steady pace.</p>
+  `<p>Several years, about two or three. It never stops moving. Watch four hundred molecules set off from the same spot, each knocked about at random. Compare them with the orange dot marching straight ahead at a steady pace.</p>
 ${sim("diffusion", "Dashed circle: the distance a wandering molecule typically reaches.", { mode: "walk" })}
 <p>At first the cloud spreads fast enough to keep up. Soon the orange dot leaves the dashed circle behind. The molecules are still taking steps just as fast, but a step back undoes a step forward.</p>
 <p>The distance the orange dot travels grows in proportion to time. A wandering molecule’s typical distance from the start grows with the <em>square root</em> of time. Turn that around and <strong>the time a random walk takes grows with the square of the distance.</strong> Ten times further takes a hundred times longer.</p>
-<p>That’s how diffusion works. Any one molecule is equally likely to go either way. But more start on the crowded side, so on balance more cross from there.</p>
+<p>Diffusion comes from the same wandering. Any one molecule is equally likely to go either way. But more start on the crowded side, so on balance more cross from there.</p>
 <p>Drag the “Distance” slider, then try “a protein in a cell”.</p>
 ${sim("diffusion", "Each small tick multiplies distance by ten. The time estimate uses three-dimensional diffusion, t ≈ L² / 6D.", { mode: "scale" })}
 <ul>
@@ -77,7 +77,6 @@ ${sim("motor", "A schematic animation, slowed down a lot. The motor has two feet
     {
       title: "How big is too big",
       html: `
-<p>The same square law of diffusion helps decide how big a clump of cells can grow.</p>
 ${bet(
   "lump",
   "A tightly packed lump of cells has no blood vessels and lives only on oxygen seeping in from its surface. How big can it grow with every cell inside still alive?",
@@ -111,22 +110,22 @@ ${bet(
     { label: "It spreads out evenly, since one end loves water", reply: "The heads do like water. But what about the tails? Switch over and see." },
     { label: "Layers, tails in and heads out", reply: "You called it. Switch over and see." },
   ],
-  `<p>Go back to the figure above and choose “molecules with a water-loving head and an oily tail”. The molecules hide their tails and turn their heads towards the water, forming little clusters and double-layered sheets. Now press “Arrange them into a bubble”. The two layers sit tail to tail, with water both inside and out. Watch how the bubble holds together.</p>
+  `<p>Go back to the figure above and choose “molecules with a water-loving head and an oily tail”. The molecules hide their tails and turn their heads towards the water, forming little clusters and double-layered sheets. Now press “Arrange them into a bubble”. The two layers sit tail to tail, with water both inside and out. See whether the bubble holds together.</p>
 <p>That is what a membrane looks like. Every cell in your body is wrapped in a layer just like this, called a lipid bilayer. It is about 5 nanometres thick, one twenty-thousandth of the thickness of a sheet of paper.</p>
 <p>So who builds the walls in the soup?</p>
 <ul>
 <li><strong>Nobody builds it.</strong> No ${PROTEIN()}s, no design, no extra energy supply: just water and heat. The membrane builds itself. This is called self-assembly.</li>
 <li><strong>It heals itself.</strong> Click on the bubble to poke a hole in it. The hole exposes water-fearing tails to water, the most awkward state there is, and the jostling quickly pushes them back together.</li>
 <li><strong>It likes to close up.</strong> The edge of a double-layered sheet also exposes tails, so large sheets tend to curl up and close into a bubble with no edges. A skin that closes itself and heals itself.</li>
-<li><strong>It can't take too much cold or heat.</strong> Turn the heat up to "very hot" and the membrane gets knocked apart; turn it down to "cold" and the scattered molecules barely move, taking a very long time to find each other. This is one reason life only works within a certain range of temperatures.</li>
+<li><strong>It can't take too much cold or heat.</strong> In the model, "very hot" knocks the membrane apart and "cold" leaves the scattered molecules barely moving, taking ages to find each other. Real membranes don't fall apart so easily, but warmth makes them floppy and leaky and cold makes them stiff: one reason life only works within a certain range of temperatures.</li>
 </ul>
 ${story(
   "Membranes from the sky",
-  `<p>In 1969 a meteorite fell near the town of Murchison in Australia, and scientists found all kinds of organic molecules inside it. In 1985 the American biochemist David Deamer extracted some soap-like molecules from it and put them in water, and they formed membrane-like bubbles all by themselves. Later, Jack Szostak's lab found that bubbles made of fatty acids can "eat" fatty acid molecules from around them and grow, and once they have stretched into long thin shapes, a gentle stir splits them into several smaller bubbles. The skin grows faster than the volume it encloses, leaving enough spare skin to stretch into a long tube. Where the tube pinches in, the two sides can each seal up.</p>
+  `<p>In 1969 a meteorite fell near the town of Murchison in Australia, and scientists found all kinds of organic molecules inside it. In 1985 the American biochemist David Deamer extracted some soap-like molecules from it and put them in water, and they formed membrane-like bubbles all by themselves. Later, Jack Szostak's lab found that bubbles made of fatty acids can "eat" fatty acid molecules from around them and grow, and once they have stretched into long thin shapes, a gentle stir splits them into several smaller bubbles. The skin grows faster than the volume it encloses, leaving enough spare skin to stretch into a long tube. A gentle tug breaks the tube into pieces, and each break seals itself.</p>
 <p>These experiments show that the materials for a membrane aren't hard to come by, and that membranes can grow and divide without any biological machinery. Whether the first cells really came about this way is still a hypothesis.</p>`,
 )}`,
 )}
-<p>Back to last episode’s soup. If we divide it into little rooms, what exactly will the walls keep apart?</p>`,
+<p>Back to last episode’s soup, and another round between helpers and free riders.</p>`,
     },
     {
       title: "Giving the soup some rooms",
@@ -148,8 +147,8 @@ ${sim("freerider", "Each circle is a little bubble. When a bubble holds enough, 
 <p>This is the first time we've seen a new "individual" being born: a bubble that starts being selected as a whole.</p>
 ${story(
   "Drops of water in oil",
-  `<p>In 2016 researchers tried something similar with tiny droplets of water in oil. In open solution, useful RNA was quickly wiped out by short, parasitic RNA. But when they repeatedly packed the RNA into droplets, picked out the droplets that were still active and mixed them back together, the useful RNA survived.</p>
-<p>Earlier, in 2004, Szostak's lab also found that bubbles containing RNA "steal" membrane material from empty bubbles nearby and grow. The RNA and the tiny charged particles around it draw water into the bubble, stretching the skin tight. Fatty acids move between bubbles, and joining a taut skin eases its tension, so more come than go. That means the more replicators a bubble holds, the faster it grows: for the first time, the interests of genes and their skin were tied together.</p>
+  `<p>In 2016 researchers tried something similar with tiny droplets of water in oil. In open solution, useful RNA was quickly wiped out by short, parasitic RNA. But when they repeatedly packed the RNA into droplets, picked out the droplets that were still active and mixed them back together, the useful RNA survived. Packing them into droplets without picking wasn’t enough: the useful RNA almost vanished there too. The droplets had to compete.</p>
+<p>Earlier, in 2004, Szostak's lab also found that bubbles containing RNA "steal" membrane material from empty bubbles nearby and grow. The RNA and the tiny charged particles around it draw water into the bubble, stretching the skin tight. Fatty acids move between bubbles, and joining a taut skin eases its tension, so more come than go. That suggests the more replicators a bubble holds, the faster it grows, which may be how the interests of genes and their skin first got tied together.</p>
 <p>Whether the earliest life crossed this step in this way is still a hypothesis.</p>`,
 )}
 <p>This pattern runs through the whole course. Every time a new level appears, whether cells, many-celled bodies or ant colonies, it has to solve the same problem: get the members of the level below to cooperate instead of free riding. And once it has solved it, new traitors spring up inside. Later on you'll see that cancer cells are the free riders of the body.</p>`,
@@ -162,7 +161,7 @@ ${story(
     title: "A wall that is also a battery",
     html: `
 <p>Raw materials have to come in and waste has to go out, but the membrane won’t let most things through. A water molecule is slightly positive at one end and slightly negative at the other. A charged particle attracts a whole crowd of these neighbours and would have to shed them to cross the membrane on its own. So real cell membranes are studded with all kinds of gates and pumps, all of them ${PROTEIN()}s, that let things in and out selectively.</p>
-<p>The wall also offers an opportunity. Its two sides can be different. If there is more of something on one side than the other, that difference itself stores energy, like water held behind a dam. In episode 3 we’ll see where the push comes from.</p>
+<p>The wall also offers an opportunity. Its two sides can be different. If there is more of something on one side than the other, that difference itself stores energy, like water held behind a dam.</p>
 <p>Nearly all life on Earth does the same strange thing. It pumps tiny, positively charged particles called protons to one side of a membrane, then lets them come back through a little turbine. Every full turn releases three molecules of ATP.</p>
 <p>The turbine’s moving ring, the rotor, has slots around its rim, each big enough for one proton. Remember the random battering we started with? It rocks the rotor both ways. What gives one direction the edge?</p>
 ${sim("turbine", "Looking down on the rotor, with the two channels drawn out to the side. Follow the slot circled in black as it carries an orange proton.")}
@@ -174,7 +173,7 @@ ${sim("turbine", "Looking down on the rotor, with the two channels drawn out to 
 
   keep: "The same jostling that shakes a speck in a drop of water rocks the tiny turbines in your cells, and a difference across the membrane tips the odds in favour of one direction.",
   caveats: [
-    { kind: "estimate", text: "In liquid water there’s no sharp boundary between hits. We count one arrival at the protein surface, however many times the visitor nudges it before leaving. Two simulation studies give a sense of scale for hen egg-white lysozyme. About 600 water molecules cover it in a single layer. A surface visit lasts about 20 to 24 picoseconds on average (a picosecond is a trillionth of a second). Dividing 600 by that time gives roughly 3×10¹³ arrivals per second. The protein’s size, its surroundings and where we draw the boundary all matter." },
+    { kind: "estimate", text: "In liquid water there’s no sharp boundary between hits. We count one arrival at the protein surface, however many times the visitor nudges it before leaving. For hen egg-white lysozyme, a single layer of water is about 300 molecules by experiment and 600 in one simulation; another simulation finds a surface visit lasts about 20 to 24 picoseconds on average (a picosecond is a trillionth of a second). Dividing one by the other gives roughly 1 to 3×10¹³ arrivals per second. The protein’s size, its surroundings and where we draw the boundary all matter." },
     { kind: "estimate", text: "A quarter to a third of a cell’s volume taken up by big molecules and a bacterium coasting about a tenth of an atom’s width after it stops paddling are both rough estimates." },
     { kind: "estimate", text: "Diffusion times use t ≈ L²/6D, with D = 2×10⁻⁹ m²/s for oxygen in water and 10⁻¹¹ m²/s for a protein in a cell. Real tissue also has consumption and flow, so only the order of magnitude counts." },
     { kind: "estimate", text: "Oxygen reaching about 0.1 to 0.2 mm into tissue, cells lying within about 0.2 mm of a capillary, and tumour spheroids developing a dead core at about half a millimetre across: these vary a lot with the tissue and how fast it uses oxygen." },
