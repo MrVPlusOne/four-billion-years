@@ -14,30 +14,49 @@ export function mount(el: HTMLElement): void {
     { value: "dot", label: tr("消失的圆点", "The vanishing dot") },
     { value: "line", label: tr("被补上的线", "The filled-in line") },
   ];
-  const svg = (mode: string, narrow: boolean) => {
-    const cross = narrow ? 34 : 68;
-    const dot = narrow ? 610 : 520;
-    const target =
-      mode === "dot"
-        ? `<circle cx="${dot}" cy="90" r="${narrow ? 21 : 15}" fill="${C.selfish}" stroke="${mix(C.selfish, C.ink, 0.58)}" stroke-width="2"/>`
-        : `<line x1="${dot - 220}" y1="90" x2="${dot - 18}" y2="90" stroke="${C.membrane}" stroke-width="${narrow ? 12 : 8}"/><line x1="${dot + 18}" y1="90" x2="${Math.min(676, dot + 140)}" y2="90" stroke="${C.membrane}" stroke-width="${narrow ? 12 : 8}"/>`;
-    const arm = narrow ? 26 : 18;
-    return `<svg viewBox="0 0 680 180" role="img" aria-label="${mode === "dot" ? tr("左边是黑十字，右边是红点。", "Black cross on the left, red dot on the right.") : tr("右边的蓝线中间有个缺口。", "A gap in the blue line replaces the dot.")}">
-      <rect x="0" y="0" width="680" height="180" fill="${C.card}"/>
-      <g stroke="${C.ink}" stroke-width="${narrow ? 7 : 5}" stroke-linecap="round"><line x1="${cross - arm}" y1="90" x2="${cross + arm}" y2="90"/><line x1="${cross}" y1="${90 - arm}" x2="${cross}" y2="${90 + arm}"/></g>
-      ${target}</svg>`;
-  };
-  const stageDiv = document.createElement("div");
-  stageDiv.className = "blindspot-stage";
-  box.append(stageDiv);
+  const stageDiv = row(box, "blindspot-stage");
+  const ctl = row(box);
+  const hint = document.createElement("span");
+  hint.style.flexBasis = "100%";
+  ctl.append(hint);
   let mode = "dot";
   let narrow = box.clientWidth < 600;
-  const control = segmented(row(box), "", modes, mode, (value) => {
+  const control = segmented(ctl, "", modes, mode, (value) => {
     mode = value;
     draw();
   });
   function draw() {
-    stageDiv.innerHTML = svg(mode, narrow);
+    hint.textContent = narrow
+      ? tr(
+          "手机上：手机要凑到离眼睛二十厘米左右，差不多一拃，比平时近一半。字糊了不要紧，盯住十字就行。",
+          "Hold your phone about 20 cm (8 inches) away, a hand span or half the usual distance. It’s fine if the words blur. Keep looking at the cross.",
+        )
+      : tr(
+          "电脑上：从一臂远慢慢凑到离屏幕三四十厘米。",
+          "Start at arm’s length from your computer screen. Slowly lean in to 30–40 cm (about a foot).",
+        );
+    const vertical = narrow && mode === "line";
+    const height = vertical ? 460 : 180;
+    const arm = narrow ? 26 : 18;
+    let description: string;
+    let target: string;
+    if (mode === "dot") {
+      description = tr("左边是黑十字，右边是红点。", "Black cross on the left, red dot on the right.");
+      target = `<circle cx="${narrow ? 610 : 520}" cy="90" r="${narrow ? 21 : 15}" fill="${C.selfish}" stroke="${mix(C.selfish, C.ink, 0.58)}" stroke-width="2"/>`;
+    } else if (vertical) {
+      // A horizontal line's short right end would vanish too. Leave extra room
+      // below the gap because the blind spot is often about 2° below fixation.
+      description = tr("左边是黑十字，右边的蓝色竖线中间有个缺口。", "Black cross on the left. On the right, a vertical blue line with a gap in it.");
+      target = `<path d="M610 14V192 M610 228V446" stroke="${C.membrane}" stroke-width="12"/>`;
+    } else {
+      description = tr("左边是黑十字，右边的蓝色横线中间有个缺口。", "Black cross on the left. On the right, a horizontal blue line with a gap in it.");
+      target = `<path d="M300 90H502 M538 90H660" stroke="${C.membrane}" stroke-width="8"/>`;
+    }
+    stageDiv.innerHTML = `<svg viewBox="0 0 680 ${height}" role="img" aria-label="${description}">
+      <rect width="680" height="${height}" fill="${C.card}"/>
+      <path transform="translate(${narrow ? 34 : 68} ${vertical ? 180 : 90})" d="M-${arm} 0H${arm} M0 -${arm}V${arm}"
+        stroke="${C.ink}" stroke-width="${narrow ? 7 : 5}" stroke-linecap="round"/>
+      ${target}</svg>`;
     control.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(modes[i].value === mode)));
   }
   new ResizeObserver(() => {
