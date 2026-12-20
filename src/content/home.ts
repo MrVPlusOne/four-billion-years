@@ -6,7 +6,7 @@ export const HOME = {
   zh: {
     kicker: "一门从第一性原理讲起的生物课",
     pitch: "从一个会复制自己的分子，<br>到此刻读着这行字的你。",
-    meta: "13 集　·　1 集番外　·　约 10 小时",
+    meta: "13 集　·　1 集番外　·　随时可停，下次接着看",
     intro: `
     <h2>你的眼睛里有一个洞，<span>平时你却察觉不到。</span></h2>
     <p>每天，你造出的能量分子加起来和你的体重一样重。你的 DNA 里还住着一些只会复制自己的“寄生者”。它们占了多大一块地方？</p>
@@ -17,7 +17,7 @@ export const HOME = {
   en: {
     kicker: "Biology from first principles",
     pitch: "From a self-copying molecule<br>to you, reading these words.",
-    meta: "13 episodes · 1 bonus · 10 hours",
+    meta: "13 episodes · 1 bonus · stop anytime, pick up where you left off",
     intro: `
     <h2>There’s a hole in your eye. You don’t normally notice it.</h2>
     <p>Every day you make your own body weight in energy molecules. Your DNA is also home to parasites that do nothing but copy themselves. How much of it do they take up?</p>

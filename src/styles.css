@@ -384,6 +384,11 @@ a.brand:hover,
   border-top: 1px solid var(--line);
   padding-top: 38px;
 }
+.map-note {
+  color: var(--muted);
+  font-size: 15px;
+  margin: -8px 0 22px;
+}
 .home-list {
   margin-block: 42px 96px;
   display: grid;

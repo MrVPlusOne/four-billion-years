@@ -48,6 +48,7 @@ export function homePage(done: Set<number>): string {
   </section>
   <section class="home-map" id="index" tabindex="-1">
     <h2>${tr("课程地图", "Course map")}</h2>
+    <p class="map-note">${tr("全程约 10 小时，每集 40 到 55 分钟。", "About 10 hours in all, 40 to 55 minutes an episode.")}</p>
     ${courseMap(open, done)}
   </section>
   <nav class="home-list" aria-label="${tr("课程目录", "Episodes")}">${episodeList(open, done)}</nav>
