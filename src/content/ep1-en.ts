@@ -16,13 +16,11 @@ export const ep1En: Episode = {
   opening: {
     title: "There is a hole in your eye",
     html: `
-<p>Let's start with a quick experiment. Ten seconds is enough.</p>
-<p>Close your left eye. With your right eye, stare at the black cross on the left below, and don't look at the red dot. Start a fair way back from the screen (about an arm's length from a computer, about 40 cm from a phone) and slowly move closer. At some distance the red dot suddenly disappears. Move a little closer still, and it comes back.</p>
-${sim("blindspot", "Keep your eye on the cross: the dot only vanishes from the corner of your eye. On a computer it disappears at about 30 to 40 cm from the screen. Holding a phone upright, try about 20 cm; it is easier with the phone turned sideways, a bit further away.")}
-<p>At the moment the dot disappears, its image lands on a patch of your right retina that has no light-sensing cells at all. This is your blind spot. Every eye of every person has one. You never notice it, because your brain fills the gap with whatever surrounds it. Press "The filled-in line" and find the blind spot the same way: instead of a line broken in two, you will see one unbroken line.</p>
-<p>Where does the blind spot come from? Look at how the retina is wired. The cells that sense light are at the back, facing away from the light. The nerve fibres connected to them run across the front, right in the path of the incoming light. Eventually those fibres gather into a bundle and leave through a hole in the retina on their way to the brain. There is no room for light-sensing cells in that hole.</p>
-${retinaFigure("en", "ours", "A cross-section of the human retina, with light coming from the top. ① Nerve fibres (blue) and ② nerve cells sit in the path of the light; ③ the light-sensing cells have their sensitive ends (dark) facing away from it. The fibres gather into the optic nerve and leave through the middle. Nothing can sense light there: that is the blind spot.")}
-<p>No engineer would wire a camera like this: first lay the cables across the front of the lens, then drill a hole in the sensor to pull them out the back.</p>
+<p>You can find it right now. You need no equipment.</p>
+<p>Close your left eye or cover it. Keep your right eye on the cross. Slowly move closer. When the red dot disappears, what takes its place? A little closer and it’s back.</p>
+${sim("blindspot", "Missed it? Read on and you’ll see why it happens. Found it? Open your left eye. The dot was there all along.")}
+<p>Where the dot was, you see the same white as all around it. For a moment the dot’s image fell on a patch of your right retina that can’t sense light. Each eye has a blind spot big enough to hide an egg at arm’s length. Your brain quietly fills in the gap from the surroundings, just as it filled in that patch of white.</p>
+<p>Why the gap? Nerve fibres carry signals from the light-sensing cells to your brain. Where the fibres bundle up and pass through the retina, there’s no room for light-sensing cells.</p>
 ${bet(
   "octopus",
   "Octopuses also have excellent camera-like eyes. Do they have a blind spot?",
@@ -31,13 +29,15 @@ ${bet(
     { label: "No", reply: "You called it." },
     { label: "Octopus eyes can't be that sophisticated", reply: "They are, actually: lens, iris, retina, the full kit." },
   ],
-  `<p>Octopuses have no blind spot. Their eyes are strikingly similar to ours, but they are wired the right way round: the light-sensing cells face the light and the nerve fibres leave from behind, so there is no need for a hole in the retina. Octopus eyes and ours evolved independently. Our distant ancestors happened to go down the back-to-front path, and there was no going back.</p>
-${retinaFigure("en", "octopus", "A cross-section of an octopus retina, to compare with ours above. ① The sensitive ends (dark) of the light-sensing cells face the light; ② the nerve fibres join up behind them into the optic nerve, and the light-sensing layer has no hole.")}`,
+  `<p>Octopuses have no blind spot. Their nerve fibres have to reach the brain too. The difference is which side they leave from. Look at our eyes first.</p>
+${retinaFigure("en", "ours", "A slice through your retina. Light comes from above. The light sensors ③ face away from it, behind the nerve fibres ① and nerve cells ②. Where the fibres pass through the sensors, you have a blind spot.")}
+<p>We’re wired back to front. Light has to get past the wiring to reach the sensors. Imagine building a camera with the cables between the lens and the film, then punching a hole in the film to let them out.</p>
+${retinaFigure("en", "octopus", "An octopus retina. The light sensors ① face the light. The nerve fibres ② run along the back, so there’s no need for a hole.")}
+<p>An octopus eye has a lens, an iris and a retina, just like yours. Yet the two camera eyes evolved independently. Our ancestors happened to put the wiring in front, theirs behind.</p>
+<p>If an octopus can do it, why haven’t our eyes been rewired?</p>`,
 )}
-<p>Here is another one. Giraffes have a nerve that controls the voice box, called the recurrent laryngeal nerve. It starts in the brain, only a few centimetres from the throat. But instead of going straight there, it runs all the way down the neck into the chest, loops under a major blood vessel next to the heart, and climbs all the way back up to the throat. In the tallest giraffes the trip is nearly five metres. You have the same nerve, taking the same detour, just a shorter one.</p>
-<p>This is the most puzzling thing about biology. The same body is, on one side, a machine of breathtaking precision, and on the other, full of wiring that makes you ask who on earth designed this. School textbooks treat both as facts to memorize. This course asks a different question: <strong>how did they come to be?</strong></p>
-<p>Think of the winding streets of an old city. Why does this street run at an angle, why does that alley suddenly bend? Taken one at a time they make no sense, and memorizing them would be no fun at all. But once you learn that a river used to flow here and the city wall used to stand there, and that every later builder had to work around what was already standing, the whole map suddenly makes sense. Biology is like that. There are too many facts to memorize, and you don't need to. But the few rules that produced them, and the history they went through, can be explained.</p>
-<p>That is what this course is about: the rules and the history. This first episode covers the most central rule of all: a process with no designer and no foresight that nevertheless built eyes. Its protagonist is something that copies itself. We call it a replicator.</p>`,
+<p>How could the same process that built something as precise as your eye leave a hole in it? And why is the hole still there?</p>
+<p>To find out, let’s meet the process. It has no designer and no foresight. It needs so little that all the ingredients were there in the sea about four billion years ago.</p>`,
   },
 
   acts: [
@@ -217,11 +217,11 @@ ${bet(
     { label: "The free riders take over", reply: "You know this soup well. Press Play and see." },
   ],
   `${sim("freerider", "Green dots: helpers. Red squares: free riders. The two small charts show the share of helpers and the average copying speed of everyone in the pond.", { membrane: "locked" })}
-<p>A few dozen generations later, the helpers are gone. The irony is that this ending is bad for everyone: without the catalyst, everybody slows down, and the average speed falls from over 3 times back to 1. Yet at every single moment, a free rider copies a little faster than the helpers around it, because the catalyst is shared and the free rider pays nothing for it. So every step of selection favours it. <strong>Selection only sees what is in front of it, never the big picture.</strong></p>`,
+<p>A few dozen generations later, the helpers are gone. The irony is that this ending is bad for everyone: without the catalyst, everybody slows down, and the average speed falls from over 3 times back to 1. Yet at every single moment, a free rider copies a little faster than the helpers around it, because the catalyst is shared and the free rider pays nothing for it. So every step of selection favours it. <strong>Selection only sees what is in front of it, never the big picture.</strong></p>
+<p>We know this ending in human affairs too. It’s the tragedy of the commons. In this well-stirred soup the helpers can’t last. The “Add a membrane” button is still locked.</p>`,
 )}
-<p>You have seen this ending in human society too: it's called the tragedy of the commons. In an open soup, no "altruistic" chemistry can last.</p>
-<p>So how did life ever get out of this soup? It needed one thing: something that keeps helpers together with their relatives and saves the catalyst for their own kind. A skin.</p>
-<p>The "Add a membrane" button above is still locked. In the next episode we'll see how a skin can grow all by itself, with no ${GENE()}s and no design at all.</p>`,
+<p>What if we divided the soup into little rooms and ran the contest again? Would it end the same way? And before there was a single cell on Earth, who could have built the walls?</p>
+<p>Next episode: <strong>A Boiling Soup</strong>.</p>`,
   },
 
   keep: "Copying, copying mistakes and limited space are all it takes for selection to happen; and because selection only sees what is right in front of it, living things are covered in patches.",
