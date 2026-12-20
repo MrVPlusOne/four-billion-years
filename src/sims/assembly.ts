@@ -1,6 +1,6 @@
 // Lipids keep their actual simulated shape, even in the hand-placed vesicle.
 // One stroke follows each chain of oily beads, with a round head at the end.
-import { C, PEN, animate, button, circle, legend, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
+import { C, PEN, animate, betAnswered, button, circle, legend, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
 import { disc } from "./illustration";
 import { pondWater } from "./pond-art";
 import { tr } from "../i18n";
@@ -55,7 +55,12 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   });
   // Keep the full button names quoted by the lesson, wrapping within a
   // single row on phones. The bubble is only possible in lipid mode.
-  choices.buttons[0].parentElement!.style.cssText = "flex:2 1 211px;align-items:stretch";
+  const picker = choices.buttons[0].parentElement!;
+  picker.style.cssText = "flex:2 1 211px;align-items:stretch";
+  if (mode === "oil") {
+    const answered = betAnswered("lipid", () => ctl.append(picker));
+    if (!answered()) picker.remove();
+  }
   const vesicle = button(ctl, tr("直接摆成一个小泡", "Arrange them into a bubble"), () => {
     makeVesicle(world, 9);
     poke = null;
