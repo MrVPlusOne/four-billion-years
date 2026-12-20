@@ -328,10 +328,16 @@ export function mount(el: HTMLElement): void {
     note(t < 0.15 ? tr("通往鳃的血管", "Gill vessel") : tr("大血管", "Blood vessel"), 170, vy, true);
     note(tr("心脏", "Heart"), giraffe > 0.1 ? 178 : 133, vy + 42, giraffe > 0.1);
     const ratio = Math.round((26 + vy - 91 + Math.PI * 20 + vy - 123 + 14) / Math.hypot(38, 44));
-    const name = names[t < 0.15 ? 0 : t < 0.55 ? 1 : 2];
+    const phase = t < 0.15 ? 0 : t < 0.55 ? 1 : 2;
+    const name = names[phase];
+    const route = [
+      tr("神经从通往鳃的血管下面绕过去，没绕多远。", "The nerve loops under a vessel to the gills. It’s a short detour."),
+      tr("心脏和大血管移进胸腔，勾在血管下的神经也被带了下去。", "As the heart and vessel move down into the chest, the nerve stays hooked under the vessel."),
+      tr("脖子越长，神经往下再折回喉咙的路也越长。", "The longer the neck, the further the nerve travels down and back up to the voice box."),
+    ][phase];
     const summary = tr(
-      `<b>${name}</b> · 图上绕过血管的路约是直线的 <b>${ratio} 倍</b>。`,
-      `<b>${name}</b> · In this drawing the detour is about <b>${ratio}×</b> as long as the direct route.`,
+      `<b>${name}</b> · ${route}图上绕过血管的路约是直线的 <b>${ratio} 倍</b>。`,
+      `<b>${name}</b> · ${route} In this drawing the detour is about <b>${ratio}×</b> as long as the direct route.`,
     ) + (t > 0.95 ? tr("最高的长颈鹿这一趟接近 5 米。", " Nearly 5 metres in the tallest giraffes.") : "");
     if (summary !== last) out.innerHTML = last = summary;
   }

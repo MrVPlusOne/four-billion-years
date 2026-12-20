@@ -111,11 +111,9 @@ ${bet(
   `<p>About once in every sixteen thousand pollen grains. The researchers put a drug-resistance gene into the chloroplast DNA that could only work once it was in the nucleus, then counted how many offspring could resist the drug. And that only counts the moves they could detect.</p>
 <p>It is the same in you. Your nucleus is littered with several hundred old fragments of mitochondrial DNA, and a 2022 study found that roughly one newborn in ten thousand has a new fragment in the nucleus that neither parent has. The house move that began two billion years ago is still going on today.</p>`,
 )}
-<p>Getting stitched in is one thing. Being useful is quite another. Most of those scraps lie silent. Pick a rare one that carries a whole gene, the instructions for a part a mitochondrion needs.</p>
-<p>Suppose the gene acquires a switch that works in the nucleus. An RNA copy goes out into the cell, where a ribosome reads it and builds the part. There’s a snag. The protein is now <em>outside</em> the mitochondrion. How does it get back in?</p>
-<p>It needs an address. A short stretch of the protein itself can serve as a label that a gate in the mitochondrial membrane recognises. Through it goes. The gene stays in the nucleus, and the part goes back to work where it used to.</p>
-${sim("genetransfer", "Watch for a gene that stays coloured in the nucleus, then a protein of the same colour travelling back as a square. Here 60 genes stand for thousands, and ages pass in seconds.")}
-<p>Now the mitochondria can lose their own copy of that gene and still get the part. Of the roughly 1,100 kinds of protein at work in your mitochondria today, just 13 are made inside. All the rest have to come in from outside.</p>
+<p>A scrap of DNA has landed in a chromosome. How far is that from getting a working part to a mitochondrion? Follow one gene. What goes into the nucleus, and what comes back?</p>
+${sim("genetransfer", "Follow one move, then fast-forward through many. Dots are DNA fragments, squares are proteins. The fast version starts with just 60 protein-coding genes. Counts and timing are illustrative.")}
+<p>Of the roughly 1,100 kinds of protein at work in your mitochondria today, just 13 are made inside. The rest have to come in from outside. What about the other 24 of those 37 mitochondrial genes? Their products are RNA.</p>
 <p>The lodger can no longer live without the landlord. But it’s still a replicator. When the cell has offspring, which mitochondria get to move in with them?</p>
 <p>Baker’s yeast has a particularly troublesome lodger. A large chunk of its DNA is missing and it’s hopeless at supplying power. Yet put it in a cell with ordinary mitochondria and its cut-down DNA can take over. What if every birth gave this free rider a lift into another family?</p>
 ${bet(

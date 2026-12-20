@@ -117,13 +117,11 @@ ${bet(
     { label: "1", reply: "You called it. Ten pass the first gate, and about one of those survives the second." },
     { label: "0, because a second check guarantees accuracy", reply: "Getting lucky twice in a row is rare, but the odds never drop to zero." },
   ],
-  `<p>About 1. The first gate passes 90 matches and 10 near-matches: 1 mistake for every 9 right deliveries. At the second gate, 81 of those 90 matches survive, while only 1 of the 10 near-matches makes it through. The ratio of errors to matches drops from 10∶90 to 1∶81.</p>
-${sim("trnaproof", "Follow the same near-match in both views. Above, imagine it could swing into place for free. Below, the ribosome spends a GTP and a gold one-way door closes behind the carrier.")}`,
+  `<p>About one. The first check leaves 90 matches and 10 near-matches. After the second, that’s down to 81 matches and just one near-match.</p>
+<p>Why spend a GTP at all? Wouldn’t waiting a little longer give the ribosome a second look for free?</p>
+${sim("trnaproof", "Follow the square on the same near-match. Above, it swings into place for free. Below, a protein escorts it in. The gold door marks the step that costs a GTP.")}
+<p>The difference between waiting and paying for a second check comes down to where a rejected carrier can rejoin the queue. This way of buying accuracy with energy is called kinetic proofreading.</p>`,
 )}
-<p>Why spend a GTP at all? If the carrier just stayed a little longer for free, wouldn't that be a second look too?</p>
-<p>No. A step that costs nothing can run both ways: a carrier that moves forward can slide back, and a near-match that slid back can push in again. However long you wait, the ratio of matches to near-matches left in the machine depends only on how tightly each one binds, which is the same as a single check.</p>
-<p>Spending a GTP shuts a one-way door behind the carrier. A protein escorts the carrier in. Splitting the GTP makes it change shape and let go, and it needs a fresh GTP to pick up a carrier again.</p>
-<p>Only the 90 matches and 10 near-matches that passed the first check get a second look. If a near-match comes loose now, it leaves with its amino acid. It can’t just swing back in. It has to start again at the first check. So a near-match has to get lucky twice in a row. In this model the two checks are independent, leaving about 1 of the 10 near-matches. Some good matches drop out too, and each new trip through the door costs another GTP and more time. Buying accuracy with energy this way is called kinetic proofreading.</p>
 <p><strong>Adding a one-way gate and a second chance to reject a poor fit multiplies errors down, at a real cost in energy and time.</strong> In episode 1, a sloppy replicator hit an error threshold and lost its text; here, even if the DNA is word-perfect, reading it accurately still has to be paid for. Yet that raises one last puzzle: what is the ribosome itself built from?</p>`,
     },
     {

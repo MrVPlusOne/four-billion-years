@@ -1,5 +1,5 @@
 // No foresight: a population climbing a fitness landscape by small random
-// steps. It climbs whichever hill it starts on and cannot cross the valley.
+// steps. It climbs whichever hill it starts on and rarely crosses the valley.
 
 import { C, animate, circle, easeInOut, label, mix, playButton, randn, readout, reducedMotion, row, segmented, stage, button } from "./lib";
 import { bloom, brushRandom, fill, grain, line, plate } from "./illustration";
@@ -17,7 +17,7 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.51, 390, draw, 0.88);
   const ctl = row(host);
-  const play = playButton(ctl, true);
+  const play = playButton(ctl, false);
   const instant = reducedMotion();
   button(ctl, tr("↺ 从左边开始", "↺ Start on left"), () => start(0.08));
   let stepSize = 0.012;
