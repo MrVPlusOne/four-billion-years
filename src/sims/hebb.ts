@@ -382,7 +382,7 @@ export function mount(el: HTMLElement): void {
     ctx.fillStyle = C.muted;
     circle(ctx, nmdaX, mgY, 4.5 * z);
     ctx.fill();
-    label(ctx, tr("镁", "Mg"), nmdaX + 8 + 6 * z, mgY, { size: 12, weight: 600, color: C.inkSoft });
+    label(ctx, tr("镁", "Mg"), nmdaX + 4 + 4 * z, mgY - 5 * z - 8, { size: 12, weight: 600, color: C.inkSoft });
     ctx.globalAlpha = 1;
 
     // Signal molecules fall from the ending onto every door.

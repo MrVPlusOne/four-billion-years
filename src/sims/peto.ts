@@ -2,10 +2,11 @@
 // only after it breaks every one of its "locks" (genes that guard against
 // uncontrolled growth); the chance grows with the number of cells and, very
 // steeply, with lifespan. Calibrated so that a human with four locks has a
-// lifetime cancer risk of about 25%. Change the number of locks and compare
-// mouse, human, elephant and bowhead whale with what has been measured.
+// lifetime cancer risk of about 25%. Change the number of locks the other
+// animals have, with humans fixed at four as the reference, and compare with
+// what has been measured once the elephant bet is answered.
 
-import { C, NARROW, label, mix, readout, row, segmented, stage } from "./lib";
+import { C, NARROW, betAnswered, label, mix, readout, row, segmented, stage } from "./lib";
 import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { barInk, transition } from "./comparison-kit";
 import { tr } from "../i18n";
@@ -38,9 +39,9 @@ export function mount(el: HTMLElement): void {
   const ctl = row(host);
   const tween = transition(host);
   let locks = HUMAN_LOCKS;
-  segmented(ctl, tr("每个细胞的防线", "Locks per cell"), [
+  segmented(ctl, tr("别的动物每个细胞的防线", "Locks per cell, other animals"), [
     { label: "3", value: 3 },
-    { label: tr("4（人）", "4 (us)"), value: 4 },
+    { label: tr("4（和人一样）", "4 (as ours)"), value: 4 },
     { label: "5", value: 5 },
     { label: "6", value: 6 },
     { label: "7", value: 7 },
@@ -49,11 +50,14 @@ export function mount(el: HTMLElement): void {
     locks = v;
     update();
     tween((p) => {
-      ANIMALS.forEach((a, i) => shown[i] = before[i] + (risk(a, locks) - before[i]) * p);
+      ANIMALS.forEach((a, i) => shown[i] = before[i] + (risk(a, lockCount(a)) - before[i]) * p);
       draw();
     });
   });
   const out = readout(host);
+  // The measured strip is the elephant bet's answer.
+  const measured = betAnswered("elephant", () => draw());
+  const lockCount = (a: Animal) => a.en === "human" ? HUMAN_LOCKS : locks;
 
   /** Lifetime cancer risk under the model. */
   const risk = (a: Animal, k: number) => {
@@ -65,7 +69,7 @@ export function mount(el: HTMLElement): void {
     return 1 - Math.exp(-lambda);
   };
 
-  const shown = ANIMALS.map((a) => risk(a, locks));
+  const shown = ANIMALS.map((a) => risk(a, lockCount(a)));
   // Portraits identify the rows. Only the bar length encodes risk.
   const portraits = [
     portrait("M10 23C10 13 20 9 29 14C26 6 38 5 37 15Q40 16 46 22Q40 26 28 25L31 27H25L23 25H16L18 27H11Q8 25 10 23Z",
@@ -79,8 +83,8 @@ export function mount(el: HTMLElement): void {
   ];
   const riskInk = barInk(s.ctx, C.selfish);
   function update() {
-    const rates = ANIMALS.map((a) => tr(a.zh, a.en) + " " + fmtPct(risk(a, locks)));
-    out.textContent = tr(`${locks} 道防线下，一生得癌的风险：${rates.join("，")}。`, `With ${locks} locks, lifetime risk of getting cancer is ${rates.join(", ")}.`);
+    const rates = ANIMALS.map((a) => tr(a.zh, a.en) + " " + fmtPct(risk(a, lockCount(a))));
+    out.textContent = tr(`人 4 道防线，别的动物 ${locks} 道，一生得癌的风险：${rates.join("，")}。`, `Humans with 4 locks, the others with ${locks}: lifetime risk of getting cancer is ${rates.join(", ")}.`);
   }
   function draw() {
     const { ctx: c, w, h } = s;
@@ -88,23 +92,14 @@ export function mount(el: HTMLElement): void {
     c.fillStyle = C.paper;
     c.fillRect(0, 0, w, h);
     label(c, tr("模型 · 一生得癌的风险", "Model · lifetime cancer risk"), 14, 23, { weight: 600, size: 14 });
-    for (let k = 0; k < locks; k++) {
-      const x = w - 20 - k * 15;
-      c.lineWidth = 1.5;
-      c.strokeStyle = C.inkSoft;
-      c.beginPath();
-      c.arc(x, 21, 3.5, Math.PI, 2 * Math.PI);
-      c.stroke();
-      c.fillStyle = C.machine;
-      c.fillRect(x - 5, 21, 10, 8);
-      c.fillStyle = C.paper;
-      c.fillRect(x - 0.8, 23, 1.6, 3.5);
-    }
-    const rowH = (h - 105) / 4;
+    const open = measured();
+    const rowH = (h - (open ? 105 : 55)) / 4;
     ANIMALS.forEach((a, i) => {
       const y = 40 + (i + 0.5) * rowH;
       c.drawImage(portraits[i], 10, y - 19, 54, 38);
-      label(c, tr(a.zh, a.en), 68, y - (narrow ? 23 : 11), { weight: 600, size: 14 });
+      const nameW = label(c, tr(a.zh, a.en), 68, y - (narrow ? 23 : 11), { weight: 600, size: 14 });
+      // Each row shows its own locks; the human row never changes.
+      for (let k = 0; k < lockCount(a); k++) padlock(c, 68 + nameW + 14 + k * 13, y - (narrow ? 25 : 13));
       const facts = tr(`细胞数约为人的 ${fmtRatio(a.cells)} · 寿命 ${a.years} 年`, `${fmtRatio(a.cells)} human cell count · ${a.years} years`);
       label(c, facts, 68, y + (narrow ? -4 : 10), { color: C.inkSoft });
       const x = narrow ? 68 : 312;
@@ -118,6 +113,7 @@ export function mount(el: HTMLElement): void {
       for (let q = 1; q < 4; q++) c.fillRect(x + q * span / 4 - 0.5, barY - 6, 1, 12);
       label(c, fmtPct(shown[i]), w - 14, barY, { size: 14, weight: 600, align: "right" });
     });
+    if (!open) return;
     c.fillStyle = C.water;
     c.fillRect(0, h - 58, w, 58);
     label(c, tr("实测 · 死于癌症的比例", "Measured · deaths due to cancer"), 14, h - 40, { weight: 600, size: 13, halo: false });
@@ -125,6 +121,18 @@ export function mount(el: HTMLElement): void {
   }
   update();
   draw();
+}
+
+function padlock(c: CanvasRenderingContext2D, x: number, y: number): void {
+  c.lineWidth = 1.3;
+  c.strokeStyle = C.inkSoft;
+  c.beginPath();
+  c.arc(x, y - 1, 3, Math.PI, 2 * Math.PI);
+  c.stroke();
+  c.fillStyle = C.machine;
+  c.fillRect(x - 4.5, y - 1, 9, 7);
+  c.fillStyle = C.paper;
+  c.fillRect(x - 0.7, y + 1, 1.4, 3);
 }
 
 function fmtPct(p: number): string {

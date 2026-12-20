@@ -1,5 +1,7 @@
-// Five scenes tracing a viral fragment from one cell to a family and,
-// millions of years later, a protein used by placental cells.
+// Four scenes tracing a viral fragment from one cell to a family and, as a
+// separate three-step scene inside the placenta bet, how millions of years
+// later its coat protein fuses placental cells. The coat protein stays plain
+// ink in the first scenes; green marks it only once the bet is answered.
 import { C, FONT, NARROW, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
 import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { helix, membrane, vesicle, volume } from "./cell-illustration";
@@ -9,6 +11,8 @@ const DNA = C.inkSoft;
 const VIRUS = C.selfish;
 const ENV = C.ok;
 const PLAY_S = 2.6;
+/** The stretch of the fusion animation each of its three steps plays. */
+const FUSION = [[0, 0.4], [0.4, 0.59], [0.59, 1]];
 
 export function mount(el: HTMLElement, data: DOMStringMap): void {
   const host = document.createElement("div");
@@ -17,8 +21,12 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
   const envelope = volume(s.ctx, C.card, mix(C.membrane, C.water, 0.56));
   const fusion = data.scene === "fusion";
   const scenes = [entry, reverseCopy, insert, inherit];
-  const captions = [
-    tr("绿色外壳蛋白让两层膜融合，把病毒的 RNA 和反向抄写机送进细胞。", "The green coat protein fuses the membranes, letting viral RNA and a reverse-copying enzyme into the cell."),
+  const captions = fusion ? [
+    tr("几千万年里，染色体上的病毒残骸大多抄坏了（打叉）。有一段一直完好：它写的正是当年那种外壳蛋白。", "Over tens of millions of years, most viral fossils on the chromosomes were miscopied into ruins (crossed out). One stretch stayed intact: it codes for the old coat protein."),
+    tr("这段基因在胎盘里打开，外壳蛋白（绿色）出现在相邻两个胎盘细胞的表面。", "This gene is switched on in the placenta, and the coat protein (green) appears on the surfaces of two neighbouring placental cells."),
+    tr("外壳蛋白把两层膜拉到一起，交界消失：两个细胞合成一个，里面有两个细胞核。", "The coat protein pulls the two membranes together and the boundary disappears: two cells become one, with two nuclei."),
+  ] : [
+    tr("外壳蛋白抓住细胞膜，帮病毒进到细胞里，送进病毒的 RNA 和反向抄写机。", "The coat protein grips the cell membrane and helps the virus in, delivering viral RNA and a reverse-copying enzyme."),
     tr("反向抄写机把 RNA 抄成 DNA，和第四集的方向相反。", "The enzyme copies RNA back into DNA, reversing the flow in episode 4."),
     tr("病毒的 DNA 嵌进染色体，细胞复制染色体时也复制了它。", "Viral DNA joins a chromosome and gets copied along with it."),
     tr("如果这枚卵子发育成孩子，孩子的每个细胞都会带着这段 DNA。再往下传，后代有的会继承这段红色的片段，有的不会。", "A child born from this egg carries the fragment in every cell. Some descendants may inherit the red fragment, others may not."),
@@ -29,30 +37,31 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
   const play = playButton(ctl, true, (running) => {
     if (running && time === PLAY_S) time = 0;
   });
-  if (!fusion) {
-    const back = button(ctl, tr("← 上一步", "← Back"), () => go(step - 1));
-    const next = button(ctl, "", () => go((step + 1) % scenes.length), "btn-primary");
-    const out = readout(host);
-    function go(n: number) {
-      step = n;
-      back.disabled = step === 0;
-      next.textContent = step === scenes.length - 1 ? tr("↺ 重来", "↺ Restart") : tr("下一步 →", "Next →");
-      time = reducedMotion() ? PLAY_S : 0;
-      play.set(time === 0);
-      out.textContent = `${stepText(step + 1, scenes.length)} · ${captions[step]}`;
-      draw();
-    }
-    go(0);
-  } else draw();
+  const count = captions.length;
+  const back = button(ctl, tr("← 上一步", "← Back"), () => go(step - 1));
+  const next = button(ctl, "", () => go((step + 1) % count), "btn-primary");
+  const out = readout(host);
+  function go(n: number) {
+    step = n;
+    back.disabled = step === 0;
+    next.textContent = step === count - 1 ? tr("↺ 重来", "↺ Restart") : tr("下一步 →", "Next →");
+    time = reducedMotion() ? PLAY_S : 0;
+    play.set(time === 0);
+    out.textContent = `${stepText(step + 1, count)} · ${captions[step]}`;
+    draw();
+  }
+  go(0);
   function draw() {
     const { ctx, w, h } = s;
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     ctx.font = `12px ${FONT}`;
     ctx.lineCap = "round";
-    if (fusion) return fossils(ctx, w, h, time / PLAY_S, w < NARROW, envelope);
-    scenes[step](ctx, w, h - 24, time / PLAY_S, w < NARROW, envelope);
-    stepDots(ctx, step + 1, scenes.length, w / 2, h - 15);
+    if (fusion) {
+      const [a, b] = FUSION[step];
+      fossils(ctx, w, h - 24, a + (b - a) * time / PLAY_S, w < NARROW, envelope);
+    } else scenes[step](ctx, w, h - 24, time / PLAY_S, w < NARROW, envelope);
+    stepDots(ctx, step + 1, count, w / 2, h - 15);
   }
   animate(s.canvas, (dt) => {
     if (!play.isPlaying()) return;
@@ -102,11 +111,11 @@ function entry(c: CanvasRenderingContext2D, w: number, h: number, p: number, nar
   membrane(c);
   for (let k = 0; k < 12; k++) {
     const a = k * Math.PI / 6;
-    coat(c, x + Math.cos(a) * (r + 9), vy + Math.sin(a) * (r + 9), a);
+    coat(c, x + Math.cos(a) * (r + 9), vy + Math.sin(a) * (r + 9), a, PLAIN);
   }
   c.globalAlpha = 1;
   label(c, tr("病毒", "Virus"), left, start - 8, { size: 14, weight: 600 });
-  coat(c, left + 4, start + 11, -Math.PI / 2);
+  coat(c, left + 4, start + 11, -Math.PI / 2, PLAIN);
   label(c, tr("外壳蛋白", "Coat protein"), left + 14, start + 14);
   if (inside > 0.6) arrow(c, x, start + r + 15, x, cy - 23, C.inkSoft);
   for (const off of [-6, 6]) squiggle(c, x - r * 0.57, cy + off, r, DNA);
@@ -127,14 +136,15 @@ function paintBath(c: CanvasRenderingContext2D) {
   grain(c, area, 0.16);
 }
 
+const PLAIN = mix(C.machine, C.paper, 0.2);
 const head = new Path2D("M-1 9V3C-9 4-6-6 0-2C6-6 9 4 1 3V9Z");
 const edge = mix(ENV, C.ink, 0.48);
-function coat(c: CanvasRenderingContext2D, x: number, y: number, angle: number) {
+function coat(c: CanvasRenderingContext2D, x: number, y: number, angle: number, ink = ENV) {
   c.save();
   c.translate(x, y);
   c.rotate(angle + Math.PI / 2);
-  fill(c, head, ENV);
-  line(c, head, edge, 0.9);
+  fill(c, head, ink);
+  line(c, head, ink === ENV ? edge : C.inkSoft, 0.9);
   c.restore();
 }
 
@@ -293,7 +303,7 @@ function fossils(c: CanvasRenderingContext2D, w: number, h: number, p: number, n
     const sx = 16 + seg * (k + 0.5);
     const keep = k === Math.floor(spots / 2);
     const dead = !keep && p > (k * 0.37 % 1) * 0.43;
-    c.fillStyle = dead ? C.dead : keep && p > 0.4 ? ENV : VIRUS;
+    c.fillStyle = dead ? C.dead : keep && p >= 0.4 ? ENV : VIRUS;
     c.fillRect(sx - seg * 0.22, y - 9, seg * 0.44, 18);
     if (dead) {
       c.lineWidth = 1.5;
@@ -340,6 +350,11 @@ function fossils(c: CanvasRenderingContext2D, w: number, h: number, p: number, n
     c.fill();
     c.restore();
     membrane(c);
+    // The fused cell keeps the green protein that joined it.
+    for (const side of [-1, 1]) for (const k of [-1, 0, 1]) {
+      const a = Math.PI / 2 - side * (Math.PI / 2) + k * 0.55;
+      coat(c, x + side * r + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6), a);
+    }
   }
   for (const side of [-1, 1]) {
     const cx = x + side * r * (1 + 0.6 * gap);
