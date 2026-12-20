@@ -14,11 +14,11 @@ export const ep2: Episode = {
   opening: {
     title: "花粉里的小颗粒",
     html: `
-<p>1827 年夏天，苏格兰植物学家布朗在显微镜下看泡在水里的花粉。他注意到，从花粉里出来的一些极小的颗粒在水里一刻不停地乱颤。不是水在流，也不是水在蒸发。</p>
+<p>要把上一集那锅汤隔成一个个小房间，谁来砌墙？先看一滴水。</p>
+<p>把花粉泡在水里，放到显微镜下。盯住一颗从花粉里掉出来的小颗粒。</p>
 ${sim("brownian", "简化的二维模型。水分子画得比实际大得多，数量也少得多。")}
-<p>点一下上面的“如果能看见水分子”。</p>
-<p>布朗一开始以为，自己看到了某种生命的活力，毕竟这些颗粒来自活的植物。于是他做了一件很科学的事：换别的东西试。放了很多年的干标本，碾碎的矿石，他甚至查看了一小块埃及狮身人面像的石头碎片。只要颗粒足够小，他都能找到这种乱颤的小颗粒。它和生命无关。</p>
-<p>那它是什么？这个谜悬了将近八十年。1905 年，26 岁的爱因斯坦给出了答案：颗粒是被看不见的水分子从四面八方撞来撞去。某一瞬间左边撞得多一点，它就往右跳一下。几年后，法国物理学家佩兰仔细测量了这种乱颤，按爱因斯坦的公式算出了分子的大小，说服了最后一批不相信原子存在的人。</p>
+<p>点一下“如果能看见水分子”。</p>
+<p>你身上的水分子也没闲着。</p>
 ${bet(
   "hits",
   `你细胞里的一个${PROTEIN()}分子，每秒钟大约要被水分子撞多少次？`,
@@ -27,11 +27,18 @@ ${bet(
     { label: "大约一百万次", reply: "一百万次听上去已经到顶了。可每个水分子都在不停乱撞，而挨着蛋白质的水分子数以千计……" },
     { label: "大约一万亿次", reply: "押中了，而且你敢往大了猜。" },
   ],
-  `<p>大约一千亿到一万亿次。</p>`,
+  `<p>三个数里，一万亿最接近，还可能猜小了。拿鸡蛋清里的一种蛋白质来说，每有一个水分子挤到它表面，就算一下。光这样数，一秒就有几十万亿下。</p>
+<p>挨这么多下，怎么没被撞飞？左边推一把，右边也在推。四面八方的推力大都抵消了。偶尔哪边多推了一点，蛋白质就往另一边挪一下，转个身。</p>`,
 )}
-<p>这是这一集最要紧的一次换图。课本上的细胞常常画得像一座安静的工厂：车间整整齐齐，零件沿着传送带走。真实的细胞不是这样。它里面挤满了分子，大约四分之一到三分之一的地方被${PROTEIN()}之类的大分子占着；每一个都在被撞得疯狂抖动、乱转、乱跳。在这个尺度上，几乎没有“惯性”：一个正在游泳的细菌，如果停止划动，它连一个原子的宽度都滑不出去就停下了。同样的速度下，个头越小，水的阻力跟自身的分量一比就越显得大。小到细菌这个份上，水一下就把它拖住了。</p>
+${story(
+  "狮身人面像的碎石",
+  `<p>1827 年夏天，苏格兰植物学家布朗盯着水里乱颤的小颗粒，起初以为看到了某种生命的活力。毕竟花粉来自活的植物。他找来多年前的干标本，又把矿石碾成粉，连埃及狮身人面像的一小块碎石都试了。只要颗粒够小，样样都颤。跟生命没关系。</p>
+<p>将近八十年后，26 岁的爱因斯坦算了一笔账。要是看不见的水分子在推，过一段时间，颗粒通常会离起点多远？他在 1905 年写下了公式。几年后，法国物理学家佩兰在显微镜下量了这段距离，竟能倒过来算出分子有多小。连怀疑原子是否存在的人也渐渐信服了。</p>`,
+)}
+<p>课本上的细胞常常画得像一座安静的工厂，车间整整齐齐，零件沿着传送带走。真实的细胞里，光是${PROTEIN()}之类的大分子就占了大约四分之一到三分之一的地方，个个都被撞得乱转、乱跳。</p>
+<p>在这个尺度上，游泳的细菌一停桨，滑出去的距离还不到一个原子的宽度。同样的速度下，个头越小，水的阻力跟自身的分量一比就越显得大。小到细菌这个份上，水一下就把它拖住了。</p>
 <p>所以细胞里几乎每一件事，都靠两步完成：随机的碰撞让分子们找到彼此，碰上之后，看它们对不对得上。</p>
-<p>这一集讲这锅沸腾的汤有什么规矩。你会看到，同样的乱撞，既是细胞最好的快递员，也给生命画出了一条尺寸的上限；它还会在没有任何设计的情况下，自己搭出一层皮。上一集结尾那锅汤，正缺这层皮。</p>`,
+<p>可你身上有些神经细胞，从脊髓一直伸到脚趾，长约一米。在这一头造好的蛋白质，光靠乱撞，送得到那一头吗？</p>`,
   },
 
   acts: [
@@ -164,7 +171,8 @@ ${sim("turbine", "俯看转子，示意图把两条通道向旁边展开，方�
 
   keep: "细胞是一锅被撞得沸腾的汤：乱撞让东西一毫米以内就送得到，再远就不行；乱撞还让一层皮自己长出来，而有了皮，合作才赢得过搭便车。",
   caveats: [
-    { kind: "estimate", text: "一个蛋白质每秒被水分子撞一千亿到一万亿次、细胞里四分之一到三分之一的体积被大分子占着、细菌停止划动后只滑出约十分之一个原子的宽度：都是量级估算。" },
+    { kind: "estimate", text: "液态水里，很难划清哪一下算一次撞击。这里把一个水分子来到蛋白质表面算一次，同一次停留中反复推挤只算一次。拿鸡蛋清里的溶菌酶做个粗估。两项模拟分别给出了这两个数：在它表面铺一层水约需 600 个水分子，每个平均停留约 20 到 24 皮秒（1 皮秒是万亿分之一秒）。用 600 除以停留时间，约为每秒 3×10¹³ 次。蛋白质大小、周围环境和怎么划定表面都会影响估算。" },
+    { kind: "estimate", text: "细胞里四分之一到三分之一的体积被大分子占着、细菌停止划动后只滑出约十分之一个原子的宽度，都是量级估算。" },
     { kind: "estimate", text: "扩散时间按 t ≈ L²/6D 算，氧气在水里取 D = 2×10⁻⁹ 米²/秒，蛋白质在细胞里取 10⁻¹¹ 米²/秒。真实组织里还有消耗和流动，时间只看量级。" },
     { kind: "estimate", text: "氧气渗进组织约 0.1 到 0.2 毫米、细胞离毛细血管不超过约 0.2 毫米、肿瘤小球在直径半毫米左右出现坏死的核心：随组织和耗氧速度变化很大。" },
     { kind: "simplified", text: "疏水效应的“拉手”说法是简化：对小分子，主要是水的自由度（熵）在起作用；对大的油团，能量的贡献也变得重要。" },
@@ -178,7 +186,9 @@ ${sim("turbine", "俯看转子，示意图把两条通道向旁边展开，方�
     "Brown R (1828). A brief account of microscopical observations made in the months of June, July and August 1827, on the particles contained in the pollen of plants. <i>Philosophical Magazine</i> 4:161–173.（花粉里的小颗粒和狮身人面像的石头）",
     "Einstein A (1905). Über die von der molekularkinetischen Theorie der Wärme geforderte Bewegung von in ruhenden Flüssigkeiten suspendierten Teilchen. <i>Annalen der Physik</i> 17:549–560.",
     "Perrin J (1909). Mouvement brownien et réalité moléculaire. <i>Annales de Chimie et de Physique</i> 18:5–114.",
-    "Purcell EM (1977). Life at low Reynolds number. <i>American Journal of Physics</i> 45:3–11.（细菌停不下来的估算）",
+    "Oleinikova A, Smolin N, Brovchenko I (2007). Influence of water clustering on the dynamics of hydration water at the surface of a lysozyme. <i>Biophysical Journal</i> 93:2986–3000. <a href=\"https://doi.org/10.1529/biophysj.107.108753\">doi:10.1529/biophysj.107.108753</a> （溶菌酶表面一层水的分子数）",
+    "Sterpone F, Ceccarelli M, Marchi M (2001). Dynamics of hydration in hen egg white lysozyme. <i>Journal of Molecular Biology</i> 311:409–419. <a href=\"https://doi.org/10.1006/jmbi.2001.4860\">doi:10.1006/jmbi.2001.4860</a> （水分子在溶菌酶表面停留多久）",
+    "Purcell EM (1977). Life at low Reynolds number. <i>American Journal of Physics</i> 45:3–11.（细菌停桨后能滑多远）",
     "Milo R, Phillips R (2015). <i>Cell Biology by the Numbers</i>. Garland Science. 网页版和 BioNumbers 数据库：<a href=\"https://book.bionumbers.org\">book.bionumbers.org</a>（扩散时间、分子拥挤、ATP 周转）",
     "Sleigh JN, Rossor AM, Fellows AD, Tosolini AP, Schiavo G (2019). Axonal transport and neurological disease. <i>Nature Reviews Neurology</i> 15:691–703.（神经里的“轨道”）",
     "Krogh A (1919). The number and distribution of capillaries in muscles with calculations of the oxygen pressure head necessary for supplying the tissue. <i>Journal of Physiology</i> 52:409–415.（氧气能渗多远的经典计算）",
