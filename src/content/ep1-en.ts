@@ -66,7 +66,7 @@ ${sim("growth", "One bacterium weighs about a trillionth of a gram. The colony d
 ${sim("pool", "The pond always has 288 places. At each step a random replicator is copied, and faster copiers are more likely to be picked; the new copy pushes out a random old resident. Now and then a copy has a mistake and its speed changes a little.")}
 <p>After a while the pond gets redder and redder, and the average copying speed keeps climbing. Nobody is choosing anything, nobody knows that fast is good, and there is no rule that says "get better". Yet the result looks as if someone were carefully picking the winners.</p>
 <p>What if we started over and nobody ever made a mistake? Try “never wrong” in the figure.</p>
-<p>The pond stays grey. Everyone starts out identical, and perfect copies leave no differences to choose from. <strong>Copying mistakes are the raw material of selection.</strong> Even if most changes slow things down, the pond can magnify a rare gain in speed.</p>
+<p>Tried it? The pond stays grey. Everyone starts out identical, and perfect copies leave no differences to choose from. <strong>Copying mistakes are the raw material of selection.</strong> Even if most changes slow things down, the pond can magnify a rare gain in speed.</p>
 <p>This is natural selection. When Darwin wrote <i>On the Origin of Species</i> in 1859, he didn't even know which molecule carried heredity. He only needed three things: heritable differences, differences that affect how many offspring are left behind, and limited resources. The rest is arithmetic.</p>
 <p>In the 1960s Sol Spiegelman and his colleagues made a pond like this in a test tube. It held RNA from a virus called Qβ, about 4,200 letters long, along with a copying enzyme and raw materials. Every so often a drop went into a fresh tube. As the time allowed grew shorter, the quickest copiers gained ground.</p>
 ${bet(
@@ -77,7 +77,7 @@ ${bet(
     { label: "Much the same length, with a few letters changed", reply: "Viral RNA is pretty compact to begin with. But a few of its tricks were going to waste…" },
     { label: "It shrank to a fraction of its old length", reply: "You called it." },
   ],
-  `<p>It lost 83% of its length and copied about 15 times as fast. Qβ infects bacteria. Its RNA carries instructions for making a coat and getting inside a bacterium. In a test tube those instructions were dead weight. Later experiments yielded a version just 218 letters long, known as Spiegelman’s monster.</p>
+  `<p>It lost 83% of its length and copied about 15 times as fast. Qβ infects bacteria. Its RNA carries instructions for making a coat and getting inside a bacterium. In a test tube those instructions were dead weight. Later the team found an RNA just 218 letters long, taken from bacteria infected with Qβ, that the same enzyme copies at speed. It is often called Spiegelman’s monster.</p>
 <p>Evolution needn’t make you more sophisticated. Fitness is how many copies you leave in the world you happen to live in. In this little glass world, simpler won.</p>`,
 )}
 <p>Back to your eyes. Suppose an animal sees a little more clearly than its neighbours. It finds more food, raises more young, and passes on its good eyesight. Eyes like that become more common. The next improvement can build on the first. Bit by bit, a patch of light-sensitive cells can become an eye.</p>
@@ -87,7 +87,7 @@ ${bet(
       title: "Two hills",
       html: `
 <p>To see why, let’s draw a picture.</p>
-<p>Line up all the possible designs. The more offspring a design leaves, the higher we draw it. That gives us a ${t("fitness landscape", "A map of how well different designs reproduce in the same surroundings.")}. Picture two hills with a deep valley between them. Pick two individuals at random. The higher one leaves an offspring a small random step from its parent. Repeat to fill the next generation. Picture the first hundred generations.</p>
+<p>Line up all the possible designs. The more offspring a design leaves, the higher we draw it. That gives us a ${t("fitness landscape", "A map of how well different designs reproduce in the same surroundings.")}. Picture two hills with a deep valley between them. Pick two individuals at random. The higher one leaves an offspring a small random step from its parent. Repeat, generation after generation.</p>
 ${bet(
   "landscape",
   "The population starts on the left. There is a higher hill on the right. Will they get there?",
@@ -97,10 +97,10 @@ ${bet(
   ],
   `<p>With small steps they almost always get stuck on the left. Press Play. Do the dots stop moving when they reach the top?</p>
 ${sim("landscape", "Each dot is one individual. Tap a slope to start the population somewhere else.")}
-<p>Even at the summit, offspring still land on either side of their parents. But the further down into the valley they go, the more often they lose the next contest. A downhill streak is hard to sustain. <strong>Selection can only see the ground under its feet.</strong> Try “wild jumps” and an individual can sometimes leap across in one go.</p>`,
-)}
+<p>Even at the summit, offspring still land on either side of their parents. But the further down into the valley they go, the more often they lose the next contest. A downhill streak is hard to sustain. <strong>Selection can only see the ground under its feet.</strong> Try “wild jumps” and an individual can sometimes leap across in one go.</p>
 <p>Here’s one possible route to an eye. Curve a patch of light sensors into a cup. Now you can tell which way the light comes from by which side of the cup lights up. Narrow the opening and you get a dim image, like a pinhole camera. A nautilus sees that way today. Add a lens to focus the light and the picture gets sharper. Each step can pay off straight away.</p>
-<p>How about rewiring the eye? On a flat patch it might hardly matter which side the wires ran along. In a working eye, if moving them to the back meant several generations of worse sight first, selection alone would have a hard time getting there. The hole remains. The brain fills it in. One patch on top of another.</p>
+<p>How about rewiring the eye? On a flat patch it might hardly matter which side the wires ran along. In a working eye, if moving them to the back meant several generations of worse sight first, selection alone would have a hard time getting there. The hole remains. The brain fills it in. One patch on top of another.</p>`,
+)}
 ${bet(
   "giraffe",
   "Take another piece of wiring. In a giraffe, a nerve carries signals from the brain to the voice box, just below the head. In the tallest giraffes, how far does the signal travel?",
@@ -119,7 +119,7 @@ ${bridge(
   `<p>A body is like a patched-up old city. Why does this street run at an angle? Why does that alley take a sudden turn? Once you know a river ran here and the city wall stood there, the map makes sense. Each builder had to work around what was already there.</p>
 <p>There are two catches. You can close a street for repairs. An eye has to stay in use. And a city has planners. Selection has no plan. Even what counts as good changes with the surroundings and the competition. Whatever makes more copies becomes more common.</p>`,
 )}
-<p>But what if switching to “wild jumps” could take you across the valley in one go? Why doesn’t life make more copying mistakes and take bigger leaps every generation?</p>`,
+<p>The figure also has a “wild jumps” setting: with big enough steps, an individual can sometimes leap the valley in one go, and more copying mistakes mean bigger steps. So would life do better copying more sloppily and leaping every generation?</p>`,
     },
     {
       title: "When a virus makes more mistakes",
@@ -146,9 +146,9 @@ ${sim("threshold", "Each generation of 300 is drawn from the last, weighted by c
 <p><strong>Accuracy has a price.</strong> Every extra check costs energy, slows things down and takes more ${t("genes", "Stretches of DNA that carry information, usually the recipe for a protein or RNA.")} to encode the checking machinery. Life is constantly trading off accurate copying against fast, cheap copying.</p>
 ${story(
   "A chicken-and-egg problem",
-  `<p>Copying accurately takes complicated proofreading machinery, which takes a lot of information. But storing a lot of information requires copying accurately first. How the earliest replicators got past this is still an open question, known as Eigen's paradox. In episode 4 we’ll find a clue in the machine that builds proteins in your cells.</p>`,
+  `<p>Copying accurately takes complicated proofreading machinery, which takes a lot of information. But storing a lot of information requires copying accurately first. How the earliest replicators got past this is still an open question, known as Eigen's paradox. It is tied to a second puzzle: today the copying and checking are done by protein machines, and building proteins takes stored information. In the beginning, what stored the information and what did the work? Episode 4 comes back to this.</p>`,
 )}
-<p>Accurate copying lets a useful change stick around. What else does selection need? Let’s visit a tiny island in the Pacific.</p>`,
+<p>Accurate copying lets a useful change stick around. The next story is on a tiny Pacific island, after a typhoon.</p>`,
     },
     {
       title: "After the typhoon",
@@ -237,7 +237,7 @@ ${bet(
     { kind: "debated", text: "When life began. \"About four billion years ago\" is a round number; the earliest traces of life date from between 3.5 and 4 billion years ago, and the exact date is still argued over." },
     { kind: "hypothesis", text: "The first replicator was a molecule like RNA (the RNA world hypothesis). There is a lot of evidence for it, but nothing settled." },
     { kind: "debated", text: "Eigen's paradox: how the first replicators built up enough information while their copying was still sloppy has no agreed answer." },
-    { kind: "estimate", text: "The egg is a guide to the gap in one eye’s visual field. At an arm’s length of about 60 cm, a blind spot 5 to 7 degrees across can hide an object several centimetres wide. Eyes vary." },
+    { kind: "estimate", text: "The egg is a guide to the gap in one eye’s visual field. The blind spot is about 5.5 degrees wide and 7.5 high; at an arm’s length of about 60 cm it covers roughly 6 by 8 cm. Eyes vary." },
     { kind: "simplified", text: "Cup, pinhole and lens trace one possible route. The hills illustrate the problem of intermediate steps. We don’t know the sequence of changes in our ancestors’ eyes or whether rewiring is impossible." },
     { kind: "estimate", text: "Nearly five metres counts the whole trip from the giraffe’s brainstem down the vagus nerve and back up the left recurrent laryngeal nerve to the voice box." },
     { kind: "simplified", text: "One mistake per copy is a rough guide. The threshold depends on the original’s advantage and which errors matter. The experiment compared equal amounts of viral RNA from cells in a dish." },
