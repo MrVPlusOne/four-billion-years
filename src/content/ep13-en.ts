@@ -72,7 +72,9 @@ ${story(
 )}
 <p>The list is only a memory; the work is done by a pair of scissors such as Cas9. It carries a short guide RNA copied from the list and bumps around the cell at random (episode 2: everything in a cell finds everything else by random collisions). How does it recognise the stretch to cut, and why does it spare the bacterium's own copy of the list? Step through it below, one landing at a time. Pairing follows episode 4's rule: A pairs with T, G with C.</p>
 ${sim("crispr", "A schematic animation. Real guides must find their one target among millions to billions of letters; in a bacterium a single Cas9 takes a few hours to find it.")}
-<p>In 2012 ${paper("Jennifer Doudna and Emmanuelle Charpentier showed", "10.1126/science.1225829", "Jinek et al., Science 2012")} that by swapping the guide, these scissors could be sent to cut any stretch of DNA you choose. When the cell patches the cut it often makes a small mistake, and the gene is knocked out; supply a template at the same time, and the cell repairs from the template, rewriting a few letters. In 2020 the two of them shared the Nobel Prize.</p>
+<p>In 2012 ${paper("Jennifer Doudna and Emmanuelle Charpentier showed", "10.1126/science.1225829", "Jinek et al., Science 2012")} that by swapping the guide, these scissors could be sent to cut any stretch of DNA you choose. In 2020 the two of them shared the Nobel Prize for it.</p>
+<p>But cutting is only half the story. The cell has to mend the broken DNA itself, and how it mends decides what you end up with. Step through it below.</p>
+${sim("dna-repair", "A schematic: fifteen letters of a gene. Real templates are often much longer, and the change can be a single letter or a whole stretch.")}
 ${bet(
   "casgevy",
   "In 2023 the first CRISPR treatment was approved, for sickle cell disease (episode 5: one wrong amino acid in haemoglobin). What does it change?",
