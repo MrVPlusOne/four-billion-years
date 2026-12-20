@@ -1,74 +1,167 @@
-// One cell over ten illustrative days. Positions are a function of time, so
-// dragging backwards retraces the same messages and their protein products.
-import { C, NARROW, animate, button, circle, easeInOut, label, mix, playButton, readout, row, slider, stage, stepDots, stepText } from "./lib";
+// One cell over ten illustrative days, one press per stage: a fat bubble
+// brings the mRNA, the cell swallows it into a pouch of membrane, a few
+// messages escape, ribosomes read them into spike proteins for the surface,
+// and over the following days the messages are taken apart. Every position is
+// a function of the day, so the day slider scrubs back and forth through the
+// same scene and the narration follows it.
+import { C, animate, button, circle, easeInOut, label, legend, mix, readout, reducedMotion, row, slider, stage, stepDots, stepText } from "./lib";
 import { fill, grain, hatch, line, plate } from "./illustration";
 import { helix, membrane, vesicle, volume } from "./cell-illustration";
 import { tr } from "../i18n";
 
 const DAYS = 10;
+/** Where the bubble meets the cell: upper right of the membrane. */
 const ENTRY = -0.75;
+/** The day on which each stage's end pose holds. Time is squeezed: delivery takes hours, the fading takes days. */
+const ENDS = [0.1, 0.2, 0.4, 2, DAYS];
+/** Seconds each stage takes to play; the last one runs through the remaining days. */
+const STEP_S = 2.4;
+const LAST_S = 6;
+/** The messages packed in the bubble, as offsets from its centre in cell radii; the first two escape the pouch. */
+const PACKED = [[-0.085, -0.065], [0.005, 0], [0.005, -0.065], [-0.085, 0], [-0.085, 0.065], [0.005, 0.065]];
+const PACKED_LEN = 0.08;
+/** The escaped messages: where each settles in the cell, and the day it is gone. */
 const MESSAGES = [
-  { angle: -1.76, gone: 3.5 },
-  { angle: -0.26, gone: 4.4 },
-  { angle: 1.18, gone: 3.9 },
+  { angle: -1.55, gone: 3.6 },
+  { angle: 0.35, gone: 4.6 },
 ];
+const SPIKES_EACH = 5;
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.61, 445, () => draw(), 1.03);
+  const s = stage(host, 0.61, 445, () => draw(), 0.95);
   const cytoplasm = volume(s.ctx, C.card, mix(C.membrane, C.water, 0.69));
   const nucleus = volume(s.ctx, C.water, mix(C.machine, C.water, 0.36));
   const particle = volume(s.ctx, C.card, mix(C.membrane, C.water, 0.55));
+  const still = reducedMotion();
   const ctl = row(host);
-  let day = 0;
-  const play = playButton(ctl, false, (running) => {
-    if (running && day === DAYS) day = 0;
-  });
-  button(ctl, tr("↺ 从头看", "↺ Start over"), () => {
-    play.set(false);
-    scrub.set(0);
-  });
+  const back = button(ctl, tr("上一步", "Back"), () => go(step - 1, false));
+  const next = button(ctl, "", () => go(step === LAST ? 0 : step + 1, step !== LAST), "btn-primary");
   const scrub = slider(ctl, {
-    label: tr("天数", "Day"), min: 0, max: DAYS, value: day, step: 0.1,
+    label: tr("天数", "Day"), min: 0, max: DAYS, value: ENDS[0], step: 0.05,
     fmt: (v) => v.toFixed(1),
-    onInput: (v) => { day = v; draw(); },
+    onInput: (v) => { day = v; },
   });
-  scrub.input.addEventListener("input", () => play.set(false));
+  // Dragging the days takes over from the buttons: the narration follows the day.
+  scrub.input.addEventListener("input", () => {
+    anim = null;
+    step = ENDS.findIndex((end) => day <= end + 1e-6);
+    sync();
+    draw();
+  });
   const out = readout(host);
-  const captions = [
-    tr("脂肪小泡带着 mRNA 靠近细胞。", "A lipid bubble carries mRNA to the cell."),
-    tr("细胞把小泡吞进一个膜做的小袋里。", "The cell takes the bubble into a pouch of membrane."),
-    tr("少数 mRNA 逃出小袋，剩下的在里面被拆掉。", "A few messages escape. The rest break down inside the pouch."),
-    tr("核糖体照着 mRNA 造刺突蛋白，mRNA 也在被拆掉。", "Ribosomes read the messages and make spike proteins as the mRNA breaks down."),
-    tr("mRNA 已经拆完，从没进过细胞核。免疫系统能认出表面的刺突蛋白。", "The messages are gone. They never entered the nucleus. Immune cells can recognise the spikes on the surface."),
+  out.setAttribute("aria-live", "polite");
+
+  const STEPS = [
+    {
+      title: tr("送货的小泡", "The delivery bubble"),
+      text: tr("mRNA 要是光着身子打进去，几分钟就会被拆掉，也穿不过细胞膜。所以疫苗把它包在脂肪小泡里。一个小泡带着几份 mRNA，来到了细胞跟前。",
+        "Bare mRNA would be shredded within minutes, and it can't cross a cell membrane. So the vaccine packs it inside fat bubbles. Here a bubble carrying a few messages reaches a cell."),
+    },
+    {
+      title: tr("吞进小袋", "Swallowed into a pouch"),
+      text: tr("细胞膜往里凹下去，把整个小泡吞了进来，裹在一个膜做的小袋里。",
+        "The cell membrane dents inwards and swallows the whole bubble, wrapping it in a pouch of membrane."),
+    },
+    {
+      title: tr("少数逃出来", "A few escape"),
+      text: tr("小泡在袋里散开。只有少数 mRNA 逃出小袋，来到细胞质里；剩下的留在袋里，被拆成了碎片。",
+        "The bubble comes apart inside the pouch. Only a few messages escape into the body of the cell; the rest stay behind and are broken into pieces."),
+    },
+    {
+      title: tr("照着读", "Read into protein"),
+      text: tr("核糖体照着逃出来的 mRNA 一个词一个词地读，造出刺突蛋白。刺突蛋白被送到细胞表面，一个免疫细胞过来碰上了它。细胞核里的 DNA 没人去动。",
+        "Ribosomes read the escaped messages word by word and build spike proteins, which are sent to the cell surface. An immune cell comes by and meets them. Nothing touches the DNA in the nucleus."),
+    },
+    {
+      title: tr("几天过去", "Days pass"),
+      text: tr("一天天过去，细胞里专门拆 RNA 的酶把 mRNA 一条条拆光了。它们一直在细胞核外面，从没进去过。拖动“天数”可以来回看。",
+        "Day by day, the cell's RNA-cutting enzymes take the messages apart until none is left. They stayed outside the nucleus the whole time. Drag the Day slider to look back and forth."),
+    },
   ];
-  let previous = -1;
+  const LAST = STEPS.length - 1;
+
+  // The key names each shape the reader follows; the pouch joins it once the narration has introduced it.
+  const key = [
+    { color: C.ink, label: "mRNA", stamp: plate(12, 12, c => waveAt(c, 0, 6, 12, 1.4)) },
+    { color: C.membrane, label: tr("脂肪小泡", "Fat bubble"), stamp: plate(12, 12, c => {
+      circle(c, 6, 6, 5);
+      c.fillStyle = mix(C.membrane, C.water, 0.55);
+      c.fill();
+      c.strokeStyle = C.membrane;
+      c.lineWidth = 1;
+      c.stroke();
+    }) },
+    { color: C.machine, label: tr("核糖体", "Ribosome"), stamp: plate(12, 12, c => c.drawImage(ribosomePrint, 0, 0, 12, 13)) },
+    { color: C.ok, label: tr("刺突蛋白", "Spike protein"), stamp: plate(12, 12, c => {
+      c.translate(6, 11.5);
+      c.scale(0.55, 0.55);
+      fill(c, spikeHead, C.ok);
+      line(c, spikeHead, spikeEdge, 1.6);
+    }) },
+    { color: C.membrane, label: tr("膜做的小袋", "Membrane pouch"), stamp: plate(12, 12, c => {
+      circle(c, 6, 6, 4.4);
+      c.strokeStyle = C.membrane;
+      c.lineWidth = 2.6;
+      c.stroke();
+      c.strokeStyle = C.water;
+      c.lineWidth = 0.9;
+      c.stroke();
+    }) },
+  ];
+
+  let step = 0;
+  let day = ENDS[0];
+  let anim: { from: number; to: number; t: number; dur: number } | null = null;
+  let last = "";
+  let keyH = 0;
+  /** The canvas width keyH was measured at. */
+  let keyFor = 0;
+
+  function sync() {
+    back.disabled = step === 0;
+    next.textContent = step === LAST ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
+  }
+
+  /** Show stage i: play its motion from the current day, or jump straight to its end pose. */
+  function go(i: number, play: boolean) {
+    step = i;
+    if (play && !still) anim = { from: day, to: ENDS[i], t: 0, dur: i === LAST ? LAST_S : STEP_S };
+    else {
+      anim = null;
+      scrub.set(ENDS[i]);
+    }
+    sync();
+    draw();
+  }
+
   function draw() {
     const { ctx: c, w, h } = s;
-    const narrow = w < NARROW;
-    const r = Math.min(w * 0.33, (h - 83) * 0.45);
-    const cx = w * 0.43;
-    const cy = h * 0.5;
-    const phase = day < 0.5 ? 0 : day < 1 ? 1 : day < 1.5 ? 2 : day < 4.4 ? 3 : 4;
-    if (phase !== previous) {
-      previous = phase;
-      out.textContent = `${stepText(phase + 1, captions.length)} · ${captions[phase]}`;
-    }
+    const at = (a: number, b: number) => easeInOut((day - a) / (b - a));
     c.fillStyle = C.paper;
     c.fillRect(0, 0, w, h);
     c.lineCap = "round";
-    // Name the same shapes the reader is following inside the cell.
-    const left = narrow ? 15 : w * 0.19;
-    wave(c, left, 22, 20);
-    label(c, "mRNA", left + 27, 22);
-    ribosome(c, w * 0.36, 22);
-    label(c, tr("核糖体", "Ribosome"), w * 0.36 + 15, 22);
-    spike(c, w * 0.69, 29, -Math.PI / 2, 1);
-    label(c, tr("刺突蛋白", "Spike"), w * 0.69 + 14, 22);
+
+    label(c, STEPS[step].title, 13, 18, { weight: 600, size: 14 });
+    stepDots(c, step + 1, STEPS.length, w - 50, 18);
+    // Reserve the full key's height so the drawing never jumps when the pouch is added.
+    if (keyFor !== w) {
+      c.save();
+      c.globalAlpha = 0;
+      keyH = legend(c, key, 14, 42, w - 28);
+      c.restore();
+      keyFor = w;
+    }
+    legend(c, step >= 1 ? key : key.slice(0, -1), 14, 42, w - 28);
+    const top = 30 + keyH;
+    // Room for the spikes that will stand on the membrane, clear of the key.
+    const r = Math.min((w - 30) / 2.75, ((h - top) / 2 - 22) / 0.88);
+    const cx = Math.max(15 + r, w * 0.43);
+    const cy = top + (h - top) / 2;
 
     // The membrane cups the incoming bubble, then pinches off behind it.
-    const pocket = easeInOut((day - 0.42) / 0.4) * (1 - easeInOut((day - 0.84) / 0.25));
+    const pocket = at(0.1, 0.15) * (1 - at(0.16, 0.2));
     c.save();
     c.translate(cx, cy);
     c.scale(r, r);
@@ -121,55 +214,77 @@ export function mount(el: HTMLElement): void {
     label(c, "DNA", nx, cy + 13, { weight: 600, align: "center", halo: false });
     label(c, tr("细胞核", "Nucleus"), nx, cy + nr + 14, { align: "center", halo: false });
 
-    const swallowed = easeInOut((day - 0.5) / 0.55);
-    if (day < 1.6) {
-      const d = 1.17 - swallowed * 0.5;
-      const x = cx + r * (Math.cos(ENTRY) * d + 0.46 * (1 - easeInOut(day / 0.5)));
-      const y = cy + r * Math.sin(ENTRY) * 0.88 * d;
-      c.globalAlpha = 1 - easeInOut((day - 1) / 0.6);
-      if (day > 0.75) {
-        c.lineWidth = 3;
-        c.strokeStyle = C.membrane;
-        circle(c, x, y, 0.23 * r);
-        c.stroke();
-      }
-      vesicle(c, x, y, 0.175 * r, particle);
-      for (let j = -1; j <= 1; j++) wave(c, x - r * 0.102, y + j * r * 0.067, r * 0.204);
+    // The bubble: it arrives, is carried inside, then comes apart in the pouch.
+    const swallowed = at(0.1, 0.2);
+    const d = 1.17 - swallowed * 0.5;
+    const bx = cx + r * (Math.cos(ENTRY) * d + 0.46 * (1 - at(0, 0.1)));
+    const by = cy + r * Math.sin(ENTRY) * 0.88 * d;
+    const pouch = at(0.15, 0.18) * (1 - at(0.4, 0.65));
+    if (pouch > 0) {
+      c.globalAlpha = pouch;
+      c.beginPath();
+      circle(c, bx, by, 0.2 * r);
+      c.fillStyle = mix(C.water, C.card, 0.4);
+      c.fill();
+      membrane(c);
       c.globalAlpha = 1;
     }
-    if (day >= 1) {
-      const escape = easeInOut((day - 1) / 0.55);
-      for (const m of MESSAGES) {
-        const a = ENTRY + (m.angle - ENTRY) * escape;
-        const x = cx + r * Math.cos(a) * 0.68;
-        const y = cy + r * Math.sin(a) * 0.62;
-        const length = r * 0.4 * (1 - easeInOut((day - m.gone + 1.2) / 1.2));
-        if (length > 0.1) {
-          wave(c, x - length / 2, y, length);
-          if (day > 1.5) {
-            c.globalAlpha = Math.min(1, length / 10);
-            ribosome(c, x - length / 2 + ((day - 1.5) * 2 % 1) * length, y);
-            c.globalAlpha = 1;
-          }
-        }
-        for (let j = 0; j < 5; j++) {
-          const made = 1.78 + 0.47 * j;
-          if (made > m.gone || made > day) break;
-          const t = easeInOut((day - made) / 0.69);
-          const angle = m.angle + (j - 2) * 0.245;
-          const rim = r * radiusAt(angle);
-          const tx = cx + rim * Math.cos(angle);
-          const ty = cy + rim * 0.88 * Math.sin(angle);
-          spike(c, x + (tx - x) * t, y + (ty - y) * t, angle, 0.5 + t * 0.5);
-        }
+    const skin = 1 - at(0.2, 0.27);
+    if (skin > 0) {
+      c.globalAlpha = skin;
+      vesicle(c, bx, by, 0.15 * r, particle);
+      c.globalAlpha = 1;
+    }
+    const escape = at(0.25, 0.37);
+    PACKED.forEach(([ox, oy], k) => {
+      const x0 = bx + r * ox;
+      const y0 = by + r * oy;
+      if (k < MESSAGES.length) {
+        message(c, k, x0, y0, escape);
+        return;
+      }
+      // The ones left behind break into pieces that drift apart a little and fade with the pouch.
+      const broken = at(0.27, 0.37);
+      const piece = r * PACKED_LEN / 3;
+      c.globalAlpha = (1 - broken * 0.35) * Math.min(1, pouch + skin);
+      for (let j = 0; j < 3; j++) {
+        const spread = broken * r * 0.012 * (j - 1);
+        waveAt(c, x0 + j * piece + spread * 2, y0 + spread * (k % 2 ? 1 : -1), piece * (1 - broken * 0.45), 1.8);
+      }
+      c.globalAlpha = 1;
+    });
+    if (day < 0.2) {
+      c.globalAlpha = 1 - at(0.12, 0.17);
+      label(c, tr("脂肪小泡", "Fat bubble"), Math.min(bx, w - 44), by - 0.15 * r - 12, { size: 12, align: "center", weight: 600 });
+      c.globalAlpha = 1;
+    }
+    if (pouch > 0 && day > 0.15) {
+      c.globalAlpha = Math.min(pouch, at(0.16, 0.2));
+      label(c, tr("小袋", "Pouch"), bx, by + 0.2 * r + 13, { size: 12, align: "center", weight: 600 });
+      c.globalAlpha = 1;
+    }
+
+    // Spikes carried out to the surface.
+    for (const m of MESSAGES) {
+      const [mx, my] = settled(m.angle);
+      for (let j = 0; j < SPIKES_EACH; j++) {
+        const made = 0.5 + 0.22 * j;
+        if (made > day) break;
+        const t = at(made, made + 0.45);
+        const angle = m.angle + (j - 2) * 0.245;
+        const rim = r * radiusAt(angle);
+        const tx = cx + rim * Math.cos(angle);
+        const ty = cy + rim * 0.88 * Math.sin(angle);
+        spike(c, mx + (tx - mx) * t, my + (ty - my) * t, angle, 0.5 + t * 0.5);
       }
     }
-    if (day >= 4) {
-      const t = easeInOut((day - 4) / 2);
-      const x = cx + (1.45 - t * 0.2) * r;
-      const y = cy + (0.72 - t * 0.41) * r;
+
+    const meet = at(1.3, 1.9);
+    if (meet > 0) {
+      const x = cx + (1.45 - meet * 0.2) * r;
+      const y = cy + (0.72 - meet * 0.41) * r;
       const size = r * 0.206;
-      c.globalAlpha = t;
+      c.globalAlpha = meet;
       vesicle(c, x, y, size, cytoplasm);
       // A lobed nucleus distinguishes the second cell from a cargo bubble.
       c.fillStyle = C.machine;
@@ -177,29 +292,53 @@ export function mount(el: HTMLElement): void {
         circle(c, x + size * (0.23 - k * k * 0.33), y + size * 0.35 * k, size * 0.32);
         c.fill();
       }
-      label(c, tr("免疫细胞", "Immune cell"), Math.min(x, w - 50), y + size + 19, { align: "center", weight: 600 });
+      label(c, tr("免疫细胞", "Immune cell"), Math.min(x, w - 44), y + size + 16, { align: "center", weight: 600 });
       c.globalAlpha = 1;
     }
-    stepDots(c, phase + 1, captions.length, w / 2, h - 20);
+
+    const text = `${stepText(step + 1, STEPS.length)} · ${STEPS[step].text}`;
+    if (text !== last) out.textContent = last = text;
+
+    /** Where an escaped message settles in the cell. */
+    function settled(angle: number): [number, number] {
+      return [cx + r * Math.cos(angle) * 0.66, cy + r * Math.sin(angle) * 0.6];
+    }
+
+    /** An escaping message: it leaves the pouch, unfolds, is read, and later shrinks away. */
+    function message(ctx: CanvasRenderingContext2D, k: number, x0: number, y0: number, e: number) {
+      const m = MESSAGES[k];
+      const [mx, my] = settled(m.angle);
+      const full = r * (PACKED_LEN + (0.36 - PACKED_LEN) * e);
+      const length = full * (1 - at(m.gone - 1.2, m.gone));
+      if (length < 1) return;
+      const x = x0 + PACKED_LEN * r / 2 + (mx - x0 - PACKED_LEN * r / 2) * e;
+      const y = y0 + (my - y0) * e;
+      waveAt(ctx, x - length / 2, y, length, 1.8);
+      if (day < 0.45) return;
+      ctx.globalAlpha = Math.min(1, length / 10, (day - 0.45) / 0.1);
+      ribosome(ctx, x - length / 2 + ((day - 0.45) * 1.5 % 1) * length, y);
+      ctx.globalAlpha = 1;
+    }
   }
-  let elapsed = 0;
+
   animate(s.canvas, (dt) => {
-    if (!play.isPlaying()) return;
-    elapsed += dt;
-    if (elapsed < 1 / 30) return;
-    const before = day.toFixed(1);
-    day = Math.min(DAYS, day + elapsed / 1.6);
-    elapsed = 0;
-    if (day.toFixed(1) !== before) scrub.set(day);
-    else draw();
-    if (day === DAYS) play.set(false);
+    if (!anim) return;
+    anim.t += dt;
+    const v = anim.from + (anim.to - anim.from) * easeInOut(anim.t / anim.dur);
+    const done = anim.t >= anim.dur;
+    if (done) anim = null;
+    // Each slider update costs a layout, so it moves in half-day steps during playback and lands exactly at the end.
+    if (done || Math.round(v * 2) !== Math.round(day * 2)) scrub.set(v);
+    else day = v;
+    draw();
   });
+  sync();
   draw();
 }
 
-function wave(c: CanvasRenderingContext2D, x: number, y: number, length: number) {
+function waveAt(c: CanvasRenderingContext2D, x: number, y: number, length: number, width: number) {
   c.strokeStyle = C.ink;
-  c.lineWidth = 1.8;
+  c.lineWidth = width;
   c.beginPath();
   for (let i = 0; i <= length; i++) c.lineTo(x + i, y + Math.sin(i / 2.2) * 2);
   c.stroke();

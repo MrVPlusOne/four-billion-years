@@ -46,12 +46,12 @@ ${bet(
   ],
   `<p>Days to weeks. mRNA is a delicate molecule, and cells are full of enzymes whose job is to break it down: exactly what you'd expect of the working copy in episode 4. Most of it is gone within days; one study still found small traces in lymph nodes a month or two later, which is where the immune system does its learning.</p>
 <p>Nor does it get written into your DNA. To change DNA, it would have to get into the nucleus and be copied back into DNA by an enzyme that turns RNA into DNA. Vaccine mRNA stays outside the nucleus and is broken down once read. It is a sticky note, not a renovation.</p>
-<p>Press Play to see the next ten days inside one cell.</p>
+<p>Press Next step to follow one cell through the next ten days, a stage at a time.</p>
 ${sim("mrna", "A schematic animation, with time squeezed. A real dose holds huge numbers of these little bubbles, which reach many cells at the injection site and in nearby lymph nodes.")}`,
 )}
 <p>For the note to work, it has to clear three hurdles, and each one uses a rule from an earlier episode.</p>
 <ul>
-<li><strong>It has to get in.</strong> Naked mRNA is shredded within minutes and can't cross a cell membrane. So it is packed into tiny fat bubbles. The cell swallows a bubble whole, wrapped in a little pouch of membrane; only a small share of the mRNA escapes from the pouch into the cell to be read, and the rest is broken down inside it. That skin is made of the same kind of molecules as episode 2's, with a water-loving head and an oily tail, arranging themselves.</li>
+<li><strong>It has to get in.</strong> That is the fat bubble's job, as you just saw. Its skin is made of episode 2's molecules, with a water-loving head and an oily tail, arranging themselves.</li>
 <li><strong>It mustn't alarm the cell.</strong> A cell that sees foreign RNA takes it for a viral invasion, sounds the alarm and destroys it (as episode 11 said, telling self from other is the immune system's first job). The fix is to swap one of the mRNA's letters for a slightly modified version, and the cell stops panicking. It's the alarm about the RNA itself that quietens down. The ribosome still reads the altered letter as the original one, so the immune system still gets to see the spike protein.</li>
 <li><strong>It has to be the right shape.</strong> The spike protein changes shape violently at the moment it breaks into a cell, and what the immune system needs to learn is its shape before the change. An antibody that fits over the part of the spike that grips a cell can stop the virus attaching in the first place. Researchers changed two amino acids in the sequence, like a pin in a folding knife, to lock it in the "before" shape. Episode 5: shape is function.</li>
 </ul>
