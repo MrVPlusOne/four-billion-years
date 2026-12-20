@@ -1,11 +1,14 @@
 // A tap plays one transition. Continuous play leaves time to read each stop.
-// Switching conditions keeps the same instant in both versions of the story.
+// Switching conditions keeps the same instant in both versions of the story,
+// unless `restartOnSwitch` is set: then the other version starts from its first
+// step, for stories whose steps don't line up one to one.
 import { animate, button, playButton, reducedMotion, row, segmented } from "./lib";
 import { tr } from "../i18n";
 
 export function cellSequence(
   host: HTMLElement, choices: [string, string], count: number,
   draw: (position: number, alternative: boolean) => void,
+  restartOnSwitch = false,
 ) {
   const ctl = row(host);
   const still = reducedMotion();
@@ -31,6 +34,11 @@ export function cellSequence(
   });
   const modes = segmented(ctl, "", choices.map((label, i) => ({ label, value: i === 1 })), false, (value) => {
     alternative = value;
+    if (restartOnSwitch) {
+      play.set(false);
+      markChoice();
+      return reset();
+    }
     markChoice();
     draw(position, alternative);
   });
