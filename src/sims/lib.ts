@@ -199,15 +199,17 @@ export function markRestart(b: HTMLButtonElement, restart: boolean): void {
  * A figure that starts playing by itself (`startPlaying`, or `set(true)` from its own
  * code) waits until the reader is looking at it (`whenSeen`), showing its first frame
  * and "▶ 播放" until then, so a one-time animation isn't over before the reader
- * arrives. A press plays at once, and so do the figure's own steps once the reader
- * has touched it.
+ * arrives. A figure whose motion has no beginning or end, which should already be
+ * moving when it first peeks onto the screen, starts playing `"at once"` instead.
+ * A press plays at once, and so do the figure's own steps once the reader has
+ * touched it.
  */
-export function playButton(parent: HTMLElement, startPlaying = false, onChange?: (playing: boolean) => void) {
+export function playButton(parent: HTMLElement, startPlaying: boolean | "at once" = false, onChange?: (playing: boolean) => void) {
   // Readers who asked for less motion start every figure paused.
   const still = reducedMotion();
   const figure = parent.closest<HTMLElement>(".sim") ?? parent;
-  let seen = false;
-  let waiting = startPlaying && !still;
+  let seen = startPlaying === "at once";
+  let waiting = !!startPlaying && !still;
   let playing = false;
   const b = button(parent, "", () => show(!playing), "btn-play");
   const show = (p: boolean) => {
@@ -225,8 +227,8 @@ export function playButton(parent: HTMLElement, startPlaying = false, onChange?:
     }
     show(p);
   };
-  show(false);
-  waiting = startPlaying && !still;
+  show(seen && waiting);
+  waiting = !seen && !!startPlaying && !still;
   whenSeen(figure, () => {
     seen = true;
     if (waiting) show(true);

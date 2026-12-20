@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from "vite";
+import { createServer, defineConfig, type Plugin, type ViteDevServer } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import { resolve } from "node:path";
 
@@ -8,20 +8,25 @@ import { resolve } from "node:path";
 // - `vite build --mode web`: the hosted site, with a Chinese entry at the base
 //   path and an English one under `en/`, sharing hashed JS and CSS files (no
 //   inline script, so the server can send a strict CSP) and each carrying its
-//   own link-preview tags. SITE and BASE set where it will live.
+//   own link-preview tags and its home page already written in. Each episode
+//   and figure is a file of its own, loaded when needed (src/load.ts). SITE
+//   and BASE set where it will live.
 const SITE = process.env.COURSE_SITE ?? "https://ottercopus.com";
 const BASE = process.env.COURSE_BASE ?? "/fourbillion/";
+// The oldest browsers the course runs in: Android WeChat on its Chrome 78 core
+// and iPhones still on iOS 14. Newer syntax is rewritten for them, and
+// tools/compat-check.mjs fails the build on anything that can't be.
+const TARGET = ["chrome78", "safari14", "firefox78", "edge79"];
 
 export default defineConfig(({ mode }) =>
   mode === "web"
     ? {
         base: BASE,
         publicDir: "web-public",
-        plugins: [entryHead()],
+        plugins: [prerenderHome(), entryHead()],
         build: {
           outDir: "dist-web",
-          // The course is one bundle on purpose: every episode is text that is used anyway.
-          chunkSizeWarningLimit: 2000,
+          target: TARGET,
           rollupOptions: { input: { zh: resolve("index.html"), en: resolve("en/index.html") } },
         },
       }
@@ -29,7 +34,7 @@ export default defineConfig(({ mode }) =>
         base: "./",
         publicDir: false,
         plugins: [viteSingleFile()],
-        build: { outDir: "dist", assetsInlineLimit: 100_000_000 },
+        build: { outDir: "dist", target: TARGET, assetsInlineLimit: 100_000_000 },
       },
 );
 
@@ -52,13 +57,45 @@ const HEAD = {
   },
 };
 
+const entryLang = (file: string) => (/[\\/]en[\\/]index\.html$/.test(file) ? "en" : "zh");
+
+/**
+ * Writes the home page (cover, prologue and course map) into each entry page,
+ * so a reader sees it as soon as the page arrives, before any script. The
+ * course's own home-page code makes it, run through a Vite server.
+ */
+function prerenderHome(): Plugin {
+  let server: ViteDevServer | undefined;
+  return {
+    name: "prerender-home",
+    apply: "build",
+    async buildStart() {
+      server = await createServer({ configFile: false, logLevel: "error", appType: "custom", server: { middlewareMode: true, hmr: false, ws: false } });
+    },
+    async closeBundle() {
+      await server?.close();
+    },
+    transformIndexHtml: {
+      // Before Vite resolves the page's image paths, so the cover's are rewritten too.
+      order: "pre",
+      async handler(html, ctx) {
+        const lang = entryLang(ctx.filename);
+        const i18n = await server!.ssrLoadModule("/src/i18n.ts");
+        const { homePage } = await server!.ssrLoadModule("/src/home-page.ts");
+        i18n.setLang(lang);
+        return html.replace('<div id="app"></div>', `<div id="app" data-built="${lang}">${homePage(new Set())}</div>`);
+      },
+    },
+  };
+}
+
 /** Sets each entry page's language and writes its title and link-preview tags. */
 function entryHead(): Plugin {
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   return {
     name: "entry-head",
     transformIndexHtml(html, ctx) {
-      const lang = /[\\/]en[\\/]index\.html$/.test(ctx.filename) ? "en" : "zh";
+      const lang = entryLang(ctx.filename);
       const h = HEAD[lang];
       const url = `${SITE}${BASE}${h.path}`;
       const image = `${SITE}${BASE}og-${lang}.png`;
