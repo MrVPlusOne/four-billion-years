@@ -1167,6 +1167,20 @@ a.brand:hover,
   font-size: 20px;
 }
 
+/* Phones (lib.ts NARROW): a figure's reading line, such as a step's sentence, sits
+   above its picture, so a tall figure doesn't push the sentence below the screen
+   while the drawing it describes changes above. */
+@media (max-width: 519px) {
+  .sim > div:has(> .sim-canvas) {
+    display: flex;
+    flex-direction: column;
+  }
+  .sim > div:has(> .sim-canvas) > .readout {
+    order: -1;
+    margin: 0 0 8px;
+  }
+}
+
 .readout .hot,
 .hot {
   color: var(--accent);

@@ -13,7 +13,10 @@ export function cellSequence(
   let stepping = false, alternative = false;
   const play = playButton(ctl, false, (running) => {
     stepping = false;
-    if (running && position === count - 1) reset();
+    if (!running) return;
+    if (position === count - 1) reset();
+    // Play from a resting stop moves on at once; the pause to read comes after each step.
+    if (position === goal) advance();
   });
   const next = button(ctl, tr("下一步", "Next step"), () => {
     play.set(false);

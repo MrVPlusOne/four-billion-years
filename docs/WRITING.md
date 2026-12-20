@@ -76,6 +76,16 @@ When a model shows an outcome built from many small events, make the events visi
 (slow motion, highlight one individual, count what happens), as the bubble figure in
 episode 2 now does.
 
+**Teach a complex mechanism in the figure, not before it.** Prose can't show a spatial
+or step-by-step process well, and a reader who first gets it as a paragraph, then a demo
+that only shows the result, ends up understanding neither. So the first explanation
+happens inside the figure: one press per step, one sentence of narration at that step,
+in the episode's own words. The text before the figure only says what to look for, and
+doesn't repeat what the steps will say. When one figure can't hold it all, split it into
+stages with the text between them. Good examples: episode 9's organizer, episode 11's
+V(D)J, nerve impulse and Hebb figures. Nothing that plays once should run before the
+reader is looking at it (`docs/VISUAL-STYLE.md`, Motion).
+
 Figures are `src/sims/<name>.ts` exporting `mount(el, data)`; they register by file
 name and are placed with `sim("<name>", caption, {data})`. Use `src/sims/lib.ts`
 (`stage`, `animate`, `playButton`, `slider`, `segmented`, `readout`, `lineChart`,

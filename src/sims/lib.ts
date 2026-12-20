@@ -184,20 +184,69 @@ export function button(parent: HTMLElement, label: string, onClick: () => void, 
   return b;
 }
 
-/** A play/pause button; returns a function that reads whether it is playing. */
+/**
+ * A play/pause button; returns a function that reads whether it is playing.
+ * A figure that starts playing by itself (`startPlaying`, or `set(true)` from its own
+ * code) waits until the reader is looking at it (`whenSeen`), showing its first frame
+ * and "▶ 播放" until then, so a one-time animation isn't over before the reader
+ * arrives. A press plays at once, and so do the figure's own steps once the reader
+ * has touched it.
+ */
 export function playButton(parent: HTMLElement, startPlaying = false, onChange?: (playing: boolean) => void) {
   // Readers who asked for less motion start every figure paused.
-  startPlaying = startPlaying && !reducedMotion();
-  let playing = startPlaying;
-  const b = button(parent, "", () => set(!playing), "btn-play");
-  const set = (p: boolean) => {
+  const still = reducedMotion();
+  const figure = parent.closest<HTMLElement>(".sim") ?? parent;
+  let seen = false;
+  let waiting = startPlaying && !still;
+  let playing = false;
+  const b = button(parent, "", () => show(!playing), "btn-play");
+  const show = (p: boolean) => {
+    waiting = false;
     playing = p;
     b.innerHTML = p ? tr("❚❚ 暂停", "❚❚ Pause") : tr("▶ 播放", "▶ Play");
     b.classList.toggle("on", p);
     onChange?.(p);
   };
-  set(startPlaying);
+  const set = (p: boolean) => {
+    if (p && !seen) {
+      waiting = true;
+      if (playing) show(false);
+      return;
+    }
+    show(p);
+  };
+  show(false);
+  waiting = startPlaying && !still;
+  whenSeen(figure, () => {
+    seen = true;
+    if (waiting) show(true);
+  });
+  // A reader using the figure is looking at it: their own steps play at once.
+  const touched = () => (seen = true);
+  figure.addEventListener("pointerdown", touched);
+  figure.addEventListener("keydown", touched);
   return { isPlaying: () => playing, set };
+}
+
+/**
+ * Runs `fn` once, the first time the reader is looking at `el`: most of it is on
+ * screen, or it fills most of the window when it is taller than that. For anything
+ * that should happen once rather than loop, such as a one-time animation; `playButton`
+ * already uses it.
+ */
+export function whenSeen(el: HTMLElement, fn: () => void): void {
+  const obs = new IntersectionObserver(
+    (entries) => {
+      const e = entries[entries.length - 1];
+      if (!e.isIntersecting) return;
+      const view = e.rootBounds?.height ?? innerHeight;
+      if (e.intersectionRect.height < Math.min(0.75 * e.boundingClientRect.height, 0.6 * view)) return;
+      obs.disconnect();
+      fn();
+    },
+    { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+  );
+  obs.observe(el);
 }
 
 export interface SliderOpts {
@@ -273,9 +322,10 @@ export function segmented<T>(parent: HTMLElement, label: string, options: { labe
  * Whether the reader has answered or skipped the bet with this id. A figure
  * placed before a bet uses it to hold back the part that would give the answer
  * away. Kept current by an observer, so it is cheap to call every frame; a bet
- * not on the page counts as answered.
+ * not on the page counts as answered. `onAnswer` runs when the bet is answered
+ * while the figure is up, so a paused figure can redraw the part it held back.
  */
-export function betAnswered(id: string): () => boolean {
+export function betAnswered(id: string, onAnswer?: () => void): () => boolean {
   const bet = document.querySelector<HTMLElement>(`.bet[data-bet="${id}"]`);
   let answered = !bet || bet.classList.contains("revealed");
   if (!answered) {
@@ -283,6 +333,7 @@ export function betAnswered(id: string): () => boolean {
       if (!bet!.classList.contains("revealed")) return;
       answered = true;
       watch.disconnect();
+      onAnswer?.();
     }).observe(bet!, { attributes: true, attributeFilter: ["class"] });
   }
   return () => answered;

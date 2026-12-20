@@ -162,6 +162,14 @@ Use these primitives in both kinds of scene. There is no per-episode style switc
 - One motion focus at a time; everything else holds still or moves gently.
 - Under `prefers-reduced-motion`, figures don't autoplay (`playButton` already
   handles this) and step-throughs jump without tweening (`reducedMotion()`).
+- Nothing that happens once plays before the reader is looking. `playButton(ctl, true)`
+  and a figure's own `play.set(true)` wait until the figure is mostly on screen
+  (`whenSeen`), showing the first frame and "▶ 播放" until then. A figure that runs a
+  one-time animation without `playButton` starts it with `whenSeen(el, start)` or on a
+  press. Loops (a heartbeat, the Galton board) may autoplay the same way.
+- Teach a complex mechanism inside the figure: one press per step, one sentence of
+  narration at that step (`docs/WRITING.md`, Pictures and animations). Text before the figure
+  only sets it up.
 
 ## Controls and step-throughs
 
@@ -171,7 +179,13 @@ Use these primitives in both kinds of scene. There is no per-episode style switc
 - Labels are verbs or states the reader understands (「读一组」, "Add sugar"), not
   internal names. Both languages through `tr()`.
 - A step-through shows where you are (step 3 of 5) and what just happened in the
-  `readout` line under the figure, in one short sentence.
+  `readout` line, in one short sentence. On phones the readout moves above the picture
+  (styles.css), so the sentence and the drawing it describes are on screen together.
+- "▶ 播放" from a resting stop moves on at once (`cellSequence` waits to let the reader
+  read after each step, not before the first).
+- A figure placed before a bet holds back the answering part with
+  `betAnswered(id, redraw)`; pass `redraw` so a paused figure shows the part once the
+  bet is answered.
 - The readout says what to notice now; the `figcaption` says what the figure is, in one
   or two sentences. Long instructions don't belong in either: if the reader needs them,
   the figure isn't clear enough yet.
