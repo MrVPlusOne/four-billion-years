@@ -2,7 +2,7 @@ import type { Episode } from "./types";
 import { markup } from "./markup";
 import { retinaFigure } from "./retina";
 
-const { bet, bridge, sim, story, t } = markup("en");
+const { bet, bridge, paper, sim, story, t } = markup("en");
 
 // Words with hover notes, reused at every occurrence.
 const GENE = (w = "gene") => t(w, "A stretch of DNA that carries one piece of information, usually the recipe for one protein or RNA. It is the thing that gets copied down the generations through you.");
@@ -16,10 +16,10 @@ export const ep1En: Episode = {
   opening: {
     title: "There is a hole in your eye",
     html: `
-<p>You can find it right now, with no equipment.</p>
-<p>Close your left eye or cover it. Keep your right eye on the cross, away from the dot. Slowly move closer. When the red dot disappears, what takes its place? A little closer and it’s back.</p>
+<p>No equipment needed. Try it now.</p>
+<p>Close or cover your left eye. Stare at the cross. Inch closer. The red dot vanishes. What’s left? Closer still, it’s back.</p>
 ${sim("blindspot", "Missed it? Read on and you’ll see why it happens. Found it? Open your left eye. The dot was there all along.")}
-<p>Where the dot was, you see the same white as all around it. For a moment the dot’s image fell on a patch of your right retina that can’t sense light. Each eye has a blind spot big enough to hide an egg at arm’s length. Your brain quietly fills in the gap from the surroundings, just as it filled in that patch of white.</p>
+<p>The spot where the dot vanished looks just as white as the rest of the page. For a moment the dot’s image fell on a patch of your right retina that can’t sense light. Each eye has a blind spot big enough to hide an egg at arm’s length. Your brain quietly fills in the gap from the surroundings, just as it filled in that patch of white.</p>
 <p>Why the gap? Nerve fibres carry signals from the light-sensing cells to your brain. Where the fibres bundle up and pass through the retina, there’s no room for light-sensing cells.</p>
 ${bet(
   "octopus",
@@ -30,14 +30,13 @@ ${bet(
     { label: "Octopus eyes can't be that sophisticated", reply: "They are, actually: lens, iris, retina, the full kit." },
   ],
   `<p>Octopuses have no blind spot. Their nerve fibres have to reach the brain too. The difference is which side they leave from. Look at our eyes first.</p>
-${retinaFigure("en", "ours", "A slice through your retina. Light comes from above. The light sensors ③ face away from it, behind the nerve fibres ① and nerve cells ②. Where the fibres pass through the sensors, you have a blind spot.")}
+${retinaFigure("en", "ours", "A slice through your retina. Light comes from above. The light sensors ③ face away from it, behind the nerve fibres ① and nerve cells ②. The gap where the fibres leave is your blind spot.")}
 <p>We’re wired back to front. Light has to get past the wiring to reach the sensors. Imagine building a camera with the cables between the lens and the film, then punching a hole in the film to let them out.</p>
 ${retinaFigure("en", "octopus", "An octopus retina. The light sensors ① face the light. The nerve fibres ② run along the back, so there’s no need for a hole.")}
-<p>An octopus eye has a lens, an iris and a retina, just like yours. Yet the two camera eyes evolved independently. Our ancestors happened to put the wiring in front, theirs behind.</p>
-<p>So a camera eye can do without that hole.</p>`,
+<p>An octopus eye has a lens, an iris and a retina, just like yours. Yet the two camera eyes evolved independently. In our ancestors the wiring ran across the front. In theirs it ran behind.</p>`,
 )}
 <p>How could the same process that built something as precise as your eye leave a hole in it? And why is the hole still there?</p>
-<p>To find out, let’s meet the process. It has no designer and no foresight. It needs so little that all the ingredients were there in the sea about four billion years ago.</p>`,
+<p>To find out, let’s see how that process works. It has no designer and no foresight. It needs so little that the sea already held all the ingredients about four billion years ago.</p>`,
   },
 
   acts: [
@@ -69,7 +68,7 @@ ${sim("pool", "The pond always has 288 places. At each step a random replicator 
 <p>What if we started over and nobody ever made a mistake? Try “never wrong” in the figure.</p>
 <p>The pond stays grey. Everyone starts out identical, and perfect copies leave no differences to choose from. <strong>Copying mistakes are the raw material of selection.</strong> Even if most changes slow things down, the pond can magnify a rare gain in speed.</p>
 <p>This is natural selection. When Darwin wrote <i>On the Origin of Species</i> in 1859, he didn't even know which molecule carried heredity. He only needed three things: heritable differences, differences that affect how many offspring are left behind, and limited resources. The rest is arithmetic.</p>
-<p>In the 1960s Sol Spiegelman and his colleagues made a pond like this in a test tube. It held RNA from a virus called Qβ, about 4,200 letters long, along with a copying enzyme and raw materials. Every so often a drop went into a fresh tube. As the time allowed grew shorter, speed paid off.</p>
+<p>In the 1960s Sol Spiegelman and his colleagues made a pond like this in a test tube. It held RNA from a virus called Qβ, about 4,200 letters long, along with a copying enzyme and raw materials. Every so often a drop went into a fresh tube. As the time allowed grew shorter, the quickest copiers gained ground.</p>
 ${bet(
   "spiegelman",
   "By the 74th transfer, what had become of the RNA?",
@@ -88,7 +87,7 @@ ${bet(
       title: "Two hills",
       html: `
 <p>To see why, let’s draw a picture.</p>
-<p>Line up all the possible designs. The more offspring a design leaves, the higher we draw it. That gives us a ${t("fitness landscape", "Each position represents a possible design. Its height shows how many offspring that design leaves on average.")}. Picture two hills with a deep valley between them. Pick two individuals at random. The higher one leaves an offspring a small random step from its parent. Repeat to fill the next generation. Picture the first hundred generations.</p>
+<p>Line up all the possible designs. The more offspring a design leaves, the higher we draw it. That gives us a ${t("fitness landscape", "A map of how well different designs reproduce in the same surroundings.")}. Picture two hills with a deep valley between them. Pick two individuals at random. The higher one leaves an offspring a small random step from its parent. Repeat to fill the next generation. Picture the first hundred generations.</p>
 ${bet(
   "landscape",
   "The population starts on the left. There is a higher hill on the right. Will they get there?",
@@ -100,7 +99,7 @@ ${bet(
 ${sim("landscape", "Each dot is one individual. Tap a slope to start the population somewhere else.")}
 <p>Even at the summit, offspring still land on either side of their parents. But the further down into the valley they go, the more often they lose the next contest. A downhill streak is hard to sustain. <strong>Selection can only see the ground under its feet.</strong> Try “wild jumps” and an individual can sometimes leap across in one go.</p>`,
 )}
-<p>Here’s one possible route to an eye. Curve a patch of light sensors into a cup and you can tell which way the light is coming from. Narrow the opening and you get a dim image, like a pinhole camera. A nautilus sees that way today. Add a lens to focus the light and the picture gets sharper. Each step can pay off straight away.</p>
+<p>Here’s one possible route to an eye. Curve a patch of light sensors into a cup. Now you can tell which way the light comes from by which side of the cup lights up. Narrow the opening and you get a dim image, like a pinhole camera. A nautilus sees that way today. Add a lens to focus the light and the picture gets sharper. Each step can pay off straight away.</p>
 <p>How about rewiring the eye? On a flat patch it might hardly matter which side the wires ran along. In a working eye, if moving them to the back meant several generations of worse sight first, selection alone would have a hard time getting there. The hole remains. The brain fills it in. One patch on top of another.</p>
 ${bet(
   "giraffe",
@@ -118,14 +117,14 @@ ${sim("nerve", "Try “Short neck”, then “Giraffe”. Compare the detour wit
 <p>So many oddities in living things don't need to be memorized one by one. They are all examples of the same sentence: <strong>selection can only modify what already exists; it can never start from scratch.</strong></p>
 ${bridge(
   `<p>A body is like a patched-up old city. Why does this street run at an angle? Why does that alley take a sudden turn? Once you know a river ran here and the city wall stood there, the map makes sense. Each builder had to work around what was already there.</p>
-<p>The comparison breaks down twice. You can close a street for repairs. An eye has to stay in use. And a city has planners. Selection has no plan. Even what counts as good changes with the surroundings and the competition. Whatever makes more copies becomes more common.</p>`,
+<p>There are two catches. You can close a street for repairs. An eye has to stay in use. And a city has planners. Selection has no plan. Even what counts as good changes with the surroundings and the competition. Whatever makes more copies becomes more common.</p>`,
 )}
 <p>But what if switching to “wild jumps” could take you across the valley in one go? Why doesn’t life make more copying mistakes and take bigger leaps every generation?</p>`,
     },
     {
       title: "When a virus makes more mistakes",
       html: `
-<p>In 2001 a team in the US looked at just that question. In cells grown in a dish, poliovirus already made a mistake or two, on average, every time it copied its RNA. A certain molecule made it slip up a few more times.</p>
+<p>In 2001 researchers put that idea to the test. In cells grown in a dish, poliovirus already made a mistake or two, on average, every time it copied its RNA. A certain molecule made it slip up a few more times.</p>
 ${bet(
   "mutagen",
   "With just over four times the usual number of mistakes, how did the virus fare?",
@@ -134,20 +133,20 @@ ${bet(
     { label: "About the same. It’s a sloppy copier anyway", reply: "What’s another slip or two if you’re used to making mistakes? Let’s add them up." },
     { label: "It lost most of its ability to infect cells", reply: "You called it." },
   ],
-  `<p>Infectivity plummeted. Compare equal amounts of viral RNA. When the average went from about 1.5 to 6.9 mistakes per copy, the RNA was only one eighteenth as infectious. At nearly ten times the usual number of mistakes, less than 1% of the original infectivity remained.</p>
+  `<p>The virus lost most of its punch. When the average rose from 1.5 to 6.9 mistakes per copy, the same amount of viral RNA was only about one eighteenth as infectious. At nearly ten times the usual number of mistakes, less than 1% of the original infectivity remained.</p>
 <p>How can a few slips make such a difference? Each replicator in this pond is a string of 20 letters drawn from RNA’s alphabet, A, U, G and C. An exact match to the original at the top copies five times as fast as any other string. One wrong letter costs it the whole advantage. Press Play and slowly drag “Error per letter” to the right.</p>
 ${sim("threshold", "Each generation of 300 is drawn from the last, weighted by copying speed. Each row shows one sample, with mistakes boxed.")}
 <p>At first you just see fewer exact matches. Around 8% per letter, you’ll often be down to almost none within a few dozen generations. What good is speed if hardly any of the new copies match the original? This is the error threshold the German chemist Manfred Eigen worked out in 1971.</p>
-<p>Turn “Letters” up from 20 to 40 and try sweeping “Error per letter” from left to right again. The threshold roughly halves. As a rule of thumb, <strong>a copy can afford only about one wrong letter. The longer the message, the more accurately it has to be copied.</strong> Leap too often and you can lose the hill you’re standing on.</p>
-<p><strong>Viruses living on the edge.</strong> Many RNA viruses, including flu and HIV, get roughly one letter wrong in ten thousand to a hundred thousand. With messages about ten thousand letters long, that can mean a whole mistake per copy. They change fast enough to keep flu vaccine makers busy every year. It also takes very little to tip them over the edge. The molecule in the dish was an antiviral drug. An oral treatment for COVID-19 approved in the UK in late 2021 works on the same principle.</p>
+<p>Slide “Error per letter” back to zero, then raise “Letters” from 20 to 40. Try increasing the error rate again. The threshold roughly halves. As a rule of thumb, <strong>a copy can afford only about one wrong letter. The longer the message, the more accurately it has to be copied.</strong> Leap too often and you can lose the hill you’re standing on.</p>
+<p><strong>Viruses living on the edge.</strong> Many RNA viruses, including flu and HIV, get roughly one letter wrong in ten thousand to a hundred thousand. With messages about ten thousand letters long, that can mean a whole mistake per copy. They change fast enough to keep flu vaccine makers busy every year. It also takes very little to tip them over the edge. The molecule in the dish was an antiviral drug. An ${paper("oral treatment for COVID-19", "10.1038/s41594-021-00651-0", "Kabinger et al., Nat Struct Mol Biol 2021")} approved in the UK in late 2021 works on the same principle.</p>
 <p>Why a new flu vaccine? As we’ll see in episode 11, a vaccine teaches your body to recognise features on a virus’s surface, and with flu those features can change from one season to the next.</p>`,
 )}
-<p>Now consider your own cells.</p>
-<p><strong>You, an extremely careful copier.</strong> When your cells copy DNA, they go through several checks: first they try hard to pick the right letter, then they proofread what they just wrote, and finally a separate repair crew fixes any mismatches left over. Together these checks get it down to about one mistake in ten billion letters. Only that accuracy makes room for a long message: your DNA has about 3 billion letter pairs. Even so, every child carries about 70 new mutations that neither parent had. One in ten billion is the error rate for a single round of copying, measured in the bacterium <i>E. coli</i>. By the time your parents made the egg and sperm that became you, the DNA had been copied many times, and mistakes from earlier rounds could still be there.</p>
-<p><strong>Accuracy has a price.</strong> Every extra check costs energy, slows things down and takes more ${GENE()}s to encode the checking machinery. Life is constantly trading off accurate copying against fast, cheap copying.</p>
+<p><strong>You, an extremely careful copier.</strong> When your cells copy DNA, they pick the right letter, proofread what they just wrote and send in a separate repair crew to fix any mismatches. How good are those three checks? In the bacterium <i>E. coli</i>, a single round of copying leaves about one mistake in ten billion letters.</p>
+<p>Such care makes room for a long message. Your DNA runs to about 3 billion letter pairs. Even so, a child carries about 70 new mutations on average. Where did they come from if neither parent had them? Think how many times the DNA was copied between each parent’s first cell and the egg and sperm that made you. Some mistakes made early on came along for the ride.</p>
+<p><strong>Accuracy has a price.</strong> Every extra check costs energy, slows things down and takes more ${t("genes", "Stretches of DNA that carry information, usually the recipe for a protein or RNA.")} to encode the checking machinery. Life is constantly trading off accurate copying against fast, cheap copying.</p>
 ${story(
   "A chicken-and-egg problem",
-  `<p>Copying accurately takes complicated proofreading machinery, which takes a lot of information. But storing a lot of information requires copying accurately first. How the earliest replicators got past this is still an open question, known as Eigen's paradox. Episode 4 picks up a clue in living cells today. RNA can both store a message and do chemical work.</p>`,
+  `<p>Copying accurately takes complicated proofreading machinery, which takes a lot of information. But storing a lot of information requires copying accurately first. How the earliest replicators got past this is still an open question, known as Eigen's paradox. In episode 4 we’ll find a clue in the machine that builds proteins in your cells.</p>`,
 )}
 <p>Accurate copying lets a useful change stick around. What else does selection need? Let’s visit a tiny island in the Pacific.</p>`,
     },
@@ -161,15 +160,15 @@ ${bet(
   "When researchers surveyed the survivors’ descendants, how common was complete colour blindness?",
   [
     { label: "Almost gone. Bright daylight would be such a handicap", reply: "Daylight can be hard on the eyes. But what about people who carry just one copy?" },
-    { label: "About the same as elsewhere, one in tens of thousands", reply: "The world average is a natural starting point. How many families did this island start over with?" },
+    { label: "About the same as elsewhere, one in tens of thousands", reply: "The world average is a natural starting point. But how many families were left after the storm?" },
     { label: "Roughly one in fifteen", reply: "You called it." },
   ],
-  `<p>Roughly one in fifteen. Surveys put the figure between 4% and 10%. About another 30% carried one copy.</p>
+  `<p>Roughly one in fifteen. Surveys put the figure between 4% and 10%. Another 30% or so carried one copy.</p>
 <p>When the population crashed, a carrier happened to be among the few survivors. Island accounts suggest he was the ruler and had many children. Pingelap then spent generations in isolation. The chances grew that both parents would carry a copy from the same ancestor.</p>
 <p>How much can chance matter in a small group? Replay one pond ten times. Start with 20, half blue, half grey, neither with an advantage. Watch blue’s share.</p>
 ${sim("drift", "Each new generation is drawn from the last, weighted by copying speed. Tap a pie or use the arrow keys to trace one pond.")}
 <p>Both colours copy equally fast. Yet within a few dozen generations several lines usually hit 100% or 0. Whichever colour happens to get copied more often has a head start next time. In a small pond a few such accidents can settle things for good. That’s genetic drift.</p>
-<p>Give blue a +2% advantage. Keep the pond at 20 and hit Replay a few times. Sometimes blue wins more often, sometimes grey. It’s hard to spot that 2%. Now try 2,000. The same edge puts blue firmly ahead. A rough rule is that <strong>selection beats luck only when the advantage times the population size is well above 1.</strong></p>
+<p>Give blue a +2% advantage. Keep the pond at 20 and hit Replay a few times. Sometimes blue wins more often, sometimes grey. It’s hard to spot that 2%. Now try 2,000. The same edge usually puts blue firmly ahead. A rough rule is that <strong>selection beats luck only when the advantage times the population size is well above 1.</strong></p>
 <p>The more draws you make in a generation, the more the lucky runs and unlucky runs tend to cancel out. What’s left is a smaller fraction of the pond, while that 2% edge favours blue every time.</p>`,
 )}
 <p>Does every feature of a living thing have a purpose? Many DNA differences between species seem to have spread by chance, doing little good or harm. This is the neutral theory, proposed by the Japanese geneticist Motoo Kimura.</p>
@@ -238,20 +237,40 @@ ${bet(
     { kind: "debated", text: "When life began. \"About four billion years ago\" is a round number; the earliest traces of life date from between 3.5 and 4 billion years ago, and the exact date is still argued over." },
     { kind: "hypothesis", text: "The first replicator was a molecule like RNA (the RNA world hypothesis). There is a lot of evidence for it, but nothing settled." },
     { kind: "debated", text: "Eigen's paradox: how the first replicators built up enough information while their copying was still sloppy has no agreed answer." },
-    { kind: "mainstream", text: "The human retina's back-to-front wiring is a path an early ancestor took and could not undo; the giraffe's nerve got hooked under a blood vessel in its fish ancestors. Most researchers accept these explanations, and the details are still being studied." },
+    { kind: "estimate", text: "The egg is a guide to the gap in one eye’s visual field. At an arm’s length of about 60 cm, a blind spot 5 to 7 degrees across can hide an object several centimetres wide. Eyes vary." },
+    { kind: "simplified", text: "Cup, pinhole and lens trace one possible route. The hills illustrate the problem of intermediate steps. We don’t know the sequence of changes in our ancestors’ eyes or whether rewiring is impossible." },
+    { kind: "estimate", text: "Nearly five metres counts the whole trip from the giraffe’s brainstem down the vagus nerve and back up the left recurrent laryngeal nerve to the voice box." },
+    { kind: "simplified", text: "One mistake per copy is a rough guide. The threshold depends on the original’s advantage and which errors matter. The experiment compared equal amounts of viral RNA from cells in a dish." },
+    { kind: "mainstream", text: "The oral COVID-19 treatment has limited clinical benefits. In the UK PANORAMIC trial, mostly in vaccinated adults at increased risk, researchers saw no reduction in hospital admissions or deaths." },
+    { kind: "estimate", text: "The date, survivor count and ruler’s family history on Pingelap come from oral accounts and genealogies. Some accounts put the survivors at about thirty. Carrier status was inferred. The island figures come from past surveys, and the global estimate includes incomplete forms." },
     { kind: "mainstream", text: "The neutral theory: most DNA differences between species come from drift. This is widely accepted at the molecular level, but how much weight selection carries is still debated." },
-    { kind: "estimate", text: "The giraffe's recurrent laryngeal nerve at about 5 m, RNA virus error rates of one in ten thousand to one in a hundred thousand per letter, DNA copying errors of about one in ten billion (measured in E. coli), and bacteria outweighing the Earth in about 44 hours (counting a bacterium as a trillionth of a gram): these are orders of magnitude, not exact values." },
+    { kind: "estimate", text: "RNA virus error rates of one in ten thousand to one in a hundred thousand per letter, DNA copying errors of about one in ten billion (measured in E. coli), and bacteria outweighing the Earth in about 44 hours (counting a bacterium as a trillionth of a gram): these are orders of magnitude, not exact values." },
     { kind: "simplified", text: "The small simulations on this page are illustrations: their settings were chosen to make each effect visible within a few dozen seconds, not to match real rates." },
   ],
   sources: [
+    "Armaly MF (1969). The size and location of the normal blind spot. <i>Arch Ophthalmol</i> 81:192–201. (Blind spot size and location)",
+    "Meermeier A et al. (2023). Fine-scale measurement of the blind spot borders. <i>Vision Research</i> 211:108208. (Mapping the edges of the blind spot)",
+    "Nilsson DE, Pelger S (1994). A pessimistic estimate of the time required for an eye to evolve. <i>Proc R Soc B</i> 256:53–58. (A model of small steps towards a lens eye)",
+    "Ogura A et al. (2013). Loss of the six3/6 controlling pathways might have resulted in pinhole-eye evolution in Nautilus. <i>Scientific Reports</i> 3:1432. (The pinhole eye of the nautilus)",
     "Serb JM, Eernisse DJ (2008). Charting evolution's trajectory: using molluscan eye diversity to understand parallel and convergent evolution. <i>Evolution: Education and Outreach</i> 1:439–447. (How octopus and human eyes are wired)",
-    "Wedel MJ (2012). A monument of inefficiency: the presumed course of the recurrent laryngeal nerve in sauropod dinosaurs. <i>Acta Palaeontologica Polonica</i> 57:251–256. (The giraffe's recurrent laryngeal nerve)",
+    "Wedel MJ (2012). A monument of inefficiency: the presumed course of the recurrent laryngeal nerve in sauropod dinosaurs. <i>Acta Palaeontologica Polonica</i> 57:251–256. (The full path from brainstem to voice box in a giraffe)",
+    "Bradwell K et al. (2013). Correlation between mutation rate and genome size in riboviruses: mutation rate of bacteriophage Qβ. <i>Genetics</i> 195:243–251. (Length of Qβ RNA)",
     "Mills DR, Peterson RL, Spiegelman S (1967). An extracellular Darwinian experiment with a self-duplicating nucleic acid molecule. <i>PNAS</i> 58:217–224. (Spiegelman's test tubes)",
     "Kacian DL, Mills DR, Kramer FR, Spiegelman S (1972). A replicating RNA molecule suitable for a detailed analysis of extracellular evolution and replication. <i>PNAS</i> 69:3038–3042. (The 218-letter version)",
     "Eigen M (1971). Selforganization of matter and the evolution of biological macromolecules. <i>Naturwissenschaften</i> 58:465–523. (The error threshold)",
+    "Crotty S, Cameron CE, Andino R (2001). RNA virus error catastrophe: direct molecular test by using ribavirin. <i>PNAS</i> 98:6895–6900. (Poliovirus RNA infectivity, Fig. 2 and Tables 2–3)",
+    `Kabinger F et al. (2021). ${paper("Mechanism of molnupiravir-induced SARS-CoV-2 mutagenesis", "10.1038/s41594-021-00651-0", "Kabinger et al., Nat Struct Mol Biol 2021")}. <i>Nature Structural & Molecular Biology</i> 28:740–746. (How the oral COVID-19 treatment works)`,
+    "UK MHRA (4 November 2021). <a href='https://www.gov.uk/government/news/first-oral-antiviral-for-covid-19-lagevrio-molnupiravir-approved-by-mhra' target='_blank' rel='noopener'>First oral antiviral for COVID-19, Lagevrio (molnupiravir), approved by MHRA</a>. (UK authorisation date)",
+    "Butler CC et al. (2023). Molnupiravir plus usual care versus usual care alone as early treatment for adults with COVID-19 at increased risk of adverse outcomes (PANORAMIC): an open-label, platform-adaptive randomised controlled trial. <i>Lancet</i> 401:281–293. (Clinical outcomes in a largely vaccinated population)",
     "Sanjuán R, Nebot MR, Chirico N, Mansky LM, Belshaw R (2010). Viral mutation rates. <i>Journal of Virology</i> 84:9733–9748. (Viral error rates)",
     "Kunkel TA (2004). DNA replication fidelity. <i>Journal of Biological Chemistry</i> 279:16895–16898. (The checks in DNA copying)",
     "Jónsson H et al. (2017). Parental influence on human germline de novo mutations in 1,548 trios from Iceland. <i>Nature</i> 549:519–522. (About 70 new mutations per child)",
+    "Hussels IE, Morton NE (1972). Pingelap and Mokil Atolls: achromatopsia. <i>Am J Hum Genet</i> 24:304–309. (The typhoon and family histories)",
+    "Morton NE et al. (1972). Pingelap and Mokil Atolls: historical genetics. <i>Am J Hum Genet</i> 24:277–289. (Famine, survivor estimates and the ruling family)",
+    "Uyhazi KE, Bennett J (2019). Blinded by the light: a nonhuman primate model of achromatopsia. <i>J Clin Invest</i> 129:513–515. (The account of twenty survivors)",
+    "Winick JD et al. (1999). Homozygosity mapping of the achromatopsia locus in the Pingelapese. <i>Am J Hum Genet</i> 64:1679–1685. (Prevalence, carriers and isolation on Pingelap)",
+    "Sundin OH et al. (2000). Genetic basis of total colourblindness among the Pingelapese islanders. <i>Nature Genetics</i> 25:289–293. (Inheritance and cone function)",
+    "MedlinePlus Genetics. <a href='https://medlineplus.gov/genetics/condition/achromatopsia/' target='_blank' rel='noopener'>Achromatopsia</a>. US National Library of Medicine. (Worldwide prevalence)",
     "Kimura M (1968). Evolutionary rate at the molecular level. <i>Nature</i> 217:624–626. (The neutral theory)",
     "Dawkins R (1976). <i>The Selfish Gene</i>. Oxford University Press.",
     "International Human Genome Sequencing Consortium (2001). Initial sequencing and analysis of the human genome. <i>Nature</i> 409:860–921. (Transposons about 45%, protein-coding about 1.5%)",
