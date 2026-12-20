@@ -85,12 +85,13 @@ ${bet(
     { label: "Much lower", reply: "You called it." },
   ],
   `<p>Much lower. ${paper("A 2015 study", "10.1001/jama.2015.13134", "Abegglen et al., JAMA 2015")} went through the causes of death of more than six hundred zoo elephants and estimated that about 5% die of cancer; for people the figure is 11 to 25%.</p>
-<p>Back in the 1970s the British epidemiologist Richard Peto had already noticed the oddity: across species, cancer risk does not rise with body size. It is called Peto's paradox.</p>`,
+<p>Back in the 1970s the British epidemiologist Richard Peto had already noticed the oddity: across species, cancer risk does not rise with body size. It is called Peto's paradox.</p>
+<p>Part of the elephant's secret lies with that guardian. The human genome has one copy of p53 (one on each of a pair of chromosomes). The African elephant has twenty: one original and nineteen extra copies, made long ago when an RNA copy of p53 was copied back into DNA and pasted into the genome, then duplicated again and again. Copying back into DNA is exactly the trick of episode 1's transposons. When an elephant cell's DNA is damaged, it is more ready than a human cell to start the self-destruct programme: better to sacrifice the cell than to risk a repair.</p>`,
 )}
-<p>Part of the elephant's secret lies with that guardian. The human genome has one copy of p53 (one on each of a pair of chromosomes). The African elephant has twenty: one original and nineteen extra copies, made long ago when an RNA copy of p53 was copied back into DNA and pasted into the genome, then duplicated again and again. Copying back into DNA is exactly the trick of episode 1's transposons. When an elephant cell's DNA is damaged, it is more ready than a human cell to start the self-destruct programme: better to sacrifice the cell than to risk a repair.</p>
+<p>In the small model below, each "lock" is one of the controls that keep a cell in line: a cell family has to pick every one of them before it turns cancerous. Start by assuming every animal has four, as we do.</p>
 ${sim("peto", "In this model a cell must break every lock in turn. With the same defences, risk rises with cell count and more steeply with lifespan. Four locks give humans about a 25% lifetime risk.")}
 <p>In the model, more cells mean more families trying to pick the locks. Extra years help at every lock, and since the same family has to open them all, those gains multiply.</p>
-<p>Start with "4 (us)": if elephant cells were as easy to keep in line as ours, this sum says nearly every elephant would get cancer in its lifetime, not to mention whales. The figure counts getting cancer, while the 5% above counts dying of it, and those aren't the same thing: an animal with cancer can still die of something else. Even allowing for that, the gap is far too big. Why is the risk you'd predict from the number of cells so much higher than what is actually seen? Give them one more lock, choose 5, and the elephant's risk drops to the same order as what has been measured. How many more would a whale need to reach two hundred?</p>
+<p>Start with "4 (as ours)": if elephant cells were as easy to keep in line as ours, this sum says nearly every elephant would get cancer in its lifetime, not to mention whales. The figure counts getting cancer, while the 5% above counts dying of it, and those aren't the same thing: an animal with cancer can still die of something else. Even allowing for that, the gap is far too big. Why is the risk you'd predict from the number of cells so much higher than what is actually seen? Give them one more lock, choose 5 (humans stay at 4), and the elephant's risk drops to the same order as what has been measured. How many more would a whale need to reach two hundred?</p>
 <p>A rule is hiding here: <strong>every time a lineage of animals grows bigger or longer-lived, its body has to tighten its control over its cells by another notch.</strong> Elephants use extra copies of p53; other large animals probably have their own ways, still being worked out. But a hair-trigger self-destruct programme can cost you cells you could have repaired, and the tissue has to replace them. The defences have costs, so a mouse that lives two or three years can do without such strict ones: lab mice that reach old age very often have tumours.</p>`,
     },
     {
@@ -132,12 +133,13 @@ ${bet(
     { label: "A virus", reply: "You called it." },
     { label: "Mitochondria, the bacteria that moved in in episode 7", reply: "A good connection: that merger did bring a lot with it. But this one…" },
   ],
-  `<p>A virus. The protein is called syncytin. It began as a protein on the coat of a retrovirus, which the virus used to fuse its membrane with a cell's: those little green spikes in step one above. The virus is long dead, but its fusing key was kept and put to work fusing the cells of the placenta. Mice with their version of the gene knocked out die in the womb.</p>
+  `<p>A virus. The protein is called syncytin. It began as a protein on the coat of a retrovirus, which the virus used to fuse its membrane with a cell's: the little spikes on the virus's coat in step one above. The virus is long dead, but its fusing key was kept and put to work fusing the cells of the placenta. Mice with their version of the gene knocked out die in the womb.</p>
 ${sim("provirus", "A protein that once helped a virus enter a cell now helps placental cells fuse. Green marks the syncytin gene and its protein (schematic).", { scene: "fusion" })}
-<p>Stranger still, people, mice, cattle, rabbits and other mammals each picked up their own syncytin from a different virus. The same job was handed again and again to parts left behind by viruses.</p>`,
-)}
+<p>Stranger still, people, mice, cattle, rabbits and other mammals each picked up their own syncytin from a different virus. The same job was handed again and again to parts left behind by viruses.</p>
 <p>A viral part the host has no use for can be passed down even if it breaks. Once the placenta depends on it, an embryo with a broken version may never make it to birth, so generation after generation the working version survives.</p>
 <p>Looking back from syncytin, relations between levels are not always a fight to the death. The virus wants to be copied, the host wants to survive; over long stretches of time some invaders are tamed and their parts taken into service, like the bacteria that moved into cells in episode 7. Conflict and cooperation are often two stages of one story.</p>`,
+)}
+`,
     },
     {
       title: "Why we age",
@@ -153,7 +155,7 @@ ${story(
   `<p>In 1957 the American biologist George Williams took it a step further: some genes are good for you when young and bad for you when old, and selection may even favour them. The benefit of a few more offspring early on is plain to see; the harm in old age is nearly invisible.</p>
 <p>In 1977 the British biologist Tom Kirkwood made the same point in terms of energy: keeping a body in perfect repair is expensive. Whatever goes into repair is not available for having offspring. In a world where you might be eaten any day, a body kept in "good enough" repair, with the rest of its effort spent on reproduction, leaves more descendants. He called it the disposable soma, the throwaway body.</p>`,
 )}
-<p>The theory dares to make a prediction: the fewer accidental deaths a species suffers, the more slowly it should age.</p>
+<p>The theory can be tested on animals in the wild.</p>
 ${bet(
   "opossum",
   "Off the coast of Georgia in the United States is a small island where, for four or five thousand years, there have been almost no predators big enough to eat opossums. A study published in 1993 put radio collars on opossums on the island and on the mainland and followed each one until it died. What happened on the island?",
@@ -162,7 +164,7 @@ ${bet(
     { label: "They aged more slowly", reply: "You called it." },
     { label: "They aged faster, with life too easy", reply: "An interesting thought. But it went the other way…" },
   ],
-  `<p>They aged more slowly. Female opossums on the island lived over 20% longer on average; the longest-lived reached 45 months, against 31 on the mainland, and their tendons aged more slowly too. The price was smaller litters: living longer went with breeding more slowly.</p>
+  `<p>They aged more slowly, just as the theory predicts: the fewer accidental deaths a species suffers, the more slowly it should age. Female opossums on the island lived over 20% longer on average; the longest-lived reached 45 months, against 31 on the mainland, and their tendons aged more slowly too. The price was smaller litters: living longer went with breeding more slowly.</p>
 <p>The same pattern turns up everywhere. Animals that fly are hard to catch, and bats live far longer than mice of the same size: one small wild bat was confirmed to be at least 41 years old.</p>`,
 )}
 <p>With fewer predators, more opossums live to breed another season. If spending more on repairs buys a few extra litters, even a mother with smaller litters may leave more young in all, passing on the genes that helped her stay in good repair.</p>
