@@ -38,14 +38,24 @@ export function mount(el: HTMLElement): void {
   const play = playButton(ctl, false, (on) => {
     if (on && (clock < 0 || clock >= TRACE_S * SLOW)) clock = 0;
   });
-  button(ctl, tr("重新刺激", "Stimulate again"), () => { clock = 0; play.set(true); draw(); });
+  button(ctl, tr("重新刺激", "Stimulate again"), () => { clock = 0; stepped = false; play.set(true); draw(); });
+  // One press moves time on by one jump of the wrapped fibre, so the gaps can
+  // be followed one at a time against the bare fibre's creep.
+  let goal = -1, stepped = false;
+  button(ctl, tr("走一跳", "One jump"), () => {
+    play.set(false);
+    if (clock < 0 || clock >= TRACE_S * SLOW) clock = 0;
+    goal = Math.min(TRACE_S * SLOW, clock + NODE_DELAY * SLOW);
+    stepped = true;
+    draw();
+  });
   // Stimulating one fibre on its own lets the eye follow it.
   let lanes: "both" | "bare" | "wrapped" = "both";
   segmented(ctl, tr("刺激", "Stimulate"), [
     { label: tr("两根", "both"), value: "both" as const },
     { label: tr("只刺激裸露的", "bare only"), value: "bare" as const },
     { label: tr("只刺激包着的", "wrapped only"), value: "wrapped" as const },
-  ], lanes, (v) => { lanes = v; clock = 0; play.set(true); draw(); });
+  ], lanes, (v) => { lanes = v; clock = 0; stepped = false; goal = -1; play.set(true); draw(); });
   const fired = (wrapped: boolean) => lanes === "both" || lanes === (wrapped ? "wrapped" : "bare");
   const out = readout(host);
   // Print the folds once. The open space between successive wraps still
@@ -211,14 +221,21 @@ export function mount(el: HTMLElement): void {
     const elapsed = (a: number) => t < a ? "…" : tr(`${(a * SLOW).toFixed(1)} 秒`, `${(a * SLOW).toFixed(1)} s`);
     const bare = tr(`裸露的 ${elapsed(BARE)}`, `bare ${elapsed(BARE)}`);
     const wrap = tr(`包着的 ${elapsed(WRAPPED)}`, `wrapped ${elapsed(WRAPPED)}`);
-    const text = t < 0 ? tr("按播放，同时刺激两根神经纤维的左端；也可以只刺激一根，看清它怎么传。", "Press Play to stimulate both fibres at the left end, or stimulate one at a time to follow it.")
+    const note = stepped ? tr("每按一次“走一跳”，时间走过包着的那根跳一个缺口的工夫，裸露的那根同样的时间只往前挪一点。", "Each press of “One jump” moves time on by one jump of the wrapped fibre; in the same time the bare one creeps only a little way.") + " " : "";
+    const text = note + (t < 0 ? tr("按播放，同时刺激两根神经纤维的左端；也可以只刺激一根，看清它怎么传。", "Press Play to stimulate both fibres at the left end, or stimulate one at a time to follow it.")
       : tr(`到达电极 · ${lanes === "both" ? `${bare}，${wrap}` : lanes === "bare" ? bare : wrap}（动画时间）。`,
-        `At the probe · ${lanes === "both" ? `${bare} · ${wrap}` : lanes === "bare" ? bare : wrap} (animation time).`);
+        `At the probe · ${lanes === "both" ? `${bare} · ${wrap}` : lanes === "bare" ? bare : wrap} (animation time).`));
     if (text !== last) out.textContent = last = text;
   }
 
   animate(host, (dt) => {
-    if (!play.isPlaying()) return;
+    if (!play.isPlaying()) {
+      if (clock >= goal) return;
+      clock = Math.min(goal, clock + dt);
+      draw();
+      return;
+    }
+    stepped = false;
     clock = Math.min(TRACE_S * SLOW, clock + dt);
     if (clock === TRACE_S * SLOW) play.set(false);
     draw();
