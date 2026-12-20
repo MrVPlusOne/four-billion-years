@@ -8,9 +8,12 @@ const KEY = "bio.lang";
 
 // On the web each language has its own entry page, which says which language
 // it is; the page a reader arrived at wins over a choice saved earlier. The
-// offline file has one page and uses the saved choice.
+// offline file has one page and uses the saved choice. When the hosted site
+// is built, the home page is written without a page or browser
+// (home-page.ts), and the build sets the language.
+const page = typeof document === "undefined" ? undefined : document.documentElement;
 let current: Lang = pageLang() ?? saved() ?? "zh";
-document.documentElement.lang = htmlLang(current);
+if (page) page.lang = htmlLang(current);
 
 export function lang(): Lang {
   return current;
@@ -18,7 +21,7 @@ export function lang(): Lang {
 
 export function setLang(l: Lang): void {
   current = l;
-  document.documentElement.lang = htmlLang(l);
+  if (page) page.lang = htmlLang(l);
   try {
     localStorage.setItem(KEY, l);
   } catch {
@@ -32,7 +35,7 @@ export function tr(zh: string, en: string): string {
 }
 
 function pageLang(): Lang | null {
-  const v = document.documentElement.dataset.lang;
+  const v = page?.dataset.lang;
   return v === "zh" || v === "en" ? v : null;
 }
 

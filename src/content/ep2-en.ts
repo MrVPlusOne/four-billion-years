@@ -16,9 +16,9 @@ export const ep2En: Episode = {
     html: `
 <p>In the summer of 1827, the Scottish botanist Robert Brown was looking through his microscope at pollen soaking in water. He noticed that some tiny particles released from the pollen were jiggling about in the water and never stopped. The water wasn't flowing, and it wasn't evaporating.</p>
 ${sim("brownian", "A two-dimensional model. The water molecules are drawn much too large and there are far too few of them.")}
+<p>Press "If you could see the water molecules" above.</p>
 <p>At first Brown thought he was seeing some kind of life force; after all, the particles came from a living plant. So he did something very scientific: he tried other things. Dried specimens many years old, crushed rock, even a chip of stone from the Egyptian Sphinx. Whenever the particles were small enough, he found the same restless jiggling. It had nothing to do with life.</p>
 <p>So what was it? The mystery hung around for nearly eighty years. In 1905, a 26-year-old Albert Einstein gave the answer: the particles are being battered from all sides by invisible water molecules. If, at some instant, a few more hit from the left, the particle jumps to the right. A few years later the French physicist Jean Perrin measured the jiggling carefully, used Einstein's formula to work out the size of molecules, and won over the last people who still doubted that atoms existed.</p>
-<p>Press "If you could see the water molecules" above.</p>
 ${bet(
   "hits",
   `About how many times a second does a ${PROTEIN()} molecule in one of your cells get hit by water molecules?`,

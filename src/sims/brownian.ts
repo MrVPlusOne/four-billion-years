@@ -44,7 +44,8 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.56, 440, resize, 0.9);
   const ctl = row(host);
-  const play = playButton(ctl, true);
+  // The jiggling is the point of the opening's first screen, even before the whole figure is in view.
+  const play = playButton(ctl, "at once");
   button(ctl, tr("擦掉轨迹", "Clear the trail"), () => { trail = []; draw(); });
   let showWater = false;
   segmented(ctl, "", [
@@ -53,8 +54,9 @@ export function mount(el: HTMLElement): void {
   ], false, (v) => { showWater = v; draw(); });
   const out = readout(host);
 
-  // Coordinates in a 0..1 × 0..aspect box; velocities per second.
-  const bx = { x: 0.5, y: (s.h - 36) / s.w / 2, vx: 0, vy: 0, r: 0.045 };
+  // Coordinates in a 0..1 × 0..aspect box; velocities per second. The grain starts
+  // in the upper part, so on a phone it is in view while the figure is still coming up.
+  const bx = { x: 0.5, y: ((s.h - 36) / s.w) * 0.35, vx: 0, vy: 0, r: 0.045 };
   const xs = new Float64Array(SMALL);
   const ys = new Float64Array(SMALL);
   const vxs = new Float64Array(SMALL);

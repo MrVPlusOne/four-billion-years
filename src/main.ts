@@ -1,28 +1,15 @@
+import "./compat";
 import "./styles.css";
-import { arrow, clock, contents, displayTitle, github, plate, rosette, specimen } from "./book";
+import { ZH_NUM, arrow, clock, contents, displayTitle, epName, langSwitch, rosette, specimen } from "./book";
 import type { Caveat, Episode } from "./content/types";
 import { BONUS, PLAN } from "./content/types";
-import { COURSE, HOME, REPO } from "./content/home";
+import { COURSE, HOME } from "./content/home";
 import { lang, setLang, tr } from "./i18n";
-import { courseMap, episodeList, episodeMenu, wireMap } from "./content/map";
+import { episodeMenu, wireMap } from "./content/map";
 import { BET_ORDER } from "./content/bet-order";
-import { markTerms } from "./content/glossary";
+import { homePage } from "./home-page";
+import { available, loadEpisode, loadSim, type Sim } from "./load";
 
-// Episodes and figures register themselves by file name, so adding one never
-// touches this file. Episode files are `ep<N>.ts` (Chinese) and `ep<N>-en.ts`
-// (English), each exporting one Episode; a figure `sims/<name>.ts` exporting
-// `mount` is used in the text as sim("<name>", …).
-const EPISODES: Record<"zh" | "en", Episode[]> = { zh: [], en: [] };
-for (const [path, mod] of Object.entries(import.meta.glob<Record<string, unknown>>("./content/ep*.ts", { eager: true }))) {
-  const ep = Object.values(mod).find((v): v is Episode => typeof v === "object" && v !== null && "acts" in v);
-  if (ep) EPISODES[path.endsWith("-en.ts") ? "en" : "zh"].push(ep);
-}
-for (const list of Object.values(EPISODES)) list.sort((a, b) => a.number - b.number);
-type Sim = { mount: (el: HTMLElement, data: DOMStringMap) => void };
-const SIMS: Record<string, Sim> = {};
-for (const [path, mod] of Object.entries(import.meta.glob<Partial<Sim>>("./sims/*.ts", { eager: true }))) {
-  if (mod.mount) SIMS[path.slice(path.lastIndexOf("/") + 1, -3)] = mod as Sim;
-}
 const CAVEAT_LABEL: Record<Caveat["kind"], [string, string]> = {
   hypothesis: ["假说", "hypothesis"],
   debated: ["有争议", "debated"],
@@ -30,9 +17,6 @@ const CAVEAT_LABEL: Record<Caveat["kind"], [string, string]> = {
   estimate: ["估计", "estimate"],
   simplified: ["简化", "simplified"],
 };
-const ZH_NUM = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三"];
-const epName = (n: number) => (n === BONUS ? tr("番外篇", "Bonus episode") : tr(`第${ZH_NUM[n]}集`, `Episode ${n}`));
-const episodes = () => EPISODES[lang()];
 
 // ---------- saved state ----------
 
@@ -59,36 +43,62 @@ const doneSet = () => new Set(store.get<number[]>("done", []));
 
 const app = document.getElementById("app")!;
 
+let routing = 0;
+/** The language of the home page the entry page was built with, until something else is shown. */
+let built = app.dataset.built;
+
 /**
  * Shows the page the hash names. An episode opens where this reader last
  * stopped in it, unless `keep` gives the place to show instead (`null`: the
  * top), as when the language changes.
  */
-function route(keep?: Place | null): void {
+async function route(keep?: Place | null): Promise<void> {
   const m = location.hash.match(/^#\/ep\/(\d+)/);
-  const ep = m ? episodes().find((e) => e.number === Number(m[1])) : undefined;
+  const n = m && available().has(Number(m[1])) ? Number(m[1]) : 0;
+  const now = ++routing;
+  // A reader may already be reading the home page the entry page was built with.
+  const shown = !n && built === lang();
+  built = undefined;
   stopSettling();
-  window.scrollTo(0, 0);
+  if (!shown) window.scrollTo(0, 0);
   document.querySelector(".resume")?.remove();
-  if (ep) {
-    renderEpisode(ep);
-    if (keep) goToPlace(keep);
-    else if (keep === undefined) resume(ep);
-  } else {
-    renderHome();
+  if (!n) {
+    renderHome(shown);
     if (location.hash === "#/index") openIndex();
+    count(0);
+    return;
   }
-  count(ep?.number ?? 0);
+  renderLoading(n);
+  let ep: Episode;
+  let glossary: typeof import("./content/glossary");
+  try {
+    [ep, glossary] = await Promise.all([loadEpisode(n), import("./content/glossary")]);
+  } catch (err) {
+    console.error(`episode ${n} failed to load`, err);
+    if (now === routing) loadFailed();
+    return;
+  }
+  // The reader may have gone elsewhere while it loaded.
+  if (now !== routing) return;
+  renderEpisode(ep, glossary.markTerms);
+  if (keep) goToPlace(keep);
+  else if (keep === undefined) resume(ep);
+  count(n);
 }
 
 // Episodes are `#` links, which never reach the server, so the hosted site
-// asks for a tiny empty response naming the page shown, and when an episode
+// asks for a tiny empty response naming the page shown. The first one also
+// says how long the reader waited, in milliseconds since they opened the
+// link: until the page first showed anything (`p`, when the browser tells) and
+// until the course was ready to use (`w`). While an episode is read, it reports
+// each milestone the reader reaches (see watchMilestones), and when the episode
 // stops being on screen (another page, tab or app put away, closed) how long
 // it was on screen (`t`), how much of that the reader was active (`a`: they
 // scrolled, tapped, clicked or typed in the last IDLE_MS), and the furthest
 // section they reached (`r` of `n`, from the opening to the ending). The
 // server's access log is all that counts them. No cookies, nothing kept in
-// the browser, and the offline file sends nothing.
+// the browser, nothing about which bets a reader picks, and the offline file
+// sends nothing.
 const IDLE_MS = 45_000; // long enough to read a paragraph or study a figure without touching the screen
 let shown = 0;
 let shownSince = performance.now();
@@ -96,13 +106,20 @@ let onScreen = !document.hidden;
 let activeMs = 0;
 let lastActive = performance.now();
 const reached = new Map<number, { at: number; of: number }>();
+let first = true;
 
 function count(episode: number): void {
   if (import.meta.env.MODE !== "web") return;
   if (onScreen) reportTime();
   shown = episode;
   startStretch();
-  hit(`e=${episode}&l=${lang()}`);
+  hit(`e=${episode}&l=${lang()}${first ? waited() : ""}`);
+  first = false;
+}
+
+function waited(): string {
+  const paint = performance.getEntriesByType?.("paint").find((e) => e.name === "first-contentful-paint");
+  return `${paint ? `&p=${Math.round(paint.startTime)}` : ""}&w=${Math.round(performance.now())}`;
 }
 
 function startStretch(): void {
@@ -123,6 +140,36 @@ function reportTime(): void {
   const active = Math.min(seconds, Math.round(activeMs / 1000));
   const r = reached.get(shown);
   if (shown && seconds > 0) hit(`e=${shown}&t=${seconds}&a=${active}${r ? `&r=${r.at}&n=${r.of}` : ""}`);
+}
+
+const passed = new Set<string>();
+
+/**
+ * Reports, once per page load, each milestone of an episode as it comes into
+ * the upper part of the screen: the start of every section, every bet, and the
+ * opening's figures (its hook). It reports on the spot because many phone
+ * browsers never send the report on leaving. Milestones are named by what
+ * they are (`act:2`, `bet:octopus`, `sim:blindspot`), so they survive
+ * rewrites, with their order on the page (`i`).
+ */
+function watchMilestones(episode: number): void {
+  if (import.meta.env.MODE !== "web") return;
+  const marks = [...app.querySelectorAll<HTMLElement>(".act, .bet, #a0 [data-sim]")].filter((el) => !el.closest(".bet-reveal"));
+  const obs = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const el = e.target as HTMLElement;
+        obs.unobserve(el);
+        const name = el.classList.contains("act") ? `act:${el.dataset.i}` : el.classList.contains("bet") ? `bet:${el.dataset.bet}` : `sim:${el.dataset.sim}`;
+        if (passed.has(`${episode} ${name}`)) continue;
+        passed.add(`${episode} ${name}`);
+        hit(`e=${episode}&m=${encodeURIComponent(name)}&i=${marks.indexOf(el)}`);
+      }
+    },
+    { rootMargin: "0px 0px -30% 0px" },
+  );
+  for (const el of marks) obs.observe(el);
 }
 
 /** Records the furthest section of an episode the reader has scrolled to. */
@@ -158,56 +205,59 @@ function openIndex(): void {
   index.scrollIntoView();
 }
 
-function renderHome(): void {
+/** The home page; `shown` when the entry page already shows it, as it was built. */
+function renderHome(shown: boolean): void {
   const l = lang();
-  const home = HOME[l];
-  document.title = `${COURSE[l]} · ${home.kicker}`;
-  const eps = episodes();
-  const available = new Set(eps.map((e) => e.number));
+  document.title = `${COURSE[l]} · ${HOME[l].kicker}`;
   const done = doneSet();
-  const next = eps.find((e) => !done.has(e.number)) ?? eps[0];
-  const start = done.size ? tr(`接着看${epName(next.number)}`, next.number === BONUS ? "Continue · Bonus" : `Continue · Ep. ${next.number}`) : tr("开始第一集", "Start episode 1");
-  app.innerHTML = `
-<main class="home">
-  <div class="masthead">
-    <div class="brand">${rosette}${home.kicker}</div>
-    <button class="contents" type="button">${contents}<span>${tr("课程目录", "Episodes")}</span></button>
-    ${langSwitch("home-lang")}
-    <a class="source" href="${REPO}" target="_blank" rel="noopener" aria-label="GitHub" title="${tr("源代码在 GitHub 上", "Source on GitHub")}">${github}</a>
-  </div>
-  <header class="cover">
-    <div class="cover-page">
-      <picture>
-        <source media="(max-width: 820px)" srcset="${plate("jellyfish-narrow")}">
-        <img src="${plate("jellyfish")}" width="1280" height="660" fetchpriority="high" alt="${tr("橙红色的钵水母，细长的触手随水飘动", "A vermilion jellyfish trailing long, fine tentacles")}">
-      </picture>
-      <div class="intro">
-        <div class="eyebrow" lang="en">${tr("Four Billion Years", "An interactive course")}</div>
-        <h1>${tr(COURSE.zh, "Four Billion <br>Years")}</h1>
-        <p>${home.pitch}</p>
-        <div class="actions">
-          <a class="start" href="#/ep/${next.number}" title="${next.title}">${start}${arrow}</a>
-          <span>${home.meta}</span>
-        </div>
-      </div>
-      <div class="plate-label">${tr("钵水母", "Jellyfish")}<i lang="la">Scyphozoa</i></div>
-    </div>
-  </header>
-  <section class="prologue">
-    <div class="foreword">${tr("引子", "Prologue")}</div>
-    ${home.intro}
-  </section>
-  <section class="home-map" id="index" tabindex="-1">
-    <h2>${tr("课程地图", "Course map")}</h2>
-    ${courseMap(available, done)}
-  </section>
-  <nav class="home-list" aria-label="${tr("课程目录", "Episodes")}">${episodeList(available, done)}</nav>
-</main>`;
+  // The built page assumes a first visit: a returning reader's progress changes it.
+  if (!shown || done.size) app.innerHTML = homePage(done);
   app.querySelector(".contents")!.addEventListener("click", openIndex);
   wireMap(app);
+  if (import.meta.env.MODE === "web") prefetch(PLAN.find((p) => !done.has(p.number))?.number ?? 1);
 }
 
-function renderEpisode(ep: Episode): void {
+/** The next episode a reader is likely to open, and its opening's figures, downloaded while they read the cover. */
+function prefetch(n: number): void {
+  setTimeout(() => {
+    loadEpisode(n)
+      .then((ep) => {
+        for (const m of ep.opening.html.matchAll(/data-sim="([\w-]+)"/g)) loadSim(m[1]).catch(() => {});
+      })
+      .catch(() => {});
+    import("./content/glossary").catch(() => {});
+  }, 1500);
+}
+
+/** What a reader sees while an episode downloads. */
+function renderLoading(n: number): void {
+  const p = PLAN.find((q) => q.number === n)!;
+  app.innerHTML = `
+<header class="topbar">
+  <div class="masthead"><a href="#/" class="brand tb-home" title="${tr("回到首页", "Home")}">${rosette}${COURSE[lang()]}</a></div>
+</header>
+<header class="ep-hero">
+  <div class="title-page">
+    <div class="book">
+      <div class="number">${epName(n)}</div>
+      <h1>${displayTitle({ number: n, title: p.title[lang()] })}</h1>
+      <div class="ep-sub">${p.line[lang()]}</div>
+    </div>
+  </div>
+</header>
+<main class="episode"><p class="loading" role="status">${tr("正在载入……", "Loading…")}</p></main>`;
+}
+
+function loadFailed(): void {
+  const note = app.querySelector(".loading")!;
+  note.innerHTML = `${tr("没有载入成功，可能是网络断了。", "This episode didn’t load. The connection may have dropped.")} <button type="button">${tr("再试一次", "Try again")}</button>`;
+  // Reloading also fetches a newer release if one replaced the files this page knew.
+  note.querySelector("button")!.addEventListener("click", () => location.reload());
+}
+
+type MarkTerms = typeof import("./content/glossary").markTerms;
+
+function renderEpisode(ep: Episode, markTerms: MarkTerms): void {
   const l = lang();
   const title = `${epName(ep.number)} · ${ep.title}`;
   document.title = `${title} · ${COURSE[l]}`;
@@ -218,15 +268,16 @@ function renderEpisode(ep: Episode): void {
   const menu = tr("课程目录", "Episodes");
   const done = doneSet();
   const started = new Set(PLAN.map((p) => p.number).filter((n) => !done.has(n) && store.get(`place.${n}`, null)));
-  const links = sections.map((s, i) => `<a href="#a${i}" data-i="${i}" title="${s.title.replaceAll('"', "&quot;")}"><span>${label(i)}</span></a>`).join("");
-  const previous = episodes().find((e) => e.number === ep.number - 1);
+  const links = sections.map((s, i) => `<a href="#a${i}" data-i="${i}" title="${s.title.replace(/"/g, "&quot;")}"><span>${label(i)}</span></a>`).join("");
+  const open = available();
+  const previous = PLAN.find((p) => p.number === ep.number - 1 && open.has(p.number));
   const nextPlan = PLAN.find((p) => p.number === ep.number + 1);
-  const nextEp = episodes().find((e) => e.number === ep.number + 1);
+  const nextEp = nextPlan && open.has(nextPlan.number) ? nextPlan : undefined;
   const nextKicker = (n: number) => (n === BONUS ? tr("还有一集番外", "One more episode · Bonus") : `${tr("下一集", "Next")} · ${epName(n)}`);
   const nextCard = nextEp
     ? `<a class="next-card" href="#/ep/${nextEp.number}">
-        <span class="next-kicker">${nextKicker(nextEp.number)}</span><span class="next-title">${nextEp.title}</span>
-        <span class="next-line">${nextEp.subtitle}</span><span class="next-go">${tr("继续", "Go on")}${arrow}</span>
+        <span class="next-kicker">${nextKicker(nextEp.number)}</span><span class="next-title">${nextEp.title[l]}</span>
+        <span class="next-line">${nextEp.line[l]}</span><span class="next-go">${tr("继续", "Go on")}${arrow}</span>
         ${specimen(nextEp.number, true)}
       </a>`
     : nextPlan
@@ -239,7 +290,7 @@ function renderEpisode(ep: Episode): void {
     <span class="tb-ep">${title}</span>
     <button type="button" class="contents" popovertarget="episodes">${contents}<span>${menu}</span></button>
     <nav popover id="episodes" aria-label="${menu}">
-      ${episodeMenu(ep.number, new Set(episodes().map((e) => e.number)), done, started)}
+      ${episodeMenu(ep.number, open, done, started)}
       <a class="menu-map" href="#/index">${tr("课程地图", "Course map")}${arrow}</a>
     </nav>
     ${langSwitch("tb-lang")}
@@ -277,24 +328,16 @@ function renderEpisode(ep: Episode): void {
     </details>
     ${nextCard}
     <nav class="back-links">
-      ${previous ? `<a href="#/ep/${previous.number}">← ${tr("上一集", "Previous")} · ${previous.title}</a>` : ""}
+      ${previous ? `<a href="#/ep/${previous.number}">← ${tr("上一集", "Previous")} · ${previous.title[l]}</a>` : ""}
       <a class="back-map" href="#/index">${contents}${tr("课程地图", "Course map")}</a>
     </nav>
   </footer>
   </article>
 </main>`;
-  wireEpisode(ep);
+  wireEpisode(ep, markTerms);
 }
 
 // ---------- language ----------
-
-/** A button that switches to the other language. */
-function langSwitch(cls: string): string {
-  const action = tr("Read in English", "切换到中文");
-  return `<button type="button" class="lang-switch ${cls}" lang="${tr("en", "zh-CN")}" aria-label="${action}" title="${action}">
-    <span lang="zh-CN">中</span><span lang="en">EN</span>
-  </button>`;
-}
 
 /** Re-renders the page in the other language and keeps the reader's place. */
 function switchLang(): void {
@@ -419,12 +462,13 @@ document.addEventListener("click", (e) => {
 
 // ---------- behaviour ----------
 
-function wireEpisode(ep: Episode): void {
+function wireEpisode(ep: Episode, markTerms: MarkTerms): void {
   const root = app.querySelector<HTMLElement>(".episode")!;
   markTerms(root, ep.number);
   wireBets(root, ep);
   mountSimsLazily(root);
   wireProgress(ep);
+  watchMilestones(ep.number);
   const close = root.querySelector<HTMLElement>(".keep")!;
   new IntersectionObserver((entries, obs) => {
     if (!entries.some((e) => e.isIntersecting)) return;
@@ -432,6 +476,8 @@ function wireEpisode(ep: Episode): void {
     done.add(ep.number);
     store.set("done", [...done]);
     obs.disconnect();
+    // The next episode downloads while the reader finishes this one.
+    if (available().has(ep.number + 1)) loadEpisode(ep.number + 1).catch(() => {});
   }).observe(close);
   // The act rail's links must not replace the episode route in the URL.
   app.querySelectorAll<HTMLAnchorElement>(".rail a").forEach((a) =>
@@ -448,12 +494,29 @@ function wireEpisode(ep: Episode): void {
 /** The episode menu opens with the episode being read in view, and any choice closes it. */
 function wireMenu(): void {
   const menu = app.querySelector<HTMLElement>("#episodes")!;
-  menu.addEventListener("toggle", (e) => {
-    if ((e as ToggleEvent).newState !== "open") return;
+  const centre = () => {
     const here = menu.querySelector<HTMLElement>("[aria-current]")!;
     menu.scrollTop = here.offsetTop - (menu.clientHeight - here.offsetHeight) / 2;
-  });
+  };
+  if (!HTMLElement.prototype.hasOwnProperty("popover")) return wireOldMenu(menu, centre);
+  menu.addEventListener("toggle", (e) => (e as ToggleEvent).newState === "open" && centre());
   menu.addEventListener("click", (e) => (e.target as Element).closest("a") && menu.hidePopover());
+}
+
+/**
+ * Browsers from before 2023 (Safari 16, Chrome 113 and older) don't know
+ * popovers and would show the menu open for good, so the button opens and
+ * closes it by hand, and a choice or a tap outside it closes it.
+ */
+function wireOldMenu(menu: HTMLElement, centre: () => void): void {
+  const button = app.querySelector<HTMLElement>("[popovertarget]")!;
+  menu.hidden = true;
+  button.addEventListener("click", () => {
+    menu.hidden = !menu.hidden;
+    if (!menu.hidden) centre();
+  });
+  menu.addEventListener("click", (e) => (e.target as Element).closest("a") && (menu.hidden = true));
+  for (const outside of app.querySelectorAll(".ep-hero, .episode")) outside.addEventListener("click", () => (menu.hidden = true));
 }
 
 function wireBets(root: HTMLElement, ep: Episode): void {
@@ -497,19 +560,31 @@ function mountSimsLazily(root: HTMLElement): void {
         if (!e.isIntersecting) continue;
         const el = e.target as HTMLElement;
         obs.unobserve(el);
-        const s = SIMS[el.dataset.sim!];
-        if (!s) continue;
-        try {
-          s.mount(el, el.dataset);
-        } catch (err) {
-          console.error(`figure ${el.dataset.sim} failed`, err);
-          el.insertAdjacentHTML("afterbegin", `<div class="sim-error">${tr("这个图出了点问题，跳过它也不影响往下读。", "Something went wrong with this figure. You can skip it and keep reading.")}</div>`);
-        }
+        loadSim(el.dataset.sim!).then(
+          (s) => s && el.isConnected && mountSim(el, s),
+          (err) => figureFailed(el, err),
+        );
       }
     },
     { rootMargin: "600px 0px" },
   );
-  root.querySelectorAll<HTMLElement>("[data-sim]").forEach((el) => obs.observe(el));
+  const figures = [...root.querySelectorAll<HTMLElement>("[data-sim]")];
+  figures.forEach((el) => obs.observe(el));
+  // Download the episode's figures one after another in page order, ahead of the reader.
+  figures.reduce((before, el) => before.then(() => loadSim(el.dataset.sim!)).catch(() => {}), Promise.resolve<unknown>(undefined));
+}
+
+function mountSim(el: HTMLElement, s: Sim): void {
+  try {
+    s.mount(el, el.dataset);
+  } catch (err) {
+    figureFailed(el, err);
+  }
+}
+
+function figureFailed(el: HTMLElement, err: unknown): void {
+  console.error(`figure ${el.dataset.sim} failed`, err);
+  el.insertAdjacentHTML("afterbegin", `<div class="sim-error">${tr("这个图出了点问题，跳过它也不影响往下读。", "Something went wrong with this figure. You can skip it and keep reading.")}</div>`);
 }
 
 function wireProgress(ep: Episode): void {

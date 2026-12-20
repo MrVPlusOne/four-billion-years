@@ -4,9 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && node tools/content-check.mjs && vite build",
+    "build": "tsc --noEmit && node tools/content-check.mjs && node tools/compat-check.mjs && vite build",
     "typecheck": "tsc --noEmit",
-    "build:web": "tsc --noEmit && node tools/content-check.mjs && vite build --mode web"
+    "build:web": "tsc --noEmit && node tools/content-check.mjs && node tools/compat-check.mjs && vite build --mode web"
   },
   "devDependencies": {
     "typescript": "^5.9.0",

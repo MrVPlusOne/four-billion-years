@@ -128,7 +128,8 @@ export function label(ctx: CanvasRenderingContext2D, text: string, x: number, y:
 
 /** Splits text into lines no wider than `maxW` (characters for Chinese, words for English). */
 export function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
-  const parts = /[一-鿿]/.test(text) ? [...text] : text.split(/(?<= )/);
+  // Chinese breaks between any characters; English after a space, which stays with the word before it.
+  const parts = /[一-鿿]/.test(text) ? [...text] : (text.match(/[^ ]+ ?| /g) ?? []);
   const lines: string[] = [];
   let cur = "";
   for (const p of parts) {

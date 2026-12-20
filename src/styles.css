@@ -331,7 +331,8 @@ a.brand:hover,
 .episode {
   width: min(100%, 700px);
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
 }
 .prologue {
   position: relative;
@@ -362,7 +363,9 @@ a.brand:hover,
 .book h1 span {
   display: inline-block;
 }
-:lang(en) :is(.prologue, .act, .home-map) h2 {
+:lang(en) .prologue h2,
+:lang(en) .act h2,
+:lang(en) .home-map h2 {
   font-size: 37px;
   letter-spacing: -0.023em;
   line-height: 1.19;
@@ -374,7 +377,8 @@ a.brand:hover,
 .home-list {
   margin-inline: auto;
   max-width: 980px;
-  padding-inline: var(--gutter);
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
 }
 .home-map h2 {
   border-top: 1px solid var(--line);
@@ -712,17 +716,21 @@ a.brand:hover,
 /* Episode menu: every episode, from any episode page */
 #episodes {
   position: fixed;
-  inset: calc(var(--bar) + 1px) max(5vw, 50% - 564px) auto auto;
+  /* Sides apart and a plain fallback first: older phones drop the whole line otherwise. */
+  top: calc(var(--bar) + 1px);
+  right: 5vw;
+  right: max(5vw, 50% - 564px);
   margin: 0;
   padding: 4px 20px 6px;
   width: min(90vw, 440px);
-  max-height: calc(100dvh - var(--bar) - 22px);
+  max-height: calc(100vh - var(--bar) - 22px);
   background: #fffdf7;
   border: 1px solid var(--line);
   border-top: none;
   color: var(--ink);
   font: 15px/1.45 var(--sans);
   box-shadow: 0 18px 30px #24383320;
+  overflow: auto;
   overscroll-behavior: contain;
 }
 .mi-part {
@@ -794,11 +802,24 @@ a.brand:hover,
 }
 @media (max-width: 560px) {
   #episodes {
-    inset: calc(var(--bar) + 1px) 0 auto;
+    left: 0;
+    right: 0;
     width: 100%;
-    max-height: calc(100dvh - var(--bar) - 1px);
+    max-height: calc(100vh - var(--bar) - 1px);
     border-inline: none;
     padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+}
+/* Phone browsers whose toolbars come and go; older ones keep the 100vh above
+   (a line with var() can't fall back by itself). */
+@supports (height: 100dvh) {
+  #episodes {
+    max-height: calc(100dvh - var(--bar) - 22px);
+  }
+  @media (max-width: 560px) {
+    #episodes {
+      max-height: calc(100dvh - var(--bar) - 1px);
+    }
   }
 }
 .tb-acts a {
@@ -970,7 +991,8 @@ a.brand:hover,
   margin: 0 0 1.05em;
   overflow-wrap: anywhere;
 }
-.act > :is(ul, ol) {
+.act > ul,
+.act > ol {
   padding-left: 1.35em;
 }
 .act li {
@@ -1265,6 +1287,23 @@ a.brand:hover,
   font-size: 14px;
 }
 
+/* While an episode downloads */
+.loading {
+  padding-top: 44px;
+  color: var(--muted);
+  font: 16px/1.7 var(--sans);
+}
+.loading button {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 20px;
+  padding: 6px 14px;
+  margin-left: 6px;
+  cursor: pointer;
+}
+
 .blindspot-stage svg {
   width: 100%;
   display: block;
@@ -1326,7 +1365,8 @@ a.brand:hover,
   background: #e9efeb;
   border-color: #528176;
 }
-:lang(en) :is(.story, .bridge) {
+:lang(en) .story,
+:lang(en) .bridge {
   --prose: 20px/1.58 var(--serif);
 }
 .story-title,
@@ -1548,7 +1588,10 @@ a.brand:hover,
   .cover-page,
   .title-page,
   .bet-reveal,
-  .resume,
+  .resume {
+    animation: enter 0.25s ease-out;
+  }
+  /* Apart, so browsers that don't know popovers keep the rule above. */
   #episodes:popover-open {
     animation: enter 0.25s ease-out;
   }
@@ -1793,7 +1836,8 @@ a.brand:hover,
     left: 64%;
     width: 39%;
   }
-  .title-page :is(.specimen-iris, .specimen-embryo) {
+  .title-page .specimen-iris,
+  .title-page .specimen-embryo {
     width: 50%;
     left: 58%;
   }
@@ -1816,7 +1860,9 @@ a.brand:hover,
     line-height: 1.45;
     margin-bottom: 15px;
   }
-  :lang(en) :is(.prologue, .act, .home-map) h2 {
+  :lang(en) .prologue h2,
+  :lang(en) .act h2,
+  :lang(en) .home-map h2 {
     font-size: 30px;
   }
   .prologue h2 span {

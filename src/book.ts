@@ -1,6 +1,6 @@
 // Decoration and typesetting shared by the cover and episode pages.
 import { lang, tr } from "./i18n";
-import type { Episode } from "./content/types";
+import { BONUS } from "./content/types";
 
 const art = import.meta.glob<string>(["./plates/*.webp", "!./plates/paper.webp", "!./plates/jellyfish-streamers.webp"], {
   eager: true,
@@ -32,8 +32,19 @@ export function specimen(n: number, preview = false): string {
   return `<img class="specimen specimen-${name}" width="500" height="280" src="${plate(name)}" alt="${alt}" ${preview ? 'loading="lazy"' : ""}>`;
 }
 
+export const ZH_NUM = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三"];
+export const epName = (n: number) => (n === BONUS ? tr("番外篇", "Bonus episode") : tr(`第${ZH_NUM[n]}集`, `Episode ${n}`));
+
+/** A button that switches to the other language. */
+export function langSwitch(cls: string): string {
+  const action = tr("Read in English", "切换到中文");
+  return `<button type="button" class="lang-switch ${cls}" lang="${tr("en", "zh-CN")}" aria-label="${action}" title="${action}">
+    <span lang="zh-CN">中</span><span lang="en">EN</span>
+  </button>`;
+}
+
 // Keep short Chinese phrases together without maintaining a second set of titles.
-export function displayTitle(ep: Episode): string {
+export function displayTitle(ep: { number: number; title: string }): string {
   const split: Record<number, number> = { 2: 2, 3: 3, 5: 4, 9: 5, 10: 3, 12: 4, 13: 4, 14: 4 };
   const i = split[ep.number];
   if (lang() === "en" || !i) return ep.title;

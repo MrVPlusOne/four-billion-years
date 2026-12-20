@@ -17,8 +17,10 @@ facts. Figures in `src/sims/` pick their labels with `tr(zh, en)` from
 
 - `npm run dev`: dev server.
 - `npm run build`: type-check, run `tools/content-check.mjs` (fails on template code
-  that would show as text), and build `dist/index.html`, a single self-contained file
-  that opens by double-click.
+  that would show as text) and `tools/compat-check.mjs` (fails on functions and
+  regular-expression features too new for the oldest browsers the course supports:
+  Chrome 78, as in older Android WeChat, and Safari 14), and build `dist/index.html`, a
+  single self-contained file that opens by double-click.
 - `node tools/shot.mjs '#/ep/1' shots/ep1 --reveal --full`: headless screenshot of the
   built file with page errors printed; `tools/interact.mjs` plays chosen figures.
 - `node tools/lang-check.mjs shots`: checks the language switch, reports any Chinese
@@ -37,7 +39,9 @@ Install with `NODE_ENV=development npm ci --include=dev` (agent shells set
 
 `npm run build:web` builds the hosted site into `dist-web/`: a Chinese entry at the base
 path and an English one under `en/`, sharing hashed script and style files (no inline
-script, so the server can send a strict CSP). Each entry carries its own link-preview
+script, so the server can send a strict CSP). Each entry page already contains the cover,
+prologue and course map, so they show before any script arrives; each episode and each
+figure is its own file, downloaded when it is needed. Each entry carries its own link-preview
 tags; `COURSE_SITE` and `COURSE_BASE` (default `https://ottercopus.com` and
 `/fourbillion/`) set where it lives. The preview images in `web-public/` come from
 `node tools/og-images.mjs` (run after `npm run build`).
@@ -46,8 +50,12 @@ tags; `COURSE_SITE` and `COURSE_BASE` (default `https://ottercopus.com` and
   link-preview crawlers and browsers see them.
 
 The hosted site counts readers without cookies: each time a page or episode is shown it
-requests an empty `hit?e=<episode>&l=<language>` from its own server, and when the page is
-left or put away, `hit?e=<episode>&t=<seconds on screen>&a=<seconds active>&r=<furthest section>&n=<last section>`
+requests an empty `hit?e=<episode>&l=<language>` from its own server (the first one also
+says how many milliseconds the reader waited: `p` until the page first showed, `w` until the
+course was ready). The first time a reader reaches a section, a bet or one of the opening's
+figures it requests `hit?e=<episode>&m=<which>&i=<its order on the page>` (it never says what
+they bet), and when the page is left or put away,
+`hit?e=<episode>&t=<seconds on screen>&a=<seconds active>&r=<furthest section>&n=<last section>`
 (active: the reader scrolled, tapped, clicked or typed in the last 45 seconds), so the access log
 shows which episodes are read, for how long and how far. The offline file sends nothing.
 
