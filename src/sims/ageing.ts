@@ -5,7 +5,7 @@
 // young and few old. The second ("onset") takes a rack that has run for a
 // long time, reads each tube as an animal, and marks the ones old enough to
 // meet a harmful gene that strikes late.
-import { C, NARROW, animate, button, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, slider, stage, stepDots, stepText } from "./lib";
+import { C, NARROW, animate, button, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, slider, stage, stepDots, stepText, markRestart } from "./lib";
 import { barInk } from "./comparison-kit";
 import { plate } from "./illustration";
 import { tr } from "../i18n";
@@ -126,6 +126,7 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
       step = n;
       back.disabled = n === 0;
       next.textContent = n === PLAY ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
+      markRestart(next, n === PLAY);
       for (const e of playOnly) e.style.display = n === PLAY ? "" : "none";
       if (n < PLAY && hazard !== HAZARD) rate.set(HAZARD);
       finish();

@@ -1,7 +1,7 @@
 // Follow only the maternal lines. A son can father young, but never adds
 // another mother to this count. The whole comparison is visible on entry.
 import { tr } from "../i18n";
-import { C, PEN, button, label, legend, mix, readout, row, stage } from "./lib";
+import { C, PEN, button, label, legend, mix, readout, row, stage, markRestart } from "./lib";
 import { bloom, disc, grain, plate } from "./illustration";
 
 export function mount(el: HTMLElement) {
@@ -29,6 +29,7 @@ export function mount(el: HTMLElement) {
   function show(g: number) {
     generation = g;
     next.textContent = !g || g === 3 ? tr("看第一代", "First generation") : tr("下一代", "Next generation");
+    markRestart(next, g === 3);
     all.disabled = !g;
     out.textContent = [
       tr("只数能当妈妈的女儿。三代下来，左边每代还是一只，右边已经有八只。", "Count daughters who can become mothers. After three generations there’s still one on the left, but eight on the right."),

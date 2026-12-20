@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { animate, arrow, button, C, circle, easeInOut as ease, label, mix, playButton, readout, reducedMotion, row, stepDots, stepText } from "./lib";
+import { animate, arrow, button, C, circle, easeInOut as ease, label, mix, playButton, readout, reducedMotion, row, stepDots, stepText, markRestart } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { proteinSurface } from "./protein-surface";
 import { bloom, disc, fill, grain, line, plate } from "./illustration";
@@ -56,6 +56,7 @@ export function mount(el: HTMLElement): void {
     progress = still || jump || i === 0 || i === last ? 1 : 0;
     back.disabled = i <= 1;
     next.textContent = i === 0 ? tr("分步看", "Step by step") : i === last ? tr("↺ 重来", "↺ Restart") : tr("下一步", "Next step");
+    markRestart(next, i === last);
     out.textContent = (i ? stepText(i, last) + " · " : "") + steps[i][1];
     ctx.canvas.ariaDescription = i === last
       ? tr("无酶时，模仿用的小分子约 7800 万年才有一半发生反应。有酶时，处理一份天然原料只需几十毫秒。",

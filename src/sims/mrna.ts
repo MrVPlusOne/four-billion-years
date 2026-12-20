@@ -4,7 +4,7 @@
 // and over the following days the messages are taken apart. Every position is
 // a function of the day, so the day slider scrubs back and forth through the
 // same scene and the narration follows it.
-import { C, animate, button, circle, easeInOut, label, legend, mix, readout, reducedMotion, row, slider, stage, stepDots, stepText } from "./lib";
+import { C, animate, button, circle, easeInOut, label, legend, mix, readout, reducedMotion, row, slider, stage, stepDots, stepText, markRestart } from "./lib";
 import { fill, grain, hatch, line, plate } from "./illustration";
 import { helix, membrane, vesicle, volume } from "./cell-illustration";
 import { tr } from "../i18n";
@@ -122,6 +122,7 @@ export function mount(el: HTMLElement): void {
   function sync() {
     back.disabled = step === 0;
     next.textContent = step === LAST ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
+    markRestart(next, step === LAST);
   }
 
   /** Show stage i: play its motion from the current day, or jump straight to its end pose. */

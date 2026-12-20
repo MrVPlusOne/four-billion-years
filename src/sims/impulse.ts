@@ -6,7 +6,7 @@
 // patch opens, the current spreads, the next patch opens while the first
 // closes, why the wave cannot go back), then the whole wave, slowly.
 
-import { C, animate, arrow, button, circle, easeInOut, label, legend, mix, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
+import { C, animate, arrow, button, circle, easeInOut, label, legend, mix, readout, reducedMotion, row, stage, stepDots, stepText, markRestart } from "./lib";
 import { fill, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -136,6 +136,7 @@ export function mount(el: HTMLElement): void {
     if (i === WAVE && !still) wave = 0;
     back.disabled = i === 0;
     next.textContent = i === WAVE ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
+    markRestart(next, i === WAVE);
     draw();
   }
 

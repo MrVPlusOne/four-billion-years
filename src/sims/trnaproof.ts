@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, stepText } from "./lib";
+import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, stepText, markRestart } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { bloom, disc, fill, grain, hatch, line, plate } from "./illustration";
 
@@ -61,6 +61,7 @@ export function mount(el: HTMLElement) {
     elapsed = 0;
     back.disabled = step === Beat.Start;
     next.textContent = step === Beat.Result ? tr("↺ 重来", "↺ Restart") : tr("下一步", "Next");
+    markRestart(next, step === Beat.Result);
     out.textContent = `${stepText(step + 1, steps.length)} · ${steps[step][2]}`;
     f.redraw();
   }

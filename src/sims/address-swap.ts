@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { animate, arrow, button, C, easeInOut as ease, label, readout, reducedMotion, row, segmented } from "./lib";
+import { animate, arrow, button, C, easeInOut as ease, label, readout, reducedMotion, row, segmented, markRestart } from "./lib";
 import { bloom, grain, line, plate, type Pen } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { proteinSurface } from "./protein-surface";
@@ -58,6 +58,7 @@ export function mount(el: HTMLElement) {
     stage = n;
     time = n === 0 || still ? STOPS[n] : Math.min(time, STOPS[n]);
     next.textContent = n === STOPS.length - 1 ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
+    markRestart(next, n === STOPS.length - 1);
     f.redraw();
   }
 

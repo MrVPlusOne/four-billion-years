@@ -7,7 +7,7 @@
 // on a small peak; last, compare the two.
 import { tr } from "../i18n";
 import { bloom, disc, dot, fill, grain, line, plate, type Pen } from "./illustration";
-import { animate, button, C, easeInOut, label, legend, mix, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
+import { animate, button, C, easeInOut, label, legend, mix, readout, reducedMotion, row, stage, stepDots, stepText, markRestart } from "./lib";
 
 const poses = ["RRRRDLLLLDRR", "RDLDLDRRRUUR", "DDRDRURDRUUU", "RDLDRDDLLLUR"];
 const neighbours = [
@@ -199,6 +199,7 @@ export function mount(el: HTMLElement): void {
     progress = still || jump || !STEPS[i].seconds ? 1 : 0;
     back.disabled = i === 0;
     next.textContent = i === STEPS.length - 1 ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
+    markRestart(next, i === STEPS.length - 1);
     draw();
   }
 
