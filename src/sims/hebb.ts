@@ -8,7 +8,7 @@
 // another first-kind door, so the bell connection grows only when the bell
 // and the firing coincide.
 
-import { C, animate, button, circle, easeInOut, label, mix, NARROW, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
+import { C, animate, button, circle, easeInOut, label, mix, NARROW, readout, reducedMotion, row, stage, stepDots, stepText, markRestart } from "./lib";
 import { bloom, disc, fill, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -112,6 +112,7 @@ export function mount(el: HTMLElement): void {
     clock = still || jump ? n * EVENT_S : 0;
     back.disabled = i === 0;
     next.textContent = i === STEPS.length - 1 ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
+    markRestart(next, i === STEPS.length - 1);
     draw();
   }
 

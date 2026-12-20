@@ -7,7 +7,7 @@
 // and the adult gene still carries its wrong letter.
 
 import { tr } from "../i18n";
-import { C, FONT, animate, arrow, button, easeInOut, label, readout, reducedMotion, row, stage, stepText, wash } from "./lib";
+import { C, FONT, animate, arrow, button, easeInOut, label, readout, reducedMotion, row, stage, stepText, wash, markRestart } from "./lib";
 import { barInk } from "./comparison-kit";
 import { helix } from "./cell-illustration";
 import { proteinSurface } from "./protein-surface";
@@ -85,6 +85,7 @@ export function mount(el: HTMLElement): void {
     back.disabled = shown === 0;
     const nl = shown === 2 ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
     if (nl !== nextLabel) next.textContent = nextLabel = nl;
+    markRestart(next, shown === 2);
     const text = `${stepText(shown + 1, 3)} · ${panels[shown].say}`;
     if (text !== previous) out.textContent = previous = text;
     draw();

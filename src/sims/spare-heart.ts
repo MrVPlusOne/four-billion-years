@@ -6,7 +6,7 @@
 // Last, a second reading of the blurry scan adds a hidden channel, and the
 // same burn at B no longer stops the loop.
 import { tr } from "../i18n";
-import { arrow, button, C, css, label, mix, readout, reducedMotion, row, stepDots, stepText, wash, animate } from "./lib";
+import { arrow, button, C, css, label, mix, readout, reducedMotion, row, stepDots, stepText, wash, animate, markRestart } from "./lib";
 import { bloom, brushRandom, dot, fill, grain, hatch, line, plate, type Pen } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 
@@ -181,6 +181,7 @@ export function mount(el: HTMLElement) {
     progress = still || jump || !STEPS[i].seconds ? 1 : 0;
     back.disabled = i === 0;
     next.textContent = i === STEPS.length - 1 ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
+    markRestart(next, i === STEPS.length - 1);
     f.redraw();
   }
 

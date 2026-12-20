@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { animate, arrow, button, C, circle, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots } from "./lib";
+import { animate, arrow, button, C, circle, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, markRestart } from "./lib";
 import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { membrane, vesicle, volume } from "./cell-illustration";
 
@@ -78,6 +78,7 @@ export function mount(el: HTMLElement): void {
     step = i;
     back.disabled = step === 0;
     next.textContent = step === STEPS.length - 1 ? tr("从头看", "Start over") : tr("下一步 →", "Next →");
+    markRestart(next, step === STEPS.length - 1);
     out.textContent = tr(...STEPS[step]);
     s.canvas.setAttribute("aria-label", out.textContent);
     draw();

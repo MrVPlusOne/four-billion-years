@@ -2,7 +2,7 @@
 // Switching conditions keeps the same instant in both versions of the story,
 // unless `restartOnSwitch` is set: then the other version starts from its first
 // step, for stories whose steps don't line up one to one.
-import { animate, button, playButton, reducedMotion, row, segmented } from "./lib";
+import { animate, button, playButton, reducedMotion, row, segmented, markRestart } from "./lib";
 import { tr } from "../i18n";
 
 export function cellSequence(
@@ -49,13 +49,17 @@ export function cellSequence(
   function reset() {
     position = goal = hold = 0;
     next.textContent = tr("下一步", "Next step");
+    markRestart(next, false);
     draw(position, alternative);
   }
   function advance() {
     hold = 0;
     position = goal;
     goal++;
-    if (goal === count - 1) next.textContent = tr("回到开头", "Start over");
+    if (goal === count - 1) {
+      next.textContent = tr("回到开头", "Start over");
+      markRestart(next, true);
+    }
     if (still) {
       position = goal;
       draw(position, alternative);

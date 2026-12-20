@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { button, readout, row, stepText } from "./lib";
+import { button, readout, row, stepText, markRestart } from "./lib";
 
 /** Walk through one example before revealing the experiment. A null step opens its controls. */
 export function guidedExample(host: HTMLElement, steps: string[], experiment: string, show: (step: number | null) => void) {
@@ -20,6 +20,7 @@ export function guidedExample(host: HTMLElement, steps: string[], experiment: st
     extra.style.display = guided ? "none" : "contents";
     next.textContent = i === steps.length ? tr("↺ 重来", "↺ Restart")
       : i === steps.length - 1 ? experiment : tr("下一步", "Next");
+    markRestart(next, i === steps.length);
     if (guided) out.textContent = stepText(i + 1, steps.length) + " · " + steps[i];
     show(guided ? i : null);
   }

@@ -1,7 +1,7 @@
 // Keep a single, repeatable example separate from the live population or
 // field that follows it. The reader can return to the example without adding a second model.
 import { tr } from "../i18n";
-import { animate, button, C, readout, reducedMotion, row, stepText } from "./lib";
+import { animate, button, C, readout, reducedMotion, row, stepText, markRestart } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 export function example(el: HTMLElement, height: number, notes: string[],
@@ -38,6 +38,7 @@ export function example(el: HTMLElement, height: number, notes: string[],
     step = i;
     back.disabled = !i;
     next.textContent = i < last ? tr("下一步", "Next step") : explore?.label ?? tr("再看一次", "Replay");
+    markRestart(next, i === last && !explore);
     out.textContent = stepText(i + 1, notes.length) + " · " + notes[i];
     redraw();
   }

@@ -662,6 +662,13 @@ a.brand:hover,
   border-color: var(--ink);
 }
 
+/* "Start over" in place of "next": quiet and dashed, so it doesn't read as one more step. */
+.btn.btn-restart {
+  background: transparent;
+  color: var(--ink);
+  border: 1px dashed var(--muted);
+}
+
 .btn-big {
   margin-top: 18px;
   font-size: 17px;

@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { animate, arrow, button, C, circle, easeInOut, label, mix, NARROW, playButton, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
+import { animate, arrow, button, C, circle, easeInOut, label, mix, NARROW, playButton, readout, reducedMotion, row, stage, stepDots, stepText, wash, markRestart } from "./lib";
 import { bloom, disc, fill, grain, hatch, line, plate } from "./illustration";
 
 // An invented alignment. Only 1/8, 2/7 and 3/6 have opposite sizes in every row.
@@ -230,6 +230,7 @@ export function mount(el: HTMLElement): void {
     const other = step === 1 ? 5 : 7;
     back.disabled = step === 0;
     next.textContent = step === last ? tr("重来", "Restart") : tr("下一步", "Next");
+    markRestart(next, step === last);
     cover.style.display = step > 2 ? "none" : "";
     cover.textContent = hidden ? tr(`揭开 ${other}`, `Show ${other}`) : tr(`遮住 ${other}`, `Hide ${other}`);
     out.textContent = stepText(step + 1, titles.length) + " · " + (hidden

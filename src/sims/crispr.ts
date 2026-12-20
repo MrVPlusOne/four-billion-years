@@ -12,7 +12,7 @@
 // (T for U) and carries the tag. As with real Cas9, the tag (NGG) starts one
 // letter past the guide's stretch, and the cut falls three letters from it.
 
-import { C, PEN, animate, button, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
+import { C, PEN, animate, button, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash, markRestart } from "./lib";
 import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -109,6 +109,8 @@ export function mount(el: HTMLElement): void {
   });
   const run = button(ctl, tr("▶ 连着放", "▶ Run on"), () => {
     if (search.done) search = newSearch();
+    // A held landing is over: run on from the next one.
+    else if (single && search.t >= timeline(search.l, ONE).end) search.t = timeline(search.l, FAST).end;
     else if (single) search.t = 0;
     single = false;
     draw();
@@ -213,7 +215,7 @@ export function mount(el: HTMLElement): void {
     one.style.display = run.style.display = step === STEPS ? "" : "none";
     if (step === STEPS) {
       search = newSearch();
-      single = still;
+      single ||= still;
     } else {
       const sc = scenes[step];
       t = jump || still ? sc.to : sc.from;
@@ -221,6 +223,7 @@ export function mount(el: HTMLElement): void {
     back.disabled = step === 0;
     const nl = step === STEPS ? tr("再搜一次", "Search again") : tr("下一步", "Next step");
     if (nl !== nextLabel) next.textContent = nextLabel = nl;
+    markRestart(next, step === STEPS);
     draw();
   }
 

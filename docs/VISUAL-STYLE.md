@@ -182,6 +182,10 @@ Use these primitives in both kinds of scene. There is no per-episode style switc
   step, with that step's sentence, besides any autoplay or fast stage
   (`docs/WRITING.md`, Pictures and animations). The CRISPR search's 「落一脚」 and the
   myelin race's 「走一跳」 are examples.
+- When the forward button turns into "start over" on the last step, call
+  `markRestart(next, true)`: it swaps the dark primary look for a quiet dashed one, so a
+  reader pressing quickly doesn't restart by mistake. `cellSequence` and the worked
+  example helper already do.
 - A step-through shows where you are (step 3 of 5) and what just happened in the
   `readout` line, in one short sentence. On phones the readout moves above the picture
   (styles.css), so the sentence and the drawing it describes are on screen together.

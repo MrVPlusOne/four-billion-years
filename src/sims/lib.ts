@@ -185,6 +185,16 @@ export function button(parent: HTMLElement, label: string, onClick: () => void, 
 }
 
 /**
+ * Marks a step-through's forward button as "start over" (or back to "next").
+ * Start over drops the primary look for a quiet dashed one, so a reader pressing
+ * quickly through the steps doesn't restart by mistake. Call it wherever the
+ * label changes.
+ */
+export function markRestart(b: HTMLButtonElement, restart: boolean): void {
+  b.classList.toggle("btn-restart", restart);
+}
+
+/**
  * A play/pause button; returns a function that reads whether it is playing.
  * A figure that starts playing by itself (`startPlaying`, or `set(true)` from its own
  * code) waits until the reader is looking at it (`whenSeen`), showing its first frame

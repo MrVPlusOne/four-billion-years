@@ -2,7 +2,7 @@
 // separate three-step scene inside the placenta bet, how millions of years
 // later its coat protein fuses placental cells. The coat protein stays plain
 // ink in the first scenes; green marks it only once the bet is answered.
-import { C, FONT, NARROW, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
+import { C, FONT, NARROW, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, stage, stepDots, stepText, markRestart } from "./lib";
 import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { helix, membrane, vesicle, volume } from "./cell-illustration";
 import { tr } from "../i18n";
@@ -45,6 +45,7 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     step = n;
     back.disabled = step === 0;
     next.textContent = step === count - 1 ? tr("↺ 重来", "↺ Restart") : tr("下一步 →", "Next →");
+    markRestart(next, step === count - 1);
     time = reducedMotion() ? PLAY_S : 0;
     play.set(time === 0);
     out.textContent = `${stepText(step + 1, count)} · ${captions[step]}`;

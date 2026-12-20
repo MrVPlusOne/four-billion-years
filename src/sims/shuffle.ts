@@ -1,7 +1,7 @@
 import { pond } from "./inheritance-art";
 import { tr } from "../i18n";
 import { chromosomePaint } from "./chromosome-art";
-import { animate, arrow, button, C, easeInOut, label, playButton, readout, reducedMotion, row, stepDots, stepText } from "./lib";
+import { animate, arrow, button, C, easeInOut, label, playButton, readout, reducedMotion, row, stepDots, stepText, markRestart } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 const pairs = [{ x: 24, width: 131 }, { x: 207, width: 92 }];
@@ -53,6 +53,7 @@ export function mount(el: HTMLElement) {
     progress = jump || still ? 1 : 0;
     hold = 0;
     next.textContent = [tr("交换片段", "Swap ends"), tr("形成精子", "Make sperm"), tr("结合", "Join egg"), tr("再洗一次", "Shuffle again")][step];
+    markRestart(next, step === 3);
     back.disabled = !step;
     next.disabled = progress < 1;
     out.textContent = stepText(step + 1, 4) + " · " + messages[step];
