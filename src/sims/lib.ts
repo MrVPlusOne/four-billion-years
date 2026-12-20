@@ -221,10 +221,10 @@ export function playButton(parent: HTMLElement, startPlaying = false, onChange?:
     seen = true;
     if (waiting) show(true);
   });
-  // A reader using the figure is looking at it: their own steps play at once.
+  // A reader using the figure is looking at it: their own steps play at once. Capture,
+  // so this runs before the control's own click handler.
   const touched = () => (seen = true);
-  figure.addEventListener("pointerdown", touched);
-  figure.addEventListener("keydown", touched);
+  for (const type of ["pointerdown", "keydown", "click"]) figure.addEventListener(type, touched, { capture: true });
   return { isPlaying: () => playing, set };
 }
 
@@ -339,10 +339,27 @@ export function betAnswered(id: string, onAnswer?: () => void): () => boolean {
   return () => answered;
 }
 
+/**
+ * A line of text under the figure (above it on phones) saying what to notice now.
+ * On phones it only grows, never shrinks, so a shorter sentence doesn't make the
+ * picture and buttons below it jump.
+ */
 export function readout(parent: HTMLElement, cls = "readout"): HTMLDivElement {
   const d = document.createElement("div");
   d.className = cls;
   parent.appendChild(d);
+  let width = 0;
+  let tallest = 0;
+  new ResizeObserver(() => {
+    if (innerWidth >= NARROW) return void (d.style.minHeight = "");
+    if (d.clientWidth !== width) {
+      width = d.clientWidth;
+      tallest = 0;
+      d.style.minHeight = "";
+    }
+    tallest = Math.max(tallest, d.offsetHeight);
+    d.style.minHeight = `${tallest}px`;
+  }).observe(d);
   return d;
 }
 
