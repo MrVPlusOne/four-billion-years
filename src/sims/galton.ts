@@ -2,6 +2,7 @@
 // The falling ball and the histogram use the very same draw.
 import { C, PEN, animate, button, easeInOut, label, mix, playButton, randn, readout, row, segmented, stage } from "./lib";
 import { bloom, disc, grain, plate } from "./illustration";
+import { example } from "./worked-example";
 import { tr } from "../i18n";
 
 const MAX_ROWS = 20;
@@ -15,16 +16,50 @@ interface Ball {
 }
 
 export function mount(el: HTMLElement): void {
+  const ball = disc(C.energy);
+  example(el, 230, [
+    tr("让一个球代表一个人，每碰一排钉子就像掷一次骰子，抽到一份拷贝。",
+      "Each ball is a person, and each row of pegs rolls the dice for one gene copy."),
+    tr("第一份没让他长高，球往左弹。",
+      "The first copy adds nothing to his height, so the ball bounces left."),
+    tr("第二份让他高了一点，球往右弹，落在中间。",
+      "The second adds a little height, so the ball bounces right and lands in the middle."),
+    tr("先右后左也落在中间，四条路只分成三堆，分别有零份、一份或两份让人长高的拷贝。",
+      "Right then left also lands in the middle, giving just three piles for zero, one or two height-adding copies."),
+  ], (ctx, t) => {
+    const centre = { align: "center", weight: 600 } as const;
+    label(ctx, tr("一个基因，两份拷贝", "One gene, two copies"), 170, 19, centre);
+    for (let row = 0; row < 2; row++) for (let j = 0; j <= row; j++) {
+      const x = 170 - row * 52 + j * 104, y = 53 + row * 66;
+      for (const d of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 52 * d, y + 66);
+        ctx.strokeStyle = C.line; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, 2 * Math.PI);
+      ctx.fillStyle = C.inkSoft; ctx.fill();
+    }
+    for (let i = 0; i < 3; i++) label(ctx, tr(`${i} 份`, `+${i}`), 66 + i * 104, 209, centre);
+    for (const side of [-1, 1]) {
+      if (side === 1 && t <= 2) break;
+      const k = Math.min(2, side === -1 ? t : (t - 2) * 2);
+      const x = 170 + side * 52 * (1 - Math.abs(k - 1)), y = 43 + 66 * k;
+      ctx.beginPath(); ctx.moveTo(170, 43);
+      if (k > 1) ctx.lineTo(170 + side * 52, 109);
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = side === -1 ? BAR_INK : C.ok; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.drawImage(ball, x - 8, y - 8 - (side === 1 ? 16 * easeInOut(k - 1) : 0), 16, 16);
+    }
+  }, { label: tr("看人群", "Open pegboard"), mount: board });
+}
+
+function board(el: HTMLElement) {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.65, 480, layout, 1.3);
   const ctl = row(host);
   const play = playButton(ctl, true);
-  button(ctl, tr("加 1000 人", "+1,000"), () => {
-    for (let i = 0; i < 1000; i++) land(bin(flips(copies())));
-    draw();
-  });
-  button(ctl, tr("↺ 清空", "↺ Clear"), reset);
+  button(ctl, tr("加 1000 人", "+1,000"), () => { sample(); draw(); });
+  button(ctl, tr("↺ 清空", "↺ Clear"), () => reset(false));
   let genes = 1, env = false;
   const choices = row(host);
   segmented(choices, tr("基因", "Genes"), [1, 2, 5, 50].map(n => ({ label: String(n), value: n })), genes, v => {
@@ -72,14 +107,18 @@ export function mount(el: HTMLElement): void {
     }
     balls.push({ path, bin: bin(tall), t: 0 });
   }
-  function reset() {
-    environment.textContent = env ? tr("环境 ✓", "Env. on") : tr("环境 ×", "Env. off");
+  function sample() {
+    for (let i = 0; i < 1000; i++) land(bin(flips(copies())));
+  }
+  function reset(populate = true) {
+    environment.textContent = env ? tr("计入环境", "Environment on") : tr("只算基因", "Genes only");
     environment.classList.toggle("on", env);
     environment.setAttribute("aria-pressed", String(env));
     environment.setAttribute("aria-label", tr("计入环境差异", "Include environmental variation"));
     balls.length = 0;
     bins.fill(0);
     people = peak = spawn = 0;
+    if (populate) sample();
     drop();
     layout();
   }
@@ -171,7 +210,9 @@ export function mount(el: HTMLElement): void {
     const msg = people
       ? tr(`${factors} · ${people} 人 · 最高一栏 ${peak} 人`, `${factors} · ${people} ${people === 1 ? "person" : "people"} · tallest bar ${peak}`)
       : tr(`${factors} · 向右一步，个子高一点。`, `${factors} · Each step right adds height.`);
-    if (msg !== status) out.textContent = status = msg;
+    const tip = (n > nr ? tr("100 份拷贝分成 20 排，每排合算 5 份。", "Each of 20 rows combines five of the 100 draws. ") : "")
+      + (env ? tr("过了最后一排，环境差异再把球往左或往右推一点。", "After the last peg, the environment nudges the ball left or right. ") : "");
+    if (tip + msg !== status) out.textContent = status = tip + msg;
   }
 
   animate(host, dt => {
@@ -191,4 +232,5 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   reset();
+  return host;
 }

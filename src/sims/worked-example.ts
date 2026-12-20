@@ -1,0 +1,51 @@
+// Keep a single, repeatable example separate from the live population or
+// field that follows it. The reader can return to the example without adding a second model.
+import { tr } from "../i18n";
+import { animate, button, C, readout, reducedMotion, row, stepText } from "./lib";
+import { molecularFigure } from "./molecular-drawing-kit";
+
+export function example(el: HTMLElement, height: number, notes: string[],
+  paint: (ctx: CanvasRenderingContext2D, time: number) => void,
+  explore?: { label: string; mount: (parent: HTMLElement) => HTMLElement }) {
+  const { ctx, host, drawWith, redraw } = molecularFigure(el, height, el.querySelector("figcaption")!.textContent!);
+  ctx.canvas.style.background = C.paper;
+  const controls = row(host);
+  const still = reducedMotion();
+  const last = notes.length - 1;
+  let time = 0, step = 0;
+  let live: HTMLElement | undefined;
+  const back = button(controls, tr("上一步", "Back"), () => show(step - 1));
+  const next = button(controls, "", () => {
+    if (step < last) return show(step + 1);
+    if (!explore) return show(0);
+    host.style.display = "none";
+    if (!live) {
+      live = explore.mount(el);
+      button(row(live), tr("再看例子", "Review example"), () => {
+        live!.style.display = "none";
+        host.style.display = "";
+        show(0);
+        next.focus({ preventScroll: true });
+      });
+    }
+    live.style.display = "";
+    live.querySelector("button")?.focus({ preventScroll: true });
+  }, "btn-primary");
+  const out = readout(host);
+  out.setAttribute("aria-live", "polite");
+  function show(i: number) {
+    time = !still && i > step ? step : i;
+    step = i;
+    back.disabled = !i;
+    next.textContent = i < last ? tr("下一步", "Next step") : explore?.label ?? tr("再看一次", "Replay");
+    out.textContent = stepText(i + 1, notes.length) + " · " + notes[i];
+    redraw();
+  }
+  drawWith(() => paint(ctx, time));
+  show(0);
+  animate(host, dt => {
+    if (time === step) return;
+    time = Math.min(step, time + dt / 1.15);
+    redraw();
+  });
+}

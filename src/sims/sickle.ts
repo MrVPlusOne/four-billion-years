@@ -6,6 +6,7 @@
 
 import { C, NARROW, animate, button, circle, label, lineChart, mix, playButton, readout, row, slider, stage } from "./lib";
 import { bloom, fill, grain, line, plate } from "./illustration";
+import { example } from "./worked-example";
 import { tr } from "../i18n";
 
 const N = 200;
@@ -41,9 +42,44 @@ const disc = specimen(false), crescent = specimen(true);
 type Kids = Uint8Array;
 
 export function mount(el: HTMLElement): void {
+  example(el, 211, [
+    tr("圆的是普通拷贝，弯的是镰状拷贝，蓝框里的孩子两种各有一份。",
+      "The boxed child has one ordinary copy (disc) and one sickle copy (crescent)."),
+    tr("这回左边的孩子躲过了疟疾，右边的死于镰状细胞病，蓝框里那位既不容易得镰状细胞病，也不容易得重症疟疾。",
+      "Here the first escapes malaria and the third dies of sickle-cell disease, while the carrier has little risk of that disease and a lower risk of severe malaria."),
+    tr("下一代从两个存活者的四份拷贝里抽，只有一份是镰状的。",
+      "Of the four copies the two survivors can pass on, just one is sickle."),
+  ], (ctx, t) => {
+    const centre = { align: "center", weight: 600 } as const;
+    const titles = [tr("两份普通", "Two ordinary"), tr("各一份", "One of each"), tr("两份镰状", "Two sickle")];
+    for (let i = 0; i < 3; i++) {
+      const x = 60 + i * 110;
+      label(ctx, titles[i], x, 24, centre);
+      if (i === 1) {
+        ctx.beginPath(); ctx.roundRect(x - 46, 43, 92, 53, 8);
+        ctx.fillStyle = C.water; ctx.fill(); ctx.strokeStyle = C.membrane; ctx.lineWidth = 2; ctx.stroke();
+      }
+      for (let j = 0; j < 2; j++) {
+        bloodCell(ctx, x - 20 + j * 40, 69, 16, i > j);
+        if (i === 2 || t <= 1) continue;
+        const k = t - 1;
+        bloodCell(ctx, x - 20 + j * 40 + (82 - i * 28) * k, 69 + 93 * k, 16 - k * 2, i > j);
+      }
+      if (i === 2 && t) {
+        ctx.globalAlpha = Math.min(1, t);
+        line(ctx, "M241 96L319 42", C.inkSoft, 2.5);
+        ctx.globalAlpha = 1;
+      }
+    }
+    if (t >= 1) label(ctx, tr("活下来", "Survive"), 115, 117, centre);
+    if (t === 2) label(ctx, tr("镰状拷贝占 1/4", "1 in 4 copies is sickle"), 170, 195, centre);
+  }, { label: tr("看 200 个孩子", "Try 200 children"), mount: cohort });
+}
+
+function cohort(el: HTMLElement) {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.6, 440, draw, 1.48);
+  const s = stage(host, 0.6, 440, draw, 1.17);
   const ctl = row(host);
   const play = playButton(ctl);
   button(ctl, tr("下一步", "Step"), () => {
@@ -54,8 +90,8 @@ export function mount(el: HTMLElement): void {
   });
   button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
   let malaria = 0.15;
-  slider(ctl, {
-    label: tr("疟疾", "Malaria"),
+  const risk = slider(ctl, {
+    label: tr("两份普通 · 疟疾死亡率", "Malaria deaths · two ordinary"),
     min: 0,
     max: 0.3,
     step: 0.01,
@@ -63,6 +99,8 @@ export function mount(el: HTMLElement): void {
     fmt: (v) => `${Math.round(v * 100)}%`,
     onInput: (v) => { malaria = v; draw(); },
   });
+  risk.input.parentElement!.style.cssText = "display:grid;grid-template-columns:1fr auto;row-gap:0;flex:1 1 100%";
+  risk.input.style.cssText = "grid-row:2;grid-column:1/-1;width:100%;margin:0";
   const out = readout(host);
 
   let kids: Kids = new Uint8Array(N);
@@ -73,6 +111,7 @@ export function mount(el: HTMLElement): void {
   let phase = 0;
 
   const reset = () => {
+    play.set(false);
     kids = births(0.03);
     dead = new Uint8Array(N);
     hist = [share(kids)];
@@ -110,8 +149,8 @@ export function mount(el: HTMLElement): void {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
     ctx.fillStyle = C.paper; ctx.fillRect(0, 0, w, h);
-    const cols = 16, rowsN = Math.ceil(N / cols);
-    const grid = narrow ? { w, h: h * 0.63 } : { w: w * 0.58, h };
+    const cols = narrow ? 9 : 16, shown = narrow ? 45 : N, rowsN = Math.ceil(shown / cols);
+    const grid = narrow ? { w, h: h * 0.56 } : { w: w * 0.58, h };
     const cell = Math.min((grid.w - 20) / cols, (grid.h - 55) / rowsN);
     const x0 = (grid.w - cell * cols) / 2;
     const showDeaths = phase >= 0.45;
@@ -122,7 +161,8 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr("镰状", "Sickle"), grid.w * 0.37 + 11, 21, { halo: false });
     label(ctx, showDeaths ? tr(`存活 ${N - deadN}`, `${N - deadN} survive`) : tr(`出生 ${N}`, `${N} born`),
       grid.w - 13, 21, { align: "right", weight: 600, halo: false });
-    for (let i = 0; i < N; i++) {
+    if (narrow) label(ctx, tr("只画出其中 45 人", "45 of 200 shown"), grid.w / 2, grid.h - 4, { align: "center" });
+    for (let i = 0; i < shown; i++) {
       const x = x0 + (i % cols + 0.5) * cell;
       const y = 40 + (Math.floor(i / cols) + 0.5) * cell;
       const gone = showDeaths && dead[i];
@@ -153,22 +193,26 @@ export function mount(el: HTMLElement): void {
     const ey = chart.y + chart.h * (1 - eq / yMax);
     ctx.strokeStyle = C.machine; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
     ctx.beginPath(); ctx.moveTo(chart.x, ey); ctx.lineTo(chart.x + chart.w, ey); ctx.stroke(); ctx.setLineDash([]);
-    label(ctx, tr("镰状拷贝占比", "Sickle share"), chart.x, chart.y - 21, { size: 14, weight: 600, halo: false });
-    label(ctx, tr(`平衡点 ${Math.round(eq * 100)}%`, `Balance ${Math.round(eq * 100)}%`), chart.x + chart.w, chart.y - 21, { align: "right", halo: false });
+    label(ctx, tr("实线 · 这一群", "Solid · sample"), chart.x, chart.y - 21, { size: 12, weight: 600, halo: false });
+    label(ctx, tr(`虚线 · 平衡 ${Math.round(eq * 100)}%`, `Balance ${Math.round(eq * 100)}%`), chart.x + chart.w, chart.y - 21, { align: "right", halo: false });
     const q = share(kids);
     circle(ctx, chart.x + chart.w * (hist.length - 1) / xmax, chart.y + chart.h * (1 - q / yMax), 4);
     ctx.fillStyle = C.membrane; ctx.fill();
-    const carriers = kids.filter((k) => k === 1).length / N;
-    out.innerHTML = (showDeaths ? tr(`${deadN} 人死亡 · `, `${deadN} deaths · `) : tr("出生 · ", "Births · ")) + tr(
-      `第 <b>${gen}</b> 代 · 镰状拷贝占 <b>${Math.round(q * 100)}%</b> · 带一份拷贝的孩子 <b>${Math.round(carriers * 100)}%</b>`,
-      `Generation <b>${gen}</b> · sickle copies <b>${Math.round(q * 100)}%</b> · children with one copy: <b>${Math.round(carriers * 100)}%</b>`,
-    );
+    const passed = kids.reduce((sum, k, i) => sum + (dead[i] ? 0 : k), 0);
+    if (!gen && !showDeaths) {
+      out.textContent = tr("另抽 200 个孩子，从约 3% 的镰状拷贝开始。按播放，再拖滑块。实线是这一群，虚线是大群体的理论平衡点。",
+        "A fresh group of 200 starts with about 3% sickle copies. Press Play, then drag. The solid line tracks this sample. Dashes give the large-population balance.");
+      return;
+    }
+    out.textContent = tr(`第 ${gen} 代 · 出生时镰状拷贝占 ${Math.round(q * 100)}%`,
+      `Generation ${gen} · ${Math.round(q * 100)}% sickle copies at birth`) + (showDeaths ? tr(
+      ` · 存活者的 ${(N - deadN) * 2} 份里有 ${passed} 份镰状`, ` · Survivors carry ${passed} sickle copies out of ${(N - deadN) * 2}`) : "");
   }
 
   animate(host, (dt) => {
     if (!play.isPlaying()) return;
     const before = phase;
-    phase += dt / 1.2;
+    phase += dt / (gen < 2 ? 3.5 : 1.2);
     if (before < 0.45 && phase >= 0.45) deaths();
     else if (phase >= 1) {
       nextGeneration();
@@ -177,6 +221,7 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   reset();
+  return host;
 }
 
 function bloodCell(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, sickle: boolean) {

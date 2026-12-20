@@ -30,8 +30,7 @@ export function mount(el: HTMLElement): void {
   let duck = false;
   let T = 0;
   const s = stage(host, 0.66, 465, () => draw(T, duck), 1.05);
-  sequence(host, [tr("人和鸡", "Human or chick"), tr("鸭子", "Duck")], [0.27, 0.56, 1], draw);
-  const out = readout(host);
+
 
   // Cells in unit coordinates: the palm centre is at (0, 0), the plate rim at radius 1, fingers point up.
   const rays = [-0.95, -0.47, 0, 0.47, 0.95].map((a) => ({ a: a * 0.95, dx: Math.sin(a * 0.95), dy: -Math.cos(a * 0.95) }));
@@ -84,6 +83,10 @@ export function mount(el: HTMLElement): void {
   const fixed = document.createElement("canvas");
   const focus = cells.filter((c) => c.kind === 0).reduce((a, b) =>
     Math.hypot(a.x - 0.5, a.y + 0.54) < Math.hypot(b.x - 0.5, b.y + 0.54) ? a : b);
+  // Pause while this particular cell is shrinking, then while its fragments
+  // are still visible. Each new sheet has slightly different cell positions.
+  sequence(host, [tr("人和鸡", "Human or chick"), tr("鸭子", "Duck")], [focus.dies + 0.025, focus.dies + 0.085, 1], draw);
+  const out = readout(host);
   function draw(time: number, control: boolean) {
     T = time;
     duck = control;
@@ -171,17 +174,20 @@ export function mount(el: HTMLElement): void {
         ctx.stroke();
       }
     } else label(ctx, tr("已清除", "Gone"), mx, my, { align: "center", size: 11 });
-    legend(ctx, [{ color: CORE, stamp: tiles[2], label: tr("未来的指骨", "Future bones") }, { color: WEB, stamp: tiles[0], label: tr("指间细胞", "Web cells") }], 14, 19, w - 28);
-    const stage = T < 0.1 ? 0 : T < 0.4 ? 1 : T < 0.8 ? 2 : 3;
+    legend(ctx, [{ color: CORE, stamp: tiles[2], label: tr("未来的指骨", "Future bones") }, { color: WEB, stamp: tiles[0], label: tr("指间细胞", "Web cells") }, { color: C.inkSoft, label: tr("凋亡中", "Dying") }], 14, 19, w - 28);
+    const stage = T < 0.1 ? 0 : T < focus.dies + 0.38 * 0.14 ? 1 : T < 0.8 ? 2 : 3;
     const phase = stage === 0 ? tr("指间还是一整片", "A continuous web")
       : duck ? tr("大部分蹼保留下来", "Most of the web survives")
-      : stage === 1 ? tr("细胞从边缘开始萎缩", "Cells shrink at the rim")
+      : stage === 1 ? tr("细胞从边缘向内萎缩", "Shrinkage spreads inwards")
       : stage === 2 ? tr("细胞碎成小包，逐渐被清除", "Fragments are cleared away")
       : tr("手指分开了", "The fingers separate");
     label(ctx, phase, w / 2, h - 19, { size: 14, weight: 600, align: "center", halo: false });
-    const status = duck
-      ? tr(`Gremlin 挡住了信号，蹼上还剩 ${web - dead} 个细胞。`, `Gremlin blocks the signal. ${web - dead} web cells remain.`)
-      : tr(`指间细胞共 ${web} 个，正在死去 ${dying} 个，已清除 ${dead} 个。`, `${dying} web cells dying · ${dead} of ${web} cleared.`);
+    const status = !stage ? tr("指骨之间的细胞还连成一片，先看边缘。", "Start at the rim of the sheet of cells between the future bones.")
+      : duck ? tr(`鸭子的蹼里有一种蛋白质叫 Gremlin，挡住了大部分 BMP 信号，蹼上还剩 ${web - dead} 个细胞。`,
+        `A duck protein called Gremlin blocks much of the BMP signal, leaving ${web - dead} web cells.`)
+      : stage === 1 ? tr("看放大镜里那一个，指缝里的细胞收到 BMP 信号，开始凋亡。", "Watch the cell in the lens as BMP helps trigger cell death between the digits.")
+      : stage === 2 ? tr("细胞缩小，碎成小包，邻居把它们吞掉。", "Cells shrink and break into packets that neighbours engulf.")
+      : tr(`指间细胞共 ${web} 个，正在死去 ${dying} 个，已清除 ${dead} 个。换成鸭子比一比。`, `${dying} web cells dying · ${dead} of ${web} cleared. Compare with the duck.`);
     const text = `${stepText(stage + 1, 4)} · ${phase} · ${status}`;
     if (text !== last) out.textContent = last = text;
   }

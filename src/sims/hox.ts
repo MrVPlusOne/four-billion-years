@@ -4,7 +4,7 @@
 // Flip a switch and watch a part turn into a copy of another: a haltere grows
 // into a second wing, antennae become legs, lower-back vertebrae grow ribs.
 
-import { C, FONT, NARROW, PEN, animate, easeInOut, label, mix, reducedMotion, readout, row, segmented, stage, wash } from "./lib";
+import { C, NARROW, PEN, animate, easeInOut, label, mix, reducedMotion, readout, row, segmented, stage, wash } from "./lib";
 import { bloom, fill, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -25,7 +25,8 @@ type Mode = "normal" | "ubx" | "antp" | "hox10";
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.86, 584, () => draw(), 1.48);
+  const flyOnly = el.dataset.view === "fly";
+  const s = flyOnly ? stage(host, 0.59, 389, draw, 0.75) : stage(host, 0.86, 584, draw, 1.52);
   const ctl = row(host);
   // The washes sit over the colour map so switching a gene only changes its hue.
   const cuticle = plate(320, 64, c => {
@@ -105,7 +106,7 @@ export function mount(el: HTMLElement): void {
     { label: tr("<i>Ubx</i> 坏了", "<i>Ubx</i> broken"), value: "ubx" as Mode },
     { label: tr("头上开触角足基因", "<i>Antennapedia</i> in head"), value: "antp" as Mode },
     { label: tr("关掉腰部开关", "Lower back off"), value: "hox10" as Mode },
-  ], mode, (v) => {
+  ].filter(o => o.value === "normal" || (o.value === "hox10") !== flyOnly), mode, (v) => {
     start = { ...amt };
     mode = v;
     elapsed = 0;
@@ -116,6 +117,7 @@ export function mount(el: HTMLElement): void {
   modes.buttons[0].parentElement!.style.flexWrap = "wrap";
   const out = readout(host);
   let last = "";
+  const header = { size: 14, weight: 600, halo: false } as const;
 
   function draw() {
     const { ctx, w, h } = s;
@@ -124,12 +126,22 @@ export function mount(el: HTMLElement): void {
     ctx.fillRect(0, 0, w, h);
     ctx.lineJoin = ctx.lineCap = "round";
     // ---- the fly ----
-    const L = Math.min(w * 0.84, (h * 0.43 - 53) / 0.54);
+    const L = Math.min(w * 0.84, (h * (flyOnly ? 1 : 0.43) - 53) / 0.54);
     const fx = (w - L) / 2 + L * 0.06;
-    const fy = h * 0.206;
+    const fy = h * (flyOnly ? 0.51 : 0.206);
     fly(ctx, fx, fy, L);
-    const header = { size: 14, weight: 600, halo: false } as const;
     label(ctx, tr("果蝇 · 俯视", "Fruit fly · top view"), 12, 19, header);
+    if (!flyOnly) comparison(ctx, w, h, narrow);
+    const text = {
+      normal: flyOnly ? tr("关掉第三节的 Ubx，看看翅膀后面那对金色的小平衡棒会怎样。", "Watch the gold halteres behind the wings as you switch off Ubx in the third segment.") : tr("染色体上的颜色和果蝇从头到尾的颜色，顺序一样吗？", "Do the colours along the chromosome follow the same order as on the fly, from head to tail?"),
+      ubx: tr("<i>Ubx</i> 坏了，第三节也像第二节一样长出了翅膀。", "With <i>Ubx</i> broken, the third segment grows wings just like the second."),
+      antp: tr("触角足基因在头上打开，原该长触角的地方长出了腿。", "With <i>Antennapedia</i> on in the head, legs grow where the antennae should be."),
+      hox10: tr("关掉小鼠腰部的这组开关，腰上也长出了肋骨。", "Turn off this group of switches and the mouse grows ribs in its lower back, too."),
+    }[mode];
+    if (text !== last) out.innerHTML = last = text;
+  }
+
+  function comparison(ctx: CanvasRenderingContext2D, w: number, h: number, narrow: boolean) {
     const cy = h * 0.522;
     label(ctx, tr("果蝇的基因", "Fly genes"), 12, cy - 34, header);
     label(ctx, tr("头 → 尾", "Head → tail"), w - 12, cy - 34, { align: "right", halo: false });
@@ -139,9 +151,7 @@ export function mount(el: HTMLElement): void {
     ctx.fillRect(4, cy - 2, w - 8, 4);
     GENES.forEach((g, i) => {
       const x = gx0 + i * gw;
-      const broken = g.name === "Ubx" && amt.ubx > 0.5;
       ctx.fillStyle = g.color;
-      ctx.globalAlpha = broken ? 0.3 : 1;
       ctx.beginPath();
       ctx.roundRect(x + 1, cy - 12, gw - 2, 24, 4);
       ctx.fill();
@@ -156,21 +166,6 @@ export function mount(el: HTMLElement): void {
       ctx.globalAlpha = 1;
       // Only the two switches named in the story need labels.
       if (g.name === "Ubx") label(ctx, tr("Ubx", "Ubx"), x + gw / 2, cy, { align: "center", halo: false });
-      if (g.name === "Antp" && mode === "antp") {
-        ctx.strokeStyle = C.ink;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-      if (broken) {
-        ctx.strokeStyle = C.proton;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(x + 6, cy - 8);
-        ctx.lineTo(x + gw - 6, cy + 8);
-        ctx.moveTo(x + gw - 6, cy - 8);
-        ctx.lineTo(x + 6, cy + 8);
-        ctx.stroke();
-      }
     });
     const ant = gx0 + 4.5 * gw;
     ctx.strokeStyle = C.inkSoft;
@@ -181,17 +176,10 @@ export function mount(el: HTMLElement): void {
     ctx.stroke();
     label(ctx, tr("触角足基因", "Antennapedia"), ant, cy + 26, { align: "center", halo: false });
     // ---- the mouse backbone ----
-    const sy = h * 0.798;
+    const sy = h * 0.806;
     label(ctx, tr("小鼠脊椎", "Mouse spine"), 12, h * 0.645, header);
-    label(ctx, mode === "hox10" ? tr("腰部开关已关", "Lower-back switches off") : tr("腰部开关已开", "Lower-back switches on"), w - 12, h * 0.645, { align: "right", halo: false });
+    label(ctx, mode === "hox10" ? tr("腰部开关已关", "Hox10 off") : tr("腰部开关已开", "Hox10 on"), w - 12, h * 0.645, { align: "right", halo: false });
     spine(ctx, 10, w - 10, sy, narrow);
-    const text = {
-      normal: tr("顺着染色体看这些颜色，再从头到尾看一遍果蝇。顺序一样吗？", "Follow the colours along the chromosome, then along the fly from head to tail. Does the order match?"),
-      ubx: tr("<i>Ubx</i> 坏了，第三节也像第二节一样长出了翅膀。", "With <i>Ubx</i> broken, the third segment grows wings just like the second."),
-      antp: tr("触角足基因在头上打开，原该长触角的地方长出了腿。", "With <i>Antennapedia</i> on in the head, legs grow where the antennae should be."),
-      hox10: tr("关掉小鼠腰部的这组开关，腰上也长出了肋骨。", "Turn off this group of switches and the mouse grows ribs in its lower back, too."),
-    }[mode];
-    if (text !== last) out.innerHTML = last = text;
   }
 
   function fly(ctx: CanvasRenderingContext2D, x0: number, y: number, L: number) {
@@ -315,7 +303,7 @@ export function mount(el: HTMLElement): void {
       }
     }
     const opts = { align: "center", halo: false, size: 11 } as const;
-    const ly = s.h * 0.389;
+    const ly = flyOnly ? s.h - 16 : s.h * 0.389;
     label(ctx, an > 0.5 ? tr("头上长腿", "Head legs") : tr("头", "Head"), head.x, ly, opts);
     label(ctx, tr("胸", "Thorax"), thorax[1].x + L * 0.04, ly, opts);
     label(ctx, tr("腹", "Abdomen"), abdomen + 0.29 * L, ly, opts);
@@ -362,7 +350,6 @@ export function mount(el: HTMLElement): void {
     const vw = (x1 - x0) / total;
     const ribLen = Math.min(44, s.h * 0.092);
     let i = 0;
-    ctx.font = `12px ${FONT}`;
     ctx.textAlign = "center";
     const lumbarColour = mix(C.energy, G.Antp, amt.hox10);
     for (const [count, color, name] of parts) {
@@ -394,17 +381,10 @@ export function mount(el: HTMLElement): void {
         ctx.restore();
       }
       ctx.fillStyle = C.inkSoft;
-      if (!narrow || count > 5) ctx.fillText(name, x0 + ((start + i) / 2) * vw, y + ribLen + 16);
+      const x = x0 + (start + count / 2) * vw;
+      const offset = narrow && count <= 5 ? 32 : 16;
+      label(ctx, name, x, y + ribLen + offset, { align: "center", size: 12, halo: false });
     }
-    if (narrow) {
-      // Short parts get their labels on a second line so they don't collide.
-      let j = 0;
-      for (const [count, , name] of parts) {
-        if (count <= 5) ctx.fillText(name, x0 + (j + count / 2) * vw, y - ribLen - 6);
-        j += count;
-      }
-    }
-    ctx.font = `12px ${FONT}`;
   }
 
   function update(dt: number) {

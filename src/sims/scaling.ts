@@ -9,6 +9,7 @@ import { bloom, dot, fill, grain, hatch, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
 const MOUSE = 0.02;
+const factor = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
 /** Heart rate in beats per minute for a mass in kg (Stahl 1967). */
 const heartRate = (m: number) => 241 * m ** -0.25;
 /** Typical lifespan in years for a mammal of mass m kg (a common allometric fit). */
@@ -29,14 +30,19 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const beatsShown = betAnswered("beats", () => draw());
-  const s = stage(host, 0.56, 410, () => draw(), 1.12);
+  const heatView = el.dataset.view === "heat";
+  const tiny = betAnswered("smallest", () => {
+    range.input.min = String(Math.log10(0.002));
+    draw();
+  });
+  const s = heatView ? stage(host, 0.42, 305, draw, 0.82) : stage(host, 0.56, 410, draw, 1.12);
   const ctl = row(host);
   const play = playButton(ctl, true);
-  let logM = Math.log10(MOUSE);
+  let logM = Math.log10(heatView ? 4000 : MOUSE);
   let mouseBurn = false;
   const range = slider(ctl, {
     label: tr("体重", "Mass"),
-    min: Math.log10(0.002),
+    min: Math.log10(tiny() ? 0.002 : MOUSE),
     max: Math.log10(4000),
     step: 0.01,
     value: logM,
@@ -45,8 +51,8 @@ export function mount(el: HTMLElement): void {
   });
   range.input.parentElement!.style.flex = "1 1 185px";
   range.input.style.cssText = "flex:1;min-width:65px;width:0";
-  segmented(ctl, "", [
-    { label: tr("真实的动物", "real animals"), value: false },
+  if (heatView) segmented(ctl, "", [
+    { label: tr("按体重估算", "Mass estimate"), value: false },
     { label: tr("照小鼠那样烧", "burn like a mouse"), value: true },
   ], mouseBurn, (v) => { mouseBurn = v; draw(); });
   const out = readout(host);
@@ -168,7 +174,7 @@ export function mount(el: HTMLElement): void {
     const animal = nearest(m);
     const icon = icons[animal];
     const ax = narrow ? w * 0.266 : w * 0.235;
-    const ay = narrow ? h * 0.207 : h * 0.417;
+    const ay = narrow ? h * (heatView ? 0.28 : 0.207) : h * 0.417;
     const size = narrow ? w * 0.00345 : w * 0.00315;
     ctx.save();
     ctx.translate(ax, ay);
@@ -211,8 +217,8 @@ export function mount(el: HTMLElement): void {
     if (hr > 600) label(ctx, tr("心跳已放慢", "Heartbeat slowed"), tx, ty + 42, { align: "center", size: 11 });
     const bx = narrow ? 14 : w * 0.47;
     const bw = w - bx - 14;
-    const top = narrow ? h * 0.408 : 35;
-    const gap = (h - top - 36) / 4;
+    const top = narrow ? h * (heatView ? 0.61 : 0.408) : heatView ? h * 0.35 : 35;
+    const gap = heatView ? h * 0.2 : (h - top - 36) / 4;
     // A vertical tick at the mouse value makes unlike log scales comparable
     // as changes from a reference, not as absolute lengths across rows.
     function bar(i: number, name: string, text: string, v: number, ref: number, lo: number, hi: number, color: string) {
@@ -240,15 +246,28 @@ export function mount(el: HTMLElement): void {
       ctx.fillStyle = C.ink;
       ctx.fillRect(bx + pos(ref) - 1, y + 8, 2, 12);
     }
-    bar(0, tr("心跳", "Heart rate"), tr(`${Math.round(hr)} 次/分`, `${Math.round(hr)} /min`), hr, heartRate(MOUSE), 20, 1500, C.proton);
-    bar(1, tr("每公斤每天", "Energy / kg / day"), fmtKcal(perKg), perKg, kleiber(MOUSE) / MOUSE, 5, 600, C.energy);
-    bar(2, tr("估计寿命", "Est. lifespan"), tr(`${life.toFixed(1)} 年`, `${life.toFixed(1)} years`), life, lifespan(MOUSE), 1, 100, C.machine);
-    // This row answers the next bet, so it waits until that bet is placed.
-    if (beatsShown()) bar(3, tr("一生的心跳", "Lifetime beats"), tr(`${(beats / 1e8).toFixed(1)} 亿次`, `${(beats / 1e9).toFixed(1)} billion`), beats, heartRate(MOUSE) * 525960 * lifespan(MOUSE), 1e8, 1e10, C.machine);
-    else label(ctx, tr("一生的心跳 · 先押下面那一题", "Lifetime beats · place the next bet first"), bx, top + 3 * gap, { color: C.inkSoft, halo: false });
-    bar(4, tr("每平方厘米散热", "Heat / cm²"), tr(`小鼠的 ${heat.toFixed(1)} 倍`, `${heat.toFixed(1)}× mouse`), heat, 1, 0.4, 80, hot ? C.proton : C.energy);
-    const text = tr(`每天共消耗约 ${fmtKcal(perKg * m)}，心跳每分钟 ${Math.round(hr)} 次，每平方厘米散热是小鼠的 ${heat.toFixed(1)} 倍。`,
-      `About ${fmtKcal(perKg * m)} per day · ${Math.round(hr)} beats/min · ${heat.toFixed(1)}× a mouse’s heat per cm².`);
+    const ratio = perKg * m / kleiber(MOUSE);
+    const times = (v: number) => v < 1 ? v.toFixed(2) : factor.format(v);
+    const vsMouse = (v: number) => tr(`小鼠的 ${times(v)} 倍`, `${times(v)}× mouse`);
+    if (heatView) {
+      const area = (m / MOUSE) ** (2 / 3);
+      bar(0, tr("皮肤面积", "Skin area"), vsMouse(area), area, 1, 0.1, 5000, C.machine);
+      bar(1, tr("每平方厘米散热", "Heat / cm²"), vsMouse(heat), heat, 1, 0.4, 80, hot ? C.proton : C.energy);
+    } else {
+      bar(0, tr("每天总消耗", "Total per day"), vsMouse(ratio), ratio, 1, 0.1, 12000, C.energy);
+      bar(1, tr("每公斤每天", "Per kg per day"), fmtKcal(perKg), perKg, kleiber(MOUSE) / MOUSE, 5, 600, C.energy);
+      bar(2, tr("心跳", "Heart rate"), tr(`${Math.round(hr)} 次/分`, `${Math.round(hr)} /min`), hr, heartRate(MOUSE), 20, 1500, C.proton);
+      bar(3, tr("按体重推算的寿命", "Life from mass"), tr(`${life.toFixed(1)} 年`, `${life.toFixed(1)} years`), life, lifespan(MOUSE), 1, 100, C.machine);
+      if (beatsShown()) bar(4, tr("推算一生的心跳", "Lifetime beats"), tr(`${(beats / 1e8).toFixed(1)} 亿次`, `${(beats / 1e9).toFixed(1)} billion`), beats, heartRate(MOUSE) * 525960 * lifespan(MOUSE), 1e8, 1e10, C.machine);
+      else label(ctx, tr("一生的心跳 · 先押下面那一题", "Lifetime beats · try the next bet first"), bx, top + 4 * gap, { color: C.inkSoft, halo: false });
+    }
+    const actual = animal === 1 ? tr("小鼠通常只活两三年，比按体重推算的短。", "Mice usually live 2–3 years, less than the mass estimate.")
+      : tr("寿命只按体重推算，实际寿命因物种而异。", "Lifespan is estimated from mass alone and varies by species.");
+    const text = heatView
+      ? tr(`每平方厘米要散的热是小鼠的 ${times(heat)} 倍。切换两种烧法，皮肤面积不变。`,
+           `Heat per cm² is ${times(heat)}× the mouse’s. Switch the burn rate and the skin area stays fixed.`)
+      : tr(`每天共消耗约 ${fmtKcal(perKg * m)}。${actual}`,
+           `About ${fmtKcal(perKg * m)} a day. ${actual}`);
     if (text !== last) out.textContent = last = text;
   }
   animate(host, (dt) => {

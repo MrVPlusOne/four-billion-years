@@ -94,7 +94,9 @@ export function mount(el: HTMLElement): void {
     ctx.fillRect(14, half, w - 28, 1);
     const scale = (length / START).toFixed(1);
     const text = tr(`体长 ×${scale} · 原图 ${youngCount} 条，实时形成的花纹 ${liveCount} 条。`, `Length ×${scale} · Drawing ${youngCount} stripes · Growing pattern ${liveCount}.`);
-    if (text !== last) out.textContent = last = text;
+    const tip = u.length === 2 * START && !play.isPlaying()
+      ? tr("正好两倍长了。按播放继续。", "Twice as long. Press Play to continue.") : "";
+    if (text + " " + tip !== last) out.textContent = last = text + " " + tip;
   }
 
   function fish(ctx: CanvasRenderingContext2D, x: number, y: number, L: number, pattern: number[]) {
@@ -146,7 +148,7 @@ export function mount(el: HTMLElement): void {
       const i = 1 + Math.floor(Math.random() * (u.length - 2));
       u.splice(i, 0, u[i]);
       v.splice(i, 0, v[i]);
-      if (u.length >= END) play.set(false);
+      if (u.length === 2 * START || u.length >= END) { clock = 0; play.set(false); }
     }
     draw();
   });

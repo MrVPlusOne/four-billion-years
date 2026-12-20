@@ -5,6 +5,7 @@
 // from scattered random bumps; tap or drag to add more.
 
 import { C, mix, animate, button, easeInOut, label, playButton, readout, row, segmented, stage } from "./lib";
+import { example } from "./worked-example";
 import { tr } from "../i18n";
 
 const COLS = 128;
@@ -17,9 +18,65 @@ interface Preset {
 }
 const SPOTS: Preset = { f: 0.0367, k: 0.0649 };
 const STRIPES: Preset = { f: 0.029, k: 0.057 };
-const HOLES: Preset = { f: 0.039, k: 0.058 };
 
 export function mount(el: HTMLElement): void {
+  example(el, 240, [
+    tr("蓝线是这一排格子里激活者的浓度，有几个地方碰巧高一点。",
+      "The blue line shows the activator along one row, with a few bumps just by chance."),
+    tr("激活者用原料造出更多的自己，越多造得越快，左边先冒出一个峰。",
+      "The activator uses up material to make more of itself, so a small lead on the left grows into a peak."),
+    tr("原料扩散得更快，从两旁涌来补缺，两旁的原料也跟着少了。",
+      "The supply diffuses faster, draining both flanks as it rushes in to feed the peak."),
+    tr("原料不够，激活者造得赶不上消耗，蓝峰旁边的两个小包就瘪了。",
+      "With too little material to replace lost activator, the two bumps beside the peak fade."),
+    tr("远一点原料还够，第二个峰隔着一段空隙长了起来。",
+      "Farther away there’s still enough for a second peak, leaving a gap between the two."),
+    tr("现在让两者扩散得一样快，补给跟不上，连最先冒头的峰也撑不住。",
+      "At equal diffusion rates in this model, the supply can’t keep up and even the first peak dies away."),
+  ], rowOfCells, { label: tr("铺成一片 · 2×", "Grow a pattern · 2×"), mount: field });
+}
+
+// A schematic cross-section. The broad dip in available substrate is the
+// inhibition in this model. It is not a second, secreted inhibitor.
+function rowOfCells(ctx: CanvasRenderingContext2D, t: number) {
+  const centre = { align: "center", weight: 600 } as const;
+  const onset = easeInOut(t), drain = easeInOut(t - 1), fade = easeInOut(t - 2);
+  const far = easeInOut(t - 3), equal = easeInOut(t - 4);
+  const bump = (x: number, at: number, width: number) => Math.exp(-(((x - at) / width) ** 2));
+  const blue = C.membrane, gold = mix(C.energy, C.ink, 0.32);
+  label(ctx, tr("激活者", "Activator"), 17, 21, { color: blue, weight: 600 });
+  label(ctx, t > 4 ? tr("原料扩散 1×", "Supply spreads at 1×") : tr("原料扩散 2×", "Supply spreads at 2×"), 322, 21, { align: "right", weight: 600 });
+  label(ctx, tr("还剩多少原料？", "Material left"), 17, 152, { color: gold, weight: 600 });
+  function level(x: number) {
+    const edges = bump(x, 62, 9) + bump(x, 145, 10);
+    const a = 0.035 + (0.13 + 0.81 * onset) * bump(x, 103, 14)
+      + 0.12 * edges * (1 - fade) + (0.1 + 0.8 * far) * bump(x, 241, 14);
+    const used = onset * 0.82 * bump(x, 103, 16 + 52 * drain) + far * 0.76 * bump(x, 241, 47);
+    return [a * (1 - equal), 1 - used * (1 - equal)];
+  }
+  for (const i of [0, 1]) {
+    const y = i ? 220 : 113, ink = i ? gold : blue;
+    ctx.fillStyle = C.line; ctx.fillRect(16, y, 308, 1);
+    ctx.beginPath();
+    for (let x = 16; x <= 324; x++) ctx.lineTo(x, y - (i ? 48 : 70) * level(x)[i]);
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.3; ctx.stroke();
+    ctx.lineTo(324, y); ctx.lineTo(16, y); ctx.closePath();
+    ctx.fillStyle = mix(C.paper, ink, 0.17); ctx.fill();
+  }
+  for (let j = 0; j < 22; j++) {
+    const x = 23 + j * 14;
+    ctx.fillStyle = mix(C.water, blue, level(x)[0]);
+    ctx.beginPath(); ctx.roundRect(x - 6, 116, 12, 16, 4); ctx.fill();
+    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 0.7; ctx.stroke();
+  }
+  if (t >= 2 && t <= 3) {
+    label(ctx, "→", 59, 193, centre);
+    label(ctx, "←", 148, 193, centre);
+  }
+  if (t === 4) label(ctx, tr("← 间距 →", "← gap →"), 172, 75, centre);
+}
+
+function field(el: HTMLElement) {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.6, 440, () => draw(), 1.0);
@@ -31,21 +88,20 @@ export function mount(el: HTMLElement): void {
   segmented(ctl, "", [
     { label: tr("斑点", "spots"), value: SPOTS },
     { label: tr("条纹", "stripes"), value: STRIPES },
-    { label: tr("反斑", "holes"), value: HOLES },
   ], preset, (v) => {
     preset = v;
-    seed();
-    draw();
+    speed.set(true);
   });
   const extra = row(host);
   extra.style.columnGap = "8px";
   button(extra, tr("↺ 重撒", "↺ Reseed"), () => { seed(); draw(); });
   button(extra, tr("加一点", "Add spot"), () => { bump(COLS / 2, Math.floor(rows / 2), 2); draw(); });
-  segmented(extra, tr("抑制方扩散", "Inhibitor"), [
+  const speed = segmented(extra, tr("原料扩散", "Supply"), [
     { label: "2×", value: true },
     { label: "1×", value: false },
   ], fastFuel, (v) => {
     fastFuel = v;
+    play.set(true);
     seed();
     draw();
   });
@@ -181,7 +237,7 @@ export function mount(el: HTMLElement): void {
     ctx.lineWidth = 1;
     ctx.stroke();
     const state = steps < 100 ? tr("零星的随机起伏", "Scattered random bumps")
-      : peak < 0.01 ? tr("起伏消失了", "The bumps have faded")
+      : peak < 0.01 ? tr("起伏消失了，按 2× 再试一次。", "The bumps have faded. Try 2× again.")
       : !fastFuel ? tr("扩散一样快，起伏逐渐消失", "Equal diffusion rates let the bumps fade")
       : tr("每个格子只和周围八个格子打交道", "Each square interacts only with its eight neighbours");
     const count = Math.floor(steps / 100) * 100;
@@ -198,13 +254,15 @@ export function mount(el: HTMLElement): void {
     bump(Math.floor((x - s.w / 2) / k + COLS / 2), Math.floor((y - (s.h + 30) / 2) / k + rows / 2), 2);
     if (!play.isPlaying()) draw();
   }
-  s.canvas.style.touchAction = "none";
+  s.canvas.style.touchAction = "pan-y pinch-zoom";
+  s.canvas.addEventListener("pointerup", e => { if (e.pointerType === "touch") paint(e); });
   s.canvas.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch") return;
     s.canvas.setPointerCapture(e.pointerId);
     paint(e);
   });
   s.canvas.addEventListener("pointermove", (e) => {
-    if (s.canvas.hasPointerCapture(e.pointerId)) paint(e);
+    if (e.pointerType !== "touch" && s.canvas.hasPointerCapture(e.pointerId)) paint(e);
   });
 
   seed();
@@ -219,4 +277,5 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   draw();
+  return host;
 }

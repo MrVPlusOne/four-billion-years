@@ -22,7 +22,7 @@ export function mount(el: HTMLElement) {
   ctx.canvas.style.background = C.paper;
   const still = reducedMotion();
   const { lock, key, half } = hardware(ctx);
-  let clones = false, round = 0, phase = 0, progress = 1, hold = 0;
+  let clones = true, round = 0, phase = 0, progress = 1, hold = 0;
   let hosts = initial.slice();
   let losses: number[] = [];
   let births: { slot: number; kind: number; left: number; right: number }[] = [];
@@ -33,14 +33,14 @@ export function mount(el: HTMLElement) {
   });
   const next = button(ctl, tr("下一步", "Next step"), () => {
     play.set(false);
-    if (finished()) reset();
+    if (finished()) modes.set(false);
     else advance();
   });
   button(ctl, tr("↺ 重来", "↺ Restart"), () => { play.set(false); reset(); });
   const modes = segmented(row(host), "", [
     { label: tr("有性池塘", "Sexual pond"), value: false },
     { label: tr("克隆池塘", "Clone pond"), value: true },
-  ], false, value => {
+  ], true, value => {
     clones = value;
     play.set(false);
     reset();
@@ -93,20 +93,22 @@ export function mount(el: HTMLElement) {
       tr("左尖右圆", "a pointed slot followed by a round one"), tr("两个尖口", "two pointed slots")];
     const type = names[common(round)];
     const notes = clones ? [
-      tr("十二把锁一模一样。眼下最多的那种钥匙还打不开它们。", "All twelve locks are alike. The most common key doesn’t fit them yet."),
-      tr("能开这种锁的寄生虫繁殖得快。这把钥匙能打开全家。", "Parasites with a matching key spread. That key fits the whole family."),
-      tr("这一次，十二只里只剩两只，它们的锁还是一样。", "Only two of the twelve hosts remain this time. Both still have the same lock."),
+      tr("十二把锁一模一样，眼下最多的那种钥匙还打不开它们。", "All twelve locks are alike and the commonest key can’t open them yet."),
+      tr("能开这种锁的寄生虫繁殖得快，这把钥匙能打开全家。", "Parasites with a matching key spread because it fits the whole family."),
+      tr("这一次，克隆家族只剩两只，换个池塘，看锁能不能拼出新花样。", "With only two hosts left this time, try the other pond to see what mixing can do."),
     ] : [
       round === 0
-        ? tr(`“${type}”的锁最多，最常见的钥匙还只能开一种少见的锁。`, `The commonest lock has ${type}. The most common key still fits a rarer lock.`)
-        : tr(`“${type}”的锁最多，最常见的钥匙还只能开上一轮最常见的锁。`, `The commonest lock has ${type}. The most common key still fits last round’s lock.`),
-      tr("能打开这种锁的寄生虫留下更多后代，合适的钥匙多了起来。", "Parasites whose key fits leave more offspring. Their key becomes common."),
-      tr("六只带这种锁的宿主少了五只。别的锁暂时占了便宜。", "Five of the six hosts with that lock are gone. Other locks have an advantage for now."),
-      tr("看两把锁各传下一半。新一代里，另一种锁多了起来。", "Follow one half from each of two locks. A different combination spreads in the next generation."),
+        ? tr(`“${type}”的锁最多，最常见的钥匙还只能开一种少见的锁。`, `The commonest lock has ${type}, but the key still fits a rarer lock.`)
+        : tr(`这轮“${type}”的锁最多，钥匙追上的是上一轮最多的锁。`, `The key fits last round’s leading lock, but now the commonest lock has ${type}.`),
+      tr("能打开这种锁的寄生虫留下更多后代，合适的钥匙多了起来。", "Parasites with a matching key leave more offspring, so their key spreads."),
+      tr("六只带这种锁的宿主少了五只，别的锁暂时占了便宜。", "Five of six hosts with that lock die, favouring the other locks for now."),
+      tr("绿框里的两把锁各传一半，拼成蓝框里那一把。", "Each green box supplies half of the new lock in the blue box."),
     ];
-    out.textContent = notes[phase];
+    out.textContent = !phase && round >= 2
+      ? tr("沿斜箭头看，上轮什么锁最多，下轮就是什么钥匙最多。", "Follow the diagonal from one round’s commonest lock to the next round’s commonest key.")
+      : notes[phase];
     next.disabled = progress < 1;
-    next.textContent = finished() ? tr("再看一次", "Replay") : tr("下一步", "Next step");
+    next.textContent = finished() ? tr("换成有性池塘", "Try the sexual pond") : tr("下一步", "Next step");
   }
 
   function draw() {
@@ -152,11 +154,21 @@ export function mount(el: HTMLElement) {
       ctx.globalAlpha = 1;
     });
     if (phase === 3) drawBirths();
-    if (clones || phase === 3) drawInheritance();
+    if (clones) drawInheritance();
     else drawHistory();
   }
 
   function drawBirths() {
+    const first = births[0];
+    for (const from of [first.left, first.right]) {
+      ctx.strokeStyle = C.ok; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(x(from) - 29, y(from) - 18, 58, 36, 9); ctx.stroke();
+    }
+    if (progress === 1) {
+      const cx = x(first.slot), cy = y(first.slot);
+      ctx.strokeStyle = C.membrane;
+      ctx.beginPath(); ctx.roundRect(cx - 29, cy - 18, 58, 36, 9); ctx.stroke();
+    }
     for (const [index, b] of births.entries()) {
       // Trace one newborn first. The rest settle into the empty places.
       const move = index ? easeInOut((progress - 0.61) / 0.39) : easeInOut(progress / 0.78);
@@ -174,37 +186,29 @@ export function mount(el: HTMLElement) {
   }
 
   function drawInheritance() {
-    if (clones) {
-      label(ctx, tr("克隆把整把锁传下去", "Cloning copies the whole lock"), 170, 312, centre);
-      lock(91, 358, 0, 1.18);
-      arrow(ctx, 130, 358, 195, 338); arrow(ctx, 130, 358, 195, 384);
-      lock(238, 338, 0, 1); lock(238, 384, 0, 1);
-      return;
-    }
-    const { left, right, kind } = births[0];
-    label(ctx, tr("两把锁，各传一半", "One half from each lock"), 170, 310, centre);
-    for (const side of [0, 1]) {
-      const px = side ? 250 : 90, source = hosts[side ? right : left];
-      half(px, 345, source, side, 1.16);
-      ctx.globalAlpha = 0.25; half(px, 345, source, 1 - side, 1.16); ctx.globalAlpha = 1;
-      arrow(ctx, side ? 260 : 80, 363, side ? 207 : 133, 385);
-    }
-    lock(170, 390, kind, 1.15);
+    label(ctx, tr("克隆把整把锁传下去", "Cloning copies the whole lock"), 170, 312, centre);
+    lock(91, 358, 0, 1.18);
+    arrow(ctx, 130, 358, 195, 338); arrow(ctx, 130, 358, 195, 384);
+    lock(238, 338, 0, 1); lock(238, 384, 0, 1);
   }
 
   function drawHistory() {
     label(ctx, tr("每轮开始时，哪种最多？", "Most common at the start of each round"), 170, 310, centre);
     label(ctx, tr("锁", "Lock"), 14, 344, { weight: 600, halo: false });
     label(ctx, tr("钥匙", "Key"), 14, 388, { weight: 600, halo: false });
-    // The last column is now. At the start of a round the parasite
-    // population still mostly carries the key for the previous round.
-    f.box(276, 324, 52, 79, C.water, 8);
-    ctx.strokeStyle = C.machine; ctx.lineWidth = PEN.hairline; ctx.stroke();
-    for (let i = 0; i < 5; i++) {
-      const px = 74 + 57 * i, r = round + i - 4;
+    if (!round) {
+      label(ctx, tr("每过一轮，记下一列", "One column per completed round"), 191, 364, { align: "center", color: C.inkSoft });
+    }
+    const first = Math.max(0, round - 5);
+    for (let r = first; r < round; r++) {
+      const px = 74 + 57 * (r - first);
+      if (r === round - 1) {
+        f.box(px - 26, 324, 52, 79, C.water, 8);
+        ctx.strokeStyle = C.machine; ctx.lineWidth = PEN.hairline; ctx.stroke();
+      }
       lock(px, 344, common(r), 0.74);
       key(px + 3, 389, common(r - 1), 0.72);
-      if (i < 4) arrow(ctx, px + 8, 356, px + 40, 376, C.inkSoft);
+      if (r < round - 1) arrow(ctx, px + 8, 356, px + 40, 376, C.inkSoft);
     }
   }
 

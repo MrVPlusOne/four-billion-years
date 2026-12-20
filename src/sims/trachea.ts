@@ -220,7 +220,16 @@ export function mount(el: HTMLElement): void {
     ctx.restore();
     label(ctx, tr("腿关节切面", "Leg joint"), jx, jy - R - 20, { align: "center", size: 14, weight: 600 });
     label(ctx, tr(`空气管占 ${pct}%`, `Tubes ${pct}%`), jx, jy + R + 21, { align: "center", size: 14, weight: 600 });
-    if (!narrow) label(ctx, tr("甲虫 · 俯视", "Beetle · top view"), X(0.45), h - 24, { align: "center" });
+    // The specimen stays magnified to fit. Show its changing length on
+    // one fixed ruler, separate from the enlarged view of the leg joint.
+    const ruler = narrow ? w * 0.265 : bw * 0.68;
+    const left = narrow ? 14 : bx, y = narrow ? h - 37 : h - 30;
+    ctx.fillStyle = C.line; ctx.fillRect(left, y, ruler, 4);
+    ctx.fillStyle = C.inkSoft; ctx.fillRect(left, y, ruler * lenCm / 40, 4);
+    for (let i = 0; i <= 4; i++) ctx.fillRect(left + ruler * i / 4, y - 3, 1, 10);
+    label(ctx, tr(`体长 ${fmt(lenCm)} 厘米`, `Length ${fmt(lenCm)} cm`), left, y - 15, { weight: 600, size: 12 });
+    label(ctx, "0", left, y + 17, { size: 11 });
+    label(ctx, tr("40 厘米", "40 cm"), left + ruler, y + 17, { align: "right", size: 11 });
     const maxLen = Math.round(LIMIT_CM * (o2 / 21) ** (1 / 0.75));
     const text = tr(`空气管占关节口的 ${pct}%`, `Air tubes take up ${pct}% of the opening`) +
       (full ? tr("，留给肌肉和神经的空间不够了。", ". Too little room for muscles and nerves.")

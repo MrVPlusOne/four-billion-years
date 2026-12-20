@@ -25,15 +25,14 @@ ${bet(
     { label: "A second body grows on the belly side", reply: "You called it. Stranger still is whose cells it was built from." },
   ],
   `<p>A second body grew on the belly side: a second spinal cord, a second row of muscle blocks, sometimes a second head. The two bodies were joined belly to belly, like conjoined twins.</p>
-<p>The colours are the key. Most of the second body was <em>dark</em>: built from the receiving embryo's own cells. The pale transplanted cells mostly became a thin rod down the middle of the body and a little tissue beside it. The piece hadn't built a body itself. <strong>It was telling the cells around it what to become.</strong></p>
-<p>Spemann called this little piece of the lip the "organizer". Graft a piece cut from the belly instead, and nothing special happens.</p>
-<p>How can a few cells give an order? One way is to silence a signal. On the belly, a signal called BMP nudges cells at the surface towards becoming skin. The organizer releases BMP blockers, proteins that catch the signal nearby. With less of that signal, the neighbouring cells can form nerve tissue instead.</p>
-${sim("organizer", "Follow the pale graft onto the dark embryo’s belly, then look closely at the cells nearby. Switch grafts at any step to compare them (schematic).")}`,
-)}
+<p>Spemann called this little piece of the lip the “organizer”. Keep an eye on its pale colour. Whose cells actually build that second body?</p>
+${sim("organizer", "Follow the pale graft onto the dark embryo’s belly, then look closely at the cells nearby. Switch grafts at any step to compare them (schematic).")}
+<p>Most of the second body is dark. <strong>The graft tells the cells around it what to become.</strong> Blocking a signal called BMP is one way it does that.</p>
 <p>BMP can't cross the cell membrane, but its receptors span it, just like the ones on the brown fat cells in episode 3. When BMP brings several receptors together outside, their inner ends meet and tag other proteins with phosphate. Those proteins carry the message into the nucleus, where they help switch particular genes on or off.</p>
 ${story(
   "A result she never saw celebrated",
   `<p>Mangold carried out 259 transplants. Only 73 embryos survived, 28 of them grew a second body axis, and the paper described six in detail. In 1924, the year the paper came out, she was heating food for her newborn baby in the kitchen when petrol spilled while she was refilling the stove and caught fire. She was badly burned and died the next morning, aged 25. Eleven years later Spemann won the Nobel Prize for the organizer. The Nobel Prize is not given to people who have died.</p>`,
+)}`,
 )}
 <p>The experiment shows the core of development: <strong>there is no master designer, only cells talking to each other.</strong> Every cell carries the same genome. It can't see the body as a whole; it can only sense a few kinds of molecule around it. Depending on those signals it turns some switch genes on and others off, and then sends out new signals of its own to its neighbours.</p>
 <p>This episode looks at a few of these local rules: how a cell knows where it is, how a pattern appears out of an even sheet, how a part of the body knows which part it is, and which cells should die on cue. You'll find that none of them work without the boiling soup of episode 2.</p>`,
@@ -44,9 +43,8 @@ ${story(
       title: "Where am I?",
       html: `
 <p>Start with the simplest version. A row of cells has to split into three: the front third turns blue, the middle white, the back third red, like a French flag. Every cell is identical and carries the same instructions. How does each one know which colour to become?</p>
-<p>The British biologist Lewis Wolpert gave a clean answer in 1969. Put a source at one end that keeps releasing a molecule. The molecule spreads towards the other end by diffusion and keeps getting broken down along the way, so the further from the source, the lower its level. Each cell only has to read the level around it: above one threshold, turn blue; between the two thresholds, white; below the lower one, red. The molecule is called a morphogen, and what it provides is called positional information.</p>
-${sim("flag", "Dots sample molecules spreading from the left. Each bar shows one cell’s average reading, and the two dashed thresholds set its colour in the strip below.")}
-<p>Watch the first few seconds: when the source has just opened, every cell is red; blue and white grow in from the left as the molecules spread. Once the levels settle, so does the flag.</p>
+<p>In 1969 the British biologist Lewis Wolpert proposed that cells could read their position from the local concentration of a molecule called a morphogen. Press Next step and watch the first few seconds.</p>
+${sim("flag", "The dots sample molecules released from the left. Each bar shows one cell’s average reading. The logarithmic scale spreads out the low readings so you can see the differences.")}
 <p>This isn't just a thought experiment. In 1988 Christiane Nüsslein-Volhard and Wolfgang Driever in Germany saw a gradient like this for the first time, in a fruit fly egg. While making the egg, the mother fly tucks the message of a gene called <i>bicoid</i> into its front end. After fertilization, the protein made there spreads backwards, forming a slope from high at the front to low at the back. Cells near the front, reading a high level, become head; those further back become thorax and abdomen.</p>
 ${bet(
   "dose",
@@ -56,7 +54,7 @@ ${bet(
     { label: "The boundary moves back and the head region gets longer", reply: "You called it." },
     { label: "Nothing: the embryo corrects for it", reply: "Embryos can correct some errors, but not this one…" },
   ],
-  `<p>The boundary moves back. In a normal egg it sits about a third of the way from the front; in an egg with four copies of <i>bicoid</i>, it moves to nearly halfway. Turn up "amount released at the source" in the figure above and you'll see the same thing.</p>
+  `<p>The boundary moves back. In a normal egg it sits about a third of the way from the front; in an egg with four copies of <i>bicoid</i>, it moves to nearly halfway. Turn up "Source output" in the figure above and you'll see the same thing.</p>
 <p>The cells don't know how long the head "should" be. They only check whether the level is above the threshold. Release more, and the threshold is crossed further from the source.</p>`,
 )}
 <p>And they read it precisely. In 2007 a group at Princeton measured that this boundary lands in the same place from one egg to the next to within about one per cent of the egg's length, roughly the width of one cell nucleus. Randomly wandering molecules, plus each cell averaging what it senses over a little time, are enough to draw a line that sharp.</p>
@@ -77,13 +75,12 @@ ${bet(
       title: "Patterns from nothing",
       html: `
 <p>Stretch the French flag and its far end is out of reach. Yet a zebra has stripes from neck to rump. Does each stripe need its own source? Who spaced out the sources?</p>
-<p>In 1952 the British mathematician Alan Turing showed how a pattern could emerge from an even sheet. In one version, two kinds of molecule spread by diffusion. One, the activator, boosts its own production and that of the other, the inhibitor. The inhibitor travels faster and slows production of the activator.</p>
-<p>A little extra activator turns up by chance. Right there, the boost wins and a peak builds up. Why doesn't the inhibitor made right there squash the peak? It thins out faster as it spreads, while the activator is still concentrated in that one spot. A little further off, the inhibitor arrives first and keeps another peak from forming. Beyond that, inhibition is weak enough for another peak to grow.</p>
-${sim("turing", "Darker areas have more activator. Tap or drag to add some, then compare what happens when inhibition spreads just as fast (1×) or twice as fast (2×).")}
-<p>Switch to “stripes”. How far apart are the dark bands? The further the inhibitor spreads before it breaks down, the wider the gap where no new peak can form. So the spacing depends on how fast both molecules spread and react. In an embryo it can be a fraction of a millimetre.</p>
+<p>In 1952 the British mathematician Alan Turing showed how a pattern could emerge from a seemingly even sheet. Here’s one way to do it with two diffusing molecules, an activator and the material it consumes.</p>
+${sim("turing", "Start with a row, then fill a sheet. Darker means more activator. Tap to add some. Let the supply spread as fast as the activator (1×), then choose stripes to restore twice the rate (2×).")}
+<p>How far apart are the dark bands? A local boost makes it harder for another peak to grow nearby. The reach of that inhibition depends on how fast both molecules spread and react. In an embryo the spacing can be a fraction of a millimetre.</p>
 <p>How can that cover a whole sheet? The flag had one source at one end. With a Turing pattern, every patch can start at once, each affecting only its neighbours. No molecule has to cross the sheet.</p>
 ${bridge(`<p>Stand in line with your hand on the next person's shoulder. The line can cross a field. Nobody needs an arm that long.</p>
-<p>Molecules don't measure distances. Here the inhibitor sets the reach.</p>`)}
+<p>Molecules don't measure distances. Here the arm spans the reach of that inhibition.</p>`)}
 ${bet(
   "angelfish",
   "A young marine angelfish has just three stripes. By the time its body is twice as long, what has happened to the stripes?",
@@ -93,13 +90,13 @@ ${bet(
     { label: "New stripes appear between them, keeping the spacing", reply: "You called it." },
   ],
   `<p>New stripes appeared between the old ones, keeping the spacing roughly constant. In 1995 Shigeru Kondo and Rihito Asai watched angelfish grow. Sometimes a stripe forked and the two branches slowly drew apart.</p>
-${sim("angelfish", "Schematic. Press Play and watch one gap. Above, the original drawing stretches. Below, a local boost and wider suppression keep shaping the stripes as the fish grows.")}
+${sim("angelfish", "Schematic. Press Play and watch one gap. The fish pauses at twice its starting length. Above, the original drawing stretches. Below, a local boost and wider suppression keep shaping the stripes as the fish grows.")}
 <p>Even on the bottom fish the stripes get pulled apart at first. But the skin is still drawing. Once the gap is wide enough, neither stripe can suppress a new one in the middle.</p>
 <p>The rule needn't rely on two diffusing molecules. In another species, the zebrafish, pigment cells signal by touching, sometimes reaching further with long, thin arms. That is probably how fish manage wider spacing: angelfish stripes sit about half a centimetre apart, far wider than molecules wandering through tissue could set on their own, but cells passing the message on can reach further. It is still short next to the fish: each stripe only has to reach the next.</p>`,
 )}
 <p>A Turing pattern may have spaced out your fingers too. As your hand grows, why doesn't a new finger appear between your index and middle fingers? <strong>The difference is when the drawing stops.</strong></p>
-<p>Fingers grow like the stripes on the top fish. When a mouse paw is a tiny paddle a millimetre or two across, interacting molecules make cells cluster in rows a fraction of a millimetre apart. Once the rows start turning to cartilage, the job of marking out digits is over. As bone replaces cartilage and the paw widens, the same digits move further apart.</p>
-<p>Change the spacing early enough and more digits fit. In 2012–14, teams in Spain found that a front-to-back gradient helps tune the pattern. In mice that already had extra digits, reducing the dose of some Hox genes packed a dozen or more thinner digits onto one paw.</p>
+<p>When a mouse paw is a tiny paddle a millimetre or two across, interacting molecules make cells cluster in rows a fraction of a millimetre apart. Once the rows start turning to cartilage, the job of marking out digits is over. As bone replaces cartilage and the paw widens, the same digits move further apart.</p>
+<p>Change the spacing early enough and more digits fit. In 2012–14, teams in Spain found that a front-to-back gradient helps tune the pattern. In mice that already had extra digits, reducing the dose of some developmental switch genes packed a dozen or more thinner digits onto one paw.</p>
 <p>And zebras? One proposal is that several species first mark out their stripes just 0.4 millimetres apart. Start later, on a bigger embryo, and more stripes would fit.</p>
 <p>Diffusion has the same short reach as in episode 2. That's what gives the brush its fine tip. To cover a whole body, paint in many places at once, or paint while the body is tiny and let the picture grow with it.</p>`,
     },
@@ -117,12 +114,14 @@ ${bet(
     { label: "A second pair of wings", reply: "You called it." },
   ],
   `<p>A second pair of complete wings grew there. In 1978 Lewis published a fly with four wings. With <i>Ubx</i> broken, the third segment "thinks" it is the segment in front, and grows the way that one does.</p>
-<p>In another fly, a gene called <i>Antennapedia</i> switches on in the head as well as the thorax. A pair of legs grows where the antennae should be.</p>
-${sim("hox", "The colours match the parts of the fly to the genes lined up along its chromosome. Try flipping a switch in the fly’s head or in the lower back of the mouse below (schematic).")}`,
+<p>Another fly has a gene called <i>Antennapedia</i> switched on in its head as well as its thorax. What happens to its antennae?</p>
+${sim("hox", "Find the halteres, then try changing a switch in the thorax or head.", { view: "fly" })}`,
 )}
 <p>These genes don't build legs or wings themselves. They are switch genes that tell a part of the body one thing: "you are segment number such-and-such". The rest is done by the whole set of tools that part already has. That's why a broken switch doesn't produce a jumbled mess, but a complete organ in the wrong place. This group of switches is called the Hox genes.</p>
 <p>So how does the third segment of a fly's thorax know to switch on <i>Ubx</i>? Think back to the gradient in the fly egg, high at the front and low at the back. Several such gradients overlap, and the mix at each spot sets off a chain of switches that determines which Hox genes come on there.</p>
-<p>Two stranger things turned up later. First, along the chromosome, the Hox genes are lined up in the same order as the body parts they control, from head to tail. Second, mice and humans have them too: the same set, in the same order (humans have 39, in four clusters). Switch off the whole <i>Hox10</i> group in a mouse and every vertebra in its lower back grows ribs, like the vertebrae of the chest. The last common ancestor of flies and humans lived more than five hundred million years ago, and it already had this set of switches.</p>
+<p>Two stranger things turned up. First, Hox genes line up along the chromosome in roughly the order of the body parts they control, from head to tail. Second, mice and humans have a similar set of switches (humans have 39 in four clusters). In a mouse one group, <i>Hox10</i>, helps specify the lower back. What if you switch off the whole group?</p>
+${sim("hox", "Compare the order of colours on the fly and its chromosome. Then find where the mouse’s ribs stop. On the mouse the colours simply distinguish regions.")}
+<p>The last common ancestor of flies and humans lived over five hundred million years ago and already had Hox switches.</p>
 ${bet(
   "pax6",
   "Mice have a switch gene called <i>Pax6</i>; when it's broken, they can't grow proper eyes. In 1995 Walter Gehring's lab in Switzerland put the mouse <i>Pax6</i> into fly cells destined to become a leg, and switched it on there. What grew on the leg?",
@@ -131,18 +130,18 @@ ${bet(
     { label: "A mouse eye", reply: "The switch did flip, but the tools for building the eye were the fly's own…" },
     { label: "A fly eye", reply: "You called it." },
   ],
-  `<p>A fly's compound eye grew on the leg, made of little facets, with light-sensing cells inside. The mouse switch only said "build an eye here", and what got built was the only kind the fly knows how to make. With the fly's own version of the gene, they grew eyes on wings and antennae too.</p>`,
-)}
+  `<p>A fly's compound eye grew on the leg, made of little facets, with light-sensing cells inside. The mouse switch only said "build an eye here", and what got built was the only kind the fly knows how to make. With the fly's own version of the gene, they grew eyes on wings and antennae too.</p>
 <p>How can the mouse switch still work after five hundred million years apart? The parts of the two <i>Pax6</i> proteins that grip DNA are still so alike that the mouse protein can recognise switches on fly DNA and set the fly's own eye genes to work.</p>
-<p>Remember the octopus in episode 1? Its eyes look like ours but are wired the other way round: they evolved independently. Yet squid <i>Pax6</i> also grows fly eyes when put into a fly, and squid and octopus eyes switch this gene on as they develop. Eyes themselves may have been invented several times, but the switch that says "build a light-sensing organ here" may be older than all of them.</p>
+<p>Remember the octopus in episode 1? Its eyes look like ours but are wired the other way round: they evolved independently. Yet squid <i>Pax6</i> also grows fly eyes when put into a fly, and squid and octopus eyes switch this gene on as they develop. Eyes themselves may have been invented several times, but the switch that says "build a light-sensing organ here" may be older than all of them.</p>`,
+)}
 <p>This changes how we see evolution. <strong>The endless variety of animal bodies mostly comes not from inventing new parts, but from changing where and when old switches turn on.</strong> A longer neck, an extra pair of legs, a wing turned into a balancing knob: often it's just a switch whose position has shifted a little. It's the other side of the "patches" of episode 1: with a good set of old tools to hand, changing how they're used is much easier than building a new set from scratch.</p>`,
     },
     {
       title: "Sculpted by death",
       html: `
-<p>About six weeks into your mother's pregnancy, your hand was a little paddle, with the beginnings of the finger bones buried inside it like five spokes, joined by a sheet of tissue. Over the next two weeks, the cells between the spokes killed themselves, one after another. That's how your fingers were carved out.</p>
-<p>This kind of suicide is called apoptosis. It's remarkably tidy: the cell shrinks, cuts itself into little packets, and is swallowed by its neighbours, with no inflammation and no scar. Remember BMP, the signal that nudged cells towards skin in the newt? Here it helps tell the cells between your fingers when to die. The proteins that carry BMP's message into the nucleus work with other proteins they find there. With different partners in the two tissues, the same message can switch on different genes. In 1996, researchers blocked this signal in the feet of chick embryos, and the chicks grew webbed feet like a duck's. And the duck itself? In its webbing, another gene stays switched on, making a molecule called Gremlin that blocks much of the BMP signal, so the web survives. Switch to "duck" below and see.</p>
+<p>At about six weeks your hand was a little paddle, with the beginnings of the finger bones buried in it like five spokes. How did the fingers separate over the next two weeks? Watch what BMP, the signal we met in the newt, does here. It can help trigger a tidy form of cell death called apoptosis.</p>
 ${sim("digits", "The same five-finger diagram compares what happens to web cells in humans and chicks with what happens in ducks. It doesn’t show the number of toes on a bird.")}
+<p>Why does BMP help make skin in one place and kill cells in another? The proteins carrying its message into the nucleus work with different partners there, so they can switch on different genes. In 1996 researchers blocked this signal in chick embryos. The chicks grew webbed feet like a duck’s.</p>
 ${bet(
   "worm",
   `A nematode worm about a millimetre long builds its body by exactly the same sequence of divisions every time. It makes 1,090 body cells in all. How many of them are made only to die?`,
@@ -173,9 +172,9 @@ ${bet(
     { label: "About 1,000", reply: "Doubling is much faster than intuition says. In fact…" },
     { label: "About a million", reply: "Doubling is much faster than intuition says. In fact…" },
   ],
-  `<p>About 45 rounds are enough: 2 to the power 45 is about 35 trillion. A real body, of course, loses and replaces cells as it divides, and most of the doubling happens before you're born. Doubling is the same arithmetic that, in episode 1, let bacteria outweigh the Earth in two days.</p>`,
+  `<p>About 45 rounds are enough: 2 to the power 45 is about 35 trillion. A real body, of course, loses and replaces cells as it divides, and most of the doubling happens before you're born. Doubling is the same arithmetic that, in episode 1, let bacteria outweigh the Earth in two days.</p>
+<p>But those forty-five doublings bring a problem that episode 2 warned about. When the layout was drawn, you were a fraction of a millimetre across, and diffusion could deliver anything. Now you're well over a metre tall. In tissues that use a lot of oxygen, oxygen only gets the last fraction of a millimetre, so nearly every cell there has to live right next to a capillary, or it will starve from the inside out, like the lump of cells with no blood vessels in episode 2.</p>`,
 )}
-<p>But those forty-five doublings bring a problem that episode 2 warned about. When the layout was drawn, you were a fraction of a millimetre across, and diffusion could deliver anything. Now you're well over a metre tall. In tissues that use a lot of oxygen, oxygen only gets the last fraction of a millimetre, so nearly every cell there has to live right next to a capillary, or it will starve from the inside out, like the lump of cells with no blood vessels in episode 2.</p>
 <p>How does a body this big keep every one of its cells breathing? Next episode: <strong>Mice and Elephants</strong>.</p>`,
   },
 

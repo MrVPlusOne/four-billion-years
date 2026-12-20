@@ -5,9 +5,10 @@
 // Vessel thickness follows Murray's law: a parent's radius cubed equals the
 // sum of its children's.
 
-import { C, NARROW, animate, button, label, legend, mix, playButton, readout, row, stage } from "./lib";
+import { example } from "./worked-example";
+import { C, NARROW, animate, arrow, circle, easeInOut as ease, button, label, legend, mix, playButton, readout, row, stage } from "./lib";
 import { tr } from "../i18n";
-import { bloom, grain } from "./illustration";
+import { bloom, grain, plate } from "./illustration";
 import { cellStamp } from "./cell-stamp";
 
 interface Node {
@@ -25,6 +26,84 @@ interface Cell {
 }
 
 export function mount(el: HTMLElement): void {
+  const low = cellStamp(C.dead), pink = cellStamp(mix(C.proton, C.paper, 0.56));
+  const bed = plate(340, 253, ctx => {
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, 340, 253);
+    bloom(ctx, 145, 109, 124, 93, C.proton, 0.09, 12);
+    const tissue = new Path2D();
+    tissue.rect(0, 0, 340, 253);
+    grain(ctx, tissue, 0.16);
+  });
+  example(el, 253, [
+    tr("中间的灰色细胞离两边的血管都太远，氧气不够用。",
+      "The grey cell is too far from either vessel to get enough oxygen."),
+    tr("缺氧的细胞放出一种叫 VEGF 的信号分子，离它越近，信号越浓。",
+      "The cell releases a signal called VEGF that’s strongest close to the cell."),
+    tr("朝着细胞的这一侧，血管壁上的受体接住的 VEGF 多，新芽就从这里冒出来。",
+      "A sprout starts on the side where receptors on the vessel wall catch more VEGF."),
+    tr("新芽朝信号浓的地方长，末端还没接通，血穿不过去。",
+      "The sprout grows towards the stronger signal, but blood can’t flow through a dead end."),
+    tr("新芽和另一条血管接通了，血有了入口和出口。",
+      "Joining another vessel gives blood a route in and a route out."),
+    tr("血流过来，氧气扩散到细胞，细胞就不再喊了。",
+      "When enough oxygen diffuses from the flowing blood to the cell, it stops calling."),
+  ], (ctx, t) => {
+    ctx.drawImage(bed, 0, 0, 340, 253);
+    const call = ease(t) * (1 - ease((t - 4.5) * 2)), sense = ease(t - 1);
+    const flow = ease(t - 4), supplied = ease((t - 4.55) / 0.45);
+    const centre = { align: "center", weight: 600 } as const;
+    const wall = mix(C.proton, C.ink, 0.52), signal = C.membrane;
+    ctx.lineCap = "round";
+    const edge = 48 + sense * 27 + ease(t - 2) * 105 + ease(t - 3) * 112;
+    const path = (x: number) => 148 + 28 * Math.cos((x - 48) / 244 * Math.PI * 2);
+    const branch = new Path2D();
+    branch.moveTo(48, path(48));
+    for (let x = 48; x <= edge; x += 2) branch.lineTo(x, path(x));
+    for (const outside of [true, false]) {
+      ctx.strokeStyle = outside ? wall : mix(C.proton, C.paper, 0.68);
+      ctx.lineWidth = outside ? 24 : 20;
+      ctx.beginPath(); ctx.moveTo(48, 38); ctx.lineTo(48, 217); ctx.moveTo(292, 38); ctx.lineTo(292, 217); ctx.stroke();
+      if (t > 1) { ctx.lineWidth = outside ? 15 : 11; ctx.stroke(branch); }
+    }
+    label(ctx, tr("血流入", "Inflow"), 48, 14, centre);
+    label(ctx, tr("血流出", "Outflow"), 292, 238, centre);
+    arrow(ctx, 48, 55, 48, 94, wall, 2);
+    arrow(ctx, 292, 181, 292, 210, wall, 2);
+    ctx.globalAlpha = call;
+    ctx.fillStyle = signal;
+    for (let i = 0; i < 44; i++) {
+      const a = i * 2.4, r = (26 + 94 * (i / 44) ** 2) * ease(t * 1.2);
+      circle(ctx, 168 + r * Math.cos(a), 82 + 0.56 * r * Math.sin(a), 2.1); ctx.fill();
+    }
+    if (t > 1) for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
+      const x = 48 + side * 15, y = 111 + i * 15;
+      ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(x, y, 5, side > 0 ? 1.57 : -1.57, side > 0 ? 4.71 : 1.57); ctx.stroke();
+      if (side === 1 || i === 0) { circle(ctx, x, y, 3 * sense); ctx.fill(); }
+    }
+    label(ctx, tr("信号 · VEGF", "VEGF signal"), 167, 22, { ...centre, color: signal });
+    ctx.globalAlpha = 1;
+    ctx.drawImage(low, 149, 63, 38, 38);
+    ctx.globalAlpha = supplied; ctx.drawImage(pink, 149, 63, 38, 38); ctx.globalAlpha = 1;
+    if (t > 4) {
+      for (let i = 0; i < 9; i++) {
+        const x = 48 + 244 * flow - i * 26;
+        if (x < 48) break;
+        ctx.fillStyle = wall; circle(ctx, x, path(x), 3.7); ctx.fill();
+      }
+      if (flow > 0.53) arrow(ctx, 168, 113, 168, 101, C.ok);
+      if (flow === 1) {
+        label(ctx, tr("氧气", "O₂"), 192, 107, centre);
+        arrow(ctx, 214, 129, 236, 144, wall, 2);
+      }
+    }
+    const status = t <= 1 ? tr("缺氧", "Low oxygen") : t < 4 ? tr("新芽", "Sprout")
+      : t < 5 ? tr("接通", "Connected") : tr("氧气够了", "Enough oxygen");
+    label(ctx, status, 170, 211, { ...centre, size: 15 });
+  }, { label: tr("看整张网", "Grow a network"), mount: field });
+}
+
+function field(el: HTMLElement) {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.64, 467, () => reset(), 1.08);
@@ -55,7 +134,7 @@ export function mount(el: HTMLElement): void {
   let served = 0;
   const key = [
     { color: C.dead, label: tr("缺氧", "Low O₂") },
-    { color: supplied, stamp: filled, label: tr("氧气够了", "Supplied") },
+    { color: supplied, stamp: filled, label: tr("够得着", "In reach") },
     { color: blood, label: tr("血管", "Vessel"), shape: "line" as const },
   ];
 
@@ -197,14 +276,14 @@ export function mount(el: HTMLElement): void {
     }
     const pct = Math.floor((served / cells.length) * 100);
     const vol = 100 * area / ((w - 24) * (h - 73));
-    label(ctx, tr("氧气覆盖", "Within reach"), 12, h - 17, { weight: 600 });
+    label(ctx, tr("扩散范围内", "Within reach"), 12, h - 17, { weight: 600 });
     label(ctx, `${pct}%`, w - 12, h - 17, { align: "right", size: 15, weight: 600 });
     ctx.fillStyle = C.line;
     ctx.fillRect(104, h - 20, w - 169, 6);
     ctx.fillStyle = C.proton;
     ctx.fillRect(104, h - 20, (w - 169) * served / cells.length, 6);
-    const text = tr(`${pct}% 的细胞得到了氧气，血管约占 ${vol.toFixed(1)}% 的面积。`,
-      `${pct}% of cells supplied · vessels cover about ${vol.toFixed(1)}% of the area.`) +
+    const text = tr(`只画分枝，省略回流。细线指向缺氧的细胞，${pct}% 的细胞已在扩散范围内，血管约占 ${vol.toFixed(1)}% 的面积。`,
+      `Return paths omitted. Fine lines point to cells low on oxygen. ${pct}% within reach · vessels cover about ${vol.toFixed(1)}% of the area.`) +
       (done ? tr(" 生长停止了。", " Growth has stopped.") : "");
     if (text !== last) out.textContent = last = text;
   }
@@ -222,4 +301,5 @@ export function mount(el: HTMLElement): void {
     if (done) play.set(false);
     draw();
   });
+  return host;
 }

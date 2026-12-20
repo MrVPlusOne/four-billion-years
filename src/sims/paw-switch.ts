@@ -21,7 +21,7 @@ export function mount(el: HTMLElement) {
     bent = !bent;
     update();
   });
-  const choices = segmented(ctrls, "", [
+  const choices = segmented(row(host), "", [
     { value: false, label: tr("原来的开关", "Usual switch") },
     { value: true, label: tr("改一个字母", "Change one letter") },
   ], altered, value => {
@@ -33,7 +33,7 @@ export function mount(el: HTMLElement) {
   let description = "";
 
   function update() {
-    bend.textContent = bent ? tr("拉直 DNA", "Straighten DNA") : tr("弯起 DNA", "Bend DNA");
+    bend.textContent = bent ? tr("拉直看看", "Try straightening") : tr("弯起 DNA", "Bend DNA");
     choices.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(Boolean(i) === altered)));
     if (still) { loop = Number(bent); change = Number(altered); }
     f.redraw();
@@ -67,7 +67,7 @@ export function mount(el: HTMLElement) {
     // without Shh. Show a toe outcome only once the proteins meet.
     const contact = bent && loop === 1;
     const message = !contact
-      ? tr("开关够不着基因入口，Shh 就打不开。", "The switch can’t reach the gene’s entrance, so Shh stays off.")
+      ? tr("拉直只是为了看距离。开关够不着入口，Shh 就打不开。弯回来再看趾头。", "Straightening shows the distance. The switch can’t reach the entrance, so Shh stays off. Bend it back to see the toes.")
       : altered
         ? tr("拇指侧也打开了 Shh，这只前爪多长了一趾。", "Shh turns on at the thumb side too. This paw grows an extra toe.")
         : tr("Shh 只在小指侧打开。", "Shh is on only at the little finger side.");
