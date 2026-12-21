@@ -137,8 +137,8 @@ ${bet(
 <p>It's a slightly alarming result: your thoughts and movements travel through your body at the speed of traffic. But that is more than a billion times faster than diffusion, and it covers a metre in a few tens of milliseconds.</p>`,
 )}
 <p>A nerve doesn’t carry a single current all the way along its length like a wire. A nerve is really a bundle of long, thin fibres, each one an outgrowth of a single nerve cell, and each fibre is more like a row of charged batteries. As in episode 3, pumps in the membrane work without a break, only this time they move sodium and potassium instead of protons: sodium ions are pumped out, potassium ions in. Both carry positive charge. But in a resting nerve the open channels let potassium through much more readily than sodium, so some of the potassium crowded inside leaks out, taking positive charge with it. That sets up a difference across the membrane, the inside sitting about 70 millivolts below the outside.</p>
-<p>When a signal comes, the membrane opens its doors one small patch after another. The top half is a short stretch of membrane seen side on: outside above, the inside of the fibre below, and in each patch one sodium ${CHANNEL("channel")} and one potassium channel. The bottom half shows the voltage inside the fibre at every point, lined up with the patches above.</p>
-${sim("impulse", "Deeper orange means higher voltage. The −70 and −55 mV in the sketch are approximate. Once you’ve seen the answer below, you can try stimulating any patch.")}
+<p>Give a patch of membrane a little push. If its voltage rises past a threshold, sodium ${CHANNEL()} open. Positively charged sodium ions rush in and the voltage shoots up. We say the patch has fired.</p>
+<p>The incoming charge nudges nearby charges along, setting up a local current. That raises the voltage in a neighbouring patch. Once it reaches threshold, its own sodium channels open.</p>
 <p><strong>One patch after another opens its doors, so no single ion has to travel the length of the fibre.</strong></p>
 ${bet(
   "midfibre",
@@ -149,9 +149,9 @@ ${bet(
     { label: "Both ways, then bouncing back from the ends", reply: "A wave on a rope really can bounce back. For this wave to turn back, the patches that just fired would have to fire again straight away." },
   ],
   `<p>Two waves set off in opposite directions. Each stops when it reaches the end.</p>
-<p>In a torch, the battery puts a voltage across the two ends of the bulb. Now picture that flat orange line. At rest, the voltage is the same all along the fibre. The 70 mV drop is across the membrane at each spot.</p>
-<p>Raise the voltage at patch 4 and it’s downhill both ways. Watch the current push both neighbours over the threshold.</p>
-${sim("impulse", "This model uses squid nerve channels. A black dot marks the moment each patch crosses 0 mV. Then press “Try both ends” to see what happens when the waves meet.", { start: "middle" })}
+<p>In a torch, a battery puts a voltage across the two ends of the bulb. In a resting fibre the voltage difference is across the membrane at each patch. The voltage is the same all along the fibre.</p>
+<p>The sodium and potassium channels at the top line up with the seven points on the curve. Give patch 4, right in the middle, a pulse and watch which patches fire next.</p>
+${sim("impulse", "In this model of a squid nerve, the resting voltage is −65 mV. Read the bottom chart downwards. Deeper orange means higher voltage, and a black dot marks each rise past 0 mV.")}
 <p>So why does the signal usually travel one way? In many neurons it starts near one end of the fibre, close to the cell body. Ahead of the wave, the doors are ready to open. Just behind it, the sodium channels have snapped shut and locked. That patch is in its ${REFRACTORY()}. At first it can’t fire again at all. That’s why two waves stop when they meet. Neither can cross the stretch the other has just travelled.</p>
 ${bridge(
   `<p>Light a gunpowder fuse in the middle and two flames race towards opposite ends. Neither turns back. The stretch behind it has already burned.</p>

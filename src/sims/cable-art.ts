@@ -14,8 +14,8 @@ export function tint(v: number) {
   return heat[index(v)];
 }
 
-/** Each column tracks one position. A sketch uses step numbers instead of model time. */
-export function history(trial: { voltage: Float32Array; end: number; sites: { crossings: number[] }[] }, steps?: number) {
+/** Each column tracks the voltage at one position over time. */
+export function history(trial: Trial) {
   const tile = document.createElement("canvas");
   tile.width = WIDTH;
   tile.height = trial.end + 1;
@@ -47,9 +47,9 @@ export function history(trial: { voltage: Float32Array; end: number; sites: { cr
         ctx.stroke();
       }
     }
-    const duration = steps ? steps - 1 : trial.end * DT;
+    const duration = trial.end * DT;
     for (const value of [0, Math.round(duration / 2), duration]) {
-      const text = steps ? String(value + 1) : String(+value.toFixed(1));
+      const text = String(+value.toFixed(1));
       label(ctx, text, x - 6, y + h * value / duration, { size: 11, align: "right", halo: false });
     }
     if (tick < trial.end) {
@@ -133,7 +133,9 @@ export function instrument(el: HTMLElement, height: number, redraw: () => void) 
   out.setAttribute("aria-live", "polite");
   const panel = row(host, "");
   panel.style.position = "relative";
-  const s = stage(panel, height / 520, height, redraw, height / 345);
+  // The membrane and labels occupy fixed rows. Keep room for the plots even
+  // at the smallest stage width, inside a phone-sized bet.
+  const s = stage(panel, height / 240, height, redraw);
   const ctl = row(host);
   ctl.style.gap = "6px";
   function targets(count: number, press: (i: number) => void) {
