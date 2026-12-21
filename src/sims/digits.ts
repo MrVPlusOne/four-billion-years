@@ -3,11 +3,12 @@
 // break into little packets and are cleared away, from the rim inwards. In a
 // duck, a blocker (Gremlin) keeps most of the web cells alive.
 
-import { C, circle, stepText, label, legend, mix, readout, stage } from "./lib";
+import { C, circle, guide, stepText, label, legend, mix, readout, row, stage } from "./lib";
 import { sequence } from "./development-sequence";
 import { tr } from "../i18n";
 import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { cellStamp } from "./cell-stamp";
+import { seeded } from "./random";
 
 const CORE = mix(C.ink, C.proton, 0.65);
 const WEB = mix(C.paper, C.proton, 0.29);
@@ -30,17 +31,20 @@ export function mount(el: HTMLElement): void {
   let duck = false;
   let T = 0;
   const s = stage(host, 0.66, 465, () => draw(T, duck), 1.05);
-
+  const tally = row(host, "readout experiment-result");
+  tally.hidden = true;
 
   // Cells in unit coordinates: the palm centre is at (0, 0), the plate rim at radius 1, fingers point up.
   const rays = [-0.95, -0.47, 0, 0.47, 0.95].map((a) => ({ a: a * 0.95, dx: Math.sin(a * 0.95), dy: -Math.cos(a * 0.95) }));
+  // Compare the same web and the same magnified cell on every replay.
+  const random = seeded(1996);
   const cells: Cell[] = [];
   const step = 0.052;
   for (let y = -1.05; y <= 0.45; y += step * 0.87) {
     const row = Math.round(y / (step * 0.87));
     for (let x = -1.1; x <= 1.1; x += step) {
-      const cx = x + (row % 2 ? step / 2 : 0) + (Math.random() - 0.5) * step * 0.25;
-      const cy = y + (Math.random() - 0.5) * step * 0.25;
+      const cx = x + (row % 2 ? step / 2 : 0) + (random() - 0.5) * step * 0.25;
+      const cy = y + (random() - 0.5) * step * 0.25;
       const r = Math.hypot(cx, cy);
       const ang = Math.atan2(cx, -cy);
       const inPalm = (r < 0.5 && cy < 0.2) || (Math.abs(cx) < 0.3 && cy < 0.45);
@@ -54,9 +58,9 @@ export function mount(el: HTMLElement): void {
       }
       const kind = inPalm && (r < 0.42 || cy > 0) ? 3 : near < 0.05 ? 2 : near < 0.11 ? 1 : 0;
       // Death sweeps in from the rim of the plate towards the palm.
-      const dies = kind === 0 ? 0.1 + 0.68 * Math.max(0, (1 - r) / 0.62) + Math.random() * 0.08 : Infinity;
+      const dies = kind === 0 ? 0.1 + 0.68 * Math.max(0, (1 - r) / 0.62) + random() * 0.08 : Infinity;
       const duckDies = kind === 0 && r > 0.93 ? dies : Infinity;
-      cells.push({ x: cx, y: cy, kind, dies, duckDies, jitter: Math.random() * Math.PI * 2 });
+      cells.push({ x: cx, y: cy, kind, dies, duckDies, jitter: random() * Math.PI * 2 });
     }
   }
 
@@ -84,8 +88,8 @@ export function mount(el: HTMLElement): void {
   const focus = cells.filter((c) => c.kind === 0).reduce((a, b) =>
     Math.hypot(a.x - 0.5, a.y + 0.54) < Math.hypot(b.x - 0.5, b.y + 0.54) ? a : b);
   // Pause while this particular cell is shrinking, then while its fragments
-  // are still visible. Each new sheet has slightly different cell positions.
-  sequence(host, [tr("人和鸡", "Human or chick"), tr("鸭子", "Duck")], [focus.dies + 0.025, focus.dies + 0.085, 1], draw);
+  // are still visible.
+  const seek = sequence(host, [tr("人和鸡", "Human or chick"), tr("鸭子", "Duck")], [focus.dies + 0.025, focus.dies + 0.085, 1], draw);
   const out = readout(host);
   function draw(time: number, control: boolean) {
     T = time;
@@ -182,14 +186,20 @@ export function mount(el: HTMLElement): void {
       : stage === 2 ? tr("细胞碎成小包，逐渐被清除", "Fragments are cleared away")
       : tr("手指分开了", "The fingers separate");
     label(ctx, phase, w / 2, h - 19, { size: 14, weight: 600, align: "center", halo: false });
+    const result = duck && stage ? tr(`指间还剩 ${web - dead} 个细胞`, `${web - dead} web cells left`)
+      : stage === 3 ? tr(`凋亡中 ${dying} 个 · 已清除 ${dead} / ${web} 个`, `${dying} dying · ${dead} of ${web} web cells cleared`) : "";
+    if (tally.textContent !== result) {
+      tally.textContent = result;
+      tally.hidden = !result;
+    }
     const status = !stage ? tr("指骨之间的细胞还连成一片，先看边缘。", "Start at the rim of the sheet of cells between the future bones.")
-      : duck ? tr(`鸭子的蹼里有一种蛋白质叫 Gremlin，挡住了大部分 BMP 信号，蹼上还剩 ${web - dead} 个细胞。`,
-        `A duck protein called Gremlin blocks much of the BMP signal, leaving ${web - dead} web cells.`)
+      : duck ? tr("鸭子的蹼里有一种蛋白质叫 Gremlin，挡住了大部分 BMP 信号。", "A duck protein called Gremlin blocks much of the BMP signal.")
       : stage === 1 ? tr("看放大镜里那一个，指缝里的细胞收到 BMP 信号，开始凋亡。", "Watch the cell in the lens as BMP helps trigger cell death between the digits.")
       : stage === 2 ? tr("细胞缩小，碎成小包，邻居把它们吞掉。", "Cells shrink and break into packets that neighbours engulf.")
-      : tr(`指间细胞共 ${web} 个，正在死去 ${dying} 个，已清除 ${dead} 个。换成鸭子比一比。`, `${dying} web cells dying · ${dead} of ${web} cleared. Compare with the duck.`);
+      : tr("换成鸭子比一比。", "Compare with the duck.");
     const text = `${stepText(stage + 1, 4)} · ${phase} · ${status}`;
     if (text !== last) out.textContent = last = text;
   }
   draw(0, false);
+  guide(el, (duck, tick) => seek(tick, duck === 1));
 }

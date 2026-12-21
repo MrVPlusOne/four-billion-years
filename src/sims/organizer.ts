@@ -1,6 +1,6 @@
 // Spemann and Mangold's graft. The notochord is the pale thread to follow
 // from the donor into the second axis, surrounded by the host's dark tissue.
-import { C, FONT, arrow, circle, stepText, label, stepDots, easeInOut, mix, readout, stage } from "./lib";
+import { C, FONT, arrow, circle, stepText, label, stepDots, easeInOut, guide, mix, readout, stage } from "./lib";
 import { cellSequence } from "./cell-sequence";
 import { tr } from "../i18n";
 import { bloom, grain, line as inkLine, plate } from "./illustration";
@@ -17,7 +17,7 @@ export function mount(el: HTMLElement): void {
   let time = 0;
   let control = false;
   const s = stage(host, 0.61, 402, () => draw(time, control), 1.04);
-  cellSequence(host, [tr("移植背唇", "Lip graft"), tr("移植腹侧", "Belly graft")], 6, draw);
+  const sequence = cellSequence(host, [tr("移植背唇", "Lip graft"), tr("移植腹侧", "Belly graft")], 6, draw);
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
   let last = "";
@@ -340,11 +340,12 @@ export function mount(el: HTMLElement): void {
     ctx.restore();
   }
   draw(0, false);
+  guide(el, (belly, tick) => sequence.seek(tick / 100, belly === 1));
 }
 
 // Keep the blastomeres under a translucent wash. Both embryos carry the
 // same pattern, so only the tissue colour distinguishes donor and host.
-function egg(pale: boolean) {
+export function egg(pale: boolean) {
   const tissue = pale ? PALE : HOST;
   const edge = pale ? LIP : EDGE;
   const tile = cellStamp(tissue);

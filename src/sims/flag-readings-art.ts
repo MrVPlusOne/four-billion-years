@@ -24,7 +24,7 @@ function ground({ ctx: c, w, h }: Stage, dose: number, since = -1) {
   c.fillStyle = C.paper;
   c.fillRect(0, 0, w, h);
   c.lineCap = c.lineJoin = "round";
-  label(c, tr("第 9 格 · 分子数", "Cell 9 · Molecules"), 12, 17, { size: 14, weight: 600, halo: false });
+  label(c, tr("第 9 格 · 分子数", w < 305 && since >= 0 ? "Cell 9" : "Cell 9 · Molecules"), 12, 17, { size: 14, weight: 600, halo: false });
   const age = since < 0 ? "" : tr(` · 已过 ${since} 步`, ` · ${since} steps`);
   label(c, tr(`源 ×${dose}`, `Source ×${dose}`) + age, w - 12, 17, right);
 }

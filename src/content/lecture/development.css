@@ -1,0 +1,40 @@
+.classroom[data-episode="9"]:not(.exploring) .sim .controls {
+  gap: 4px 7px;
+  margin: 2px auto 4px;
+}
+.classroom[data-episode="9"]:not(.exploring) .sim .controls button {
+  min-height: 28px !important;
+  padding: 4px 7px !important;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.classroom[data-episode="9"]:not(.exploring) .sim .controls .slider input { max-height: 24px; }
+.classroom[data-episode="9"]:not(.exploring) .sim .experiment-result {
+  display: block;
+  margin: 1px 0;
+  font-size: 13px;
+}
+.classroom[data-episode="9"]:not(.exploring) .sim .experiment-result[hidden],
+.classroom[data-episode="9"]:not(.exploring):not([data-clip="catchup"]) [data-sim="flag"] [data-action="running"],
+.classroom[data-episode="9"]:not(.exploring) [data-sim="flag"] [data-action="advance"]:not(.btn-primary) {
+  display: none;
+}
+.classroom[data-episode="9"]:not(.exploring) [data-gesture="source"] [data-action="source"],
+.classroom[data-episode="9"]:not(.exploring) [data-gesture="running"] [data-action="running"],
+.classroom[data-episode="9"]:not(.exploring) [data-gesture="double"] [data-action="double"],
+.classroom[data-episode="9"]:not(.exploring) [data-gesture="sheet"] [data-action="sheet"],
+.classroom[data-episode="9"]:not(.exploring) [data-gesture="flat"] [data-action="flat"],
+.classroom[data-episode="9"]:not(.exploring) [data-gesture="tiles"] [data-action="tiles"],
+.classroom[data-episode="9"]:not(.exploring) [data-gesture="reseed"] [data-action="reseed"],
+.classroom[data-episode="9"]:not(.exploring) [data-gesture="reaction"] [data-action="reaction"],
+.classroom[data-episode="9"]:not(.exploring) [data-gesture="diffusion"] .choice-field .on,
+.classroom[data-episode="9"]:not(.exploring) [data-gesture="pattern"] .controls > .segmented .on,
+.classroom[data-episode="9"]:not(.exploring) [data-gesture="freeze"] [data-action="freeze"] {
+  box-shadow: 0 0 0 2px var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.classroom[data-episode="9"]:not(.exploring) [data-gesture="history"] [data-action="history"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}

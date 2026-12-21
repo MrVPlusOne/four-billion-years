@@ -1,7 +1,7 @@
 // The fish, the two unrolled strips and the time plot all sample the same
 // field. Moving the freeze point only changes which past frame is copied.
 import { stepPlayer } from "./step-player";
-import { C, arrow, button, label, markRestart, mix, readout, reducedMotion, row, stage, stepText } from "./lib";
+import { C, arrow, button, guide, label, markRestart, mix, readout, reducedMotion, row, stage, stagePoint, stepText } from "./lib";
 import { tr } from "../i18n";
 import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "./illustration";
 import { duration, H, lengthAt, margin, midline, Skin, threshold, W } from "./angelfish-model";
@@ -12,7 +12,12 @@ const tint = (u: number) => Math.max(0, Math.min(1, 0.5 + (u - threshold) / 0.15
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.88, 565, resize, 1.43);
+  // The phone article normally moves the step above a direct canvas.
+  // Keep it there when the canvas is inside the draggable plate as well.
+  const out = readout(host);
+  out.setAttribute("aria-live", "polite");
+  const figure = row(host, "experiment-plate");
+  const s = stage(figure, 0.88, 565, resize, 1.43);
   const { canvas, ctx } = s;
   // Only the history strip takes vertical drags. The fish above it can
   // still be scrolled past with the same thumb.
@@ -62,12 +67,13 @@ export function mount(el: HTMLElement): void {
     }
   }, "btn-primary");
   const freeze = button(ctl, "", () => freezeAt(step === 3 ? partial : skin.frame));
+  next.dataset.action = "advance";
+  freeze.dataset.action = "freeze";
+  scrub.dataset.action = "history";
   for (const b of ctl.querySelectorAll("button")) {
     b.style.minHeight = "40px";
     b.style.paddingInline = "9px";
   }
-  const out = readout(host);
-  out.setAttribute("aria-live", "polite");
   canvas.tabIndex = 0;
   canvas.setAttribute("aria-label", tr("对比鱼身上的花纹和停笔的副本，下方逐行记录鱼身中部的花纹。用上下键选停笔时刻。",
     "Fish, live skin and a frozen copy. Each row below records the middle of the fish. Use up and down to choose when to freeze."));
@@ -215,7 +221,7 @@ export function mount(el: HTMLElement): void {
       ctx.lineWidth = 2;
       ctx.stroke();
     }
-    const at = start + (end - start) * frozen / duration;
+    const at = Math.round(start + (end - start) * frozen / duration);
     ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(34, at); ctx.lineTo(w - 20, at);
     ctx.strokeStyle = C.energy; ctx.lineWidth = 2; ctx.stroke();
@@ -225,7 +231,7 @@ export function mount(el: HTMLElement): void {
   }
 
   function seek(e: PointerEvent) {
-    const y = e.clientY - canvas.getBoundingClientRect().top;
+    const [, y] = stagePoint(s, e);
     freezeAt(duration * (y - top()) / (s.h - 13 - top()));
   }
   scrub.addEventListener("pointerdown", e => {
@@ -244,6 +250,17 @@ export function mount(el: HTMLElement): void {
 
   reset();
   resize();
+  // One growth history. After the fish reaches full length only the
+  // copy's freeze time moves, so scrubbing never changes the live skin.
+  guide(el, (half, tick, previous) => {
+    if (previous < 0) {
+      play.set(false);
+      continuous = false;
+      reset();
+    }
+    while (skin.frame < Math.min(tick, duration)) advance();
+    freezeAt(half ? partial : Math.max(0, tick - duration));
+  });
   play.animate(host, dt => {
     if (!play.isPlaying()) return;
     if (reading) { reading = !play.read(dt); return; }

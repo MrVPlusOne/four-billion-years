@@ -6,7 +6,7 @@
 // shows that a gradient only reaches a fixed distance.
 
 import { stepPlayer } from "./step-player";
-import { C, NARROW, betAnswered, button, circle, label, markRestart, mix, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { C, NARROW, betAnswered, button, circle, guide, label, markRestart, mix, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { mountReadings } from "./flag-memory";
 import { tr } from "../i18n";
@@ -45,7 +45,7 @@ export function mount(el: HTMLElement): void {
     line(c, "M3 34Q2 46 8 47M5 39Q5 43 8 44", ink, 0.8);
     dot(c, 8.5, 30, 4.5, ink);
   }));
-  if (el.dataset.view === "readings") {
+  if (el.dataset.mode === "readings") {
     const open = () => mountReadings(el, cellsInSection);
     if (betAnswered("dose", open)()) open();
     return;
@@ -53,6 +53,8 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.5, 380, () => draw(), 0.94);
+  const shares = row(host, "readout experiment-result");
+  shares.hidden = true;
   const ctl = row(host);
   let target = 0;
   const play = stepPlayer(ctl, false, () => { target = 0; });
@@ -83,7 +85,7 @@ export function mount(el: HTMLElement): void {
     onInput: (v) => { if (!unlocked()) return; dose = v; adjust(); },
   });
   const sourceLabel = source.input.parentElement!;
-  slider(ranges, {
+  const length = slider(ranges, {
     label: tr("胚胎长度", "Embryo length"),
     min: 1,
     max: 3,
@@ -96,6 +98,9 @@ export function mount(el: HTMLElement): void {
       adjust();
     },
   });
+  next.dataset.action = "advance";
+  sourceLabel.dataset.action = "source";
+  length.input.parentElement!.dataset.action = "length";
   // Keep the two related sliders side by side, with values above the tracks.
   for (const input of ranges.querySelectorAll("input")) {
     input.parentElement!.style.cssText = "display:grid;grid-template-columns:1fr auto;row-gap:0;flex:1;min-width:0";
@@ -107,6 +112,7 @@ export function mount(el: HTMLElement): void {
   const out = readout(host);
   const still = reducedMotion();
   function adjust() {
+    if (el.dataset.lectureStep !== undefined) return;
     play.set(!still);
     if (still) target = ticks + 270;
     draw();
@@ -273,15 +279,21 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr("胚胎另一端", "Far end"), right, h - 16, { align: "right" });
     const pct = (count: number) => Math.round(count / m * 100);
     const step = ticks === 0 ? 1 : ticks <= 30 ? 2 : ticks <= 90 ? 3 : 4;
-    const text = stepText(step, 4) + " · " + (step === 1
+    const result = step === 4 ? tr(`蓝 ${pct(blue)}% · 白 ${pct(white)}% · 红 ${pct(m - blue - white)}%`,
+      `Blue ${pct(blue)}% · white ${pct(white)}% · red ${pct(m - blue - white)}%`) : "";
+    if (shares.textContent !== result) {
+      shares.textContent = result;
+      shares.hidden = !result;
+    }
+    const note = step === 1
       ? tr("按下一步，看看分子从左端的源放出来后会往哪儿走。", "Press Next step to release molecules at the left end.")
       : step === 2 ? tr("分子一边扩散一边分解，离源越远，留下的就越少。", "Molecules spread and break down, so fewer reach the far end.")
       : step === 3 ? tr("看框里的细胞，柱子越过下面的门槛就从红变白，再过上面那道就变蓝。", "Watch the boxed cell turn from red to white past the lower line and blue past the upper one.")
-      : tr(`蓝 ${pct(blue)}% · 白 ${pct(white)}% · 红 ${pct(m - blue - white)}%`,
-        `Blue ${pct(blue)}% · white ${pct(white)}% · red ${pct(m - blue - white)}%`) +
-        (dose !== 1 ? tr(" · 黑线是原来蓝色的大致边界。", " · The black mark is the old blue boundary.")
-        : len > 1 ? tr(" · 胚胎变长，扩散的距离没变。", " · A longer embryo, the same diffusion length.")
-        : unlocked() ? "" : tr(" · 押完下一题就能调源放出的量。", " · Try the next bet to unlock the source.")));
+      : dose !== 1 ? tr("黑线是原来蓝色的大致边界。", "The black mark is the old blue boundary.")
+      : len > 1 ? tr("胚胎变长，扩散的距离没变。", "A longer embryo, the same diffusion length.")
+      : unlocked() ? tr("试试调大源放出的量。", "Try turning up the source.")
+      : tr("押完下一题就能调源放出的量。", "Try the next bet to unlock the source.");
+    const text = stepText(step, 4) + " · " + note;
     const restart = ticks >= 270;
     if (atEnd !== restart) {
       atEnd = restart;
@@ -310,4 +322,25 @@ export function mount(el: HTMLElement): void {
     draw();
   }, () => target > 0);
   draw();
+  // Replay half-detents too. More molecules enter on every tick of
+  // the source change. Stretching only the row must keep that rate fixed.
+  guide(el, (stretch, at, previous) => {
+    if (previous < 0) {
+      play.set(false);
+      source.set(1);
+      length.set(1);
+      reset();
+    }
+    while (ticks < at) {
+      if (stretch) {
+        if (ticks >= 270 && ticks < 310 && ticks % 10 === 0) length.set(len + .5);
+      } else {
+        if (ticks === 270 || ticks === 560) source.set(1.5);
+        if (ticks === 280) source.set(2);
+        if (ticks === 570) source.set(1);
+      }
+      tick(1 / 30);
+    }
+    draw();
+  });
 }

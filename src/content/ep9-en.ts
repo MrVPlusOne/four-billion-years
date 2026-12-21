@@ -55,8 +55,8 @@ ${bet(
   `<p>The boundary moved back. In 1988 Wolfgang Driever and Christiane Nüsslein-Volhard saw the slope in fly eggs. The fold marking the edge of the head normally appears about a third of the way from the front. In eggs from mothers with four copies of <i>bicoid</i>, it appeared nearly halfway along.</p>
 <p>A cell doesn’t have to know how long a head should be. It can just check whether the local concentration clears a threshold. Release more at the source and even cells further away clear it. In the egg the fold moved a little less far than this simple rule predicts.</p>
 <p>Back in 1969 Lewis Wolpert used a French flag to explain the idea. How could a row of cells with identical instructions sort themselves into blue, white and red bands? Give them two thresholds for the same molecule, a morphogen. Try turning up the source.</p>
-${sim("flag", "The dots sample molecules released from the left. Each bar shows one cell’s average reading. The logarithmic scale spreads out the low readings so you can see the differences.")}
-${sim("flag", "Each row is independent, and both panels use the same counts. Only the model switches the source midstream. The fly study varied gene copy number in the mother.", { view: "readings" })}`,
+${sim("flag", "The dots sample molecules released from the left. Each bar shows one cell’s average reading. The logarithmic scale spreads out the low readings so you can see the differences.", { mode: "gradient" })}
+${sim("flag", "Each row is independent, and both panels use the same counts. Only the model switches the source midstream. The fly study varied gene copy number in the mother.", { mode: "readings" })}`,
 )}
 <p>How good is that slope as a ruler? In ${paper("a 2007 study", "10.1016/j.cell.2007.05.025", "Gregor et al., Cell 2007")}, a Princeton team found that near the middle of the embryo, the protein level could pinpoint a position to within 1–2% of the egg’s length. That’s nearly enough to tell neighbouring nuclei apart.</p>
 <p>With molecules jostling at random, a single nucleus might have to average its readings for longer than it has. Neighbouring nuclei may help by pooling their readings.</p>
@@ -118,12 +118,12 @@ ${bet(
   ],
   `<p>A second pair of complete wings grew there. In 1978 Lewis published a fly with four wings. With <i>Ubx</i> broken, the third segment "thinks" it is the segment in front, and grows the way that one does.</p>
 <p>Another fly has a gene called <i>Antennapedia</i> switched on in its head as well as its thorax. What happens to its antennae?</p>
-${sim("hox", "Find the halteres, then try changing a switch in the thorax or head.", { view: "fly" })}
+${sim("hox", "Find the halteres, then try changing a switch in the thorax or head.", { mode: "fly" })}
 <p>These genes don't build legs or wings themselves. They are switch genes that tell a part of the body one thing: "you are segment number such-and-such". The rest is done by the whole set of tools that part already has. That's why a broken switch doesn't produce a jumbled mess, but a complete organ in the wrong place. This group of switches is called the Hox genes.</p>`,
 )}
 <p>A fly’s thorax has three segments. Which switches come on in each? Think back to the slope in the egg, high at the front and low at the back. Several such gradients overlap, and the mix at each spot sets off a chain of switches that determines which Hox genes come on there.</p>
 <p>Two stranger things turned up. First, Hox genes line up along the chromosome in roughly the order of the body parts they control, from head to tail. Second, mice and humans have a similar set of switches (humans have 39 in four clusters). In a mouse one group, <i>Hox10</i>, helps specify the lower back. What if you switch off the whole group?</p>
-${sim("hox", "Compare the order of colours on the fly and its chromosome. Then find where the mouse’s ribs stop. On the mouse the colours simply distinguish regions.")}
+${sim("hox", "Compare the order of colours on the fly and its chromosome. Then find where the mouse’s ribs stop. On the mouse the colours simply distinguish regions.", { mode: "spine" })}
 <p>The last common ancestor of flies and humans lived over five hundred million years ago and already had Hox switches.</p>
 ${bet(
   "pax6",

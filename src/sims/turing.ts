@@ -3,10 +3,11 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
 import {
-  C, animate, arrow, button, label, markRestart, mix, playButton, readout, reducedMotion,
-  row, segmented, stage, stepText, wash, type Stage,
+  C, animate, arrow, button, guide, label, markRestart, mix, playButton, readout, reducedMotion,
+  row, segmented, stage, stagePoint, stepText, wash, type Stage,
 } from "./lib";
 import { dot, type Pen } from "./illustration";
+import { seeded } from "./random";
 import { amplitude, COLS, Field, periods, rows, ROWS, type Reaction } from "./turing-model";
 
 const blue = C.membrane;
@@ -42,7 +43,7 @@ export function mount(el: HTMLElement) {
   let fields: Field[];
   let step = 0, tick = 0, elapsed = 0, from = 0;
   let continuous = false;
-  let live: HTMLElement | undefined;
+  let live: ReturnType<typeof sheet> | undefined;
   const play = stepPlayer(ctl, false, running => {
     if (!running) return;
     continuous = true;
@@ -59,17 +60,23 @@ export function mount(el: HTMLElement) {
     continuous = false;
   }, "btn-primary");
   const explore = button(ctl, tr("铺成一片", "Try a sheet"), () => {
+    openSheet().host.querySelector("button")!.focus({ preventScroll: true });
+  });
+  next.dataset.action = "advance";
+  explore.dataset.action = "sheet";
+
+  function openSheet() {
     play.set(false);
     host.style.display = "none";
-    if (!live) live = sheet(el, () => {
-      live!.style.display = "none";
+    live ??= sheet(el, () => {
+      live!.host.style.display = "none";
       host.style.display = "";
       start(0);
       next.focus({ preventScroll: true });
     });
-    live.style.display = "";
-    live.querySelector("button")!.focus({ preventScroll: true });
-  });
+    live.host.style.display = "";
+    return live;
+  }
   for (const b of ctl.querySelectorAll("button")) b.style.minHeight = "40px";
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
@@ -102,7 +109,40 @@ export function mount(el: HTMLElement) {
     else compare(s, fields);
   }
 
+  function runRows(target: number) {
+    while (tick < target) {
+      for (const f of fields) f.advance(step === last ? 1 : 16);
+      tick++;
+    }
+    draw();
+    if (step === last && tick === stops[step]) {
+      next.textContent = tr("从头看", "Start over");
+      markRestart(next, true);
+      explore.style.display = "";
+    }
+  }
+
   start(0);
+  guide(el, (part, at, previous) => {
+    if (part > last) {
+      const view = previous < 0 ? openSheet() : live!;
+      view.seek(part, at, previous);
+      return;
+    }
+    if (previous < 0) {
+      if (live) live.host.style.display = "none";
+      host.style.display = "";
+      play.set(false);
+      continuous = false;
+      start(0);
+      if (part) start(part);
+    }
+    runRows(at);
+    // When the viewer takes over partway through, resume this motion
+    // from its current state, even if the lecturer was moving very slowly.
+    from = tick;
+    elapsed = 0;
+  });
   play.animate(host, dt => {
     if (!play.isPlaying()) return;
     if (tick === stops[step]) {
@@ -112,19 +152,8 @@ export function mount(el: HTMLElement) {
     elapsed += dt;
     const fraction = still ? 1 : Math.min(1, elapsed / (step === last ? 2.7 : 1.4));
     const target = from + Math.round((stops[step] - from) * fraction);
-    while (tick < target) {
-      for (const f of fields) f.advance(step === last ? 1 : 16);
-      tick++;
-    }
-    draw();
-    if (tick === stops[step]) {
-      if (step === last) {
-        next.textContent = tr("从头看", "Start over");
-        markRestart(next, true);
-        explore.style.display = "";
-      }
-      if (!continuous || step === last) play.set(false);
-    }
+    runRows(target);
+    if (tick === stops[step] && (!continuous || step === last)) play.set(false);
   });
 }
 
@@ -220,7 +249,7 @@ function sheet(el: HTMLElement, back: () => void) {
   let slice = ROWS / 2, cursor = COLS / 2, keyed = false;
   let first = -1, second = -1, lastNote = "";
   const play = playButton(ctl);
-  button(ctl, tr("重撒", "Reseed"), () => {
+  const reseed = button(ctl, tr("重撒", "Reseed"), () => {
     randomize();
     tiled = mode === "weak";
     flat = false;
@@ -234,6 +263,9 @@ function sheet(el: HTMLElement, back: () => void) {
     configure();
     restart(mode !== "weak");
   });
+  ctl.querySelector<HTMLElement>(".btn-play")!.dataset.action = "running";
+  reseed.dataset.action = "reseed";
+  change.dataset.action = "reaction";
   const review = button(ctl, tr("回看", "Steps"), () => { play.set(false); back(); });
   markRestart(review, true);
   const off = document.createElement("canvas");
@@ -248,7 +280,7 @@ function sheet(el: HTMLElement, back: () => void) {
     for (let c = 0; c < 3; c++) ink[i * 4 + c] = parseInt(hex.slice(1 + c * 2, 3 + c * 2), 16);
     ink[i * 4 + 3] = 255;
   }
-  const key = ctx.createLinearGradient(97, 0, 181, 0);
+  const key = ctx.createLinearGradient(97, 0, 153, 0);
   key.addColorStop(0, C.water);
   key.addColorStop(0.5, blue);
   key.addColorStop(1, dark);
@@ -272,6 +304,7 @@ function sheet(el: HTMLElement, back: () => void) {
         flatten.setAttribute("aria-pressed", String(flat));
         restart(true);
       });
+      flatten.dataset.action = "flat";
       flatten.classList.toggle("on", flat);
       flatten.setAttribute("aria-pressed", String(flat));
       const tilesText = () => tiled ? tr("看整片", "1 sheet") : tr("看四块", "4 tiles");
@@ -280,6 +313,7 @@ function sheet(el: HTMLElement, back: () => void) {
         toggle.textContent = tilesText();
         restart(true);
       });
+      toggle.dataset.action = "tiles";
     } else {
       segmented<Reaction>(choices, "", [
         { label: tr("斑点", "Spots"), value: "spots" },
@@ -292,8 +326,8 @@ function sheet(el: HTMLElement, back: () => void) {
     }
   }
 
-  function randomize() {
-    for (let i = 0; i < noise.length; i++) noise[i] = 2 * Math.random() - 1;
+  function randomize(random = Math.random) {
+    for (let i = 0; i < noise.length; i++) noise[i] = 2 * random() - 1;
   }
 
   function restart(run: boolean) {
@@ -325,7 +359,13 @@ function sheet(el: HTMLElement, back: () => void) {
   // Interpolate before mapping concentration to ink, including at the seam.
   function patch(f: Field, x: number, y: number, width: number, height: number) {
     const { u, width: w, height: h } = f;
-    const stride = off.width;
+    // A tile must not sample the previous full sheet just outside its
+    // edge when drawImage interpolates the outermost pixels.
+    if (off.width !== 2 * w) {
+      off.width = 2 * w;
+      off.height = 2 * h;
+    }
+    const stride = pixels.width;
     for (let j = 0; j < h; j++) {
       const below = j === h - 1 ? w * (1 - h) : w;
       for (let k = 0; k < w; k++) {
@@ -356,7 +396,7 @@ function sheet(el: HTMLElement, back: () => void) {
     ctx.fillRect(0, 0, w, h);
     const weak = mode === "weak";
     const step = Math.floor(ticks / 50) * 50;
-    label(ctx, !weak ? tr("另一种反应 · 大团种子", "New reaction · big seeds")
+    label(ctx, !weak ? tr("另一种反应 · 大团种子", w < 320 ? "Big seeds" : "New reaction · big seeds")
       : flat ? tr("完全均匀", "Perfectly even") : tiled ? tr("四份随机起伏", "Four random starts")
       : tr("微小的随机起伏", "Tiny random ripples"), 12, 19, heading);
     label(ctx, tr(`${step} 步`, `${step} steps`), w - 12, 19, right);
@@ -369,8 +409,8 @@ function sheet(el: HTMLElement, back: () => void) {
     }
     label(ctx, tr("激活者  少", "Activator  low"), 12, h - 17, { color: C.inkSoft });
     ctx.fillStyle = key;
-    ctx.fillRect(97, h - 22, 84, 10);
-    label(ctx, tr("多", "high"), 187, h - 17);
+    ctx.fillRect(97, h - 22, 56, 10);
+    label(ctx, tr("多", "high"), 159, h - 17);
     if (second >= 0 && !tiled && weak) {
       const gap = Math.abs(first - second);
       label(ctx, tr(`猜 ${gap} 格`, `Guess: ${gap}`), w - 12, h - 17, right);
@@ -400,7 +440,8 @@ function sheet(el: HTMLElement, back: () => void) {
     }
     const base = top + height() + 18;
     label(ctx, tr("横线上激活者的起伏", "Along the line"), 12, base, { weight: 600 });
-    if (weak) peak = Math.max(peak, 0.005);
+    // Avoid magnifying the initial noise to the height of the mature peaks.
+    if (weak) peak = Math.max(peak, 0.04);
     const range = peak.toFixed(3);
     label(ctx, weak ? tr(`纵轴 ±${range}`, `Scale ±${range}`) : tr(`峰高 ${range}`, `Peak ${range}`), s.w - 12, base, right);
     const mid = (base + s.h - 23) / 2;
@@ -436,24 +477,23 @@ function sheet(el: HTMLElement, back: () => void) {
   }
 
   let origin = 0, dragged = false;
-  function point(e: PointerEvent) {
-    const box = canvas.getBoundingClientRect();
-    cursor = Math.min(COLS - 1, Math.max(0, Math.floor((e.clientX - box.left - 12) / width() * COLS)));
-    slice = Math.min(ROWS - 1, Math.max(0, Math.floor((e.clientY - box.top - top) / height() * ROWS)));
+  function point(x: number, y: number) {
+    cursor = Math.min(COLS - 1, Math.max(0, Math.floor((x - 12) / width() * COLS)));
+    slice = Math.min(ROWS - 1, Math.max(0, Math.floor((y - top) / height() * ROWS)));
   }
   canvas.addEventListener("pointerdown", e => {
-    const y = e.clientY - canvas.getBoundingClientRect().top;
+    const [x, y] = stagePoint(s, e);
     if (tiled || y < top - 8 || y > top + height() + 8) return;
     canvas.setPointerCapture(e.pointerId);
     keyed = dragged = false;
     origin = e.clientY;
-    point(e);
+    point(x, y);
     if (mode !== "weak") mark(cursor);
   });
   canvas.addEventListener("pointermove", e => {
     if (!canvas.hasPointerCapture(e.pointerId)) return;
     if (Math.abs(e.clientY - origin) > 4) dragged = true;
-    point(e);
+    point(...stagePoint(s, e));
     if (mode !== "weak") mark(cursor);
     else if (dragged) draw();
   });
@@ -473,6 +513,42 @@ function sheet(el: HTMLElement, back: () => void) {
     e.preventDefault();
     draw();
   });
+  function runSheet(n: number) {
+    for (let i = 0; i < n; i++) {
+      if (mode !== "weak") single.advanceSeeds(mode === "spots", rate === 2);
+      else if (tiled) for (const f of tiles) f.advance(rate);
+      else single.advance(rate);
+    }
+    ticks += n;
+    draw();
+  }
+
+  function seek(part: number, at: number, previous: number) {
+    if (previous < 0) {
+      // Each comparison reuses the starting sheet until the visible reseed.
+      randomize(seeded(part < 10 ? 1952 : 1953));
+      mode = part === 12 ? "spots" : part === 13 ? "stripes" : "weak";
+      flat = part === 7;
+      tiled = part >= 9 && part <= 11;
+      rate = mode !== "weak" ? 2 : part === 11 ? 1 : 16;
+      slice = part === 6 ? ROWS / 2 : 14;
+      first = second = -1;
+      configure();
+      restart(false);
+    }
+    // The first sheet shares a single clock across the two marks, the
+    // run, a second measurement and the drag to a different cross-section.
+    if (part === 6) {
+      first = at >= 1 ? 14 : -1;
+      second = at >= 2405 ? 29 : at >= 2404 ? -1 : at >= 2 ? 26 : -1;
+      slice = ROWS / 2 - Math.max(0, at - 2405);
+    }
+    const running = part !== 6 || (at > 2 && at <= 2402);
+    if (play.isPlaying() !== running) play.set(running);
+    const target = part === 6 ? Math.min(2400, Math.max(0, at - 2)) : at;
+    runSheet(target - ticks);
+  }
+
   randomize();
   configure();
   restart(false);
@@ -481,13 +557,7 @@ function sheet(el: HTMLElement, back: () => void) {
     carry += dt * (mode === "weak" ? 480 : 245);
     const n = Math.floor(carry);
     carry -= n;
-    for (let i = 0; i < n; i++) {
-      if (mode !== "weak") single.advanceSeeds(mode === "spots", rate === 2);
-      else if (tiled) for (const f of tiles) f.advance(rate);
-      else single.advance(rate);
-    }
-    ticks += n;
-    draw();
+    runSheet(n);
   });
-  return host;
+  return { host, seek };
 }

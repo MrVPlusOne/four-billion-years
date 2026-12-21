@@ -4,7 +4,7 @@
 // Flip a switch and watch a part turn into a copy of another: a haltere grows
 // into a second wing, antennae become legs, lower-back vertebrae grow ribs.
 
-import { C, NARROW, PEN, animate, easeInOut, label, mix, reducedMotion, readout, row, segmented, stage, wash } from "./lib";
+import { C, NARROW, PEN, animate, easeInOut, guide, label, mix, reducedMotion, readout, row, segmented, stage, wash } from "./lib";
 import { bloom, fill, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -25,7 +25,7 @@ type Mode = "normal" | "ubx" | "antp" | "hox10";
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const flyOnly = el.dataset.view === "fly";
+  const flyOnly = el.dataset.mode === "fly";
   const s = flyOnly ? stage(host, 0.59, 389, draw, 0.75) : stage(host, 0.86, 584, draw, 1.52);
   const ctl = row(host);
   // The washes sit over the colour map so switching a gene only changes its hue.
@@ -304,7 +304,7 @@ export function mount(el: HTMLElement): void {
     }
     const opts = { align: "center", halo: false, size: 11 } as const;
     const ly = flyOnly ? s.h - 16 : s.h * 0.389;
-    label(ctx, an > 0.5 ? tr("头上长腿", "Head legs") : tr("头", "Head"), head.x, ly, opts);
+    label(ctx, an > 0.5 ? tr("头上长腿", "Legs on head") : tr("头", "Head"), head.x - (an > 0.5 ? 10 : 0), ly, opts);
     label(ctx, tr("胸", "Thorax"), thorax[1].x + L * 0.04, ly, opts);
     label(ctx, tr("腹", "Abdomen"), abdomen + 0.29 * L, ly, opts);
     if (mode === "ubx") label(ctx, tr("两对翅膀", "Two wing pairs"), s.w - 12, 19, { align: "right", halo: false });
@@ -395,12 +395,23 @@ export function mount(el: HTMLElement): void {
   }
   animate(host, (dt) => { if (elapsed < 1) update(dt); });
   draw();
+  guide(el, (part, tick, previous) => {
+    const change = (["normal", "ubx", "antp", "hox10"] as const)[part];
+    const returning = tick > 100;
+    if (previous < 0 || returning !== (mode === "normal" && part !== 0)) {
+      modes.set(returning ? "normal" : change);
+      start = { ubx: 0, antp: 0, hox10: 0 };
+      if (returning && change !== "normal") start[change] = 1;
+    }
+    elapsed = (returning ? tick - 100 : tick) / 100;
+    update(0);
+  });
 }
 
 const vertebra = new Path2D("M-4 -4Q-6 -10 0 -7Q6 -10 4 -4Q2 0 4 4Q6 10 0 7Q-6 10 -4 4Q-2 0 -4 -4Z");
 const facet = new Path2D("M-3 -4Q0 -2 3 -4M-4 5Q0 2 4 5");
 
-function wing(ctx: CanvasRenderingContext2D, x: number, y: number, side: number, len: number, width: number, angle: number, extra = false) {
+export function wing(ctx: CanvasRenderingContext2D, x: number, y: number, side: number, len: number, width: number, angle: number, extra = false) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(side * angle);

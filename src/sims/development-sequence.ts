@@ -12,17 +12,18 @@ export function sequence(host: HTMLElement, choices: [string, string], stops: nu
   const play = stepPlayer(ctl, false, (running) => {
     if (running && time >= 1) time = 0;
   });
-  button(ctl, tr("下一步", "Next step"), () => {
+  const next = button(ctl, tr("下一步", "Next step"), () => {
     play.set(false);
     time = stops.find((t) => t > time + 0.001) ?? 0;
     draw(time, control);
   });
+  next.dataset.action = "advance";
   button(ctl, tr("↺ 重来", "↺ Reset"), () => {
     play.set(false);
     time = 0;
     draw(time, control);
   });
-  segmented(ctl, "", [{ label: choices[0], value: false }, { label: choices[1], value: true }], false, (v) => {
+  const condition = segmented(ctl, "", [{ label: choices[0], value: false }, { label: choices[1], value: true }], false, (v) => {
     control = v;
     draw(time, control);
   });
@@ -33,4 +34,14 @@ export function sequence(host: HTMLElement, choices: [string, string], stops: nu
     draw(time, control);
     if (time === 1) play.set(false);
   });
+
+  // Within each step the clock follows the actual magnified cell.
+  return (tick: number, other: boolean) => {
+    play.set(false);
+    const i = Math.ceil(tick / 100);
+    const start = stops[i - 2] ?? 0;
+    time = i ? start + (stops[i - 1] - start) * (1 + tick / 100 - i) : 0;
+    if (control !== other) condition.set(other);
+    else draw(time, control);
+  };
 }

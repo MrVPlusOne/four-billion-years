@@ -1,7 +1,7 @@
 // After the dose bet: follow one cell, then read 24 independent rows two ways.
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { button, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { button, guide, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 import { FlagBatch, HISTORY, blueCounts, blueEdge } from "./flag-model";
 import { drawExample, drawRows } from "./flag-readings-art";
 
@@ -25,6 +25,7 @@ export function mountReadings(el: HTMLElement, cells: HTMLCanvasElement[]) {
       if (running) s.canvas.setAttribute("aria-label", tr("同一批细胞的两种读法，暂停可听各排的蓝格数。", "Two readings of the same rows. Pause for the blue cell counts."));
       else describeRows(batch.average(window));
     }
+    if (el.dataset.lectureStep !== undefined) return;
     if (running && batch.step === EXAMPLE - 1) prepare(HISTORY);
     if (running && still && batch.step >= HISTORY) prepare(batch.step + CHECKPOINT);
   });
@@ -75,6 +76,9 @@ export function mountReadings(el: HTMLElement, cells: HTMLCanvasElement[]) {
     restart();
     prepare(HISTORY);
   });
+  next.dataset.action = "advance";
+  change.dataset.action = "double";
+  controls.querySelector<HTMLElement>(".btn-play")!.dataset.action = "running";
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
   for (const b of host.querySelectorAll("button")) {
@@ -188,4 +192,22 @@ export function mountReadings(el: HTMLElement, cells: HTMLCanvasElement[]) {
   }, () => jump > 0);
   sync();
   draw();
+  // Each side reads the same batch. The source changes at observation
+  // 160. Phase two scrubs the window with the molecular clock stopped.
+  guide(el, (part, tick, previous) => {
+    if (previous < 0) {
+      seed = FIRST_BATCH;
+      restart();
+    }
+    changed = part ? HISTORY : -1;
+    dose = part ? 2 : 1;
+    const at = part === 0 ? tick : HISTORY + (part === 1 ? tick : CHECKPOINT + (part === 3 ? tick : 0));
+    while (batch.step < at) batch.advance(batch.step < HISTORY ? 1 : dose);
+    const count = part === 2 ? HISTORY - tick : part === 3 ? 8 : HISTORY;
+    const running = part === 3 && tick < 270;
+    sync();
+    if (window !== count) range.set(count);
+    else draw();
+    if (play.isPlaying() !== running) play.set(running);
+  });
 }
