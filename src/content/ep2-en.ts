@@ -139,8 +139,8 @@ ${bet(
     { label: "The helpers survive", reply: "You called it." },
     { label: "It's all down to luck", reply: "Luck does play a part. But…" },
   ],
-  `<p>The helpers can survive. Press Play in “Open water”, then switch to “In little bubbles”.</p>
-${sim("freerider", "Each circle is a little bubble. When a bubble holds enough, it splits in two, with its molecules shared out at random; the new bubble flies off and pushes out another bubble chosen at random. In the bubbles, free riders have already crept in from the start, more in some bubbles than others.")}
+  `<p>The helpers can survive. Watch the open pond first, then follow the green dots in two bubbles.</p>
+${sim("freerider", "Green dots are helpers and red squares are free riders. The two-bubble race is a hand-picked example, the split at 14 molecules is a model rule, and each of the final 24 pairs gets its own random draws.")}
 <p>In slow motion, keep your eye on a pale bubble, one with lots of red squares inside. The orange arc around it fills up slowly, and often, before it ever gets to split, a new bubble from somewhere else flies in and replaces it. Bright green bubbles are the opposite: their arcs fill up and split again and again. Once you've seen it, switch to "Fast" to watch the long run, and keep an eye on the split counts below.</p>
 <p>The helpers often end up in the majority. Inside any one bubble the free riders still copy faster. As they take over, though, the supply of catalyst dwindles. The bubble splits less often and risks being pushed out. Bubbles full of helpers grow and split quickly, and their offspring tend to be full of helpers too.</p>
 <p><strong>Selection now happens at two levels.</strong> Molecules compete inside each bubble. Whole bubbles compete with one another. The membrane keeps helpers together with their relatives, and the benefits of their catalyst stay in the bubble. When competition between bubbles outweighs competition within them, cooperation can win.</p>
