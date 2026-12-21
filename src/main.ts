@@ -30,6 +30,10 @@ const doneSet = () => new Set(store.get<number[]>("done", []));
 
 const app = document.getElementById("app")!;
 
+const lectures = import.meta.env.VITE_BETA === "1"
+  ? import.meta.glob<{ default: import("./content/lecture/lesson").Lesson }>("./content/lecture/episode-*.ts")
+  : {};
+
 let routing = 0;
 let closeLecture: (() => void) | undefined;
 /** The language of the home page the entry page was built with, until something else is shown. */
@@ -74,10 +78,11 @@ async function route(keep?: Place | null): Promise<void> {
   if (keep) goToPlace(keep);
   else if (keep === undefined) resume(ep);
   count(n);
-  if (import.meta.env.VITE_BETA === "1" && n === 1) {
+  const loadLecture = lectures[`./content/lecture/episode-${n}.ts`];
+  if (import.meta.env.VITE_BETA === "1" && loadLecture) {
     try {
-      const { lecture } = await import("./lecture");
-      if (now === routing) closeLecture = lecture(app, stopSettling, keep !== undefined);
+      const [{ lecture }, { default: lesson }] = await Promise.all([import("./lecture"), loadLecture()]);
+      if (now === routing) closeLecture = lecture(app, stopSettling, keep !== undefined, ep, lesson);
     } catch (err) {
       console.error("Could not load narration", err);
     }

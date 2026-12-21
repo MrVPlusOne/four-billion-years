@@ -398,3 +398,84 @@
   .classroom[data-state="idle"] .lecture [role="status"] { order: -1; flex-basis: 100%; text-align: center; }
   .classroom .lecture-choice button { font-size: 16px; padding: 0 16px; }
 }
+
+/* A narrated experiment has one clock. Hide its separate reading timer
+   until the viewer takes over. Keep the settings that explain the result. */
+.classroom:not(.exploring) .experiment-note,
+.classroom:not(.exploring) .sim .muted { display: none !important; }
+.classroom:not(.exploring) .sim .controls > [data-action] { display: inline-flex; align-items: center; }
+.classroom:not(.exploring) [data-sim="diffusion"] .readout { display: block; order: 1; margin: 3px auto; }
+.classroom:not(.exploring) .measurements { order: 0; font-size: 13px; }
+.classroom:not(.exploring) [data-sim="assembly"] .segmented { flex-basis: 95% !important; justify-content: center; order: -1; }
+.classroom[data-episode="2"]:not(.exploring) [data-sim="freerider"] .readout { display: none; }
+.classroom[data-episode="2"]:not(.exploring) [data-sim="freerider"] .controls { order: -1; }
+.classroom:not(.exploring) .sim[data-gesture="switch"] .segmented .on,
+.classroom:not(.exploring) .sim[data-gesture="scale"] .slider,
+.classroom:not(.exploring) .sim[data-gesture="next"] [data-action="next"],
+.classroom:not(.exploring) .sim[data-gesture="rate"] [data-action="rate"],
+.classroom:not(.exploring) .sim[data-gesture="rim"] [data-action="rim"],
+.classroom:not(.exploring) .sim[data-gesture="middle"] [data-action="middle"],
+.classroom:not(.exploring) .sim[data-gesture="scatter"] [data-action="scatter"],
+.classroom:not(.exploring) .sim[data-gesture="vesicle"] [data-action="vesicle"],
+.classroom:not(.exploring) .sim[data-gesture="many"] [data-action="many"],
+.classroom:not(.exploring) .sim[data-gesture="experiment"] [data-action="experiment"] {
+  box-shadow: 0 0 0 2px var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.classroom[data-episode="2"]:not(.exploring) .sim .controls { width: 100%; gap: 5px 8px; }
+.classroom[data-episode="2"]:not(.exploring) .sim .controls button { min-height: 30px !important; padding: 4px 8px !important; line-height: 1.25; }
+.classroom[data-episode="2"]:not(.exploring) .sim .controls .slider input { max-height: 24px; }
+.classroom[data-episode="2"]:not(.exploring) .sim .controls:empty { display: none; }
+.classroom[data-episode="2"]:not(.exploring) .sim .slider-value { min-width: 0; }
+.classroom[data-episode="2"]:not(.exploring) .sim .controls select { min-height: 30px !important; }
+.classroom:not(.exploring) [data-sim="turbine"] .controls { order: -1; }
+.classroom:not(.exploring) [data-sim="turbine"] .controls [data-action="experiment"] { display: none; }
+.classroom:not(.exploring)[data-clip="reverse"] [data-sim="turbine"] .controls [data-action="experiment"] { display: inline-flex; }
+.classroom:not(.exploring)[data-model="turbine"][data-scene="demo"] .drawing { max-width: clamp(280px, 81vh - 277px, 470px); }
+.classroom:not(.exploring)[data-model="turbine"][data-clip="equal"] .drawing,
+.classroom:not(.exploring)[data-model="turbine"][data-clip="outside"] .drawing { max-width: clamp(238px, 64vh - 253px, 445px); }
+.classroom[data-episode="2"][data-scene="demo"]:not(.exploring) h2 { font-size: clamp(19px, 2.45vw, 30px); line-height: 1.25; }
+@media (max-width: 519px) {
+  .classroom[data-episode="2"]:not(.exploring)[data-model="freerider"] .drawing { width: clamp(245px, 64vh - 245px, 100%); }
+  .classroom[data-episode="2"]:not(.exploring)[data-model="motor"] .drawing { width: clamp(265px, 77vh - 225px, 100%); }
+  .classroom[data-episode="2"]:not(.exploring)[data-model="oxygen"] .drawing { width: clamp(246px, 75vh - 295px, 100%); }
+  .classroom[data-episode="2"]:not(.exploring)[data-model="oxygen"] .controls .slider input { width: 88px; }
+  .classroom[data-episode="2"]:not(.exploring) .sim .controls { padding: 0 3px; }
+  .classroom[data-episode="2"]:not(.exploring) .sim .controls button { font-size: 12px; }
+  .classroom[data-episode="2"] .course-home { font-size: 14px; }
+  .classroom[data-episode="2"] .rosette { display: none; }
+  .classroom:not(.exploring) .sim .readout.big { font-size: 16px; }
+}
+
+.classroom:not(.exploring) [data-sim="freerider"]:not([data-gesture="next"]) .controls > [data-action="next"],
+.classroom:not(.exploring) [data-sim="oxygen"]:not([data-gesture="next"]) .controls > [data-action="next"] { display: none; }
+.classroom:not(.exploring) [data-sim="freerider"]:not([data-gesture="next"]) .controls:first-of-type { margin: 0; }
+.classroom:not(.exploring) [data-sim="oxygen"] .controls > [data-action="toggle"] { display: none; }
+.classroom[data-episode="2"]:not(.exploring) .measurements { padding: 0 5px; }
+@media (max-height: 890px) {
+  .classroom[data-episode="2"][data-scene="demo"] .scene-label { display: none; }
+  .classroom[data-episode="2"][data-scene="demo"] .scene { padding: 2px 0; }
+}
+@media (max-height: 735px) {
+  .classroom:not(.exploring)[data-model="turbine"] .controls { flex-wrap: nowrap; }
+  .classroom:not(.exploring)[data-model="turbine"][data-clip="equal"] .controls [data-action="many"] { min-height: 21px !important; padding: 1px 5px !important; }
+  .classroom[data-episode="2"]:not(.exploring)[data-model="turbine"] .sim .controls button { padding: 2px 4px !important; }
+}
+@media (max-width: 519px) {
+  .classroom > header .read { flex-shrink: 0; white-space: nowrap; }
+  .classroom[data-episode="2"] > header .course-home { line-height: 1.15; }
+  .classroom[data-episode="2"]:not(.exploring) [data-sim="oxygen"] .slider-value { white-space: nowrap; }
+}
+@media (max-width: 519px) {
+  /* The compact oxygen cross-section is narrower than its controls.
+     Give the lecturer the full line for the radius, value and units. */
+  .classroom[data-episode="2"]:not(.exploring) [data-sim="oxygen"] .controls,
+  .classroom[data-episode="2"]:not(.exploring) [data-sim="oxygen"] .measurements {
+    width: calc(100vw - 18px);
+    max-width: none;
+    align-self: center;
+    margin-inline: 0;
+  }
+  .classroom[data-episode="2"]:not(.exploring) [data-sim="oxygen"] .slider-value { flex-shrink: 0; }
+}

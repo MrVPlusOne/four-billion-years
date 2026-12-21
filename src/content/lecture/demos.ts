@@ -76,6 +76,11 @@ export function demonstrate(figure: HTMLElement, id: string, step: number, p: nu
     case "soup": tick = run(0, 43); break;
     case "commons": case "rooms": tick = 43; break;
   }
+  setDemo(figure, step, tick, gesture);
+}
+
+/** Updating a cue before lazy mounting is safe. The model reads it on mount. */
+export function setDemo(figure: HTMLElement, step: number, tick: number, gesture = "") {
   if (figure.dataset.gesture !== gesture) figure.dataset.gesture = gesture;
   if (figure.dataset.lectureStep === String(step) && figure.dataset.lectureTick === String(tick)) return;
   figure.dataset.lectureStep = String(step);

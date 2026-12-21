@@ -128,6 +128,7 @@ function bubbles(host: HTMLElement) {
     else if (events() === FINISH) rewind();
     else run(600);
   }, "btn-primary");
+  next.dataset.action = "next";
   const another = button(ctl, tr("换一批", "New set"), () => {
     play.set(false);
     seed = Math.floor(Math.random() * 4294967296);
@@ -197,10 +198,10 @@ function bubbles(host: HTMLElement) {
     markRestart(next, end);
   }
 
-  function show(i: number, instant = false) {
+  function show(i: number, instant = false, fraction?: number) {
     step = i;
     paused = false;
-    progress = still || instant || i === 0 || i === live ? 1 : 0;
+    progress = fraction ?? (still || instant || i === 0 || i === live ? 1 : 0);
     if (i <= 1) opening = openingPond(FIRST_BATCH);
     if (i === live) {
       seed = FIRST_BATCH;
@@ -292,6 +293,22 @@ function bubbles(host: HTMLElement) {
     }
   }, () => step < live && !paused && progress < 1);
   show(0);
+  guide(host.parentElement!, (part, tick, previous) => {
+    if (previous < 0) play.set(false);
+    if (part === 0) {
+      const i = Math.ceil(tick / 100);
+      const fraction = tick / 100 - i + 1;
+      if (previous < 0 || step !== i) show(i, false, fraction);
+      else { progress = fraction; draw(); }
+      paused = true;
+      return;
+    }
+    if (previous < 0) {
+      show(live);
+      modes.set(part === 1 ? "open" : part === 2 ? "local" : "shared");
+    }
+    run(tick - events());
+  });
 }
 
 /** Put every pond on the same 0–100% scale, including all the zeroes.
@@ -312,7 +329,7 @@ function distribution(s: Stage) {
     }
     const x0 = 76, span = W - 102;
     label(c, tr("还有帮手", "Survived"), 10, H - 163, { weight: 600, halo: false });
-    label(c, tr("每点一池 · 帮手占比", "One dot per pond · helper share"), x0 + span / 2, H - 163, centre);
+    label(c, tr("每点一池 · 帮手占比", W < 310 ? "Helper share by pond" : "One dot per pond · helper share"), x0 + span / 2, H - 163, centre);
     for (let i = 0; i < 3; i++) {
       const x = x0 + span * i / 2;
       c.fillStyle = C.line;

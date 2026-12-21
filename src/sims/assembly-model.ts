@@ -38,7 +38,7 @@ const DT = 0.004;
 /** Beads per lipid: one head and the rest tail. */
 export const LIPID_BEADS = 4;
 
-export function makeWorld(mode: AssemblyMode, molecules: number, W: number, H: number, kT: number): AssemblyWorld {
+export function makeWorld(mode: AssemblyMode, molecules: number, W: number, H: number, kT: number, random = Math.random): AssemblyWorld {
   const per = mode === "oil" ? 1 : LIPID_BEADS;
   const n = molecules * per;
   const w: AssemblyWorld = {
@@ -54,15 +54,15 @@ export function makeWorld(mode: AssemblyMode, molecules: number, W: number, H: n
     time: 0,
     grid: makeGrid(W, H, n),
   };
-  for (let m = 0; m < molecules; m++) scatterMolecule(w, m);
+  for (let m = 0; m < molecules; m++) scatterMolecule(w, m, random);
   return w;
 }
 
 /** Puts molecule m at a random place and orientation. */
-export function scatterMolecule(w: AssemblyWorld, m: number): void {
-  const cx = Math.random() * w.W;
-  const cy = Math.random() * w.H;
-  const a = Math.random() * Math.PI * 2;
+export function scatterMolecule(w: AssemblyWorld, m: number, random = Math.random): void {
+  const cx = random() * w.W;
+  const cy = random() * w.H;
+  const a = random() * Math.PI * 2;
   for (let k = 0; k < w.per; k++) {
     const i = m * w.per + k;
     w.x[i] = wrap(cx + Math.cos(a) * k, w.W);
@@ -114,7 +114,7 @@ function makeGrid(W: number, H: number, n: number) {
   return { cols, rows, headOf, neighbours, next: new Int32Array(n), fx: new Float64Array(n), fy: new Float64Array(n) };
 }
 
-export function step(w: AssemblyWorld, steps: number): void {
+export function step(w: AssemblyWorld, steps: number, random = Math.random): void {
   const n = w.x.length;
   const { cols, rows, headOf, next, neighbours, fx, fy } = w.grid;
   const sx = w.W / cols;
@@ -140,8 +140,11 @@ export function step(w: AssemblyWorld, steps: number): void {
     if (w.per > 1) bonds(w, fx, fy);
     for (let i = 0; i < n; i++) {
       // Cap the drift so an overlap after a poke cannot fling beads across the box.
-      const dx = clamp(fx[i] * DT, 0.3) + noise * gauss();
-      const dy = clamp(fy[i] * DT, 0.3) + noise * gauss();
+      // Use both coordinates of one Gaussian pair. Nothing is cached across runs.
+      const radius = noise * Math.sqrt(-2 * Math.log(Math.max(Number.MIN_VALUE, random())));
+      const angle = 2 * Math.PI * random();
+      const dx = clamp(fx[i] * DT, 0.3) + radius * Math.cos(angle);
+      const dy = clamp(fy[i] * DT, 0.3) + radius * Math.sin(angle);
       w.x[i] = wrap(w.x[i] + dx, w.W);
       w.y[i] = wrap(w.y[i] + dy, w.H);
     }
@@ -221,21 +224,6 @@ export function assembledFraction(w: AssemblyWorld): number {
     }
   }
   return joined / m;
-}
-
-let spare: number | null = null;
-function gauss(): number {
-  if (spare !== null) {
-    const s = spare;
-    spare = null;
-    return s;
-  }
-  let u = 0;
-  while (u === 0) u = Math.random();
-  const r = Math.sqrt(-2 * Math.log(u));
-  const t = 2 * Math.PI * Math.random();
-  spare = r * Math.sin(t);
-  return r * Math.cos(t);
 }
 
 function wrap(v: number, L: number): number {

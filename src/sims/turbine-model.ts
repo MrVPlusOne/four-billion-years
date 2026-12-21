@@ -26,9 +26,9 @@ export function rotorBatch() {
   let sampled = false;
   const paths = Array.from({ length: ROTORS }, () => new Int8Array(TRIES + 1));
   const mean = new Float64Array(TRIES + 1);
-  function run(outside: Outside, fresh: boolean) {
+  function run(outside: Outside, fresh: boolean, random = Math.random) {
     if (!sampled || fresh) {
-      for (let i = 0; i < rolls.length; i++) rolls[i] = Math.floor(Math.random() * 8);
+      for (let i = 0; i < rolls.length; i++) rolls[i] = Math.floor(random() * 8);
       sampled = true;
     }
     mean.fill(0);

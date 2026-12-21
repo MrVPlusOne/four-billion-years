@@ -1,13 +1,14 @@
-import { tr } from "./i18n";
+import { lang, tr } from "./i18n";
 import type { Clip } from "./lecture";
-import { boards } from "./content/lecture/boards";
-import { demonstrate, releaseDemo } from "./content/lecture/demos";
+import { epName } from "./book";
+import { PLAN, type Episode } from "./content/types";
+import { figureSelector, type Lesson } from "./content/lecture/lesson";
+import { releaseDemo } from "./content/lecture/demos";
 import { lightCup } from "./content/lecture/cup";
-import { drawing } from "./content/lecture/drawings";
 
 // The same live figure moves between the article and the lecture. Its controls,
 // selection, canvas and lazy-load observer all belong to that one DOM node.
-export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => void, answer: () => void, refresh: () => void, playhead: () => number, replay: () => void) {
+export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, lesson: Lesson, pause: () => void, answer: () => void, refresh: () => void, playhead: () => number, replay: () => void) {
   const board = panel.querySelector<HTMLElement>(".blackboard")!;
   board.innerHTML = `<div class="scene">
     <div class="scene-label"></div><h2></h2>
@@ -20,7 +21,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
   const teacher = panel.querySelector<HTMLButtonElement>(".teacher")!;
   const pin = document.createElement("i");
   pin.className = "lecture-mark";
-  const figures = new Map([...app.querySelectorAll<HTMLElement>("[data-sim]")].map(el => [el.dataset.sim!, el]));
+  const nextEpisode = PLAN.find(e => e.number === ep.number + 1);
   const eyes = [...app.querySelectorAll<HTMLElement>(".retina")];
   const genome = app.querySelector<HTMLElement>(".genome")!;
   const homes = new Map<HTMLElement, Comment>();
@@ -122,7 +123,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
       panel.dataset.scene = blind ? "trial" : isSim ? "demo" : sketch ? "sketch" : asset;
       panel.dataset.model = isSim ? asset.slice(1) : "";
       if (isSim) {
-        sim = figures.get(asset.slice(1))!;
+        sim = app.querySelector<HTMLElement>(figureSelector(asset))!;
         borrow(sim);
         frame.append(pin);
         size.observe(sim);
@@ -140,7 +141,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
       if (!cup.canvas.isConnected) frame.append(cup.canvas);
     } else if (sketch && (asset !== before || focus !== priorMark)) {
       frame.textContent = "";
-      frame.append(drawing(asset, mark));
+      frame.append(lesson.drawing(asset, mark));
     }
     picture = next;
     point();
@@ -148,7 +149,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
 
   function show(clip: Clip, seconds: number, state: string) {
     const idle = state === "idle", done = state === "done";
-    const [main, ...beats] = boards[idle ? "opening" : clip.id];
+    const [main, ...beats] = lesson.boards[idle ? "opening" : clip.id];
     const p = idle ? 0 : 100 * seconds / clip.duration;
     const [at, zh, en, focus = "", change] = beats.filter(([start]) => start <= p).pop()!;
     const next = change ?? main;
@@ -170,7 +171,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
         const progress = playhead() / clip.duration;
         if (sim) {
           const tick = sim.dataset.lectureTick;
-          demonstrate(sim, clip.id, step, progress);
+          lesson.demonstrate(sim, clip.id, step, progress);
           if (sim.dataset.lectureTick !== tick && sim.dataset.sim === "nerve") point();
         }
         else cup?.show(progress, clip.id === "sight");
@@ -180,20 +181,24 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
     }
     teacher.hidden = !sim || blind;
     teacher.textContent = manual ? tr("看老师演示", "Watch the demo") : tr("↻ 重看这段演示", "↻ Replay demo");
-    label.textContent = idle ? tr("四十亿年 · 第一集", "Four Billion Years · Episode 1")
-      : done ? tr("第一集完", "End of episode 1") : next === "bet" ? tr("押一个", "Place a bet")
+    label.textContent = idle ? tr("四十亿年 · ", "Four Billion Years · ") + epName(ep.number)
+      : done ? tr(epName(ep.number) + "完", "End of episode " + ep.number) : next === "bet" ? tr("押一个", "Place a bet")
       : blind && (!trial || manual) ? tr("效果示意", "What you might see")
       : trial ? tr("试一试", "Try it") : next === "compare" ? tr("视网膜切面", "Across the retina")
       : next === "human" || next === "layers" ? tr("人眼", "Human eye") : next === "octopus" ? tr("章鱼眼", "Octopus eye")
-      : clip.section || tr("复制者", "Replicators");
-    title.textContent = idle ? tr("你的眼睛里有一个洞", "A hole in your vision")
+      : clip.section || ep.title;
+    title.textContent = idle ? tr(zh, en)
       : manual && blind ? (clip.id === "dot" ? tr("红点的位置变白了", "White replaces the dot") : tr("缺口被补上了", "The gap fills in"))
       : manual ? tr("自己动手试一试", "Try it yourself") : tr(zh, en);
     example.hidden = !sim || (blind && !trial);
     example.textContent = manual ? tr("继续听讲", "Resume lecture")
       : trial ? tr("看效果示意", "Show the effect") : tr("自己试试", "Try it yourself");
     if (done) {
-      title.innerHTML = `<a href="#/ep/2">${tr("下一集 · 沸腾的汤", "Next · A Boiling Soup")} →</a>`;
+      const a = document.createElement("a");
+      a.href = nextEpisode ? "#/ep/" + nextEpisode.number : "#/";
+      a.textContent = nextEpisode ? tr("下一集 · ", "Next · ") + nextEpisode.title[lang()] + " →" : tr("回到目录", "Contents");
+      title.textContent = "";
+      title.append(a);
     }
   }
 

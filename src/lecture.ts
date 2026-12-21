@@ -1,33 +1,29 @@
 import { store } from "./storage";
 import { lang, tr } from "./i18n";
-import { langSwitch, rosette } from "./book";
-import zh from "./content/lecture/replicators.json";
-import en from "./content/lecture/replicators-en.json";
-import zhTimes from "./content/lecture/replicators-timing.json";
-import enTimes from "./content/lecture/replicators-en-timing.json";
-import { boards } from "./content/lecture/boards";
+import { epName, langSwitch, rosette } from "./book";
+import type { Episode } from "./content/types";
+import { figureSelector, type Lesson } from "./content/lecture/lesson";
 import { blackboard } from "./lecture-stage";
-import { topics } from "./content/lecture/topics";
 import { clock, timeline } from "./lecture-timeline";
 import "./lecture.css";
 
 const files = import.meta.glob<string>("./content/lecture/audio/**/*.mp3", { eager: true, import: "default" });
 type State = "idle" | "playing" | "paused" | "waiting" | "done";
 
-function cues(root: HTMLElement) {
+function cues(root: HTMLElement, lesson: Lesson) {
   const paragraphs = [...root.querySelectorAll<HTMLElement>(".act p")];
   const english = lang() === "en";
-  const times: Record<string, (number | number[])[]> = english ? enTimes : zhTimes;
+  const { script, times } = lesson.edition(english);
   let end = 0;
-  return (english ? en : zh).map(([id, anchor, text]) => {
+  return script.map(([id, anchor, text]) => {
     const question = anchor.startsWith("?");
     const selector = question ? `[data-bet="${anchor.slice(1)}"] .bet-q`
-      : anchor.startsWith("@") ? `[data-sim="${anchor.slice(1)}"]` : anchor;
-    const target = selector.startsWith(".") || selector.startsWith("[")
+      : anchor.startsWith("@") ? figureSelector(anchor) : anchor;
+    const target = ".#[".includes(selector[0])
       ? root.querySelector<HTMLElement>(selector)
       : paragraphs.find(p => p.textContent?.trim().startsWith(anchor));
-    const url = files[`./content/lecture/audio/${english ? "en/" : ""}${id}.mp3`];
-    if (!target || !url || !times[id] || !boards[id]) throw new Error(`Missing lecture material for ${id}`);
+    const url = files[`./content/lecture/audio/${lesson.folder}${english ? "en/" : ""}${id}.mp3`];
+    if (!target || !url || !times[id] || !lesson.boards[id]) throw new Error(`Missing lecture material for ${id}`);
     const [length, ...breaks] = times[id];
     const duration = Number(length);
     const start = end;
@@ -38,7 +34,7 @@ function cues(root: HTMLElement) {
     const heading = target.closest(".act")?.querySelector("h2");
     const section = heading?.querySelector(".act-label")?.textContent;
     const chapter = heading?.textContent?.slice(section?.length ?? 0).trim();
-    const topic = tr(...topics[id]);
+    const topic = tr(...lesson.topics[id]);
     return { id, target, url, bet, start, duration, end, captions, section, chapter, topic };
   });
 }
@@ -46,11 +42,11 @@ function cues(root: HTMLElement) {
 export type Clip = ReturnType<typeof cues>[number];
 
 /** One unlocked media element drives the pictures, captions and question stops. */
-export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: boolean): () => void {
-  const list = cues(app);
+export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: boolean, ep: Episode, lesson: Lesson): () => void {
+  const list = cues(app, lesson);
   const total = list[list.length - 1].end;
   const runtime = clock(Math.round(total));
-  const key = "lecture.replicators" + (lang() === "en" ? ".en" : "");
+  const key = "lecture." + lesson.key + (lang() === "en" ? ".en" : "");
   const saved = store.get(key, { id: "", seconds: 0 });
   const audio = new Audio();
   audio.preload = "none";
@@ -61,9 +57,10 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   let lastSaved = 0;
   const panel = document.createElement("section");
   panel.className = "classroom";
-  panel.setAttribute("aria-label", tr("第一集 · 听讲解", "Episode 1 · Lecture"));
+  panel.dataset.episode = String(ep.number);
+  panel.setAttribute("aria-label", epName(ep.number) + tr(" · 听讲解", " · Lecture"));
   panel.innerHTML = `<header>
-      <a href="#/" class="course-home">${rosette}${tr("第一集 · 复制者", "1 · Replicators")}</a>
+      <a href="#/" class="course-home">${rosette}${tr(epName(ep.number), String(ep.number)) + " · " + ep.title}</a>
       ${langSwitch("lecture-lang")}
       <button class="read">${tr("阅读原文", "Read the article")}</button>
     </header>
@@ -96,7 +93,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   const entry = document.createElement("button");
   entry.className = "open-lecture";
   app.querySelector(".masthead .contents")!.before(entry);
-  const stage = blackboard(app, panel, () => pause(), () => play(index + 1), present, position, () => play(index));
+  const stage = blackboard(app, panel, ep, lesson, () => pause(), () => play(index + 1), present, position, () => play(index));
   const reader = find(".read");
   const choices = document.createElement("div");
   choices.className = "lecture-choice";
@@ -191,7 +188,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     panel.remove();
     document.documentElement.classList.remove("presenting");
     store.set("lecture.mode", "read");
-    if (location.hash.endsWith("/lecture")) history.replaceState(null, "", "#/ep/1");
+    if (location.hash.endsWith("/lecture")) history.replaceState(null, "", `#/ep/${ep.number}`);
     if (state !== "idle") list[index].target.scrollIntoView({ block: "center" });
     else entry.focus({ preventScroll: true });
   }
@@ -238,7 +235,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     else if (index + 1 < list.length) return play(index + 1);
     else {
       state = "done";
-      store.set("done", [...new Set([...store.get<number[]>("done", []), 1])]);
+      store.set("done", [...new Set([...store.get<number[]>("done", []), ep.number])]);
     }
     save();
     paint();

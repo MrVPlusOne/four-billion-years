@@ -1,6 +1,7 @@
+import { seeded } from "./random";
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { button, C, label, markRestart, readout, reducedMotion, row, segmented, stage, stepDots, stepText, wash } from "./lib";
+import { button, C, guide as teach, label, markRestart, readout, reducedMotion, row, segmented, stage, stepDots, stepText, wash } from "./lib";
 import { dot, line, plate } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { rotorArt } from "./turbine-art";
@@ -100,7 +101,9 @@ export function rotorTrials(el: HTMLElement) {
   const out = readout(host);
   host.prepend(out);
   out.setAttribute("aria-live", "polite");
-  const note = row(host, "");
+  const note = row(host, "experiment-note");
+  group.dataset.action = "many";
+  trial.dataset.action = "experiment";
   note.style.cssText = "margin-top:6px;font-size:13px;line-height:1.6;color:var(--ink-soft)";
   note.textContent = tr("这里只看两个水道口，用橙点个数表示先接到质子的机会，概率是举例用的。改浓度沿用同一批随机数，点「换一批」才重抽。", "In this simplified model the orange dots give the odds of binding first at either opening. Only “New set” changes the random draws.");
   for (const r of [controls, choices]) r.style.gap = "5px";
@@ -223,6 +226,24 @@ export function rotorTrials(el: HTMLElement) {
     if (progress >= 1) stopAt(TRIES);
     else f.redraw();
   }, () => manual && progress < 1);
+  teach(el, (part, tick, previous) => {
+    if (previous < 0) {
+      play.set(false);
+      fast = manual = false;
+      live = part > 0;
+      many = part >= 2;
+      origin = 0;
+      layout();
+      if (live) {
+        // Keep every draw identical across concentrations, including after a seek.
+        batch.run(4, true, seeded(411));
+        gradient.set(part === 3 ? 7 : part === 4 ? 1 : 4);
+      }
+    }
+    step = live ? tick : Math.ceil(tick / 100);
+    progress = live ? 1 : 1 + tick / 100 - step;
+    describe();
+  });
 }
 
 function describeTry(from: number, to: number) {

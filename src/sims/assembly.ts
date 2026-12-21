@@ -1,6 +1,6 @@
 // Lipids keep their actual simulated shape, even in the hand-placed vesicle.
 // One stroke follows each chain of oily beads, with a round head at the end.
-import { C, PEN, animate, betAnswered, button, circle, legend, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
+import { C, guide, PEN, animate, betAnswered, button, circle, legend, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
 import { disc } from "./illustration";
 import { pondWater } from "./pond-art";
 import { tr } from "../i18n";
@@ -31,11 +31,13 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     { color: C.membrane, stamp: head, label: tr("亲水的头", "Water-loving head") },
     { color: C.oil, label: tr("怕水的尾巴", "Oily tail"), shape: "line" as const },
   ];
-  button(ctl, "↺", () => {
+  const scatter = button(ctl, "↺", () => {
     for (let m = 0; m < world.x.length / world.per; m++) scatterMolecule(world, m);
     poke = null;
     refresh();
-  }).setAttribute("aria-label", tr("重新撒开", "Scatter again"));
+  });
+  scatter.setAttribute("aria-label", tr("重新撒开", "Scatter again"));
+  scatter.dataset.action = "scatter";
   const heat = slider(ctl, {
     label: tr("热运动", "Heat"), min: 0.3, max: 2.2, step: 0.05, value: world.kT,
     fmt: (v) => (v < 0.5 ? tr("冷", "cold") : v < 1.0 ? tr("常温", "mild") : v < 1.5 ? tr("热", "hot") : tr("很热", "very hot")),
@@ -48,7 +50,7 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     { label: tr("一头亲水、一头亲油的分子", "molecules with a water-loving head and an oily tail"), value: "lipid" as const },
   ], mode, (v) => {
     mode = v;
-    world = makeWorld(mode, COUNTS[mode], W, H, world.kT);
+    if (!el.dataset.lectureStep) world = makeWorld(mode, COUNTS[mode], W, H, world.kT);
     toggleVesicle();
     poke = null;
     refresh();
@@ -67,6 +69,7 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     refresh();
   });
   vesicle.style.flex = "1 1 115px";
+  vesicle.dataset.action = "vesicle";
   function toggleVesicle() {
     if (mode === "oil") vesicle.remove();
     else ctl.appendChild(vesicle);
@@ -170,4 +173,24 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     }
   });
   refresh();
+  guide(el, (scene, tick, previous, random) => {
+    if (previous < 0) {
+      play.set(false);
+      steps = elapsed = 0;
+      poke = null;
+      const kind = scene === 0 ? "oil" : "lipid";
+      world = makeWorld(kind, COUNTS[kind], W, H, scene === 3 ? .3 : .7, random);
+      choices.set(kind);
+      heat.set(world.kT);
+      if (scene === 2) makeVesicle(world, 9);
+    }
+    for (let i = Math.max(previous, 0); i < tick; i++) {
+      if (scene === 2 && i === 130) disturb(W / 2 + 9, H / 2);
+      if (scene === 2 && i >= 460 && i <= 520 && i % 2 === 0) heat.set(.7 + (i - 460) / 40);
+      if (scene === 2 && i >= 1480) heat.set(2.2 - (i - 1479) * .05);
+      if (poke) poke.t += 1 / 90;
+      step(world, 1, random);
+    }
+    refresh();
+  });
 }

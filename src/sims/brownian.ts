@@ -1,7 +1,7 @@
 // Brownian motion: a large grain jiggling because invisible water molecules
 // keep hitting it. Toggle the water to see the cause.
 
-import { C, animate, button, label, mix, playButton, readout, row, segmented, stage } from "./lib";
+import { C, guide, animate, button, label, mix, playButton, readout, row, segmented, stage } from "./lib";
 import { bead, sprite } from "./molecular-art";
 import { bloom, brushRandom, dot, fill, grain, hatch, line } from "./illustration";
 import { pondWater } from "./pond-art";
@@ -48,7 +48,7 @@ export function mount(el: HTMLElement): void {
   const play = playButton(ctl, "at once");
   button(ctl, tr("擦掉轨迹", "Clear the trail"), () => { trail = []; draw(); });
   let showWater = false;
-  segmented(ctl, "", [
+  const view = segmented(ctl, "", [
     { label: tr("显微镜里看到的", "What the microscope shows"), value: false },
     { label: tr("如果能看见水分子", "If you could see the water molecules"), value: true },
   ], false, (v) => { showWater = v; draw(); });
@@ -62,7 +62,8 @@ export function mount(el: HTMLElement): void {
   const vxs = new Float64Array(SMALL);
   const vys = new Float64Array(SMALL);
   let trail: [number, number][] = [];
-  const H = () => (s.h - 36) / s.w;
+  // Keep the collision chamber independent of the viewer’s aspect ratio.
+  const H = () => el.dataset.lectureStep ? .58 : (s.h - 36) / s.w;
   let hit = 0;
   let hitAngle = 0;
   const granule = grainImage();
@@ -80,14 +81,17 @@ export function mount(el: HTMLElement): void {
     draw();
   }
 
-  for (let i = 0; i < SMALL; i++) {
-    xs[i] = Math.random();
-    ys[i] = Math.random() * H();
-    const a = Math.random() * Math.PI * 2;
-    const v = 0.25 + Math.random() * 0.25;
-    vxs[i] = Math.cos(a) * v;
-    vys[i] = Math.sin(a) * v;
+  function scatter(random: () => number) {
+    for (let i = 0; i < SMALL; i++) {
+      xs[i] = random();
+      ys[i] = random() * H();
+      const a = random() * Math.PI * 2;
+      const v = 0.25 + random() * 0.25;
+      vxs[i] = Math.cos(a) * v;
+      vys[i] = Math.sin(a) * v;
+    }
   }
+  scatter(Math.random);
 
   const physics = (dt: number) => {
     const h = H();
@@ -132,7 +136,9 @@ export function mount(el: HTMLElement): void {
     ctx.drawImage(field, 0, 0, w, h);
     ctx.lineJoin = ctx.lineCap = "round";
     ctx.save();
-    ctx.translate(0, 36);
+    const scale = Math.min(w, (h - 36) / H());
+    ctx.translate((w - scale) / 2, 36 + (h - 36 - H() * scale) / 2);
+    ctx.scale(scale / w, scale / w);
     if (trail.length > 1) {
       ctx.strokeStyle = C.selfish;
       ctx.globalAlpha = 0.5;
@@ -173,8 +179,7 @@ export function mount(el: HTMLElement): void {
 
   let previous = "";
   let elapsed = 0;
-  animate(host, (dt) => {
-    if (!play.isPlaying()) return;
+  function advance(dt: number) {
     hit -= dt;
     for (let k = 0; k < 4; k++) physics(dt / 4);
     elapsed += dt;
@@ -183,7 +188,26 @@ export function mount(el: HTMLElement): void {
       trail.push([bx.x, bx.y]);
       if (trail.length > 400) trail.shift();
     }
+  }
+  animate(host, dt => {
+    if (!play.isPlaying()) return;
+    advance(dt);
     draw();
   });
   draw();
+  guide(el, (_, tick, previous, random) => {
+    if (previous < 0) {
+      play.set(false);
+      oldH = H();
+      Object.assign(bx, { x: .5, y: .35 * oldH, vx: 0, vy: 0 });
+      hit = elapsed = 0;
+      trail = [];
+      scatter(random);
+    }
+    const reveal = tick >= 370 && tick < 1000;
+    if (showWater !== reveal) view.set(reveal);
+    for (let i = Math.max(previous, 0); i < tick; i++) advance(1 / 30);
+    draw();
+  });
+  el.addEventListener("lecture-step", () => { if (!el.dataset.lectureStep) resize(); });
 }

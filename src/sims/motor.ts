@@ -1,7 +1,7 @@
 // Kinesin, slowed down. One foot stays on a binding site while the other
 // swings to the next free site. The camera follows the motor, not the cargo.
 import { stepPlayer } from "./step-player";
-import { C, button, circle, easeInOut, label, mix, randn, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { C, guide, button, circle, easeInOut, label, mix, randn, readout, reducedMotion, row, segmented, stage } from "./lib";
 import { bead, protein, vesicleRim } from "./molecular-art";
 import { bloom, fill, grain, line, plate } from "./illustration";
 import { pondWater } from "./pond-art";
@@ -61,10 +61,10 @@ export function mount(el: HTMLElement): void {
     draw();
   }).setAttribute("aria-label", tr("重来", "Restart"));
   let meanWait = 0.55;
-  segmented(ctl, "ATP", [
+  const fuel = segmented(ctl, "ATP", [
     { label: tr("充足", "plenty"), value: 0.55 },
     { label: tr("很少", "scarce"), value: 2.5 },
-  ], meanWait, (v) => { meanWait = v; if (swing < 0) newWait(); draw(); });
+  ], meanWait, (v) => { meanWait = v; if (swing < 0 && !el.dataset.lectureStep) newWait(); draw(); });
   const out = readout(host);
   let steps = 0;
   let swing = -1;
@@ -77,21 +77,21 @@ export function mount(el: HTMLElement): void {
   let elapsed = 0;
   let last = "";
 
-  function newWait() {
-    duration = 0.28 - Math.log(1 - Math.random()) * meanWait;
+  function newWait(random = Math.random) {
+    duration = 0.28 - Math.log(1 - random()) * meanWait;
     waiting = duration;
   }
 
-  function tick(dt: number) {
+  function tick(dt: number, random = Math.random) {
     elapsed += dt;
-    free += Math.sqrt(2 * FREE_D * dt) * randn();
+    free += Math.sqrt(2 * FREE_D * dt) * randn(random);
     if (swing >= 0) {
       swing += dt / SWING;
       if (swing >= 1) {
         swing = -1;
         steps++;
         single = false;
-        newWait();
+        newWait(random);
       }
     } else {
       waiting -= dt;
@@ -99,7 +99,7 @@ export function mount(el: HTMLElement): void {
     }
     // An elastic stalk lets the cargo lag half a step, then catch up.
     const hinge = (steps + easeInOut(swing)) * SITE;
-    cargoV += ((hinge - cargoX) * 40 - cargoV * 9) * dt + randn() * 25 * Math.sqrt(dt);
+    cargoV += ((hinge - cargoX) * 40 - cargoV * 9) * dt + randn(random) * 25 * Math.sqrt(dt);
     cargoX += cargoV * dt;
     camera += (hinge - camera) * Math.min(1, dt * 4);
   }
@@ -237,4 +237,22 @@ export function mount(el: HTMLElement): void {
     draw();
   }, () => single);
   draw();
+  guide(el, (_, at, previous, random) => {
+    if (previous < 0) {
+      play.set(false);
+      single = false;
+      steps = cargoX = camera = cargoV = free = elapsed = 0;
+      swing = -1;
+      fuel.set(.55);
+      newWait(random);
+    }
+    for (let i = Math.max(0, previous); i < at; i++) {
+      if (i === 730 || i === 1130) {
+        fuel.set(i === 730 ? 2.5 : .55);
+        if (swing < 0) newWait(random);
+      }
+      tick(1 / 30, random);
+    }
+    draw();
+  });
 }

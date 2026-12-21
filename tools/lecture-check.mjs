@@ -7,16 +7,24 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
 const site = process.argv[2] || pathToFileURL(resolve("dist/index.html")).href;
+const lessons = [
+  { number: 1, key: "replicators", demos: ["speed", "valley", "focus", "fade", "longer", "small", "copies", "timing", "soup"] },
+  { number: 2, key: "soup", demos: ["water", "circle", "protein", "scarce", "routes", "heal", "weight", "shared", "outside"] },
+];
 const browser = await chromium.launch();
 try {
-  for (const lang of ["zh", "en"]) await exercise(lang);
+  for (const lesson of lessons) {
+    for (const lang of ["zh", "en"]) await exercise(lang, lesson);
+  }
 } finally {
   await browser.close();
 }
 
-async function exercise(lang) {
-  const stem = "src/content/lecture/replicators" + (lang === "en" ? "-en" : "");
-  const script = JSON.parse(readFileSync(stem + ".json", "utf8"));
+async function exercise(lang, lesson) {
+  const base = "src/content/lecture/" + lesson.key;
+  const stem = base + (lang === "en" ? "-en" : "");
+  const script = lesson.number === 1 ? JSON.parse(readFileSync(stem + ".json", "utf8"))
+    : JSON.parse(readFileSync(base + ".json", "utf8")).map(row => [row[0], row[1], row[lang === "en" ? 6 : 5]]);
   const times = JSON.parse(readFileSync(stem + "-timing.json", "utf8"));
   const phone = lang === "zh";
   const viewport = phone ? { width: 390, height: 844 } : { width: 1280, height: 1053 };
@@ -38,7 +46,7 @@ async function exercise(lang) {
     localStorage.setItem("bio.beta.lang", lang);
     localStorage.setItem("bio.bets.1", '{"octopus":1}');
   }, lang);
-  await page.goto(site + (lang === "en" && !site.startsWith("file:") ? "en/" : "") + "#/ep/1");
+  await page.goto(site + (lang === "en" && !site.startsWith("file:") ? "en/" : "") + "#/ep/" + lesson.number);
   await page.waitForSelector(".classroom .listen");
   assert.equal(await page.evaluate(() => document.documentElement.lang.slice(0, 2)), lang);
   assert.equal(await page.evaluate(() => speaker.getAttribute("src")), null);
@@ -58,7 +66,9 @@ async function exercise(lang) {
     assert(info.title && info.line && text.includes(info.line), id);
     assert(await page.locator(".episode").isHidden(), id);
     if (anchor.startsWith("@")) {
-      const figure = page.locator(`.drawing [data-sim="${anchor.slice(1)}"]`);
+      const [name, mode] = anchor.slice(1).split(".");
+      const figure = page.locator(`.drawing [data-sim="${name}"]`);
+      if (mode) assert.equal(await figure.getAttribute("data-mode"), mode);
       await figure.locator("canvas, .blindspot-stage svg").first().waitFor({ state: "visible" });
     }
     if (id === "wiring") {
@@ -71,43 +81,45 @@ async function exercise(lang) {
     if (!anchor.startsWith("?")) continue;
     await page.waitForSelector('.classroom[data-state="waiting"]');
     assert(await page.locator(".after").isDisabled(), id);
-    if (!bets) await checkPreview(page);
+    if (!bets) await checkPreview(page, lesson.number);
     const bet = page.locator(`[data-bet="${anchor.slice(1)}"]`);
     assert.equal(await bet.locator(".bet-reveal").getAttribute("hidden"), "", id);
     await page.locator(bets++ % 2 ? ".drawing .bet-skip" : ".drawing .bet-opt").first().tap();
     assert.equal(await bet.locator(".bet-reveal").getAttribute("hidden"), null, id);
   }
   await page.waitForSelector('.classroom[data-state="done"]');
-  await checkDemos(page, script, times);
+  await checkDemos(page, script, times, lesson.demos);
   await page.locator(".classroom .read").tap();
   assert.equal(await page.locator(".classroom").count(), 0);
   assert(await page.locator(".episode").isVisible());
   assert.equal(await page.evaluate(() => localStorage.getItem("bio.bets.1")), '{"octopus":1}');
   assert.equal(bets, await page.locator(".bet").count());
   assert.deepEqual(errors, []);
-  console.log(`${lang}: ${script.length} clips and ${bets} bets passed.`);
+  console.log(`${lesson.number} ${lang}: ${script.length} clips and ${bets} bets passed.`);
   await page.close();
 }
 
 // A preview should identify a destination without crossing a closed question.
-async function checkPreview(page) {
+async function checkPreview(page, number) {
   const rail = page.locator(".rail-time");
   const preview = rail.locator(".seek-preview");
   const markers = await rail.locator("b").all();
-  assert.equal(markers.length, 9);
+  assert.equal(markers.length, await page.locator(".bet").count());
+  let firstQuestion;
   for (const [i, marker] of markers.entries()) {
     const r = await marker.boundingBox();
     await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
-    assert((await preview.innerText()).includes(`${i + 1} / 9`));
+    assert((await preview.innerText()).includes(`${i + 1} / ${markers.length}`));
     assert.match(await preview.locator("strong").innerText(), /[?？]$/);
     const box = await preview.boundingBox();
     assert(box.x >= 0 && box.x + box.width <= page.viewportSize().width);
-    if (i) assert.match(await preview.locator("small").innerText(), /章鱼|octopus/i);
+    if (!i) firstQuestion = await preview.locator("strong").innerText();
+    else assert((await preview.locator("small").innerText()).includes(firstQuestion));
   }
   await rail.locator("input").focus();
   await page.keyboard.press("Home");
   await page.keyboard.press("ArrowRight");
-  assert.match(await preview.innerText(), /红点|red dot/);
+  assert.match(await preview.innerText(), number === 1 ? /红点|red dot/ : /小颗粒|speck/);
   await page.keyboard.press("Escape");
   assert(await preview.isHidden());
   assert.equal(await page.locator(".classroom").getAttribute("data-state"), "waiting");
@@ -115,7 +127,7 @@ async function checkPreview(page) {
 
 // After checking the real recordings, drive the same player with a fixed
 // playhead. Compare each trial to its own pixels, independent of the font or OS.
-async function checkDemos(page, script, times) {
+async function checkDemos(page, script, times, demos) {
   await page.evaluate(() => {
     Object.defineProperty(speaker, "currentTime", { writable: true, value: 0 });
     speaker.play = async () => {};
@@ -134,20 +146,20 @@ async function checkDemos(page, script, times) {
     }, times[id][0] * fraction);
   };
   const canvas = page.locator(".drawing canvas");
-  const fingerprint = () => canvas.evaluate(el => {
+  const fingerprint = () => canvas.evaluateAll(els => els.map(el => {
     const pixels = el.getContext("2d").getImageData(0, 0, el.width, el.height).data;
     let sum = 0;
     for (const byte of pixels) sum = Math.imul(sum, 31) + byte | 0;
     return sum;
-  });
-  for (const id of ["speed", "valley", "focus", "fade", "longer", "small", "copies", "timing", "soup"]) {
+  }));
+  for (const id of demos) {
     await page.locator(".rail-time input").evaluate((el, start) => {
       speaker.currentTime = 0;
       el.value = String(start + .1);
       el.dispatchEvent(new Event("change"));
       speaker.dispatchEvent(new Event("loadedmetadata"));
     }, starts.get(id));
-    await canvas.waitFor();
+    await canvas.first().waitFor();
     const sim = page.locator(".drawing .sim");
     const error = sim.locator("input").first();
     await at(id, .03);
@@ -164,7 +176,7 @@ async function checkDemos(page, script, times) {
     const end = await fingerprint();
     await at(id, .1);
     await at(id, .94);
-    assert.equal(await fingerprint(), end, "rewind " + id);
+    assert.deepEqual(await fingerprint(), end, "rewind " + id);
     await page.locator(".example").tap();
     assert.equal(await sim.getAttribute("inert"), null);
     if (id === "fade") {
@@ -175,6 +187,6 @@ async function checkDemos(page, script, times) {
     await page.locator(".example").tap();
     await at(id, .94);
     assert.equal(await sim.getAttribute("inert"), "");
-    assert.equal(await fingerprint(), end, "return from exploration " + id);
+    assert.deepEqual(await fingerprint(), end, "return from exploration " + id);
   }
 }

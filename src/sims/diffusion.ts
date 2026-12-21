@@ -2,7 +2,7 @@
 // marcher at constant speed moves like t. "scale": how long diffusion takes
 // over distances from a protein to a person.
 
-import { C, animate, button, circle, fmtDuration, fmtLength, label, legend, playButton, randn, readout, row, segmented, slider, stage } from "./lib";
+import { C, guide, animate, button, circle, fmtDuration, fmtLength, label, legend, playButton, randn, readout, row, segmented, slider, stage } from "./lib";
 import { Landmark, ruler } from "./landmark-ruler";
 import { disc } from "./illustration";
 import { pondWater } from "./pond-art";
@@ -94,19 +94,27 @@ function mountWalk(el: HTMLElement): void {
     );
   }
 
-  animate(host, (dt) => {
-    if (!play.isPlaying()) return;
+  function advance(dt: number, random = Math.random) {
     dt = Math.min(dt, 40 - t);
     t += dt;
     const k = Math.sqrt(2 * D * dt);
     for (let i = 0; i < WALKERS; i++) {
-      xs[i] += k * randn();
-      ys[i] += k * randn();
+      xs[i] += k * randn(random);
+      ys[i] += k * randn(random);
     }
+  }
+  animate(host, dt => {
+    if (!play.isPlaying()) return;
+    advance(dt);
     draw();
     if (t >= 40) play.set(false);
   });
   draw();
+  guide(el, (_, tick, previous, random) => {
+    if (previous < 0) { play.set(false); reset(); }
+    for (let i = Math.max(previous, 0); i < tick; i++) advance(1 / 30, random);
+    draw();
+  });
 }
 
 const LANDMARKS: Landmark[] = [
@@ -126,14 +134,14 @@ function mountScale(el: HTMLElement): void {
   // Diffusion coefficients in m²/s: oxygen in water, an average protein in cytoplasm.
   let D = 2e-9;
   let logL = -6;
-  segmented(ctl, "", [
+  const material = segmented(ctl, "", [
     { label: tr("氧气在水里", "oxygen in water"), value: 2e-9 },
     { label: tr("蛋白质在细胞里", "a protein in a cell"), value: 1e-11 },
   ], D, (v) => {
     D = v;
     draw();
   });
-  slider(ctl, {
+  const distance = slider(ctl, {
     label: tr("走多远", "Distance"),
     min: -8,
     max: 0,
@@ -155,4 +163,8 @@ function mountScale(el: HTMLElement): void {
     out.innerHTML = tr(`走 <b>${fmtLength(L)}</b>，大约要 <b class="hot">${fmtDuration(t)}</b>`, `<b>${fmtLength(L)}</b> takes about <b class="hot">${fmtDuration(t)}</b>`);
   }
   draw();
+  guide(el, (kind, tick, previous) => {
+    if (previous < 0) material.set(kind ? 1e-11 : 2e-9);
+    distance.set(tick / 20 - 8);
+  });
 }

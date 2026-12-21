@@ -1,8 +1,8 @@
 // Each beat starts at a percentage of its own recording, so the two languages
 // can breathe at different speeds. A new beat can point within the same picture
 // without resetting a running experiment. @figure:step uses the article's model.
-type Beat = [at: number, zh: string, en: string, mark?: string, changePicture?: string];
-type Board = [picture: string, ...beats: Beat[]];
+export type Beat = [at: number, zh: string, en: string, mark?: string, changePicture?: string];
+export type Board = [picture: string, ...beats: Beat[]];
 
 export const boards: Record<string, Board> = {
   opening: ["iris", [0, "你的眼睛里有一个洞", "A hole in your vision"], [65, "这个洞藏在哪里？", "Can you find it?"]],

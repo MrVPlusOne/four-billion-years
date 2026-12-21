@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { button, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { button, guide, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 import { framing, index, LOW, N, oxygenArt, type Point, R } from "./oxygen-art";
 import { oxygenGrid, oxygenProfile } from "./oxygen-field";
 
@@ -50,10 +50,13 @@ export function mount(el: HTMLElement) {
   scale.style.cssText = "flex:1; min-width:0; gap:4px";
   measure.input.style.cssText = "min-width:40px; height:40px; flex:1; width:0";
   const rate = button(controls, "", () => {
-    half = !half;
-    rate.textContent = half ? tr("恢复原速", "Full rate") : tr("耗氧减半", "Halve use");
+    setRate(!half);
     runOnce();
   });
+  function setRate(reduced: boolean) {
+    half = reduced;
+    rate.textContent = half ? tr("恢复原速", "Full rate") : tr("耗氧减半", "Halve use");
+  }
   const rim = button(controls, tr("沿边画", "Hug the edge"), () => { game.preset(false); runOnce(); });
   const middle = button(controls, tr("拐进去", "Cut across"), () => { game.preset(true); runOnce(); });
   const toggle = button(controls, "", () => {
@@ -68,7 +71,9 @@ export function mount(el: HTMLElement) {
   ctl.querySelector<HTMLElement>(".btn-play")!.style.whiteSpace = "nowrap";
   ctl.style.flexWrap = "nowrap";
   controls.style.flexWrap = "nowrap";
-  const notes = row(host, "");
+  const notes = row(host, "experiment-note");
+  for (const [name, b] of Object.entries({ next, rate, rim, middle, toggle })) b.dataset.action = name;
+  values.classList.add("measurements");
   notes.style.cssText = "font-size:13px; line-height:1.6; margin-top:6px; color:var(--ink-soft)";
 
   function enter(step: number) {
@@ -228,6 +233,37 @@ export function mount(el: HTMLElement) {
       enter(scene + 1);
       if (scene === 4 && game.ready) play.set(false);
     }
+  });
+
+  // During a comparison the lecturer lets the profile settle at each
+  // radius. The opening fill and each vessel route show diffusion over time.
+  guide(el, (part, tick, previous) => {
+    play.set(false);
+    touring = dragging = false;
+    if (part <= 2) {
+      if (previous < 0) { enter(1); if (part === 2) enter(2); }
+      evolveProfile(tick - Math.max(0, previous));
+    } else if (part <= 5) {
+      setRate(part === 4);
+      radius = part === 5 ? .32 : tick / 100;
+      enter(part === 5 ? 3 : 2);
+      if (part === 5) {
+        thickness = tick / 100;
+        profile = oxygenProfile("sheet", thickness / 2, D, K, .04);
+        measure.input.value = String(thickness);
+        scale.lastElementChild!.textContent = mm(thickness);
+      }
+      evolveProfile(20000);
+    } else {
+      if (previous < 0) {
+        enter(1);
+        game.evolve(1800);
+        enter(4);
+        if (part > 6) game.preset(part === 8);
+      }
+      game.evolve(tick - Math.max(0, previous));
+    }
+    draw();
   });
 }
 
