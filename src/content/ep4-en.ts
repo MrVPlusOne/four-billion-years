@@ -124,7 +124,7 @@ ${bet(
 <p>Sticking is just the first test. A protein escort spends an energy-carrying molecule called GTP, changes shape and lets go. The carrier can now swing into place. In the instant before its cargo joins the chain, a poor fit gets another chance to fall away. If it does, the GTP is gone for good.</p>
 <p>The figure exaggerates the errors so you can count them. Start with 100 matches and 100 near-matches. Each check lets through nine in ten matches and one in ten near-matches. After one check, that’s 90 right and 10 wrong.</p>
 <p>Why spend a GTP? Couldn’t the ribosome get a second look for free just by waiting a little longer for loose fits to fall away?</p>
-${sim("trnaproof", "Follow the square on the same near-match. Above, it swings into place for free. Below, a protein escorts it in. The gold door marks the step that costs a GTP.")}
+${sim("trnaproof", "In the two paid versions, each carrier past the first check costs one GTP, even if it drops out. We count only selection costs, using illustrative rates and probabilities.")}
 <p>Watch where a carrier can get back in. At the top it can slip straight back into place. Below, spending GTP shuts a door behind it. Fall off now and it has to start from scratch. This way of buying accuracy with energy is called kinetic proofreading.</p>
 <p>After the second check, 81 of the 90 matches remain, but only one of the ten near-matches. Even the nine good matches turned away have to queue up again and spend another GTP.</p>
 <p><strong>Adding a one-way gate and a second chance to reject a poor fit multiplies errors down, at a real cost in energy and time.</strong></p>`,
