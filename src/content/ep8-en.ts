@@ -106,8 +106,8 @@ ${bet(
   ],
   `<p>Self-fertilisation still involves eggs and sperm, but does not bring in genes from a second individual. ${paper("In this experiment", "10.1126/science.1206360", "Morran et al., Science 2011")} every population that could only self-fertilize was extinct within twenty generations; the populations that could mate all survived. When the bacterium was not allowed to evolve, not one self-fertilizing population died out. What killed them wasn't the bacterium itself, but an enemy that kept changing to follow them.</p>
 <p>When a worm fertilises itself, egg and sperm can draw the same version of a gene, leaving just that one version to draw next time. After many generations the cards still get shuffled, but there are far fewer possible hands than if another worm brought in fresh cards.</p>
-<p>Take that resemblance to an extreme, a family of clones with twelve identical locks. Selfing worms still shuffle their genes. The picture is an illustration of the chase, separate from the experiment.</p>
-${sim("redqueen", "Each lock has two slots. Watch the red key catch up, then try the sexual pond and see who leaves offspring.")}`,
+<p>Which round’s locks would be easiest to open with today’s keys?</p>
+${sim("redqueen", "Selfing worms still shuffle genes, while clones copy a whole lock. In this example a match needn’t kill the host, and we leave out population size and the twofold cost of sex.")}`,
 )}
 <p>The ratchet and the Red Queen are both still hypotheses; each has experiments and observations behind it, and each has its doubters. Most likely they each deserve some of the credit. The common thread: <strong>shuffling doesn't guarantee better children, but it makes children differ from each other,</strong> so good combinations can be assembled, bad ones can be shed, and no enemy can open them all with one key.</p>`,
     },
