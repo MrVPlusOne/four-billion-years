@@ -305,29 +305,39 @@ export function slider(parent: HTMLElement, o: SliderOpts) {
 
 /** A row of mutually exclusive choices. */
 export function segmented<T>(parent: HTMLElement, label: string, options: { label: string; value: T }[], value: T, onChange: (v: T) => void) {
-  const wrap = document.createElement("div");
-  wrap.className = "segmented";
+  const wrap = row(parent, label ? "choice-field" : "segmented");
+  // A long group label can move above the choices without breaking their shared border.
+  let choices = wrap;
   if (label) {
     const l = document.createElement("span");
     l.className = "slider-label";
     l.innerHTML = label;
     wrap.appendChild(l);
+    choices = row(wrap, "segmented");
+    choices.setAttribute("role", "group");
+    choices.setAttribute("aria-label", l.textContent!);
   }
   const btns = options.map((o) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.innerHTML = o.label;
+    b.innerHTML = `<span>${o.label}</span>`;
     b.addEventListener("click", () => set(o.value));
-    wrap.appendChild(b);
+    choices.appendChild(b);
     return b;
   });
+  const select = (v: T) => {
+    options.forEach((o, i) => {
+      const selected = o.value === v;
+      btns[i].classList.toggle("on", selected);
+      btns[i].setAttribute("aria-pressed", String(selected));
+    });
+  };
   const set = (v: T) => {
-    options.forEach((o, i) => btns[i].classList.toggle("on", o.value === v));
+    select(v);
     onChange(v);
   };
-  options.forEach((o, i) => btns[i].classList.toggle("on", o.value === value));
-  parent.appendChild(wrap);
-  return { set, buttons: btns };
+  select(value);
+  return { set, buttons: btns, element: wrap };
 }
 
 /**

@@ -120,7 +120,7 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
       if (step === PLAY && !still) play.set(true);
       draw();
     });
-    const playOnly = [ctl.querySelector<HTMLElement>(".btn-play")!, rate.buttons[0].parentElement!];
+    const playOnly = [ctl.querySelector<HTMLElement>(".btn-play")!, rate.element];
     go = (n: number) => {
       const from = step;
       step = n;

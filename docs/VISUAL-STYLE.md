@@ -175,6 +175,13 @@ Use these primitives in both kinds of scene. There is no per-episode style switc
 
 - Use the kit: `playButton`, `button`, `slider`, `segmented`, `readout`. Don't style
   your own buttons.
+- The paper palette stays light in both system themes. A solid accent and pause
+  bars mean the figure is playing. Ordinary actions have an outline, the primary
+  action uses ink, and disabled buttons have grey hatching. A choice has an
+  empty ring or a tick, with a tinted fill and a heavy bottom edge when selected.
+  `segmented` sets `aria-pressed` for you. Set it on a standalone toggle with a
+  stable name. A button whose label changes to name the next action is an
+  ordinary action, even when it switches between two views.
 - Order: play/pause first, then step or reset, then choices. At most two rows on a phone.
 - Labels are verbs or states the reader understands (「读一组」, "Add sugar"), not
   internal names. Both languages through `tr()`.

@@ -106,8 +106,6 @@ export function mount(el: HTMLElement) {
     restart.style.display = match.style.display = batch ? "none" : "";
     returnToPair.style.display = targets.style.display = batch ? "" : "none";
     match.textContent = sync ? tr("恢复原样", "Undo sync") : tr("让皮同步缩", "Sync coat");
-    match.classList.toggle("on", sync);
-    match.setAttribute("aria-pressed", String(sync));
     many.textContent = batch ? tr("再结几荚", "New crop") : tr("多结几荚", "More pods");
     next.textContent = step === 2 ? tr("晒干", "Dry both") : tr("下一步", "Next");
     const sentence = [

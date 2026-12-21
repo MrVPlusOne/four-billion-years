@@ -114,7 +114,7 @@ export function mount(el: HTMLElement): void {
   });
   // On phones, let the choices wrap onto a second row rather than squeezing "正常" into two lines.
   for (const b of modes.buttons) b.style.whiteSpace = "nowrap";
-  modes.buttons[0].parentElement!.style.flexWrap = "wrap";
+  modes.element.style.flexWrap = "wrap";
   const out = readout(host);
   let last = "";
   const header = { size: 14, weight: 600, halo: false } as const;

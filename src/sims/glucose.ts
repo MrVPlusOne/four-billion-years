@@ -129,7 +129,7 @@ function experiment(el: HTMLElement) {
     ranges.style.display = body === "type1" ? "none" : "";
     reset();
   });
-  modes.buttons[0].parentElement!.style.flex = "1 1 180px";
+  modes.element.style.flex = "1 1 180px";
   const ranges = row(host);
   ranges.style.alignItems = "end";
   ranges.style.columnGap = "10px";

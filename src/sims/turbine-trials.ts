@@ -146,7 +146,6 @@ export function rotorTrials(el: HTMLElement) {
     markRestart(next, done);
     trial.classList.toggle("btn-primary", done);
     group.textContent = many ? tr("只看一台", "Just 1") : tr("加看 63 台", "Add 63");
-    group.setAttribute("aria-pressed", String(many));
     for (const b of gradient.buttons) b.setAttribute("aria-pressed", String(b.classList.contains("on")));
     if (!live) {
       out.textContent = stepText(step + 1, guide.length) + " · " + guide[step][1];

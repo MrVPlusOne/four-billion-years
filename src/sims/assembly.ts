@@ -55,7 +55,7 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   });
   // Keep the full button names quoted by the lesson, wrapping within a
   // single row on phones. The bubble is only possible in lipid mode.
-  const picker = choices.buttons[0].parentElement!;
+  const picker = choices.element;
   picker.style.cssText = "flex:2 1 211px;align-items:stretch";
   if (mode === "oil") {
     const answered = betAnswered("lipid", () => ctl.append(picker));

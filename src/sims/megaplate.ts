@@ -119,8 +119,6 @@ export function mount(el: HTMLElement): void {
     choices.style.display = position < PICK ? "none" : "";
     pick.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === selected)));
     solo.disabled = selected === null;
-    solo.classList.toggle("on", alone);
-    solo.setAttribute("aria-pressed", String(alone));
     solo.textContent = alone ? tr("看两片", "Show both") : tr("只看这一片", "Just this fan");
     findings.panel.hidden = !end;
     const say = [

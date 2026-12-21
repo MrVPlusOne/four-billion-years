@@ -159,7 +159,7 @@ export function landingExperiment(el: HTMLElement, leave: (restart: boolean) => 
     review.disabled = round === 0;
     review.textContent = reviewing ? tr("回全场", "Return") : tr("回看一场", "Replay one");
     fresh.style.display = worked || reviewing ? "none" : "";
-    modes.buttons[0].parentElement!.style.display = reviewing ? "none" : "";
+    modes.element.style.display = reviewing ? "none" : "";
     modes.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === Number(unique))));
     pick.input.parentElement!.style.display = reviewing ? "" : "none";
     restart.textContent = reviewing ? tr("↺ 回起点", "↺ Rewind") : tr("↺ 从头看", "↺ Restart");

@@ -228,7 +228,6 @@ export function mount(el: HTMLElement): void {
     groups.querySelectorAll("button").forEach((b,i) => {
       const pressed = list[i].includes(selected);
       b.setAttribute("aria-pressed", String(pressed));
-      b.style.boxShadow = pressed ? "inset 0 0 0 2px currentColor" : "";
       b.lastChild!.textContent = pressed ? `${list[i].indexOf(selected)+1} / ${list[i].length}` : String(list[i].length);
     });
   }

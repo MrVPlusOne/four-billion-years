@@ -117,9 +117,6 @@ export function mount(el: HTMLElement) {
       key.style.lineHeight = "1.25";
       key.setAttribute("aria-label", tr(`第 ${i + 1} 拍，${name(BELLS[i])}，${state}`, `Beat ${i + 1}, ${name(BELLS[i])}, ${state}`));
       key.setAttribute("aria-pressed", String(active));
-      key.style.boxShadow = active ? "inset 0 0 0 2px var(--ink)" : "";
-      key.style.background = active ? "var(--water)" : "";
-      key.style.color = "var(--ink)";
       key.disabled = mode === "train";
     });
   }

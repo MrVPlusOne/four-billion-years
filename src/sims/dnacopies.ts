@@ -91,7 +91,6 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     follow.setAttribute("aria-pressed", String(trace));
     follow.classList.toggle("on", trace);
     average.textContent = mean ? tr("看条带", "Show bands") : tr("只报平均", "Mean only");
-    average.setAttribute("aria-pressed", String(mean));
     if (mean) {
       narrate(round === 1
         ? tr("重料没增加，DNA 却从一份变成两份，三管平均下来都是一半。", "With twice as much DNA and no more heavy material, all three averages are one half.")
