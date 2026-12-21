@@ -158,6 +158,8 @@ ${bet(
 <p>Many tiny insects let their body temperature rise and fall with their surroundings. Freed of the need to keep warm around the clock, they can be less than a millimetre long. The cost of being warm-blooded is burning fuel all the time; the reward is running fast and thinking fast even on a cold day. If your body cooled with the air, many of the chemical reactions your muscles and nerves depend on would slow down too.</p>
 <p>Babies are small too: per kilogram of body weight, a baby has two to three times as much skin as an adult, so it loses heat fast, and shivering does little to keep it warm. That's why babies carry so much brown fat, the fat from episode 3 that deliberately lets protons leak back and turns energy straight into heat.</p>
 <p>Big animals have trouble shedding heat. Compare close relatives from different climates and the ones that live in the cold are often larger and rounder, with shorter ears and tails. The Arctic fox has small, rounded ears; the desert fennec fox has ears like two sails. A big, thin ear adds two broad surfaces of skin for very little extra weight. Warm blood passing just under that skin can give up heat to cooler air.</p>
+<p>Now try a jackrabbit with two ears the same size, and send more blood through just one.</p>
+${sim("ear-heat", "Red dots show blood flow, gold arrows show heat flow, and watts measure heat transferred per second. We set the blood flow in each ear and assume a body temperature of 39°C, modelling only steady convection in the shade.")}
 <p>If the fox hears a rustle behind it, could that same blood carry a warning to its legs in time?</p>`,
     },
   ],
