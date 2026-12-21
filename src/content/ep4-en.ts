@@ -33,12 +33,12 @@ ${sim("tobacco", "The tobacco plant gave off so little light that it took a long
 
   acts: [
     {
-      title: "A zipper",
+      title: "A zip",
       html: `
-<p>DNA is written in just four letters: A, T, G and C. It is not a single thread, but two strands clipped face to face and twisted into a double helix. Straighten it out in your head and it looks like a zipper, with a row of letters along each side. One strict rule governs how the two sides pair up: A only pairs with T, and G only pairs with C.</p>
+<p>DNA is written in just four letters: A, T, G and C. It is not a single thread, but two strands clipped face to face and twisted into a double helix. Straighten it out in your head and it looks like a zip, with a row of letters along each side. One strict rule governs how the two sides pair up: A only pairs with T, and G only pairs with C.</p>
 <p>Cover up the letters down one side and you can still tell what they say.</p>
 ${sim("dnacopies", "A short stretch of the double helix, straightened out. The letter across from the hidden one is your clue.")}
-<p>But when the cell turns one zipper into two, where do the two original sides end up?</p>
+<p>But when the cell turns one zip into two, where do the two original sides end up?</p>
 ${bet(
   "heavycopy",
   "In 1958, researchers labelled bacterial DNA so both original strands were heavy and all new letters were light. After one round of copying, how did the densities of the new double strands compare?",
@@ -48,7 +48,7 @@ ${bet(
     { label: "Almost all heavy, with a few light patches", reply: "Patching can repair an old copy, but making a whole extra DNA molecule takes a full share of new material." },
   ],
   `<p>Every one in between. Spin the DNA fast enough in a tube and molecules of the same density collect in a band, the light ones higher up, the heavy ones lower down. Matthew Meselson and Franklin Stahl saw just one band, in the middle.</p>
-<p>Keeping the old zipper intact and making a new one beside it would have given two bands, one heavy and one light. That leaves two ideas. Each copy might get one whole old strand. Or each strand might get an even sprinkling of old fragments. How could you tell? Let the cells copy their DNA again.</p>
+<p>Keeping the old zip intact and making a new one beside it would have given two bands, one heavy and one light. That leaves two ideas. Each copy might get one whole old strand. Or each strand might get an even sprinkling of old fragments. How could you tell? Let the cells copy their DNA again.</p>
 ${story(
   "One band becomes two",
   `<p>In the second round of the 1958 experiment, one band stayed in the middle. A second appeared at the all-light position. If the old bits were always mixed in evenly, a single band would get lighter each time. Instead, half the DNA had inherited no old material at all.</p>

@@ -54,6 +54,11 @@ Use the article anchor to return to the right passage. A picture such as
   can use fresh randomness.
 - When the voice asks a question, keep the result out of the heading and
   picture until the answer. When the voice answers, retire the question.
+  Let a calculation build term by term. Introduce a switch when its experiment
+  starts, and match the spoken button name to the label in each language.
+  If the lecturer asks “What if…?”, draw that alternative. In episode 4,
+  showing intact strands while describing a mixture of old and new fragments
+  made the two competing explanations look identical.
   Check **all** timeline previews with bets closed. Override a future title in
   `episode.topics` if it would hint at an answer. See the
   [preview and experiment rules](VISUAL-STYLE.md#interactive-figures-in-a-lecture).

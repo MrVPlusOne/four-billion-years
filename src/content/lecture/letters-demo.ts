@@ -24,7 +24,8 @@ export const demonstrateLetters: Lesson["demonstrate"] = (el, id, step, progress
   };
 
   switch (id) {
-    case "zipper": case "guess": return show(2, 0);
+    case "zipper": return show(2, 1);
+    case "guess": return show(2, Number(p < (en ? 45 : 55)));
     case "partner": {
       const g = en ? 17 : 16, another = en ? 33 : 28, a = en ? 57 : 48;
       const gesture = press(g + 3, "G") || press(another + 2, "another") || press(a + 3, "A");

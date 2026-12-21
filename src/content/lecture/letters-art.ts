@@ -5,6 +5,7 @@ import { bead, protein } from "../../sims/molecular-art";
 import { carrierPlate, foldedCarrier, readingPlate, restingPlate } from "../../sims/ribosome-art";
 import { ribosomeWall } from "../../sims/ribosome-interior";
 import { glass } from "../../sims/dnacopies-bands";
+import { predictions } from "../../sims/dnacopies-model";
 import { mount as photograph } from "../../sims/tobacco";
 import { ellipse, note, washShape } from "./plate";
 
@@ -50,6 +51,8 @@ export function lettersDrawing(name: string, mark: string) {
         return passage(c, mark);
       case "weight":
         return weight(c, mark);
+      case "patchwork":
+        return patchwork(c, mark === "half");
       case "tube":
         return tube(c, mark);
       case "copying":
@@ -329,6 +332,39 @@ function weight(c: Pen, mark: string) {
   }
 }
 
+// Enlarge the third tube's prediction. Each segment is a stretch of DNA,
+// with the same dark, hatched originals as in the little diagrams above it.
+function patchwork(c: Pen, fraction: boolean) {
+  function piece(x: number, y: number, heavy: boolean, w: number) {
+    const edge = new Path2D();
+    const h = heavy ? 18 : 10;
+    edge.roundRect(x, y - h / 2, w, h, 3);
+    fill(c, edge, heavy ? C.ink : C.electron);
+    if (!heavy) return;
+    const cuts = new Path2D();
+    for (let i = 4; i < w; i += 5) {
+      cuts.moveTo(x + i, y - 7);
+      cuts.lineTo(x + i - 2, y + 7);
+    }
+    hatch(c, edge, cuts, wash(C.paper, 0.72));
+  }
+  for (const [i, copy] of predictions[2][1].copies.entries()) {
+    const y = 72 + i * 110;
+    const lane = new Path2D();
+    lane.roundRect(25, y - 44, 470, 88, 14);
+    fill(c, lane, C.water);
+    grain(c, lane, .16);
+    line(c, lane, C.line);
+    for (let j = 0; j < 24; j++) line(c, `M${54 + j * 15} ${y - 21}v42`, C.machine, 1.5);
+    copy.pieces.forEach((heavy, j) => piece(47 + (j % 4) * 90, y + (j < 4 ? -21 : 21), heavy, 89));
+    if (fraction) note(c, 451, y, "½", C.ink, 34);
+  }
+  piece(79, 263, true, 46);
+  note(c, 184, 263, tr("旧材料", "Old"), ink);
+  piece(293, 263, false, 46);
+  note(c, 398, 263, tr("新材料", "New"), ink);
+}
+
 function tube(c: Pen, mark: string) {
   const mid = mark === "middle" || mark === "empty";
   c.save();
@@ -363,11 +399,10 @@ function tube(c: Pen, mark: string) {
 
 function copying(c: Pen, mark: string) {
   strip(c, "AGCTTG", 99, 79, 64);
-  const added = mark === "match" || mark === "fixed";
   const mistaken = mark === "mistake";
-  const n = added || mistaken ? 4 : 3;
-  for (let i = 0; i < n; i++) line(c, `M${99 + i * 64} 113v35`, ink, 2);
-  strip(c, mistaken ? "TCGG" : "TCGA".slice(0, n), 99, 177, 64, 3);
+  const copy = mark === "enzyme" ? "TCG" : mark === "match" ? "TCGA" : mistaken ? "TCGAG" : "TCGAA";
+  for (let i = 0; i < copy.length; i++) line(c, `M${99 + i * 64} 113v35`, ink, 2);
+  strip(c, copy, 99, 177, 64, copy.length === 3 ? -1 : copy.length - 1);
   if (mark === "enzyme") {
     for (const [i, x] of [84, 238, 342, 436].entries()) {
       const y = [252, 259, 234, 198][i];
@@ -375,12 +410,13 @@ function copying(c: Pen, mark: string) {
       note(c, x, y, "GTAC"[i], C.paper);
     }
   } else {
-    if (mistaken) line(c, "M271 149l42 56m-42 0l42 -56", rust, 3.4);
-    part(c, 372, 200, 102);
-    note(c, 367, 269, tr("复制酶", "Copying enzyme"), ink, 19);
+    if (mistaken) line(c, "M334 149l42 56m-42 0l42 -56", rust, 3.4);
+    const x = 116 + copy.length * 64;
+    part(c, x, 200, 102);
+    note(c, x, 270, tr("复制酶", "Copying enzyme"), ink, 18);
     if (mark === "fixed") {
-      old(c, 470, 238, 34);
-      note(c, 470, 238, "G", C.paper, 17);
+      old(c, 316, 249, 34);
+      note(c, 316, 249, "G", C.paper, 17);
     }
   }
 }
@@ -522,6 +558,16 @@ function frame(c: Pen, mark: string) {
 }
 
 function alphabet(c: Pen, mark: string) {
+  if (mark === "initials" || mark === "endings") {
+    const first = mark === "initials";
+    for (const [j, letter] of [..."UCAG"].entries()) {
+      const x = 74 + j * 124;
+      const word = first ? letter + "·" : "UC" + letter;
+      strip(c, word, x - (first ? 18 : 36), 139, 36, first ? 0 : 2);
+    }
+    note(c, 260, 213, first ? tr("第一格有四种选法", "Four ways to start") : tr("以 UC 开头的四种写法", "Four words starting with UC"));
+    return;
+  }
   const count = mark === "count" ? 1 : 4;
   const stops = mark === "stops";
   for (let group = 0; group < count; group++) {

@@ -130,7 +130,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     }
     next.textContent = i === 3 ? tr("看离心管", "Spin DNA")
       : i === 4 ? tr("复制一轮", "Copy once") : i === 6 ? tr("再复制一轮", "Copy again")
-      : i === 5 || i === 7 ? tr("揭开记录", "See record") : tr("下一步", "Next");
+      : i === 5 || i === 7 ? tr("揭开记录", i === 5 ? "Uncover the record" : "Uncover the right-hand tube") : tr("下一步", "Next");
     const description = i === 4
       ? tr("三种预测和右侧的实验记录都只有一条靠下的重带。", "All three models and the record at right start with one heavy band low in the tube.")
       : i === 5

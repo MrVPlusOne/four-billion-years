@@ -64,7 +64,7 @@ export function mount(el: HTMLElement) {
   const draws = [
     button(actions, tr("一趟", "1 try"), () => draw(1)),
     button(actions, tr("200 趟", "200"), () => draw(batchSize)),
-    button(actions, tr("100 批", "100×200"), () => draw(batchSize * 100)),
+    button(actions, tr("100 批", "100 batches"), () => draw(batchSize * 100)),
   ];
   draws[1].setAttribute("aria-label", tr("一批 200 趟", "One batch of 200 attempts"));
   draws[2].setAttribute("aria-label", tr("看 100 批，每批 200 趟", "100 batches of 200 attempts"));

@@ -11,7 +11,7 @@ const lessons = [
   { number: 1, key: "replicators", demos: ["speed", "valley", "focus", "fade", "longer", "small", "copies", "timing", "soup"] },
   { number: 2, key: "soup", demos: ["water", "circle", "protein", "scarce", "routes", "heal", "weight", "shared", "outside"] },
   { number: 3, key: "battery", demos: ["oxygenmass", "fold", "gates", "pry", "bypass", "block", "poison", "challenge", "match", "heater", "isotope", "contrast", "onebeam", "otherbeam", "four", "crowd", "dark", "miss"] },
-  { number: 4, key: "letters", demos: ["guess", "light", "insert", "neighbours", "equilibrium", "challenge", "fast", "slow", "before"] },
+  { number: 4, key: "letters", demos: ["guess", "pieces", "light", "cycle", "insert", "neighbours", "equilibrium", "challenge", "fast", "slow", "before"] },
   { number: 6, key: "switches", demos: ["menu", "back", "flip", "when", "delay", "edge", "restore", "compare", "inherited"] },
 ];
 const browser = await chromium.launch();
@@ -278,6 +278,22 @@ async function checkDemos(page, script, times, lesson, lang) {
       }
     }
     if (lesson.number === 4) {
+      if (id === "pieces") {
+        // One intact old strand would contradict the alternative being
+        // discussed. Show the patchwork before revealing its fraction.
+        await at(id, .35);
+        assert(await page.locator('[data-focus="mixed"] .drawing .sketch').isVisible());
+        const mixed = await fingerprint();
+        await at(id, .65);
+        assert(await page.locator('[data-focus="half"] .drawing .sketch').isVisible());
+        assert.notDeepEqual(await fingerprint(), mixed);
+        await at(id, .9);
+        assert(await sim.locator('[data-action="advance"]').isVisible());
+      }
+      if (id === "cycle") {
+        await at(id, .55);
+        assert(await sim.locator(".segmented").isHidden());
+      }
       // Time of the invitation in each recording, then number of controls.
       const invitation = {
         guess: [.697, .609, 5], light: [.473, .595, 4], insert: [.315, .24, 2],
