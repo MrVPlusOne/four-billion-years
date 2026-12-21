@@ -185,8 +185,8 @@ const GLOSSARY: Record<string, Entry> = {
   },
   capillary: {
     ep: 2,
-    zh: ["毛细血管", "最细的血管，只比一个红细胞宽一点。氧气就是从这里渗出去，送到周围的细胞。"],
-    en: ["capillary|capillaries", "The finest blood vessels, barely wider than a red blood cell. Oxygen seeps out of them to the cells around."],
+    zh: ["毛细血管", "最细的血管，有些窄到红细胞得变形才能通过。氧气从这里透出去，送到周围的细胞。"],
+    en: ["capillary|capillaries", "The finest blood vessels. Some are so narrow that red blood cells have to bend to get through. Oxygen passes through the walls to nearby cells."],
   },
   hydrophobicEffect: {
     ep: 2,
@@ -206,8 +206,8 @@ const GLOSSARY: Record<string, Entry> = {
   // Episode 3
   mitochondrion: {
     ep: 3,
-    zh: ["线粒体", "细胞里的“发电站”，造出细胞的大部分 ATP。它有两层膜，原本是一个住进来的细菌。"],
-    en: ["mitochondrion|mitochondria", "The cell's power stations, which make most of its ATP. Each has two membranes, and began as a bacterium that moved in."],
+    zh: ["线粒体", "细胞里的“发电站”，外面包着两层膜。许多细胞的大部分 ATP 都在这里造出来。"],
+    en: ["mitochondrion|mitochondria", "Tiny power stations wrapped in two membranes. In many cells they make most of the ATP."],
   },
   innerMembrane: {
     ep: 3,
@@ -257,13 +257,13 @@ const GLOSSARY: Record<string, Entry> = {
   // Episode 4
   ribosome: {
     ep: 4,
-    zh: ["核糖体", "细胞里照着信使 RNA 把氨基酸连成蛋白质的机器，由 RNA 和蛋白质搭成。"],
-    en: ["ribosome|ribosomes", "The cell's machine that joins amino acids into a protein by reading messenger RNA, built of RNA and protein."],
+    zh: ["核糖体", "细胞里照着信使 RNA 把氨基酸连成蛋白质的机器。"],
+    en: ["ribosome|ribosomes", "A machine that reads messenger RNA and joins amino acids together in that order to make a protein."],
   },
   mrna: {
     ep: 4,
-    zh: ["信使 RNA|mRNA", "从 DNA 上抄下来的一份工作副本，核糖体照着它造蛋白质，用完就被拆掉。"],
-    en: ["messenger RNA|mRNA", "A working copy transcribed from DNA. Ribosomes build a protein from it; then it is broken down."],
+    zh: ["信使 RNA|mRNA", "像一张从 DNA 上抄下来的临时纸条，核糖体照着它造蛋白质。"],
+    en: ["messenger RNA|mRNA", "Like a slip of paper carrying instructions copied from DNA. A ribosome reads it to make a protein."],
   },
   codon: {
     ep: 4,
@@ -375,8 +375,8 @@ const GLOSSARY: Record<string, Entry> = {
   },
   chloroplast: {
     ep: 7,
-    zh: ["叶绿体", "植物和藻类细胞里进行光合作用的绿色小颗粒，原本也是一个被吞进去的细菌。"],
-    en: ["chloroplast|chloroplasts", "The green bodies in plant and algal cells that photosynthesise; they too began as engulfed bacteria."],
+    zh: ["叶绿体", "植物和藻类细胞里进行光合作用的绿色小颗粒。"],
+    en: ["chloroplast|chloroplasts", "The tiny green compartments in plants and algae where photosynthesis takes place."],
   },
   // Episode 8
   chromosome: {
@@ -386,8 +386,8 @@ const GLOSSARY: Record<string, Entry> = {
   },
   heritability: {
     ep: 8,
-    zh: ["遗传力", "在一群人、一种环境里，个子高矮之类的差别有多大比例跟着基因的差别走。说的是人群里的差别，不是一个人身上“有多少是基因决定的”。"],
-    en: ["heritability", "In one population and environment, the share of differences in a trait such as height that follows differences in genes. It is about differences between people, not how much of one person is \"genetic\"."],
+    zh: ["遗传力", "在一群人所处的环境里，身高这类特征的差异有多大比例能用基因差异来解释。"],
+    en: ["heritability", "For a given population in its particular environment, the share of variation in a trait such as height that genetic differences can explain."],
   },
   redQueen: {
     ep: 8,
