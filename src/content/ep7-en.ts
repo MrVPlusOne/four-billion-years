@@ -129,7 +129,7 @@ ${bet(
   ],
   `<p>The damaged kind. It was an extreme case. With this particular kind of damaged DNA, almost all the offspring inherited it. All that survives of the original DNA is a short stretch repeated over and over, each repeat with its own starting point for copying. Those closely spaced starts may give it many more chances to be copied than the intact DNA gets.</p>
 <p>What’s good for the cell and what gets copied most inside it can be two different things. Suppose a free rider copies faster but weakens its host. What difference would the rules of inheritance make?</p>
-${sim("mitoline", "The selfish mitochondria (red dots) copy faster than the ordinary ones (green rods) but weaken the cell, and healthier cells are more likely to have offspring. Switch inheritance rules and follow the father’s red dot.")}
+${sim("mitoline", "The ten-cell example uses mothers only, with no new mutations. In the comparison with 36 cells, each copy of a green rod has an illustrative 0.4% chance of turning red under either rule.")}
 <p>Look at the half-and-half case. All five copies from the mother might be green, but one red dot among the father’s five is enough to get into this family. With that much mixing, red dots often make up more than half the copies within a few dozen generations in this model.</p>
 <p>With inheritance from the mother alone, a family that accumulates red dots has fewer offspring. The family can die out, taking its red dots with it. <strong>When mitochondria are passed on by one parent only, the mitochondria in a cell are one family, and their fate is tied to the cell's.</strong> It is the lesson of episode 2's bubbles: keep the helpers shut in with their relatives, and don't let free riders go visiting.</p>`,
 )}
