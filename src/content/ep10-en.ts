@@ -86,9 +86,9 @@ ${sim("capillaries", "Imagine slicing across the vessels. The same volume flows 
 <p>And that's exactly what's wanted. Blood spends a second or two in a capillary, plenty of time for oxygen to seep out: the nearby cells are only tens of micrometres away, and as episode 2 worked out, diffusion covers that in tens of milliseconds.</p>`,
 )}
 <p>That's the division of labour in the whole design: <strong>pumps and pipes carry things over long distances, fast and at a cost; the last fraction of a millimetre is left to diffusion, slow and free.</strong> The heart and blood vessels didn't replace diffusion; they brought every cell within its reach.</p>
-<p>Who drew the plan for billions of capillaries? As we saw last time, the body has no blueprint. Find a cell too far from a vessel and see how oxygen reaches it.</p>
-${sim("vessels", "Follow one sprout and watch for the first moment blood can flow through. Then grow the whole network. The overview leaves out the return paths.")}
-<p>Notice how thrifty this network is: it reaches nearly every cell, but the vessels themselves take up only a small part of the space. Your blood is only about seven per cent of your body weight.</p>
+<p>Who drew the plan for billions of capillaries? As we saw last time, the body has no blueprint. Watch the circled cell as the pressure difference between the two ends changes.</p>
+${sim("vessels", "Taller columns mean higher pressure, red dots show direction only and deeper blue means more oxygen. Growth is sped up, widths stay fixed and oxygen supply depends on local flow, ignoring oxygen lost upstream.")}
+<p>The clip was far away, yet the circled cell ran low on oxygen. Its nearest vessel was just as close as before. Once blood stopped flowing through it, less oxygen reached the cell.</p>
 ${story(
   "Tumours call too",
   `<p>In 1971 the American surgeon Judah Folkman proposed that a tumour that reaches a fraction of a millimetre starts starving in the middle, like the lump of cells without blood vessels in episode 2. To grow any bigger, it has to learn to call, and draw blood vessels to itself. It later turned out that many tumours do pour out VEGF. Today some cancer drugs work by blocking this signal. Episode 12 returns to these traitors inside the body.</p>`,
@@ -170,7 +170,7 @@ ${bet(
     { kind: "debated", text: "Metabolic rate rising with body mass to the power three-quarters is a rough empirical rule. Different animal groups and mass ranges give exponents between two-thirds and three-quarters, and the curve isn't a straight line. The theory that three-quarters comes from branching networks has supporters and many critics." },
     { kind: "estimate", text: "About a billion heartbeats per lifetime is an order-of-magnitude pattern (an average of about 7×10⁸, with a wide spread), and humans are a striking exception. The figure uses common rules of thumb (heart rate ≈ 241×mass^-0.25 per minute, lifespan ≈ 11.8×mass^0.2 years, mass in kg), and individual species can differ a lot." },
     { kind: "estimate", text: "About 480 million alveoli (274 to 790 million in different people); measured alveolar surface areas range from about 50 to over 130 m². Blood flow of about 30 cm/s in the aorta and about 0.3 mm/s in capillaries are typical textbook values at rest." },
-    { kind: "simplified", text: "The local rule for growing vessels (cells short of oxygen release VEGF, sprouts grow towards the signal) is the backbone of the mainstream explanation; real vessels are also pruned, merged and resized by the flow through them. The model on this page borrows the space-colonization algorithm often used to draw trees and leaf veins." },
+    { kind: "simplified", text: "The model shows a thin sheet of tissue. Cells short of oxygen release VEGF. Sprouts follow the signal between cells and join vessels they meet. In real tissue vessels can also be pruned, merge and change width in response to flow." },
     { kind: "hypothesis", text: "Blood sugar and insulin rising and falling every one and a half to two and a half hours is explained by a leading model as a delay in the loop (insulin's effect on the liver's sugar output takes 30 to 45 minutes). The loop on this page is an illustration with settings chosen to make the effect easy to see; it can't be used to judge anyone's blood sugar." },
     { kind: "mainstream", text: "Animals in cold places being bigger (Bergmann's rule) and having shorter ears and tails (Allen's rule) are common trends with many exceptions, and heat isn't the only reason for them." },
   ],
@@ -187,7 +187,7 @@ ${bet(
     "Hall JE, Hall ME (2020). <i>Guyton and Hall Textbook of Medical Physiology</i>, 14th ed. Elsevier. (Flow speeds and total cross-sections; homeostasis)",
     "Murray CD (1926). The physiological principle of minimum work: I. The vascular system and the cost of blood volume. <i>PNAS</i> 12:207–214. (The widths of branching vessels)",
     "Carmeliet P, Jain RK (2011). Molecular mechanisms and clinical applications of angiogenesis. <i>Nature</i> 473:298–307. (Low oxygen, VEGF and vessel growth)",
-    "Runions A, Lane B, Prusinkiewicz P (2007). Modeling trees with a space colonization algorithm. <i>Eurographics Workshop on Natural Phenomena</i>. (The algorithm behind this page's vessel model)",
+    "Secomb TW et al. (2013). Angiogenesis: An Adaptive Dynamic Biological Patterning Problem. <i>PLoS Computational Biology</i> 9:e1002983. doi:10.1371/journal.pcbi.1002983. (Microvessel growth and oxygen delivery)",
     "Folkman J (1971). Tumor angiogenesis: therapeutic implications. <i>New England Journal of Medicine</i> 285:1182–1186. (Tumours draw in blood vessels)",
     "Wasserman DH (2009). Four grams of glucose. <i>American Journal of Physiology: Endocrinology and Metabolism</i> 296:E11–E21. (Only 4 g of sugar in the blood)",
     "Bliss M (1982). <i>The Discovery of Insulin</i>. University of Chicago Press. (Banting, Best, Collip and Leonard Thompson)",
