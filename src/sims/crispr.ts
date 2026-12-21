@@ -4,16 +4,17 @@
 // and pair the guide letter by letter, starting at the tag end. A mismatch
 // sends it off again; a full match cuts both strands. The bacterium's own
 // copy on the list matches every letter, but a repeat sits beside it instead
-// of GG, so it is never opened. After these worked landings, a random search
-// with a tally of the three outcomes, played on or one landing per press.
+// of GG, so it is never opened. Then zoom out to count landings in a separate
+// probability model, where a search stops at the first hit.
 //
 // The guide pairs with the upper strand, so the upper strand carries the
 // letters complementary to the guide; the lower strand reads like the guide
 // (T for U) and carries the tag. As with real Cas9, the tag (NGG) starts one
 // letter past the guide's stretch, and the cut falls three letters from it.
 
-import { C, PEN, animate, button, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash, markRestart } from "./lib";
+import { C, PEN, animate, button, easeInOut, label, mix, playButton, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
 import { bloom, fill, grain, hatch, line, plate } from "./illustration";
+import { landingExperiment } from "./crispr-landings";
 import { tr } from "../i18n";
 
 /** Guide letters drawn (a real guide has 20). */
@@ -23,12 +24,9 @@ const COLS = GUIDE + 3;
 const TAG = GUIDE + 1;
 /** The cut falls just before this column, three letters from the tag end of the guide. */
 const CUT = GUIDE - 3;
-const BASES = "ATGC";
 const PAIR: Record<string, string> = { A: "T", T: "A", G: "C", C: "G" };
 /** The guide in DNA letters: the lower strand of its target. */
 const TARGET = "GACGTTCA";
-/** Letters in the fragment searched in the last step. */
-const FRAG = 40;
 
 /** The lower strand under each worked landing. */
 const NO_TAG = "CTTAGCAT" + "C" + "TC";
@@ -46,9 +44,6 @@ interface Pace {
   cut: number;
 }
 const WORKED: Pace = { drop: 0.7, check: 0.9, letter: 0.5, leave: 0.9, cut: 0.8 };
-const FAST: Pace = { drop: 0.22, check: 0.2, letter: 0.1, leave: 0.22, cut: 0.7 };
-/** One landing per press in the search: slow enough to follow each check. */
-const ONE: Pace = { drop: 0.5, check: 0.6, letter: 0.3, leave: 0.6, cut: 0.8 };
 
 interface Landing {
   lower: string;
@@ -79,42 +74,27 @@ interface Scene {
   to: number;
 }
 
-interface Search {
-  frag: string;
-  /** Start of each planned landing; the last is the target. */
-  plan: number[];
-  i: number;
-  t: number;
-  l: Landing;
-  /** No GG, GG but a mismatch, cut. */
-  counts: [number, number, number];
-  done: boolean;
-}
-
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.52, 380, () => draw(), 1);
   const ctl = row(host);
   const still = reducedMotion();
-  const back = button(ctl, tr("上一步", "Back"), () => go(step - 1, true));
-  const next = button(ctl, "", () => go(step === STEPS ? STEPS : step + 1), "btn-primary");
-  // In the search: one landing per press, or let it run on.
-  const one = button(ctl, tr("落一脚", "One landing"), () => {
-    if (search.done) search = newSearch();
-    else if (!single) search.t = 0;
-    else if (search.t >= timeline(search.l, ONE).end) advance(search, 0, ONE, true, true);
-    single = true;
-    draw();
+  let manual = true;
+  const play = playButton(ctl, false, running => {
+    if (running) manual = false;
+    if (running && t >= scenes[step].to) go(step + 1);
   });
-  const run = button(ctl, tr("▶ 连着放", "▶ Run on"), () => {
-    if (search.done) search = newSearch();
-    // A held landing is over: run on from the next one.
-    else if (single && search.t >= timeline(search.l, ONE).end) search.t = timeline(search.l, FAST).end;
-    else if (single) search.t = 0;
-    single = false;
-    draw();
+  const back = button(ctl, tr("上一步", "Back"), () => {
+    play.set(false);
+    go(step - 1, true);
   });
+  const next = button(ctl, tr("下一步", "Next step"), () => {
+    play.set(false);
+    manual = true;
+    go(step + 1);
+  }, "btn-primary");
+  for (const b of ctl.querySelectorAll("button")) b.style.minHeight = "40px";
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
 
@@ -195,35 +175,32 @@ export function mount(el: HTMLElement): void {
     },
   ];
   for (const sc of scenes) if (!sc.to && sc !== scenes[0]) sc.to = timeline(sc.l, WORKED).end;
-  const searchTitle = tr("随机搜索", "The search");
-  const searchSay = tr(
-    "现在连起来快放：Cas9 随机落脚，大多数地方没有 GG，有 GG 的也多半配不上，直到撞上目标。",
-    "Now at speed: Cas9 lands at random. Most spots have no GG, and most GG spots don't pair, until it hits the target.",
-  );
-  /** The last step, the search, after the worked scenes. */
-  const STEPS = scenes.length;
-
+  const STEPS = scenes.length - 1;
   let step = 0;
   let t = 0;
-  let search = newSearch();
-  let single = false;
-  let previous = "";
-  let nextLabel = "";
+  let hold = 0;
+  let search: ReturnType<typeof landingExperiment> | undefined;
 
   function go(i: number, jump = false) {
-    step = Math.max(0, i);
-    one.style.display = run.style.display = step === STEPS ? "" : "none";
-    if (step === STEPS) {
-      search = newSearch();
-      single ||= still;
-    } else {
-      const sc = scenes[step];
-      t = jump || still ? sc.to : sc.from;
+    if (i > STEPS) {
+      play.set(false);
+      host.style.display = "none";
+      if (!search) search = landingExperiment(el, restart => {
+        host.style.display = "";
+        go(restart ? 0 : STEPS, true);
+        next.focus({ preventScroll: true });
+      });
+      search();
+      return;
     }
+    step = i;
+    const sc = scenes[step];
+    t = jump || still ? sc.to : sc.from;
+    hold = 0;
     back.disabled = step === 0;
-    const nl = step === STEPS ? tr("再搜一次", "Search again") : tr("下一步", "Next step");
-    if (nl !== nextLabel) next.textContent = nextLabel = nl;
-    markRestart(next, step === STEPS);
+    next.textContent = step === STEPS ? tr("看它怎么找", "Zoom out") : tr("下一步", "Next step");
+    out.textContent = (step ? stepText(step, STEPS) + " · " : "") + sc.say;
+    s.canvas.setAttribute("aria-label", sc.title + " · " + sc.say);
     draw();
   }
 
@@ -232,30 +209,20 @@ export function mount(el: HTMLElement): void {
     c.fillStyle = C.water;
     c.fillRect(0, 0, w, h);
     c.lineCap = c.lineJoin = "round";
-    const searching = step === STEPS;
-    const title = searching ? searchTitle : scenes[step].title;
-    label(c, title, 13, 20, { weight: 600, size: 15, halo: false });
+    label(c, scenes[step].title, 13, 20, { weight: 600, size: 15, halo: false });
     if (step > 0) stepDots(c, step, STEPS, w - 13 - (STEPS - 1) * 6, 20);
 
     const size = Math.min(34, (w - 44) / COLS, (h - 128) / 6.4);
     const lift = size * 0.7;
-    // Worked scenes centre the close-up; the search adds a strip and a tally below it.
-    const content = 3.55 * size + 2.4 * size + 64 + (searching ? 66 : 0);
+    const content = 3.55 * size + 2.4 * size + 64;
     const gY = Math.max(52 + 2.4 * size, (h - content) / 2 + 30 + 2.4 * size);
-    const l = searching ? search.l : scenes[step].l;
-    const pace = single ? ONE : FAST;
-    const p = searching
-      ? pose(search.l, search.t, pace, false)
-      : step === 0 ? { ...pose(l, 0, WORKED, true), alpha: 1 } : pose(l, t, WORKED, true);
-    const lowY = closeUp(c, w, size, gY, lift, l, p, step === STEPS - 1);
-
-    let text = (step ? `${stepText(step, STEPS)} · ` : "") + (searching ? searchSay : scenes[step].say);
-    if (searching) text = (single ? "" : text + " ") + tally(c, w, lowY + size / 2 + 36, search, pace);
-    if (text !== previous) out.textContent = previous = text;
+    const l = scenes[step].l;
+    const p = pose(l, t, WORKED);
+    if (step === 0) p.alpha = 1;
+    closeUp(c, w, size, gY, lift, l, p, step === STEPS);
   }
 
-  /** The close-up of one landing; returns the lower strand's centre line. */
-  function closeUp(c: CanvasRenderingContext2D, w: number, size: number, gY: number, liftH: number, l: Landing, p: Pose, list: boolean): number {
+  function closeUp(c: CanvasRenderingContext2D, w: number, size: number, gY: number, liftH: number, l: Landing, p: Pose, list: boolean) {
     const left = (w - COLS * size) / 2;
     const xAt = (j: number) => left + (j + 0.5) * size;
     const guideY = gY - p.lift * liftH;
@@ -372,61 +339,18 @@ export function mount(el: HTMLElement): void {
       label(c, tr("剪断", "Cut"), left + CUT * size, lowY + size / 2 + 15, { align: "center", weight: 600, halo: C.water });
       c.globalAlpha = 1;
     }
-    return lowY;
   }
 
-  /** The whole fragment with the current landing boxed, and the three outcomes counted. */
-  function tally(c: CanvasRenderingContext2D, w: number, y: number, sr: Search, pace: Pace): string {
-    const start = 52;
-    const unit = (w - start - 14) / FRAG;
-    label(c, "DNA", 13, y, { weight: 600, halo: false });
-    c.fillStyle = C.machine;
-    for (let i = 0; i < FRAG; i++) c.fillRect(start + i * unit + 0.6, y - 5, unit - 1.2, 10);
-    const from = sr.i ? sr.plan[sr.i - 1] : sr.plan[0];
-    const to = sr.plan[sr.i];
-    const k = easeInOut(sr.t / pace.drop);
-    c.strokeStyle = C.ink;
-    c.lineWidth = 2;
-    c.strokeRect(start + (from + (to - from) * k) * unit, y - 10, COLS * unit, 20);
-
-    const parts = [tr("没有 GG", "No GG"), tr("有 GG，配不上", "GG, mismatch"), tr("剪断", "Cut")];
-    // A landing held at its end in one-landing mode already counts.
-    const counts = sr.counts.slice();
-    if (single && !sr.done && sr.t >= timeline(sr.l, pace).end) counts[sr.l.tag ? 1 : 0]++;
-    parts.forEach((p, i) => {
-      const x = w * (i + 0.5) / 3;
-      label(c, String(counts[i]), x, y + 27, { align: "center", size: 16, weight: 600, halo: false });
-      label(c, p, x, y + 45, { align: "center", halo: false });
-    });
-    const n = sr.counts[0] + sr.counts[1] + sr.counts[2];
-    if (single && !sr.done) {
-      const k = sr.i + 1;
-      if (sr.t < timeline(sr.l, pace).end) return tr(`第 ${k} 次落脚……`, `Landing ${k}…`);
-      return sr.l.tag
-        ? tr(`第 ${k} 次落脚：有 GG，DNA 掰开来配，第 ${sr.l.pairs + 1} 个字母配不上，Cas9 松开。按“落一脚”看下一次。`,
-          `Landing ${k}: GG is there, so the DNA opens, but letter ${sr.l.pairs + 1} doesn't pair and Cas9 lets go. Press “One landing” for the next.`)
-        : tr(`第 ${k} 次落脚：旁边没有 GG，DNA 不打开，Cas9 走开。按“落一脚”看下一次。`,
-          `Landing ${k}: no GG beside it, so the DNA stays shut and Cas9 moves on. Press “One landing” for the next.`);
-    }
-    if (!sr.done) return tr(`落脚 ${sr.i + 1} 次……`, `Landing ${sr.i + 1}…`);
-    return tr(
-      `这一回落脚 ${n} 次：${sr.counts[0]} 次没有 GG，${sr.counts[1]} 次有 GG 但配不上，第 ${n} 次剪断。`,
-      `This time: ${n} landings, ${sr.counts[0]} with no GG, ${sr.counts[1]} with GG but a mismatch, and a cut on landing ${n}.`,
-    );
-  }
-
-  animate(host, (dt) => {
-    if (step === STEPS) {
-      if (search.done) return;
-      const pace = single ? ONE : FAST;
-      if (single && search.t >= timeline(search.l, pace).end) return;
-      advance(search, still ? 99 : dt, pace, single);
-    } else {
-      const sc = scenes[step];
-      if (t >= sc.to) return;
+  animate(host, dt => {
+    if (!manual && !play.isPlaying()) return;
+    const sc = scenes[step];
+    if (t < sc.to) {
       t = Math.min(sc.to, t + dt);
+      draw();
+    } else if (play.isPlaying()) {
+      hold += dt;
+      if (hold >= 2.6) go(step + 1);
     }
-    draw();
   });
   go(0);
 }
@@ -448,8 +372,8 @@ function timeline(l: Landing, p: Pace) {
   return { checked, paired, end: paired + (l.pairs === GUIDE ? p.cut : p.leave) };
 }
 
-/** The picture at time t of a landing. A worked landing leaves a faded Cas9 behind; a fast one vanishes. */
-function pose(l: Landing, t: number, p: Pace, ghost: boolean): Pose {
+/** The picture at time t of a landing. Leave a faded Cas9 behind as it lifts away. */
+function pose(l: Landing, t: number, p: Pace): Pose {
   const { checked, paired } = timeline(l, p);
   const peel = new Array<number>(GUIDE).fill(0);
   const drop = easeInOut(t / p.drop);
@@ -479,73 +403,8 @@ function pose(l: Landing, t: number, p: Pace, ghost: boolean): Pose {
   for (let j = 0; j < GUIDE; j++) peel[j] *= 1 - e;
   out.active = -1;
   out.lift = e;
-  out.alpha = 1 - e * (ghost ? 0.7 : 1);
+  out.alpha = 1 - e * 0.7;
   return out;
-}
-
-/** A fragment with the target and two near misses beside GG, and a plan of landings that reaches the target in about ten seconds. */
-function newSearch(): Search {
-  const letters = Array.from({ length: FRAG }, () => BASES[rand(4)]);
-  // Three windows, in random order: the target and two decoys with GG.
-  const gaps = [0, 0, 0, 0];
-  for (let k = FRAG - 3 * COLS; k > 0; k--) gaps[rand(4)]++;
-  const starts: number[] = [];
-  let x = gaps[0];
-  for (let k = 0; k < 3; k++) {
-    starts.push(x);
-    x += COLS + gaps[k + 1];
-  }
-  const targetAt = starts.splice(rand(3), 1)[0];
-  const write = (at: number, text: string) => [...text].forEach((b, i) => { letters[at + i] = b; });
-  write(targetAt, TARGET);
-  write(targetAt + TAG, "GG");
-  for (const at of starts) {
-    // A decoy pairs one to three letters from the tag end, then fails.
-    const m = 1 + rand(3);
-    for (let k = 0; k < m; k++) letters[at + GUIDE - 1 - k] = TARGET[GUIDE - 1 - k];
-    const j = GUIDE - 1 - m;
-    letters[at + j] = BASES.replace(TARGET[j], "")[rand(3)];
-    write(at + TAG, "GG");
-  }
-  const frag = letters.join("");
-  // Most landings find no GG; two or three land on a decoy; the last finds the target.
-  const plan: number[] = [];
-  const hitAt = 12 + rand(5);
-  while (plan.length < hitAt) {
-    const p = rand(FRAG - COLS + 1);
-    if (frag.slice(p + TAG, p + TAG + 2) !== "GG") plan.push(p);
-  }
-  for (let k = 2 + rand(2); k > 0; k--) plan[1 + rand(hitAt - 1)] = starts[rand(2)];
-  plan.push(targetAt);
-  return { frag, plan, i: 0, t: 0, l: landing(frag.slice(plan[0], plan[0] + COLS)), counts: [0, 0, 0], done: false };
-}
-
-/**
- * Moves the search on by dt seconds, counting each landing as it ends. With
- * `hold`, it rests at the end of the current landing; `onward` then starts the next.
- */
-function advance(sr: Search, dt: number, pace: Pace, hold = false, onward = false): void {
-  sr.t += dt;
-  for (;;) {
-    const { end } = timeline(sr.l, pace);
-    if (sr.t < end) return;
-    if (hold && !onward && !(sr.l.tag && sr.l.pairs === GUIDE)) {
-      sr.t = end;
-      return;
-    }
-    onward = false;
-    if (sr.l.tag && sr.l.pairs === GUIDE) {
-      sr.counts[2]++;
-      sr.t = end;
-      sr.done = true;
-      return;
-    }
-    sr.counts[sr.l.tag ? 1 : 0]++;
-    sr.t -= end;
-    sr.i++;
-    const p = sr.plan[sr.i];
-    sr.l = landing(sr.frag.slice(p, p + COLS));
-  }
 }
 
 function letter(c: CanvasRenderingContext2D, base: string, x: number, y: number, size: number, rna: boolean, style: "plain" | "lit" | "miss") {
@@ -558,8 +417,4 @@ function letter(c: CanvasRenderingContext2D, base: string, x: number, y: number,
   c.fill();
   c.stroke();
   label(c, base, x, y, { size: Math.min(15, Math.max(11, size * 0.5)), align: "center", weight: 600, color: lit ? C.card : C.ink, halo: false });
-}
-
-function rand(n: number): number {
-  return Math.floor(Math.random() * n);
 }
