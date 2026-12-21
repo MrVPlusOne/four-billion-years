@@ -125,9 +125,9 @@ ${bet(
     { label: "About ten days", reply: "You called it." },
     { label: "Several years", reply: "In the lab it goes a lot faster than you'd think." },
   ],
-  `<p>About ten days. Press Play: each band holds the bacteria back for a while, until a mutant with one extra copying mistake that lets it survive the next dose turns up at the front. As soon as it appears, it leads its descendants into the next band.</p>
+  `<p>About ten days. It’s easy to keep your eye on the leading edge of the dish. Pick one patch and see if it stays out in front.</p>
 ${sim("megaplate", "Original diagram after Baym and colleagues (2016). Touching edges alone can’t tell us which bacteria are related.")}
-<p>In a separate observation without the intermediate steps, the bacteria stopped at the edge. <strong>Resistance climbs one step at a time.</strong> On this dish, each step is one a single small mutation can manage.</p>`,
+<p>In a separate observation without the intermediate steps, the bacteria stopped at the edge. <strong>Even a more resistant lineage can get boxed in behind the front.</strong> The photographs alone cannot tell us how many changes each step involved.</p>`,
 )}
 <p>The same logic can be turned around. HIV copies itself very sloppily. An untreated patient makes about ten billion new viruses a day, and roughly one copy in three carries a new mistake, so every single-letter change is tried somewhere in the body every day. Against one drug, a variant that dodges it is already there. From 1996, doctors gave three drugs at once: the virus can then barely copy itself, so it can't climb one step at a time; to escape, a single copy would have to carry the changes against all three drugs together. That is how HIV went from a death sentence to a long-term, manageable condition.</p>`,
     },
@@ -181,7 +181,7 @@ ${sim("scenes", "Reason with the rules you've learned. After each scene you'll s
     { kind: "simplified", text: "The spike's change of shape is drawn simply: the real change happens in several stages, and the two prolines that lock it sit at a turn between two helices." },
     { kind: "estimate", text: "A few hours for Cas9 to find a single target was measured in E. coli with single-molecule methods; it varies a lot between cells and conditions." },
     { kind: "debated", text: "The CRISPR treatment for sickle cell disease: 28 of 29 patients without a severe pain crisis for at least a year comes from studies with no control group; it needs chemotherapy to empty the bone marrow first, and long-term benefits and risks are still being followed." },
-    { kind: "simplified", text: "The giant-dish animation is an illustration: in the real experiment the bacteria also move and compete, and many resistance mutations with different costs appear; \"about ten days\" is the adaptation time the paper reports for trimethoprim." },
+    { kind: "simplified", text: "The redrawn dish shows how the positions of two regions changed. The researchers measured resistance separately. The regions marked A and B do not represent those samples." },
     { kind: "estimate", text: "About ten billion new HIV particles a day is a 1990s estimate for untreated patients, and it varies a lot from person to person." },
     { kind: "simplified", text: "The weight-loss drug act covers only the main idea behind GLP-1 drugs (making the signal last longer), not every route by which they act or their side effects. The numbers after stopping are averages from one trial; individuals vary a lot, and the diet and exercise coaching stopped at the same time. \"A loop that defends body weight\" is a simplification." },
   ],
