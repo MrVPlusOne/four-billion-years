@@ -59,8 +59,8 @@ export function history(trial: { voltage: Float32Array; end: number; sites: { cr
   };
 }
 
-// A pair of engraved channel lips, with the inactivation plug on the inside.
-export function channel(ctx: Pen, x: number, y: number, open: number, edge: string, plug = 0) {
+// The inner bar marks sodium-channel inactivation. Opening width represents a population of channels.
+export function channel(ctx: Pen, x: number, y: number, open: number, edge: string, lock = 0) {
   const g = 0.5 + open * 3.3;
   ctx.fillStyle = C.paper;
   ctx.fillRect(x - g - 4, y - 8, 2 * g + 8, 16);
@@ -76,16 +76,23 @@ export function channel(ctx: Pen, x: number, y: number, open: number, edge: stri
     ctx.fillStyle = C.water;
     ctx.fillRect(lx + 1.5, y - 7, 0.8, 8);
   }
-  if (plug <= 0) return;
-  const py = y + 9 + (1 - plug) * 7;
-  ctx.globalAlpha = Math.min(1, plug * 3);
-  ctx.strokeStyle = C.inkSoft;
+  if (lock <= 0) return;
+  const span = g + 2.9;
+  const xL = x - span;
+  const xR = xL + 2 * span * lock;
+  const ly = y + 11.2;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, lock * 3);
+  ctx.strokeStyle = C.ink;
+  ctx.lineWidth = 2.3;
+  ctx.lineCap = "round";
   ctx.beginPath();
-  ctx.moveTo(x + g + 2, y + 9);
-  ctx.lineTo(x, py);
+  ctx.moveTo(xL, ly);
+  ctx.lineTo(xR, ly);
   ctx.stroke();
-  dot(ctx, x, py, 3.3, C.ink);
-  ctx.globalAlpha = 1;
+  dot(ctx, xL, ly, 1.6, C.ink);
+  if (lock > 0.85) dot(ctx, x + span, ly, 1.6, C.ink);
+  ctx.restore();
 }
 
 export function ion(ctx: Pen, x: number, y: number, sodium: boolean) {
@@ -108,11 +115,11 @@ export function gates(ctx: Pen, trial: Trial, t: number, i: number, x: number, y
   const s = trial.sites[i];
   const na = Math.min(1, s.m[t] ** 3 * s.h[t] * 6);
   const k = Math.min(1, s.n[t] ** 4 * 3);
-  const plug = Math.max(0, Math.min(1, (0.34 - s.h[t]) * 5));
-  channel(ctx, x - offset, y, na, RIM, plug);
+  const lock = Math.max(0, Math.min(1, (0.34 - s.h[t]) * 5));
+  channel(ctx, x - offset, y, na, RIM, lock);
   channel(ctx, x + offset, y, k, K);
   const phase = (t % 23) / 23;
-  if (na > 0.25 && plug < 0.6) ion(ctx, x - offset, y - 20 + phase * 40, true);
+  if (na > 0.25 && lock < 0.6) ion(ctx, x - offset, y - 20 + phase * 40, true);
   if (k > 0.25) ion(ctx, x + offset, y + 20 - phase * 40, false);
 }
 

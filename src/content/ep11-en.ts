@@ -1,9 +1,10 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, sim, story, t, paper } = markup("en");
+const { bet, sim, story, bridge, t, paper } = markup("en");
 
 const CHANNEL = (w = "channels") => t(w, "Protein pores in the membrane that, when open, let one kind of ion through. Some are opened by voltage.");
+const REFRACTORY = (w = "refractory period") => t(w, "The brief recovery period after a patch fires. At first it cannot fire again. As some sodium channels recover, a stronger push can make it fire.");
 
 export const ep11En: Episode = {
   number: 11,
@@ -137,8 +138,26 @@ ${bet(
 )}
 <p>A nerve doesn’t carry a single current all the way along its length like a wire. A nerve is really a bundle of long, thin fibres, each one an outgrowth of a single nerve cell, and each fibre is more like a row of charged batteries. As in episode 3, pumps in the membrane work without a break, only this time they move sodium and potassium instead of protons: sodium ions are pumped out, potassium ions in. Both carry positive charge. But in a resting nerve the open channels let potassium through much more readily than sodium, so some of the potassium crowded inside leaks out, taking positive charge with it. That sets up a difference across the membrane, the inside sitting about 70 millivolts below the outside.</p>
 <p>When a signal comes, the membrane opens its doors one small patch after another. The top half is a short stretch of membrane seen side on: outside above, the inside of the fibre below, and in each patch one sodium ${CHANNEL("channel")} and one potassium channel. The bottom half shows the voltage inside the fibre at every point, lined up with the patches above.</p>
-${sim("impulse", "The first five steps are sketches in slow motion. The voltages (−70 and −55 mV) are approximate. Then stimulate one fibre from outside and watch seven spots along it. Deeper orange means higher voltage. In this squid model, opening depends on how long the voltage stays up and how far the channels have recovered.")}
-<p><strong>The ions only cross the membrane, a few nanometres; what runs along the nerve is the opening of doors.</strong></p>
+${sim("impulse", "Deeper orange means higher voltage. The −70 and −55 mV in the sketch are approximate. Once you’ve seen the answer below, you can try stimulating any patch.")}
+<p><strong>One patch after another opens its doors, so no single ion has to travel the length of the fibre.</strong></p>
+${bet(
+  "midfibre",
+  "Take a resting nerve fibre of uniform thickness. Give it a brief electrical pulse right in the middle, strong enough to make that patch fire. Which way does the signal go?",
+  [
+    { label: "Only in the usual direction", reply: "That’s how signals usually travel in the body. But at rest, which end of the fibre is at the higher voltage?" },
+    { label: "Both ways, stopping at the ends", reply: "You called it." },
+    { label: "Both ways, then bouncing back from the ends", reply: "A wave on a rope really can bounce back. For this wave to turn back, the patches that just fired would have to fire again straight away." },
+  ],
+  `<p>Two waves set off in opposite directions. Each stops when it reaches the end.</p>
+<p>In a torch, the battery puts a voltage across the two ends of the bulb. Now picture that flat orange line. At rest, the voltage is the same all along the fibre. The 70 mV drop is across the membrane at each spot.</p>
+<p>Raise the voltage at patch 4 and it’s downhill both ways. Watch the current push both neighbours over the threshold.</p>
+${sim("impulse", "This model uses squid nerve channels. A black dot marks the moment each patch crosses 0 mV. Then press “Try both ends” to see what happens when the waves meet.", { start: "middle" })}
+<p>So why does the signal usually travel one way? In many neurons it starts near one end of the fibre, close to the cell body. Ahead of the wave, the doors are ready to open. Just behind it, the sodium channels have snapped shut and locked. That patch is in its ${REFRACTORY()}. At first it can’t fire again at all. That’s why two waves stop when they meet. Neither can cross the stretch the other has just travelled.</p>
+${bridge(
+  `<p>Light a gunpowder fuse in the middle and two flames race towards opposite ends. Neither turns back. The stretch behind it has already burned.</p>
+<p>A fuse burns only once. A nerve fibre can fire again as its sodium channels unlock. All the while, pumps maintain the difference in ion concentrations across the membrane. Some neurons in the hearing pathway can fire hundreds of times a second.</p>`,
+)}`,
+)}
 ${story(
   "The squid's giant nerve",
   `<p>From 1939, Alan Hodgkin and Andrew Huxley in Britain studied nerves using squid. A squid has a nerve that fires its jet-propelled escape, half a millimetre to a millimetre thick, wide enough to slide a fine silver wire inside as an electrode. The war interrupted them; afterwards they took up the measurements again, split a nerve impulse into two currents, one of sodium and one of potassium, and wrote down a set of equations.</p>
@@ -156,7 +175,7 @@ ${bet(
   `<p>Your fastest fibres carry a signal at about a hundred metres a second, against about 25 in the squid. The secret is insulation. Other cells wrap their own membrane round and round the fibre, dozens of layers, forming myelin, with a small gap left about every millimetre. Ions can only cross at the gaps, so the signal jumps from one gap to the next.</p>
 <p>Why is jumping faster? Think back to the bare fibre: each patch has to wait for its own sodium channels to open and flip before it passes the current on, and the current leaks out through the membrane as it goes, so it can only push the next short stretch. Myelin wraps the membrane so the current can barely leak out. The positive charge rushing in at one gap pushes all the way to the next gap and lifts the voltage there past the threshold. The long stretch in between never has to open patch by patch, and that waiting is what is saved.</p>
 ${sim("spike", "Time runs down the charts. Darker orange means higher voltage. Black dots mark the first crossing of 0 mV at each site. After the race, tap a number to inspect a gap or a wrap to remove or replace it. This model uses squid channels. Removing myelin changes only the leak and the charge needed to raise voltage. It can’t predict human nerve speeds, disease severity or recovery time.")}
-<p>Myelin also saves power: the pumps only need to move ions back at the gaps. That matters, because firing is expensive. Your brain is 2% of your body weight but uses about 20% of your energy at rest, and much of that goes on the pumps: after every impulse, the ions that rushed in and out have to be moved back so the batteries are charged again.</p>
+<p>Myelin also saves power: the pumps only need to move ions back at the gaps. That matters, because firing is expensive. Your brain is 2% of your body weight but uses about 20% of your energy at rest, and much of that goes on the pumps: each impulse lets sodium in and potassium out, and the pumps keep moving them back.</p>
 <p>Here the two machines meet. In multiple sclerosis the immune system mistakes myelin for an enemy. As the insulation is stripped away patch by patch, signals slow down and get lost, and patients have blurred vision and weak hands and feet.</p>`,
 )}
 <p>The bell has fallen silent and the wave of electricity is long gone. What’s still different inside the dog?</p>`,
@@ -211,6 +230,8 @@ ${sim("hebb", "Can four meals teach a response to just one of two new bells? Thi
     { kind: "estimate", text: "About 3 to 5% of T cells leave the thymus: most of the rest die because they recognise nothing, and only about 5% are removed for reacting too strongly to self." },
     { kind: "debated", text: "The 1918 survivors' memory: in the decades since, these people may have met related flu viruses, so their memory was not necessarily left unrefreshed for ninety years." },
     { kind: "estimate", text: "Helmholtz's series of measurements ranged from about 26 to 35 metres a second; the squid's giant nerve conducts at about 25 m/s at 20°C, and the fastest human fibres at about 80 to 120 m/s. Conduction speed also depends on temperature." },
+    { kind: "simplified", text: "Drawing sodium-channel inactivation as a bar latching across the inner side is schematic. In a real channel it is a change of shape within the protein itself (an intracellular loop tucks into a side pocket and holds the inner gate shut, though an older textbook model pictured a ball on a tether plugging the pore). Right after a patch fires, most of its sodium channels stay locked like this and cannot reopen at all (the absolute refractory period); as they reset and potassium channels finish closing, a stronger push than usual is needed for a short while (the relative refractory period). Pumps do not recharge the whole fibre between one impulse and the next; they work steadily in the background to maintain the ion gradients." },
+    { kind: "simplified", text: "A uniform nerve fibre can conduct either way; many neurons open the first doors near the start of the long fibre close to the cell body, and in some neurons an impulse also spreads back into the cell body and receiving branches (dendrites). Typical chemical synapses between two neurons pass signals one way, releasing signal molecules from the sending side to activate receptors on the receiving side." },
     { kind: "estimate", text: "The brain's 2% of body weight and 20% of resting energy are commonly quoted round numbers; that most of the cost of signalling goes on the pumps comes from a model of rodent grey matter (Attwell and Laughlin 2001)." },
     { kind: "estimate", text: "The sum showing the genome can't hold the wiring is rough: it only counts which neuron each synapse connects to, choosing one of 86 billion each time; real wiring follows many regularities and need not be listed one by one." },
     { kind: "simplified", text: "The two kinds of door illustrate one way synapses strengthen. A large enough rise in voltage at the synapse can dislodge the magnesium ion even if the receiving cell never fires a full impulse." },
@@ -242,6 +263,10 @@ ${sim("hebb", "Can four meals teach a response to just one of two new bells? Thi
     "Helmholtz H (1850). Messungen über den zeitlichen Verlauf der Zuckung animalischer Muskeln und die Fortpflanzungsgeschwindigkeit der Reizung in den Nerven. <i>Archiv für Anatomie, Physiologie und wissenschaftliche Medicin</i>, 276–364. (The speed of a nerve signal)",
     "Hodgkin AL, Huxley AF (1952). A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. (The squid nerve and the equations)",
     "Huxley AF (1963). The quantitative analysis of excitation and conduction in nerve. Nobel lecture. (Weeks on a hand-cranked calculator)",
+    "Armstrong CM, Bezanilla F (1977). Inactivation of the sodium channel. II. Gating current experiments. <i>Journal of General Physiology</i> 70:567–590. <a href=\"https://doi.org/10.1085/jgp.70.5.567\">doi:10.1085/jgp.70.5.567</a> (Classic evidence for rapid sodium-channel inactivation)",
+    "Pan X et al. (2018). Structure of the human voltage-gated sodium channel Nav1.4 in complex with β1. <i>Science</i> 362:eaau2486. <a href=\"https://doi.org/10.1126/science.aau2486\">doi:10.1126/science.aau2486</a> (Structure of a human sodium channel and its allosteric inactivation latch)",
+    "Stuart GJ, Sakmann B (1994). Active propagation of somatic action potentials into neocortical pyramidal cell dendrites. <i>Nature</i> 367:69–72. <a href=\"https://doi.org/10.1038/367069a0\">doi:10.1038/367069a0</a> (Impulses can also spread into dendrites)",
+    "Kim DO et al. (1991). Spatial response profiles of posteroventral cochlear nucleus neurons and auditory-nerve fibers in unanesthetized decerebrate cats: response to pure tones. <i>Journal of the Acoustical Society of America</i> 89:2804–2817. <a href=\"https://doi.org/10.1121/1.400687\">doi:10.1121/1.400687</a> (Some neurons in the hearing pathway fire hundreds of times a second)",
     "Hartline DK, Colman DR (2007). Rapid conduction and the evolution of giant axons and myelinated fibers. <i>Current Biology</i> 17:R29–R35. (Thick nerves and myelin, two routes to speed)",
     "Attwell D, Laughlin SB (2001). An energy budget for signaling in the grey matter of the brain. <i>Journal of Cerebral Blood Flow and Metabolism</i> 21:1133–1145. (The energy cost of firing)",
     "Shapson-Coe A et al. (2024). A petavoxel fragment of human cerebral cortex reconstructed at nanoscale resolution. <i>Science</i> 384:eadk4858. <a href=\"https://doi.org/10.1126/science.adk4858\">doi:10.1126/science.adk4858</a> (Cells and synapses in a cubic millimetre of cortex)",
