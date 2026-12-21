@@ -66,7 +66,7 @@ export function animate(el: HTMLElement, frame: (dt: number) => void): void {
   const tick = (t: number) => {
     const dt = last ? Math.min(0.05, (t - last) / 1000) : 1 / 60;
     last = t;
-    frame(dt);
+    if (import.meta.env.VITE_BETA !== "1" || !el.closest("[data-lecture-paused]")) frame(dt);
     raf = visible ? requestAnimationFrame(tick) : 0;
   };
   const update = () => {
@@ -699,9 +699,8 @@ function round2(x: number): string {
 }
 
 /** Replay the current explanation if the speaker got here before the figure mounted. */
-export function guide(el: HTMLElement, show: (step: number) => void, choices: HTMLButtonElement[] = []) {
+export function guide(el: HTMLElement, show: (step: number) => void) {
   if (import.meta.env.VITE_BETA !== "1") return;
-  choices.forEach((button, i) => { button.dataset.guide = String(i); });
   const sync = () => {
     if (el.dataset.lectureStep !== undefined) show(Number(el.dataset.lectureStep));
   };

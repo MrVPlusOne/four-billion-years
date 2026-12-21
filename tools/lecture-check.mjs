@@ -1,5 +1,4 @@
-// Exercise every clip on a built preview. Seek near each end so the browser
-// really decodes the audio and fires ended, without waiting through the talk.
+// Decode every recording and seek near its end so the browser fires ended.
 // node tools/lecture-check.mjs [hosted course URL]
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -7,20 +6,28 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
-const script = JSON.parse(readFileSync("src/content/lecture/replicators.json", "utf8"));
 const site = process.argv[2] || pathToFileURL(resolve("dist/index.html")).href;
 const browser = await chromium.launch();
 try {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+  for (const lang of ["zh", "en"]) await exercise(lang);
+} finally {
+  await browser.close();
+}
+
+async function exercise(lang) {
+  const stem = "src/content/lecture/replicators" + (lang === "en" ? "-en" : "");
+  const script = JSON.parse(readFileSync(stem + ".json", "utf8"));
+  const times = JSON.parse(readFileSync(stem + "-timing.json", "utf8"));
+  const phone = lang === "zh";
+  const viewport = phone ? { width: 390, height: 844 } : { width: 1280, height: 1053 };
+  const page = await browser.newPage({ viewport, isMobile: phone, hasTouch: true, reducedMotion: "reduce" });
   const errors = [];
   page.setDefaultTimeout(12000);
   page.on("pageerror", e => {
-    if (!e.message.includes("ResizeObserver loop")) errors.push(e.message);
+    if (!e.message.includes("ResizeObserver loop")) errors.push(e.name);
   });
-  page.on("console", m => {
-    if (m.type() === "error") errors.push(m.text().slice(0, 180));
-  });
-  await page.addInitScript(() => {
+  page.on("console", m => { if (m.type() === "error") errors.push(m.type()); });
+  await page.addInitScript(lang => {
     const Audio = window.Audio;
     window.Audio = class extends Audio {
       constructor() {
@@ -28,40 +35,54 @@ try {
         window.speaker = this;
       }
     };
+    localStorage.setItem("bio.beta.lang", lang);
     localStorage.setItem("bio.bets.1", '{"octopus":1}');
-  });
-  await page.goto(site + "#/ep/1");
+  }, lang);
+  await page.goto(site + (lang === "en" && !site.startsWith("file:") ? "en/" : "") + "#/ep/1");
+  await page.waitForSelector(".classroom .listen");
+  assert.equal(await page.evaluate(() => document.documentElement.lang.slice(0, 2)), lang);
+  assert.equal(await page.evaluate(() => speaker.getAttribute("src")), null);
+  await page.locator(".speed").selectOption("1.3");
+  await page.locator(".captions").tap();
   await page.locator(".listen").tap();
-  assert.equal(await page.locator(".bet.revealed").count(), 0);
   let bets = 0;
-  for (const [i, [id, anchor]] of script.entries()) {
-    await page.waitForFunction(n => document.querySelector(".lecture span").textContent.startsWith(n + " /")
-      && !speaker.paused && speaker.readyState >= 2 && speaker.currentTime > 0, i + 1);
-    const active = page.locator(".speaking-now");
-    assert.equal(await active.count(), 1, id);
+  for (const [id, anchor, text] of script) {
+    await page.waitForFunction(id => document.querySelector(".classroom").dataset.clip === id
+      && !speaker.paused && speaker.readyState >= 2 && speaker.currentTime > 0, id);
+    const info = await page.evaluate(() => ({
+      seconds: speaker.duration, speed: speaker.playbackRate, pitch: speaker.preservesPitch,
+      title: document.querySelector(".scene h2").textContent, line: document.querySelector(".spoken").textContent,
+    }));
+    assert(Math.abs(times[id][0] - info.seconds) < .15, id);
+    assert(Math.abs(info.speed - 1.3) < .001 && info.pitch, id);
+    assert(info.title && info.line && text.includes(info.line), id);
+    assert(await page.locator(".episode").isHidden(), id);
     if (anchor.startsWith("@")) {
-      assert.equal(await active.getAttribute("data-sim"), anchor.slice(1), id);
-      await active.locator(".controls").first().waitFor({ state: "attached" });
+      const figure = page.locator(`.drawing [data-sim="${anchor.slice(1)}"]`);
+      await figure.locator("canvas, .blindspot-stage svg").first().waitFor({ state: "visible" });
     }
-    if (id === "blur" || id === "pale") {
-      await active.locator(".btn-primary").first().tap();
-      continue;
+    if (id === "wiring") {
+      const bounds = await page.locator(".drawing .retina").evaluateAll(els =>
+        els.map(el => { const r = el.getBoundingClientRect(); return [r.left, r.right]; }));
+      assert.equal(bounds.length, 2);
+      assert(bounds.every(([left, right]) => left >= 0 && right <= viewport.width + .5));
     }
-    await page.evaluate(() => { speaker.currentTime = speaker.duration - 0.12; });
+    await page.evaluate(() => { speaker.currentTime = speaker.duration - .11; });
     if (!anchor.startsWith("?")) continue;
-    await page.waitForFunction(() => document.querySelector(".lecture span").textContent.includes("选一个"));
-    const bet = page.locator(`[data-bet="${anchor.slice(1)}"]`);
+    await page.waitForSelector('.classroom[data-state="waiting"]');
     assert(await page.locator(".after").isDisabled(), id);
-    assert(await bet.locator(".bet-reveal").isHidden(), id);
-    await bet.locator(bets++ % 2 ? ".bet-skip" : ".bet-opt").first().tap();
-    assert(await bet.locator(".bet-reveal").isVisible(), id);
+    const bet = page.locator(`[data-bet="${anchor.slice(1)}"]`);
+    assert.equal(await bet.locator(".bet-reveal").getAttribute("hidden"), "", id);
+    await page.locator(bets++ % 2 ? ".drawing .bet-skip" : ".drawing .bet-opt").first().tap();
+    assert.equal(await bet.locator(".bet-reveal").getAttribute("hidden"), null, id);
   }
-  await page.waitForFunction(() => document.querySelector(".lecture span").textContent === "本集讲完了");
-  assert.equal(await page.locator(".speaking-now").count(), 0);
+  await page.waitForSelector('.classroom[data-state="done"]');
+  await page.locator(".classroom .read").tap();
+  assert.equal(await page.locator(".classroom").count(), 0);
+  assert(await page.locator(".episode").isVisible());
   assert.equal(await page.evaluate(() => localStorage.getItem("bio.bets.1")), '{"octopus":1}');
   assert.equal(bets, await page.locator(".bet").count());
   assert.deepEqual(errors, []);
-  console.log(`Finished ${script.length} clips and ${bets} bets.`);
-} finally {
-  await browser.close();
+  console.log(`${lang}: ${script.length} clips and ${bets} bets passed.`);
+  await page.close();
 }

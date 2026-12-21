@@ -188,5 +188,5 @@ export function mount(el: HTMLElement): void {
     stride.set(step === 0 ? 0.012 : 0.25);
     if (!step) start(0.08);
     play.set(true);
-  }, [stride.buttons[0], stride.buttons[2]]);
+  });
 }

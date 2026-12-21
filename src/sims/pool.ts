@@ -189,5 +189,5 @@ export function mount(el: HTMLElement): void {
     errors.set(step === 0);
     reset();
     play.set(true);
-  }, errors.buttons);
+  });
 }

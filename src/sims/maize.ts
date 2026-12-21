@@ -170,7 +170,6 @@ export function mount(el: HTMLElement) {
       mode === "back" ? tr("退一轮", "Back one") : mode === "grow" ? tr("分一轮", "One round") :
       goal === 2 || root ? tr("长到成熟", "Grow to maturity") : tr("下一步", "Next step");
     markRestart(next, grown);
-    if (import.meta.env.VITE_BETA === "1") next.dataset.guide = grown ? "0" : mode === "lesson" ? String(goal + 1) : "";
     s.canvas.style.cursor = grown || (grid && choice === -1) ? "pointer" : "";
     s.canvas.tabIndex = grown ? 0 : -1;
     const text = narration();

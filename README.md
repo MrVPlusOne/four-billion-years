@@ -37,12 +37,24 @@ Install with `NODE_ENV=development npm ci --include=dev` (agent shells set
 
 ### Narration preview
 
-For the Chinese first episode, `src/content/lecture/replicators.json` pairs each
-recording ID with a page anchor and the spoken script. Put the corresponding
-`<id>.mp3` files in `src/content/lecture/audio/` (recordings are distributed
-separately). Use `VITE_BETA=1 npm run dev` to try it, or `VITE_BETA=1 npm run build`
-for a self-contained preview and `node tools/lecture-check.mjs` to exercise it.
-A hosted preview also needs its own `COURSE_BASE`. Previews use separate browser
+Episode 1 offers a lecture and the full article in both languages. The lecture
+uses the article’s figures, controls and guesses. The recordings are distributed
+separately. In `src/content/lecture/`, pair each script row with its recording.
+
+| Script | Recording |
+| --- | --- |
+| `replicators.json` | `audio/<id>.mp3` |
+| `replicators-en.json` | `audio/en/<id>.mp3` |
+
+Each row contains the clip ID, article anchor and spoken words. Each entry in the
+matching `-timing.json` starts with the clip length in seconds, followed by pairs
+of seconds and character offsets for subtitle breaks. Update these when replacing
+a recording. The picture and its cues live in `boards.ts`. An `@name:step`
+displays the corresponding step of an interactive figure.
+
+Use `VITE_BETA=1 npm run dev` to try it, or `VITE_BETA=1 npm run build` for a
+self-contained preview and `node tools/lecture-check.mjs` to exercise it. A
+hosted preview also needs its own `COURSE_BASE`. Previews use separate browser
 storage and ask search engines not to index them. Normal builds omit the player.
 
 ## Hosting

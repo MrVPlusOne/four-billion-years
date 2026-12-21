@@ -24,6 +24,8 @@ async function open(viewport, extra = {}) {
 
 /** Reveals every bet and scrolls through so lazy figures mount and draw. */
 async function exercise(page) {
+  // A fresh preview opens with a choice. This check exercises the article.
+  if (await page.locator(".classroom .read").isVisible()) await page.locator(".classroom .read").click();
   for (const b of await page.$$(".bet")) {
     const opt = await b.$(".bet-opt");
     await opt.scrollIntoViewIfNeeded();
@@ -145,7 +147,8 @@ for (const [hash, sel, name] of [
   await phone.goto(`${url}${hash}`);
   await phone.waitForTimeout(300);
   if (sel) {
-    await phone.waitForSelector('html[lang="en"] .act');
+    await phone.waitForSelector('html[lang="en"] .act', { state: "attached" });
+    if (await phone.locator(".classroom .read").isVisible()) await phone.locator(".classroom .read").tap();
     await phone.locator(".bet:not(.revealed) .bet-opt:first-child").evaluateAll(opts => opts.forEach(o => o.click()));
     await phone.locator(sel).first().scrollIntoViewIfNeeded();
     await phone.evaluate(() => window.scrollBy(0, -80));

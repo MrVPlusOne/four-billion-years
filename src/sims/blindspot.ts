@@ -36,13 +36,17 @@ export function mount(el: HTMLElement): void {
           "Start at arm’s length from your computer screen. Slowly lean in to 30–40 cm (about a foot).",
         );
     const vertical = narrow && mode === "line";
-    const height = vertical ? 460 : 180;
+    // In a continuous presentation, switching targets must not move the
+    // fixation point while the viewer is holding one eye shut.
+    const tall = vertical || (narrow && !!el.closest(".classroom"));
+    const height = tall ? 460 : 180;
+    const y = tall ? 180 : 90;
     const arm = narrow ? 26 : 18;
     let description: string;
     let target: string;
     if (mode === "dot") {
       description = tr("左边是黑十字，右边是红点。", "Black cross on the left, red dot on the right.");
-      target = `<circle cx="${narrow ? 610 : 520}" cy="90" r="${narrow ? 21 : 15}" fill="${C.selfish}" stroke="${mix(C.selfish, C.ink, 0.58)}" stroke-width="2"/>`;
+      target = `<circle cx="${narrow ? 610 : 520}" cy="${y}" r="${narrow ? 21 : 15}" fill="${C.selfish}" stroke="${mix(C.selfish, C.ink, 0.58)}" stroke-width="2"/>`;
     } else if (vertical) {
       // A horizontal line's short right end would vanish too. Leave extra room
       // below the gap because the blind spot is often about 2° below fixation.
@@ -54,9 +58,16 @@ export function mount(el: HTMLElement): void {
     }
     stageDiv.innerHTML = `<svg viewBox="0 0 680 ${height}" role="img" aria-label="${description}">
       <rect width="680" height="${height}" fill="${C.card}"/>
-      <path transform="translate(${narrow ? 34 : 68} ${vertical ? 180 : 90})" d="M-${arm} 0H${arm} M0 -${arm}V${arm}"
+      <path transform="translate(${narrow ? 34 : 68} ${y})" d="M-${arm} 0H${arm} M0 -${arm}V${arm}"
         stroke="${C.ink}" stroke-width="${narrow ? 7 : 5}" stroke-linecap="round"/>
-      ${target}</svg>`;
+      ${target}
+      ${import.meta.env.VITE_BETA === "1" ? `<g fill="none" class="blindspot-marks" display="none" stroke-width="4" stroke="${C.selfish}">
+        <circle class="cross" cx="${narrow ? 34 : 68}" cy="${y}" r="${narrow ? 32 : 31}"/>
+        <circle class="spot" cx="${narrow ? 610 : 520}" cy="${y}" r="${narrow ? 39 : 31}"/>
+        <circle class="gap" cx="${narrow ? 610 : 520}" cy="${vertical ? 210 : 90}" r="32"/>
+        <path class="blue" d="${vertical ? "M610 191V229" : "M501 90H539"}" stroke="${C.membrane}" stroke-width="${vertical ? 12 : 8}"/>
+        <circle class="white" cx="${narrow ? 610 : 520}" cy="${y}" r="25" stroke="none" fill="${C.card}"/>
+      </g>` : ""}</svg>`;
     control.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(modes[i].value === mode)));
   }
   new ResizeObserver(() => {
@@ -66,5 +77,5 @@ export function mount(el: HTMLElement): void {
     draw();
   }).observe(box);
   draw();
-  guide(el, step => control.set(modes[step].value), control.buttons);
+  guide(el, step => control.set(modes[step].value));
 }

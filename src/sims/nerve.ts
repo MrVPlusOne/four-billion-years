@@ -101,7 +101,7 @@ export function mount(el: HTMLElement): void {
   });
   const names = [tr("鱼一样的祖先", "Fish-like ancestor"), tr("短颈", "Short neck"), tr("长颈鹿", "Giraffe")];
   const stops = [0, 0.38, 1];
-  const presets = stops.map((v, i) =>
+  stops.forEach((v, i) =>
     button(ctl, [tr("鱼形祖先", "Fish"), tr("短颈", "Short neck"), tr("长颈鹿", "Giraffe")][i], () => {
       play.set(false);
       sl.set(v);
@@ -356,5 +356,5 @@ export function mount(el: HTMLElement): void {
   guide(el, step => {
     play.set(false);
     sl.set(stops[step]);
-  }, presets);
+  });
 }

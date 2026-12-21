@@ -74,10 +74,10 @@ async function route(keep?: Place | null): Promise<void> {
   if (keep) goToPlace(keep);
   else if (keep === undefined) resume(ep);
   count(n);
-  if (import.meta.env.VITE_BETA === "1" && n === 1 && lang() === "zh") {
+  if (import.meta.env.VITE_BETA === "1" && n === 1) {
     try {
       const { lecture } = await import("./lecture");
-      if (now === routing) closeLecture = lecture(app, stopSettling);
+      if (now === routing) closeLecture = lecture(app, stopSettling, keep !== undefined);
     } catch (err) {
       console.error("Could not load narration", err);
     }
@@ -339,7 +339,7 @@ function renderEpisode(ep: Episode, markTerms: MarkTerms): void {
 
 /** Re-renders the page in the other language and keeps the reader's place. */
 function switchLang(): void {
-  const place = app.querySelector(".episode") ? readingPlace() : null;
+  const place = app.querySelector(".classroom") ? undefined : app.querySelector(".episode") ? readingPlace() : null;
   setLang(lang() === "zh" ? "en" : "zh");
   // On the web, move to the other language's entry page (without reloading),
   // so a link copied now opens in the language the reader is using.

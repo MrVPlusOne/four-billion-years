@@ -92,7 +92,6 @@ export function mount(el: HTMLElement) {
   function narrate() {
     out.textContent = `${step + 1}/4　${steps[step]}`;
     next.textContent = actions[step];
-    if (import.meta.env.VITE_BETA === "1") next.dataset.guide = String((step + 1) % steps.length);
     markRestart(next, step === 3);
   }
 
