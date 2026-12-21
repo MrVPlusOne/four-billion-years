@@ -7,11 +7,11 @@ export type Trial = { near: boolean; passed: boolean; threshold: number };
 export type Outcome = "miss" | "returned" | "right" | "wrong";
 
 /** Keep the same two random clocks when replaying at a different joining rate. */
-function drawTrial(near: boolean): Trial {
-  const passed = Math.random() < (near ? 0.1 : 0.9);
+function drawTrial(near: boolean, random: () => number): Trial {
+  const passed = random() < (near ? 0.1 : 0.9);
   // For two independent unit exponentials J and D, joining wins when
   // J / k < D / off. Cache the crossover rate so the slider never resamples.
-  const clock = () => -Math.log(1 - Math.random());
+  const clock = () => -Math.log(1 - random());
   const threshold = (near ? offNear : offMatch) * clock() / clock();
   return { near, passed, threshold };
 }
@@ -34,13 +34,13 @@ export class Sample {
   matchesPastFirst = 0;
   private nearLeft = 0;
 
-  add(n: number, rate: number | null) {
+  add(n: number, rate: number | null, random = Math.random) {
     for (let i = 0; i < n; i++) {
       const left = batchSize - this.trials.length % batchSize;
       if (left === batchSize) this.nearLeft = batchSize / 2;
-      const near = Math.random() * left < this.nearLeft;
+      const near = random() * left < this.nearLeft;
       if (near) this.nearLeft--;
-      const trial = drawTrial(near);
+      const trial = drawTrial(near, random);
       if (trial.passed && !near) this.matchesPastFirst++;
       this.trials.push(trial);
       this.counts[outcome(trial, rate)]++;
@@ -74,10 +74,10 @@ export function bill(counts: ReturnType<typeof tally>) {
 // Waiting is a separate, reversible control. Each vacancy refills immediately
 // from an equal mix. Mean residence times are 1/0.1 and 1/0.9 ticks, so 10%
 // of occupied slots hold near-matches at equilibrium.
-export function occupied() {
-  return Array.from({ length: 100 }, () => Math.random() < 0.1);
+export function occupied(random = Math.random) {
+  return Array.from({ length: 100 }, () => random() < 0.1);
 }
 
-export function exchange(slots: boolean[]) {
-  return slots.map(near => Math.random() < (near ? 0.9 : 0.1) ? Math.random() < 0.5 : near);
+export function exchange(slots: boolean[], random = Math.random) {
+  return slots.map(near => random() < (near ? 0.9 : 0.1) ? random() < 0.5 : near);
 }

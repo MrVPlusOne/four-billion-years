@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { arrow, C, label, mix, readout, row, segmented } from "./lib";
+import { arrow, C, guide, label, mix, readout, row, segmented } from "./lib";
 import { bloom, disc, grain, line, plate } from "./illustration";
 import { carrierPlate, letterPlate, readingPlate } from "./ribosome-art";
 import { molecularFigure } from "./molecular-drawing-kit";
@@ -31,7 +31,9 @@ export function mount(el: HTMLElement) {
     line(c, strand, f.ink, 2.8);
   });
   ctx.canvas.style.background = C.paper;
-  segmented(row(f.host), tr("换一格", "Change letter"), [
+  const controls = row(f.host);
+  controls.classList.add("experiment-controls");
+  const choices = segmented(controls, tr("换一格", "Change letter"), [
     { label: tr("第一格", "1st"), value: 0 },
     { label: tr("第二格", "2nd"), value: 1 },
     { label: tr("第三格", "3rd"), value: 2 },
@@ -79,4 +81,5 @@ export function mount(el: HTMLElement) {
       tr("换第三格，有一个还是谷氨酸，另两个也都保住了负电荷。", "One last-letter change still gives glutamate. The other two retain the negative charge."),
     ][pos];
   });
+  guide(el, position => choices.set(position));
 }

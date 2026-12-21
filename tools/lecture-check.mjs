@@ -11,6 +11,7 @@ const lessons = [
   { number: 1, key: "replicators", demos: ["speed", "valley", "focus", "fade", "longer", "small", "copies", "timing", "soup"] },
   { number: 2, key: "soup", demos: ["water", "circle", "protein", "scarce", "routes", "heal", "weight", "shared", "outside"] },
   { number: 3, key: "battery", demos: ["oxygenmass", "fold", "gates", "pry", "bypass", "block", "poison", "challenge", "match", "heater", "isotope", "contrast", "onebeam", "otherbeam", "four", "crowd", "dark", "miss"] },
+  { number: 4, key: "letters", demos: ["guess", "light", "insert", "neighbours", "equilibrium", "challenge", "fast", "slow", "before"] },
 ];
 const browser = await chromium.launch();
 try {
@@ -81,7 +82,7 @@ async function exercise(lang, lesson) {
       if (mode) assert.equal(await figure.getAttribute("data-mode"), mode);
       await figure.locator("canvas, .blindspot-stage svg").first().waitFor({ state: "visible" });
     }
-    if (id === "wiring") {
+    if (lesson.number === 1 && id === "wiring") {
       const bounds = await page.locator(".drawing .retina").evaluateAll(els =>
         els.map(el => { const r = el.getBoundingClientRect(); return [r.left, r.right]; }));
       assert.equal(bounds.length, 2);
@@ -100,7 +101,7 @@ async function exercise(lang, lesson) {
   }
   await page.waitForSelector('.classroom[data-state="done"]');
   if (lesson.number === 2) await switchBack(page, lang, "done", "ending");
-  await checkDemos(page, script, times, lesson.demos);
+  await checkDemos(page, script, times, lesson, lang);
   await page.locator(".classroom .read").tap();
   assert.equal(await page.locator(".classroom").count(), 0);
   assert(await page.locator(".episode").isVisible());
@@ -139,7 +140,7 @@ async function checkPreview(page, number) {
   await rail.locator("input").focus();
   await page.keyboard.press("Home");
   await page.keyboard.press("ArrowRight");
-  assert.match(await preview.innerText(), number === 1 ? /红点|red dot/ : number === 2 ? /小颗粒|speck/ : /脂肪|fat/);
+  assert.match(await preview.innerText(), number === 1 ? /红点|red dot/ : number === 2 ? /小颗粒|speck/ : number === 3 ? /脂肪|fat/ : /点亮|flash/);
   await page.keyboard.press("Escape");
   assert(await preview.isHidden());
   assert.equal(await page.locator(".classroom").getAttribute("data-state"), "waiting");
@@ -147,14 +148,14 @@ async function checkPreview(page, number) {
 
 // Measure the first hands-on frame. A click or a scrollIntoView on the
 // desired control would silently reveal a button hidden under the footer.
-async function checkInvitation(page, count) {
+async function checkInvitation(page, count, selector = count === 1 ? "input" : "button") {
   const saved = page.viewportSize();
   for (const [width, height] of [[390, 844], [375, 667], [320, 568], [1280, 800]]) {
     await page.setViewportSize({ width, height });
     await page.locator(".example").tap();
-    const visible = await page.locator(".drawing .experiment-controls").evaluateAll(async (rows, count) => {
+    const visible = await page.locator(".drawing .experiment-controls").evaluateAll(async (rows, { count, selector }) => {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const controls = rows.flatMap(row => [...row.querySelectorAll(count === 1 ? "input" : "button")])
+      const controls = rows.flatMap(row => [...row.querySelectorAll(selector)])
         .filter(el => el.offsetHeight);
       const board = document.querySelector(".blackboard").getBoundingClientRect();
       const language = document.querySelector(".lecture-lang span:last-child").getBoundingClientRect();
@@ -164,7 +165,7 @@ async function checkInvitation(page, count) {
         return r.top >= board.top && r.bottom <= board.bottom && r.left >= 0 && r.right <= innerWidth
           && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
       });
-    }, count);
+    }, { count, selector });
     assert(visible, `first hands-on frame at ${width} × ${height}`);
     await page.locator(".example").tap();
   }
@@ -173,7 +174,7 @@ async function checkInvitation(page, count) {
 
 // After checking the real recordings, drive the same player with a fixed
 // playhead. Compare each trial to its own pixels, independent of the font or OS.
-async function checkDemos(page, script, times, demos) {
+async function checkDemos(page, script, times, lesson, lang) {
   await page.evaluate(() => {
     Object.defineProperty(speaker, "currentTime", { writable: true, value: 0 });
     speaker.play = async () => {};
@@ -198,7 +199,7 @@ async function checkDemos(page, script, times, demos) {
     for (const byte of pixels) sum = Math.imul(sum, 31) + byte | 0;
     return sum;
   }));
-  for (const id of demos) {
+  for (const id of lesson.demos) {
     await page.locator(".rail-time input").evaluate((el, start) => {
       speaker.currentTime = 0;
       el.value = String(start + .1);
@@ -209,7 +210,7 @@ async function checkDemos(page, script, times, demos) {
     const sim = page.locator(".drawing .sim");
     const error = sim.locator("input").first();
     await at(id, .03);
-    if (id === "fade") {
+    if (lesson.number === 1 && id === "fade") {
       assert(await error.isVisible());
       assert.equal(await error.inputValue(), "0.01");
       await at(id, .14);
@@ -218,7 +219,7 @@ async function checkDemos(page, script, times, demos) {
       await at(id, .4);
       assert.equal(await error.inputValue(), "0.08");
     }
-    if (id === "heal") {
+    if (lesson.number === 2 && id === "heal") {
       // Count the ochre tails at the lecturer's poke. Comparing a replay to
       // itself cannot detect a repeatable run in which the hole stays open.
       const tails = () => canvas.first().evaluate(el => {
@@ -239,67 +240,89 @@ async function checkDemos(page, script, times, demos) {
         assert(await tails() > .2, "the gap closes during the explanation");
       }
     }
-    if (id === "outside") {
+    if (lesson.number === 2 && id === "outside") {
       await at(id, .2);
       const first = sim.locator(".segmented .on");
       assert.match(await first.textContent(), /外侧多|More outside/);
       await at(id, .45);
       assert.match(await first.textContent(), /内侧多|More inside/);
     }
-    if (id === "isotope") {
-      assert.equal(await sim.locator(".segmented .on").count(), 0);
-      await at(id, .65);
-      assert.match(await sim.locator(".segmented .on").textContent(), /水|water/);
+    if (lesson.number === 3) {
+      if (id === "isotope") {
+        assert.equal(await sim.locator(".segmented .on").count(), 0);
+        await at(id, .65);
+        assert.match(await sim.locator(".segmented .on").textContent(), /水|water/);
+      }
+      if (["poison", "challenge", "onebeam"].includes(id)) {
+        await at(id, id === "onebeam" ? .04 : id === "challenge" ? .4 : .47);
+        await checkInvitation(page, id === "challenge" ? 1 : 3);
+      }
+      if (id === "block") {
+        await at(id, .45);
+        assert.match(await canvas.first().getAttribute("aria-label"), / 0%.* [1-9]\d*%/);
+      }
+      if (id === "match") {
+        await at(id, .36);
+        assert.equal(await error.inputValue(), "6");
+        assert.match(await canvas.first().getAttribute("aria-label"), / 100%.* 0%/);
+      }
+      if (id === "otherbeam") {
+        await at(id, .58);
+        assert.match(await canvas.first().getAttribute("aria-label"), / 0 (颗|held)/);
+      }
+      if (id === "contrast") {
+        await at(id, .31);
+        assert.match(await sim.locator(".segmented .on").textContent(), /二氧化碳|CO₂/);
+      }
     }
-    if (["poison", "challenge", "onebeam"].includes(id)) {
-      await at(id, id === "onebeam" ? .04 : id === "challenge" ? .4 : .47);
-      await checkInvitation(page, id === "challenge" ? 1 : 3);
-    }
-    if (id === "block") {
-      await at(id, .45);
-      assert.match(await canvas.first().getAttribute("aria-label"), / 0%.* [1-9]\d*%/);
-    }
-    if (id === "match") {
-      await at(id, .36);
-      assert.equal(await error.inputValue(), "6");
-      assert.match(await canvas.first().getAttribute("aria-label"), / 100%.* 0%/);
-    }
-    if (id === "otherbeam") {
-      await at(id, .58);
-      assert.match(await canvas.first().getAttribute("aria-label"), / 0 (颗|held)/);
-    }
-    if (id === "contrast") {
-      await at(id, .31);
-      assert.match(await sim.locator(".segmented .on").textContent(), /二氧化碳|CO₂/);
+    if (lesson.number === 4) {
+      // Time of the invitation in each recording, then number of controls.
+      const invitation = {
+        guess: [.697, .609, 5], light: [.473, .595, 4], insert: [.315, .24, 2],
+        neighbours: [.56, .568, 3], challenge: [.391, .463, 1], before: [.621, .626, 2],
+      }[id];
+      if (invitation) {
+        await at(id, invitation[lang === "en" ? 1 : 0] + .015);
+        await checkInvitation(page, invitation[2], id === "light" ? "button:not(.btn-restart)" : undefined);
+      }
     }
     await at(id, .94);
-    if (id === "oxygenmass") assert.match(await sim.locator(".readout").textContent(), /29.*28.*11/);
-    if (id === "fold") assert.match(await sim.locator(".segmented .on").textContent(), /内膜|Inner/);
-    if (id === "gates") assert.match(await sim.locator(".readout").textContent(), /先关内口|closing the inner/);
-    if (id === "pry") assert.match(await canvas.first().getAttribute("aria-label"), /各放出一个|one ATP each/);
-    if (id === "contrast") assert.match(await sim.locator(".segmented .on").textContent(), /水|water/);
-    if (["bypass", "block", "heater", "challenge", "match"].includes(id)) {
-      const alt = await canvas.first().getAttribute("aria-label");
-      if (id === "bypass" || id === "heater") assert.match(alt, / 319%.* 34%/);
-      if (id === "bypass") assert.doesNotMatch(alt, /散热|heat/i);
-      if (id === "heater") assert.match(alt, /正在散热|giving off heat/);
-      if (id === "block" || id === "match") assert.match(alt, / 0%.* 0%/);
-      if (id === "challenge") {
-        assert.equal(await error.inputValue(), "14");
-        assert.match(alt, / 167%.* 0%/);
+    if (lesson.number === 3) {
+      if (id === "oxygenmass") assert.match(await sim.locator(".readout").textContent(), /29.*28.*11/);
+      if (id === "fold") assert.match(await sim.locator(".segmented .on").textContent(), /内膜|Inner/);
+      if (id === "gates") assert.match(await sim.locator(".readout").textContent(), /先关内口|closing the inner/);
+      if (id === "pry") assert.match(await canvas.first().getAttribute("aria-label"), /各放出一个|one ATP each/);
+      if (id === "contrast") assert.match(await sim.locator(".segmented .on").textContent(), /水|water/);
+      if (["bypass", "block", "heater", "challenge", "match"].includes(id)) {
+        const alt = await canvas.first().getAttribute("aria-label");
+        if (id === "bypass" || id === "heater") assert.match(alt, / 319%.* 34%/);
+        if (id === "bypass") assert.doesNotMatch(alt, /散热|heat/i);
+        if (id === "heater") assert.match(alt, /正在散热|giving off heat/);
+        if (id === "block" || id === "match") assert.match(alt, / 0%.* 0%/);
+        if (id === "challenge") {
+          assert.equal(await error.inputValue(), "14");
+          assert.match(alt, / 167%.* 0%/);
+        }
+      }
+      if (id === "onebeam") assert.match(await canvas.first().getAttribute("aria-label"), / 4 (颗|held)/);
+      if (id === "four") assert.match(await canvas.first().getAttribute("aria-label"), /第四闪|Flash four/);
+      if (["crowd", "dark", "miss"].includes(id)) {
+        const alt = await canvas.first().getAttribute("aria-label");
+        const counts = alt.match(/(\d+, ){15}\d+$/)[0].split(", ").map(Number);
+        if (id === "miss") {
+          assert(counts.filter(n => n > 0).length > 4 && Math.max(...counts) < 240);
+        } else {
+          const peaks = counts.flatMap((n, i) => n === 240 ? [i + 1] : []);
+          assert.deepEqual(peaks, id === "crowd" ? [4, 8, 12, 16] : [3, 7, 11, 15]);
+        }
       }
     }
-    if (id === "onebeam") assert.match(await canvas.first().getAttribute("aria-label"), / 4 (颗|held)/);
-    if (id === "four") assert.match(await canvas.first().getAttribute("aria-label"), /第四闪|Flash four/);
-    if (["crowd", "dark", "miss"].includes(id)) {
-      const alt = await canvas.first().getAttribute("aria-label");
-      const counts = alt.match(/(\d+, ){15}\d+$/)[0].split(", ").map(Number);
-      if (id === "miss") {
-        assert(counts.filter(n => n > 0).length > 4 && Math.max(...counts) < 240);
-      } else {
-        const peaks = counts.flatMap((n, i) => n === 240 ? [i + 1] : []);
-        assert.deepEqual(peaks, id === "crowd" ? [4, 8, 12, 16] : [3, 7, 11, 15]);
-      }
+    if (lesson.number === 4) {
+      const outcome = {
+        equilibrium: / 11 |^11 /, challenge: /10047.*1\.25%.*1\.22/,
+        fast: /10047.*5\.71%.*1\.06/, slow: /10047.*0\.29%.*2\.24/,
+      }[id];
+      if (outcome) assert.match(await canvas.first().getAttribute("aria-label"), outcome, id);
     }
     const end = await fingerprint();
     await at(id, .1);
@@ -307,17 +330,22 @@ async function checkDemos(page, script, times, demos) {
     assert.deepEqual(await fingerprint(), end, "rewind " + id);
     await page.locator(".example").tap();
     assert.equal(await sim.getAttribute("inert"), null);
-    if (id === "fade") {
+    if (lesson.number === 1 && id === "fade") {
       await error.focus();
       await page.keyboard.press("End");
       assert.equal(await error.inputValue(), "0.15");
     }
-    if (id === "challenge") {
+    if (lesson.number === 3 && id === "challenge") {
       await error.focus();
       await page.keyboard.press("Home");
       assert.equal(await error.inputValue(), "0");
     }
-    if (id === "miss") await sim.locator('[data-action="dark"]').tap();
+    if (lesson.number === 4 && id === "challenge") {
+      await error.focus();
+      await page.keyboard.press("End");
+      assert.match(await canvas.first().getAttribute("aria-label"), /5\.71%/);
+    }
+    if (lesson.number === 3 && id === "miss") await sim.locator('[data-action="dark"]').tap();
     await page.locator(".example").tap();
     await at(id, .94);
     assert.equal(await sim.getAttribute("inert"), "");

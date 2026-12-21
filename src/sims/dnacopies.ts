@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { arrow, button, C, easeInOut, label, legend, markRestart, mix, readout, reducedMotion, row, segmented, stepText } from "./lib";
+import { arrow, button, C, easeInOut, guide, label, legend, markRestart, mix, readout, reducedMotion, row, segmented, stepText } from "./lib";
 import { disc, line, plate } from "./illustration";
 import { letterPlate } from "./ribosome-art";
 import { molecularFigure } from "./molecular-drawing-kit";
@@ -12,7 +12,7 @@ const pair: Record<string, string> = { A: "T", T: "A", C: "G", G: "C" };
 type Figure = ReturnType<typeof molecularFigure>;
 
 export function mount(el: HTMLElement, data: DOMStringMap) {
-  if (data.view !== "experiment") return guess(el);
+  if (data.mode !== "experiment") return guess(el);
   // This second placement lives entirely inside the heavycopy reveal.
   const f = molecularFigure(el, 344, "");
   const { ctx, host } = f;
@@ -47,12 +47,14 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     stepping = true;
     show(step + 1);
   }, "btn-primary");
+  next.dataset.action = "advance";
   function reset() {
     play.set(false);
     show(0);
   }
   button(story, tr("↺ 重来", "↺ Reset"), reset);
   const explore = row(host);
+  explore.classList.add("experiment-controls");
   const rounds = segmented(explore, "", [
     { label: tr("第一轮", "Round 1"), value: 1 },
     { label: tr("第二轮", "Round 2"), value: 2 },
@@ -71,6 +73,8 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     trace = !trace;
     compare();
   });
+  average.dataset.action = "mean";
+  follow.dataset.action = "trace";
   const restart = button(explore, tr("↺ 从头看", "↺ Start over"), () => {
     reset();
     next.focus();
@@ -113,7 +117,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     elapsed = 0;
     duration = reducedMotion() ? 0 : [0, 0.85, 0.65, 2, 0, 1.85, 0, 1.85, 0][i];
     round = i <= 4 ? 0 : i <= 6 ? 1 : 2;
-    if (i === 4 || i === 5 || i === 7) bands.start(round);
+    if (i >= 4) bands.start(round);
     mean = trace = false;
     const focused = story.contains(document.activeElement);
     story.style.display = i === 8 ? "none" : "";
@@ -149,6 +153,24 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     else bands.draw(round, step !== 5 && step !== 7, t, trace);
   });
   show(0);
+  guide(el, (i, tick, previous) => {
+    if (previous < 0) {
+      play.set(false);
+      stepping = false;
+      show(i);
+    }
+    if (i === 8) {
+      // After the reveal, follow the originals, then compare the two means.
+      trace = tick === 1;
+      mean = tick >= 2;
+      round = tick === 3 ? 1 : 2;
+      bands.start(round);
+      compare();
+      return;
+    }
+    elapsed = duration * tick / 100;
+    f.redraw();
+  });
   play.animate(ctx.canvas, dt => {
     if (!stepping && !play.isPlaying()) return;
     if (elapsed < duration) {
@@ -174,6 +196,7 @@ function guess(el: HTMLElement) {
   f.ctx.canvas.style.background = C.paper;
   const draw = strandDrawing(f);
   const controls = row(f.host);
+  controls.classList.add("experiment-controls");
   controls.style.columnGap = "8px";
   const out = narration(f.host);
   let hidden = 2, solved = false;
@@ -181,13 +204,13 @@ function guess(el: HTMLElement) {
     button(controls, letter, () => {
       solved = letter === pair[old[hidden]];
       show(letter);
-    });
+    }).dataset.action = letter;
   }
   button(controls, tr("换一格", "Another"), () => {
     hidden = (hidden + 1) % old.length;
     solved = false;
     show();
-  });
+  }).dataset.action = "another";
   fitControls(f.host);
   f.drawWith(() => draw(0, solved ? -1 : hidden));
   function show(guess = "") {
@@ -202,6 +225,11 @@ function guess(el: HTMLElement) {
     f.redraw();
   }
   show();
+  guide(el, (column, filled) => {
+    hidden = column;
+    solved = !!filled;
+    show(solved ? pair[old[hidden]] : "");
+  });
 }
 
 function strandDrawing(f: Figure) {

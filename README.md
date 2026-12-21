@@ -39,7 +39,7 @@ Install with `NODE_ENV=development npm ci --include=dev` (agent shells set
 
 ### Narration preview
 
-Episodes 1–3 offer a lecture and the full article in both languages. The lecture
+Episodes 1–4 offer a lecture and the full article in both languages. The lecture
 uses the article’s figures, controls and guesses. The recordings are distributed
 separately. In `src/content/lecture/`, pair each script row with its recording.
 
@@ -49,6 +49,7 @@ separately. In `src/content/lecture/`, pair each script row with its recording.
 | `replicators-en.json` | `audio/en/<id>.mp3` |
 | `soup.json` | `audio/soup/<id>.mp3` and `audio/soup/en/<id>.mp3` |
 | `battery.json` | `audio/battery/<id>.mp3` and `audio/battery/en/<id>.mp3` |
+| `letters.json` | `audio/letters/<id>.mp3` and `audio/letters/en/<id>.mp3` |
 
 Episode 1 has separate scripts with the clip ID, article anchor and spoken
 words. The other lessons share a row across languages. Each row gives the ID,

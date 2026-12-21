@@ -1,0 +1,18 @@
+/* The choice of letter, second wait and backward steps matter in this lesson. */
+.classroom:not(.exploring)[data-episode="4"] .sim .experiment-controls > .btn-restart { display: none; }
+/* The final strip still has a comparison to try, but no step left to take. */
+.classroom:not(.exploring)[data-model="ribosomereader"] [data-action="advance"]:disabled { visibility: hidden; }
+.classroom:not(.exploring)[data-episode="4"] .sim[data-gesture="G"] [data-action="G"],
+.classroom:not(.exploring)[data-episode="4"] .sim[data-gesture="A"] [data-action="A"],
+.classroom:not(.exploring)[data-episode="4"] .sim[data-gesture="another"] [data-action="another"],
+.classroom:not(.exploring)[data-episode="4"] .sim[data-gesture="mean"] [data-action="mean"],
+.classroom:not(.exploring)[data-episode="4"] .sim[data-gesture="trace"] [data-action="trace"],
+.classroom:not(.exploring)[data-episode="4"] .sim[data-gesture="again"] [data-action="again"],
+.classroom:not(.exploring)[data-episode="4"] .sim[data-gesture="back"] [data-action="back"] {
+  box-shadow: 0 0 0 2px var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+@media (max-height: 735px) {
+  .classroom[data-episode="4"][data-scene="demo"]:not(.exploring) .drawing { padding-bottom: 4px; }
+}

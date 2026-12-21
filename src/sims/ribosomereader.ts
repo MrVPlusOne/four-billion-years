@@ -1,6 +1,6 @@
 import { animateStep } from "./step-player";
 import { tr } from "../i18n";
-import { button, C, easeInOut, label, readout, reducedMotion, row, segmented, stepText } from "./lib";
+import { button, C, easeInOut, guide, label, readout, reducedMotion, row, segmented, stepText } from "./lib";
 import { aminoAcid, bond, carrierPlate, complement, foldedCarrier, original, readingPlate, restingPlate } from "./ribosome-art";
 import { mountInterior, ribosomeWall } from "./ribosome-interior";
 import { molecularFigure } from "./molecular-drawing-kit";
@@ -59,7 +59,7 @@ function reading(seq: string) {
 }
 
 export function mount(el: HTMLElement, data: DOMStringMap) {
-  if (data.view === "centre" || data.view === "interior") return mountInterior(el, data.view);
+  if (data.mode === "centre" || data.mode === "interior") return mountInterior(el, data.mode);
   const f = molecularFigure(el, 412, tr("转运 RNA 的三个字母和信使 RNA 上的密码子配对。核糖体把它带来的氨基酸接到蛋白质链上。", "A transfer RNA pairs its three letters with a codon on the messenger RNA. The ribosome joins its amino acid to the protein chain."));
   f.ctx.canvas.style.background = C.paper;
   const shell = ribosome(f);
@@ -72,7 +72,10 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     if (progress === 1) show(position + 1, true);
   }, "btn-primary");
   button(controls, tr("↺ 重来", "↺ Restart"), () => show(0));
-  segmented(row(f.host), "", [
+  next.dataset.action = "advance";
+  const comparison = row(f.host);
+  comparison.classList.add("experiment-controls");
+  const strips = segmented(comparison, "", [
     { label: tr("原来的纸带", "Original strip"), value: false },
     { label: tr("第四格插入 U", "Insert U at position 4"), value: true },
   ], false, inserted => {
@@ -103,6 +106,13 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     shell(Math.sin(Math.PI * shift));
     strip(f, tape, step, shift);
     translate(f, tape.codons, step, t);
+  });
+  guide(el, (inserted, tick, previous) => {
+    if (previous < 0) strips.set(!!inserted);
+    const i = Math.ceil(tick / 100);
+    if (position !== i) show(i);
+    progress = tick % 100 ? (tick % 100) / 100 : 1;
+    f.redraw();
   });
   animateStep(controls, () => progress < 1, dt => {
     progress = Math.min(1, progress + dt / 0.8);

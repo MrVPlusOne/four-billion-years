@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { button, C, easeInOut, markRestart, NARROW, readout, reducedMotion, row, segmented, slider, stepText } from "./lib";
+import { button, C, easeInOut, guide as guideLecture, markRestart, NARROW, readout, reducedMotion, row, segmented, slider, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { proofArt } from "./trnaproof-art";
 import { batchSize, bill, exchange, expected, occupied, outcome, Sample, type Outcome } from "./trnaproof-model";
@@ -30,8 +30,8 @@ export function mount(el: HTMLElement) {
   // Choose a near-match to magnify, then let even that slot turn over freely.
   let initial = occupied();
   while (!initial.includes(true)) initial = occupied();
-  const focus = initial.indexOf(true);
-  const firstExchange = exchange(initial);
+  let focus = initial.indexOf(true);
+  let firstExchange = exchange(initial);
   let before = initial, slots = firstExchange;
   let mode: Mode = "keep", speed = 0;
   let sample = new Sample(), target = batchSize, ticks = 0;
@@ -44,6 +44,8 @@ export function mount(el: HTMLElement) {
   const back = button(guide, tr("上一步", "Back"), () => { play.set(false); go(step - 1); });
   const next = button(guide, "", () => { play.set(false); go(step + 1); }, "btn-primary");
   const again = button(guide, tr("再等", "Wait again"), anotherTick);
+  next.dataset.action = "advance";
+  again.dataset.action = "again";
 
   const options = row(f.host);
   const modes = segmented<Mode>(options, "", [
@@ -57,6 +59,7 @@ export function mount(el: HTMLElement) {
   });
   markRestart(restart, true);
   const actions = row(f.host);
+  actions.classList.add("experiment-controls");
   const more = button(actions, tr("再等一轮", "Wait another round"), anotherTick);
   const draws = [
     button(actions, tr("一趟", "1 try"), () => draw(1)),
@@ -65,6 +68,7 @@ export function mount(el: HTMLElement) {
   ];
   draws[1].setAttribute("aria-label", tr("一批 200 趟", "One batch of 200 attempts"));
   draws[2].setAttribute("aria-label", tr("看 100 批，每批 200 趟", "100 batches of 200 attempts"));
+  draws[2].dataset.action = "many";
   const speedName = (v: number) => v < 0 ? tr("慢", "Slow") : v > 0 ? tr("快", "Fast") : tr("中速", "Medium");
   const speedBar = slider(actions, {
     label: tr("接链", "Join"), min: -1, max: 1, step: 1, value: 0, fmt: speedName,
@@ -90,7 +94,7 @@ export function mount(el: HTMLElement) {
   out.setAttribute("aria-live", "polite");
   if (innerWidth < NARROW) f.host.prepend(out);
 
-  function go(to: Beat) {
+  function go(to: Beat, random = Math.random) {
     const free = to === Beat.Lab;
     progress = to > step && !free && !reducedMotion() ? 0 : 1;
     manual = !play.isPlaying();
@@ -101,7 +105,7 @@ export function mount(el: HTMLElement) {
     if (free) {
       play.set(false);
       mode = "keep";
-      draw(batchSize);
+      draw(batchSize, random);
       modes.set(mode);
       return;
     }
@@ -145,11 +149,11 @@ export function mount(el: HTMLElement) {
     f.redraw();
   }
 
-  function draw(n: number) {
+  function draw(n: number, random = Math.random) {
     sample = new Sample();
     target = n;
     ticks = 0;
-    sample.add(reducedMotion() ? n : Math.min(n, batchSize), rate());
+    sample.add(reducedMotion() ? n : Math.min(n, batchSize), rate(), random);
     describe();
     f.redraw();
   }
@@ -258,6 +262,45 @@ export function mount(el: HTMLElement) {
     else worked();
   });
   go(Beat.Start);
+  // The first three presses are independent exchanges of the occupied slots.
+  // Recreate them even on a seek straight into the second or third wait.
+  let waits: boolean[][] = [];
+  guideLecture(el, (part, tick, previous, random) => {
+    if (previous < 0) play.set(false);
+    if (part === 0) {
+      if (previous < 0) {
+        initial = occupied(random);
+        focus = initial.indexOf(true);
+        firstExchange = exchange(initial, random);
+        waits = [initial, firstExchange, exchange(firstExchange, random)];
+        waits.push(exchange(waits[2], random));
+      }
+      const press = Math.ceil(tick / 100);
+      const beat = press <= 3 ? Math.min(press, 1) : press - 2;
+      if (previous < 0 || beat !== step) go(beat);
+      progress = (tick % 100 || 100) / 100;
+      elapsed = progress * 0.8;
+      if (beat === Beat.Wait) {
+        before = waits[press - 1];
+        slots = waits[press];
+        describeWait();
+      }
+      f.redraw();
+      return;
+    }
+    // Matching seeds give exactly the same trial clocks on both sides of
+    // each comparison. Tick counts batches, never browser frames.
+    if (previous < 0) {
+      go(Beat.Lab, random);
+      speedBar.set(part === 4 ? 1 : part === 5 ? -1 : 0);
+      if (part >= 2) modes.set("check");
+      if (part >= 3) target = 100 * batchSize;
+    }
+    const remaining = tick * batchSize - sample.trials.length;
+    if (remaining > 0) sample.add(remaining, rate(), random);
+    describe();
+    f.redraw();
+  }, [37111, 1986, 1986, 1961, 1961, 1961]);
   play.animate(f.host, dt => {
     if (step === Beat.Lab && mode !== "wait" && sample.trials.length < target) {
       ticks += dt * 60;

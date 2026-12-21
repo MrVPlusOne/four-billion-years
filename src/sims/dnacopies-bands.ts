@@ -14,7 +14,7 @@ function text(c: Pen, value: string, a: number, y: number, size = 13, bold = fal
   label(c, value, a, y, { size, align: "center", weight: bold ? 600 : 400, color, halo: false });
 }
 
-function glass(c: Pen, a: number) {
+export function glass(c: Pen, a: number) {
   c.save();
   c.translate(a, 0);
   const tube = new Path2D("M-23 138V285C-23 316 23 316 23 285V138Z");

@@ -55,7 +55,7 @@ ${story(
 <p>Five years earlier, James Watson and Francis Crick had proposed the double helix, drawing on crucial X-ray diffraction data from Rosalind Franklin, Raymond Gosling and others. Near the end of their paper came a famous understatement. “It has not escaped our notice,” they wrote, that this pairing suggested a way to copy the molecule.</p>`,
 )}
 <p>Unzip the two strands and give each a new partner. In round two the original heavy strands each get another light partner. The two light strands made in round one also get light partners. There’s your all-light half.</p>
-${sim("dnacopies", "The models omit enzymes and the replication fork and compare equal DNA samples after whole rounds. The 1958 results at right are a sketch. Band positions are approximate and darkness doesn’t measure quantity.", { view: "experiment" })}
+${sim("dnacopies", "The models omit enzymes and the replication fork and compare equal DNA samples after whole rounds. The 1958 results at right are a sketch. Band positions are approximate and darkness doesn’t measure quantity.", { mode: "experiment" })}
 <p>Back in the jostling soup of episode 2, molecules carrying letters bump into an old strand. Matches tend to stick. A copying enzyme links each one into the growing chain and can even back up to fix a mistake. <strong>One simple pairing rule lets either strand specify the exact sequence of its partner.</strong></p>`,
 )}
 <p>But copy A, T, G and C as accurately as you like and you still have a string of letters. How do those letters become a protein?</p>`,
@@ -135,7 +135,7 @@ ${sim("trnaproof", "In the two paid versions, each carrier past the first check 
       title: "Inside a machine that makes protein",
       html: `
 <p>Look inside the ribosome. Two transfer RNAs sit side by side. The one on the left holds the growing protein chain. The one on the right carries a fresh amino acid.</p>
-${sim("ribosomereader", "A schematic cutaway of the ribosome. Follow the two blue carriers up from the messenger RNA to where the chain meets the new amino acid.", { view: "interior" })}
+${sim("ribosomereader", "A schematic cutaway of the ribosome. Follow the two blue carriers up from the messenger RNA to where the chain meets the new amino acid.", { mode: "interior" })}
 <p>As the tips meet, a chemical link called a peptide bond joins the chain to the new amino acid. At the same time the chain comes free on the left. Now it hangs from the carrier on the right.</p>
 <p>In a cell, almost every enzyme that speeds up a chemical reaction is a protein. Now look right at the tiny pocket where those two ends meet.</p>
 ${bet(
@@ -147,7 +147,7 @@ ${bet(
     { label: "A stretch of DNA that templates the bond", reply: "DNA set the order of the letters, but by the time the bond forms, DNA is far away." },
   ],
   `<p>It is RNA. A ribosome is built from two halves, one large and one small, and it does contain plenty of proteins. Yet deep inside the larger half (the large subunit), the active centre that forms the peptide bond is built from the ribosome's own intricately folded ribosomal RNA. That RNA holds the two ends in the exact position needed to react; the surrounding proteins mostly act as scaffolding to steady it. From afar it looks like a protein-making machine; up close, its heart is a different kind of molecule altogether.</p>
-${sim("ribosomereader", "A closer look at the same two tips. The folded strand around them is ribosomal RNA, shown without individual atoms.", { view: "centre" })}
+${sim("ribosomereader", "A closer look at the same two tips. The folded strand around them is ribosomal RNA, shown without individual atoms.", { mode: "centre" })}
 ${story(
   "Two loaded ends in the frame",
   `<p>In 2000, Poul Nissen and his colleagues published high-resolution structures of the large ribosomal subunit bound to molecules that mimicked its raw-material ends, giving researchers a map detailed enough to trace individual atoms. Right around the two reacting ends lay nothing but ribosomal RNA: in that structure, not a single protein side chain could reach the reaction centre. RNA could not only carry a message; it could fold into a workbench.</p>`,

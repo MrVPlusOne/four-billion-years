@@ -1,6 +1,6 @@
 import { animateStep } from "./step-player";
 import { tr } from "../i18n";
-import { button, C, easeInOut, label, mix, readout, reducedMotion, row, segmented, stepText } from "./lib";
+import { button, C, easeInOut, guide, label, mix, readout, reducedMotion, row, segmented, stepText } from "./lib";
 import { bloom, fill, grain, line, plate } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { aminoAcid, bond, carrierPlate, complement, foldedCarrier, original, readingPlate, restingPlate } from "./ribosome-art";
@@ -48,14 +48,24 @@ export function mountInterior(el: HTMLElement, view: "interior" | "centre") {
     f.ctx.canvas.ariaDescription = `${title}. ${close ? note : detail}`;
     f.redraw();
   }
+  go(target);
   if (close) {
-    segmented(controls, "", [
+    controls.classList.add("experiment-controls");
+    const comparison = segmented(controls, "", [
       { label: tr("成键前", "Before the bond"), value: 1 },
       { label: tr("成键后", "After the bond"), value: 2 },
     ], target, go);
+    guide(el, (to, tick, previous) => {
+      if (previous < 0) comparison.set(to);
+      from = 3 - to;
+      time = tick / 100;
+      f.redraw();
+    });
   } else {
     const back = button(controls, tr("上一步", "Back"), () => move(target - 1));
     const next = button(controls, tr("下一步", "Next step"), () => move(target + 1), "btn-primary");
+    back.dataset.action = "back";
+    next.dataset.action = "advance";
     button(controls, tr("↺ 重来", "↺ Restart"), () => move(0));
     function move(i: number) {
       if (i > target && time < 1) return;
@@ -65,8 +75,16 @@ export function mountInterior(el: HTMLElement, view: "interior" | "centre") {
       go(i);
     }
     back.disabled = true;
+    guide(el, (to, tick, previous) => {
+      if (previous < 0) {
+        from = target = to;
+        move(to);
+      }
+      from = Math.max(0, to - 1);
+      time = tick / 100;
+      f.redraw();
+    });
   }
-  go(target);
   f.drawWith(() => {
     scene(from + (target - from) * easeInOut(time));
     if (!close) label(f.ctx, steps[target][0], 170, 17, { size: 15, weight: 600, align: "center" });
