@@ -4,11 +4,17 @@
   display: inline-flex;
 }
 .classroom[data-episode="14"]:not(.exploring) .sim[data-gesture="reset"] .controls > .btn:not(.btn-play, [data-action]),
+.classroom[data-episode="14"]:not(.exploring) .sim[data-gesture="hear"] [data-action="hear"],
 .classroom[data-episode="14"]:not(.exploring) .sim[data-gesture="pitch"] [data-action="pitch"],
 .classroom[data-episode="14"]:not(.exploring) .sim[data-gesture="single"] [data-action="single"] {
   box-shadow: 0 0 0 2px var(--accent);
   color: var(--ink);
   background: var(--accent-soft);
+}
+.classroom[data-episode="14"]:not(.exploring) .sim[data-gesture="other"] .segmented button:not(.on),
+.classroom[data-episode="14"]:not(.exploring) .sim[data-gesture="both"] .segmented {
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px var(--accent);
 }
 .classroom[data-model="clause-five"] .teacher { display: none; }
 .classroom[data-model="clause-five"]:not(.exploring) .drawing { padding-inline: 16px; }

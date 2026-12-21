@@ -127,12 +127,16 @@ function draw(c: Pen, name: string, m: string) {
       return drawers(c, m);
     case "watch":
       return timepiece(c, m);
+    case "generations":
+      return generations(c, m);
     case "synapse":
       return synapse(c, m);
     case "switches":
       return switches(c, m);
     case "reader":
       return reading(c, m);
+    case "copying":
+      return copying(c, m);
     case "factory":
       return factories(c, m);
     case "violin":
@@ -149,6 +153,8 @@ function draw(c: Pen, name: string, m: string) {
       return cabin(c, m);
     case "engine":
       return engine(c, m);
+    case "pages":
+      return pages(c, m);
     case "bead":
       return beadWell(c, m);
     case "slices":
@@ -390,7 +396,56 @@ function switches(c: Pen, m: string) {
     }
   }
 }
+// Follow the same two dark strands into different copies. The letters stay
+// in their columns, so a reader can check both new partners base by base.
+function copying(c: Pen, m: string) {
+  const paired = m === "original", copied = m === "copies";
+  const letters = ["CAGTTGCA", "GTCAACGT"];
+  function strand(y: number, row: number, fresh: boolean) {
+    const edge = row ? 1 : -1, colour = fresh ? blue : ink;
+    note(c, 65, y, fresh ? tr("新链", "New") : tr("原链", "Old"), colour);
+    line(c, `M106 ${y + edge * 19}H474`, colour, 3);
+    for (let i = 0; i < 8; i++) {
+      const x = 128 + i * 46;
+      const base = new Path2D();
+      base.roundRect(x - 17, y - 16, 34, 32, [6, 6, 10, 10]);
+      washShape(c, base, fresh ? C.membrane : C.machine, x, y, 17, 16);
+      dot(c, x, y + edge * 19, 4, colour);
+      note(c, x, y, letters[row][i], ink, 22);
+    }
+  }
+  strand(paired ? 127 : 56, 0, false);
+  strand(paired ? 169 : 240, 1, false);
+  if (copied) {
+    strand(98, 1, true);
+    strand(198, 0, true);
+  }
+  if (paired || copied) {
+    for (const y of paired ? [148] : [77, 219]) {
+      for (let x = 128; x < 470; x += 46) line(c, `M${x} ${y - 5}v10`, ochre, 2);
+    }
+  } else {
+    arrow(c, 266, 135, 266, 91, ink, 2.5);
+    arrow(c, 266, 161, 266, 205, ink, 2.5);
+  }
+  if (paired) note(c, 260, 61, "DNA", ink, 28);
+}
 function reading(c: Pen, m: string) {
+  if (m === "rna") {
+    // The chain that carries the letters can itself fold into a working shape.
+    line(c, "M46 145Q139 85 229 145", green, 4);
+    for (let i = 0; i < 6; i++) {
+      const t = i / 5, x = 46 + t * 183, y = 145 - t * (1 - t) * 120;
+      dot(c, x, y, 5, green);
+      note(c, x, y - 23, "ACGUGU"[i], ink);
+    }
+    arrow(c, 246, 138, 288, 138, ink, 2);
+    line(c, "M306 173L343 136L343 93C316 41 394 39 367 93V122H411C468 89 480 161 412 147H367L328 192", green, 4);
+    for (let i = 0; i < 4; i++) line(c, `M343 ${93 + i * 10}h24M${380 + 10 * i} 122v25`, ochre, 2.4);
+    note(c, 140, 223, tr("一小段序列", "Part of the sequence"));
+    note(c, 391, 223, tr("折起来的 RNA", "Folded RNA"));
+    return;
+  }
   if (m === "enzyme") {
     enzyme(c, 260, 146, 134);
     for (const y of [104, 183]) {
@@ -634,6 +689,67 @@ function roof(c: Pen, broken: boolean) {
     for (let j = 0; j < 4; j++) oval(c, 319, 101 + 26 * j, 4, 7, blue);
   }
 }
+function liveBird(c: Pen, x: number, y: number, scale: number) {
+  c.save();
+  c.translate(x, y);
+  c.scale(scale, scale);
+  c.translate(-130, -150);
+  line(c, "M36 216Q118 234 223 214M105 186l11 36-12 8m42-44 6 35-11 9", ink, 3);
+  const body = new Path2D("M24 218L90 140Q101 104 143 104C153 43 223 68 209 115Q208 208 110 194L26 235L64 203Z");
+  washShape(c, body, "#7aa79c", 123, 149, 95, 74);
+  washShape(c, new Path2D("M163 134Q137 95 69 177Q123 192 163 134Z"), green, 118, 152, 52, 45);
+  for (let i = 0; i < 7; i++) line(c, `M${85 + i * 4} 173q27 -3 53 ${-41 + i * 3}`, ink, 0.85);
+  dot(c, 189, 93, 6, ink);
+  dot(c, 191, 91, 1.9, ivory);
+  shape(c, "M207 92L235 104H207Z", ochre);
+  c.restore();
+}
+function generations(c: Pen, m: string) {
+  note(c, 64, 85, tr("年轻时", "Young"), ink, 20);
+  note(c, 64, 219, tr("老年", "Old age"), ink, 20);
+  for (let i = 0; i < 6; i++) {
+    const x = 147 + 64 * i;
+    liveBird(c, x, 76, .29);
+    for (let k = -1; k <= 1; k++) oval(c, x + k * 12, 117 - (k ? 0 : 6), 5, 3, brass);
+    if (m === "young" || (i !== 1 && i !== 4)) continue;
+    arrow(c, x, 135, x, 170, blue, 1.8);
+    liveBird(c, x, 212, .33);
+    if (m === "youngsters") {
+      liveBird(c, x - 20, 259, .15);
+      liveBird(c, x + 19, 259, .15);
+    }
+  }
+  if (m === "young") note(c, 305, 219, "?", rust, 44);
+}
+function packing(c: Pen, m: string) {
+  liveBird(c, 128, 99, .87);
+  monitor(c, 382, 90, .82, true);
+  line(c, "M254 37V264M25 190H226M274 190H491", wash(ink, .52), 1.3);
+  const item = ["luggage", "food", "water", "air", "computer", "power", "chips", "speaker", "factory"].indexOf(m);
+  if (item >= 1) {
+    line(c, "M52 260L65 204", ochre, 2);
+    for (let j = 0; j < 3; j++) {
+      const x = 57 + j * 3, y = 242 - j * 12;
+      shape(c, `M${x} ${y}q-15 -3 -12 -16q12 3 12 16Zm1 0q4 -12 19 -10q-4 10 -19 10Z`, brass);
+    }
+  }
+  if (item >= 2) washShape(c, new Path2D("M126 205C123 218 109 226 109 239A17 17 0 0 0 143 239C143 226 129 218 126 205Z"), C.membrane, 126, 233, 17, 26);
+  if (item >= 3) line(c, "M171 225H205a8 8 0 1 0-8-8M164 234H218a7 7 0 1 1-7 7M176 244H191a6 6 0 1 1-6 6", blue, 3);
+  if (item >= 5) {
+    shape(c, "M276 212H302V256H276ZM283 212V206H295V212Z", slate);
+    fill(c, "M291 215L281 236H289L286 252L298 230H290Z", ochre);
+  }
+  if (item >= 6) {
+    for (let i = 0; i < 4; i++) line(c, `M${331 + 7 * i} 211v46M319 ${223 + i * 7}h45`, ink, 2);
+    shape(c, "M325 218H358V250H325Z", blue);
+    line(c, "M331 224H352V244H331Z", ink);
+  }
+  if (item >= 7) {
+    shape(c, "M378 226H386L400 212V254L386 242H378Z", slate);
+    line(c, "M405 224Q413 234 405 243M410 218Q424 234 410 249", ink, 2);
+  }
+  if (item >= 8) plant(c, 433, 209, .35);
+}
 function cabin(c: Pen, m: string) {
   if (m === "roof" || m === "crew" || m === "repair") {
     roof(c, m !== "repair");
@@ -660,17 +776,8 @@ function cabin(c: Pen, m: string) {
     line(c, "M243 208Q292 260 370 190", ink, 4);
     shape(c, "M338 72H415V206H338ZM359 64H394V72H359Z", slate);
     for (let i = 0; i < 4; i++) fill(c, `M347 ${85 + i * 29}h58v21h-58Z`, brass);
-  } else {
-    if (m === "luggage") {
-      line(c, "M36 216Q118 234 223 214M105 186l11 36-12 8m42-44 6 35-11 9", ink, 3);
-      const body = new Path2D("M24 218L90 140Q101 104 143 104C153 43 223 68 209 115Q208 208 110 194L26 235L64 203Z");
-      washShape(c, body, "#7aa79c", 123, 149, 95, 74);
-      washShape(c, new Path2D("M163 134Q137 95 69 177Q123 192 163 134Z"), green, 118, 152, 52, 45);
-      for (let i = 0; i < 7; i++) line(c, `M${85 + i * 4} 173q27 -3 53 ${-41 + i * 3}`, ink, 0.85);
-      dot(c, 189, 93, 6, ink);
-      dot(c, 191, 91, 1.9, ivory);
-      shape(c, "M207 92L235 104H207Z", ochre);
-    } else c.drawImage(bird, 35, 72, 182, 152);
+  } else if (m === "yesterday" || m === "ears") {
+    c.drawImage(bird, 35, 72, 182, 152);
     if (m === "ears") {
       line(c, "M157 107l-42-18", green, 4);
       circle(c, 110, 87, 26);
@@ -678,9 +785,9 @@ function cabin(c: Pen, m: string) {
       for (let i = 0; i < 3; i++) oval(c, 327 + i * 48, 139, 17, 17, brass);
     } else {
       monitor(c, 375, 132, 0.93, true);
-      if (m === "yesterday") note(c, 260, 59, "?", rust, 39);
+      note(c, 260, 59, "?", rust, 39);
     }
-  }
+  } else packing(c, m);
 }
 function engine(c: Pen, m: string) {
   const sorted = m === "wheel" || m === "motor";
@@ -710,6 +817,24 @@ function engine(c: Pen, m: string) {
       arrow(c, 215, 232, 170, 232, blue);
     }
   }
+}
+function pages(c: Pen, m: string) {
+  // Keep the example from the last trial: the slow molecule was recorded as 0.
+  oval(c, 82, 138, 36, 36, slate);
+  note(c, 82, 138, "0", ink, 38);
+  note(c, 82, 227, tr("旧记录", "Old record"), ink, 19);
+  arrow(c, 129, 138, 173, 138, blue, 2.6);
+  const count = m === "one" ? 1 : m === "more" ? 2 : 3;
+  for (let i = 0; i < count; i++) {
+    const x = 184 + i * 99;
+    shape(c, `M${x} 75h64l22 22v102h-86Z`, ivory);
+    shape(c, `M${x + 64} 75v22h22Z`, C.water);
+    line(c, `M${x + 13} 165h60m-60 10h60m-60 10h45`, wash(blue, .63), 1);
+    note(c, x + 43, 131, String(i % 2), blue, 40);
+  }
+  if (m === "none") line(c, "M181 68L472 206M471 68L179 205", rust, 5);
+  else if (count === 1) note(c, 227, 227, tr("备份", "Copy"), blue, 19);
+  else note(c, 184 + (count * 99 - 13) / 2, 227, tr("一次占一页", "One page per trial"), blue, 19);
 }
 function beadWell(c: Pen, m: string) {
   if (m === "chip") {

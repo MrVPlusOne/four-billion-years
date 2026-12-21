@@ -14,6 +14,12 @@ export const duetDemo: Lesson["demonstrate"] = (el, id, part, p) => {
     return from + (to - from) * (still ? Math.round(t) : t);
   };
   const press = (at: number, action = "advance") => p >= at - .05 && p < at ? action : "";
+  // An invitation only points. Keep the lecturer's current selection and
+  // clock, including the first molecule's 1 and the pond at generation 13.
+  const point = (action: string, zh: [number, number], english: [number, number]) => {
+    const [from, to] = en ? english : zh;
+    return p >= from && p < to ? action : "";
+  };
 
   // Each pair gives the press and the end of the motion. A condition
   // change can also compare the two versions at precisely the same step.
@@ -36,7 +42,8 @@ export const duetDemo: Lesson["demonstrate"] = (el, id, part, p) => {
     show(i, 100);
   }
   switch (id) {
-    case "ribbon": case "pairing": return show(0, 0);
+    case "ribbon": return show(0, 0, point("advance", [.66, .75], [.69, .79]) || point("other", [.82, .9], [.83, .91]));
+    case "pairing": return show(0, 0, point("advance", [.64, .73], [.58, .65]) || point("both", [.73, .8], [.65, .73]));
     case "build": return sequence(0, 0, [en ? .05 : .07, .41]);
     case "copy": return sequence(0, 1, [.06, en ? .36 : .39]);
     case "badges": return sequence(0, 2, [.11, .23], [.28, en ? .4 : .36]);
@@ -59,7 +66,9 @@ export const duetDemo: Lesson["demonstrate"] = (el, id, part, p) => {
         [.418, .49], [en ? .52 : .5, en ? .62 : .58], [en ? .71 : .64, en ? .795 : .705]);
 
     case "quick": return sequence(0, 0, [en ? .33 : .38, en ? .46 : .465], [.815, en ? .93 : .92]);
-    case "second": return sequence(0, 2, [en ? .09 : .065, en ? .177 : .143], [en ? .206 : .237, en ? .32 : .346]);
+    case "second":
+      if (p >= .6) return show(0, 400, point("other", [.71, .8], [.68, .81]));
+      return sequence(0, 2, [en ? .09 : .065, en ? .177 : .143], [en ? .206 : .237, en ? .32 : .346]);
     case "slow":
       if (p < .05) return show(0, 400, "reset");
       if (p < .09) return show(0, 0);
@@ -72,7 +81,9 @@ export const duetDemo: Lesson["demonstrate"] = (el, id, part, p) => {
       if (p < (en ? .47 : .41)) return sequence(1, 6, [.055, en ? .355 : .31]);
       return show(0, 700, p < .57 ? "switch" : "");
 
-    case "birds": case "choose": return show(0, 0);
+    case "birds": return show(0, 0);
+    case "choose": return show(0, 0, point("both", [.07, .23], [.09, .26])
+      || point("advance", [.44, .53], [.42, .51]) || point("hear", [.73, .88], [.65, .77]));
     case "low": {
       const at = en ? .30 : .274;
       return show(p < .04 ? 0 : p < at ? 1 : 2, 0, p >= .04 && p < .14 ? "select" : press(at));
@@ -82,14 +93,14 @@ export const duetDemo: Lesson["demonstrate"] = (el, id, part, p) => {
       return show(p < at ? 2 : 3, 0, press(at));
     }
 
-    case "ancestor": return show(0, 100);
+    case "ancestor": return show(0, 100, point("advance", [.66, .77], [.59, .67]));
     case "cut": case "borrow": case "neighbours": {
       const end = id === "cut" ? .4 : id === "borrow" ? (en ? .51 : .56) : en ? .405 : .465;
       if (p < .055) return show(part - 1, 100, "advance");
       return show(part, run(0, 100, .055, end));
     }
 
-    case "caller": return show(0, 0);
+    case "caller": return show(0, 0, point("pitch", [.80, .88], [.84, .92]));
     case "pitch": return show(0, run(0, 100, .075, en ? .27 : .212), press(.075, "pitch"));
     case "material": case "families": case "lots": {
       if (p < .06) return show(part - 1, 100, "advance");
@@ -102,7 +113,8 @@ export const duetDemo: Lesson["demonstrate"] = (el, id, part, p) => {
       const at = en ? .11 : .145;
       return show(4, run(100, 1300, at, en ? .325 : .375), p > at - .05 && p < .29 ? "many" : "");
     }
-    case "rules": return show(4, 1300);
+    case "rules": return show(4, 1300, point("other", [.17, .27], [.06, .18])
+      || point("single", [.55, .62], [.56, .67]) || point("many", [.75, .83], [.72, .84]));
     case "vary":
       if (p < .05) return show(4, 1300);
       return show(5, 0, p < .18 ? "select" : "");
@@ -115,7 +127,7 @@ export const duetDemo: Lesson["demonstrate"] = (el, id, part, p) => {
       return show(part, run(100, 1300, many, many + .081), p < many + .081 ? "many" : "");
     }
 
-    case "ruler": return show(0, run(0, 100, .08, en ? .31 : .415));
+    case "ruler": return show(0, run(0, 100, .08, en ? .31 : .415), point("advance", [.66, .76], [.57, .69]));
     case "century": return notches(1, .055, en ? .31 : .36);
     case "disc": return notches(3, .04, .292, en ? .645 : .66);
     case "sun": return notches(6, .035, en ? .305 : .36, en ? .745 : .8);

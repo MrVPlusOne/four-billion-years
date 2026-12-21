@@ -123,7 +123,7 @@ export function mount(el: HTMLElement): void {
       c.globalAlpha = 1 - t;
       c.drawImage(last, 0, 0, w, h);
     }
-    c.globalAlpha = t;
+    c.globalAlpha = last ? t : 1;
     c.drawImage(scene, 0, 0, w, h);
     c.globalAlpha = 1;
 
