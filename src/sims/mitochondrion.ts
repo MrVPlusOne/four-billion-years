@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { C, label, mix, readout, row, segmented } from "./lib";
+import { C, guide, label, mix, readout, row, segmented } from "./lib";
 import { bilayer, pumpBody, turbine } from "./crista";
 import { proteinSurface } from "./protein-surface";
 import { bloom, disc, fill, grain, line, plate } from "./illustration";
@@ -16,7 +16,7 @@ export function mount(el: HTMLElement): void {
   let fold = true;
   const controls = row(f.host);
   const out = readout(f.host);
-  segmented(controls, tr("找一找", "Trace"), [
+  const trace = segmented(controls, tr("找一找", "Trace"), [
     { label: tr("外膜", "Outer membrane"), value: false },
     { label: tr("内膜", "Inner membrane"), value: true },
   ], true, v => { fold = v; f.redraw(); });
@@ -114,4 +114,5 @@ export function mount(el: HTMLElement): void {
       ? tr("沿粗线看，内膜向里折，放大的正是其中一折。", "Follow the thick line into a fold of the inner membrane. That fold is enlarged below.")
       : tr("外膜沿着线粒体的外缘，包住整张折叠的内膜。", "The outer membrane wraps around all the folds of the inner one.");
   });
+  guide(el, inside => trace.set(!!inside));
 }

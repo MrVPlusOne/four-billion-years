@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { betAnswered, button, C, markRestart, readout, reducedMotion, row, slider, stepText } from "./lib";
+import { betAnswered, guide as teach, button, C, markRestart, readout, reducedMotion, row, slider, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { height, respirationArt } from "./respiration-art";
 import { dt, Respiration } from "./respiration-model";
@@ -58,7 +58,7 @@ export function mount(el: HTMLElement) {
     label: tr("旁路", "Bypass"), min: 0, max: 18, value: 0, step: 1, fmt: String,
     onInput: value => {
       m.bypass = value / 10;
-      if (!free) return;
+      if (!free || el.dataset.lectureStep) return;
       if (still) f.redraw();
       else change(tr("调节", "Tune"), true);
     },
@@ -75,6 +75,12 @@ export function mount(el: HTMLElement) {
   out.style.lineHeight = "24px";
   if (!CSS.supports("selector(:has(*))")) host.prepend(out);
   const note = document.createElement("div");
+  note.className = "experiment-note";
+  ideal.classList.add("experiment-controls");
+  experiment.classList.add("experiment-controls");
+  other.dataset.action = "challenge";
+  pump.dataset.action = "pump";
+  rotor.dataset.action = "lock";
   note.style.cssText = "font-size:13px; line-height:1.6; margin-top:8px";
   host.appendChild(note);
   for (const r of [ctl, ideal, experiment]) {
@@ -134,10 +140,15 @@ export function mount(el: HTMLElement) {
     const sentence = free ? explore() : count + " · " + guide();
     if (out.textContent !== sentence) out.textContent = sentence;
     const o = Math.round(m.oxygen * 100), a = Math.round(m.atp * 100);
-    const heat = !showHeat() ? "" : m.heat > 0.005
+    const heat = !heatVisible() ? "" : m.heat > 0.005
       ? tr("旁路正在散热。", "The bypass is giving off heat.")
       : tr("旁路散热接近或等于零。", "Heat from the bypass is negligible or zero.");
     ctx.canvas.setAttribute("aria-label", tr(`耗氧速度 ${o}%，造 ATP 的速度 ${a}%。`, `Oxygen use ${o}%, ATP output ${a}%. `) + heat);
+  }
+
+  function heatVisible() {
+    // In a replay, the reader may already have answered the later question.
+    return el.dataset.lectureStep === undefined ? showHeat() : el.dataset.lectureStep === "2";
   }
 
   function refresh() {
@@ -155,6 +166,10 @@ export function mount(el: HTMLElement) {
     block.textContent = allowStop() ? tr("卡住链末端", "Block chain") : "";
     pump.textContent = !allowStop() ? "" : m.pumping ? tr("停泵", "Stop pump") : tr("开泵", "Start pump");
     rotor.textContent = m.locked ? tr("解锁", "Unlock") : tr("锁住", "Lock");
+    if (el.dataset.lectureStep) {
+      if (m.locked) rotor.textContent = tr("涡轮已锁", "Locked");
+      if (!m.pumping) pump.textContent = tr("泵已停", "Stopped");
+    }
     rotor.setAttribute("aria-label", m.locked ? tr("解锁涡轮", "Unlock turbine") : tr("锁住涡轮", "Lock turbine"));
     for (const b of [intact, open, block]) {
       const active = b === (!m.pumping ? block : m.bypass ? open : intact);
@@ -165,7 +180,7 @@ export function mount(el: HTMLElement) {
       ? tr("这里让微漏随落差成比例增加，真实的漏流更复杂。", "The leak is linear here. Real leaks are nonlinear.")
       : "";
     if (m.challenge && allowStop()) detail += tr("落差太小就停产，没画涡轮反转。", " Below a threshold, ATP output stops. Reverse rotation is omitted.");
-    if (showHeat()) detail += tr("散热只算可调旁路这一条。", " Heat counts only the adjustable bypass.");
+    if (heatVisible()) detail += tr("散热只算可调旁路这一条。", " Heat counts only the adjustable bypass.");
     note.textContent = detail;
     note.style.display = detail ? "" : "none";
     narrate();
@@ -241,8 +256,34 @@ export function mount(el: HTMLElement) {
     refresh();
   }
 
-  f.drawWith(() => art.draw(m, showHeat()));
+  f.drawWith(() => art.draw(m, heatVisible()));
   refresh();
+
+  // Each intervention happens at a model tick, including all intermediate
+  // valve positions. Skipping a frame must not skip a change in the trace.
+  teach(el, (part, tick, previous) => {
+    if (previous < 0) {
+      start(part === 1);
+      free = true;
+      paused = false;
+    }
+    for (let i = Math.max(previous, 0); i < tick; i++) {
+      if (part === 1) {
+        if (i === 120) { m.locked = true; art.mark(m, tr("锁住", "Lock")); }
+        if (i >= 420 && i < 490 && i % 5 === 0) valve.set(1 + (i - 420) / 5);
+        if (i >= 720 && i < 800 && i % 10 === 0) valve.set(13 - (i - 720) / 10);
+        if (i === 420 || i === 720) art.mark(m, tr("调节", "Tune"));
+        if (i === 1120) { m.pumping = false; art.mark(m, tr("停泵", "Stop")); }
+      } else {
+        if (i === 300) { m.bypass = 5; art.mark(m, tr("开门", "Open")); }
+        if (i === 660) { m.bypass = 0; art.mark(m, tr("关门", "Shut")); }
+        if (i === 970) { m.pumping = false; art.mark(m, tr("停泵", "Stop")); }
+      }
+      m.advance();
+    }
+    refresh();
+  });
+  el.addEventListener("lecture-step", () => { if (!el.dataset.lectureStep) refresh(); });
   play.animate(host, seconds => {
     if (!play.isPlaying()) return;
     if (free && still) {

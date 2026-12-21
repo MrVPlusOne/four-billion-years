@@ -10,6 +10,7 @@ const site = process.argv[2] || pathToFileURL(resolve("dist/index.html")).href;
 const lessons = [
   { number: 1, key: "replicators", demos: ["speed", "valley", "focus", "fade", "longer", "small", "copies", "timing", "soup"] },
   { number: 2, key: "soup", demos: ["water", "circle", "protein", "scarce", "routes", "heal", "weight", "shared", "outside"] },
+  { number: 3, key: "battery", demos: ["oxygenmass", "fold", "gates", "pry", "bypass", "block", "challenge", "match", "heater", "contrast", "onebeam", "otherbeam", "four", "crowd", "dark", "miss"] },
 ];
 const browser = await chromium.launch();
 try {
@@ -138,7 +139,7 @@ async function checkPreview(page, number) {
   await rail.locator("input").focus();
   await page.keyboard.press("Home");
   await page.keyboard.press("ArrowRight");
-  assert.match(await preview.innerText(), number === 1 ? /红点|red dot/ : /小颗粒|speck/);
+  assert.match(await preview.innerText(), number === 1 ? /红点|red dot/ : number === 2 ? /小颗粒|speck/ : /脂肪|fat/);
   await page.keyboard.press("Escape");
   assert(await preview.isHidden());
   assert.equal(await page.locator(".classroom").getAttribute("data-state"), "waiting");
@@ -219,7 +220,52 @@ async function checkDemos(page, script, times, demos) {
       await at(id, .45);
       assert.match(await first.textContent(), /内侧多|More inside/);
     }
+    if (id === "block") {
+      await at(id, .45);
+      assert.match(await canvas.first().getAttribute("aria-label"), / 0%.* [1-9]\d*%/);
+    }
+    if (id === "match") {
+      await at(id, .36);
+      assert.equal(await error.inputValue(), "6");
+      assert.match(await canvas.first().getAttribute("aria-label"), / 100%.* 0%/);
+    }
+    if (id === "otherbeam") {
+      await at(id, .58);
+      assert.match(await canvas.first().getAttribute("aria-label"), / 0 (颗|held)/);
+    }
+    if (id === "contrast") {
+      await at(id, .31);
+      assert.match(await sim.locator(".segmented .on").textContent(), /二氧化碳|CO₂/);
+    }
     await at(id, .94);
+    if (id === "oxygenmass") assert.match(await sim.locator(".readout").textContent(), /29.*28.*11/);
+    if (id === "fold") assert.match(await sim.locator(".segmented .on").textContent(), /内膜|Inner/);
+    if (id === "gates") assert.match(await sim.locator(".readout").textContent(), /先关内口|closing the inner/);
+    if (id === "pry") assert.match(await canvas.first().getAttribute("aria-label"), /各放出一个|one ATP each/);
+    if (id === "contrast") assert.match(await sim.locator(".segmented .on").textContent(), /水|water/);
+    if (["bypass", "block", "heater", "challenge", "match"].includes(id)) {
+      const alt = await canvas.first().getAttribute("aria-label");
+      if (id === "bypass" || id === "heater") assert.match(alt, / 319%.* 34%/);
+      if (id === "bypass") assert.doesNotMatch(alt, /散热|heat/i);
+      if (id === "heater") assert.match(alt, /正在散热|giving off heat/);
+      if (id === "block" || id === "match") assert.match(alt, / 0%.* 0%/);
+      if (id === "challenge") {
+        assert.equal(await error.inputValue(), "14");
+        assert.match(alt, / 167%.* 0%/);
+      }
+    }
+    if (id === "onebeam") assert.match(await canvas.first().getAttribute("aria-label"), / 4 (颗|held)/);
+    if (id === "four") assert.match(await canvas.first().getAttribute("aria-label"), /第四闪|Flash four/);
+    if (["crowd", "dark", "miss"].includes(id)) {
+      const alt = await canvas.first().getAttribute("aria-label");
+      const counts = alt.match(/(\d+, ){15}\d+$/)[0].split(", ").map(Number);
+      if (id === "miss") {
+        assert(counts.filter(n => n > 0).length > 4 && Math.max(...counts) < 240);
+      } else {
+        const peaks = counts.flatMap((n, i) => n === 240 ? [i + 1] : []);
+        assert.deepEqual(peaks, id === "crowd" ? [4, 8, 12, 16] : [3, 7, 11, 15]);
+      }
+    }
     const end = await fingerprint();
     await at(id, .1);
     await at(id, .94);
@@ -231,6 +277,12 @@ async function checkDemos(page, script, times, demos) {
       await page.keyboard.press("End");
       assert.equal(await error.inputValue(), "0.15");
     }
+    if (id === "challenge") {
+      await error.focus();
+      await page.keyboard.press("Home");
+      assert.equal(await error.inputValue(), "0");
+    }
+    if (id === "miss") await sim.locator('[data-action="dark"]').tap();
     await page.locator(".example").tap();
     await at(id, .94);
     assert.equal(await sim.getAttribute("inert"), "");

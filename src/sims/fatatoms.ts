@@ -1,6 +1,6 @@
 // Trace one carbon, but weigh all the atoms originating in the fat.
 import { tr } from "../i18n";
-import { animate, arrow, C, easeInOut, label, legend, mix, playButton, readout, reducedMotion, row, segmented } from "./lib";
+import { animate, guide, arrow, C, easeInOut, label, legend, mix, playButton, readout, reducedMotion, row, segmented } from "./lib";
 import { bloom, disc, fill, grain, hatch, line, plate } from "./illustration";
 import { barInk } from "./energy-art";
 import { molecularFigure } from "./molecular-drawing-kit";
@@ -13,7 +13,7 @@ export function mount(el: HTMLElement) {
   let all = false, time = still ? 1 : 0;
   const controls = row(f.host);
   const play = playButton(controls, true, on => { if (on && time === 1) time = 0; });
-  segmented(controls, "", [
+  const weigh = segmented(controls, "", [
     { label: tr("只称脂肪", "Fat alone"), value: false },
     { label: tr("加上吸入的氧", "Include oxygen"), value: true },
   ], false, value => { all = value; tell(); f.redraw(); });
@@ -105,7 +105,9 @@ export function mount(el: HTMLElement) {
     ctx.setLineDash([3, 5]); ctx.stroke(route); ctx.setLineDash([]);
     arrow(ctx, 180, 45, 197, 47, f.accent);
     // Only carbon is traced. The oxygen atoms can exchange through body water.
-    const x = 110 + 140 * t + 10 * t * t, y = 83 - 154 * t + 159 * t * t;
+    const exhale = easeInOut((time - .86) / .14);
+    const x = 110 + 140 * t + 10 * t * t + 8 * exhale;
+    const y = 83 - 154 * t + 159 * t * t - 52 * exhale;
     // CO₂ is released by metabolism in the tissues, before exhalation.
     // The bar colours below account for mass, not the history of the O atoms.
     const join = easeInOut((t - 0.16) / 0.26);
@@ -133,6 +135,11 @@ export function mount(el: HTMLElement) {
       fatBar(ctx, 13, y, fromFat * 8);
       label(ctx, `≈ ${value} kg`, 327, y + 4, { align: "right", weight: 600, size: 15 });
     }
+  });
+  guide(el, (inclusive, tick, previous) => {
+    if (previous < 0) { play.set(false); weigh.set(!!inclusive); }
+    time = tick / 100;
+    f.redraw();
   });
   animate(f.host, dt => {
     if (!play.isPlaying()) return;

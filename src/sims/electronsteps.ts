@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { arrow, button, C, easeInOut, label, PEN, readout, reducedMotion, row, stepDots, stepText } from "./lib";
+import { arrow, button, guide, C, easeInOut, label, PEN, readout, reducedMotion, row, stepDots, stepText } from "./lib";
 import { bilayer } from "./crista";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { proteinSurface } from "./protein-surface";
@@ -21,12 +21,13 @@ export function mount(el: HTMLElement) {
     if (on && time === 3) time = 0;
     target = on ? 3 : time;
   });
-  button(controls, tr("下一步", "One step"), () => {
+  const next = button(controls, tr("下一步", "One step"), () => {
     play.set(true);
     target = Math.floor(time) + 1;
     if (still) advance(target);
   });
   button(controls, tr("↺ 重来", "↺ Restart"), () => { time = 0; play.set(false); redraw(); });
+  next.dataset.action = "advance";
   const out = readout(f.host);
   out.setAttribute("aria-live", "polite");
   const messages = [
@@ -193,6 +194,11 @@ export function mount(el: HTMLElement) {
     if (time === target) play.set(false);
     if (!still || Math.floor(time) !== last) redraw();
   }
+  guide(el, (_, tick, previous) => {
+    if (previous < 0) play.set(false);
+    time = target = tick / 100;
+    redraw();
+  });
   play.animate(f.host, dt => {
     if (time >= target) return;
     if (still) {

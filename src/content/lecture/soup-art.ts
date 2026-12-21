@@ -1,9 +1,10 @@
+import { ellipse, note, washShape } from "./plate";
 // Small plates between live experiments. Use the material, pigments and
 // original specimens from the article so an object can cross the cut.
 import { plate as specimen } from "../../book";
 import { tr } from "../../i18n";
-import { arrow, C, label, mix, wash } from "../../sims/lib";
-import { bloom, brushRandom, dot, fill, grain, hatch, line, plate, type Pen } from "../../sims/illustration";
+import { arrow, C, mix, wash } from "../../sims/lib";
+import { bloom, brushRandom, dot, grain, line, plate, type Pen } from "../../sims/illustration";
 import { bead, protein, vesicleRim } from "../../sims/molecular-art";
 
 const sea = C.membrane, ochre = C.energy, rust = C.selfish;
@@ -27,30 +28,6 @@ export function soupDrawing(name: string, mark: string) {
   return canvas;
 }
 
-function ellipse(x: number, y: number, w: number, h = w) {
-  const path = new Path2D();
-  path.ellipse(x, y, w, h, 0, 0, 2 * Math.PI);
-  return path;
-}
-function washShape(c: Pen, path: Path2D, ink: string, x: number, y: number, w: number, h: number) {
-  c.save();
-  c.clip(path);
-  fill(c, path, mix(C.paper, ink, .36));
-  bloom(c, x + w * .41, y + h * .52, w, h, ink, .73, 127);
-  bloom(c, x - w * .36, y - h * .58, w, h * .58, C.paper, .64, 55);
-  grain(c, path, .56);
-  const strokes = new Path2D();
-  for (let i = -w; i < w * 1.5; i += 4) {
-    strokes.moveTo(x + i, y + h * 1.2);
-    strokes.lineTo(x + i - h / 2, y + h * (.53 - .2 * i / w));
-  }
-  hatch(c, path, strokes, wash(dark, .43));
-  c.restore();
-  line(c, path, mix(dark, ink, .35), 1.65);
-}
-function note(c: Pen, x: number, y: number, value: string, color = C.ink) {
-  label(c, value, x, y, { align: "center", size: 21, weight: 600, color, halo: false });
-}
 function molecule(c: Pen, x: number, y: number, a: number, r: number) {
   oxygen(c, x, y, r * 2);
   for (const offset of [-.91, .91]) {

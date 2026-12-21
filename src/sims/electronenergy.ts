@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { betAnswered, button, C, markRestart, readout, reducedMotion, row, stepText } from "./lib";
+import { betAnswered, guide as teach, button, C, markRestart, readout, reducedMotion, row, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { comparison, components, energyArt, height } from "./electronenergy-art";
 import { flashArt } from "./electronenergy-flashes";
@@ -79,6 +79,13 @@ export function mount(el: HTMLElement) {
   }));
   const start = button(settings, tr("暗处起步", "Dark start"), () => { dark = !dark; restart(); });
   const miss = button(settings, tr(`漏拍 ${missPercent}%`, `${missPercent}% misses`), () => { misses = !misses; restart(); });
+  next.dataset.action = "advance";
+  zoom.dataset.action = "zoom";
+  group.dataset.action = "group";
+  choices.classList.add("experiment-controls");
+  settings.classList.add("experiment-controls");
+  start.dataset.action = "dark";
+  miss.dataset.action = "misses";
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
   // readout() holds the tallest line count using integer CSS pixels.
@@ -236,6 +243,41 @@ export function mount(el: HTMLElement) {
     else energy.guide(step, t);
   });
   refresh();
+
+  // The two light switches share the same four storage places. Carry their
+  // contents across each change, even when the viewer lands in mid-experiment.
+  teach(el, (part, tick, previous) => {
+    if (previous < 0) {
+      play.set(false);
+      elapsed = 0;
+      if (part === 0) mode = "guide";
+      else if (part === 1) {
+        mode = "light";
+        sent = 0;
+        move = transfer(2, "first");
+      } else {
+        if (!lens) lens = flashArt(ctx, art);
+        mode = part === 2 ? "one" : "many";
+        dark = part >= 4;
+        misses = part === 5;
+        batch = waterSplitters(mode === "many", dark, misses);
+      }
+    }
+    const count = Math.ceil(tick / 100);
+    t = still ? 1 : 1 + tick / 100 - count;
+    if (mode === "guide") step = count;
+    else if (mode === "light") {
+      for (let i = Math.max(0, Math.ceil(previous / 100)); i < count; i++) {
+        light = i < 2 ? "first" : i < 6 ? "second" : "both";
+        move = transfer(i ? move.remaining : 2, light);
+        sent += move.out;
+      }
+    } else {
+      while (batch.oxygen.length < count) batch.flash();
+    }
+    paused = t < 1;
+    refresh();
+  });
   play.animate(host, dt => {
     if (paused || (t === 1 && !play.isPlaying())) return;
     elapsed += dt;

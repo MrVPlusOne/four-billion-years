@@ -495,3 +495,56 @@
   }
   .classroom[data-episode="2"]:not(.exploring) [data-sim="oxygen"] .slider-value { flex-shrink: 0; }
 }
+
+/* A lecturer can operate either the step button or the experiment panel.
+   A step which has turned into Restart must never look like the next move. */
+.classroom[data-episode="3"][data-scene="demo"]:not(.exploring) h2 {
+  font-size: clamp(18px, 2.4vw, 30px);
+  line-height: 1.2;
+  margin: 5px auto 9px;
+}
+.classroom[data-episode="3"]:not(.exploring) .sim .controls { gap: 4px 6px; margin: 2px auto 5px; }
+.classroom[data-episode="3"]:not(.exploring) .sim .controls button {
+  min-height: 29px !important;
+  padding: 4px 8px !important;
+  line-height: 1.25;
+}
+.classroom[data-episode="3"]:not(.exploring) .experiment-controls > button.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.classroom:not(.exploring) .experiment-controls > button.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.classroom:not(.exploring) .sim[data-gesture="advance"] [data-action="advance"]:not(.btn-restart),
+.classroom:not(.exploring) .sim[data-gesture="select"] .experiment-controls .on,
+.classroom:not(.exploring) .sim[data-gesture="zoom"] [data-action="zoom"],
+.classroom:not(.exploring) .sim[data-gesture="group"] [data-action="group"],
+.classroom:not(.exploring) .sim[data-gesture="challenge"] [data-action="challenge"],
+.classroom:not(.exploring) .sim[data-gesture="lock"] [data-action="lock"],
+.classroom:not(.exploring) .sim[data-gesture="pump"] [data-action="pump"],
+.classroom:not(.exploring) .sim[data-gesture="dark"] [data-action="dark"],
+.classroom:not(.exploring) .sim[data-gesture="misses"] [data-action="misses"] {
+  box-shadow: 0 0 0 2px var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+  opacity: 1;
+}
+.classroom:not(.exploring) .sim:not([data-gesture="challenge"]) [data-action="challenge"],
+.classroom:not(.exploring) .sim [data-action="advance"].btn-restart { display: none; }
+.classroom[data-episode="3"]:not(.exploring) .sim .slider input { max-height: 24px; }
+.classroom[data-episode="3"]:not(.exploring)[data-scene="demo"] .drawing {
+  width: min(100%, clamp(278px, 86vh - 257px, 475px));
+}
+.classroom[data-episode="3"]:not(.exploring)[data-model="turbine"] .sim > div { width: 100%; }
+@media (max-width: 519px) {
+  .classroom[data-episode="3"]:not(.exploring) .sim .controls { padding: 0 3px; }
+  .classroom[data-episode="3"]:not(.exploring) .sim .controls button { font-size: 12px; padding-inline: 5px !important; }
+  .classroom[data-episode="3"] .rosette { display: none; }
+}
+@media (max-height: 750px) {
+  .classroom[data-episode="3"][data-scene="demo"] .scene-label { display: none; }
+  .classroom[data-episode="3"][data-scene="demo"] .scene { padding: 2px 0; }
+}

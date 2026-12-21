@@ -39,7 +39,7 @@ Install with `NODE_ENV=development npm ci --include=dev` (agent shells set
 
 ### Narration preview
 
-Episode 1 offers a lecture and the full article in both languages. The lecture
+Episodes 1–3 offer a lecture and the full article in both languages. The lecture
 uses the article’s figures, controls and guesses. The recordings are distributed
 separately. In `src/content/lecture/`, pair each script row with its recording.
 
@@ -47,12 +47,18 @@ separately. In `src/content/lecture/`, pair each script row with its recording.
 | --- | --- |
 | `replicators.json` | `audio/<id>.mp3` |
 | `replicators-en.json` | `audio/en/<id>.mp3` |
+| `soup.json` | `audio/soup/<id>.mp3` and `audio/soup/en/<id>.mp3` |
+| `battery.json` | `audio/battery/<id>.mp3` and `audio/battery/en/<id>.mp3` |
 
-Each row contains the clip ID, article anchor and spoken words. Each entry in the
-matching `-timing.json` starts with the clip length in seconds, followed by pairs
-of seconds and character offsets for subtitle breaks. Update these when replacing
-a recording. The picture and its cues live in `boards.ts`. An `@name:step`
-displays the corresponding step of an interactive figure.
+Episode 1 has separate scripts with the clip ID, article anchor and spoken
+words. The other lessons share a row across languages. Each row gives the ID,
+anchor, picture, two titles and two scripts, with Mandarin first in each pair.
+
+The `-timing.json` and `-en-timing.json` files give clip lengths in seconds,
+then pairs of seconds and character offsets for caption breaks. Check these
+against the recording after any retake. Picture changes and demonstrations
+live in `episode-<number>.ts` (also `boards.ts` and `demos.ts` for episode 1).
+An `@name:step` cue borrows the article’s own interactive figure.
 
 Use `VITE_BETA=1 npm run dev` to try it, or `VITE_BETA=1 npm run build` for a
 self-contained preview and `node tools/lecture-check.mjs` to exercise it. A

@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { animate, arrow, C, easeInOut, label, mix, readout, reducedMotion, row, segmented } from "./lib";
+import { animate, guide, arrow, C, easeInOut, label, mix, readout, reducedMotion, row, segmented } from "./lib";
 import { bloom, brushRandom, disc, fill, grain, line } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 
@@ -8,7 +8,7 @@ export function mount(el: HTMLElement) {
   const { ctx } = f;
   ctx.canvas.style.background = C.paper;
   let tagWater = true, progress = 1;
-  segmented(row(f.host), tr("标记", "Label"), [
+  const labelOxygen = segmented(row(f.host), tr("标记", "Label"), [
     { label: tr("水里的氧", "Oxygen in water"), value: true },
     { label: tr("二氧化碳里的氧", "Oxygen in CO₂"), value: false },
   ], true, v => {
@@ -95,6 +95,11 @@ export function mount(el: HTMLElement) {
     }
     label(ctx, "O₂", 287, 96, { align: "center", weight: 600, size: 16 });
     f.text(tr("★ 表示较重的氧原子", "★ marks a heavier oxygen atom"), 170, 192, 13);
+  });
+  guide(el, (source, tick, previous) => {
+    if (previous < 0) labelOxygen.set(source === 0);
+    progress = tick / 100;
+    f.redraw();
   });
   animate(f.host, dt => {
     if (progress === 1) return;

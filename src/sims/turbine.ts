@@ -2,7 +2,7 @@
 // through the fixed head. The two water channels are unfolded into the page.
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { arrow, button, C, easeInOut, label, mix, readout, reducedMotion, row, segmented, stepDots, stepText } from "./lib";
+import { arrow, button, guide, C, easeInOut, label, mix, readout, reducedMotion, row, segmented, stepDots, stepText } from "./lib";
 import { bilayer, turbine } from "./crista";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { proteinSurface } from "./protein-surface";
@@ -65,6 +65,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     { label: tr("两侧一样多", "Equal sides"), value: "equal" },
     { label: tr("固定的头部", "Fixed head"), value: "head" },
   ], view, v => { view = v; jump(0); });
+  next.dataset.action = "advance";
   const out = readout(f.host);
   out.setAttribute("aria-live", "polite");
 
@@ -101,6 +102,12 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     }
   });
   describe();
+  guide(el, (_, tick, previous) => {
+    if (previous < 0) choices.set("head");
+    step = Math.ceil(tick / 100);
+    progress = 1 + tick / 100 - step;
+    describe();
+  });
   play.animate(f.host, dt => {
     if (!manual && !play.isPlaying()) return;
     if (progress === 1) {
