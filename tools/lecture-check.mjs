@@ -12,6 +12,7 @@ const lessons = [
   { number: 2, key: "soup", demos: ["water", "circle", "protein", "scarce", "routes", "heal", "weight", "shared", "outside"] },
   { number: 3, key: "battery", demos: ["oxygenmass", "fold", "gates", "pry", "bypass", "block", "poison", "challenge", "match", "heater", "isotope", "contrast", "onebeam", "otherbeam", "four", "crowd", "dark", "miss"] },
   { number: 4, key: "letters", demos: ["guess", "light", "insert", "neighbours", "equilibrium", "challenge", "fast", "slow", "before"] },
+  { number: 6, key: "switches", demos: ["menu", "back", "flip", "when", "delay", "edge", "restore", "compare", "inherited"] },
 ];
 const browser = await chromium.launch();
 try {
@@ -140,7 +141,8 @@ async function checkPreview(page, number) {
   await rail.locator("input").focus();
   await page.keyboard.press("Home");
   await page.keyboard.press("ArrowRight");
-  assert.match(await preview.innerText(), number === 1 ? /红点|red dot/ : number === 2 ? /小颗粒|speck/ : number === 3 ? /脂肪|fat/ : /点亮|flash/);
+  const nextTopic = { 1: /红点|red dot/, 2: /小颗粒|speck/, 3: /脂肪|fat/, 4: /点亮|flash/, 6: /肠细胞|gut cell/ };
+  assert.match(await preview.locator("strong").innerText(), nextTopic[number]);
   await page.keyboard.press("Escape");
   assert(await preview.isHidden());
   assert.equal(await page.locator(".classroom").getAttribute("data-state"), "waiting");
@@ -148,14 +150,14 @@ async function checkPreview(page, number) {
 
 // Measure the first hands-on frame. A click or a scrollIntoView on the
 // desired control would silently reveal a button hidden under the footer.
-async function checkInvitation(page, count, selector = count === 1 ? "input" : "button") {
+async function checkInvitation(page, count, selector = count === 1 ? ".experiment-controls input" : ".experiment-controls button") {
   const saved = page.viewportSize();
   for (const [width, height] of [[390, 844], [375, 667], [320, 568], [1280, 800]]) {
     await page.setViewportSize({ width, height });
     await page.locator(".example").tap();
-    const visible = await page.locator(".drawing .experiment-controls").evaluateAll(async (rows, { count, selector }) => {
+    const visible = await page.locator(".drawing .sim").evaluate(async (sim, { count, selector }) => {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const controls = rows.flatMap(row => [...row.querySelectorAll(selector)])
+      const controls = [...sim.querySelectorAll(selector)]
         .filter(el => el.offsetHeight);
       const board = document.querySelector(".blackboard").getBoundingClientRect();
       const language = document.querySelector(".lecture-lang span:last-child").getBoundingClientRect();
@@ -283,7 +285,24 @@ async function checkDemos(page, script, times, lesson, lang) {
       }[id];
       if (invitation) {
         await at(id, invitation[lang === "en" ? 1 : 0] + .015);
-        await checkInvitation(page, invitation[2], id === "light" ? "button:not(.btn-restart)" : undefined);
+        await checkInvitation(page, invitation[2], id === "light" ? ".experiment-controls button:not(.btn-restart)" : undefined);
+      }
+    }
+    if (lesson.number === 6) {
+      const invitation = {
+        menu: [.012, .012, '[data-action="lactose"] button:last-child'],
+        back: [.012, .012, '[data-action="A"]'],
+        when: [.526, .475, 'input[type="range"]'],
+        restore: [.415, .405, '[data-action="pair"]'],
+        compare: [.566, .566, ".segmented button:last-child"],
+      }[id];
+      if (invitation) {
+        await at(id, invitation[lang === "en" ? 1 : 0]);
+        await checkInvitation(page, 1, invitation[2]);
+      }
+      if (id === "inherited") {
+        await at(id, .35);
+        assert.match(await sim.locator(".segmented .on").textContent(), /抗药性遗传|Inherited resistance/);
       }
     }
     await at(id, .94);
@@ -324,6 +343,14 @@ async function checkDemos(page, script, times, lesson, lang) {
       }[id];
       if (outcome) assert.match(await canvas.first().getAttribute("aria-label"), outcome, id);
     }
+    if (lesson.number === 6) {
+      if (id === "back") assert.match(await sim.locator(".readout").textContent(), /A 1%.*B 99%/);
+      if (id === "flip") assert.match(await sim.locator(".readout").textContent(), /A 86%.*B 2%/);
+      const position = { when: "23", delay: "35", edge: "34" }[id];
+      if (position) assert.equal(await error.inputValue(), position);
+      if (id === "restore") assert.match(await canvas.first().getAttribute("aria-label"), /1157.*1133/);
+      if (id === "inherited") assert.match(await sim.locator(".segmented .on").textContent(), /持留菌|Persisters/);
+    }
     const end = await fingerprint();
     await at(id, .1);
     await at(id, .94);
@@ -345,6 +372,7 @@ async function checkDemos(page, script, times, lesson, lang) {
       await page.keyboard.press("End");
       assert.match(await canvas.first().getAttribute("aria-label"), /5\.71%/);
     }
+    if (lesson.number === 6 && id === "restore") await sim.locator('[data-action="pair"]').tap();
     if (lesson.number === 3 && id === "miss") await sim.locator('[data-action="dark"]').tap();
     await page.locator(".example").tap();
     await at(id, .94);

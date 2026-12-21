@@ -169,7 +169,7 @@ function chartKey(c: Pen, w: number, h: number) {
   label(c, tr("右", "Right"), 36, stateY(h, 1), { align: "right" });
   label(c, tr("左", "Left"), 36, stateY(h, -1), { align: "right" });
   for (const ring of [true, false]) {
-    const x = ring ? 28 : w * 0.41;
+    const x = ring ? 28 : w * 0.46;
     const y = h - 15;
     c.beginPath();
     c.moveTo(x - 15, y);
@@ -200,7 +200,7 @@ function chart(c: Pen, w: number, h: number, path: Float64Array, cue: number, un
 }
 
 // The same starting cell can end with a spindle body or branching processes.
-function drawCell(ctx: CanvasRenderingContext2D, x: number, y: number, dir: number, color: string) {
+export function drawCell(ctx: CanvasRenderingContext2D, x: number, y: number, dir: number, color: string) {
   ctx.save();
   ctx.translate(x, y);
   const body = new Path2D(dir < 0

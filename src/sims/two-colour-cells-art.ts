@@ -74,8 +74,8 @@ export function drawing(s: Stage, group: Reading[], limit: number, single: boole
     p.fillStyle = C.paper;
     p.fillRect(0, 0, w, h);
     legend(p, [
-      { color: cyan, label: tr("左 · 青光", "Left · cyan") },
-      { color: yellow, label: tr("右 · 黄光", "Right · yellow") },
+      { color: cyan, label: tr("左 · 青光", field < 300 ? "L · cyan" : "Left · cyan") },
+      { color: yellow, label: tr("右 · 黄光", field < 300 ? "R · yellow" : "Right · yellow") },
     ], 12, y0 + 15, field - 12);
     const state = single ? tr("同一只", "One cell") : varied ? tr("有大有小", "Sizes vary") : tr("一样大", "Same size");
     label(p, state, field - 12, y0 + 15, { align: "right", weight: 600, halo: false });

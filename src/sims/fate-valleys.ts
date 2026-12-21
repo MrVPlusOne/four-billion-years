@@ -2,7 +2,7 @@ import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
 import { landscape } from "./fate-valleys-art";
 import { DEMO, EARLY, END, LAST, PUSH, SPACING, trace } from "./fate-valleys-model";
-import { betAnswered, button, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { betAnswered, button, guide, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -61,8 +61,10 @@ export function mount(el: HTMLElement): void {
     single = true;
     if (still) rest();
   }, "btn-primary");
-  const strip = row(host);
+  next.dataset.action = "advance";
+  const strip = row(host, "controls experiment-controls");
   const earlier = button(strip, tr("早一格", "Earlier"), () => shift(-1));
+  earlier.dataset.action = "earlier";
   const range = slider(strip, {
     label: "", min: 1, max: 1 + LAST / SPACING, step: 1, value: 1 + DEMO / SPACING,
     fmt: String, onInput: v => {
@@ -88,6 +90,19 @@ export function mount(el: HTMLElement): void {
   timing.parentElement!.style.cssText = "flex:1;min-width:0";
   timing.nextElementSibling!.setAttribute("style", "min-width:2ch");
   update();
+  // Setting zero follows the worked example. Positive settings are the
+  // actual slider detents, including the preview seen while dragging.
+  guide(el, (setting, tick, previous) => {
+    if (previous < 0) {
+      play.set(false);
+      free = setting > 0;
+      range.set(free ? setting : 1 + DEMO / SPACING);
+      preview = single = false;
+    }
+    now = tick;
+    step = stops.findIndex(stop => stop >= now);
+    update();
+  });
 
   function render() {
     draw(Math.floor(now), control, trial, cue, free);

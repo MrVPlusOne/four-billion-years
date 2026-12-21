@@ -1,0 +1,27 @@
+/* Highlight only the selector being changed, even when both sugars are on. */
+.classroom[data-episode="6"]:not(.exploring) [data-gesture="lactose"] [data-action="lactose"] .on,
+.classroom[data-episode="6"]:not(.exploring) [data-gesture="glucose"] [data-action="glucose"] .on,
+.classroom[data-episode="6"]:not(.exploring) [data-gesture="A"] [data-action="A"],
+.classroom[data-episode="6"]:not(.exploring) [data-gesture="B"] [data-action="B"],
+.classroom[data-episode="6"]:not(.exploring) [data-gesture="earlier"] [data-action="earlier"],
+.classroom[data-episode="6"]:not(.exploring) [data-gesture="pair"] [data-action="pair"],
+.classroom[data-episode="6"]:not(.exploring) [data-gesture="sizes"] [data-action="sizes"] {
+  box-shadow: 0 0 0 2px var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+.classroom[data-episode="6"]:not(.exploring) .sim .controls {
+  gap: 4px 8px;
+  margin: 2px auto 5px;
+}
+.classroom[data-episode="6"]:not(.exploring) .sim .controls button {
+  min-height: 29px !important;
+  padding: 4px 7px !important;
+  line-height: 1.25;
+}
+.classroom[data-episode="6"]:not(.exploring) [data-sim="lactose-switch"] .btn-play {
+  display: none;
+}
+.classroom[data-episode="6"]:not(.exploring) [data-sim="fate-valleys"]:not([data-lecture-step="0"]) .controls:not(.experiment-controls) {
+  display: none;
+}

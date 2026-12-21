@@ -1,7 +1,7 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
 import { dot } from "./illustration";
-import { button, C, circle, easeInOut, markRestart, readout, reducedMotion, row, stage, stepText } from "./lib";
+import { button, C, circle, easeInOut, guide, markRestart, readout, reducedMotion, row, stage, stepText } from "./lib";
 import { drawing } from "./two-colour-cells-art";
 import { COUNT, sample } from "./two-colour-cells-model";
 
@@ -23,6 +23,7 @@ export function mount(el: HTMLElement) {
   const playKey = controls.querySelector<HTMLButtonElement>(".btn-play")!;
   const back = button(controls, tr("上一步", "Back"), () => { play.set(false); advance(step - 1, true); });
   const next = button(controls, "", () => { play.set(false); advance(step === last ? 0 : step + 1); }, "btn-primary");
+  next.dataset.action = "advance";
   const follow = button(controls, tr("下一只", "Next cell"), () => select(selected + 1));
   const fresh = button(controls, tr("换一滴水", "New drop"), () => {
     batch = sample(FIRST + Math.imul(++drop, 0x9e3779b9));
@@ -31,22 +32,26 @@ export function mount(el: HTMLElement) {
     layout();
     change(true, tr("换了一滴水，再看一次配对有什么用。", "Here’s a fresh drop. How much do the pairings matter this time?"));
   });
-  const experiment = row(controls, "");
+  const experiment = row(controls, "experiment-controls");
   experiment.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
-  const mix = button(experiment, "", () => {
+  const mix = button(experiment, "", mixYellow, "btn-primary");
+  const vary = button(experiment, "", changeSizes);
+  mix.dataset.action = "pair";
+  vary.dataset.action = "sizes";
+  function mixYellow() {
     switchPairs();
     change(false, order === original
       ? tr("两种光又按原来的细菌配成了对，点群有什么变化？", "The readings are back with their original partners. How did the dots move?")
       : tr("只打乱黄光记录，看看点群和两排短柱，哪里变了？", "Only the yellow readings changed partners. What changed in the dots and the bars?"));
-  }, "btn-primary");
-  const vary = button(experiment, "", () => {
+  }
+  function changeSizes() {
     varied = !varied;
     group = varied ? batch.varied : batch.equal;
     layout();
     change(false, varied
       ? tr("个头又有了差别，再比一比打乱前后的点群。", "Sizes vary again. Compare the dots with and without their original partners.")
       : tr("现在细菌一样大了，打乱黄光还会有那么大变化吗？", "Now all the cells are the same size. Does shuffling still make as much difference?"));
-  });
+  }
   controls.style.gap = "6px";
   for (const b of controls.querySelectorAll("button")) {
     b.style.minHeight = "40px";
@@ -54,7 +59,7 @@ export function mount(el: HTMLElement) {
   }
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
-  const note = row(host, "");
+  const note = row(host, "experiment-note");
   note.style.cssText = "margin-top:6px;font-size:12px;color:var(--ink-soft)";
   const steps = [
     tr("同一只细菌造两种发光蛋白，发青光的记一行，发黄光的记一行。", "Count the two proteins one cell makes, cyan in one row and yellow in the other."),
@@ -223,6 +228,26 @@ export function mount(el: HTMLElement) {
   };
   layout();
   change(true);
+  guide(el, (phase, tick, previous) => {
+    if (previous < 0) {
+      play.set(false);
+      selected = drop = 0;
+      batch = sample(FIRST);
+      // The starting coordinates matter as much as the destination.
+      // Replay both shuffles in order, always finishing a move before
+      // taking the starting coordinates of the next one.
+      advance(Math.min(phase, 4), true);
+      for (let n = 5; n <= phase; n++) {
+        if (n <= last) advance(n);
+        else if (n === 8 || n === 11) changeSizes();
+        else mixYellow();
+        progress = 1;
+        draw();
+      }
+    }
+    progress = tick / 100;
+    draw();
+  });
   play.animate(el, dt => {
     if (paused) return;
     if (progress < 1) {

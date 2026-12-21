@@ -2,7 +2,7 @@
 // by the descendants of one sleeper. The rings move to *different* cells.
 import { tr } from "../i18n";
 import { bloom, fill, grain, line, plate } from "./illustration";
-import { C, NARROW, arrow, circle, easeInOut, label, mix, readout, stage, stepDots, stepText, wash } from "./lib";
+import { C, NARROW, arrow, circle, easeInOut, guide, label, mix, readout, stage, stepDots, stepText, wash } from "./lib";
 import { cellSequence } from "./cell-sequence";
 
 const cells = Array.from({ length: 32 }, (_, i) => ({
@@ -40,7 +40,7 @@ export function mount(el: HTMLElement): void {
   let last = "";
   const s = stage(host, 0.545, 360, () => draw(time, inherited), 1.2);
   const { ctx } = s;
-  cellSequence(host, [tr("持留菌", "Persisters"), tr("抗药性遗传", "Inherited resistance")], 6, draw);
+  const sequence = cellSequence(host, [tr("持留菌", "Persisters"), tr("抗药性遗传", "Inherited resistance")], 6, draw);
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
   const rod = (colour: string) => plate(46, 22, c => {
@@ -219,4 +219,5 @@ export function mount(el: HTMLElement): void {
     ctx.stroke();
   }
   draw(0, false);
+  guide(el, (mode, tick) => sequence.seek(tick / 100, mode === 1));
 }

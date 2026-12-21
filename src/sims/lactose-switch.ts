@@ -3,7 +3,7 @@ import { guidedExample } from "./guided-example";
 import { bloom, grain, line, plate } from "./illustration";
 import { proteinSurface } from "./protein-surface";
 import { tr } from "../i18n";
-import { arrow, C, easeInOut, label, reducedMotion, segmented, stage, wash } from "./lib";
+import { arrow, C, easeInOut, guide as lecture, label, reducedMotion, segmented, stage, wash } from "./lib";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -68,6 +68,8 @@ export function mount(el: HTMLElement): void {
   const opts = [{ label: tr("无", "Off"), value: false }, { label: tr("有", "On"), value: true }];
   const lac = segmented(ctl, tr("乳糖", "Lactose"), opts, lactose, v => { lactose = v; update(); });
   const glu = segmented(ctl, tr("葡萄糖", "Glucose"), opts, glucose, v => { glucose = v; update(); });
+  lac.element.dataset.action = "lactose";
+  glu.element.dataset.action = "glucose";
   function update() {
     completed = wait = 0;
     progress = -1;
@@ -96,11 +98,13 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr("细菌 DNA", "Bacterial DNA"), w * 0.18, h - 53, names);
     label(ctx, tr("分解乳糖所需的基因", "Lactose-use genes"), w * 0.71, h - 53, names);
     // Compare equal intervals even when motion is off or the enzyme is still waiting.
-    const copies = !lactose ? 0 : glucose ? 1 : 5;
+    const copies = !lactose || unbound < 1 ? 0 : glucose || away > 0 ? 1 : 5;
     const menu = lactose ? glucose ? tr("两种糖都有", "Both sugars") : tr("只有乳糖", "Lactose only")
       : glucose ? tr("只有葡萄糖", "Glucose only") : tr("两种糖都没有", "Neither sugar");
     label(ctx, menu, 12, h - 19, { size: 13, weight: 600 });
-    label(ctx, tr("抄写速度", "Copy rate"), w - 130, h - 19, { size: 12, weight: 600, align: "right" });
+    const narrow = w < 319;
+    label(ctx, tr("抄写速度", "Copy rate"), w - (narrow ? 68 : 130), h - (narrow ? 35 : 19),
+      { size: 12, weight: 600, align: narrow ? "center" : "right" });
     for (let i = 0; i < 5; i++) {
       const x = w - 120 + i * 22;
       ctx.beginPath();
@@ -150,9 +154,9 @@ export function mount(el: HTMLElement): void {
         ctx.drawImage(blocker ? repressor : helper, -16, -19, 34, 44);
         ctx.restore();
       }
-      if (blocker && dy > 0) {
+      if (blocker && lactose) {
         ctx.beginPath();
-        const r = 7 * Math.min(1, dy * 3);
+        const r = 7;
         for (let i = 0; i < 6; i++) ctx.lineTo(x + r * Math.sin(i * Math.PI / 3), py - 5 + r * Math.cos(i * Math.PI / 3));
         ctx.closePath(); ctx.fillStyle = C.energy; ctx.fill();
         ctx.lineWidth = 1.5; ctx.strokeStyle = C.paper; ctx.stroke();
@@ -188,6 +192,10 @@ export function mount(el: HTMLElement): void {
   guide.start();
   play.animate(host, dt => {
     if (guided && (still || elapsed >= 1.6) || !guided && !play.isPlaying()) return;
+    if (advance(dt)) draw();
+  }, () => guided && !still && elapsed < 1.6);
+
+  function advance(dt: number) {
     const slide = (a: number, v: boolean) => v ? Math.min(1, a + dt * 2) : Math.max(0, a - dt * 2);
     const moving = unbound !== Number(lactose) || away !== Number(glucose);
     unbound = slide(unbound, lactose);
@@ -198,8 +206,7 @@ export function mount(el: HTMLElement): void {
         wait = (glucose ? 4.25 : 0) + Math.min(0.25, elapsed - 0.5);
         if (elapsed >= 0.75) progress = 0.78 * easeInOut((elapsed - 0.75) / 0.85);
       }
-      draw();
-      return;
+      return true;
     }
     if (progress >= 0) {
       progress += dt * 0.52;
@@ -210,10 +217,38 @@ export function mount(el: HTMLElement): void {
         describe();
       }
     } else {
-      if (lactose && unbound === 1) wait += dt;
+      if (lactose && unbound === 1 && away === Number(glucose)) wait += dt;
       if (wait >= (glucose ? 4.5 : 0.25) && lactose) progress = 0;
-      else if (!moving && (!wait || wait < (glucose ? 4.25 : 0))) return;
+      else if (!moving && (!wait || wait < (glucose ? 4.25 : 0))) return false;
+    }
+    return true;
+  }
+
+  // Use the two live selectors throughout. Each menu begins with the
+  // proteins where the preceding menu left them, even on a direct seek.
+  const order = [0, 1, 2, 3, 2, 1, 0, 0];
+  lecture(el, (part, tick, previous) => {
+    if (previous < 0) {
+      if (guided) guide.go(menus.length);
+      play.set(false);
+      const [l, g] = menus[order[part]];
+      lac.set(l);
+      glu.set(g);
+      const [wasL, wasG] = menus[order[Math.max(0, part - 1)]];
+      unbound = Number(wasL);
+      away = Number(wasG);
+    }
+    if (part === 7) {
+      // Magnify one rare start without lactose. The blocker is free
+      // only until the enzyme has cleared the entrance.
+      unbound = Math.max(0, Math.min(1, tick / 18, (76 - tick) / 18));
+      wait = tick < 20 || tick >= 94 ? 0 : 4.25 + Math.min(.25, (tick - 20) / 48);
+      progress = tick < 32 || tick >= 94 ? -1 : (tick - 32) / 62;
+      completed = Number(tick >= 94);
+      describe();
+    } else {
+      for (let i = Math.max(0, previous); i < tick; i++) advance(1 / 60);
     }
     draw();
-  }, () => guided && !still && elapsed < 1.6);
+  });
 }

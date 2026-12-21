@@ -1,6 +1,6 @@
 import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { tr } from "../i18n";
-import { animate, button, C, circle, easeInOut, label, lineChart, mix, playButton, randn, readout, row, segmented, stage, wash } from "./lib";
+import { animate, button, C, circle, easeInOut, guide, label, lineChart, mix, playButton, randn, readout, row, segmented, stage, wash } from "./lib";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -14,28 +14,31 @@ export function mount(el: HTMLElement): void {
   // as the other molecules, but newly made protein never joins it.
   let cohort = 0, pulsed = false;
   const remaining: number[] = [];
-  for (const name of ["A", "B"]) button(ctl, tr(`推一下 ${name}`, `Pulse ${name}`), () => {
+  function push(name: string) {
     pulse = 90;
     pulsed = true;
     remaining.length = 0;
     cohort = 0;
     target = name;
+  }
+  for (const name of ["A", "B"]) button(ctl, tr(`推一下 ${name}`, `Pulse ${name}`), () => {
+    push(name);
     // A paused reader can inspect a full pulse and its aftermath without any motion.
     if (!play.isPlaying()) for (let i = 0; i < 420; i++) step();
     draw();
-  });
-  segmented(ctl, tr("抖动", "Noise"), [
+  }).dataset.action = name;
+  const fluctuation = segmented(ctl, tr("抖动", "Noise"), [
     { label: tr("小", "Low"), value: false }, { label: tr("大", "High"), value: true },
   ], noise, v => { noise = v; });
   const out = readout(host);
   const clamp = (v: number) => Math.min(1, Math.max(0, v));
   const make = (other: number) => 1 / (1 + (other / 0.4) ** 4);
-  function step() {
+  function step(random = Math.random) {
     const jitter = (noise ? 0.29 : 0.015) / Math.sqrt(60);
     const da = make(b) - a + (pulse && target === "A" ? 2 : 0);
     const db = make(a) - b + (pulse && target === "B" ? 2 : 0);
-    a = clamp(a + da / 60 + randn() * jitter);
-    b = clamp(b + db / 60 + randn() * jitter);
+    a = clamp(a + da / 60 + randn(random) * jitter);
+    b = clamp(b + db / 60 + randn(random) * jitter);
     const total = target === "A" ? a : b;
     if (pulse === 1) cohort = total;
     else if (!pulse) cohort = Math.min(total, cohort * (1 - 1 / 60));
@@ -146,6 +149,29 @@ export function mount(el: HTMLElement): void {
     if (msg !== previous) out.textContent = previous = msg;
   }
   draw();
+  // Preserve both traces and the cohort that was present when the push
+  // ended. A jump past a pulse must consume exactly the same random draws.
+  guide(el, (_, tick, previous, random) => {
+    if (previous < 0) {
+      play.set(false);
+      fluctuation.set(false);
+      a = .98; b = .015;
+      acc = sample = pulse = cohort = 0;
+      pulsed = false;
+      target = "A";
+      as.splice(0, as.length, a);
+      bs.splice(0, bs.length, b);
+      pulses.splice(0, pulses.length, "");
+      remaining.length = 0;
+    }
+    for (let i = Math.max(0, previous); i < tick; i++) {
+      if (i === 120 || i === 1110) push("B");
+      if (i === 600) push("A");
+      if (i === 1050) fluctuation.set(true);
+      step(random);
+    }
+    draw();
+  }, [2124]);
   animate(host, dt => {
     if (!play.isPlaying()) return;
     acc += dt;
