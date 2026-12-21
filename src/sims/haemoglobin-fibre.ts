@@ -1,8 +1,10 @@
-import { guidedExample } from "./guided-example";
-import { proteinSurface } from "./protein-surface";
-import { bloom, disc, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
-import { animate, C, circle, css, easeInOut, label, mix, reducedMotion, segmented, stage } from "./lib";
+import { C, button, circle, css, easeInOut, label, mix, segmented, stage } from "./lib";
+import { bloom, disc, grain, line, plate } from "./illustration";
+import { proteinSurface } from "./protein-surface";
+import { concentrationSeries, outcome } from "./red-cell-race-model";
+import { centre as centred, raceArt, result, right } from "./red-cell-race-art";
+import { racePlayer } from "./red-cell-race-kit";
 
 // A magnified segment, not a count of all the molecules in a real fibre.
 const COUNT = 10;
@@ -10,14 +12,15 @@ const COUNT = 10;
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.66, 435, () => draw(), 1.02);
-  const { ctx } = s;
+  const s = stage(host, 2, 468, () => { fitGrid(); player.paint(); });
+  const { ctx, canvas } = s;
+  const art = raceArt(ctx);
   const red = css("--cell"), rim = mix(red, C.ink, 0.45), centre = mix(red, C.paper, 0.6);
   const dark = mix(rim, C.ink, 0.25);
   // The two beta chains sit opposite one another. Enlarge just the facing sites.
   const alpha = proteinSurface(58, 60, [[29,30,27,25], [21,17,16,14], [45,28,11,17], [14,36,12,14]]);
   const beta = proteinSurface(60, 60, [[29,29,27,24], [20,17,15,13], [43,34,14,17], [28,45,16,12]]);
-  const valine = disc(C.oil, "hatched"), glutamate = disc(C.membrane), oxygen = disc(C.electron);
+  const valine = disc(C.oil, "hatched"), glutamate = disc(C.membrane), oxygenDisc = disc(C.electron);
   const water = plate(380, 340, c => {
     c.fillStyle = C.water; c.fillRect(0, 0, 380, 340);
     bloom(c, 139, 107, 165, 73, C.membrane, 0.08, 41);
@@ -48,48 +51,98 @@ export function mount(el: HTMLElement): void {
     hatch.moveTo(-1.34, 0.13 + 0.035 * i);
     hatch.quadraticCurveTo(0, -2.38 + i * 0.058, 1.36, 0.27 + i * 0.033);
   }
-  const still = reducedMotion();
-  let sickle = true, low = false, released = 0, approach = 0, assembled = 0;
-  let step: number | null = 0;
-  const guide = guidedExample(host, [
-    tr("左边油性的缬氨酸一直凸在外面，可带着氧的时候，右边分子的小窝还合着。", "The oily valine on the left sticks out, but while oxygen is bound the pocket on its neighbour is closed."),
-    tr("氧气从分子里面的铁原子上脱落，分子换了个姿势，右边露出一个油性小窝。", "Oxygen leaves the iron atoms inside. The molecules shift shape, exposing an oily pocket on the right."),
-    tr("缬氨酸嵌进小窝，两块油性表面接触的水少了，贴得就稳了。", "Valine nestles in the pocket, shielding both oily surfaces from water and making the contact more stable."),
-    tr("再看下图，许多分子这样连成硬纤维，把柔软的红细胞撑弯了。", "In the lower view, many molecules link up into stiff fibres that bend the soft red blood cell into a sickle."),
-  ], tr("自己试试", "Try it yourself"), i => {
-    step = i;
-    if (i === null) {
-      kind.set(true);
-      oxygenLevel.set(true);
-    } else {
-      sickle = true;
-      low = i >= 1;
-      // Each press starts at the preceding stop, even after rapid taps.
-      released = Number(i > 1);
-      approach = Number(i > 2);
-      assembled = 0;
-    }
-    change();
+
+  const steps = [
+    { say: tr("镰变型带着氧时，油性的缬氨酸虽凸在外面，却对不上邻居的小窝。",
+      "The oily valine sticks out, but with oxygen bound the two molecules don’t line up."),
+      next: tr("试试普通型", "Try ordinary") },
+    { say: tr("普通型也卸了氧，可带电的谷氨酸碰上油性小窝，还是贴不牢。",
+      "Ordinary haemoglobin releases oxygen, but charged glutamate won’t stick in the oily pocket."),
+      next: tr("换镰变型", "Try sickle"), seconds: 2 },
+    { say: tr("镰变型卸氧后，缬氨酸嵌进小窝，两块油性表面就能一起避开水。",
+      "Once sickle haemoglobin releases oxygen, valine fits into the pocket, shielding both oily surfaces from water.") },
+    { say: tr("等上一阵，许多分子接成硬纤维，能把红细胞撑弯。",
+      "After a delay, many molecules can join into stiff fibres that bend the red cell."),
+      next: tr("重新吸氧", "Restore oxygen"), seconds: 2 },
+    { say: tr("氧气一回来，分子就松开了，纤维也跟着散开。",
+      "This time, taking up oxygen again loosens the contacts and the fibre comes apart."),
+      next: tr("跟一颗走", "Follow a cell"), seconds: 1.8 },
+    { say: tr("卸了氧还得等一阵才会长出纤维，这颗红细胞赶在那之前挤过了虚线。",
+      "After oxygen leaves, this cell slips past the dashed line before a fibre can form."),
+      next: tr("耗时翻倍", "Double the time"), seconds: 2.4 },
+    { say: tr("同一颗细胞，等纤维的时间没变，可路上得花两倍的时间，纤维就抢了先。",
+      "The wait is the same, but double the crossing time and fibres appear first."),
+      next: tr("看 48 颗", "See 48 cells"), seconds: 4.8 },
+  ];
+  const fast = concentrationSeries(false, false), slow = concentrationSeries(false, true);
+  let batch = fast, chosen = 24, longer = false, dilute = false, lab = false;
+  let sickle = true, low = true, released = 0, approach = 0, assembled = 0;
+  let picking = false;
+  const player = racePlayer(host, steps, draw, () => lab ? 2 : longer ? 4.8 : 2.4, reset);
+  const time = button(player.extra, tr("耗时翻倍", "Double time"), () => { longer = !longer; compare(); });
+  const less = button(player.extra, tr("稀 8%", "Dilute 8%"), () => { dilute = !dilute; compare(); });
+  const zoom = button(player.extra, "", () => {
+    lab = !lab;
+    controls();
+    if (lab) player.replay();
+    else player.finish();
   });
-  const controls = guide.extra;
-  const kind = segmented(controls, tr("血红蛋白", "Haemoglobin"), [
+  const options = document.createElement("div");
+  player.extra.appendChild(options);
+  const kind = segmented(options, "", [
     { label: tr("普通", "Usual"), value: false }, { label: tr("镰变型", "Sickle"), value: true },
-  ], sickle, v => {
-    if (v === sickle) return;
-    sickle = v;
-    approach = assembled = 0;
-    change();
-  });
-  const oxygenLevel = segmented(controls, tr("氧", "Oxygen"), [
+  ], true, v => { sickle = v; if (lab) player.replay(); });
+  const oxygen = segmented(options, tr("氧", "O₂"), [
     { label: tr("充足", "High"), value: false }, { label: tr("减少", "Low"), value: true },
-  ], low, v => { low = v; change(); });
-  function change() {
-    if (still) {
-      released = Number(low);
-      approach = !low || step === 1 ? 0 : sickle ? 1 : 2;
-      assembled = sickle && low && (step === null || step === 3) ? COUNT : 0;
+  ], true, v => { low = v; if (lab) player.replay(); });
+  function controls() {
+    zoom.textContent = lab ? tr("看整批", "48 cells") : tr("看分子", "Molecules");
+    time.style.display = less.style.display = lab ? "none" : "";
+    options.style.display = lab ? "contents" : "none";
+    for (const [b, on] of [[time, longer], [less, dilute]] as const) {
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
     }
-    draw();
+  }
+  function compare() {
+    batch = concentrationSeries(dilute, longer);
+    controls();
+    player.finish();
+  }
+  function reset() {
+    longer = dilute = lab = false;
+    chosen = 24;
+    batch = fast;
+    kind.set(true);
+    oxygen.set(true);
+    controls();
+  }
+
+  // Each close-up starts from the preceding stop, even after rapid taps.
+  function molecules(index: number, t: number) {
+    if (index < steps.length) sickle = index !== 1;
+    const growing = index === 3, dissolving = index === 4;
+    released = index === 0 ? 0 : index === 1 ? Math.min(1, t * 2.5) : index === 4 ? 1 - t : 1;
+    approach = index === 0 ? 0 : index === 1 ? Math.max(0, (t - 0.4) / 0.3)
+      : index === 2 ? t : index === 4 ? 1 - t : 1;
+    assembled = COUNT * (growing ? t : dissolving ? 1 - t : 0);
+    if (lab) {
+      released = low ? Math.min(1, 3 * t) : 1 - t;
+      approach = low ? Math.min(sickle ? 1 : 2, Math.max(0, 3 * t - 1)) : 1 - t;
+      assembled = !sickle ? 0 : COUNT * (low ? Math.max(0, 3 * t - 2) : 1 - t);
+      const message = !low ? tr("氧气回来，分子又散开了。", "With oxygen back, the molecules separate.")
+        : sickle ? steps[3].say : steps[1].say;
+      player.explain(message);
+    }
+    ctx.drawImage(water, 0, 0, s.w, s.h);
+    ctx.save();
+    const scale = Math.max(0.86, Math.min(1.28, s.w / 324));
+    ctx.translate(0, (s.h - 340 * scale) / 2);
+    ctx.scale(scale, scale);
+    const open = easeInOut((released - 0.4) / 0.6);
+    closeUp(s.w / scale, open);
+    overview(s.w / scale, open);
+    ctx.restore();
   }
 
   function cell(x: number, y: number, k: number) {
@@ -124,8 +177,8 @@ export function mount(el: HTMLElement): void {
     ctx.fillStyle = C.water;
     circle(ctx, x - 3, y + 2, 6); ctx.fill();
     circle(ctx, x + 3, y - 2, 6); ctx.fill();
-    ctx.drawImage(oxygen, x - 8, y - 3, 10, 10);
-    ctx.drawImage(oxygen, x - 2, y - 7, 10, 10);
+    ctx.drawImage(oxygenDisc, x - 8, y - 3, 10, 10);
+    ctx.drawImage(oxygenDisc, x - 2, y - 7, 10, 10);
   }
 
   function paintMolecule(ctx: CanvasRenderingContext2D, open: number, side: number, sickle: boolean) {
@@ -193,7 +246,7 @@ export function mount(el: HTMLElement): void {
     ctx.stroke();
     const text = { align: "center", weight: 600, size: 13, halo: false } as const;
     label(ctx, sickle ? tr("油性的缬氨酸", "Oily valine") : tr("带电的谷氨酸", "Charged glutamate"), mid - 78, 17, text);
-    label(ctx, open > 0.5 ? tr("小窝露出来了", "Pocket open") : tr("小窝合着", "Pocket closed"), mid + 78, 17, text);
+    label(ctx, open > 0.5 ? tr("小窝露出来了", "Pocket open") : tr("对不上小窝", "Pocket out of line"), mid + 78, 17, text);
     const oxy = released < 0.5;
     if (oxy) oxygenPair(mid - 53, 159);
     label(ctx, oxy ? tr("装着氧气", "Oxygen bound") : tr("已卸下氧气", "Oxygen released"), mid + (oxy ? 9 : 0), 159, text);
@@ -228,42 +281,85 @@ export function mount(el: HTMLElement): void {
     }
   }
 
-  function draw() {
-    const scale = Math.min(s.w / 340, s.h / 340);
-    const w = s.w / scale;
-    ctx.drawImage(water, 0, 0, s.w, s.h);
-    ctx.save();
-    ctx.translate(0, (s.h - 340 * scale) / 2); ctx.scale(scale, scale);
-    const open = easeInOut((released - 0.4) / 0.6);
-    closeUp(w, open);
-    overview(w, open);
-    ctx.restore();
-    if (step !== null) return;
-    const message = !low && assembled > 0 ? tr("氧气回来，分子松开，纤维逐渐散开。", "As oxygen returns, the contacts loosen and the fibre comes apart.")
-      : !low && sickle ? tr("缬氨酸一直在。邻居的小窝合着，它就嵌不进去。", "The valine bump is there. It can’t fit into a closed pocket.")
-      : !low ? tr("小窝合着，普通血红蛋白彼此分散。", "The pocket is closed. Usual haemoglobin stays dispersed.")
-      : released < 1 ? tr("氧气离开，分子换了个姿势，露出小窝。", "Oxygen leaves. Each molecule shifts shape, exposing its pocket.")
-      : !sickle ? tr("小窝虽露出来了，亲水的谷氨酸却粘不住。", "The pocket is open, but water-loving glutamate doesn’t stick.")
-      : assembled === COUNT ? tr("缬氨酸嵌进邻居的小窝，分子接成硬纤维，撑弯了红细胞。", "Valine fits into the open pocket. Stiff fibres form and bend the red blood cell.")
-      : tr("一个分子上的缬氨酸嵌进邻居的小窝。", "Valine on one molecule fits into the pocket on its neighbour.");
-    if (message !== guide.out.textContent) guide.out.textContent = message;
-  }
-  guide.start();
-  if (still) return;
-  animate(host, dt => {
-    if (!low && !released && !assembled) return;
-    if (step === 1 && released === 1 || step === 2 && approach === 1) return;
-    if (low && (sickle ? assembled === COUNT : approach === 2)) return;
-    if (low) {
-      released = Math.min(1, released + dt);
-      if (released === 1 && step !== 1) approach = Math.min(sickle ? 1 : 2, approach + dt * 1.4);
-      if (sickle && approach === 1 && step !== 2) assembled = Math.min(COUNT, assembled + dt * 3.5);
-    } else {
-      if (approach > 1) approach = 2 - approach;
-      approach = Math.max(0, approach - dt * 2.2);
-      if (approach < 0.5) released = Math.max(0, released - dt);
-      assembled = Math.max(0, assembled - dt * 5.5);
+  // The grid doubles as a picker. At phone width each of the eight columns
+  // is 40 px. On smaller screens grow downwards instead of shrinking targets.
+  const cols = () => s.w < 320 ? 6 : 8;
+  const gridY = 226;
+  function fitGrid() {
+    const height = picking ? gridY + 40 * 48 / cols() + 2 : s.h;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    if (canvas.height !== Math.round(height * dpr)) {
+      canvas.style.height = height + "px";
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    draw();
+  }
+  function pick(i: number) {
+    if (i < 0 || i >= batch.length) return;
+    chosen = i;
+    player.replay();
+  }
+  canvas.addEventListener("click", e => {
+    if (!picking) return;
+    const box = canvas.getBoundingClientRect();
+    const row = Math.floor((e.clientY - box.top - gridY) / 40);
+    if (row >= 0) pick(row * cols() + Math.floor((e.clientX - box.left) * cols() / box.width));
   });
+  canvas.addEventListener("keydown", e => {
+    if (!picking) return;
+    const offset: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols(), ArrowDown: cols(), Enter: 0, " ": 0 };
+    if (!(e.key in offset)) return;
+    e.preventDefault();
+    pick(chosen + offset[e.key]);
+  });
+
+  function draw(index: number, t: number) {
+    const many = index === steps.length;
+    const interactive = many && !lab;
+    if (interactive !== picking) {
+      picking = interactive;
+      fitGrid();
+      canvas.tabIndex = picking ? 0 : -1;
+      canvas.style.cursor = picking ? "pointer" : "";
+    }
+    if (index < 5 || lab) return molecules(index, t);
+    const { w } = s;
+    const group = many ? batch : index === 5 ? fast : slow;
+    const cell = group[many ? chosen : 24], state = outcome(cell, t);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, gridY + 40 * 48 / cols() + 2);
+    label(ctx, many ? tr(`第 ${chosen + 1} 颗`, `Cell ${chosen + 1}`) : tr("已卸氧", "Oxygen released"), 12, 16, { weight: 600, size: 14 });
+    label(ctx, result(state), w - 12, 16, right);
+    art.lane(w, 33, many ? 102 : 136, cell, t);
+    art.clocks(w, many ? 152 : 203, cell, t);
+    if (!many) {
+      label(ctx, cell.transit === 100 ? tr("原来的速度", "Original speed") : tr("通过时间翻倍", "Twice as long to cross"), w / 2, 264, centred);
+      assembled = state === 2 ? COUNT : 0;
+      released = approach = 1;
+      ctx.save();
+      ctx.translate(0, 112);
+      overview(w, 1);
+      ctx.restore();
+      return;
+    }
+    let out = 0, fibres = 0;
+    const pitch = w / cols();
+    for (let i = 0; i < group.length; i++) {
+      const mark = outcome(group[i], t);
+      if (mark === 1) out++;
+      if (mark === 2) fibres++;
+      art.stamp(mark, (i % cols() + 0.5) * pitch, gridY + 20 + Math.floor(i / cols()) * 40, 30, i === chosen);
+    }
+    art.stamp(1, 22, 209, 24);
+    art.stamp(2, w - 22, 209, 24);
+    const passed = tr(`先过线 ${out}`, `Exit first  ${out}`), formed = tr(`先长纤维 ${fibres}`, `Fibre first  ${fibres}`);
+    label(ctx, passed, 40, 209, { weight: 600, size: 14 });
+    label(ctx, formed, w - 40, 209, right);
+    const note = tr("同样大的红细胞，镰变型装得越多，浓度越高。下面从稀到浓排好了，点一颗重放。",
+      "More sickle haemoglobin in the same space means a higher concentration. Tap a cell, from least to most concentrated.");
+    const desc = tr(`第 ${chosen + 1} 颗`, `Cell ${chosen + 1}`) + " · " + result(state) + " · " + passed + " · " + formed;
+    player.explain(note, desc + tr("。用方向键换一颗，回车重放。", ". Arrow keys select a cell. Enter replays it."));
+  }
+  controls();
+  player.start();
 }

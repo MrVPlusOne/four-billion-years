@@ -99,7 +99,7 @@ ${bet(
     { label: "After it unloads oxygen, neighbours stick to it", reply: "You called it. The change sits on the outside, where it drags a whole crowd of neighbours into trouble." },
   ],
   `<p>Once they release oxygen, neighbours stick together. Look at the sixth amino acid on the mature beta chain. In sickle haemoglobin, valine has taken the place of glutamate, a water-loving amino acid with a negative charge.</p>
-${sim("haemoglobin-fibre", "Above, a close-up of two facing molecules. Below, the whole red blood cell. After step four, try ordinary haemoglobin too.")}
+${sim("haemoglobin-fibre", "Each cell stops when its centre reaches the dashed line or a fibre appears, whichever comes first. In this model the wait varies by chance and usually falls sharply as concentration rises. A fibre needn’t block the vessel.")}
 <p>Soft discs slip through tight vessels; stiff sickles jam. Together with other blood cells, they can block small vessels, starving tissue downstream of oxygen and causing severe pain and damage. Trace the pain a patient feels in a hospital bed all the way down, and you land on two tiny oily patches sticking together on the outside of a protein.</p>
 <p>When oxygen is plentiful again, the fibres come apart. In real blood, there is a constant race: a red cell that unloads its oxygen can sometimes escape the narrow vessel and get back to the lungs before a fibre has time to start growing. Still, repeated cycles of stiffening and relaxing wear down the cell membrane, until some cells can no longer bounce back even in the lungs.</p>
 <p>When there’s plenty of ordinary haemoglobin in the cell too, it dilutes the sickle kind. The cell can usually slip through before a fibre has time to form.</p>
