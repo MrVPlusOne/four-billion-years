@@ -167,6 +167,7 @@ export function mount(el: HTMLElement) {
     pump.textContent = !allowStop() ? "" : m.pumping ? tr("停泵", "Stop pump") : tr("开泵", "Start pump");
     rotor.textContent = m.locked ? tr("解锁", "Unlock") : tr("锁住", "Lock");
     if (el.dataset.lectureStep) {
+      if (!m.challenge) other.textContent = tr("微漏挑战", "Small leak challenge");
       if (m.locked) rotor.textContent = tr("涡轮已锁", "Locked");
       if (!m.pumping) pump.textContent = tr("泵已停", "Stopped");
     }

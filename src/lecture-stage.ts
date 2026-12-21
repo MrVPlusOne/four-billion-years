@@ -224,6 +224,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
     if (manual) return panel.querySelector<HTMLButtonElement>(".listen")!.click();
     pause();
     manual = true;
+    board.scrollTop = 0;
     if (sim && sim.dataset.sim !== "blindspot") releaseDemo(sim);
     pin.hidden = true;
     refresh();

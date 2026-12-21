@@ -66,7 +66,7 @@
 }
 .classroom .rosette { color: var(--accent); width: 29px; height: 29px; }
 .classroom .read, .classroom .example { font-weight: 500; color: var(--muted); }
-.classroom .lecture-lang { font-size: 13px; color: var(--muted); margin-right: 10px; }
+.classroom .lecture-lang { flex: none; font-size: 13px; color: var(--muted); margin-right: 10px; }
 .classroom .read, .classroom .lecture-choice button.read { border: 1px solid #bcaa90; padding: 0 16px; background: var(--paper); }
 .classroom .read:hover, .classroom .example:hover { color: var(--accent); border-color: currentColor; }
 .blackboard {
@@ -120,6 +120,46 @@
 .classroom .observation .example { color: var(--ink); background: #e5e9df; }
 .classroom .observation button:hover { border-color: currentColor; }
 .classroom.exploring .spoken:empty { display: none; }
+/* A hand-off should reveal the controls before the reader touches or
+   scrolls the board. Keep the experiment in reach while viewing a tall plot. */
+.classroom.exploring[data-scene="demo"] .scene-label { display: none; }
+.classroom.exploring[data-scene="demo"] h2 { font-size: 19px; margin: 0 0 4px; }
+.classroom.exploring[data-scene="demo"] .scene { padding-block: 0; }
+.classroom.exploring[data-scene="demo"] .sim > div { display: flex; flex-direction: column; }
+.classroom.exploring[data-scene="demo"] .sim .controls {
+  order: -2;
+  margin: 2px 0 6px;
+  row-gap: 4px;
+}
+.classroom.exploring[data-scene="demo"] .sim .experiment-controls {
+  order: -3;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 4px 0;
+  background: var(--paper);
+}
+/* Use the room left by the controls for the drawing, retaining native
+   touch sizes and the canvas aspect ratio. A very short board can scroll. */
+.classroom.exploring .molecular-figure:has(.experiment-controls) > canvas {
+  align-self: center;
+  width: auto;
+  height: auto !important;
+  max-width: 100%;
+  max-height: max(298px, 100vh - 356px);
+}
+@media (max-width: 519px) and (min-height: 736px) {
+  .classroom.exploring .molecular-figure:has(.experiment-controls) > canvas {
+    max-height: max(300px, 100vh - 440px);
+  }
+}
+@media (max-height: 735px) {
+  .classroom.exploring[data-scene="demo"] h2 { display: none; }
+  .classroom.exploring .molecular-figure > .readout { order: 1; }
+  .classroom.exploring .molecular-figure:has(.experiment-controls) > canvas {
+    max-height: max(285px, 100vh - 322px);
+  }
+}
 .classroom .teacher[hidden] { display: none; }
 .classroom .example[hidden], .classroom button[hidden] { display: none; }
 .classroom[data-scene="trial"] .drawing { max-width: 760px; background: white; }
@@ -337,6 +377,7 @@
   .classroom .lecture button.listen { padding: 0 6px; min-width: 75px; }
   .classroom .course-home { font-size: 14px; }
   .classroom .read { padding: 0 7px; font-size: 13px; }
+  .classroom > header .read span { display: none; }
   .classroom .bet-opts { gap: 6px; }
   .classroom .bet-opt { font-size: 14px; padding: 7px 9px; }
 }
@@ -460,7 +501,6 @@
   .classroom[data-episode="2"]:not(.exploring) .sim .controls { padding: 0 3px; }
   .classroom[data-episode="2"]:not(.exploring) .sim .controls button { font-size: 12px; }
   .classroom[data-episode="2"] .course-home { font-size: 14px; }
-  .classroom[data-episode="2"] .rosette { display: none; }
   .classroom:not(.exploring) .sim .readout.big { font-size: 16px; }
 }
 
@@ -498,18 +538,18 @@
 
 /* A lecturer can operate either the step button or the experiment panel.
    A step which has turned into Restart must never look like the next move. */
-.classroom[data-episode="3"][data-scene="demo"]:not(.exploring) h2 {
+.classroom[data-scene="demo"]:not(.exploring) h2 {
   font-size: clamp(18px, 2.4vw, 30px);
   line-height: 1.2;
   margin: 5px auto 9px;
 }
-.classroom[data-episode="3"]:not(.exploring) .sim .controls { gap: 4px 6px; margin: 2px auto 5px; }
-.classroom[data-episode="3"]:not(.exploring) .sim .controls button {
+.classroom:not(.exploring) .molecular-figure .controls { gap: 4px 6px; margin: 2px auto 5px; }
+.classroom:not(.exploring) .molecular-figure .controls button {
   min-height: 29px !important;
   padding: 4px 8px !important;
   line-height: 1.25;
 }
-.classroom[data-episode="3"]:not(.exploring) .experiment-controls > button.btn {
+.classroom:not(.exploring) .sim .experiment-controls > button.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -534,17 +574,13 @@
 }
 .classroom:not(.exploring) .sim:not([data-gesture="challenge"]) [data-action="challenge"],
 .classroom:not(.exploring) .sim [data-action="advance"].btn-restart { display: none; }
-.classroom[data-episode="3"]:not(.exploring) .sim .slider input { max-height: 24px; }
-.classroom[data-episode="3"]:not(.exploring)[data-scene="demo"] .drawing {
+.classroom:not(.exploring) .molecular-figure .slider input { max-height: 24px; }
+.classroom:not(.exploring)[data-scene="demo"] .sim > .molecular-figure {
   width: min(100%, clamp(278px, 86vh - 257px, 475px));
+  margin-inline: auto;
 }
-.classroom[data-episode="3"]:not(.exploring)[data-model="turbine"] .sim > div { width: 100%; }
 @media (max-width: 519px) {
-  .classroom[data-episode="3"]:not(.exploring) .sim .controls { padding: 0 3px; }
-  .classroom[data-episode="3"]:not(.exploring) .sim .controls button { font-size: 12px; padding-inline: 5px !important; }
-  .classroom[data-episode="3"] .rosette { display: none; }
-}
-@media (max-height: 750px) {
-  .classroom[data-episode="3"][data-scene="demo"] .scene-label { display: none; }
-  .classroom[data-episode="3"][data-scene="demo"] .scene { padding: 2px 0; }
+  .classroom:not(.exploring) .molecular-figure .controls { padding: 0 3px; }
+  .classroom:not(.exploring) .molecular-figure .controls button { font-size: 12px; padding-inline: 5px !important; }
+  .classroom .rosette { display: none; }
 }

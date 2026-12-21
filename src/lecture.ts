@@ -69,7 +69,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   panel.innerHTML = `<header>
       <a href="#/" class="course-home">${rosette}${tr(epName(ep.number), String(ep.number)) + " · " + ep.title}</a>
       ${langSwitch("lecture-lang")}
-      <button class="read">${tr("阅读原文", "Read the article")}</button>
+      <button class="read">${tr("阅读原文", "Read<span> the article</span>")}</button>
     </header>
     <div class="blackboard"></div>
     <footer>

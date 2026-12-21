@@ -4,6 +4,7 @@ import { C, css, FONT, PEN, stage } from "./lib";
 
 export function molecularFigure(el: HTMLElement, height: number, description: string) {
   const host = document.createElement("div");
+  host.className = "molecular-figure";
   el.prepend(host);
   const s = stage(host, height / 340, height * 1.4, () => redraw(), height / 340);
   s.canvas.setAttribute("role", "img");

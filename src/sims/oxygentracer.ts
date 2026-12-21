@@ -7,8 +7,8 @@ export function mount(el: HTMLElement) {
   const f = molecularFigure(el, 210, tr("把水或二氧化碳的氧标上星号，观察绿叶放出的氧气。", "Label the oxygen in water or carbon dioxide and look for the stars in the oxygen gas."));
   const { ctx } = f;
   ctx.canvas.style.background = C.paper;
-  let tagWater = true, progress = 1;
-  const labelOxygen = segmented(row(f.host), tr("标记", "Label"), [
+  let tagWater: boolean | null = true, progress = 1;
+  const labelOxygen = segmented<boolean | null>(row(f.host), tr("标记", "Label"), [
     { label: tr("水里的氧", "Oxygen in water"), value: true },
     { label: tr("二氧化碳里的氧", "Oxygen in CO₂"), value: false },
   ], true, v => {
@@ -19,7 +19,7 @@ export function mount(el: HTMLElement) {
   const out = readout(f.host);
   out.setAttribute("aria-live", "polite");
   function describe() {
-    out.textContent = tagWater
+    out.textContent = tagWater === null ? tr("选一种原料，标记其中的氧。", "Choose which source of oxygen to label.") : tagWater
       ? tr("水里的氧带星号，刚放出的氧气也带星号。", "Label water and both oxygen atoms in the fresh gas carry stars.")
       : tr("星号在二氧化碳上，刚放出的氧气里没有星号。", "Label CO₂ and the fresh oxygen gas has no stars.");
   }
@@ -64,7 +64,7 @@ export function mount(el: HTMLElement) {
   line(pen, "M-17 2Q41-7 148 0", darkLeaf, 3.7);
   fill(pen, "M-17 0Q53-6 149 0Q44-1-17 4Z", lightLeaf);
   const blue = disc(f.blue), dark = disc(C.inkSoft);
-  function oxygen(x: number, y: number, tag: boolean) {
+  function oxygen(x: number, y: number, tag: boolean | null) {
     f.dot(x, y, 12, C.card); ctx.drawImage(blue, x - 11, y - 11, 22, 22);
     f.text(tag ? "★" : "O", x, y, 13, "center", C.card);
   }
@@ -79,7 +79,7 @@ export function mount(el: HTMLElement) {
     }
     f.text("2 H₂O", 52, 83, 14);
     f.line([[31, 132], [73, 132]], f.ink, 3);
-    oxygen(31, 132, !tagWater); oxygen(73, 132, !tagWater);
+    oxygen(31, 132, tagWater === false); oxygen(73, 132, tagWater === false);
     ctx.drawImage(dark, 43, 123, 18, 18);
     f.text("CO₂", 52, 160, 14);
     ctx.drawImage(blade, 100, 22, 140, 149);
@@ -94,10 +94,10 @@ export function mount(el: HTMLElement) {
       oxygen(x, y, tagWater);
     }
     label(ctx, "O₂", 287, 96, { align: "center", weight: 600, size: 16 });
-    f.text(tr("★ 表示较重的氧原子", "★ marks a heavier oxygen atom"), 170, 192, 13);
+    if (tagWater !== null) f.text(tr("★ 表示较重的氧原子", "★ marks a heavier oxygen atom"), 170, 192, 13);
   });
   guide(el, (source, tick, previous) => {
-    if (previous < 0) labelOxygen.set(source === 0);
+    if (previous < 0) labelOxygen.set(source === 2 ? null : source === 0);
     progress = tick / 100;
     f.redraw();
   });

@@ -33,7 +33,7 @@ const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
     case "bind": return advance(0, .07, .47);
     case "gates":
       // Hold both doors shut briefly before opening the outer one.
-      return show(0, p < .47 ? run(100, 129, .34, .46) : run(129, 200, .5, english ? .72 : .67),
+      return show(0, p < .47 ? run(100, 129, .34, .46) : run(129, 200, english ? .56 : .5, english ? .76 : .67),
         p > .21 && p < .38 ? "advance" : "");
     case "handoff": return advance(200, .05, .5);
     case "shaft": return show(0, 0);
@@ -68,15 +68,23 @@ const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
     case "heater": return show(2, p < .63 ? run(0, 300, 0, .63) : run(300, 550, .63, .97),
       p > .59 && p < .8 ? "select" : "");
 
-    case "isotope": return show(0, run(0, 100, english ? .65 : .69, .86), p > .55 && p < .78 ? "switch" : "");
+    case "isotope":
+      if (p < (english ? .55 : .57)) return show(2, 0);
+      return show(0, run(0, 100, english ? .65 : .69, .86), p < .78 ? "switch" : "");
     case "contrast": {
-      const swap = english ? .5 : .43;
+      const swap = english ? .5 : .47;
       if (p < .05) return show(0, 100);
       return p < swap ? show(1, run(0, 100, .05, .26), p < .22 ? "switch" : "")
         : show(0, run(0, 100, swap, swap + .14), p < swap + .15 ? "switch" : "");
     }
     case "two": return show(0, 0);
-    case "firstlight": return advance(0, .045, .68);
+    case "firstlight": {
+      // Separate the launch from the replacement. Leave the vacancy
+      // visible while the lecturer directs attention to the lower left.
+      const replace = english ? .36 : .46;
+      return show(0, p < replace ? run(0, 50, .05, .27) : run(50, 100, replace, english ? .68 : .72),
+        p < .13 ? "advance" : "");
+    }
     case "downhill": return advance(100, .07, .64);
     case "secondlight": return show(0, p < .59 ? run(200, 245, .11, .42) : run(245, 300, .59, .9),
       p > .05 && p < .17 ? "advance" : "");
@@ -110,18 +118,18 @@ const episode = bilingual("battery", rows, zh, en, {
   opening: [[[36, 45], "几个月后，轻了十公斤", "Ten kilos lighter", "lighter"]],
   carbon: [[0, "大部分随呼气离开", "Most of it leaves in your breath"], [22, "跟住橙色的碳原子", "Follow the orange carbon atom"]],
   weigh: [[33, "随二氧化碳离开，约 8.4 公斤", "About 8.4 kg leave in CO₂"], [[48, 55], "另有约 1.6 公斤进了水", "About 1.6 kg go into water"]],
-  oxygenmass: [[43, "10 + 29 ≈ 39 公斤", "10 + 29 ≈ 39 kg"], [83, "28 + 11 ≈ 39 公斤", "28 + 11 ≈ 39 kg"]],
+  oxygenmass: [[43, "10 + 29 ≈ 39 公斤", "10 + 29 ≈ 39 kg"], [[91, 94], "28 + 11 ≈ 39 公斤", "28 + 11 ≈ 39 kg"]],
   net: [[[50, 55], "切回只称脂肪，仍是十公斤", "Back to fat alone, still ten kilos"]],
-  stairs: [[30, "肌肉每迈一步都要用 ATP", "Each step costs ATP", "step"], [[45, 40], "涡轮靠什么转？", "What drives the turbine?", "savings", "gradient"]],
+  stairs: [[30, "肌肉每迈一步都要用 ATP", "Each step costs ATP", "step"], [[45, 42], "涡轮靠什么转？", "What drives the turbine?", "savings", "gradient"]],
   tag: [[[63, 50], "给一颗氧原子标上星号", "Put a star on one oxygen atom", "star"]],
   water: [[0, "第一站是水", "The first stop is water", "product"], [[23, 21], "从一个氧分子开始", "Start with one O₂", "star"],
     [[56, 52], "先接过四个电子", "Accept four electrons", "water"], [[75, 70], "再加四个质子", "Add four protons", "protons"],
     [[89, 85], "合起来，两个水分子", "Two molecules of water", "product"]],
   later: [[23, "水与二氧化碳相遇", "When water meets carbon dioxide", "meet"], [51, "星号可能交换位置", "The label can change places", "exchange"]],
-  peanut: [[13, "火焰里", "In a flame", "flame"], [77, "在身体里，约 37 °C", "In your body, about 37 °C", "warm"]],
+  peanut: [[13, "火焰里", "In a flame", "flame"], [[27, 30], "嚼碎咽下去", "Chew and swallow", "chew"], [77, "在身体里，约 37 °C", "In your body, about 37 °C", "warm"]],
   bond: [[[56, 61], "碳和氢共享电子", "Carbon and hydrogen share electrons", "shared"]],
-  ridge: [[51, "先得翻过一道坎", "First, get over the barrier", "ridge"]],
-  fire: [[[15, 20], "能量很快变成热", "Energy escapes as heat", "fall"]],
+  ridge: [[51, "先得越过一道矮坡", "First, get over the barrier", "ridge"]],
+  fire: [[[19, 20], "能量很快变成热", "Energy escapes as heat", "fall"]],
   staircase: [[47, "高度代表电子的能量", "Height represents electron energy", "levels"]],
   equipment: [[[75, 70], "电子传递的楼梯，呼吸链", "An electron staircase, the respiratory chain"]],
   carrier: [[[18, 25], "碳进了二氧化碳", "Carbon goes into CO₂", "separate"], [[62, 64], "电子先交给搬运工 NADH", "NADH carries the electrons", "carriername"]],
@@ -129,19 +137,19 @@ const episode = bilingual("battery", rows, zh, en, {
   gates: [[43, "先关内侧，再开外侧", "Close inside before opening outside"]],
   traffic: [[12, "电子交不出去", "Nowhere to pass the electron", "jam"]],
   mitchell: [[0, "1961 · 彼得·米切尔", "1961 · Peter Mitchell", "missing"], [[39, 35], "能量能不能留在膜上？", "Could the membrane store energy?", "mitchell"]],
-  spinach: [[[59, 47], "光推动电子传递", "Light drives electron transfer", "light"], [[86, 83], "质子越多，水越酸", "More protons mean more acidity", "light"]],
+  spinach: [[[66, 47], "光推动电子传递", "Light drives electron transfer", "light"], [[88, 83], "质子越多，水越酸", "More protons mean more acidity", "light"]],
   burst: [[0, "黑暗里冒出一阵 ATP", "A burst of ATP in the dark", "burst"], [78, "落差用完，产出停下", "The gradient runs down, output stops", "spent"]],
   receipt: [[[81, 79], "米切尔获诺贝尔化学奖", "Mitchell wins the Nobel Prize in Chemistry", "prize"]],
   savings: [[0, "两股推力合在一起", "Both forces work together", "savings"], [23, "三座泵一起往外送质子", "Three pumps move protons out", "three", "chain"], [84, "涡轮照自己的节奏来取", "The turbine draws on the reserve", "savings"]],
   take: [[45, "接住 ADP 和磷酸", "Take in ADP and phosphate"]],
-  clamp: [[32, "ATP 做好了，还被紧紧抓住", "ATP forms but stays tightly bound"]],
+  clamp: [[[28, 35], "ATP 做好了", "ATP has formed"], [[71, 72], "口袋还紧紧抓着 ATP", "The pocket still holds ATP tightly"]],
   pry: [[75, "一圈，三个口袋各放出一颗 ATP", "One turn releases three ATP"]],
   muscle: [[51, "ATP 让马达松手", "ATP releases the grip", "free"], [[79, 80], "准备再抓一次", "Ready to grip again", "ready"]],
   pull: [[0, "在前方抓住细丝", "Get a fresh grip", "grip"], [22, "拉动细丝", "Pull the filament", "pull"], [57, "迈上一级楼梯", "Climb one stair", "step", "stairs"]],
   baseline: [[0, "耗氧加快了，为什么？", "Oxygen use speeds up. Why?"], [20, "先看旁路关着的时候", "Start with a closed bypass"]],
   traces: [[33, "各自的起点都是 100%", "Each rate starts at 100%"]],
-  uncoupled: [[[82, 91], "解偶联", "Uncoupling"]],
-  block: [[35, "耗氧已经停了，涡轮仍在转", "Oxygen use stops. The turbine keeps turning."], [91, "现在 ATP 产出也停了", "Now ATP output stops too"]],
+  uncoupled: [[[89, 91], "解偶联", "Uncoupling"]],
+  block: [[[30, 35], "耗氧已经停了，涡轮仍在转", "Oxygen use stops. The turbine keeps turning."], [91, "现在 ATP 产出也停了", "Now ATP output stops too"]],
   lock: [[[43, 37], "锁住涡轮，看耗氧怎么变", "Lock the turbine and watch oxygen use"]],
   challenge: [[[38, 35], "试试把耗氧调回虚线", "Try to bring oxygen use back to the dashed line"]],
   match: [[20, "耗氧 100%，ATP 产量呢？", "Oxygen use is 100%. And ATP?"], [47, "涡轮锁着，ATP 产量仍是零", "Locked turbine, zero ATP"], [[55, 60], "再把泵停掉", "Now stop the pump"]],
@@ -151,7 +159,7 @@ const episode = bilingual("battery", rows, zh, en, {
   control: [[0, "暖和了就能关掉", "Switch it off when warm", "shut", "heater"], [[30, 37], "工人却关不掉这条旁路", "The workers couldn’t close this bypass", "control"]],
   ancient: [[0, "从一口气到身体保暖", "From one breath to keeping warm", "channel", "heater"], [[29, 21], "回到几乎没有氧的时代", "Back to a world with little oxygen", "ancient"]],
   isotope: [[0, "两颗氧原子都来自水", "Both oxygen atoms came from water"], [17, "用稍重的同位素做记号", "Use a heavier isotope as a label"]],
-  contrast: [[[43, 50], "再换回水", "Switch back to water"]],
+  contrast: [[[47, 50], "再换回水", "Switch back to water"]],
   pay: [[0, "电子在低处", "The electron starts low", "low"], [[45, 41], "把电子送回高处", "Lift it back up", "lift"], [[85, 90], "阳光提供能量", "Sunlight supplies energy", "pay"]],
   sugar: [[[52, 49], "把电子补回去，才能造糖", "Building sugar takes electrons", "sugar"]],
   firstlight: [[[46, 48], "拆水机器补上一颗电子", "An electron from the water splitter"]],
@@ -163,7 +171,7 @@ const episode = bilingual("battery", rows, zh, en, {
   dark: [[[60, 62], "第一座峰提前到第三闪", "The first peak moves to flash three"]],
   burial: [[0, "呼吸又用掉了氧", "Respiration uses up oxygen", "iron"], [41, "埋进泥里的那一份", "The share buried in mud", "burial"]],
   sky: [[[19, 25], "氧气开始在大气中积累", "Oxygen starts to build up in the air", "sky"]],
-  gain: [[[73, 75], "氧对电子的拉力很强", "A strong pull on electrons", "gain"]],
+  gain: [[[42, 39], "硝酸盐也能接走电子", "Nitrate can also accept electrons", "nitrate", "hill"], [[73, 75], "氧对电子的拉力很强", "A strong pull on electrons", "gain"]],
   relay: [[0, "再站回秤上", "Back on the scale", "lighter", "scale"], [10, "抬起一只脚", "Lift one foot", "stairs"],
     [20, "食物送来电子，氧接走电子", "From food to oxygen", "three", "chain"], [[60, 65], "质子回流，涡轮转动", "Protons return through the turbine", "savings", "gradient"],
     [[85, 90], "肌肉用上了 ATP", "ATP powers a step", "step"]],

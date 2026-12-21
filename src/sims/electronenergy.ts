@@ -240,7 +240,7 @@ export function mount(el: HTMLElement) {
     else if (mode === "many") lens!.many(batch, misses, t);
     else if (mode === "light") energy.free(light, move, sent, t);
     else if (step === 4) comparison(ctx, art, answered(), t);
-    else energy.guide(step, t);
+    else energy.guide(step, t, el.dataset.lectureStep !== undefined);
   });
   refresh();
 

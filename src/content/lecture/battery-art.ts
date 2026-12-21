@@ -142,6 +142,12 @@ function peanuts(c: Pen, mark: string) {
   const flame = new Path2D("M108 124Q87 107 110 60Q108 81 125 84Q148 66 136 20C190 71 192 108 154 129Q129 137 108 124Z");
   washShape(c, flame, rust, 133, 75, 43, 57);
   washShape(c, new Path2D("M123 126Q117 115 146 75Q164 120 143 130Z"), amber, 141, 105, 21, 25);
+  if (mark === "chew") {
+    for (let i = 0; i < 5; i++) {
+      const x = 322 + i * 29, y = 90 - 8 * Math.sin(i * 2);
+      washShape(c, ellipse(x, y, 10, 7), amber, x, y, 10, 7);
+    }
+  }
   if (mark === "warm") note(c, 382, 90, "≈ 37 °C", ink, 28);
 }
 function bonds(c: Pen, mark: string) {
@@ -169,7 +175,7 @@ function bonds(c: Pen, mark: string) {
   }
 }
 function hillside(c: Pen, mark: string) {
-  const steps = mark === "staircase" || mark === "levels";
+  const steps = mark === "staircase" || mark === "levels" || mark === "nitrate";
   const path = new Path2D(steps ? "M35 74H144V118H231V163H324V209H480V247H35Z" :
     "M35 87H77Q108 87 121 48Q139 14 152 62C200 231 343 212 480 212V247H35Z");
   washShape(c,path,sea,250,147,218,103);
@@ -184,7 +190,7 @@ function hillside(c: Pen, mark: string) {
   const low = ["fall", "low", "lift"].includes(mark);
   electron(c, low?392:67,low?196:steps?58:71,29);
   if (steps) for (let i=0;i<3;i++) arrow(c,108+90*i,57+45*i,173+90*i,95+45*i,rust,2.5);
-  note(c,446,186,["low", "lift", "pay"].includes(mark) ? "H₂O" : "O₂");
+  note(c, 446, 186, mark === "nitrate" ? "NO₃⁻" : ["low", "lift", "pay"].includes(mark) ? "H₂O" : "O₂");
 }
 function stations(c: Pen, mark: string) {
   c.drawImage(membrane,35,101,451,80);

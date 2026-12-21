@@ -127,10 +127,9 @@ export function energyArt(c: Pen, a: Parts) {
     if (second) line(c, lift2, C.electron, 2.6);
   }
 
-  function climb(t: number) {
+  function climb(t: number, refill = ease((t - 0.24) / 0.76)) {
     electron(52 + 44 * t, 189 - 132 * t);
     if (t > 0) {
-      const refill = ease((t - 0.24) / 0.76);
       electron(52, 273 - 84 * refill);
     }
   }
@@ -150,10 +149,11 @@ export function energyArt(c: Pen, a: Parts) {
     c.drawImage(a.proton, 208, 290 - 80 * t, 22, 22);
   }
 
-  function guide(step: number, t: number) {
+  function guide(step: number, t: number, separate = false) {
     path(step === 1 || step === 0, step === 3 || step === 0, step >= 2);
     if (step >= 2) line(c, lift1, C.electron, 2.6);
-    if (step === 1) climb(ease(t));
+    if (step === 1 && separate) climb(ease(t * 2), ease(t * 2 - 1));
+    else if (step === 1) climb(ease(t));
     else electron(52, 189);
     if (step === 2) descent(t, 215);
     if (step === 3) launch(ease(t * 1.5), ease((t - 0.42) / 0.58));

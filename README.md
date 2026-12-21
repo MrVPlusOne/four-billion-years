@@ -58,7 +58,8 @@ The `-timing.json` and `-en-timing.json` files give clip lengths in seconds,
 then pairs of seconds and character offsets for caption breaks. Check these
 against the recording after any retake. Picture changes and demonstrations
 live in `episode-<number>.ts` (also `boards.ts` and `demos.ts` for episode 1).
-An `@name:step` cue borrows the article’s own interactive figure.
+An `@name:step` cue borrows the article’s own interactive figure. See the
+[lecture guide](docs/LECTURES.md) for planning, timing and playback checks.
 
 Use `VITE_BETA=1 npm run dev` to try it, or `VITE_BETA=1 npm run build` for a
 self-contained preview and `node tools/lecture-check.mjs` to exercise it. A

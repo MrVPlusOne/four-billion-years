@@ -1,0 +1,86 @@
+# Building a bilingual lecture
+
+A listener should be able to follow the explanation with the article closed.
+Use the same figures, bets and discoveries as the reader. Let the voice tell
+the story while the screen shows the evidence.
+
+## Plan the lesson before recording
+
+1. Walk through both articles with the bets closed. List each question, the
+   sentence that answers it, and the picture that makes the answer believable.
+   Preserve the reasoning that leads to the next question. Give each bet its
+   own clip. Start the following clip by answering it.
+2. Try every control. For each figure, write down the starting state, the
+   action, the expected result and what the listener can discover by taking
+   over. Include the contrasts the figure was built for. In episode 3, stopping
+   the pump and opening a bypass both reduce ATP production, but oxygen use
+   changes in opposite directions. Showing only one loses the point.
+3. Run the model with the actual settings before quoting a number. Keep the
+   result on screen long enough to find it. If part of the fun is solving the
+   problem, show how to read the controls, invite a try and leave a little room
+   before demonstrating the answer. A blind spot needs the viewer's own eyes.
+4. Write each language for listening. Name an object the listener can find
+   before explaining what it does. Keep the board to a picture and a short
+   heading. The opening frame must fit the opening sentence, even if that means
+   holding the previous picture. Use the course's ink and watercolour materials
+   for new drawings. Check moving geometry partway through a motion, as when
+   light strikes a sheet that is bending into a cup.
+
+## Connect the recording to the figure
+
+See the [file layout](../README.md#narration-preview) and
+[episode 3](../src/content/lecture/episode-3.ts). Both editions share cue IDs.
+Use the article anchor to return to the right passage. A picture such as
+`@diffusion.scale:1` selects a figure, its mode and a step. Check the actual
+`data-mode` when a figure appears twice.
+
+- Listen for numbers, names, technical terms, units, spoken letters, missing
+  syllables and extra interjections. Check uncertain pronunciations against
+  a second transcription without the script. Rephrase a line that keeps
+  sounding ambiguous. Check the final recording again after a retake.
+- For **each language**, put the time of the spoken instruction beside the
+  time of the corresponding action. A beat can take two percentages, Mandarin
+  first. Check the moment *inside* an animation when the event happens.
+  In episode 3 the first electron leaves, the lecturer directs attention to
+  the empty site, and only then does the replacement rise from water.
+- Start with an untreated control. Show the label, value and movement of the
+  actual control together with the effect. An unlabelled water molecule should
+  gain its star when the lecturer marks it. Check the button immediately before
+  and after a press. It may already say “Restart” or name the next action.
+- Use `setDemo` and `guide` to advance to a position in the recording. Use a
+  fixed seed for narrated simulations. Replay every intervening change to the
+  model, including the middle of a slider movement. A slow frame, a seek, or
+  returning from exploration should give the same result. Free exploration
+  can use fresh randomness.
+- When the voice asks a question, keep the result out of the heading and
+  picture until the answer. When the voice answers, retire the question.
+  Check **all** timeline previews with bets closed. Override a future title in
+  `episode.topics` if it would hint at an answer. See the
+  [preview and experiment rules](VISUAL-STYLE.md#interactive-figures-in-a-lecture).
+
+## Check what the viewer sees
+
+For each invitation, tap **Try it yourself** just as the lecturer says it.
+Before scrolling, focusing or clicking anything else, check the entire named
+control against the board edges and bottom bar. Test a hit at its centre.
+Automation can scroll a hidden control into view and make the test pass.
+Use the shared `.controls` rows and mark the primary group
+`.experiment-controls` to keep it above a tall plot during exploration.
+
+| Moment to inspect | Evidence on screen |
+| --- | --- |
+| Before, during and after a change | The baseline, the control in motion and the claimed result. Episode 2's membrane must visibly open **and** close. A repeatable picture alone missed a gap that always stayed open. |
+| At a hand-off | The named control is already reachable. Use it, see the result, then return to the lecturer's original run. Also try replaying the demo. |
+| After a backward seek or a speed change | Same picture, readings and selected controls at the same recording position. Compare within one browser and viewport. |
+| With questions still closed | Hover, drag and use the keyboard to preview both ends and every question. Jumping ahead stops at the first unanswered bet. Check answer, skip and replay. |
+| When changing languages | Preserve the cue and relative position from the start screen, during playback, while paused, at an unanswered question and at the end. Try a reload and a return from the article. |
+
+Check both languages with captions. Try 390 × 844, 375 × 667 and 1280 × 800,
+plus 320 × 568 for long English labels. Inspect the actual drawing size and
+the controls during the lecture, exploration and article reading. A
+page without horizontal overflow can still hide a control behind the player.
+
+Run [the playback checks](../tools/lecture-check.mjs) with staged recordings.
+They decode the clips and jump near their ends. Also play through narration
+and transitions at normal speed. Have a second reader review both editions
+end to end, including the science and any important steps the lecture skipped.

@@ -10,7 +10,7 @@ const site = process.argv[2] || pathToFileURL(resolve("dist/index.html")).href;
 const lessons = [
   { number: 1, key: "replicators", demos: ["speed", "valley", "focus", "fade", "longer", "small", "copies", "timing", "soup"] },
   { number: 2, key: "soup", demos: ["water", "circle", "protein", "scarce", "routes", "heal", "weight", "shared", "outside"] },
-  { number: 3, key: "battery", demos: ["oxygenmass", "fold", "gates", "pry", "bypass", "block", "challenge", "match", "heater", "contrast", "onebeam", "otherbeam", "four", "crowd", "dark", "miss"] },
+  { number: 3, key: "battery", demos: ["oxygenmass", "fold", "gates", "pry", "bypass", "block", "poison", "challenge", "match", "heater", "isotope", "contrast", "onebeam", "otherbeam", "four", "crowd", "dark", "miss"] },
 ];
 const browser = await chromium.launch();
 try {
@@ -145,6 +145,32 @@ async function checkPreview(page, number) {
   assert.equal(await page.locator(".classroom").getAttribute("data-state"), "waiting");
 }
 
+// Measure the first hands-on frame. A click or a scrollIntoView on the
+// desired control would silently reveal a button hidden under the footer.
+async function checkInvitation(page, count) {
+  const saved = page.viewportSize();
+  for (const [width, height] of [[390, 844], [375, 667], [320, 568], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    await page.locator(".example").tap();
+    const visible = await page.locator(".drawing .experiment-controls").evaluateAll(async (rows, count) => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const controls = rows.flatMap(row => [...row.querySelectorAll(count === 1 ? "input" : "button")])
+        .filter(el => el.offsetHeight);
+      const board = document.querySelector(".blackboard").getBoundingClientRect();
+      const language = document.querySelector(".lecture-lang span:last-child").getBoundingClientRect();
+      const read = document.querySelector(".classroom header .read").getBoundingClientRect();
+      return language.right <= read.left && controls.length === count && controls.every(el => {
+        const r = el.getBoundingClientRect();
+        return r.top >= board.top && r.bottom <= board.bottom && r.left >= 0 && r.right <= innerWidth
+          && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      });
+    }, count);
+    assert(visible, `first hands-on frame at ${width} × ${height}`);
+    await page.locator(".example").tap();
+  }
+  await page.setViewportSize(saved);
+}
+
 // After checking the real recordings, drive the same player with a fixed
 // playhead. Compare each trial to its own pixels, independent of the font or OS.
 async function checkDemos(page, script, times, demos) {
@@ -219,6 +245,15 @@ async function checkDemos(page, script, times, demos) {
       assert.match(await first.textContent(), /外侧多|More outside/);
       await at(id, .45);
       assert.match(await first.textContent(), /内侧多|More inside/);
+    }
+    if (id === "isotope") {
+      assert.equal(await sim.locator(".segmented .on").count(), 0);
+      await at(id, .65);
+      assert.match(await sim.locator(".segmented .on").textContent(), /水|water/);
+    }
+    if (["poison", "challenge", "onebeam"].includes(id)) {
+      await at(id, id === "onebeam" ? .04 : id === "challenge" ? .4 : .47);
+      await checkInvitation(page, id === "challenge" ? 1 : 3);
     }
     if (id === "block") {
       await at(id, .45);
