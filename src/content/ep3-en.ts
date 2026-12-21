@@ -104,7 +104,7 @@ ${bet(
   ],
   `<p>Oxygen use speeds up. As protons leak back, the pumps have less pressure to work against. Electrons move down the chain faster, using up more oxygen at the end.</p>
 <p>Take a patch of that membrane, with the respiratory chain on the left, the turbine in the middle and a small gate standing in for the bypass on the right. There’s plenty of fuel, oxygen and material for making ATP. Open the bypass and compare oxygen use with ATP made per second.</p>
-${sim("respiration", "Ticks mark normal readings. Go back to “Intact” before trying “Block chain”.")}
+${sim("respiration", "The first membrane is sealed. The challenge adds a small leak. Each dashed line marks a starting rate in this model (100%).")}
 <p>When protons take the bypass, electron transport comes loose from ATP production. This is called uncoupling. Blocking the end of the chain is different. Cyanide, for instance, stops electrons reaching oxygen. Even with plenty in the blood, cells can’t use it.</p>`,
 )}
 ${bet(

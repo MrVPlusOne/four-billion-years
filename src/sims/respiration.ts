@@ -1,150 +1,274 @@
 import { tr } from "../i18n";
-import { animate, arrow, C, label, mix, playButton, readout, row, segmented } from "./lib";
-import { bilayer, pumpBody, turbine } from "./crista";
-import { proteinSurface } from "./protein-surface";
-import { disc } from "./illustration";
-import { barInk, waterField } from "./energy-art";
+import { animate, betAnswered, button, C, markRestart, playButton, readout, reducedMotion, row, slider, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
+import { height, respirationArt } from "./respiration-art";
+import { dt, Respiration } from "./respiration-model";
 
-type State = "coupled" | "blocked" | "leaky";
-const PUMP = 2, ROTOR = 0.6, LEAK = 5;
-const INTACT = PUMP / (PUMP + ROTOR);
-
+/** Follow an ideal membrane, then try to restore oxygen use with the turbine locked. */
 export function mount(el: HTMLElement) {
-  const f = molecularFigure(el, 374, tr("泵将质子往外送，质子经涡轮或旁路返回。下方四个表上的竖线标出正常值。", "Protons are pumped out and return through a turbine or bypass. Ticks mark the normal readings on the four gauges."));
-  const { ctx } = f;
+  const f = molecularFigure(el, height, tr("质子回流、耗氧和 ATP 产量", "Proton return, oxygen use and ATP output"));
+  const { host, ctx } = f;
   ctx.canvas.style.background = C.paper;
-  let state: State = "coupled", gradient = INTACT;
-  let pumpTurns = 0, turbineTurns = 0, leakTurns = 0, time = 0;
-  const controls = row(f.host);
-  const play = playButton(controls, true);
-  segmented<State>(controls, "", [
-    { label: tr("正常", "Intact"), value: "coupled" },
-    { label: tr("卡住链末端", "Block chain"), value: "blocked" },
-    { label: tr("打开质子旁路", "Open bypass"), value: "leaky" },
-  ], "coupled", v => {
-    state = v;
-    // In a still view, show the equilibrium for the selected condition.
-    if (!play.isPlaying()) gradient = equilibrium();
-    describe(); f.redraw();
+  const art = respirationArt(f);
+  const allowStop = betAnswered("darkatp", refresh);
+  const showHeat = betAnswered("brownheater", refresh);
+  const still = reducedMotion();
+  let m = new Respiration(false);
+  let step = 0, free = false, automatic = false, paused = false;
+  let remaining = 0, elapsed = 0, hold = 0;
+
+  const ctl = row(host), ideal = row(host), experiment = row(host);
+  const play = playButton(ctl, false, on => {
+    automatic = on;
+    paused = !on;
+    if (on && free) remaining = Infinity;
+    else if (on && !remaining) advance();
+    else if (remaining) {
+      next.textContent = nextLabel();
+      narrate();
+    }
   });
-  const out = readout(f.host);
+  const next = button(ctl, "", () => {
+    const fineStep = free || (paused && remaining > 0);
+    play.set(false);
+    if (!fineStep) return advance();
+    const ticks = free ? 15 : Math.min(15, remaining);
+    run(ticks);
+    if (!free) remaining -= ticks;
+    if (!free && !remaining) finish();
+    else refresh();
+  }, "btn-primary");
+  const reset = button(ctl, tr("重来", "Reset"), () => start(m.challenge));
+  markRestart(reset, true);
+  const other = button(ctl, "", () => start(!m.challenge));
+  const intact = button(ideal, tr("正常", "Intact"), () => compare("intact"));
+  const open = button(ideal, tr("打开质子旁路", "Open bypass"), () => compare("open"));
+  const block = button(ideal, "", () => compare("block"));
+  const pump = button(experiment, "", () => {
+    if (!allowStop()) return;
+    m.pumping = !m.pumping;
+    change(m.pumping ? tr("开泵", "Start") : tr("停泵", "Stop"));
+  });
+  const rotor = button(experiment, "", () => {
+    m.locked = !m.locked;
+    change(m.locked ? tr("锁住", "Lock") : tr("解锁", "Free"));
+  });
+  const valve = slider(experiment, {
+    label: tr("旁路", "Bypass"), min: 0, max: 18, value: 0, step: 1, fmt: String,
+    onInput: value => {
+      m.bypass = value / 10;
+      if (!free) return;
+      if (still) f.redraw();
+      else change(tr("调节", "Tune"), true);
+    },
+  });
+  // In reduced motion a drag is one change, not a series of five-second jumps.
+  if (still) valve.input.addEventListener("change", () => change(tr("调节", "Tune")));
+  const track = valve.input.parentElement!;
+  track.style.cssText = "flex:1; min-width:120px; gap:4px";
+  valve.input.style.cssText = "flex:1; width:60px; min-width:48px; height:40px; margin:0";
+  valve.input.setAttribute("aria-label", tr("旁路开度", "Bypass opening"));
+  track.lastElementChild!.setAttribute("style", "min-width:18px; text-align:right");
+  const out = readout(host);
   out.setAttribute("aria-live", "polite");
-
-  function describe() {
-    out.textContent = state === "blocked"
-      ? tr("泵停了，涡轮靠剩下的质子差再转一阵，随后也停下。", "The pump stops. The remaining gradient turns the turbine until it runs down.")
-      : state === "leaky"
-      ? tr("质子走旁路，膜两边的落差变小。泵的阻力小了，耗氧反而加快。经过涡轮的质子少了，造的 ATP 也少了。", "The bypass drains the gradient. With less pressure to push against, the pump runs faster and uses more oxygen. Fewer protons turn the turbine, so ATP output falls.")
-      : tr("正常运转时，泵送出去的质子和经涡轮回来的质子一样多。", "At steady flow, as many protons return through the turbine as the pump sends out.");
-  }
-  describe();
-
-  const pumpRate = () => state === "blocked" ? 0 : PUMP;
-  const leakRate = () => state === "leaky" ? LEAK : 0;
-  const equilibrium = () => pumpRate() / (pumpRate() + ROTOR + leakRate());
-  // Disperse the first few protons widely, filling in the gaps as pressure builds.
-  const cloud = Array.from({ length: 54 }, (_, i) => ({
-    x: 25 + (i * 119) % 294, y: 51 + 14 * Math.sin(i * i * 2.1),
-  }));
-  const membrane = bilayer(), pumpShape = pumpBody(), rotorHead = turbine();
-  const pore = proteinSurface(24, 55, [[12,18,10,16], [10,32,9,20], [16,37,7,13], [16,11,7,10]]);
-  const proton = disc(C.proton);
-  const bath = waterField(318, 181);
-  const gauges = new Map([f.blue, C.proton, C.energy].map(colour => [colour, barInk(colour)]));
-  const scale = mix(C.line, C.paper, 0.42);
-  function crossing(x: number, phase: number, up: boolean, flux: number) {
-    if (flux < 0.018) return;
-    const guide = up ? 26 : x < 200 ? 213 : 315;
-    f.line([[guide, 69], [guide, 134]], C.paper, 4);
-    arrow(ctx, guide, up ? 134 : 69, guide, up ? 69 : 134, C.proton, 2);
-    const t = phase % 1;
-    const y = up ? 138 - t * 77 : 61 + t * 77;
-    const dx = Math.sin(t * Math.PI * 2) * 2;
-    f.dot(x + dx, y, 7.5, C.card);
-    ctx.drawImage(proton, x + dx - 6.5, y - 6.5, 13, 13);
-  }
-  function gauge(y: number, name: string, amount: number, normal: number, color: string) {
-    f.text(name, 13, y, 12, "left");
-    ctx.fillStyle = scale; ctx.fillRect(134, y - 5, 166, 10);
-    gauges.get(color)!(ctx, 134, y - 5, Math.min(1, amount) * 166);
-    const x = 134 + normal * 166;
-    f.line([[x, y - 9], [x, y + 9]], C.paper, 3.6);
-    f.line([[x, y - 9], [x, y + 9]], C.ink, 1.5);
-    const change = amount - normal;
-    if (Math.abs(change) < 0.01) f.text("=", 319, y, 15);
-    else arrow(ctx, 319, y + Math.sign(change) * 6, 319, y - Math.sign(change) * 6);
+  out.style.lineHeight = "24px";
+  if (!CSS.supports("selector(:has(*))")) host.prepend(out);
+  const note = document.createElement("div");
+  note.style.cssText = "font-size:13px; line-height:1.6; margin-top:8px";
+  host.appendChild(note);
+  for (const r of [ctl, ideal, experiment]) {
+    r.style.columnGap = "6px";
+    for (const b of r.querySelectorAll("button")) {
+      b.style.minHeight = "40px";
+      b.style.paddingInline = "8px";
+    }
   }
 
-  f.drawWith(() => {
-    const pump = pumpRate() * (1 - gradient), rotor = ROTOR * gradient, leak = leakRate() * gradient;
-    ctx.drawImage(bath, 11, 8, 318, 181);
-    label(ctx, tr("膜外侧 · 质子", "Outer side · protons"), 21, 22, { size: 12, halo: false });
-    for (let i = 0; i < Math.round(cloud.length * gradient); i++) {
-      const x = cloud[i].x + 2 * Math.cos(time * 0.8 + i);
-      const y = cloud[i].y + 2 * Math.sin(time + i);
-      ctx.drawImage(proton, x - 3.3, y - 3.3, 6.6, 6.6);
+  const last = () => m.challenge ? 2 : allowStop() ? 4 : 3;
+  const coast = tr("链末端一卡住，耗氧立刻停下，涡轮靠剩下的落差还能转一阵。", "Oxygen use stops at once, but the remaining gradient keeps the turbine turning for a while.");
+  function guide() {
+    if (m.challenge) {
+      if (!step) return tr("就算关着旁路，这张膜也会漏回少量质子。", "A few protons leak back across this membrane even with the bypass shut.");
+      if (step === 1) return tr("涡轮一锁，质子越积越多，泵慢到只够补上微漏。", "Lock the turbine and protons pile up, slowing the pump until it just makes up for the leak.");
+      return tr("旁路一开，质子有了出路，泵越跑越快，耗氧超过了起点。", "The bypass relieves the pressure, so the pump speeds up and oxygen use overshoots.");
     }
-    ctx.drawImage(membrane, 12, 67, 316, 54);
-    // The pump's two sides rock apart around the transported proton.
-    const active = state !== "blocked";
-    const open = active ? 1.6 * Math.sin(pumpTurns * 2 * Math.PI) : 0;
-    ctx.globalAlpha = active ? 1 : 0.53;
-    ctx.drawImage(pumpShape, 31, 68 - open, 86, 79);
-    ctx.globalAlpha = 1;
-    if (active) {
-      f.line([[59, 74], [57 + open, 94], [61, 107], [59, 123]], C.inkSoft, 9);
-      f.line([[59, 74], [57 + open, 94], [61, 107], [59, 123]], C.water, 5.5);
-    } else {
-      f.dot(59, 96, 14, C.paper);
-      f.line([[52, 89], [66, 103]], C.ink, 3);
-      f.line([[52, 103], [66, 89]], C.ink, 3);
+    if (!step) return tr("先看一张不漏的膜，外侧橙点越多，质子落差越大。", "Start with a sealed membrane. More orange dots outside mean a steeper proton gradient.");
+    if (step === 1) return tr("泵往外送多少质子，涡轮就放回来多少，落差不变。", "Protons return through the turbine as fast as the pump sends them out, keeping the gradient steady.");
+    if (step === 2) return tr("橙点抄了近路，落差变小，泵推起来更轻松，涡轮却慢了。", "Protons take a shortcut. As the gradient falls, the pump meets less resistance and the turbine slows.");
+    if (step === 3) return tr("关上旁路，质子重新积起来，两条线都慢慢回到起点。", "Close the bypass and protons build up again, bringing both rates back to where they started.");
+    return coast;
+  }
+
+  function explore() {
+    if (!m.challenge) {
+      if (!m.pumping) return coast;
+      if (m.bypass) return tr("走旁路的质子越多，泵越省力，留给涡轮的就越少。", "The shortcut eases the load on the pump and leaves fewer protons to turn the turbine.");
+      return tr("旁路关着，质子都走涡轮这条路回来。", "With the bypass shut, every returning proton goes through the turbine.");
     }
-    rotorHead(ctx, 170, 96, turbineTurns * Math.PI * 0.65);
-    const bypass = state === "leaky";
-    const gap = bypass ? 5 : -1;
-    ctx.drawImage(pore, 280 - gap - 24, 70, 24, 55);
-    ctx.drawImage(pore, 280 + gap, 70, 24, 55);
-    if (bypass) f.box(275, 72, 10, 52, C.water, 4);
-    else {
-      f.box(267, 92, 26, 10, C.paper, 5);
-      f.line([[272, 97], [288, 97]], C.inkSoft, 4);
+    if (!m.pumping) {
+      if (!m.locked) return tr("泵停了，等落差低到带不动涡轮，这张膜也就造不出 ATP 了。", "With the pump off, ATP production stops once the gradient falls below the turbine’s threshold.");
+      return m.bypass
+        ? tr("旁路还开着，可它只能放质子回来，泵一停就不再耗氧了。", "The bypass still lets protons back, but it can’t use oxygen. That stopped with the pump.")
+        : tr("泵和涡轮都停了，只剩一点微漏在慢慢消耗落差。", "Both machines are stopped. Only the small leak drains the gradient.");
     }
-    crossing(59, pumpTurns, true, pump);
-    crossing(151, turbineTurns, false, rotor);
-    crossing(280, leakTurns, false, leak);
-    if (rotor > 0.01) {
-      // ATP release follows rotor speed. The symbols do not count stoichiometry.
-      const u = (turbineTurns / 1.8) % 1;
-      const x = 207 + 35 * u, y = 148 - 6 * Math.sin(Math.PI * u);
-      ctx.globalAlpha = Math.min(1, u * 7, (1 - u) * 6);
-      f.box(x - 16, y - 9, 32, 18, C.energy, 9);
-      label(ctx, "ATP", x, y, { size: 12, weight: 600, align: "center", halo: false });
-      ctx.globalAlpha = 1;
+    if (!m.locked) return tr("涡轮解锁了，试试锁住它，光靠旁路把耗氧调回起点。", "The turbine is free. Lock it and try to restore oxygen use with the bypass alone.");
+    if (m.matched) return allowStop()
+      ? tr("耗氧回到了起点，质子却全绕过了涡轮，保持这个开度再停泵试试。", "Oxygen use is back at 100% with no ATP made. Now stop the pump without moving the slider.")
+      : tr("耗氧回到了起点，可质子全绕过了涡轮，一颗 ATP 也没造出来。", "Oxygen use is back at 100%, yet all the protons miss the turbine and no ATP is made.");
+    return tr("别解锁，试着调一调旁路，让耗氧稳在虚线上。", "Keep the turbine locked. Adjust the bypass until oxygen use settles on the dashed line.");
+  }
+
+  function nextLabel() {
+    if (free || (paused && remaining > 0)) return tr("走一小步", "Step");
+    if (step === last()) return m.challenge ? tr("自己调", "Try it") : tr("看结果", "Finish");
+    if (m.challenge) return step ? tr("开大旁路", "Open wide") : tr("锁住涡轮", "Lock turbine");
+    if (!step) return tr("看正常回流", "Watch flow");
+    if (step === 1) return tr("打开质子旁路", "Open bypass");
+    if (step === 2) return tr("关上旁路", "Close bypass");
+    return tr("卡住链末端", "Block chain");
+  }
+
+  function narrate() {
+    const count = m.challenge ? stepText(step + 1, 3) : step ? stepText(step, last()) : tr("第一轮", "Round one");
+    const sentence = free ? explore() : count + " · " + guide();
+    if (out.textContent !== sentence) out.textContent = sentence;
+    const o = Math.round(m.oxygen * 100), a = Math.round(m.atp * 100);
+    const heat = !showHeat() ? "" : m.heat > 0.005
+      ? tr("旁路正在散热。", "The bypass is giving off heat.")
+      : tr("旁路散热接近或等于零。", "Heat from the bypass is negligible or zero.");
+    ctx.canvas.setAttribute("aria-label", tr(`耗氧速度 ${o}%，造 ATP 的速度 ${a}%。`, `Oxygen use ${o}%, ATP output ${a}%. `) + heat);
+  }
+
+  function refresh() {
+    next.textContent = nextLabel();
+    next.classList.toggle("btn-primary", !free);
+    other.style.display = free || m.challenge ? "" : "none";
+    other.textContent = m.challenge ? tr("回第一轮", "Round 1") : tr("只救回耗氧", "Restore O₂ use");
+    other.classList.toggle("btn-primary", !m.challenge);
+    ideal.style.display = free && !m.challenge ? "" : "none";
+    experiment.style.display = free && m.challenge ? "" : "none";
+    for (const b of [block, pump]) {
+      b.style.display = allowStop() ? "" : "none";
+      b.disabled = !allowStop();
     }
-    f.text(tr("质子泵", "Pump"), 65, 181, 13);
-    f.text(tr("涡轮", "Turbine"), 170, 181, 13);
-    f.text(tr("旁路", "Bypass"), 280, 181, 13);
-    f.line([[12, 198], [328, 198]], f.pale, 1.5);
-    gauge(228, tr("耗氧速度", "Oxygen use"), pump / PUMP, 1 - INTACT, f.blue);
-    gauge(258, tr("质子梯度", "Proton gradient"), gradient, INTACT, C.proton);
-    gauge(288, tr("每秒产生的 ATP", "ATP per second"), rotor / ROTOR, INTACT, C.energy);
-    gauge(318, tr("旁路散热", "Heat via bypass"), leak * gradient / 0.55, 0, C.proton);
-    f.line([[134, 342], [134, 356]], C.ink, 1.5);
-    f.text(tr("正常读数", "Normal reading"), 144, 349, 12, "left");
-  });
-  animate(f.host, dt => {
-    if (!play.isPlaying()) return;
-    // Pump back-pressure and downhill return are linear in the gradient.
-    // Integrate this balance exactly so changing frame rate cannot change it.
-    const rate = pumpRate() + ROTOR + leakRate(), steady = equilibrium();
-    const decay = Math.exp(-dt * 0.58 * rate);
-    const area = steady * dt + (gradient - steady) * (1 - decay) / (0.58 * rate);
-    gradient = steady + (gradient - steady) * decay;
-    pumpTurns += 2 * pumpRate() * (dt - area);
-    turbineTurns += 2 * ROTOR * area;
-    leakTurns += 2 * leakRate() * area;
-    time += dt;
+    block.textContent = allowStop() ? tr("卡住链末端", "Block chain") : "";
+    pump.textContent = !allowStop() ? "" : m.pumping ? tr("停泵", "Stop pump") : tr("开泵", "Start pump");
+    rotor.textContent = m.locked ? tr("解锁", "Unlock") : tr("锁住", "Lock");
+    rotor.setAttribute("aria-label", m.locked ? tr("解锁涡轮", "Unlock turbine") : tr("锁住涡轮", "Lock turbine"));
+    for (const b of [intact, open, block]) {
+      const active = b === (!m.pumping ? block : m.bypass ? open : intact);
+      b.classList.toggle("on", active);
+      b.setAttribute("aria-pressed", String(active));
+    }
+    let detail = m.challenge
+      ? tr("这里让微漏随落差成比例增加，真实的漏流更复杂。", "The leak is linear here. Real leaks are nonlinear.")
+      : "";
+    if (m.challenge && allowStop()) detail += tr("落差太小就停产，没画涡轮反转。", " Below a threshold, ATP output stops. Reverse rotation is omitted.");
+    if (showHeat()) detail += tr("散热只算可调旁路这一条。", " Heat counts only the adjustable bypass.");
+    note.textContent = detail;
+    note.style.display = detail ? "" : "none";
+    narrate();
     f.redraw();
+  }
+
+  function start(challenge: boolean) {
+    play.set(false);
+    m = new Respiration(challenge);
+    step = remaining = elapsed = hold = 0;
+    free = paused = false;
+    art.clear();
+    valve.set(0);
+    refresh();
+  }
+
+  function run(ticks: number) {
+    for (let i = 0; i < ticks; i++) m.advance();
+  }
+
+  function finish(tryIt = false) {
+    play.set(false);
+    paused = false;
+    if (step === last() && (!m.challenge || tryIt)) free = true;
+    refresh();
+  }
+
+  function advance() {
+    // A second press during a transition still leaves its full curve on the chart.
+    run(remaining);
+    remaining = hold = elapsed = 0;
+    if (step === last()) return finish(true);
+    step++;
+    if (m.challenge) {
+      m.locked = true;
+      if (step === 2) valve.set(14);
+      art.mark(m, step === 1 ? tr("锁住", "Lock") : tr("开大", "Open"));
+      remaining = step === 1 ? 285 : 180;
+    } else {
+      if (step === 2) m.bypass = 5;
+      if (step === 3) m.bypass = 0;
+      if (step === 4 && allowStop()) m.pumping = false;
+      if (step > 1) art.mark(m, step === 2 ? tr("开门", "Open") : step === 3 ? tr("关门", "Shut") : tr("停泵", "Stop"));
+      remaining = step === 1 ? 150 : step === 2 ? 180 : 270;
+    }
+    if (still) {
+      run(remaining);
+      remaining = 0;
+      if (!automatic) return finish();
+    } else if (!automatic) {
+      play.set(true);
+      automatic = false;
+    }
+    refresh();
+  }
+
+  function compare(state: "intact" | "open" | "block") {
+    if (state === "block" && !allowStop()) return;
+    m.pumping = state !== "block";
+    m.bypass = state === "open" ? 5 : 0;
+    change(state === "block" ? tr("停泵", "Stop") : m.bypass ? tr("开门", "Open") : tr("正常", "Run"));
+  }
+
+  function change(name: string, dragging = false) {
+    art.mark(m, name);
+    if (still) run(300);
+    else if (!paused) {
+      if (!play.isPlaying()) play.set(true);
+      remaining = 300;
+      // The animation loop will paint the new opening on the next frame.
+      if (dragging) return;
+    }
+    refresh();
+  }
+
+  f.drawWith(() => art.draw(m, showHeat()));
+  refresh();
+  animate(host, seconds => {
+    if (!play.isPlaying()) return;
+    if (free && still) {
+      hold += seconds;
+      if (hold < 0.8) return;
+      hold = 0;
+      run(30);
+      narrate();
+      f.redraw();
+      return;
+    }
+    if (!remaining) {
+      hold += seconds;
+      if (hold >= (still ? 3 : 0.6)) {
+        if (step === last()) finish(true);
+        else advance();
+      }
+      return;
+    }
+    elapsed += seconds;
+    const ticks = Math.min(remaining, Math.floor(elapsed / dt));
+    elapsed -= ticks * dt;
+    remaining -= ticks;
+    const before = m.matched;
+    run(ticks);
+    if (before !== m.matched || m.ticks % 15 < ticks) narrate();
+    f.redraw();
+    if (!remaining && (free || !automatic)) finish();
   });
 }
