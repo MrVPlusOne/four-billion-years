@@ -170,7 +170,7 @@ export function vesselArt(s: Stage) {
     for (const e of m.edges) if (e.open && e.clipped) clamp(ctx, e);
     cell(ctx, m.cells[0], 2.25 - a * 0.6, enough);
     ring(ctx, m.cells[0], 3.1 - a * 0.5);
-    if (far && v.probe > 0) ring(ctx, m.cells[v.probe], 2.5);
+    if (far && v.probe >= 0) ring(ctx, m.cells[v.probe], 3.2, blood);
     if (v.selection) {
       const o = v.selection;
       const p = "path" in o ? o.path[Math.floor(o.path.length / 2)] : o;
@@ -240,10 +240,10 @@ function redCells(c: Pen, e: Vessel, time: number) {
   }
 }
 
-function ring(c: Pen, p: Point, r: number) {
+function ring(c: Pen, p: Point, r: number, colour = C.ink) {
   circle(c, p.x, p.y, r);
   c.strokeStyle = C.paper; c.lineWidth = 0.95; c.stroke();
-  c.strokeStyle = C.ink; c.lineWidth = 0.42; c.stroke();
+  c.strokeStyle = colour; c.lineWidth = 0.42; c.stroke();
 }
 
 function clamp(c: Pen, e: Vessel) {

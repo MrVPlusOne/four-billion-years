@@ -77,6 +77,7 @@ export function mount(el: HTMLElement) {
     guide();
   });
   const bypass = button(tools, "", switchBypass);
+  modes.buttons[1].dataset.action = "probe";
   next.dataset.action = "advance";
   grow.dataset.action = "grow";
   bypass.dataset.action = "bypass";
@@ -323,6 +324,12 @@ export function mount(el: HTMLElement) {
         if (i === 1620 || i === 1800 || i === 1810) switchBypass();
         if (i === 1990) modes.set("demand");
         if (i === 2000) act(m.cells[0]);
+        // Both probes are 0.9 cell widths from a wall in this tissue.
+        // The second cell, above the dashed patch, has lower demand nearby.
+        if (i === 2150) modes.set("probe");
+        if (i === 2160) act(m.cells[0]);
+        if (i === 2180) act(m.cells[38]);
+        if (i === 2201) view.probe = -1;
         if (i > 2200) {
           if ((i - 2201) % 42 === 0) view.buds = m.sprout();
           view.growth = ((i - 2201) % 42 + 1) / 42;

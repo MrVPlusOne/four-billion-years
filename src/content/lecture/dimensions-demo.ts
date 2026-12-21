@@ -15,6 +15,7 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
   };
   // A button can name the next action as soon as its current action starts.
   const press = (at: number, gesture = "advance") => p >= at - .055 && p <= at ? gesture : "";
+  const point = (start: number, end: number, gesture: string) => p >= start && p < end ? gesture : "";
   const move = (a: number, b: number, start: number, end: number) =>
     show(0, run(a, b, start, end), p >= start - .035 && p <= end + .035 ? "scale" : "");
   const advance = (a: number, b: number, at: number, end: number) =>
@@ -23,7 +24,7 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
   switch (id) {
     case "length": return show(0, run(0, 400, 0, 1));
     case "stretch":
-      if (p < .56) return show(0, run(400, 600, 0, .56));
+      if (p < .56) return show(0, run(400, 600, 0, .56), point(.18, en ? .31 : .32, "scale"));
       if (p < .75) return move(600, 720, en ? .59 : .606, .704);
       if (p < .79) return show(0, run(720, 810, .75, .79));
       return move(810, 920, en ? .803 : .81, en ? .883 : .896);
@@ -44,7 +45,7 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
       return show(0, run(120, 350, end, 1));
     }
     case "mass":
-      if (p < .4) return show(0, run(350, 560, 0, .4));
+      if (p < .4) return show(0, run(350, 560, 0, .4), point(en ? .16 : .18, en ? .35 : .39, "scale"));
       if (p < .63) return move(560, 710, en ? .422 : .482, en ? .543 : .603);
       if (p < .84) return show(0, run(710, 950, .63, .84));
       return move(950, 1100, en ? .87 : .864, .985);
@@ -52,7 +53,8 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
     case "skin": return show(0, run(0, 400, en ? .36 : .34, 1));
     case "burn": {
       const cut = en ? .49 : .445;
-      return show(p < cut ? 0 : 1, run(400, 900, 0, 1), p >= cut && p < cut + .14 ? "switch" : "");
+      const invite = point(en ? .17 : .13, en ? .33 : .29, "rates");
+      return show(p < cut ? 0 : 1, run(400, 900, 0, 1), invite || point(cut, cut + .14, "switch"));
     }
     case "cool": {
       const cut = en ? .301 : .272;
@@ -97,7 +99,7 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
       if (p < zoom) return show(0, run(1332, 1439, filled, zoom), press(zoom));
       return show(0, run(1439, 1550, zoom, en ? .82 : .809));
     }
-    case "bypass": return show(0, run(1550, 1619, 0, 1));
+    case "bypass": return show(0, run(1550, 1619, 0, 1), point(0, .42, "bypass"));
     case "lower": {
       // The count reaches 30 at tick 1715, after the last cell loses its supply.
       const stop = en ? .132 : .101;
@@ -109,11 +111,16 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
       if (p < back) return show(0, run(1799, 1809, .024, back), p < .093 ? "bypass" : "");
       if (p < use) return show(0, run(1809, 1989, back, .264), p < .219 ? "bypass" : "");
       if (p < tap) return show(0, run(1990, 1999, use, tap), "switch");
-      return show(0, run(2000, 2200, tap, .93), p < tap + .07 ? "switch" : "");
+      const probe = en ? .79 : .84, centre = en ? .84 : .88;
+      if (p < probe) return show(0, run(2000, 2149, tap, probe),
+        p < tap + .07 ? "switch" : point(en ? .65 : .67, probe, "probe"));
+      if (p < centre) return show(0, run(2150, 2159, probe, centre), "probe");
+      return show(0, run(2160, 2179, centre, 1));
     }
     case "sprouts": {
       const grow = en ? .376 : .351;
-      return show(0, run(2200, 2494, grow, .96), p >= grow - .04 && p < grow + .072 ? "grow" : "");
+      if (p < grow) return show(0, run(2180, 2200, 0, grow), press(grow, "grow"));
+      return show(0, run(2200, 2494, grow, .96), p < grow + .072 ? "grow" : "");
     }
 
     // Each step starts with 36 ticks of actual change. The blood and heat
@@ -130,11 +137,11 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
       return show(0, run(1116, 1439, .11, 1));
     case "halve":
       if (p < .16) return advance(1439, 1476, en ? .062 : .079, en ? .116 : .157);
-      return show(0, run(1476, 1649, .16, 1));
+      return show(0, run(1476, 1649, .16, 1), point(.21, .64, "scale") || point(.64, .78, "area"));
     case "arearesult": {
       const half = en ? .434 : .459;
       if (p < .2) return move(1650, 1740, en ? .061 : .083, en ? .149 : .173);
-      if (p < .31) return move(1770, 1800, en ? .212 : .237, en ? .241 : .267);
+      if (p < .31) return move(1770, 1800, en ? .234 : .263, en ? .255 : .284);
       if (p < half - .045) return move(1830, 1890, en ? .316 : .345, half - .045);
       if (p < half) return show(0, run(1890, 1919, half - .045, half), "area");
       if (p < .53) return show(0, run(1920, 1956, half, en ? .49 : .521));
@@ -161,7 +168,9 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
     case "knobs": {
       const start = en ? .097 : .081;
       if (p < start) return show(0, 500, "advance");
-      return show(1, run(0, 180, en ? .822 : .83, 1));
+      const eat = en ? .822 : .83;
+      const invite = point(en ? .59 : .63, .73, "delay") || point(.73, eat, "experiment");
+      return show(1, run(0, 180, eat, 1), invite || point(eat, eat + .032, "eat"));
     }
     case "delay": {
       const drag = en ? .322 : .355, eat = en ? .489 : .49;
@@ -176,7 +185,7 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
     case "types": {
       const type = en ? .646 : .709;
       if (p < type) return show(3, p < .065 ? run(186, 196, 0, .065) : run(196, 202, .065, .118),
-        p < .065 ? "strength" : p < .12 ? "delay" : "");
+        p < .065 ? "strength" : p < .12 ? "delay" : point(.12, en ? .34 : .30, "types"));
       return show(4, run(0, 180, type, .94), p < type + .16 ? "switch" : "");
     }
     case "second":
