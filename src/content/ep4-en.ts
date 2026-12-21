@@ -122,11 +122,11 @@ ${bet(
   ],
   `<p>A few thousand. Imagine an error every hundred instead. Most chains a few hundred amino acids long would have a mistake. The actual odds vary from word to word.</p>
 <p>Sticking is just the first test. A protein escort spends an energy-carrying molecule called GTP, changes shape and lets go. The carrier can now swing into place. In the instant before its cargo joins the chain, a poor fit gets another chance to fall away. If it does, the GTP is gone for good.</p>
-<p>The figure exaggerates the errors so you can count them. Start with 100 matches and 100 near-matches. Each check lets through nine in ten matches and one in ten near-matches. After one check, that’s 90 right and 10 wrong.</p>
+<p>To make errors easy to count, each batch starts with 100 matches and 100 near-matches. The first check lets through nine in ten matches and one in ten near-matches. Over many batches, that leaves an average of 90 matches and 10 near-matches per batch.</p>
 <p>Why spend a GTP? Couldn’t the ribosome get a second look for free just by waiting a little longer for loose fits to fall away?</p>
 ${sim("trnaproof", "In the two paid versions, each carrier past the first check costs one GTP, even if it drops out. We count only selection costs, using illustrative rates and probabilities.")}
-<p>Watch where a carrier can get back in. At the top it can slip straight back into place. Below, spending GTP shuts a door behind it. Fall off now and it has to start from scratch. This way of buying accuracy with energy is called kinetic proofreading.</p>
-<p>After the second check, 81 of the 90 matches remain, but only one of the ten near-matches. Even the nine good matches turned away have to queue up again and spend another GTP.</p>
+<p>Watch where a carrier can get back in. If the ribosome just waits, each vacancy fills again straight away. Once the escort has spent GTP, a carrier that falls away has to start over at the first check. This way of buying accuracy with energy is called kinetic proofreading.</p>
+<p>Choose “Pay + check” and set the joining speed to Medium. The second check leaves an average of 81 right additions and one wrong one per batch. Each of the nine matches and nine near-matches turned away has already cost one GTP. Speed up the last step. How much GTP do you save per addition? What happens to the error rate?</p>
 <p><strong>Adding a one-way gate and a second chance to reject a poor fit multiplies errors down, at a real cost in energy and time.</strong></p>`,
 )}
 <p>Once the cargo arrives, what actually joins one amino acid to the next?</p>`,
@@ -172,7 +172,7 @@ ${story(
     { kind: "simplified", text: "The copying animation leaves out twisting, forks, primers, enzymes and the asymmetry in how the two new strands are synthesised. Triplets are the shortest fixed words for twenty ingredients in a four-letter alphabet. The arithmetic alone cannot establish how cells read. In 1961 the two classes of changes were labelled plus and minus. The team could not tell which sign meant an addition and which a deletion. Some combinations restored near-normal function without undoing the changes." },
     { kind: "debated", text: "The one-in-a-million result depends on Freeland and Hurst's error weights, amino-acid polar-requirement metric and choice of alternative tables. Error buffering is a feature of the code. The relative contributions of selection, chemical constraints and historical accident to the assignments are debated." },
     { kind: "estimate", text: "Common estimates for misreading in E. coli range from one in a thousand to one in ten thousand codons. Kramer and Farabaugh compared 24 codons at a single site with one misreading transfer RNA. The median frequency was at most 3.4 in 10,000, not a mean across all errors." },
-    { kind: "simplified", text: "The figure treats the two checks as independent and equally selective so you can follow 100 near-matches down to 10 and then one. The real checks differ in speed and selectivity." },
+    { kind: "simplified", text: "The walkthrough picks two near-matches that passed the first check. Later trials are random. Waiting counts occupied slots. The paid trials count only the GTP spent on selection. Both cost per addition and the error rate use the total number of additions as their denominator. Selection and accommodation in cells involve several changes of shape. The rates and probabilities are illustrative." },
     { kind: "hypothesis", text: "The RNA active centre for peptide bond formation is a structural finding. Inferring an ancient RNA world is a hypothesis about origins. Many proteins participate in today's charging of carriers, ribosome assembly and translation." },
   ],
   sources: [

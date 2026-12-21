@@ -241,8 +241,8 @@ const SCENES: Scene[] = [
       ],
     },
     explain: [
-      "造精子和卵子的那一支细胞，在胚胎很早的时候就分出去了：第十二集说过，每一代的身体都是载具，只有生殖细胞这一支传下去。这次治疗只改了取出来的造血干细胞，所以他照样可能把镰状细胞的那个版本传给孩子；这次改动只留在造血干细胞和它们的后代里。也正因为这样，改胚胎完全是另一回事：那时改动会进到每一个细胞，连同生殖细胞，一代代传下去。（治疗前的化疗可能伤到生育能力，所以医生会先帮他冻存精子；那些精子带的，也还是原来的版本。）",
-      "The cells that make sperm and eggs split off early in the embryo: as episode 12 put it, each body is a vehicle, and only the germ line goes on. The treatment edited only the blood stem cells taken out, so he can still pass the sickle version to his children; the edit stays in his blood stem cells and their descendants. That's also why editing an embryo is a different matter: the change would reach every cell, sperm and eggs included, and every later generation. (The chemotherapy beforehand can harm fertility, so doctors offer to freeze sperm first; that sperm carries the original version too.)",
+      "造精子和卵子的那一支细胞，在胚胎很早的时候就分出去了：第十二集说过，每一代的身体都是载具，只有生殖细胞这一支传下去。这次治疗只改了取出来的造血干细胞，所以他照样可能把镰状细胞的那个版本传给孩子；这次改动只留在造血干细胞和它们的后代里。改动胚胎里的细胞就不同了。那时的改动有可能进入生殖细胞，传给后代。（治疗前的化疗可能伤到生育能力，所以医生会先帮他冻存精子；那些精子带的，也还是原来的版本。）",
+      "The cells that make sperm and eggs split off early in the embryo: as episode 12 put it, each body is a vehicle, and only the germ line goes on. The treatment edited only the blood stem cells taken out, so he can still pass the sickle version to his children; the edit stays in his blood stem cells and their descendants. An edit made in an embryo could reach the cells that give rise to sperm or eggs. It could then pass to the next generation. (The chemotherapy beforehand can harm fertility, so doctors offer to freeze sperm first; that sperm carries the original version too.)",
     ],
     taught: [{ ep: 12, act: ["为什么会老", "Why we age"] }],
   },

@@ -64,7 +64,7 @@ export function mount(el: HTMLElement) {
   ];
   draws[1].setAttribute("aria-label", tr("一批 200 趟", "One batch of 200 attempts"));
   draws[2].setAttribute("aria-label", tr("看 100 批，每批 200 趟", "100 batches of 200 attempts"));
-  const speedName = (v: number) => v < 0 ? tr("慢", "Slow") : v > 0 ? tr("快", "Fast") : tr("题中", "Bet");
+  const speedName = (v: number) => v < 0 ? tr("慢", "Slow") : v > 0 ? tr("快", "Fast") : tr("中速", "Medium");
   const speedBar = slider(actions, {
     label: tr("接链", "Join"), min: -1, max: 1, step: 1, value: 0, fmt: speedName,
     onInput: v => {

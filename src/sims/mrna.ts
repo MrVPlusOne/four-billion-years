@@ -56,8 +56,8 @@ export function mount(el: HTMLElement): void {
   const STEPS = [
     {
       title: tr("送货的小泡", "The delivery bubble"),
-      text: tr("mRNA 要是光着身子打进去，几分钟就会被拆掉，也穿不过细胞膜。所以疫苗把它包在脂肪小泡里。一个小泡带着几份 mRNA，来到了细胞跟前。",
-        "Bare mRNA would be shredded within minutes, and it can't cross a cell membrane. So the vaccine packs it inside fat bubbles. Here a bubble carrying a few messages reaches a cell."),
+      text: tr("mRNA 要是光着身子打进去，很容易被拆掉，也很难进入细胞。所以疫苗把它包在脂肪小泡里。一个小泡带着几份 mRNA，来到了细胞跟前。",
+        "Bare mRNA breaks down easily and has trouble getting into cells. So the vaccine packs it inside fat bubbles. Here a bubble carrying a few messages reaches a cell."),
     },
     {
       title: tr("吞进小袋", "Swallowed into a pouch"),

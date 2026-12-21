@@ -235,7 +235,7 @@ export function mount(el: HTMLElement): void {
     if (ins > 0.95) label(ctx, edit, w / 2, textY, { align: "center", weight: 600 });
     if (read < 1) return edit;
     const verdict = b.ok
-      ? tr("是 3 的倍数：后面照样三个一组对齐，造出抗体", "A multiple of 3: the rest stays in step")
+      ? tr("是 3 的倍数：后面照样三个一组对齐", "A multiple of 3: the rest stays in step")
       : tr("不是 3 的倍数：后面全错开，读到“终止”就断了", "Not a multiple of 3: the rest slips out of step");
     fitted(ctx, verdict, w / 2, textY + 23, w - 24, b.ok ? C.ok : C.ink);
     return `${edit} · ${verdict}`;
