@@ -6,7 +6,7 @@
 // animals have, with humans fixed at four as the reference, and compare with
 // what has been measured once the elephant bet is answered.
 
-import { C, NARROW, betAnswered, label, mix, readout, row, segmented, stage } from "./lib";
+import { C, NARROW, betAnswered, guide, label, mix, readout, row, segmented, stage } from "./lib";
 import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { barInk, transition } from "./comparison-kit";
 import { tr } from "../i18n";
@@ -37,19 +37,24 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.56, 390, () => draw(), 1.22);
   const ctl = row(host);
+  ctl.classList.add("experiment-controls");
   const tween = transition(host);
   let locks = HUMAN_LOCKS;
-  segmented(ctl, tr("别的动物每个细胞的防线", "Locks per cell, other animals"), [
+  let manual = false;
+  const choice = segmented(ctl, tr("别的动物每个细胞的防线", "Locks per cell, other animals"), [
     { label: "3", value: 3 },
     { label: tr("4（和人一样）", "4 (like ours)"), value: 4 },
     { label: "5", value: 5 },
     { label: "6", value: 6 },
     { label: "7", value: 7 },
   ], locks, (v) => {
-    const before = shown.slice();
     locks = v;
     update();
+    manual = el.dataset.lectureStep === undefined;
+    if (!manual) return;
+    const before = shown.slice();
     tween((p) => {
+      if (!manual) return;
       ANIMALS.forEach((a, i) => shown[i] = before[i] + (risk(a, lockCount(a)) - before[i]) * p);
       draw();
     });
@@ -121,6 +126,14 @@ export function mount(el: HTMLElement): void {
   }
   update();
   draw();
+  guide(el, (part, tick, previous) => {
+    if (previous < 0) choice.set(part);
+    ANIMALS.forEach((a, i) => {
+      const from = risk(a, a.en === "human" ? HUMAN_LOCKS : part - 1);
+      shown[i] = from + (risk(a, lockCount(a)) - from) * tick / 100;
+    });
+    draw();
+  });
 }
 
 function padlock(c: CanvasRenderingContext2D, x: number, y: number): void {

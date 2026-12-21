@@ -1,6 +1,6 @@
 // A close-up of the competing edges, then the same experiment on paired sheets.
 import { tr } from "../i18n";
-import { C, animate, button, label, markRestart, playButton, readout, row, stage } from "./lib";
+import { C, animate, button, label, markRestart, playButton, readout, row, stage, stagePoint } from "./lib";
 import { dot } from "./illustration";
 import { patchArt } from "./tissue-art";
 import { fitControls, walkthrough } from "./tissue-steps";
@@ -16,6 +16,7 @@ export function mountPatch(host: HTMLElement, back: () => void) {
   };
   const s = stage(host, 0.57, 444, () => draw(), 1.02);
   const art = patchArt(s);
+  const panel = row(host, "paired-sheets experiment-result");
   const out = readout(host);
   const intro = walkthrough(s, host, out, [
     tr("换一层假想的上皮，中央的早期病灶有 7 个深红细胞，远处有 30 个带斜纹的突变细胞。", "In this imaginary sheet, seven dark cells form an early lesion and 30 striped mutants sit some distance away."),
@@ -23,7 +24,7 @@ export function mountPatch(host: HTMLElement, back: () => void) {
     tr("回到开头，把同样的 30 个斜纹细胞挪到红斑周围。", "Go back to the start and move those same 30 striped cells up against the patch."),
     tr("斜纹细胞分裂得更勤，这次它的后代把同一条边往回推了一格。", "Striped cells divide even more often, and this time a striped daughter pushes the very same edge back."),
   ], art.lesson, tr("比 64 对", "64 pairs"), () => {
-    panel.style.display = "";
+    showBatch(true);
     reset();
     panel.querySelector("button")!.focus({ preventScroll: true });
   });
@@ -31,8 +32,6 @@ export function mountPatch(host: HTMLElement, back: () => void) {
     intro.pause();
     back();
   });
-  const panel = row(host, "");
-  panel.style.display = "none";
   const pairs = batch();
   let mode: Layout | "custom" = "ring";
   let template = layout(mode);
@@ -48,6 +47,7 @@ export function mountPatch(host: HTMLElement, back: () => void) {
       cursor = -1;
       draw();
     });
+    b.dataset.action = group;
     b.style.cssText = "display:flex;align-items:center;gap:6px;width:100%;min-height:40px;margin-top:4px;padding:4px 8px";
     const name = document.createElement("span");
     name.style.cssText = "min-width:54px;text-align:left";
@@ -59,44 +59,47 @@ export function mountPatch(host: HTMLElement, back: () => void) {
     b.append(name, marks, count);
     return { group, b, name, marks, count };
   });
-  const controls = row(panel);
+  const controls = row(host);
+  controls.classList.add("experiment-controls");
   controls.style.columnGap = "6px";
   const play = playButton(controls, false, running => {
     if (!running) return;
     if (turn === ROUNDS) reset();
     advance();
   });
+  controls.querySelector<HTMLElement>(".btn-play")!.dataset.action = "play";
   const next = button(controls, "", () => {
     play.set(false);
     if (turn < ROUNDS) return advance();
     seed = Math.floor(Math.random() * 4294967296);
     reset();
   }, "btn-primary");
+  next.dataset.action = "advance";
   button(controls, tr("↺ 重排", "↺ Reset"), () => {
     play.set(false);
     reset();
-  });
+  }).dataset.action = "reset";
   button(controls, tr("一生", "Life"), () => {
     play.set(false);
     back();
   });
-  const presets = row(panel);
-  presets.style.columnGap = "6px";
   const layouts: Layout[] = ["far", "ring", "gap"];
   const captions = [tr("移远", "Far"), tr("围一圈", "Ring"), tr("留个口", "Gap")];
   const arrangements = layouts.map((key, i) =>
-    button(presets, captions[i], () => {
+    button(controls, captions[i], () => {
       play.set(false);
       mode = key;
       template = layout(key);
       reset();
     }));
-  const speed = button(presets, "", () => {
+  arrangements.forEach(b => b.dataset.action = "layout");
+  const speed = button(controls, "", () => {
     play.set(false);
     fast = !fast;
     reset();
   });
-  const note = row(panel, "slider-label");
+  speed.dataset.action = "slow";
+  const note = row(host, "slider-label");
   note.style.marginTop = "8px";
   const evidence = row(host, "slider-label");
   evidence.style.marginTop = "8px";
@@ -104,6 +107,10 @@ export function mountPatch(host: HTMLElement, back: () => void) {
     "给人眼皮的正常皮肤测序，能看到突变细胞拼成的补丁。邻近的突变细胞能靠竞争挤掉一些早期病灶，这一点是在小鼠食管里观察到的。",
     "Sequencing revealed mutant patches in human eyelid skin. The evidence that neighbouring cells can crowd out early lesions comes from the mouse oesophagus.",
   );
+
+  function showBatch(show: boolean) {
+    panel.style.display = controls.style.display = note.style.display = show ? "" : "none";
+  }
 
   function reset() {
     rewind(pairs, template, seed);
@@ -206,8 +213,8 @@ export function mountPatch(host: HTMLElement, back: () => void) {
 
   let pointer = -1;
   function place(e: PointerEvent) {
-    const box = s.canvas.getBoundingClientRect();
-    const i = art.hit(e.clientX - box.left, e.clientY - box.top);
+    const [x, y] = stagePoint(s, e);
+    const i = art.hit(x, y);
     if (!moveStripe(template, i, stroke)) return;
     mode = "custom";
     reset();
@@ -254,12 +261,37 @@ export function mountPatch(host: HTMLElement, back: () => void) {
     if (play.isPlaying() && (elapsed += dt) >= 0.34) advance();
   });
   fitControls(host);
-  return () => {
-    host.style.display = "";
-    panel.style.display = "none";
+  function example(position: number) {
+    showBatch(false);
     s.canvas.tabIndex = -1;
     s.canvas.style.touchAction = "pan-y";
-    intro.start();
-    intro.controls.querySelector("button")!.focus({ preventScroll: true });
+    intro.seek(position);
+  }
+  return {
+    start() {
+      example(0);
+      intro.controls.querySelector("button")!.focus({ preventScroll: true });
+    },
+    seek(part: number, tick: number, previous: number) {
+      play.set(false);
+      if (part === 3) return example(tick / 100);
+      if (previous < 0) {
+        intro.seek(null);
+        showBatch(true);
+        seed = 1996;
+        mode = part === 5 ? "gap" : "ring";
+        template = layout(mode);
+        fast = part !== 6;
+        rewind(pairs, template, seed);
+        turn = elapsed = 0;
+        cursor = -1;
+      }
+      view = part === 7 ? "far" : "near";
+      while (turn < tick) {
+        round(pairs, fast);
+        turn++;
+      }
+      draw();
+    },
   };
 }

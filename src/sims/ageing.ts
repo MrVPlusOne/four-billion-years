@@ -6,7 +6,8 @@
 // long time, reads each tube as an animal, and marks the ones old enough to
 // meet a harmful gene that strikes late.
 import { stepPlayer } from "./step-player";
-import { C, NARROW, button, easeInOut, label, mix, readout, reducedMotion, row, segmented, slider, stage, stepDots, stepText, markRestart } from "./lib";
+import { C, NARROW, button, easeInOut, guide, label, mix, readout, reducedMotion, row, segmented, slider, stage, stepDots, stepText, markRestart } from "./lib";
+import { seeded } from "./random";
 import { barInk } from "./comparison-kit";
 import { plate } from "./illustration";
 import { tr } from "../i18n";
@@ -26,9 +27,10 @@ const PLAY = 3;
 export function mount(el: HTMLElement, data: DOMStringMap): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const onsetScene = data.scene === "onset";
+  const onsetScene = data.mode === "onset";
   const s = stage(host, 0.5, 360, () => draw(), 1.05);
   const ctl = row(host);
+  ctl.classList.add("experiment-controls");
   const still = reducedMotion();
   const steps = [
     {
@@ -70,10 +72,10 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
 
-  const tick = () => {
+  const tick = (random = Math.random) => {
     before = ages.slice();
     for (let i = 0; i < TUBES; i++) {
-      broke[i] = Math.random() < hazard ? 1 : 0;
+      broke[i] = random() < hazard ? 1 : 0;
       ages[i] = broke[i] ? 0 : ages[i] + 1;
     }
     month++;
@@ -90,12 +92,13 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
   };
 
   let go = (_: number) => {};
+  let seek: (part: number, at: number, previous: number) => void;
   let player: ReturnType<typeof stepPlayer> | undefined;
   if (onsetScene) {
     // A rack that has run for years: each age as common as the long run makes it.
     for (let i = 0; i < TUBES; i++) ages[i] = Math.floor(Math.log(1 - Math.random()) / Math.log(1 - HAZARD));
     before = ages.slice();
-    slider(ctl, {
+    const age = slider(ctl, {
       label: tr("坏基因发作", "Strikes at"),
       min: 1, max: MAX_AGE - 1, step: 1, value: onset,
       fmt: (v) => tr(`${v} 个月`, `${v} months`),
@@ -104,9 +107,21 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
         draw();
       },
     });
+    // The second view starts on the exact rack left by the first.
+    seek = (_, at, previous) => {
+      if (previous < 0 && month !== 60) {
+        fresh();
+        const random = seeded(1977);
+        while (month < 60) tick(random);
+        broke.fill(0);
+        t = 1;
+      }
+      age.set(at);
+    };
   } else {
     const back = button(ctl, tr("上一步", "Back"), () => go(step - 1));
     const next = button(ctl, "", () => go(step === PLAY ? 0 : step + 1), "btn-primary");
+    next.dataset.action = "advance";
     const play = stepPlayer(ctl, false, (running) => {
       if (running && step < PLAY) go(PLAY);
     });
@@ -119,17 +134,20 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     ], hazard, (v) => {
       hazard = v;
       fresh();
-      if (step === PLAY && !still) play.set(true);
+      if (step === PLAY && !still && el.dataset.lectureStep === undefined) play.set(true);
       draw();
     });
     const playOnly = [ctl.querySelector<HTMLElement>(".btn-play")!, rate.element];
-    go = (n: number) => {
-      const from = step;
+    const select = (n: number) => {
       step = n;
       back.disabled = n === 0;
       next.textContent = n === PLAY ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
       markRestart(next, n === PLAY);
       for (const e of playOnly) e.style.display = n === PLAY ? "" : "none";
+    };
+    go = (n: number) => {
+      const from = step;
+      select(n);
       if (n < PLAY && hazard !== HAZARD) rate.set(HAZARD);
       finish();
       if (n === from + 1 && n < PLAY) {
@@ -142,6 +160,18 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
         finish();
       }
       play.set(n === PLAY && !still);
+      draw();
+    };
+    let random: () => number;
+    seek = (part, at, previous) => {
+      if (previous < 0) {
+        play.set(false);
+        select(Math.min(part, PLAY));
+        rate.set(part === 4 ? 1 / 3 : part === 5 ? 1 / 20 : HAZARD);
+        random = seeded(1977);
+      }
+      while (month < Math.ceil(at / 100)) tick(random);
+      t = at % 100 / 100 || 1;
       draw();
     };
   }
@@ -195,8 +225,12 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     const rackW = narrow ? w : w * 0.46;
     const rackTop = 50;
     const rackH = narrow ? h * 0.4 : h - rackTop - 10;
-    label(c, tr("100 支试管 · 颜色越深越老", "100 tubes · darker is older"), 13, 40, { size: 12, color: C.inkSoft });
-    if (!onsetScene) label(c, tr(`第 ${month} 个月`, `Month ${month}`), rackW - 13, 40, { size: 12, weight: 600, align: "right" });
+    const key = rackW < 270 ? tr("深色的更老", "Darker is older")
+      : tr("100 支试管 · 颜色越深越老", "100 tubes · darker is older");
+    label(c, key, 13, 40, { size: 12, color: C.inkSoft });
+    const count = onsetScene ? ages.filter(age => age >= onset).length : 0;
+    const status = onsetScene ? tr(`红框 ${count}`, `${count} in red`) : tr(`第 ${month} 个月`, `Month ${month}`);
+    label(c, status, rackW - 13, 40, { size: 12, weight: 600, align: "right" });
     const dx = (rackW - 24) / COLS;
     const dy = (rackH - 4) / (TUBES / COLS);
     const r = Math.min(dx * 0.29, 7);
@@ -237,7 +271,9 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     if (settled) {
       // Let the scale follow the tallest bar once the first batch is no longer the point.
       goal = Math.max(20, Math.ceil(Math.max(...now, longRun(0) * 1.3) / 10) * 10);
-      yMax += (goal - yMax) * (onsetScene || still ? 1 : 0.15);
+      // Seeking must not depend on how many frames the browser drew.
+      if (el.dataset.lectureStep !== undefined) yMax = Math.max(goal, Math.ceil(Math.max(...shown) / 10) * 10);
+      else yMax += (goal - yMax) * (onsetScene || still ? 1 : 0.15);
     }
     label(c, tr("各个月龄有几支", "Tubes at each age in months"), cx - 27, top - 14, { size: 12, color: C.inkSoft });
     for (const f of [0, 0.5, 1]) {
@@ -281,13 +317,11 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
         { size: 12, weight: 600, align: right ? "right" : "left" });
     }
 
-    const text = onsetScene ? onsetText() : `${stepText(step + 1, steps.length)} · ${steps[step].text}`;
+    const text = onsetScene ? onsetText(count) : `${stepText(step + 1, steps.length)} · ${steps[step].text}`;
     if (text !== last) out.textContent = last = text;
   }
 
-  function onsetText(): string {
-    let n = 0;
-    for (const a of ages) if (a >= onset) n++;
+  function onsetText(n: number): string {
     const share = pct((1 - HAZARD) ** onset);
     return tr(
       `这一架里活到 ${onset} 个月的有 ${n} 支（红框）。放得再久，平均也只有 ${share} 能活到那天。坏基因只伤得到它们；其余的早在它发作之前，就因为意外没了。`,
@@ -295,7 +329,12 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     );
   }
 
-  if (!player) return draw();
+  if (el.dataset.lectureStep === undefined) {
+    if (onsetScene) draw();
+    else go(0);
+  }
+  guide(el, seek);
+  if (!player) return;
   player.animate(s.canvas, (dt) => {
     if (step === PLAY) {
       // Keep easing the scale while paused, so it never stops half way.
@@ -316,7 +355,6 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     t = Math.min(1, t + dt / MONTH_S[step === 1 ? 0 : 1]);
     draw();
   }, () => step < PLAY && (t < 1 || queued > 0));
-  go(0);
 }
 
 function tube(c: CanvasRenderingContext2D, x: number, y: number, r: number, len: number, fill: string, edge: string, width: number): void {

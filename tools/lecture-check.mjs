@@ -15,6 +15,7 @@ const lessons = [
   { number: 6, key: "switches", demos: ["menu", "back", "flip", "when", "delay", "edge", "restore", "compare", "inherited"] },
   { number: 7, key: "symbiosis", demos: ["charlesline", "alone", "consumer", "together", "near", "uptake", "off", "resume", "powertry", "twenty", "original", "overlap", "thirteen", "first", "spreadtry", "spread", "generation", "twentygen", "forty", "outcome", "fresh", "count", "need"] },
   { number: 10, key: "dimensions", demos: ["stretch", "rich", "mass", "burn", "estimate", "bypass", "lower", "test", "sprouts", "knobs", "delay", "double", "types", "second", "halve", "arearesult"] },
+  { number: 12, key: "traitors", demos: ["older", "retry", "broken", "lost", "meaning", "firstpair", "trygap", "gap", "equal", "fifth", "whale", "seventh", "family", "spikes", "join", "month", "six", "hazard", "rates", "back", "drag", "early", "blind"] },
 ];
 const browser = await chromium.launch();
 try {
@@ -81,7 +82,8 @@ async function exercise(lang, lesson) {
     assert(await page.locator(".episode").isHidden(), id);
     // Some spoken transitions open on a plate before borrowing a live figure.
     if ((lesson.number === 7 && id === "pool")
-        || (lesson.number === 10 && ["river", "area", "skin", "rabbit"].includes(id))) {
+        || (lesson.number === 10 && ["river", "area", "skin", "rabbit"].includes(id))
+        || (lesson.number === 12 && ["guest", "saved", "rack"].includes(id))) {
       assert(await page.locator(".drawing .sketch").isVisible(), id);
     } else if (picture.startsWith("@")) {
       const [name, mode] = picture.slice(1).split(":")[0].split(".");
@@ -149,7 +151,7 @@ async function checkPreview(page, number) {
   await rail.locator("input").focus();
   await page.keyboard.press("Home");
   await page.keyboard.press("ArrowRight");
-  const nextTopic = { 1: /红点|red dot/, 2: /小颗粒|speck/, 3: /脂肪|fat/, 4: /点亮|flash/, 6: /肠细胞|gut cell/, 7: /姐妹|sisters/, 10: /后腿|hind leg/ };
+  const nextTopic = { 1: /红点|red dot/, 2: /小颗粒|speck/, 3: /脂肪|fat/, 4: /点亮|flash/, 6: /肠细胞|gut cell/, 7: /姐妹|sisters/, 10: /后腿|hind leg/, 12: /塔斯马尼亚|Tasmania/ };
   assert.match(await preview.locator("strong").innerText(), nextTopic[number]);
   await page.keyboard.press("Escape");
   assert(await preview.isHidden());
@@ -177,7 +179,7 @@ async function checkJump(page, script, times, lesson, lang) {
   await playing(questions[0][0]);
   await page.evaluate(() => { speaker.currentTime = speaker.duration - .11; });
   await page.waitForSelector('.classroom[data-state="waiting"]');
-  const target = { 1: "corn", 2: "layers", 3: "match", 4: "challenge", 6: "restore", 7: "spreadtry", 10: "knobs" }[lesson.number];
+  const target = { 1: "corn", 2: "layers", 3: "match", 4: "challenge", 6: "restore", 7: "spreadtry", 10: "knobs", 12: "trygap" }[lesson.number];
   const index = script.findIndex(([id]) => id === target);
   const earlier = script.slice(0, index);
   const skipped = earlier.filter(([, a]) => a.startsWith("?")).map(([, a]) => a.slice(1));
@@ -453,6 +455,23 @@ async function checkDemos(page, script, times, lesson, lang) {
         await checkInvitation(page, 1, invitation[2]);
       }
     }
+    if (lesson.number === 12) {
+      const invitation = {
+        retry: [.06, .02, ".choice-field .segmented button:last-child"],
+        trygap: [.01, .01, '[data-action="layout"]', 3, 2],
+        whale: [.01, .01, ".segmented button:last-child"],
+        hazard: [.63, .66, ".segmented button:first-child"],
+        drag: [.01, .01, ".slider input"],
+      }[id];
+      if (invitation) {
+        await at(id, invitation[lang === "en" ? 1 : 0]);
+        await checkInvitation(page, invitation[3] ?? 1, invitation[2], invitation[4]);
+      }
+      if (id === "early") {
+        await at(id, .25);
+        assert.match(await sim.locator(".readout").textContent(), /54 (支|tubes)/);
+      }
+    }
     await at(id, finalFrame);
     if (lesson.number === 3) {
       if (id === "oxygenmass") assert.match(await sim.locator(".readout").textContent(), /29.*28.*11/);
@@ -529,6 +548,22 @@ async function checkDemos(page, script, times, lesson, lang) {
       }
       if (id === "halve") assert.match(await sim.locator('[data-action="area"]').textContent(), /面积减半|Halve area/);
       if (id === "arearesult") assert.match(await canvas.first().getAttribute("aria-label"), /0\.29.*0\.70/);
+    }
+    if (lesson.number === 12) {
+      const losses = { firstpair: [19, 58], gap: [19, 54], equal: [11, 11] }[id];
+      if (losses) {
+        const tally = sim.locator(".paired-sheets button");
+        assert.equal(await canvas.count(), 3);
+        for (const [i, n] of losses.entries()) assert((await tally.nth(i).textContent()).includes(n + " / 64"));
+      }
+      if (id === "broken") assert.match(await canvas.first().getAttribute("aria-label"), /24/);
+      if (id === "lost") assert.match(await canvas.first().getAttribute("aria-label"), /30/);
+      if (id === "older") assert.match(await canvas.first().getAttribute("aria-label"), /90.*54%.*(还没有|none yet)/);
+      if (id === "meaning") assert.match(await canvas.first().getAttribute("aria-label"), /90.*100%.*24/);
+      if (id === "fifth") assert.match(await sim.locator(".readout").textContent(), /8\.4%/);
+      if (id === "seventh") assert.match(await sim.locator(".readout").textContent(), /19%/);
+      if (id === "early") assert.match(await sim.locator(".readout").textContent(), / 2 (支|tubes)/);
+      if (id === "blind") assert.match(await sim.locator(".readout").textContent(), / 9 (支|tubes)/);
     }
     const end = await fingerprint();
     await at(id, .1);

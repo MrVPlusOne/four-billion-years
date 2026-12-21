@@ -39,7 +39,7 @@ Install with `NODE_ENV=development npm ci --include=dev` (agent shells set
 
 ### Narration preview
 
-Episodes 1–4, 6, 7 and 10 offer a guided lecture and a shorter read in both languages. The lecture
+Episodes 1–4, 6, 7, 10 and 12 offer a guided lecture and a shorter read in both languages. The lecture
 uses the article’s figures, controls and guesses. The recordings are distributed
 separately. In `src/content/lecture/`, pair each script row with its recording.
 
@@ -53,6 +53,7 @@ separately. In `src/content/lecture/`, pair each script row with its recording.
 | `switches.json` | `audio/switches/<id>.mp3` and `audio/switches/en/<id>.mp3` |
 | `symbiosis.json` | `audio/symbiosis/<id>.mp3` and `audio/symbiosis/en/<id>.mp3` |
 | `dimensions.json` | `audio/dimensions/<id>.mp3` and `audio/dimensions/en/<id>.mp3` |
+| `traitors.json` | `audio/traitors/<id>.mp3` and `audio/traitors/en/<id>.mp3` |
 
 Episode 1 has separate scripts with the clip ID, article anchor and spoken
 words. The other lessons share a row across languages. Each row gives the ID,

@@ -138,7 +138,7 @@ ${bet(
     { label: "Mitochondria, the bacteria that moved in in episode 7", reply: "A good connection: that merger did bring a lot with it. But this one…" },
   ],
   `<p>A virus. The gene makes a protein called syncytin. It began as a protein on the coat of a retrovirus, which the virus used to fuse its membrane with a cell's: the little spikes on the virus's coat in step one above. The virus is long dead, but its fusing key was kept and put to work fusing the cells of the placenta. Mice with their version of the gene knocked out die in the womb.</p>
-${sim("provirus", "A protein that once helped a virus enter a cell now helps placental cells fuse. Green marks the syncytin gene and its protein (schematic).", { scene: "fusion" })}
+${sim("provirus", "A protein that once helped a virus enter a cell now helps placental cells fuse. Green marks the syncytin gene and its protein (schematic).", { mode: "fusion" })}
 <p>Stranger still, people, mice, cattle, rabbits and other mammals each picked up their own syncytin from a different virus. The same job was handed again and again to parts left behind by viruses.</p>
 <p>A viral part the host has no use for can be passed down even if it breaks. Once the placenta depends on it, an embryo with a broken version may never make it to birth, so generation after generation the working version survives.</p>
 <p>Looking back from syncytin, relations between levels are not always a fight to the death. The virus wants to be copied, the host wants to survive; over long stretches of time some invaders are tamed and their parts taken into service, like the bacteria that moved into cells in episode 7. Conflict and cooperation are often two stages of one story.</p>`,
@@ -163,7 +163,7 @@ ${bet(
 <p>In 1951 the British biologist Peter Medawar gave the first half of the answer in a lecture. He asked his audience to imagine a laboratory with a thousand test tubes. The tubes never age; it's just that every month a tenth of them get broken by accident and are replaced with new ones. How many old tubes will be left on the rack as time goes by?</p>
 ${sim("ageing", "A hundred tubes that never wear out. Each month a tenth break at random and are replaced with new ones (schematic).")}
 <p>Now swap the tubes for animals in the wild, which get eaten, starve or freeze. Suppose a tenth of them die like this every month, and suppose a harmful gene only strikes at two years old (24 months). Fewer than one in ten live that long: most carriers die of something else before the gene strikes, so it never costs them a single offspring.</p>
-${sim("ageing", "The same rack, still losing a tenth a month, after it has run for a long time. Move the slider to change when the harmful gene strikes (schematic).", { scene: "onset" })}
+${sim("ageing", "The same rack, still losing a tenth a month, after it has run for a long time. Move the slider to change when the harmful gene strikes (schematic).", { mode: "onset" })}
 <p>So the gene goes almost unpunished. <strong>The force of selection fades with age, and what happens late in life selection can barely see.</strong> Every generation brings new copying mistakes, and the ones that do their harm late are hard to weed out. So harmful genes that act late pile up generation after generation.</p>
 ${story(
   "Two sharper versions",

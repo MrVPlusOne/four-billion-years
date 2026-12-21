@@ -18,6 +18,7 @@ export function walkthrough(
   paint: (step: number, t: number) => void, action: string, finish: () => void,
 ) {
   const controls = row(host);
+  controls.classList.add("experiment-controls");
   controls.style.columnGap = "6px";
   const last = steps.length - 1;
   let step = 0, progress = 1;
@@ -32,23 +33,33 @@ export function walkthrough(
     show(step === last ? 0 : step + 1);
   }, "btn-primary");
   const go = button(controls, action, () => {
-    play.set(false);
-    active = false;
-    controls.style.display = "none";
-    out.removeAttribute("aria-live");
+    seek(null);
     finish();
   });
+  next.dataset.action = "advance";
+  go.dataset.action = "group";
 
-  function show(i: number) {
+  function show(i: number, p = i === 0 || reducedMotion() ? 1 : 0) {
     step = i;
-    progress = step === 0 || reducedMotion() ? 1 : 0;
+    progress = p;
     next.textContent = step === last ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next");
     markRestart(next, step === last);
     go.classList.toggle("btn-primary", step === last);
     out.textContent = stepText(step + 1, steps.length) + " · " + steps[step];
     s.canvas.setAttribute("aria-label", steps[step]);
-    paint(step, progress);
+    paint(step, easeInOut(progress));
     if (progress === 1 && step === last) play.set(false);
+  }
+
+  // A fractional step is the movement towards the next still. Null opens
+  // the experiment without invoking the reader's focus-changing action.
+  function seek(position: number | null) {
+    play.set(false);
+    active = position !== null;
+    controls.style.display = active ? "" : "none";
+    if (position === null) return out.removeAttribute("aria-live");
+    out.setAttribute("aria-live", "polite");
+    show(Math.ceil(position), position % 1 || 1);
   }
 
   play.animate(s.canvas, dt => {
@@ -66,12 +77,8 @@ export function walkthrough(
   return {
     controls,
     pause: () => play.set(false),
-    start() {
-      active = true;
-      controls.style.display = "";
-      out.setAttribute("aria-live", "polite");
-      show(0);
-    },
+    start: () => seek(0),
+    seek,
     redraw() {
       if (active) paint(step, easeInOut(progress));
       return active;

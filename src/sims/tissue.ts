@@ -1,5 +1,5 @@
 // Keep the simulated skin a grid: the marks inside a square count its hits.
-import { C, FONT, NARROW, animate, arrow, betAnswered, button, label, mix, playButton, readout, row, segmented, stage, stepDots } from "./lib";
+import { C, FONT, NARROW, animate, arrow, betAnswered, button, guide, label, mix, playButton, readout, row, segmented, stage, stepDots } from "./lib";
 import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { advance, makeTissue, mutantShare } from "./tissue-kit";
 import { fitControls, walkthrough } from "./tissue-steps";
@@ -45,17 +45,17 @@ function lifetime(el: HTMLElement) {
     tr("一个后代留在原地，另一个抄错了，又开一道锁，挤掉了右边的邻居。", "One daughter stays put while a copying error gives the other a second hit as it takes the next square."),
     tr("再看同一次分裂，这回检查点拦下了抄错的后代，邻居还在。", "This time the checkpoint catches the faulty daughter, so the neighbour keeps its place."),
   ], division, tr("看一生", "Lifetime"), () => {
-    ctl.style.display = "";
-    note.style.display = "";
+    showLifetime(true);
     previous = "";
     draw();
     ctl.querySelector("button")!.focus({ preventScroll: true });
   });
   const ctl = row(host);
+  ctl.classList.add("experiment-controls");
   ctl.style.columnGap = "6px";
   ctl.style.display = "none";
-  let openPatch: (() => void) | undefined;
-  const grid = () => s.w < NARROW ? GRIDS.narrow : GRIDS.wide;
+  // Every screen follows the same 225 cells, including on taking over.
+  const grid = () => s.w < NARROW || el.closest(".classroom") ? GRIDS.narrow : GRIDS.wide;
   let tissue = makeTissue(grid().cols, grid().rows);
   let seed = tissue.seed;
   let speed = SPEEDS[0];
@@ -64,22 +64,22 @@ function lifetime(el: HTMLElement) {
   const play = playButton(ctl, false, (running) => {
     if (running && tissue.years >= MAX_YEARS) reset();
   });
+  ctl.querySelector<HTMLElement>(".btn-play")!.dataset.action = "play";
   button(ctl, tr("换一生", "New life"), () => {
     seed = Math.floor(Math.random() * 4294967296);
     reset();
   });
-  segmented(ctl, "", [
+  const tempo = segmented(ctl, "", [
     { label: tr("慢放", "Slow"), value: SPEEDS[0] },
     { label: tr("快进", "Fast"), value: SPEEDS[1] },
   ], speed, (v) => (speed = v));
   button(ctl, tr("看分裂", "Division"), () => {
     play.set(false);
-    ctl.style.display = "none";
-    note.style.display = "none";
+    showLifetime(false);
     intro.start();
     intro.controls.querySelector("button")!.focus({ preventScroll: true });
   });
-  segmented(ctl, tr("检查点 p53", "Checkpoint (p53)"), [
+  const checkpoint = segmented(ctl, tr("检查点 p53", "Checkpoint (p53)"), [
     { label: tr("正常", "working"), value: 0.85 },
     { label: tr("坏了", "broken"), value: 0 },
   ], check, (v) => {
@@ -88,18 +88,22 @@ function lifetime(el: HTMLElement) {
   });
   const magnify = button(ctl, tr("放大补丁", "Zoom in"), () => {
     play.set(false);
-    host.style.display = "none";
-    if (!openPatch) {
-      const zoom = document.createElement("div");
-      el.prepend(zoom);
-      openPatch = mountPatch(zoom, () => {
-        zoom.style.display = "none";
-        host.style.display = "";
-        magnify.focus({ preventScroll: true });
-      });
-    }
-    openPatch();
+    patch().start();
   }, "btn-primary");
+  magnify.dataset.action = "zoom";
+  const zoom = document.createElement("div");
+  let closeup: ReturnType<typeof mountPatch> | undefined;
+  function patch() {
+    host.style.display = "none";
+    if (!zoom.isConnected) el.prepend(zoom);
+    closeup ??= mountPatch(zoom, () => {
+      zoom.remove();
+      host.style.display = "";
+      draw();
+      magnify.focus({ preventScroll: true });
+    });
+    return closeup;
+  }
   const note = row(host, "slider-label");
   note.style.cssText = "margin-top:8px;display:none";
   note.textContent = tr(
@@ -109,6 +113,12 @@ function lifetime(el: HTMLElement) {
   fitControls(host);
   const labels = [tr("正常", "normal"), tr("1 道", "1 hit"), "2", "3", tr("癌 · 4", "cancer · 4"), tr("拦下", "caught")];
   let previous = "";
+
+  function showLifetime(active: boolean) {
+    ctl.style.display = note.style.display = active ? "" : "none";
+    // Only the lifetime view uses the readout for the age at first cancer.
+    out.classList.toggle("experiment-result", active);
+  }
 
   function reset() {
     tissue = makeTissue(grid().cols, grid().rows, seed);
@@ -128,7 +138,7 @@ function lifetime(el: HTMLElement) {
     c.font = `12px ${FONT}`;
     const widths = labels.map((l) => 18 + c.measureText(l).width + 14);
     const all = widths.reduce((a, b) => a + b, 0);
-    const rows = all - 14 <= w - 24 ? [[0, 1, 2, 3, 4, 5]] : [[0, 1, 2, 3, 4], [5]];
+    const rows = all - 14 <= w - 24 ? [[0, 1, 2, 3, 4, 5]] : [[0, 1, 2], [3, 4, 5]];
     const at: [number, number, number][] = [];
     rows.forEach((row, r) => {
       let x = (w - row.reduce((a, i) => a + widths[i], 0) + 14) / 2;
@@ -255,26 +265,52 @@ function lifetime(el: HTMLElement) {
     }
   }
 
+  function advanceGrid(steps: number) {
+    const fade = Math.sqrt(steps) / 24;
+    for (let i = 0; i < tissue.flash.length; i++) {
+      const f = tissue.flash[i];
+      if (f) tissue.flash[i] = Math.sign(f) * Math.max(0, Math.abs(f) - fade);
+    }
+    const mu = tissue.cols === GRIDS.narrow.cols ? GRIDS.narrow.mu : GRIDS.wide.mu;
+    // Fast-forward the same history, including rounding of the event count.
+    for (let i = 0; i < steps && tissue.years < MAX_YEARS; i++) advance(tissue, SPEEDS[0] / 24, mu, check);
+  }
+
   animate(s.canvas, (dt) => {
     if (!play.isPlaying()) return;
     elapsed += dt;
     if (elapsed < 1 / 24) return;
     while (elapsed >= 1 / 24 && tissue.years < MAX_YEARS) {
       elapsed -= 1 / 24;
-      // Marks fade a little faster when fast, so the grid doesn't fill with them.
-      const fade = Math.sqrt(speed / SPEEDS[0]) / 24;
-      for (let i = 0; i < tissue.flash.length; i++) {
-        const f = tissue.flash[i];
-        if (f) tissue.flash[i] = Math.sign(f) * Math.max(0, Math.abs(f) - fade);
-      }
-      const mu = tissue.cols === GRIDS.narrow.cols ? GRIDS.narrow.mu : GRIDS.wide.mu;
-      // Fast-forward the same history, including rounding of the event count.
-      for (let i = 0; i < speed / SPEEDS[0] && tissue.years < MAX_YEARS; i++) advance(tissue, SPEEDS[0] / 24, mu, check);
+      advanceGrid(speed / SPEEDS[0]);
     }
     if (tissue.years === MAX_YEARS) play.set(false);
     draw();
   });
   intro.start();
+  guide(el, (part, tick, previousTick) => {
+    if (previousTick < 0) {
+      play.set(false);
+      showLifetime(part !== 0);
+      if (part) intro.seek(null);
+      if (part < 3) {
+        zoom.remove();
+        host.style.display = "";
+      }
+      if (part === 1 || part === 2) {
+        seed = 2006;
+        previous = "";
+        checkpoint.set(part === 1 ? .85 : 0);
+      }
+    }
+    if (!part) return intro.seek(tick / 100);
+    if (part >= 3) return patch().seek(part, tick, previousTick);
+    const pace = tick > 240 || part === 2 && tick <= 160 ? SPEEDS[1] : SPEEDS[0];
+    if (previousTick < 0 || speed !== pace) tempo.set(pace);
+    // One tick is one eighth of a model year even while the voice slows down.
+    for (let i = Math.max(0, previousTick); i < tick; i++) advanceGrid(1);
+    draw();
+  });
 }
 
 // Keep the marks on a quiet centre. The seven impressions differ only in

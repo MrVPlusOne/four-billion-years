@@ -3,7 +3,7 @@
 // later its coat protein fuses placental cells. The coat protein stays plain
 // ink in the first scenes; green marks it only once the bet is answered.
 import { stepPlayer } from "./step-player";
-import { C, FONT, NARROW, arrow, button, circle, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, stepText, markRestart } from "./lib";
+import { C, FONT, NARROW, arrow, button, circle, easeInOut, guide, label, mix, readout, reducedMotion, row, stage, stepDots, stepText, markRestart } from "./lib";
 import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { helix, membrane, vesicle, volume } from "./cell-illustration";
 import { tr } from "../i18n";
@@ -20,7 +20,7 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
   el.prepend(host);
   const s = stage(host, 0.5, 355, () => draw(), 1);
   const envelope = volume(s.ctx, C.card, mix(C.membrane, C.water, 0.56));
-  const fusion = data.scene === "fusion";
+  const fusion = data.mode === "fusion";
   const scenes = [entry, reverseCopy, insert, inherit];
   const captions = fusion ? [
     tr("几千万年里，染色体上的病毒残骸大多抄坏了（打叉）。有一段一直完好：它写的正是当年那种外壳蛋白。", "Over tens of millions of years, most viral fossils on the chromosomes were miscopied into ruins (crossed out). One stretch stayed intact: it codes for the old coat protein."),
@@ -33,6 +33,7 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     tr("如果这枚卵子发育成孩子，孩子的每个细胞都会带着这段 DNA。再往下传，后代有的会继承这段红色的片段，有的不会。", "A child born from this egg carries the fragment in every cell. Some descendants may inherit the red fragment, others may not."),
   ];
   const ctl = row(host);
+  ctl.classList.add("experiment-controls");
   let step = 0;
   let time = reducedMotion() ? PLAY_S : 0;
   const play = stepPlayer(ctl, true, (running) => {
@@ -41,18 +42,24 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
   const count = captions.length;
   const back = button(ctl, tr("← 上一步", "← Back"), () => go(step - 1));
   const next = button(ctl, "", () => go((step + 1) % count), "btn-primary");
+  next.dataset.action = "advance";
   const out = readout(host);
-  function go(n: number) {
+  function go(n: number, progress?: number) {
     step = n;
     back.disabled = step === 0;
     next.textContent = step === count - 1 ? tr("↺ 重来", "↺ Restart") : tr("下一步 →", "Next →");
     markRestart(next, step === count - 1);
-    time = reducedMotion() ? PLAY_S : 0;
-    play.set(time === 0);
+    time = PLAY_S * (progress ?? Number(reducedMotion()));
+    play.set(progress === undefined && time === 0);
     out.textContent = `${stepText(step + 1, count)} · ${captions[step]}`;
     draw();
   }
   go(0);
+  guide(el, (part, tick, previous) => {
+    if (previous < 0) return go(part, tick / 100);
+    time = PLAY_S * tick / 100;
+    draw();
+  });
   function draw() {
     const { ctx, w, h } = s;
     ctx.fillStyle = C.paper;
@@ -259,7 +266,7 @@ function inherit(ctx: CanvasRenderingContext2D, w: number, h: number, p: number,
     const y = top + g * gapY;
     ctx.globalAlpha = alpha;
     const L = narrow ? 10 : w * 0.06;
-    const R = narrow ? w * 0.58 : w * 0.72;
+    const R = narrow ? w * 0.54 : w * 0.72;
     const xAt = (k: number, count: number) => L + ((k + 0.5) / count) * (R - L);
     for (let k = 0; k < n; k++) {
       const x = xAt(k, n);
@@ -289,7 +296,7 @@ function inherit(ctx: CanvasRenderingContext2D, w: number, h: number, p: number,
     }
     ctx.fillStyle = C.inkSoft;
     ctx.textAlign = "right";
-    label(ctx, tr(labels[g][0], labels[g][1]), w - 13, y, { align: "right" });
+    label(ctx, tr(labels[g][0], labels[g][1]), w - 9, y, { align: "right", size: narrow && g === 3 ? 11 : 12 });
     ctx.globalAlpha = 1;
   }
 }
@@ -305,7 +312,7 @@ function fossils(c: CanvasRenderingContext2D, w: number, h: number, p: number, n
     const sx = 16 + seg * (k + 0.5);
     const keep = k === Math.floor(spots / 2);
     const dead = !keep && p > (k * 0.37 % 1) * 0.43;
-    c.fillStyle = dead ? C.dead : keep && p >= 0.4 ? ENV : VIRUS;
+    c.fillStyle = dead ? C.dead : keep && p > 0.4 ? ENV : VIRUS;
     c.fillRect(sx - seg * 0.22, y - 9, seg * 0.44, 18);
     if (dead) {
       c.lineWidth = 1.5;

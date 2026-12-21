@@ -1,0 +1,27 @@
+/* During the lecture, keep the real control for the current action, and
+   leave the article's longer instructions to the reader. */
+.classroom[data-episode="12"]:not(.exploring) .sim .controls > .btn:not([data-action]),
+.classroom[data-episode="12"]:not(.exploring) .sim .controls > .btn-restart,
+.classroom[data-episode="12"]:not(.exploring) .sim > div > .slider-label { display: none; }
+.classroom[data-episode="12"]:not(.exploring) .sim .controls button {
+  min-height: 28px !important;
+  padding: 3px 6px !important;
+  line-height: 1.25;
+}
+.classroom[data-episode="12"]:not(.exploring) .sim .controls { gap: 3px 7px; }
+.classroom[data-episode="12"]:not(.exploring) .paired-sheets > button {
+  min-height: 30px !important;
+  padding-block: 0 !important;
+}
+.classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="speed"] .controls > .segmented .on,
+.classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="check"] .choice-field .on,
+.classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="play"] .btn-play,
+.classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="layout"] .controls > .on,
+.classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="slow"] [data-action="slow"],
+.classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="near"] [data-action="near"],
+.classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="far"] [data-action="far"],
+.classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="scale"] .slider {
+  box-shadow: 0 0 0 2px var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
