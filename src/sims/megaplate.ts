@@ -1,226 +1,440 @@
-// Antibiotic resistance evolving across a plate, after the MEGA-plate
-// experiment (Baym et al. 2016): bacteria spread inward from the drug-free
-// edges into bands with 3, 30, 300 and 3,000 times the lethal dose. Each band
-// stops them until a mutant that can take it turns up at the front.
-
-import { C, animate, button, label, mix, playButton, readout, row, segmented, stage, wash } from "./lib";
-import { bloom, grain, plate } from "./illustration";
+// A reader turns the pages of a diagram. The two views share the same ink,
+// and the reader's choice changes only what is marked on that page.
 import { tr } from "../i18n";
+import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "./illustration";
+import {
+  C, animate, button, css, easeInOut, label, markRestart, mix, playButton,
+  readout, reducedMotion, row, segmented, slider, stage, stepText, wash,
+} from "./lib";
+import { frames, LAST, PICK } from "./megaplate-contours";
 
-/** Drug levels of the bands, from the edge to the middle and back, in multiples of the lethal dose (0 = none). */
-const LEVELS = [0, 3, 30, 300, 3000];
-const BAND_ORDER = [0, 1, 2, 3, 4, 3, 2, 1, 0];
-/**
- * Chance that a daughter carries one more resistance mutation. High enough
- * that each wait at a band is a visible pause rather than a long lottery, so
- * the day the middle is reached varies little from run to run.
- */
-const MUTATION = 0.01;
-/** Animated days per second of playback. */
-const DAYS_PER_S = 0.6;
-const COLORS = [mix(C.energy, C.paper, 0.38), C.energy, mix(C.energy, C.selfish, 0.66), C.selfish, mix(C.selfish, C.ink, 0.52)];
-const BANDS = LEVELS.map((_, i) => mix(C.water, C.machine, i * 0.145));
+type Fan = 0 | 1;
+
+const detail = { x: 46, y: 48, w: 300, h: 182 };
+const pins = [115, 185];
+const accent = css("--accent");
+const grey = mix(C.machine, C.ink, 0.56);
+const pale = mix(C.paper, C.machine, 0.25);
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.58, 370, () => draw(), 1.03);
-  // Print each simulated square in a single pass, even on a crowded plate.
-  const colonies = plate(8 * 10, COLORS.length * 10, c => {
-    COLORS.forEach((colour, level) => {
-      c.fillStyle = colour;
-      c.fillRect(0, 10 * level, 80, 10);
-      for (let j = 0; j < 6; j++) {
-        c.fillStyle = j % 2 ? wash(C.paper, 0.32) : wash(C.ink, 0.16);
-        c.beginPath();
-        c.ellipse(j * 10 + 4 + j % 3, level * 10 + 4 + j % 2, 2.8, 1.4, j * 2.4, 0, Math.PI * 2);
-        c.fill();
-      }
-    });
-  });
-  // Transparent overprint across the whole plate. Keep the same surface
-  // through both layouts, including where a colony covers a band.
-  const pigment = plate(500, 240, c => {
-    const field = new Path2D();
-    field.rect(0, 0, 500, 240);
-    bloom(c, 70, 34, 140, 88, C.water, 0.11, 93);
-    bloom(c, 446, 214, 102, 77, C.machine, 0.08, 71);
-    grain(c, field, 0.21);
-  });
-  const ctl = row(host);
-  // Play again after the run has settled starts a fresh plate.
-  const play = playButton(ctl, false, (running) => {
-    if (running && settled) reset();
-  });
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
-  let steep = false;
-  segmented(ctl, tr("药怎么摆", "How the drug is laid out"), [
-    { label: tr("一级一级加浓", "step by step"), value: false },
-    { label: tr("中间一下子最浓", "full strength at once"), value: true },
-  ], false, (v) => {
-    steep = v;
-    reset();
-  });
   const out = readout(host);
+  out.setAttribute("aria-live", "polite");
+  const s = stage(host, 0.99, 606, () => draw(), 1.24);
+  const still = reducedMotion();
+  const labels = [tr("甲", "A"), tr("乙", "B")];
+  const art = artwork(labels);
+  let selected: Fan | null = null;
+  let alone = false;
+  let position = 0, goal = 0, elapsed = 0, rest = 0;
+  let stepping = false;
 
-  let cols = 0;
-  let rows = 0;
-  /** Resistance level of the colony in each cell, or -1 for empty. */
-  let grid = new Int8Array(0);
-  let steps = 0;
-  let acc = 0;
-  /**
-   * Model steps per day, per grid size: set so a typical run reaches the
-   * middle on about day 10, as on the real plate (most runs land on day 8 to 12).
-   */
-  let stepsPerDay = 1;
-  /** Step on which a colony first entered the middle band, or 0. */
-  let centreStep = 0;
-  /** True once the run has made its point: a day after the middle is reached, or when nothing can grow any further. */
-  let settled = false;
+  const ctl = row(host);
+  ctl.style.columnGap = "8px";
+  const play = playButton(ctl, false, running => {
+    if (!running) return;
+    if (position === LAST) restart();
+    else if (position === goal) advance();
+    else stepping = false;
+  });
+  const playKey = ctl.querySelector<HTMLButtonElement>(".btn-play")!;
+  const next = button(ctl, "", () => {
+    play.set(false);
+    if (position === LAST) return restart();
+    if (position < goal) return stop(goal);
+    stepping = true;
+    advance();
+  }, "btn-primary");
+  const time = slider(ctl, {
+    label: "", min: 0, max: LAST, value: 0, step: 1, fmt: () => "",
+    onInput: value => {
+      play.set(false);
+      stop(selected === null ? Math.min(PICK, value) : value);
+    },
+  }).input;
+  time.setAttribute("aria-label", tr("前后翻看", "Scrub through the drawings"));
+  time.style.cssText = "min-width:40px;width:100%;height:40px;margin:0";
+  time.parentElement!.style.cssText = "flex:1;min-width:40px;gap:0";
+  time.parentElement!.lastElementChild!.setAttribute("hidden", "");
 
-  const band = (c: number) => {
-    const b = BAND_ORDER[Math.min(BAND_ORDER.length - 1, Math.floor((c / cols) * BAND_ORDER.length))];
-    return steep && b > 0 ? 4 : b;
-  };
-
-  const reset = () => {
-    const narrow = s.w < 520;
-    cols = narrow ? 72 : 108;
-    rows = narrow ? 40 : 34;
-    stepsPerDay = narrow ? 17.5 : 22.5;
-    grid = new Int8Array(cols * rows).fill(-1);
-    for (let r = 0; r < rows; r++) {
-      grid[r * cols] = 0;
-      grid[r * cols + cols - 1] = 0;
-    }
-    steps = 0;
-    acc = 0;
-    centreStep = 0;
-    settled = false;
+  const choices = row(host);
+  const pick = segmented<Fan | null>(choices, "", [
+    { value: 0, label: tr("追甲", "Follow A") }, { value: 1, label: tr("追乙", "Follow B") },
+  ], null, choice => {
+    selected = choice;
+    update();
     draw();
-  };
+  });
+  const solo = button(choices, "", () => {
+    alone = !alone;
+    update();
+    draw();
+  });
+  const findings = evidence(host);
+  host.querySelectorAll<HTMLElement>("button").forEach(b => b.style.minHeight = "40px");
+  s.canvas.addEventListener("click", e => {
+    if (position < PICK) return;
+    const { x, y, scale } = layout().zoom;
+    const rect = s.canvas.getBoundingClientRect();
+    const u = (e.clientX - rect.left - x) / scale + detail.x;
+    const v = (e.clientY - rect.top - y) / scale + detail.y;
+    const hit = art.hit(page(position), u, v);
+    if (hit !== null) pick.set(hit);
+  });
 
-  /** Whether some empty square has a neighbour whose daughter, with at most one new mutation, could live there. */
-  const canGrow = () => {
-    for (let i = 0; i < grid.length; i++) {
-      if (grid[i] >= 0) continue;
-      const c = i % cols;
-      const need = band(c) - 1;
-      if ((c > 0 && grid[i - 1] >= need) || (c < cols - 1 && grid[i + 1] >= need)
-        || (i >= cols && grid[i - cols] >= need) || (i + cols < grid.length && grid[i + cols] >= need)) return true;
-    }
-    return false;
-  };
-
-  const step = () => {
-    steps++;
-    const next = grid.slice();
-    for (let i = 0; i < grid.length; i++) {
-      const lvl = grid[i];
-      if (lvl < 0 || Math.random() > 0.5) continue;
-      const c = i % cols;
-      const r = (i - c) / cols;
-      const [dc, dr] = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(Math.random() * 4)];
-      const nc = c + dc;
-      const nr = r + dr;
-      if (nc < 0 || nc >= cols || nr < 0 || nr >= rows) continue;
-      const j = nr * cols + nc;
-      if (next[j] >= 0) continue;
-      const child = Math.min(4, lvl + (Math.random() < MUTATION ? 1 : 0));
-      if (child < band(nc)) continue;
-      next[j] = child;
-      if (band(nc) === 4 && !centreStep) centreStep = steps;
-    }
-    grid = next;
-    settled = (centreStep > 0 && steps >= centreStep + stepsPerDay) || !canGrow();
-  };
-
-  let previous = "";
-  function draw() {
-    const { ctx: c, w, h } = s;
-    const left = 13;
-    const top = 69;
-    const width = w - left * 2;
-    const height = h - top - 48;
-    const cw = width / cols;
-    const ch = height / rows;
-    const bandWidth = width / BAND_ORDER.length;
-    const days = (steps / stepsPerDay).toFixed(1);
-    c.fillStyle = C.paper;
-    c.fillRect(0, 0, w, h);
-    label(c, tr("药物浓度（倍）", "Drug level (×)"), left, 21, { weight: 600, size: 14 });
-    label(c, tr(`第 ${days} 天`, `Day ${days}`), w - left, 21, { weight: 600, size: 14, align: "right" });
-    c.strokeStyle = C.machine;
-    c.lineWidth = 1.5;
-    c.beginPath();
-    c.roundRect(left - 4, top - 4, width + 8, height + 8, 6);
-    c.stroke();
-    // Keep the band scale visible above the colonies on both halves.
-    for (let k = 0; k < BAND_ORDER.length; k++) {
-      const x = left + k * bandWidth;
-      const lvl = steep && BAND_ORDER[k] > 0 ? 4 : BAND_ORDER[k];
-      c.fillStyle = BANDS[lvl];
-      c.fillRect(x, top, bandWidth + 0.4, height);
-      if (steep && k > 0 && k < 8 && k !== 4) continue;
-      const y = w < 520 && !steep && k % 2 ? 56 : 44;
-      label(c, String(LEVELS[lvl]), x + bandWidth / 2, y, { size: 12, align: "center", weight: k === 4 ? 600 : 400 });
-      c.fillStyle = C.machine;
-      c.fillRect(x + bandWidth / 2 - 0.5, y + 8, 1, top - y - 8);
-    }
-    let best = 0;
-    let reached = 0;
-    for (let i = 0; i < grid.length; i++) {
-      const lvl = grid[i];
-      if (lvl < 0) continue;
-      const col = i % cols;
-      best = Math.max(best, lvl);
-      reached = Math.max(reached, band(col));
-      const x = left + col * cw;
-      const y = top + Math.floor(i / cols) * ch;
-      const variant = Math.imul(i, 2654435761) >>> 29;
-      c.drawImage(colonies, variant * 20, lvl * 20, 20, 20, x, y, cw + 0.4, ch + 0.4);
-    }
-    c.drawImage(pigment, left, top, width, height);
-    c.lineWidth = 1;
-    c.strokeStyle = C.machine;
-    c.strokeRect(left, top, width, height);
-    const y = h - 23;
-    label(c, tr("耐药突变数", "Resistance mutations"), left, y, { weight: 600 });
-    const gap = w < 520 ? 27 : 39;
-    for (let i = 0; i <= 4; i++) {
-      const x = w - left - gap * (5 - i);
-      c.fillStyle = COLORS[i];
-      c.fillRect(x, y - 5, 10, 10);
-      label(c, String(i), x + 13, y, { size: 11, halo: false });
-    }
-    const dose = (lvl: number) => (lvl === 0 ? tr("无药", "drug-free") : `${LEVELS[lvl].toLocaleString("en")}×`);
-    const centreDays = (centreStep / stepsPerDay).toFixed(1);
-    const text = !settled
-      ? tr(
-        `第 ${days} 天 · 最耐药的一支有 ${best} 个耐药突变（${best ? "能耐受 " + dose(best) : "只在无药区存活"}）。菌落到达${dose(reached)}区。`,
-        `Day ${days} · Most resistant line: ${best} ${best === 1 ? "mutation" : "mutations"} (${best ? "tolerates " + dose(best) : "drug-free only"}). Furthest band reached: ${dose(reached)}.`,
-      )
-      : centreStep
-        ? tr(
-          `细菌在第 ${centreDays} 天长进了正中间 3000 倍的药里，那 4 个耐药突变是一道一道攒下来的。按播放可以再跑一次。`,
-          `The bacteria reached the 3,000× band in the middle on day ${centreDays}, picking up their four resistance mutations one band at a time. Press Play to run it again.`,
-        )
-        : tr(
-          "细菌长满了两边没有药的地方，就停在 3000 倍的药前面。没有台阶可踩，一步跳不过 3000 倍。真实的实验也这样摆过，等了十天左右，细菌也没长进去。",
-          "The bacteria have filled the drug-free edges and stopped at the 3,000× band. With no step to climb, they can't jump 3,000× in one go. The real experiment tried this layout too: after about ten days, nothing had grown in.",
-        );
-    if (text !== previous) out.textContent = previous = text;
+  function restart() {
+    alone = stepping = false;
+    selected = null;
+    findings.showFirst();
+    pick.buttons.forEach(b => b.classList.remove("on"));
+    stop(0);
   }
 
-  animate(s.canvas, (dt) => {
-    if (!play.isPlaying()) return;
-    acc += dt * stepsPerDay * DAYS_PER_S;
-    if (acc < 1) return;
-    acc--;
-    step();
-    if (settled) play.set(false);
+  function advance() {
+    goal++;
+    elapsed = rest = 0;
+    if (still) stop(goal);
+    else update();
+  }
+
+  function stop(at: number) {
+    position = goal = at;
+    rest = 0;
+    stepping = false;
+    if (at === LAST || (at === PICK && selected === null)) play.set(false);
+    update();
     draw();
+  }
+
+  function update() {
+    const end = position === LAST;
+    const waiting = position === PICK && selected === null;
+    playKey.disabled = waiting;
+    next.disabled = waiting;
+    next.textContent = end ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next");
+    markRestart(next, end);
+    time.value = String(goal);
+    time.setAttribute("aria-valuetext", stepText(goal + 1, LAST + 1));
+    choices.style.display = position < PICK ? "none" : "";
+    pick.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === selected)));
+    solo.disabled = selected === null;
+    solo.classList.toggle("on", alone);
+    solo.setAttribute("aria-pressed", String(alone));
+    solo.textContent = alone ? tr("看两片", "Show both") : tr("只看这一片", "Just this fan");
+    findings.panel.hidden = !end;
+    const say = [
+      tr("照片里，浅色的菌落从两头往里铺，图里用灰色标出空地。", "In the photos, pale patches spread in from both ends. Grey marks open space here."),
+      selected === null
+        ? tr("两片扇面还没碰上，挑一片，猜猜它能一直挨着空地吗？", "Pick a fan before they touch. Will yours stay on the open edge?")
+        : tr("看你选的这片，粗线描出它和空地交界的地方。", "The thick line marks where your fan meets open space."),
+      tr("两片刚碰上，各自还有一大段边挨着空地。", "The fans touch. Each still has a long edge on open space."),
+      tr("乙绕了过来，甲挨着空地的边只剩上面一小段。", "B curls around A, leaving only a short stretch of A exposed at the top."),
+      selected === 1
+        ? tr("顺着乙的粗线往上看，线头就是甲挨着空地的最后一点。", "Follow B’s thick line up to its tip, the last point where A touches open space.")
+        : tr("再看甲的上角，挨着空地的只剩这一个点了。", "Only the top corner of A still touches open space."),
+      tr("连这一点也被挡住了，甲还在原处，乙已经绕到了它前面。", "That last point is cut off. A is still there, with B now in front of it."),
+      tr("乙在前，甲在后，光看位置能知道谁更耐药吗？", "B is out in front, but does that tell us which is more resistant?"),
+    ][goal];
+    out.textContent = `${goal + 1} / ${LAST + 1} · ${say}`;
+    s.canvas.setAttribute("aria-label", selected === null || goal < PICK ? say : tr(
+      `放大图里标出了${labels[selected]}。${say}`,
+      `The close-up highlights ${labels[selected]}. ${say}`,
+    ));
+  }
+
+  function layout() {
+    const width = Math.min(s.w - 26, (s.h - 73) / (0.5 + detail.h / detail.w));
+    const x = (s.w - width) / 2;
+    return {
+      whole: { x, y: 34, scale: width / 600 },
+      zoom: { x, y: 34 + width / 2 + 28, scale: width / detail.w },
+    };
+  }
+
+  function draw() {
+    const { ctx: c, w, h } = s;
+    const { whole, zoom } = layout();
+    const width = whole.scale * 600;
+    const frame = page(position);
+    c.fillStyle = C.paper;
+    c.fillRect(0, 0, w, h);
+    c.lineJoin = c.lineCap = "round";
+    label(c, tr("据论文示意", "Schematic"), whole.x, 16, { weight: 600, size: 14 });
+    if (frame.index) {
+      const key = label(c, tr("上一刻的边", "Earlier edge"), whole.x + width, 16, { align: "right" });
+      c.fillStyle = C.ink;
+      c.fillRect(whole.x + width - key - 26, 15.4, 20, 1.2);
+    }
+    const track = position >= PICK ? selected : null;
+    const focus = alone ? track : null;
+    const texture = art.paint(frame, focus);
+    function view(x: number, y: number, scale: number, close: boolean) {
+      c.save();
+      const box = new Path2D();
+      box.roundRect(x, y, width, scale * (close ? detail.h : 300), 5);
+      line(c, box, C.ink, 2);
+      c.clip(box);
+      const d = close ? detail : { x: 0, y: 0, w: 600, h: 300 };
+      c.drawImage(texture, d.x, d.y, d.w, d.h, x, y, width, d.h * scale);
+      c.translate(x, y);
+      c.scale(scale, scale);
+      if (close) c.translate(-detail.x, -detail.y);
+      art.ink(c, frame, scale, track, focus, close);
+      if (!close) {
+        c.strokeStyle = wash(C.ink, 0.82);
+        c.lineWidth = 2 / scale;
+        c.strokeRect(detail.x, detail.y, detail.w, detail.h);
+        c.strokeStyle = C.paper;
+        c.lineWidth = 1 / scale;
+        c.setLineDash([5 / scale, 3 / scale]);
+        c.strokeRect(detail.x, detail.y, detail.w, detail.h);
+      }
+      c.restore();
+    }
+    view(whole.x, whole.y, whole.scale, false);
+    view(zoom.x, zoom.y, zoom.scale, true);
+    label(c, tr("框里放大看", "Close-up"), zoom.x, zoom.y - 14, { weight: 600 });
+    const note = !frame.index ? tr("灰色是空地", "Grey · open space")
+      : track === null ? tr("亮边是新添的", "Pale rim · new area")
+      : frame.contact < 80 && track === 0 ? tr("甲 · 已经碰不到空地", "A · no open edge")
+      : frame.contact === 80 && track === 0 ? tr("甲 · 最后一点", "A · last point")
+      : tr(`${labels[track]} · 挨着空地的边`, `${labels[track]} · open edge`);
+    label(c, note, zoom.x + width, zoom.y - 14, { weight: 600, align: "right", color: track === null ? C.inkSoft : accent });
+  }
+
+  animate(s.canvas, dt => {
+    if (!stepping && !play.isPlaying()) return;
+    if (position < goal) {
+      elapsed += dt;
+      if (elapsed >= 0.78) return stop(goal);
+      position = goal - 1 + easeInOut(elapsed / 0.78);
+      draw();
+    } else if ((rest += dt) >= 2.6) advance();
   });
-  reset();
+  stop(0);
+}
+
+/** The paper's separate observations, never assigned to the marked regions. */
+function evidence(host: HTMLElement) {
+  const panel = document.createElement("div");
+  host.appendChild(panel);
+  const result = row(panel, "readout");
+  result.textContent = tr(
+    "光看位置猜不出。研究者测过，有些留在后面的细菌，比先前经过同一处的还耐药。图里的甲、乙不对应这些样本。",
+    "No. The team measured higher resistance in some bacteria left behind than in those that had passed the same spot earlier. A and B are illustrative, with no measurements attached.",
+  );
+  const controls = row(panel);
+  const observation = row(panel, "readout");
+  observation.setAttribute("aria-live", "polite");
+  const compare = segmented(controls, tr("浓度的变化", "Drug level"), [
+    { value: true, label: tr("有台阶", "Steps") }, { value: false, label: tr("没台阶", "No steps") },
+  ], true, stairs => {
+    compare.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(stairs === (i === 0))));
+    observation.textContent = stairs
+      ? tr("论文里还有一组对照。有中间的台阶时，浅色一直延伸到了正中间。", "In a separate comparison, the pale area reached the middle when there were intermediate steps.")
+      : tr("同一组对照里，没有中间的台阶时，浅色停在了边上。", "In that comparison, the pale area stopped at the edge when there were no intermediate steps.");
+  });
+  compare.set(true);
+  return { panel, showFirst: () => compare.set(true) };
+}
+
+// In the drawing the join is the final outline of A. Compare the outside
+// contour to that same curve to find exactly which part still faces grey.
+const join = frames[PICK + 1].left;
+
+function curve(x: Float32Array, first = 0, last = 300) {
+  const path = new Path2D();
+  for (let y = first; y < last; y += 2) path.lineTo(x[y], y);
+  path.lineTo(x[last], last);
+  return path;
+}
+
+function outline(left: Float32Array, right: Float32Array) {
+  const west = curve(left), east = curve(right);
+  const edge = new Path2D(west);
+  edge.addPath(east);
+  west.lineTo(0, 300);
+  west.lineTo(0, 0);
+  west.closePath();
+  east.lineTo(600, 300);
+  east.lineTo(600, 0);
+  east.closePath();
+  west.addPath(east);
+  return { area: west, edge };
+}
+
+const stops = frames.map(f => outline(f.left, f.right));
+const west = new Float32Array(301), east = new Float32Array(301);
+
+function contactAt(x: Float32Array) {
+  let y = 150;
+  while (y > 60 && x[y] > join[y]) y--;
+  return y;
+}
+
+function page(position: number) {
+  const i = Math.ceil(position);
+  const a = frames[Math.max(0, i - 1)], b = frames[i];
+  const progress = 1 + position - i;
+  const start = contactAt(a.left), end = contactAt(b.left);
+  for (let y = 0; y <= 300; y++) {
+    // Uncover the new arc from bottom to top, so the end of the thick
+    // stroke slides along the old rim instead of jumping to its next stop.
+    const delay = y < start && y > end ? (start - y) / (start - end) : 0;
+    const t = Math.max(0, progress - delay) / (1 - delay);
+    west[y] = a.left[y] + (b.left[y] - a.left[y]) * t;
+    east[y] = a.right[y] + (b.right[y] - a.right[y]) * progress;
+  }
+  const contact = contactAt(west);
+  // Intersect the rim with the two short straight sides of the cleft.
+  let gap = 0;
+  while (gap < 10 && west[150 - gap] < join[150] - 3 * gap) gap++;
+  const edges = [curve(west, 80, contact - gap), curve(west, contact + gap, 220)];
+  return { index: i, now: progress === 1 ? stops[i] : outline(west, east), before: stops[Math.max(0, i - 1)],
+    contact, edges, fans: position >= PICK };
+}
+
+function artwork(labels: string[]) {
+  const field = new Path2D();
+  field.rect(0, 0, 600, 300);
+  const washTile = plate(600, 300, c => {
+    fill(c, field, grey);
+    bloom(c, 150, 124, 155, 97, C.machine, 0.58, 260);
+    bloom(c, 423, 109, 188, 121, C.ink, 0.36, 702);
+    bloom(c, 295, 260, 183, 78, C.water, 0.09, 30);
+    grain(c, field, 0.44);
+  });
+  const stone = document.createElement("canvas");
+  stone.width = 600;
+  stone.height = 300;
+  stone.getContext("2d")!.drawImage(washTile, 0, 0, 600, 300);
+  const coast = plate(600, 300, c => {
+    fill(c, field, pale);
+    bloom(c, 80, 185, 210, 147, C.paper, 0.65, 112);
+    bloom(c, 512, 100, 184, 110, C.machine, 0.26, 170);
+    const rng = brushRandom(278);
+    // Nested arcs and broken lines of pigment, anchored to the paper.
+    for (const side of [0, 600]) {
+      c.save();
+      c.translate(side, 0);
+      if (side) c.scale(-1, 1);
+      for (let y = -15; y < 340; y += 53 + rng() * 45) {
+        const shell = new Path2D();
+        const x = 35 + rng() * 26;
+        shell.moveTo(x - 46, y - 77);
+        shell.bezierCurveTo(x + 44, y - 66, x + 86, y - 5, x + 44, y + 34);
+        shell.quadraticCurveTo(x + 7, y + 63, x - 57, y + 44);
+        fill(c, shell, wash(C.machine, 0.12));
+        line(c, shell, wash(C.ink, 0.3), 1.1);
+        for (let j = 0; j < 16; j++) {
+          const r = 16 + j * 3.9;
+          c.beginPath();
+          c.ellipse(x - 6, y - 8, r, r * 0.74, 0.22, -1.4 + rng(), 0.45 + rng());
+          c.lineWidth = j % 5 ? 0.65 : 1.3;
+          c.strokeStyle = wash(C.ink, j % 5 ? 0.16 : 0.24);
+          c.stroke();
+        }
+      }
+      c.restore();
+    }
+    for (let i = 0; i < 4000; i++) {
+      dot(c, 600 * rng(), 300 * rng(), 0.3 + 1.2 * rng(), i % 3 ? wash(C.paper, 0.46) : wash(C.ink, 0.17));
+    }
+    grain(c, field, 0.46);
+  });
+
+  const upper = curve(join, 80, 150);
+  upper.lineTo(join[150] - 30, 140);
+  upper.quadraticCurveTo(98, 130, 85, 115);
+  upper.quadraticCurveTo(101, 92, join[80], 80);
+  upper.closePath();
+  const lower = curve(join, 60, 150);
+  lower.lineTo(join[150] - 30, 160);
+  lower.quadraticCurveTo(98, 170, 85, 185);
+  lower.quadraticCurveTo(101, 208, join[220], 220);
+  lower.lineTo(350, 220);
+  lower.lineTo(350, 60);
+  lower.closePath();
+  const faces = [upper, lower];
+  const cuts = faces.map((_, i) => {
+    const strokes = new Path2D();
+    for (let x = -95; x < 380; x += 6) {
+      strokes.moveTo(x, 55);
+      strokes.lineTo(x + (i ? 120 : -120), 225);
+    }
+    return strokes;
+  });
+  // The two windows share one painted surface. Only the cut-out changes
+  // during a turn of the page. Draw the fine lines at screen resolution.
+  const paper = stone.cloneNode() as HTMLCanvasElement;
+  const print = paper.cloneNode() as HTMLCanvasElement;
+  const pigment = print.getContext("2d")!;
+  // Scrubbing revisits the same few stills. Keep just one set (about
+  // 5 MB at most), regardless of the reader's choice of fan.
+  const stills: HTMLCanvasElement[] = [];
+  let saved = "";
+  function paint(f: ReturnType<typeof page>, focus: Fan | null) {
+    const keep = focus === null && f.now === stops[f.index];
+    if (keep && stills[f.index]) return stills[f.index];
+    const key = `${f.index}/${f.fans}/${focus}`;
+    if (saved !== key) {
+      saved = key;
+      fill(pigment, field, C.paper);
+      pigment.save();
+      pigment.clip(f.before.area);
+      pigment.drawImage(coast, 0, 0, 600, 300);
+      pigment.restore();
+      if (focus !== null) fill(pigment, field, wash(C.paper, 0.75));
+      if (f.fans) faces.forEach((shape, i) => {
+        if (focus !== null && focus !== i) return;
+        pigment.save();
+        pigment.clip(shape);
+        if (focus === i) pigment.drawImage(coast, 0, 0, 600, 300);
+        fill(pigment, shape, wash(C.paper, 0.23));
+        line(pigment, cuts[i], wash(C.ink, 0.47), 0.9);
+        pigment.restore();
+        pigment.setLineDash([3, 3]);
+        line(pigment, shape, wash(C.ink, 0.75), 1.1);
+        pigment.setLineDash([]);
+      });
+    }
+    const surface = keep ? stone.cloneNode() as HTMLCanvasElement : paper;
+    if (keep) stills[f.index] = surface;
+    const c = surface.getContext("2d")!;
+    c.drawImage(stone, 0, 0);
+    c.save();
+    c.clip(f.now.area);
+    c.drawImage(print, 0, 0);
+    c.restore();
+    return surface;
+  }
+  function ink(c: Pen, f: ReturnType<typeof page>, scale: number, track: Fan | null, focus: Fan | null, close: boolean) {
+    if (f.index) line(c, f.before.edge, C.inkSoft, 1 / scale);
+    line(c, f.now.edge, C.card, 1.5 / scale);
+    if (!f.fans) return;
+    if (track !== null && (track === 1 || f.contact > 80)) {
+      line(c, f.edges[track], C.paper, 6 / scale);
+      line(c, f.edges[track], accent, 3.1 / scale);
+    }
+    if (f.contact === 80) {
+      dot(c, join[80], 80, 6 / scale, C.paper);
+      dot(c, join[80], 80, 4 / scale, accent);
+    }
+    pins.forEach((y, i) => {
+      if (focus !== null && focus !== i) return;
+      const active = track === i;
+      const radius = close ? 12 : active ? 5 : 3;
+      dot(c, 135, y, (radius + 1.4) / scale, active ? C.paper : C.ink);
+      dot(c, 135, y, radius / scale, active ? accent : C.paper);
+      if (close) label(c, labels[i], 135, y, { align: "center", size: 14 / scale, weight: 600,
+        color: active ? C.card : C.ink, halo: false });
+    });
+  }
+  function hit(f: ReturnType<typeof page>, x: number, y: number): Fan | null {
+    if (!pigment.isPointInPath(f.now.area, x, y)) return null;
+    if (pigment.isPointInPath(upper, x, y)) return 0;
+    return pigment.isPointInPath(lower, x, y) ? 1 : null;
+  }
+  return { ink, paint, hit };
 }
