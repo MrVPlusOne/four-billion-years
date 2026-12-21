@@ -1,283 +1,280 @@
-// How a bacterium may have ended up living inside another cell, in five
-// scenes: neighbours trading food, long arms of the host wrapping round one
-// partner, the partner ending up inside, dividing there, and its descendants
-// becoming mitochondria while the host grows a nucleus.
-
-import { C, NARROW, PEN, animate, button, circle, easeInOut as ease, label, playButton, readout, row, segmented, stage, stepDots, stepText } from "./lib";
 import { tr } from "../i18n";
-import { blobPath, lerp } from "./cell-kit";
-import { hostSurface, mito, nucleus } from "./symbiosis-art";
+import { animate, button, C, easeInOut, markRestart, NARROW, playButton, readout, reducedMotion, row, segmented, slider, stage, stepText } from "./lib";
+import { chart, poolRect, waterPainter } from "./merger-art";
+import { historyScene } from "./merger-history";
+import { FAR, MID_Y, NEAR, Pool } from "./merger-model";
 
-/** Start time of each scene, in seconds; the last entry is the end of the loop. */
-const SCENES = [0, 6, 11, 15, 21, 29];
-const SCENE_TEXT: [string, string][] = [
-  ["古菌和邻近的细菌互相吃对方排出的东西（金点）。", "The archaeon and bacteria feed on each other’s waste (gold dots)."],
-  ["古菌伸出的长臂缠住了一个细菌。", "The archaeon’s arms wrap around one bacterium."],
-  ["长臂合拢，细菌在里面活了下来。", "The arms close. The bacterium survives inside."],
-  ["细菌在里面分裂，宿主的后代也能分到。", "The bacterium divides inside the host. Its offspring can inherit the guests."],
-  ["许多代过去，细菌成了线粒体，宿主已有了细胞核。", "Generations later, the guests are mitochondria and the host has a nucleus."],
-];
+const guide = [
+  ["食物还在，氢气却越积越多，古菌分解食物赚不到能量，慢慢停了下来。", "As hydrogen builds up, breaking down food yields too little energy to go on."],
+  ["伙伴独自待着，水里的氢气越吃越少，它也渐渐停了下来。", "Alone, the partner slows to a stop as it uses up the available hydrogen."],
+  ["同在一片水里，伙伴吃掉氢气，古菌就又能靠分解食物赚到能量。", "Together, one removes hydrogen and the other can break down food again."],
+  ["左右拖动圈里的伙伴，再让它停吃，看看古菌分解食物的速度怎么变。", "Drag the circled partner, then stop its uptake and watch the archaeon’s pace."],
+] as const;
+const story = [
+  ["靠近还不等于合并，跟着圈里的细菌看看远古的一种可能。", "What might have turned the circled bacterium from a neighbour into a guest?"],
+  ["远古的古菌也许伸出了长臂，缠住身旁的一只细菌。", "An ancient archaeon might have reached out and tangled its arms around a bacterium."],
+  ["两条长臂合拢，把还活着的细菌裹在了里面。", "The arms close around the bacterium, which survives inside."],
+  ["细菌先分成两个，等宿主也分裂时，两个新细胞各分到一个客人。", "The guest divides first, so when the host splits, each daughter gets a guest."],
+  ["许多代以后，细菌的后代成了线粒体，宿主的后代也已经有了细胞核。", "Many generations later, the guests’ descendants are mitochondria in a cell with a nucleus."],
+] as const;
+const sceneTime = [0, 2.6, 2.6, 4.6, 3.2];
 
-interface Spot {
-  x: number;
-  y: number;
-  a: number;
-}
-
-export function mount(el: HTMLElement): void {
+export function mount(el: HTMLElement) {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.6, 440, () => draw(), 1.15);
-  const ctl = row(host);
-  const play = playButton(ctl);
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => {
-    t = 0;
+  const s = stage(host, 0.85, 585, () => draw(), 1.15);
+  const { canvas } = s;
+  const pool = new Pool(), paintWater = waterPainter();
+  const history = new Float64Array(144);
+  const still = reducedMotion();
+  const ctl = row(host), explore = row(host), frames = row(host);
+  const status = readout(host);
+  if (!CSS.supports("selector(:has(*))") && s.w < NARROW) host.prepend(status);
+  status.setAttribute("aria-live", "polite");
+  let step = 0, scene = -1, elapsed = 0, rest = 0;
+  let automatic = false, done = false, dirty = false;
+  let ticks = 0, limit = 0, credit = 0, samples = 0, time = 0;
+  let drag = -1, offset = 0, approaching = false;
+
+  const play = playButton(ctl, true, playing => {
+    if (!playing) {
+      if (scene < 0) describeWater();
+      return;
+    }
+    automatic = true;
+    if (done) forward();
+  });
+  const next = button(ctl, "", () => {
     play.set(false);
+    forward();
+    if (!done && !still) {
+      play.set(true);
+      automatic = false;
+    }
+  }, "btn-primary");
+  const toggle = button(ctl, "", () => {
+    approaching = false;
+    pool.consuming = !pool.consuming;
+    changed();
+    controls();
+  });
+  const back = button(ctl, tr("回到水里", "Back to the pool"), () => {
+    scene = -1;
+    done = false;
+    play.set(!still);
+    controls();
+    next.focus({ preventScroll: true });
     draw();
   });
-  const chips = segmented(
-    ctl,
-    "",
-    SCENE_TEXT.map((_, i) => ({ label: "①②③④⑤"[i], value: i })),
-    0,
-    (i) => {
-      play.set(false);
-      // Selecting a still shows what the scene accomplished.
-      t = SCENES[i + 1] - 0.001;
-      draw();
+  const distance = slider(explore, {
+    label: tr("近", "Near"), min: NEAR, max: FAR, step: 1, value: FAR,
+    fmt: () => tr("远", "Far"),
+    onInput: x => {
+      distance.input.setAttribute("aria-valuetext", tr("相对距离 ", "Relative distance ") + (x - NEAR + 1));
+      if (pool.partnerX === x) return;
+      pool.partnerX = x;
+      changed();
     },
-  );
-  const status = readout(host);
-  let t = 0;
-  let shownScene = -1;
+  });
+  distance.input.setAttribute("aria-label", tr("伙伴离古菌的远近", "Distance from the archaeon"));
+  distance.input.addEventListener("input", () => { approaching = false; });
+  const slide = distance.input.parentElement!;
+  slide.style.flex = "1";
+  distance.input.style.cssText = "min-width:48px;width:100%;height:40px;flex:1";
+  slide.lastElementChild!.setAttribute("style", "min-width:0");
+  button(explore, tr("看一种合并猜想", "A possible merger"), () => {
+    play.set(false);
+    approaching = false;
+    showScene(0, true);
+    next.focus({ preventScroll: true });
+  }, "btn-primary");
+  const stills = segmented(frames, tr("定格", "Stills"), story.map((_, i) => ({ value: i, label: "①②③④⑤"[i] })), 0, i => {
+    play.set(false);
+    showScene(i, true);
+  });
+  host.addEventListener("keydown", e => {
+    if (scene < 0 || e.altKey || e.ctrlKey || e.metaKey || !/^[1-5]$/.test(e.key)) return;
+    e.preventDefault();
+    stills.set(Number(e.key) - 1);
+  });
+  for (const item of host.querySelectorAll("button")) item.style.cssText = "min-width:40px;min-height:40px";
+  ctl.style.columnGap = explore.style.columnGap = "8px";
+
+  function controls() {
+    const ancient = scene >= 0, free = !ancient && step === 3;
+    const i = ancient ? scene : step, lines = ancient ? story : guide;
+    const words = lines[i];
+    const sentence = free && !pool.consuming
+      ? tr("伙伴停吃了，古菌身边的氢气会怎样变？", "Uptake has stopped. What happens to the hydrogen around the archaeon?")
+      : tr(words[0], words[1]);
+    status.textContent = stepText(i + 1, lines.length) + " · " + sentence;
+    const restart = ancient ? scene === 4 && done : free;
+    next.textContent = restart ? tr("↺ 重来", "↺ Restart") : ancient ? tr("下一步", "Next")
+      : [tr("只留伙伴", "Partner alone"), tr("放到一起", "Share the pool"), tr("拉近伙伴", "Bring closer")][step];
+    markRestart(next, restart);
+    toggle.textContent = pool.consuming ? tr("让伙伴停吃", "Stop uptake") : tr("恢复吃氢", "Resume uptake");
+    ctl.querySelector<HTMLElement>(".btn-play")!.style.display = free && still ? "none" : "";
+    toggle.style.display = free ? "" : "none";
+    back.style.display = ancient ? "" : "none";
+    explore.style.display = free ? "" : "none";
+    frames.style.display = ancient ? "" : "none";
+    canvas.style.touchAction = free ? "pan-y" : "auto";
+    canvas.style.cursor = free ? "ew-resize" : "";
+    if (ancient) canvas.setAttribute("aria-label", sentence);
+    else describeWater();
+    stills.buttons.forEach((b, j) => {
+      b.classList.toggle("on", j === scene);
+      b.setAttribute("aria-pressed", String(j === scene));
+      b.setAttribute("aria-label", stepText(j + 1, story.length) + " · " + tr(story[j][0], story[j][1]));
+    });
+  }
+
+  function showScene(i: number, freeze: boolean) {
+    scene = i;
+    elapsed = freeze || still ? sceneTime[i] : 0;
+    done = elapsed === sceneTime[i];
+    rest = 0;
+    controls();
+    draw();
+  }
+
+  function rate() {
+    return step === 1 ? pool.uptake : pool.breakdown;
+  }
+
+  function describeWater() {
+    const quantity = step === 1 ? tr("伙伴吃氢", "Hydrogen uptake") : tr("古菌分解食物", "Food breakdown");
+    canvas.setAttribute("aria-label", tr("封闭水域中氢气的分布，箭头表示净流向。", "Hydrogen in a closed pool. Arrows show net flow. ") +
+      quantity + tr("的速度为 ", " rate is ") + rate().toFixed(1) + tr(" 个相对单位。", " relative units."));
+  }
+
+  function showPool(i: number) {
+    step = i;
+    done = still && step !== 3;
+    rest = elapsed = credit = ticks = time = 0;
+    limit = i === 3 ? 12000 : history.length * sampleInterval();
+    pool.producing = i !== 1;
+    pool.consuming = i !== 0;
+    pool.partnerX = FAR;
+    approaching = i === 3 && !still;
+    if (i === 3) {
+      // Even a quick "Next" starts the comparison at the far equilibrium.
+      distance.set(still ? NEAR : FAR);
+      pool.settle();
+      history.fill(pool.breakdown);
+      samples = history.length;
+    } else {
+      pool.water.fill(i === 0 ? 0.08 : 1);
+      if (still) pool.settle();
+      else if (i < 2) pool.advance(650); // Start after the initial burst, on the common scale.
+      history.fill(rate());
+      samples = still ? history.length : 1;
+    }
+    dirty = false;
+    controls();
+    draw();
+  }
+
+  function forward() {
+    if (scene < 0) showPool((step + 1) % guide.length);
+    else if (scene < 4) showScene(scene + 1, false);
+    else showScene(done ? 0 : 4, true);
+  }
+
+  // A change moves the sink, never the concentration field. Handle a whole
+  // drag's pointer events in the next animation frame, including while paused.
+  function changed() {
+    limit = ticks + (pool.consuming ? 12000 : 36000);
+    dirty = true;
+  }
+
+  canvas.onpointerdown = e => {
+    if (scene >= 0 || step !== 3 || drag !== -1) return;
+    const r = canvas.getBoundingClientRect(), { left, top, unit } = poolRect(s);
+    const dx = e.clientX - r.left - left - unit * (pool.partnerX + 0.5);
+    const dy = e.clientY - r.top - top - unit * (MID_Y + 0.5);
+    if (Math.abs(dx) > Math.max(25, 7 * unit) || Math.abs(dy) > 10 * unit) return;
+    approaching = false;
+    drag = e.pointerId;
+    offset = e.clientX - unit * pool.partnerX;
+    canvas.setPointerCapture(drag);
+  };
+  canvas.onpointermove = e => {
+    if (drag !== e.pointerId || scene >= 0 || step !== 3) return;
+    const x = Math.round((e.clientX - offset) / poolRect(s).unit);
+    if (x !== pool.partnerX) distance.set(Math.min(FAR, Math.max(NEAR, x)));
+  };
+  canvas.onlostpointercapture = () => { drag = -1; };
 
   function draw() {
-    const { ctx, w, h } = s;
-    const narrow = w < NARROW;
-    const clock = t;
-    ctx.lineJoin = ctx.lineCap = "round";
-    ctx.fillStyle = C.paper;
-    ctx.fillRect(0, 0, w, h);
-    const scene = sceneAt(t);
-    if (scene !== shownScene) {
-      shownScene = scene;
-      chips.buttons.forEach((b, i) => {
-        b.classList.toggle("on", i === scene);
-        b.setAttribute("aria-pressed", String(i === scene));
-        b.setAttribute("aria-label", stepText(i + 1, 5) + " · " + tr(...SCENE_TEXT[i]));
-      });
-      status.textContent = stepText(scene + 1, 5) + " · " + tr(...SCENE_TEXT[scene]);
-    }
-    const k = (i: number) => ease((t - SCENES[i]) / (SCENES[i + 1] - SCENES[i]));
+    const { ctx: c, w, h } = s;
+    c.lineCap = c.lineJoin = "round";
+    c.fillStyle = C.paper; c.fillRect(0, 0, w, h);
+    if (scene >= 0) return historyScene(s, scene, sceneTime[scene] ? elapsed / sceneTime[scene] : 1);
+    paintWater(s, pool, step, time);
+    chart(s, step === 1, history, samples, rate());
+  }
 
-    stepDots(ctx, scene + 1, 5, w / 2, 19);
-    const textH = 32;
-    const R0 = Math.min(w * 0.225, (h - 76) * 0.295);
-    const hx = w * 0.47;
-    const hy = textH + (h - 76) * 0.5;
-    const grow = 1 + 0.1 * k(2) + 0.12 * k(3) + 0.1 * k(4);
-    const R = R0 * grow;
-    const bl = R0 * 0.54;
-    const bw = R0 * 0.27;
+  function sampleInterval() {
+    return step < 2 ? 250 : 65;
+  }
 
-    // Outside partners: the one that gets caught (0) and two that stay outside.
-    const out: Spot[] = [
-      { x: hx + R0 * 1.62, y: hy - R0 * 0.15, a: 0.3 },
-      { x: hx + R0 * 1.35, y: hy + R0 * 1.05, a: -0.6 },
-      { x: hx - R0 * 1.45, y: hy - R0 * 0.9, a: 0.9 },
-    ];
-    for (const [i, b] of out.entries()) {
-      b.x += Math.sin(clock * 0.8 + i * 2) * 3;
-      b.y += Math.cos(clock * 0.7 + i) * 3;
+  function advance(dt: number) {
+    // The solo examples run in time lapse. Sample in model time even if a
+    // frame spans more than one interval. Keep the last trace when settled.
+    const interval = sampleInterval();
+    time += dt * 2;
+    if (ticks >= limit) return;
+    credit += dt * (step < 2 ? 7200 : step === 2 ? 2200 : pool.consuming ? 1500 : 3600);
+    while (ticks < limit && credit >= 1) {
+      const n = Math.min(Math.floor(credit), interval - ticks % interval, limit - ticks);
+      pool.advance(n);
+      ticks += n;
+      credit -= n;
+      if (ticks % interval !== 0) continue;
+      if (samples === history.length) history.copyWithin(0, 1);
+      else samples++;
+      history[samples - 1] = rate();
     }
-    // Scene 2 pulls the caught one in close, scene 3 takes it inside.
-    const caught = { ...out[0] };
-    const near = { x: hx + R0 * 1.25, y: hy - R0 * 0.1 };
-    const inside = { x: hx + R0 * 0.38, y: hy - R0 * 0.05 };
-    caught.x = lerp(lerp(caught.x, near.x, k(1)), inside.x, k(2));
-    caught.y = lerp(lerp(caught.y, near.y, k(1)), inside.y, k(2));
-
-    // Food traded between neighbours (scenes 1 and 2).
-    const trade = 1 - k(2);
-    if (trade > 0.02) {
-      ctx.fillStyle = C.energy;
-      ctx.globalAlpha = trade;
-      for (const [i, b] of out.entries()) {
-        const src = i === 0 ? caught : b;
-        for (let j = 0; j < 3; j++) {
-          const u = (clock * 0.35 + j / 3 + i * 0.17) % 1;
-          const toHost = j % 2 === 0;
-          const [ax, ay] = toHost ? [src.x, src.y] : edgeToward(hx, hy, R, src);
-          const [bx, by] = toHost ? edgeToward(hx, hy, R, src) : [src.x, src.y];
-          ctx.beginPath();
-          ctx.arc(lerp(ax, bx, u), lerp(ay, by, u) + Math.sin(u * 9 + i) * 3, 2.6, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    // Outside partners fade in the last scene: the story follows the cell.
-    const fadeOut = 1 - k(4);
-    ctx.globalAlpha = fadeOut;
-    for (const b of [out[1], out[2]]) mito(ctx, b.x, b.y, bl, bw, b.a, 1);
-    ctx.globalAlpha = 1;
-
-    // The host's arms: short and wriggling, two of them growing round the partner.
-    const armA = Math.atan2(near.y - hy, near.x - hx);
-    const wrapK = k(1) * (1 - k(2));
-    ctx.strokeStyle = C.membrane;
-    ctx.lineCap = "round";
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2 + 0.2;
-      const len = R0 * (0.22 + 0.06 * Math.sin(clock * 1.3 + i * 1.7)) * (1 - k(3));
-      if (len < 1) continue;
-      const bx = hx + Math.cos(a) * R * 0.98;
-      const by = hy + Math.sin(a) * R * 0.98;
-      const bend = Math.sin(clock + i) * 0.4;
-      ctx.lineWidth = PEN.membrane;
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.quadraticCurveTo(bx + Math.cos(a + bend) * len * 0.6, by + Math.sin(a + bend) * len * 0.6, bx + Math.cos(a + bend * 1.5) * len, by + Math.sin(a + bend * 1.5) * len);
-      ctx.stroke();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = C.water; ctx.stroke();
-      ctx.strokeStyle = C.membrane;
-    }
-    if (wrapK > 0.01) {
-      for (const side of [-1, 1]) {
-        const a = armA + side * 0.42;
-        const bx = hx + Math.cos(a) * R * 0.97;
-        const by = hy + Math.sin(a) * R * 0.97;
-        // The tip reaches round the far side of the partner.
-        const px = -Math.sin(armA);
-        const py = Math.cos(armA);
-        const tipX = caught.x + Math.cos(armA) * bl * 0.75 + px * side * bw * 0.3;
-        const tipY = caught.y + Math.sin(armA) * bl * 0.75 + py * side * bw * 0.3;
-        const cx = caught.x + px * side * bw * 1.9;
-        const cy = caught.y + py * side * bw * 1.9;
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.moveTo(bx, by);
-        const tx = lerp(bx, tipX, wrapK);
-        const ty = lerp(by, tipY, wrapK);
-        ctx.quadraticCurveTo(lerp(bx, cx, wrapK), lerp(by, cy, wrapK), tx, ty);
-        ctx.stroke();
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = C.paper;
-        ctx.stroke();
-        ctx.strokeStyle = C.membrane;
-      }
-    }
-
-    // The host cell.
-    blobPath(ctx, hx, hy, R, 0.035, clock * 0.8);
-    hostSurface(ctx, hx, hy, R);
-    // Show a loose DNA coil before the membrane of the nucleus appears.
-    if (k(4) < 1) {
-      ctx.save();
-      ctx.globalAlpha = 0.86 * (1 - k(4));
-      ctx.strokeStyle = C.membrane; ctx.lineWidth = PEN.contour;
-      ctx.beginPath();
-      for (let i = 0; i <= 96; i++) {
-        const a = i * Math.PI / 48;
-        const x = hx - R * 0.27 + R * (0.23 * Math.cos(a) + 0.07 * Math.sin(a * 6 + clock * 0.4));
-        const y = hy + R * 0.1 + R * (0.18 * Math.sin(a * 3) + 0.07 * Math.cos(a * 8 + clock * 0.4));
-        ctx.lineTo(x, y);
-      }
-      ctx.closePath(); ctx.stroke();
-      ctx.restore();
-    }
-    // The pocket that closes round the partner as it goes in.
-    const pocket = Math.sin(Math.PI * Math.min(1, k(2) * 1.15)) * (1 - k(3));
-    if (pocket > 0.02) {
-      ctx.save();
-      ctx.globalAlpha = pocket;
-      ctx.beginPath();
-      ctx.ellipse(caught.x, caught.y, bl * 0.75, bw * 1.35, Math.atan2(caught.y - hy, caught.x - hx) + Math.PI / 2 + 0.3, 0, Math.PI * 2);
-      ctx.fillStyle = C.water;
-      ctx.fill();
-      ctx.strokeStyle = C.membrane;
-      ctx.lineWidth = PEN.emphasis;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // The nucleus forms in the last scene.
-    const nuc = k(4);
-    if (nuc > 0.01) {
-      ctx.save();
-      ctx.globalAlpha = nuc;
-      nucleus(ctx, hx - R * 0.3, hy + R * 0.12, R * 0.32);
-      ctx.restore();
-    }
-
-    // The partners inside: one, then two, then four, then eight mitochondria.
-    const spots: Spot[] = [
-      { x: 0.38, y: -0.05, a: 0.3 },
-      { x: 0.1, y: -0.55, a: -0.4 },
-      { x: 0.45, y: 0.45, a: 1.2 },
-      { x: 0.15, y: 0.62, a: 0.2 },
-      { x: -0.35, y: -0.55, a: 1.0 },
-      { x: 0.66, y: -0.36, a: 1.9 },
-      { x: -0.64, y: -0.28, a: 1.5 },
-      { x: -0.22, y: 0.68, a: 2.4 },
-    ];
-    const n3 = t < SCENES[3] + 1.5 ? 1 : t < SCENES[3] + 4 ? 2 : 4;
-    const count = scene >= 4 ? 4 + Math.min(4, Math.floor((t - SCENES[4]) / 1.2)) : scene === 3 ? n3 : 1;
-    const morph = k(4);
-    for (let i = 0; i < count; i++) {
-      // A new copy slides out of the one it split from.
-      const born = scene === 3 ? (i === 0 ? 0 : i === 1 ? SCENES[3] + 1.5 : SCENES[3] + 4) : scene >= 4 && i >= 4 ? SCENES[4] + (i - 3) * 1.2 : -99;
-      const slide = ease((t - born) / 1.2);
-      const parent = spots[i === 1 ? 0 : i === 2 ? 0 : i === 3 ? 1 : i % 4];
-      const sp = spots[i];
-      const x = i === 0 && scene <= 2 ? caught.x : hx + R * lerp(parent.x, sp.x, slide);
-      const y = i === 0 && scene <= 2 ? caught.y : hy + R * lerp(parent.y, sp.y, slide);
-      const a = i === 0 && scene <= 2 ? out[0].a : lerp(parent.a, sp.a, slide);
-      // A short, narrowing daughter separates before it takes on the full rod shape.
-      const length = bl * (1 - 0.12 * morph) * (0.55 + 0.45 * slide);
-      mito(ctx, x, y, length, bw * (1 - 0.1 * morph) * (0.7 + 0.3 * slide), a, 1 - morph);
-    }
-
-    const names = { align: "center", size: narrow ? 12 : 14, weight: 600, halo: C.paper } as const;
-    if (scene <= 2) {
-      label(ctx, tr("古菌 · 宿主", "Archaeon · host"), hx - R0 * 0.45, h - 26, names);
-      label(ctx, tr("细菌", "Bacterium"), out[1].x, h - 26, names);
-      if (scene === 0) {
-        circle(ctx, caught.x, caught.y, bl * 0.72);
-        ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.5; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
-      }
-    } else if (scene === 3 || nuc < 0.5) {
-      label(ctx, tr("宿主体内的细菌", "Bacteria inside the host"), w / 2, h - 26, names);
-    } else {
-      for (const [dir, word] of [[-1, tr("细胞核", "Nucleus")], [1, tr("线粒体", "Mitochondria")]] as const) {
-        const x = hx + dir * R * 0.96;
-        ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(x, h - 42);
-        ctx.lineTo(hx + R * (dir < 0 ? -0.42 : 0.45), hy + R * (dir < 0 ? 0.4 : 0.48)); ctx.stroke();
-        label(ctx, word, x, h - 26, names);
-      }
+    if (ticks >= limit) {
+      describeWater();
+      credit = 0;
+      done = step !== 3;
     }
   }
 
+  showPool(0);
   animate(host, dt => {
-    if (!play.isPlaying()) return;
-    if (t >= SCENES[5]) t = 0;
-    t = Math.min(SCENES[5], t + dt);
-    if (t === SCENES[5]) play.set(false);
+    if (dirty && still) {
+      pool.settle();
+      history.fill(rate());
+      if (scene < 0) describeWater();
+    }
+    if (!play.isPlaying() || (still && !done)) {
+      if (dirty) draw();
+      dirty = false;
+      return;
+    }
+    if (done) {
+      rest += dt;
+      if (!automatic || scene === 4) play.set(false);
+      else if (rest > (still ? 3.8 : 1.4)) forward();
+      return;
+    }
+    if (scene >= 0) {
+      elapsed = Math.min(sceneTime[scene], elapsed + dt);
+      done = elapsed === sceneTime[scene];
+      if (done) controls();
+    } else {
+      if (approaching) {
+        elapsed += dt;
+        const x = Math.round(FAR - (FAR - NEAR) * easeInOut(elapsed / 0.75));
+        if (x !== pool.partnerX) distance.set(x);
+        approaching = elapsed < 0.75;
+      }
+      advance(dt);
+    }
+    dirty = false;
     draw();
   });
-  draw();
-}
-
-function sceneAt(t: number): number {
-  for (let i = SCENES.length - 2; i >= 0; i--) if (t >= SCENES[i]) return i;
-  return 0;
-}
-
-/** The point on the host's edge facing `p`. */
-function edgeToward(hx: number, hy: number, r: number, p: { x: number; y: number }): [number, number] {
-  const a = Math.atan2(p.y - hy, p.x - hx);
-  return [hx + Math.cos(a) * r, hy + Math.sin(a) * r];
 }
