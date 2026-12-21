@@ -1,292 +1,288 @@
-// A worked example, not an epidemiological forecast. The two bits describe
-// the left and right slots. Each has either a round or a pointed profile.
-import { pond } from "./inheritance-art";
+import { dot } from "./illustration";
 import { tr } from "../i18n";
-import { animate, arrow, button, C, PEN, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, wash } from "./lib";
-import { bloom, grain, hatch, line, plate } from "./illustration";
+import { animate, button, C, easeInOut, label, markRestart, PEN, playButton, readout, reducedMotion, row, slider, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
+import { specimens } from "./redqueen-art";
+import { chase, matchRate, type Rules } from "./redqueen-model";
 
-const order = [0, 1, 3, 2];
-const common = (round: number) => order[(round + 8) % 4];
-const initial = [0, 1, 0, 3, 2, 0, 1, 0, 0, 3, 0, 1];
-const x = (i: number) => 53 + i % 4 * 78;
-const y = (i: number) => 128 + Math.floor(i / 4) * 67;
-const centre = { align: "center", size: 13, weight: 600, halo: false } as const;
+const last = 60;
+function pct(v: number) {
+  if (v > 0 && v < 0.005) return "<1%";
+  if (v < 1 && v >= 0.995) return ">99%";
+  return Math.round(v * 100) + "%";
+}
+const roundName = (n: number) => tr(`第 ${n} 轮`, `Round ${n}`);
 
 export function mount(el: HTMLElement) {
-  const f = molecularFigure(el, 415, tr(
-    "寄生虫的钥匙跟着常见的锁变。钥匙一旦合适，带这种锁的宿主就会减少。切换池塘，比较洗牌和克隆。",
-    "Parasite keys catch up with common host locks. Once the key fits, hosts with that lock decline. Compare shuffling with cloning.",
-  ));
-  const { host, ctx } = f;
-  ctx.canvas.style.background = C.paper;
-  const still = reducedMotion();
-  const { lock, key, half } = hardware(ctx);
-  let clones = true, round = 0, phase = 0, progress = 1, hold = 0;
-  let hosts = initial.slice();
-  let losses: number[] = [];
-  let births: { slot: number; kind: number; left: number; right: number }[] = [];
-  const ctl = row(host);
-  const play = playButton(ctl, false, on => {
-    if (on && finished()) reset();
-    if (on && phase === 0) advance();
-  });
-  const next = button(ctl, tr("下一步", "Next step"), () => {
-    play.set(false);
-    if (finished()) modes.set(false);
-    else advance();
-  });
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => { play.set(false); reset(); });
-  const modes = segmented(row(host), "", [
-    { label: tr("有性池塘", "Sexual pond"), value: false },
-    { label: tr("克隆池塘", "Clone pond"), value: true },
-  ], true, value => {
-    clones = value;
-    play.set(false);
-    reset();
-  });
+  const f = molecularFigure(el, 350, tr("一把钥匙试三把锁", "One key, three locks"));
+  const { host, ctx } = f, canvas = ctx.canvas;
+  canvas.style.background = C.paper;
+  const art = specimens(ctx), still = reducedMotion();
+  const names = [tr("双圆口", "Two round"), tr("左圆右尖", "Round, point"), tr("左尖右圆", "Point, round"), tr("双尖口", "Two points")];
+  const rules = { single: false, clone: false, fixed: false };
+  const baseline = chase(rules, last);
+  const oneType = chase({ ...rules, single: true }, 1);
+  const steps = [
+    tr("红钥匙有两个圆齿，试试它能开下面哪把锁。", "Which of the three locks will take this key with two round teeth?"),
+    tr("左边的圆齿对上了，右边却卡在尖口上。", "The left tooth fits, but the right catches on the pointed slot."),
+    tr("换把锁，右边对上了，这回卡在左边。", "Now the right tooth fits, but the left gets stuck."),
+    tr("两个缺口都吻合，钥匙才插得进去。", "The key slips in only when both teeth fit."),
+    tr("双圆口的锁多，拿这把钥匙随便试一把，开锁的机会就大。", "With so many round slots, this key has a good chance of opening a random lock."),
+    tr("开得了锁的寄生虫留下的后代多，双圆齿钥匙的比例就上去了。", "Parasites that get in leave more offspring, so keys with two round teeth gain ground."),
+    tr("这样的钥匙多了，带双圆口锁的宿主就更难活下来。", "As those keys spread, hosts with two round slots are less likely to survive."),
+    tr("左右两边各挑一把锁照着抄，起初只有圆口，怎么拼也还是圆口。", "Each slot can come from either parent, but here every slot is round."),
+    tr("放回双尖口的锁，左右各取一半，就拼出了新花样。", "Put the pointed slots back in and a single shuffle can make a new combination."),
+  ];
+  let rounds = baseline, step = 0, selected = 0, today = 0, past = 0;
+  let progress = 1, wait = 0;
+  const free = () => step === steps.length;
+  const first = () => Math.max(0, today - 24);
+  const fit = (r: number) => matchRate(rounds[today].keys, rounds[r].locks);
+
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
+  host.prepend(out);
+  const track = row(host);
+  const seek = slider(track, {
+    label: tr("锁的轮次", "Round for locks"), min: 0, max: 6, step: 1, value: 6, fmt: roundName,
+    onInput: r => {
+      if (play.isPlaying()) play.set(false);
+      progress = 1;
+      past = r;
+      update();
+    },
+  }).input;
+  // Put the track directly under the time axis. The lock row shows its value.
+  seek.setAttribute("aria-label", tr("只换锁的轮次，钥匙留在今天", "Change the round for locks, keeping today’s keys"));
+  seek.style.cssText = "width:100%;min-width:0;height:40px;margin:0";
+  track.style.cssText = "margin:0 auto;max-width:476px;width:100%";
+  seek.parentElement!.style.cssText = "width:100%;padding:0 1.5% 0 10.5%";
+  track.querySelectorAll("span").forEach(s => s.hidden = true);
 
-  function finished() {
-    return clones && phase === 2 && progress === 1;
-  }
-
-  function reset() {
-    modes.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(Boolean(i) === clones)));
-    round = 0; phase = 0; progress = 1; hold = 0;
-    hosts = clones ? Array<number>(12).fill(0) : initial.slice();
-    planRound();
-    describe();
-    f.redraw();
-  }
-
-  function planRound() {
-    const matches = hosts.flatMap((kind, i) => kind === common(round) ? [i] : []);
-    // In both ponds five of every six matching hosts are lost. In the
-    // mixed pond each new two-part lock can be assembled from survivors.
-    losses = matches.slice(clones ? 2 : 1);
-    if (clones) { births = []; return; }
-    const survivor = (kind: number) => hosts.findIndex((v, i) => v === kind && !losses.includes(i));
-    // Rotate the illustrative counts 6,3,2,1 into 1,6,3,2.
-    births = [1, 2, 1, 3, 1].map((ahead, i) => {
-      const kind = common(round + ahead);
-      return { slot: losses[i], kind, left: survivor(kind ^ 1), right: survivor(kind ^ 2) };
+  const controls = row(host);
+  const play = playButton(controls, false, on => {
+    if (on) advance();
+    else if (step > 0) {
+      progress = 1;
+      out.textContent = note();
+      f.redraw();
+    }
+  });
+  const playControl = controls.querySelector("button")!;
+  const next = button(controls, "", () => { play.set(false); advance(); }, "btn-primary");
+  const rewind = button(controls, tr("第 0 轮", "Round 0"), () => {
+    play.set(false);
+    today = past = 0;
+    update();
+  });
+  const restart = button(controls, tr("↺ 从头看", "↺ Replay"), () => {
+    play.set(false);
+    step = selected = today = past = 0;
+    rules.single = rules.clone = rules.fixed = false;
+    rounds = baseline;
+    update();
+  });
+  markRestart(restart, true);
+  const choices = row(host);
+  const options: [keyof Rules, string, string][] = [
+    ["single", tr("起初只留圆口", "One type"), tr("起初只留双圆口的锁", "Start with round slots only")],
+    ["clone", tr("整把克隆", "Clone locks"), tr("整把锁传下去，不洗牌", "Copy whole locks without shuffling")],
+    ["fixed", tr("固定钥匙", "Fixed keys"), tr("钥匙比例固定在起点", "Keep keys at their original frequencies")],
+  ];
+  const toggles = options.map(([rule, text, title]) => {
+    const b = button(choices, text, () => {
+      play.set(false);
+      rules[rule] = !rules[rule];
+      rounds = chase(rules, last);
+      update();
+    });
+    b.title = title;
+    b.setAttribute("aria-label", title);
+    return b;
+  });
+  for (const group of [controls, choices]) {
+    group.style.gap = "6px";
+    group.querySelectorAll("button").forEach(b => {
+      b.style.cssText = "min-height:40px;padding:6px;flex:auto";
     });
   }
 
   function advance() {
-    hold = 0;
-    if (phase === 3) {
-      for (const b of births) hosts[b.slot] = b.kind;
-      round++;
-      planRound();
-      phase = 0;
-    } else phase++;
-    progress = phase && !still ? 0 : 1;
-    describe();
+    const entering = step === steps.length - 1;
+    if (free()) today++;
+    else {
+      step++;
+      if (step === 5) today = 2;
+      if (step === 6) today = 6;
+    }
+    past = today;
+    progress = still || entering ? 1 : 0;
+    wait = 0;
+    if (entering || today === last) play.set(false);
+    update();
+  }
+
+  function note() {
+    if (!free()) return stepText(step + 1, steps.length) + " · " + steps[step];
+    if (past !== today) {
+      const here = fit(today), there = fit(past);
+      let best = here;
+      for (let i = first(); i < today; i++) best = Math.max(best, fit(i));
+      const prefix = best === there && there > here ? tr("找到了！", "Best in view! ") : "";
+      return prefix + tr(`同一批钥匙，配今天的锁能开 ${pct(here)}，配第 ${past} 轮的锁能开 ${pct(there)}。`,
+        `The same keys fit ${pct(here)} of today’s locks and ${pct(there)} of locks from round ${past}.`);
+    }
+    if (rules.single) return tr("起初只有圆口，怎么洗也洗不出尖口。", "Starting with round slots alone, no amount of shuffling makes a point.");
+    if (rules.fixed) return tr("钥匙的比例一直跟起初一样，看看锁的比例怎么变。", "The keys stay in their original proportions. Watch what happens to the locks.");
+    if (rules.clone) return tr("整把锁照样复制，起初没有的组合就不会出现。", "Cloning copies a whole lock. A combination missing at the start can’t appear.");
+    if (!today) return tr("回到起点，点一把锁，再往前走一轮。", "Back at the start. Pick a lock and step forward one round.");
+    return play.isPlaying()
+      ? tr("点一把锁，蓝实线跟着它，红虚线跟着配套的钥匙。", "Tap a lock to follow it in solid blue and its key in dashed red.")
+      : tr("点锁看曲线，往回拖试试哪轮的锁最好开。下排每换一项，都从起点重算。",
+        "Tap a lock to trace it. Drag back to find the best fit. Each switch replays from the start.");
+  }
+
+  function update() {
+    const live = free();
+    const text = note();
+    if (out.textContent !== text) out.textContent = text;
+    next.textContent = live ? tr("下一轮", "Step") : step === steps.length - 1 ? tr("自己试", "Try it") : tr("下一步", "Next");
+    next.disabled = today === last;
+    playControl.disabled = today === last;
+    rewind.style.display = live ? "" : "none";
+    rewind.disabled = !today;
+    track.style.display = choices.style.display = live ? "flex" : "none";
+    seek.min = String(first());
+    seek.max = String(today);
+    seek.value = String(past);
+    seek.disabled = !today;
+    seek.setAttribute("aria-valuetext", roundName(past));
+    toggles.forEach((b, i) => {
+      const on = rules[options[i][0]];
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    canvas.tabIndex = live ? 0 : -1;
+    canvas.style.cursor = live ? "pointer" : "";
+    const match = pct(fit(past));
+    canvas.setAttribute("aria-label", live || step === 5 || step === 6
+      ? tr(`${names[selected]}，第 ${today} 轮的配套钥匙占 ${pct(rounds[today].keys[selected])}，第 ${past} 轮的锁占 ${pct(rounds[past].locks[selected])}。随机配对有 ${match} 能打开。`,
+        `${names[selected]}. Matching keys in round ${today}, ${pct(rounds[today].keys[selected])}. Locks in round ${past}, ${pct(rounds[past].locks[selected])}. Overall match ${match}.`)
+        + (live ? tr("左右键换锁。", " Use left and right arrows to select a lock.") : "")
+      : steps[step]);
     f.redraw();
   }
 
-  function describe() {
-    const names = [tr("两个圆口", "two round slots"), tr("左圆右尖", "a round slot followed by a pointed one"),
-      tr("左尖右圆", "a pointed slot followed by a round one"), tr("两个尖口", "two pointed slots")];
-    const type = names[common(round)];
-    const notes = clones ? [
-      tr("十二把锁一模一样，眼下最多的那种钥匙还打不开它们。", "All twelve locks are alike and the commonest key can’t open them yet."),
-      tr("能开这种锁的寄生虫繁殖得快，这把钥匙能打开全家。", "Parasites with a matching key spread because it fits the whole family."),
-      tr("这一次，克隆家族只剩两只，换个池塘，看锁能不能拼出新花样。", "With only two hosts left this time, try the other pond to see what mixing can do."),
-    ] : [
-      round === 0
-        ? tr(`“${type}”的锁最多，最常见的钥匙还只能开一种少见的锁。`, `The commonest lock has ${type}, but the key still fits a rarer lock.`)
-        : tr(`这轮“${type}”的锁最多，钥匙追上的是上一轮最多的锁。`, `The key fits last round’s leading lock, but now the commonest lock has ${type}.`),
-      tr("能打开这种锁的寄生虫留下更多后代，合适的钥匙多了起来。", "Parasites with a matching key leave more offspring, so their key spreads."),
-      tr("六只带这种锁的宿主少了五只，别的锁暂时占了便宜。", "Five of six hosts with that lock die, favouring the other locks for now."),
-      tr("绿框里的两把锁各传一半，拼成蓝框里那一把。", "Each green box supplies half of the new lock in the blue box."),
-    ];
-    out.textContent = !phase && round >= 2
-      ? tr("沿斜箭头看，上轮什么锁最多，下轮就是什么钥匙最多。", "Follow the diagonal from one round’s commonest lock to the next round’s commonest key.")
-      : notes[phase];
-    next.disabled = progress < 1;
-    next.textContent = finished() ? tr("换成有性池塘", "Try the sexual pond") : tr("下一步", "Next step");
-  }
+  canvas.addEventListener("click", event => {
+    if (!free()) return;
+    const rect = canvas.getBoundingClientRect(), scale = Math.min(rect.width / 340, rect.height / 350);
+    const x = (event.clientX - rect.left - rect.width / 2) / scale + 170;
+    const y = (event.clientY - rect.top) / scale;
+    if (y > 142 || x < 50 || x >= 330) return;
+    selected = Math.floor((x - 50) / 70);
+    update();
+  });
+  canvas.addEventListener("keydown", event => {
+    if (!free() || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+    event.preventDefault();
+    selected = (selected + (event.key === "ArrowLeft" ? 3 : 1)) % 4;
+    update();
+  });
 
   function draw() {
-    const target = common(round), old = common(round - 1);
-    const fit = phase === 0 ? 0 : phase === 1 ? easeInOut(progress) : 1;
-    const loss = phase < 2 ? 0 : phase === 2 ? easeInOut(progress) : 1;
-    const born = phase === 3 ? easeInOut(progress) : 0;
-    const count = hosts.length - (loss === 1 ? losses.length : 0) + (born === 1 ? births.length : 0);
-    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, 340, 415);
-    label(ctx, tr("最常见的锁", "Most common lock"), 87, 18, centre);
-    label(ctx, tr("最常见的钥匙", "Most common key"), 249, 18, centre);
-    // Among the seven survivors the next leader already has three hosts.
-    lock(87, 45, !clones && loss === 1 ? common(round + 1) : target, 1.2);
-    ctx.globalAlpha = 1 - fit; key(254, 46, old, 1.2);
-    ctx.globalAlpha = fit; key(254, 46, target, 1.2);
-    ctx.globalAlpha = 1;
-    ctx.drawImage(pond(), 10, 71, 320, 218);
-    label(ctx, tr(`宿主 · ${count} 只`, `${count} hosts`), 22, 88, { weight: 600, halo: false });
-    const keyType = fit < 0.5 ? old : target;
-    const matches = hosts.filter(kind => kind === keyType).length - (loss === 1 ? losses.length : 0);
-    label(ctx, tr(`钥匙能打开 ${matches} 把锁`, `Key fits ${matches} ${matches === 1 ? "lock" : "locks"}`),
-      317, 88, { align: "right", weight: 600, halo: false });
-    hosts.forEach((kind, i) => {
-      const px = x(i), py = y(i);
-      const hit = kind === target, lost = losses.includes(i);
-      if (lost && loss) {
-        ctx.save(); ctx.globalAlpha = 0.6 * loss * (1 - born);
-        ctx.setLineDash([3, 4]); ctx.strokeStyle = C.machine; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(px - 25, py - 12, 50, 24, 7); ctx.stroke(); ctx.restore();
-      }
-      if (lost && loss === 1) return;
-      ctx.globalAlpha = lost ? 1 - loss : 1;
-      lock(px, py, kind, 1);
-      if (kind === old && fit < 1) {
-        ctx.globalAlpha = 1 - fit;
-        key(px, py - 14, kind, 1);
-      }
-      if (hit && fit > 0) {
-        const enter = phase === 1 ? easeInOut((progress - i * 0.022) / 0.75) : 1;
-        ctx.globalAlpha *= enter * (1 - loss);
-        key(px, py - 14 - (1 - enter) * 17, kind, 1);
-      }
-      ctx.globalAlpha = 1;
-    });
-    if (phase === 3) drawBirths();
-    if (clones) drawInheritance();
-    else drawHistory();
+    ctx.lineCap = ctx.lineJoin = "round";
+    if (step < 4) art.attempt(step, progress);
+    else if (step === 4) art.sample(baseline[0], baseline[1], progress);
+    else if (step === 7 || step === 8) art.shuffle(step === 7, step === 7 ? oneType[1] : baseline[1], easeInOut(progress));
+    else dashboard();
   }
 
-  function drawBirths() {
-    const first = births[0];
-    for (const from of [first.left, first.right]) {
-      ctx.strokeStyle = C.ok; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(x(from) - 29, y(from) - 18, 58, 36, 9); ctx.stroke();
+  function dashboard() {
+    const start = free() ? Math.max(0, today - 1) : step === 5 ? 0 : 2;
+    const at = start + (today - start) * easeInOut(progress);
+    const r = Math.round(at), h = past === today ? r : past;
+    const keys = rounds[r].keys, locks = rounds[h].locks;
+    const blue = C.electron, red = C.selfish;
+    const bold = { weight: 600, size: 14, halo: false } as const;
+    const centre = { ...bold, align: "center" } as const;
+    f.box(7, 76, 326, 67, C.water, 7);
+    ctx.strokeStyle = C.inkSoft;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(52 + selected * 70, 6, 66, 136, 7);
+    ctx.stroke();
+    label(ctx, tr("钥匙", "Keys"), 10, 32, bold);
+    label(ctx, tr("锁", "Locks"), 10, 105, bold);
+    f.text(tr(`${r} 轮`, `R ${r}`), 10, 53, 13, "left");
+    f.text(tr(`${h} 轮`, `R ${h}`), 10, 126, 13, "left");
+    function bar(x: number, y: number, v: number, ink: string) {
+      ctx.fillStyle = C.line;
+      ctx.fillRect(x - 25, y, 50, 5);
+      ctx.fillStyle = ink;
+      ctx.fillRect(x - 25, y, 50 * v, 5);
     }
-    if (progress === 1) {
-      const cx = x(first.slot), cy = y(first.slot);
-      ctx.strokeStyle = C.membrane;
-      ctx.beginPath(); ctx.roundRect(cx - 29, cy - 18, 58, 36, 9); ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      const x = 85 + i * 70;
+      art.key(x + 5, 22, i, 0.83);
+      art.lock(x, 103, i, 0.91);
+      label(ctx, pct(keys[i]), x, 48, centre);
+      label(ctx, pct(locks[i]), x, 128, centre);
+      bar(x, 63, keys[i], red);
+      bar(x, 78, locks[i], blue);
     }
-    for (const [index, b] of births.entries()) {
-      // Trace one newborn first. The rest settle into the empty places.
-      const move = index ? easeInOut((progress - 0.61) / 0.39) : easeInOut(progress / 0.78);
-      if (!move) continue;
-      for (const side of [0, 1]) {
-        const from = side ? b.right : b.left;
-        const t = index ? 1 : move;
-        const px = x(from) * (1 - t) + x(b.slot) * t;
-        const py = y(from) * (1 - t) + y(b.slot) * t - Math.sin(Math.PI * t) * 17;
-        ctx.globalAlpha = index ? move : 1;
-        half(px, py, b.kind, side, 1);
-      }
-      ctx.globalAlpha = 1;
+    label(ctx, tr("随机配对，能开锁的占", "Random pairs that fit"), 11, 166, bold);
+    label(ctx, pct(matchRate(keys, locks)), 328, 165, { ...bold, size: 24, align: "right" });
+    f.line([[11, 188], [329, 188]], C.line, 1);
+    label(ctx, names[selected], 11, 209, bold);
+    f.line([[120, 209], [141, 209]], blue, PEN.emphasis);
+    f.text(tr("锁", "Locks"), 148, 209, 13, "left");
+    ctx.setLineDash([5, 4]);
+    f.line([[208, 209], [231, 209]], red, PEN.emphasis);
+    ctx.setLineDash([]);
+    f.text(tr("配套钥匙", "Matching keys"), 237, 209, 13, "left");
+    const lockAt = past === today ? at : past;
+    const x = (i: number) => 44 + 282 * (i - first()) / Math.max(1, today - first());
+    const y = (v: number) => 316 - 83 * v;
+    for (const v of [0, 0.5, 1]) {
+      f.text(pct(v), 38, y(v), 12, "right");
+      f.line([[44, y(v)], [326, y(v)]], C.line, 1);
     }
-  }
-
-  function drawInheritance() {
-    label(ctx, tr("克隆把整把锁传下去", "Cloning copies the whole lock"), 170, 312, centre);
-    lock(91, 358, 0, 1.18);
-    arrow(ctx, 130, 358, 195, 338); arrow(ctx, 130, 358, 195, 384);
-    lock(238, 338, 0, 1); lock(238, 384, 0, 1);
-  }
-
-  function drawHistory() {
-    label(ctx, tr("每轮开始时，哪种最多？", "Most common at the start of each round"), 170, 310, centre);
-    label(ctx, tr("锁", "Lock"), 14, 344, { weight: 600, halo: false });
-    label(ctx, tr("钥匙", "Key"), 14, 388, { weight: 600, halo: false });
-    if (!round) {
-      label(ctx, tr("每过一轮，记下一列", "One column per completed round"), 191, 364, { align: "center", color: C.inkSoft });
+    ctx.setLineDash([2, 4]);
+    f.line([[x(lockAt), 232], [x(lockAt), 316]], blue, 1);
+    ctx.setLineDash([]);
+    for (const side of ["locks", "keys"] as const) {
+      const ink = side === "locks" ? blue : red;
+      const v = (i: number) => rounds[i][side][selected];
+      const end = Math.floor(at);
+      const tip = end === today ? v(end) : v(end) + (at - end) * (v(end + 1) - v(end));
+      const stop = side === "locks" ? lockAt : at;
+      const mark = stop === at ? tip : v(past);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = PEN.emphasis;
+      if (side === "keys") ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let i = first(); i <= end; i++) ctx.lineTo(x(i), y(v(i)));
+      if (end < today) ctx.lineTo(x(at), y(tip));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      dot(ctx, x(stop), y(mark), 5, C.paper);
+      dot(ctx, x(stop), y(mark), 3.8, ink);
     }
-    const first = Math.max(0, round - 5);
-    for (let r = first; r < round; r++) {
-      const px = 74 + 57 * (r - first);
-      if (r === round - 1) {
-        f.box(px - 26, 324, 52, 79, C.water, 8);
-        ctx.strokeStyle = C.machine; ctx.lineWidth = PEN.hairline; ctx.stroke();
-      }
-      lock(px, 344, common(r), 0.74);
-      key(px + 3, 389, common(r - 1), 0.72);
-      if (r < round - 1) arrow(ctx, px + 8, 356, px + 40, 376, C.inkSoft);
-    }
+    f.text(roundName(first()), 44, 337, 13, "left");
+    if (free() && today) f.text(tr("只拖回锁的轮次", "Drag locks back"), 185, 337, 13);
+    if (today) f.text(roundName(today), 326, 337, 13, "right");
   }
 
   f.drawWith(draw);
-  reset();
+  update();
   animate(host, dt => {
     if (progress < 1) {
-      progress = Math.min(1, progress + dt / (phase === 3 ? 1.35 : 0.8));
+      const duration = free() ? 0.42 : step === 5 || step === 6 ? 1.65 : 0.75;
+      progress = Math.min(1, progress + dt / duration);
       f.redraw();
-      if (progress === 1) {
-        next.disabled = false;
-        if (finished()) describe();
-      }
     } else if (play.isPlaying()) {
-      hold += dt;
-      if (finished()) play.set(false);
-      else if (hold >= 2.2) advance();
+      wait += dt;
+      if (wait >= (free() ? 0.55 : 2.6)) advance();
     }
   });
-}
-
-// Cut the same two profiles into the lock and the blade of the key.
-function hardware(ctx: CanvasRenderingContext2D) {
-  const slot = (shape: Path2D, x: number, pointed: boolean) => {
-    shape.lineTo(x - 8, -12);
-    if (pointed) { shape.lineTo(x, 1); shape.lineTo(x + 8, -12); }
-    else { shape.lineTo(x - 8, -9); shape.arc(x, -9, 8, Math.PI, 0, true); shape.lineTo(x + 8, -12); }
-  };
-  // Keep the colour and the engraving attached to the pieces as the two
-  // halves separate. The paper shows through the eye of the key.
-  function stamp(colour: string, shape: Path2D) {
-    const image = plate(140, 76, c => {
-      c.scale(2, 2); c.translate(44, 24);
-      const key = colour === C.selfish;
-      const rim = mix(colour, C.ink, 0.62);
-      c.fillStyle = mix(colour, C.paper, 0.28);
-      c.fill(shape, "evenodd");
-      c.save(); c.clip(shape, "evenodd");
-      bloom(c, key ? -17 : 5, key ? -12 : 9, key ? 43 : 19, 12, colour, 0.83, 31);
-      grain(c, shape, 0.48);
-      c.restore();
-      const cuts = new Path2D();
-      const y = key ? -9 : 6;
-      for (let i = -24; i <= 24; i += PEN.hatchGap) {
-        cuts.moveTo(i, y + 9); cuts.lineTo(i + 6, y);
-      }
-      hatch(c, shape, cuts, wash(rim, 0.78));
-      line(c, shape, rim, 1.35);
-      if (key) line(c, "M-24 -15H20", wash(C.paper, 0.62), PEN.hairline);
-      else line(c, "M-9 5H9", rim, PEN.hairline);
-    });
-    return (x: number, y: number, scale: number) => ctx.drawImage(image, x - 44 * scale, y - 24 * scale, 70 * scale, 38 * scale);
-  }
-  const halves = [C.membrane, C.energy].map((color, point) => {
-    const shape = new Path2D();
-    shape.moveTo(-12, -12); slot(shape, 0, Boolean(point));
-    shape.lineTo(12, -12); shape.lineTo(12, 7); shape.quadraticCurveTo(12, 12, 7, 12);
-    shape.lineTo(-7, 12); shape.quadraticCurveTo(-12, 12, -12, 7); shape.closePath();
-    return stamp(color, shape);
-  });
-  const keys = [0, 1, 2, 3].map(kind => {
-    const shape = new Path2D();
-    shape.moveTo(-27, -12);
-    slot(shape, -12.5, Boolean(kind & 2)); slot(shape, 12.5, Boolean(kind & 1));
-    shape.lineTo(23, -12); shape.lineTo(23, -18); shape.lineTo(-27, -18);
-    shape.arc(-34, -15, 7.6, -0.4, 0.4, true); shape.closePath();
-    shape.moveTo(-31, -15); shape.arc(-34, -15, 3, 0, 2 * Math.PI);
-    return stamp(C.selfish, shape);
-  });
-  function half(x: number, y: number, kind: number, side: number, scale: number) {
-    const point = (kind >> (1 - side)) & 1;
-    halves[point](x + (side ? 12.5 : -12.5) * scale, y, scale);
-  }
-  function lock(x: number, y: number, kind: number, scale: number) {
-    half(x, y, kind, 0, scale); half(x, y, kind, 1, scale);
-  }
-  function key(x: number, y: number, kind: number, scale: number) {
-    keys[kind](x, y + 14 * scale, scale);
-  }
-  return { lock, key, half };
 }
