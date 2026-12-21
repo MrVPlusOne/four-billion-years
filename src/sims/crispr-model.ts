@@ -4,11 +4,11 @@ export const TARGET = 24;
 export const SEARCHES = 64;
 
 /** Keep the draws so a replay, or switching rules, never resamples a search. */
-export function sampleSearches() {
+export function sampleSearches(draw = Math.random) {
   const random = Array.from({ length: SEARCHES }, () => {
     const path: number[] = [];
     do {
-      path.push(Math.floor(Math.random() * SITES));
+      path.push(Math.floor(draw() * SITES));
     } while (path[path.length - 1] !== TARGET);
     return path;
   });

@@ -4,8 +4,8 @@ import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
 import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "./illustration";
 import {
-  C, button, css, easeInOut, label, markRestart, mix,
-  readout, reducedMotion, row, segmented, slider, stage, stepText, wash,
+  C, button, css, easeInOut, guide, label, markRestart, mix,
+  readout, reducedMotion, row, segmented, slider, stage, stagePoint, wash,
 } from "./lib";
 import { frames, LAST, PICK } from "./megaplate-contours";
 
@@ -13,6 +13,7 @@ type Fan = 0 | 1;
 
 const detail = { x: 46, y: 48, w: 300, h: 182 };
 const pins = [115, 185];
+const turnSeconds = 0.78;
 const accent = css("--accent");
 const grey = mix(C.machine, C.ink, 0.56);
 const pale = mix(C.paper, C.machine, 0.25);
@@ -32,6 +33,7 @@ export function mount(el: HTMLElement): void {
   let stepping = false;
 
   const ctl = row(host);
+  ctl.classList.add("experiment-controls");
   ctl.style.columnGap = "8px";
   const play = stepPlayer(ctl, false, running => {
     if (!running) return;
@@ -47,17 +49,78 @@ export function mount(el: HTMLElement): void {
     stepping = true;
     advance();
   }, "btn-primary");
+  const titles = [
+    tr("从两头看整幅图", "The whole dish"),
+    tr("挑一片扇面", "Choose a fan"),
+    tr("两片刚相遇", "First contact"),
+    tr("对照两段边界", "Compare the two edges"),
+    tr("放大图的上角", "The top corner"),
+    tr("沿着外缘找甲乙", "Follow the outer edge"),
+    tr("位置能说明什么？", "What can position tell us?"),
+  ];
+  let pending: number | undefined;
   const time = slider(ctl, {
-    label: "", min: 0, max: LAST, value: 0, step: 1, fmt: () => "",
-    onInput: value => {
-      play.set(false);
-      stop(selected === null ? Math.min(PICK, value) : value);
-    },
+    label: "", min: 0, max: LAST, value: 0, step: 1, fmt: () => "", onInput: preview,
   }).input;
-  time.setAttribute("aria-label", tr("前后翻看", "Scrub through the drawings"));
-  time.style.cssText = "min-width:40px;width:100%;height:40px;margin:0";
-  time.parentElement!.style.cssText = "flex:1;min-width:40px;gap:0";
-  time.parentElement!.lastElementChild!.setAttribute("hidden", "");
+  time.setAttribute("aria-label", tr("前后翻看，方向键预览，回车跳转", "Preview frames with arrows, Enter to jump"));
+  time.style.cssText = "width:100%;min-width:0;height:40px;margin:0";
+  const strip = time.parentElement!;
+  strip.style.cssText = "flex:1 1 100%;display:grid;grid-template-columns:1fr auto;gap:0 8px";
+  const title = time.previousElementSibling as HTMLElement;
+  title.style.gridArea = "2 / 1 / 3 / -1";
+  const number = time.nextElementSibling as HTMLElement;
+  number.style.minWidth = "0";
+
+  function describe(at: number, previewing: boolean) {
+    const gate = selected === null && at > PICK ? tr(" · 先在第 2 幅选甲乙", " · Choose A or B at 2 first") : "";
+    const name = (previewing ? tr("预览 · ", "Preview · ") : "") + titles[at] + gate;
+    title.textContent = name;
+    number.textContent = `${at + 1} / ${LAST + 1}`;
+    if (pending !== undefined || !previewing) time.setAttribute("aria-valuetext", number.textContent + " · " + name);
+  }
+
+  function preview(at: number) {
+    pending = at;
+    time.value = String(at);
+    describe(at, true);
+  }
+
+  function cancel() {
+    pending = undefined;
+    time.value = String(goal);
+    describe(goal, false);
+  }
+
+  function jump() {
+    if (pending === undefined) return;
+    const at = selected === null ? Math.min(PICK, pending) : pending;
+    pending = undefined;
+    play.set(false);
+    stop(at);
+  }
+
+  time.onpointermove = e => {
+    if (pending !== undefined || e.buttons || e.pointerType === "touch") return;
+    const box = time.getBoundingClientRect();
+    const fraction = (e.clientX - box.left - 8) / (box.width - 16);
+    describe(Math.round(LAST * Math.max(0, Math.min(1, fraction))), true);
+  };
+  time.onpointerleave = () => { if (pending === undefined) cancel(); };
+  time.onpointercancel = time.onblur = cancel;
+  time.onpointerup = time.onchange = jump;
+  time.onkeydown = e => {
+    const at = pending ?? goal;
+    const positions: Record<string, number> = {
+      ArrowLeft: at - 1, ArrowDown: at - 1, ArrowRight: at + 1, ArrowUp: at + 1,
+      Home: 0, End: LAST, PageDown: 0, PageUp: LAST,
+    };
+    if (e.key in positions) preview(Math.max(0, Math.min(LAST, positions[e.key])));
+    else if (e.key === "Escape") cancel();
+    else if (e.key === "Enter" || e.key === " ") jump();
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
 
   const choices = row(host);
   const pick = segmented<Fan | null>(choices, "", [
@@ -77,9 +140,9 @@ export function mount(el: HTMLElement): void {
   s.canvas.addEventListener("click", e => {
     if (position < PICK) return;
     const { x, y, scale } = layout().zoom;
-    const rect = s.canvas.getBoundingClientRect();
-    const u = (e.clientX - rect.left - x) / scale + detail.x;
-    const v = (e.clientY - rect.top - y) / scale + detail.y;
+    const [px, py] = stagePoint(s, e);
+    const u = (px - x) / scale + detail.x;
+    const v = (py - y) / scale + detail.y;
     const hit = art.hit(page(position), u, v);
     if (hit !== null) pick.set(hit);
   });
@@ -114,8 +177,7 @@ export function mount(el: HTMLElement): void {
     next.disabled = waiting;
     next.textContent = end ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next");
     markRestart(next, end);
-    time.value = String(goal);
-    time.setAttribute("aria-valuetext", stepText(goal + 1, LAST + 1));
+    if (pending === undefined) cancel();
     choices.style.display = position < PICK ? "none" : "";
     pick.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === selected)));
     solo.disabled = selected === null;
@@ -202,15 +264,39 @@ export function mount(el: HTMLElement): void {
   }
 
   play.animate(s.canvas, dt => {
+    if (pending !== undefined) return;
     if (!stepping && !play.isPlaying()) return;
     if (position < goal) {
       elapsed += dt;
-      if (elapsed >= 0.78) return stop(goal);
-      position = goal - 1 + easeInOut(elapsed / 0.78);
+      if (elapsed >= turnSeconds) return stop(goal);
+      position = goal - 1 + easeInOut(elapsed / turnSeconds);
       draw();
     } else if (play.read(dt)) advance();
   }, () => stepping && position < goal);
   stop(0);
+  next.dataset.action = "advance";
+  solo.dataset.action = "solo";
+  // A lecturer's uncommitted preview must not block Play after hand-off.
+  el.addEventListener("lecture-step", () => {
+    if (el.dataset.lectureStep === undefined && pending !== undefined) cancel();
+  });
+  guide(el, (view, frame, previous) => {
+    if (previous < 0) {
+      play.set(false);
+      pending = undefined;
+      stepping = false;
+      alone = view === 3;
+      pick.set(view === 0 ? null : view === 2 ? 1 : 0);
+      findings.showFirst();
+    }
+    const progress = frame % 100 / 100;
+    position = Math.floor(frame / 100) + easeInOut(progress);
+    elapsed = turnSeconds * progress;
+    goal = Math.ceil(position);
+    if (view >= 4) preview(view);
+    update();
+    draw();
+  });
 }
 
 /** The paper's separate observations, never assigned to the marked regions. */

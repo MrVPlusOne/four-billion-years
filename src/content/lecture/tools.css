@@ -1,0 +1,38 @@
+@media (max-height: 620px) {
+  .classroom:not(.exploring)[data-model="fetal-haemoglobin"] .sim-canvas {
+    align-self: center;
+    width: auto;
+    height: auto !important;
+    max-width: 100%;
+    max-height: 66vh;
+  }
+}
+/* Keep the reader's own five decisions out of the lecturer's illustration. */
+.classroom:not(.exploring) [data-sim="scenes"] .scenes,
+[data-sim="scenes"]:not([data-lecture-step]) > .sketch { display: none; }
+
+/* Use the short versions of the spoken situations, keeping every option. */
+.classroom .scenes .sc-brief { display: inline; }
+.classroom .scenes :is(.sc-intro, .sc-full) { display: none; }
+
+.classroom[data-episode="13"]:not(.exploring) .sim[data-gesture="back"] [data-action="back"],
+.classroom[data-episode="13"]:not(.exploring) .sim[data-gesture="unique"] .segmented button:last-child,
+.classroom[data-episode="13"]:not(.exploring) .sim[data-gesture="choose"] .segmented,
+.classroom[data-episode="13"]:not(.exploring) .sim[data-gesture="cell"] [data-action="cell"],
+.classroom[data-episode="13"]:not(.exploring) .sim[data-gesture="resample"] [data-action="resample"],
+.classroom[data-episode="13"]:not(.exploring) .sim[data-gesture="review"] [data-action="review"],
+.classroom[data-episode="13"]:not(.exploring) .sim[data-gesture="play"] [data-action="play"],
+.classroom[data-episode="13"]:not(.exploring) .sim[data-gesture="solo"] [data-action="solo"],
+.classroom[data-episode="13"]:not(.exploring) .sim[data-gesture="select"] .segmented .on {
+  box-shadow: 0 0 0 2px var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+.classroom[data-episode="13"]:not(.exploring) .controls button {
+  min-height: 28px !important;
+  padding-block: 3px !important;
+}
+.classroom:not(.exploring) [data-sim="megaplate"] .controls input { height: 24px !important; }
+.classroom:not(.exploring) [data-sim="megaplate"] .sim-canvas ~ div:has(.readout) { display: none; }
+.classroom[data-episode="13"]:not(.exploring) .sim:not([data-gesture="back"]) [data-action="back"],
+.classroom[data-episode="13"]:not(.exploring) .sim .experiment-controls > button.btn:not([data-action]) { display: none; }

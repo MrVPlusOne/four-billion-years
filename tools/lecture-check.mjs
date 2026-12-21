@@ -19,6 +19,8 @@ const lessons = [
   { number: 9, key: "development", demos: ["control", "swap", "rod", "check", "turnup", "twice", "reliability", "rows", "change", "window", "shorter", "catchup", "stretch", "reach", "matched", "guess", "grow", "measure", "slice", "tiles", "seeds", "history", "freeze", "half", "repeat", "antennae", "legs", "lumbar", "ribs", "duck", "gremlin"] },
   { number: 10, key: "dimensions", demos: ["stretch", "rich", "mass", "burn", "estimate", "bypass", "lower", "test", "sprouts", "knobs", "delay", "double", "types", "second", "halve", "arearesult"] },
   { number: 12, key: "traitors", demos: ["older", "retry", "broken", "lost", "meaning", "firstpair", "trygap", "gap", "equal", "fifth", "whale", "seventh", "family", "spikes", "join", "month", "six", "hazard", "rates", "back", "drag", "early", "blind"] },
+  { number: 13, key: "tools", demos: JSON.parse(readFileSync("src/content/lecture/tools.json", "utf8"))
+    .filter(row => row[2].startsWith("@")).map(row => row[0]) },
   { number: 14, key: "duet", demos: ["ribbon", "badges", "dent", "pairing", "twin", "spread", "off", "quick", "second", "blank", "reuse", "choose", "low", "replace", "ancestor", "cut", "borrow", "caller", "pitch", "families", "beat", "rules", "average", "fixed", "ruler", "disc", "sun", "fuel"] },
 ];
 const browser = await chromium.launch();
@@ -190,7 +192,7 @@ async function checkPreview(page, number) {
   await rail.locator("input").focus();
   await page.keyboard.press("Home");
   await page.keyboard.press("ArrowRight");
-  const nextTopic = { 1: /红点|red dot/, 2: /小颗粒|speck/, 3: /脂肪|fat/, 4: /点亮|flash/, 5: /拆开以后|Unfold it/, 6: /肠细胞|gut cell/, 7: /姐妹|sisters/, 8: /一代接一代|Daughters of daughters/, 9: /两颗小珠子|Two tiny beads/, 10: /后腿|hind leg/, 12: /塔斯马尼亚|Tasmania/, 14: /科雷马河|Kolyma/ };
+  const nextTopic = { 1: /红点|red dot/, 2: /小颗粒|speck/, 3: /脂肪|fat/, 4: /点亮|flash/, 5: /拆开以后|Unfold it/, 6: /肠细胞|gut cell/, 7: /姐妹|sisters/, 8: /一代接一代|Daughters of daughters/, 9: /两颗小珠子|Two tiny beads/, 10: /后腿|hind leg/, 12: /塔斯马尼亚|Tasmania/, 13: /定稿|Two dates/, 14: /科雷马河|Kolyma/ };
   assert.match(await preview.locator("strong").innerText(), nextTopic[number]);
   await page.keyboard.press("Escape");
   assert(await preview.isHidden());
@@ -218,7 +220,7 @@ async function checkJump(page, script, times, lesson, lang) {
   await playing(questions[0][0]);
   await page.evaluate(() => { speaker.currentTime = speaker.duration - .11; });
   await page.waitForSelector('.classroom[data-state="waiting"]');
-  const target = { 1: "corn", 2: "layers", 3: "match", 4: "challenge", 5: "counts", 6: "restore", 7: "spreadtry", 8: "rescue", 9: "window", 10: "knobs", 12: "trygap", 14: "average" }[lesson.number];
+  const target = { 1: "corn", 2: "layers", 3: "match", 4: "challenge", 5: "counts", 6: "restore", 7: "spreadtry", 8: "rescue", 9: "window", 10: "knobs", 12: "trygap", 13: "mean", 14: "average" }[lesson.number];
   const index = script.findIndex(([id]) => id === target);
   const earlier = script.slice(0, index);
   const skipped = earlier.filter(([, a]) => a.startsWith("?")).map(([, a]) => a.slice(1));
@@ -343,6 +345,14 @@ async function checkDemos(page, script, times, lesson, lang) {
       speaker.dispatchEvent(new Event("loadedmetadata"));
     }, starts.get(id));
   };
+  if (lesson.number === 8) {
+    await select("self");
+    const room = page.locator(".classroom");
+    for (const [fraction, focus] of [[.31, "self"], [.4, "self"], [.5, "same"], [.4, "self"]]) {
+      await at("self", fraction);
+      assert.equal(await room.getAttribute("data-focus"), focus);
+    }
+  }
   if (lesson.number === 12) {
     await select("safeguards");
     const room = page.locator(".classroom");
@@ -652,9 +662,33 @@ async function checkDemos(page, script, times, lesson, lang) {
         await at(id, invitation[lang === "en" ? 1 : 0]);
         await checkInvitation(page, invitation[3] ?? 1, invitation[2], invitation[4]);
       }
+      if (id === "trygap" && lang === "en") {
+        for (const [fraction, action] of [[.1, "gap"], [.17, "play"]]) {
+          await at(id, fraction);
+          assert.equal(await sim.getAttribute("data-gesture"), action);
+          assert.match(await page.locator(".spoken").textContent(), /press Play/);
+        }
+      }
       if (id === "early") {
         await at(id, .25);
         assert.match(await sim.locator(".readout").textContent(), /54 (支|tubes)/);
+      }
+    }
+    if (lesson.number === 13) {
+      const invitation = {
+        rewind: [.07, ".slider input"],
+        late: [.72, '[data-action="back"]'],
+        trysearch: [.1, ".segmented button:last-child"],
+        one: [.05, '[data-action="review"]'],
+        compare: [.7, '[data-action="back"]'],
+        mean: [.08, 'input[type="range"]'],
+        again: [.38, '[data-action="resample"]'],
+        fan: [.56, ".segmented button:last-child"],
+        week: [.55, '[data-action="back"]'],
+      }[id];
+      if (invitation) {
+        await at(id, invitation[0]);
+        await checkInvitation(page, 1, invitation[1]);
       }
     }
     if (lesson.number === 14) {
@@ -770,6 +804,17 @@ async function checkDemos(page, script, times, lesson, lang) {
       if (id === "seventh") assert.match(await sim.locator(".readout").textContent(), /19%/);
       if (id === "early") assert.match(await sim.locator(".readout").textContent(), / 2 (支|tubes)/);
       if (id === "blind") assert.match(await sim.locator(".readout").textContent(), / 9 (支|tubes)/);
+    }
+    if (lesson.number === 13) {
+      const totals = { mean: [27, 16], six: [11, 15], more: [32, 16], again: [30, 16] }[id];
+      if (totals) {
+        const [upper, lower] = totals;
+        assert.match(await canvas.first().getAttribute("aria-label"), new RegExp(`${upper} / 32.*${lower} / 32`), id);
+      }
+      const value = { rewind: "5", fan: "1", flip: "6" }[id];
+      if (value) assert.equal(await sim.locator("input:visible").inputValue(), value, id);
+      if (id === "one") assert.match(await canvas.first().getAttribute("aria-label"), /8.*6.*2.*30.*21/);
+      if (id === "longest") assert.match(await canvas.first().getAttribute("aria-label"), /46.*23.*23.*157/);
     }
     if (lesson.number === 14 && ["beat", "average", "fixed"].includes(id)) {
       const n = id === "average" ? 12 : 0;

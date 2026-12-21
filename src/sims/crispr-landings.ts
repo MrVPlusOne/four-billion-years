@@ -1,6 +1,7 @@
 // The close-up answers "what counts as a match?". Here the only question is
 // how many landings it takes to reach one, in a deliberately small world.
 import { stepPlayer } from "./step-player";
+import { seeded } from "./random";
 import { tr } from "../i18n";
 import { C, button, circle, easeInOut, label, markRestart, mix, readout, reducedMotion, row, segmented, slider, stage, stepText } from "./lib";
 import { dot, fill, hatch, line, plate, type Pen } from "./illustration";
@@ -45,6 +46,7 @@ export function landingExperiment(el: HTMLElement, leave: (restart: boolean) => 
   let map: ReturnType<typeof landingMap>;
 
   const ctl = row(host);
+  ctl.classList.add("experiment-controls");
   const play = stepPlayer(ctl, false, running => {
     paused = !running;
     if (!running) return;
@@ -82,6 +84,9 @@ export function landingExperiment(el: HTMLElement, leave: (restart: boolean) => 
     round = focus = 0;
     modes.set(unique);
   });
+  one.dataset.action = "advance";
+  review.dataset.action = "review";
+  playKey.dataset.action = "play";
   const options = row(host);
   const modes = segmented(options, "", [
     { label: tr("可重复", "Can repeat"), value: false },
@@ -275,12 +280,40 @@ export function landingExperiment(el: HTMLElement, leave: (restart: boolean) => 
     }
   }, () => !paused && drop < 1);
 
-  return () => {
-    demo = round = focus = 0;
-    replay = -1;
-    host.style.display = "";
-    modes.set(false);
-    one.focus({ preventScroll: true });
+  // Replaying a search changes only its cursor, leaving the batch at
+  // the round where the lecturer opened the close-up.
+  let lecture: ReturnType<typeof sampleSearches> | undefined;
+  return {
+    host,
+    start() {
+      demo = round = focus = 0;
+      replay = -1;
+      host.style.display = "";
+      modes.set(false);
+      one.focus({ preventScroll: true });
+    },
+    seek(part: number, tick: number, reset: boolean) {
+      if (reset) {
+        host.style.display = "";
+        batch = lecture ??= sampleSearches(seeded(2020));
+        clock = 0;
+        demo = intro.length;
+        round = part === 9 ? SITES : part >= 10 ? 157 : 0;
+        focus = 0;
+        replay = -1;
+        modes.set(part === 8);
+        if (part === 9 || part === 11) pick.set(1);
+      }
+      if (part === 10) return pick.set(tick);
+      if (part === 6) demo = Math.ceil(tick / 100);
+      else if (part >= 9) replay = tick;
+      else round = tick;
+      update();
+      if (part === 6 && tick % 100) {
+        drop = tick % 100 / 100;
+        draw();
+      }
+    },
   };
 }
 

@@ -39,7 +39,7 @@ Install with `NODE_ENV=development npm ci --include=dev` (agent shells set
 
 ### Narration preview
 
-Episodes 1–10, 12 and 14 offer a guided lecture and a shorter read in both languages. The lecture
+Episodes 1–10 and 12–14 offer a guided lecture and a shorter read in both languages. The lecture
 uses the article’s figures, controls and guesses. The recordings are distributed
 separately. In `src/content/lecture/`, pair each script row with its recording.
 
@@ -57,6 +57,7 @@ separately. In `src/content/lecture/`, pair each script row with its recording.
 | `development.json` | `audio/development/<id>.mp3` and `audio/development/en/<id>.mp3` |
 | `dimensions.json` | `audio/dimensions/<id>.mp3` and `audio/dimensions/en/<id>.mp3` |
 | `traitors.json` | `audio/traitors/<id>.mp3` and `audio/traitors/en/<id>.mp3` |
+| `tools.json` | `audio/tools/<id>.mp3` and `audio/tools/en/<id>.mp3` |
 | `duet.json` | `audio/duet/<id>.mp3` and `audio/duet/en/<id>.mp3` |
 
 Episode 1 has separate scripts with the clip ID, article anchor and spoken

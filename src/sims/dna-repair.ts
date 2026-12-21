@@ -6,7 +6,7 @@
 // changed letters: the gene still reads in step, with one amino acid changed.
 
 import { animateStep } from "./step-player";
-import { C, button, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, stepText, markRestart } from "./lib";
+import { C, button, easeInOut, guide, label, mix, readout, reducedMotion, row, stage, stepDots, stepText, markRestart } from "./lib";
 import { tr } from "../i18n";
 
 /** Five groups of three: ATG CCT CTG AAT GGC. Cas9 cuts after letter 6. */
@@ -39,7 +39,7 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.42, 340, () => draw(), 0.72);
   const ctl = row(host);
   const still = reducedMotion();
-  const back = button(ctl, tr("上一步", "Back"), () => go(step - 1, true));
+  const back = button(ctl, tr("上一步", "Back"), () => go(step - 1, 1));
   const next = button(ctl, "", () => go(step === STEPS.length - 1 ? 0 : step + 1), "btn-primary");
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
@@ -94,10 +94,10 @@ export function mount(el: HTMLElement): void {
   let time = STEP_S;
   let last = "";
 
-  function go(i: number, jump = false) {
+  function go(i: number, progress = still ? 1 : 0) {
     if (i < 0) return;
     step = i;
-    time = jump || still || i === 0 ? STEP_S : 0;
+    time = i ? STEP_S * progress : STEP_S;
     back.disabled = step === 0;
     next.textContent = step === STEPS.length - 1 ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
     markRestart(next, step === STEPS.length - 1);
@@ -242,6 +242,9 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   go(0);
+  back.dataset.action = "back";
+  next.dataset.action = "advance";
+  guide(el, (index, tick) => go(index, tick / 100));
 }
 
 function tile(c: CanvasRenderingContext2D, x: number, y: number, size: number, base: string, style: "plain" | "new" | "lost") {

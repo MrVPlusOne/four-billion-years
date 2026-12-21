@@ -29,6 +29,8 @@ interface Tier {
 interface Scene {
   title: Text;
   scene: Text;
+  /** In the lecture the invitation has already explained the two choices. */
+  brief?: Text;
   what: Tier;
   why: Tier;
   /** Three or four sentences on the mechanism, shown once both tiers are picked. */
@@ -42,6 +44,7 @@ interface Scene {
 const SCENES: Scene[] = [
   {
     title: ["洗手液和诺如病毒", "Hand gel and norovirus"],
+    brief: ["幼儿园的酒精洗手液对新冠病毒很管用。", "The nursery’s hand gel works well against COVID."],
     scene: [
       "冬天，幼儿园里诺如病毒闹起来了，上吐下泻，一传一大片。门口摆着酒精免洗洗手液，它对付新冠病毒很管用。",
       "Winter, and norovirus is going round a nursery: vomiting, diarrhoea, half the class down. By the door stands an alcohol hand gel that works well against the COVID virus.",
@@ -150,6 +153,7 @@ const SCENES: Scene[] = [
   },
   {
     title: ["一杯牛奶", "A glass of milk"],
+    brief: ["婴儿都能分解乳糖。长大后，有人能，有人不能。", "Babies digest milk sugar. Some adults can, others can’t."],
     scene: [
       "所有婴儿都能消化奶里的乳糖：肠子里造一种专拆乳糖的酶。断奶以后，世界上大多数人身上这个酶慢慢不造了。在东亚，很多成年人一大杯牛奶下肚就胀气；在丹麦，大多数成年人照喝不误。",
       "Every baby can digest milk sugar: the gut makes an enzyme that splits it. After weaning, most people in the world gradually stop making it. In East Asia many adults get bloated after a big glass of milk; in Denmark most adults drink it without a thought.",
@@ -249,6 +253,7 @@ const SCENES: Scene[] = [
   },
   {
     title: ["两个宝宝", "Two babies"],
+    brief: ["甲从接种过疫苗的妈妈那里得到抗体，乙打了现成的抗体。", "Mia got antibodies from her vaccinated mother. Leo got them by injection."],
     scene: [
       "两个刚出生的宝宝，血里都有能认出呼吸道合胞病毒的抗体（就是上面那种疫苗失败了五十多年的病毒）。甲的妈妈怀孕时打了疫苗，一些抗体穿过胎盘到了宝宝身上；乙出生后打了一针现成的长效抗体。两个宝宝都还没感染过。",
       "Two newborns both have antibodies against RSV (the virus whose vaccine took more than fifty years, above). Mia's mother was vaccinated in pregnancy, and some of her antibodies crossed the placenta; Leo was injected with ready-made long-lasting antibodies. Neither has been infected.",
@@ -328,7 +333,9 @@ export function mount(el: HTMLElement): void {
       </div>
       ${k === 0 ? `<p class="sc-intro">${tr("每个场面先猜会怎样，再挑一个理由，然后对答案。", "For each scene, guess what happens, pick a reason, then check.")}</p>` : ""}
       <div class="sc-title" tabindex="-1">${s.title[l]}</div>
-      <p class="sc-scene">${s.scene[l]}</p>
+      <p class="sc-scene">${s.brief
+        ? `<span class="sc-full">${s.scene[l]}</span><span class="sc-brief">${s.brief[l]}</span>`
+        : s.scene[l]}</p>
       ${tierHtml(s.what, tr("会怎样？", "What happens?"), 0)}
       ${tierHtml(s.why, tr("为什么？", "Why?"), 1)}
       <div class="sc-reply" aria-live="polite"></div>`;

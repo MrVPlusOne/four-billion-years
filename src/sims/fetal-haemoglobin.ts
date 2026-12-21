@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { C, arrow, button, easeInOut, label, slider, stage, wash } from "./lib";
+import { C, arrow, button, easeInOut, guide, label, slider, stage, wash } from "./lib";
 import { barInk } from "./comparison-kit";
 import { helix } from "./cell-illustration";
 import { disc, dot, line } from "./illustration";
@@ -46,7 +46,7 @@ export function mount(el: HTMLElement): void {
     mean.set(12);
     updatePick();
   });
-  button(player.extra, tr("换一批", "Resample"), () => {
+  const resample = button(player.extra, tr("换一批", "Resample"), () => {
     seed += 977;
     groups = distributions(seed, Number(mean.input.value));
     player.replay();
@@ -61,7 +61,7 @@ export function mount(el: HTMLElement): void {
     fmt: v => v + "%",
     onInput(v) {
       groups = distributions(seed, v);
-      player.finish();
+      if (el.dataset.lectureStep === undefined) player.finish();
     },
   });
   mean.input.style.width = "104px";
@@ -145,7 +145,8 @@ export function mount(el: HTMLElement): void {
     label(c, blocked ? tr("路障多", "More blocker") : tr("路障少", "Less blocker"), mid, y + 23, small);
     label(c, blocked ? tr("胎儿型基因关", "Fetal gene off") : tr("胎儿型基因开", "Fetal gene on"), x + 4, y + 23, small);
     label(c, tr("成人型基因", "Adult gene"), 12, adultY, { size: 12, weight: 600, halo: false });
-    label(c, tr("□ 错字", "□ wrong letter"), x - Math.min(w * 0.1, 52) - 6, adultY, { ...right, size: 12, weight: 400 });
+    label(c, tr("□ 错字", w < 340 ? "□ error" : "□ wrong letter"), x - Math.min(w * 0.1, 52) - 6, adultY,
+      { ...right, size: 12, weight: 400 });
   }
 
   function switches(index: number, progress: number) {
@@ -225,4 +226,18 @@ export function mount(el: HTMLElement): void {
   }
   updatePick();
   player.start();
+  host.querySelector<HTMLElement>(".controls .btn-primary")!.dataset.action = "advance";
+  resample.dataset.action = "resample";
+  pick.dataset.action = "cell";
+  guide(el, (part, tick, previous) => {
+    // The slider compares the same draws. Only Resample changes the seed.
+    const movingMean = part === 7;
+    if (previous < 0) {
+      seed = part === 8 ? 71 + 977 : 71;
+      chosen = part >= 6 ? 1 : 0;
+      updatePick();
+    }
+    if (previous < 0 || movingMean) mean.set(movingMean ? tick : 12);
+    player.seek(Math.min(part, steps.length), movingMean ? 1 : tick / 100);
+  });
 }

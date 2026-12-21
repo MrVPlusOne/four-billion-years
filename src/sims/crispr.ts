@@ -13,7 +13,7 @@
 // letter past the guide's stretch, and the cut falls three letters from it.
 
 import { stepPlayer } from "./step-player";
-import { C, PEN, button, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
+import { C, PEN, button, easeInOut, guide, label, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
 import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { landingExperiment } from "./crispr-landings";
 import { tr } from "../i18n";
@@ -88,7 +88,7 @@ export function mount(el: HTMLElement): void {
   });
   const back = button(ctl, tr("上一步", "Back"), () => {
     play.set(false);
-    go(step - 1, true);
+    go(step - 1, 1);
   });
   const next = button(ctl, tr("下一步", "Next step"), () => {
     play.set(false);
@@ -181,21 +181,24 @@ export function mount(el: HTMLElement): void {
   let t = 0;
   let search: ReturnType<typeof landingExperiment> | undefined;
 
-  function go(i: number, jump = false) {
+  function experiment() {
+    host.style.display = "none";
+    search ??= landingExperiment(el, restart => {
+      host.style.display = "";
+      go(restart ? 0 : STEPS, 1);
+      next.focus({ preventScroll: true });
+    });
+    return search;
+  }
+
+  function go(i: number, progress = still ? 1 : 0) {
     if (i > STEPS) {
       play.set(false);
-      host.style.display = "none";
-      if (!search) search = landingExperiment(el, restart => {
-        host.style.display = "";
-        go(restart ? 0 : STEPS, true);
-        next.focus({ preventScroll: true });
-      });
-      search();
-      return;
+      return experiment().start();
     }
     step = i;
     const sc = scenes[step];
-    t = jump || still ? sc.to : sc.from;
+    t = sc.from + (sc.to - sc.from) * progress;
     back.disabled = step === 0;
     next.textContent = step === STEPS ? tr("看它怎么找", "Zoom out") : tr("下一步", "Next step");
     out.textContent = (step ? stepText(step, STEPS) + " · " : "") + sc.say;
@@ -351,6 +354,17 @@ export function mount(el: HTMLElement): void {
     }
   }, () => manual && t < scenes[step].to);
   go(0);
+  next.dataset.action = "advance";
+  guide(el, (part, tick, previous) => {
+    if (previous < 0) {
+      manual = false;
+      play.set(false);
+    }
+    if (part > STEPS) return experiment().seek(part, tick, previous < 0);
+    if (search) search.host.style.display = "none";
+    host.style.display = "";
+    go(part, tick / 100);
+  });
 }
 
 /** How one landing goes: the tag check, then pairing from the tag end. */

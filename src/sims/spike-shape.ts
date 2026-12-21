@@ -10,7 +10,7 @@
 // Schematic: one spike, no structural detail, lengths not to scale.
 
 import { animateStep } from "./step-player";
-import { C, PEN, arrow, button, easeInOut, label, markRestart, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
+import { C, PEN, arrow, button, easeInOut, guide, label, markRestart, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
 import { disc, grain, hatch, line } from "./illustration";
 import { tr } from "../i18n";
 
@@ -70,7 +70,7 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.5, 380, () => draw(), 1);
   const ctl = row(host);
   const still = reducedMotion();
-  const back = button(ctl, tr("上一步", "Back"), () => go(step - 1, true));
+  const back = button(ctl, tr("上一步", "Back"), () => go(step - 1, 1));
   const next = button(ctl, "", () => go(step === STEPS.length - 1 ? 0 : step + 1), "btn-primary");
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
@@ -94,10 +94,10 @@ export function mount(el: HTMLElement): void {
   let time = 0;
   let last = "";
 
-  function go(i: number, jump = false) {
+  function go(i: number, progress = still ? 1 : 0) {
     if (i < 0) return;
     step = i;
-    time = jump || still ? STEP_S[i] : 0;
+    time = progress * STEP_S[i];
     back.disabled = step === 0;
     next.textContent = step === LAST ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
     markRestart(next, step === LAST);
@@ -270,6 +270,9 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   go(0);
+  back.dataset.action = "back";
+  next.dataset.action = "advance";
+  guide(el, (index, tick) => go(index, tick / 100));
 }
 
 // The head as two mirrored halves, in scene units: a neck at y = 18 widening to

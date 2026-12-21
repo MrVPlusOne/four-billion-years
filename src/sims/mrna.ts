@@ -5,7 +5,7 @@
 // a function of the day, so the day slider scrubs back and forth through the
 // same scene and the narration follows it.
 import { animateStep } from "./step-player";
-import { C, button, circle, easeInOut, label, legend, mix, readout, reducedMotion, row, slider, stage, stepDots, stepText, markRestart } from "./lib";
+import { C, button, circle, easeInOut, guide, label, legend, mix, readout, reducedMotion, row, slider, stage, stepDots, stepText, markRestart } from "./lib";
 import { fill, grain, hatch, line, plate } from "./illustration";
 import { helix, membrane, vesicle, volume } from "./cell-illustration";
 import { tr } from "../i18n";
@@ -39,6 +39,8 @@ export function mount(el: HTMLElement): void {
   const ctl = row(host);
   const back = button(ctl, tr("上一步", "Back"), () => go(step - 1, false));
   const next = button(ctl, "", () => go(step === LAST ? 0 : step + 1, step !== LAST), "btn-primary");
+  // The label changes during a drag. Keep the adjacent Day track still.
+  next.style.minWidth = tr("6.5em", "8.5em");
   const scrub = slider(ctl, {
     label: tr("天数", "Day"), min: 0, max: DAYS, value: ENDS[0], step: 0.05,
     fmt: (v) => v.toFixed(1),
@@ -336,6 +338,14 @@ export function mount(el: HTMLElement): void {
   });
   sync();
   draw();
+  next.dataset.action = "advance";
+  guide(el, (index, tick) => {
+    anim = null;
+    step = index;
+    scrub.set(tick / 100);
+    sync();
+    draw();
+  });
 }
 
 function waveAt(c: CanvasRenderingContext2D, x: number, y: number, length: number, width: number) {

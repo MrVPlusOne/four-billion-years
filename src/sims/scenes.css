@@ -10,6 +10,7 @@
 .sc-progress i { height: 5px; flex: 1; border-radius: 3px; background: var(--line); }
 .sc-progress i.done { background: var(--muted); }
 .sc-progress i.here { background: var(--ink); }
+.sc-brief { display: none; }
 .sc-intro { margin: 12px 0 0; color: var(--ink-soft); }
 .sc-title { font-family: var(--serif); font-size: 24px; font-weight: 700; margin: 10px 0 4px; }
 .sc-title:focus { outline: none; }
