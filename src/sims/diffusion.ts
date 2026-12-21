@@ -22,7 +22,8 @@ function mountWalk(el: HTMLElement): void {
   const ctl = row(host);
   const water = pondWater();
   const walker = disc(C.membrane);
-  const marcher = disc(C.selfish);
+  const orange = "#db7618";
+  const marcher = disc(orange);
   const xs = new Float64Array(WALKERS);
   const ys = new Float64Array(WALKERS);
   const D = 30;
@@ -43,7 +44,7 @@ function mountWalk(el: HTMLElement): void {
   const out = readout(host);
   const key = [
     { color: C.membrane, stamp: walker, label: tr("乱走的分子", "Random walk") },
-    { color: C.selfish, stamp: marcher, label: tr("匀速直走", "Steady march") },
+    { color: orange, stamp: marcher, label: tr("匀速直走", "Steady march") },
   ];
 
   function draw() {
@@ -71,7 +72,7 @@ function mountWalk(el: HTMLElement): void {
     ctx.setLineDash([]);
     ctx.fillStyle = C.paper;
     ctx.fillRect(cx, cy - 2.3, straight * u, 4.6);
-    ctx.fillStyle = C.selfish;
+    ctx.fillStyle = orange;
     ctx.fillRect(cx, cy - 1.25, straight * u, 2.5);
     circle(ctx, cx + straight * u, cy, 7);
     ctx.fillStyle = C.card;

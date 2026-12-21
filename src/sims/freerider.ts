@@ -192,8 +192,9 @@ function bubbles(host: HTMLElement) {
     back.style.display = free ? "none" : "";
     another.style.display = free ? "" : "none";
     choices.style.display = note.style.display = free ? "" : "none";
+    const counting = host.parentElement!.dataset.gesture === "next" && step === 9;
     next.textContent = free ? (end ? tr("↺ 归零", "↺ Reset") : tr("抄 600 次", "+600 copies"))
-      : step === 8 ? tr("合起来数", "Count all") : step === 15 ? tr("试 24 对", "Try 24 pairs")
+      : step === 8 || counting ? tr("合起来数", "Count all") : step === 15 ? tr("试 24 对", "Try 24 pairs")
       : (step >= 2 && step < 8) || step === 9 || step === 10 ? tr("复制一次", "Copy once") : tr("下一步", "Next");
     markRestart(next, end);
   }
@@ -293,6 +294,9 @@ function bubbles(host: HTMLElement) {
     }
   }, () => step < live && !paused && progress < 1);
   show(0);
+  host.parentElement!.addEventListener("lecture-step", () => {
+    if (!host.parentElement!.dataset.lectureStep) controls();
+  });
   guide(host.parentElement!, (part, tick, previous) => {
     if (previous < 0) play.set(false);
     if (part === 0) {
@@ -324,7 +328,7 @@ function distribution(s: Stage) {
       label(c, tr("每复制 1000 次，一个泡平均分裂几次？", "Splits per bubble per 1,000 pond copies"), W / 2, H - 211, centre);
       label(c, tr(`帮手至少一半  ${rate(1)}　不到一半  ${rate(0)}`, `≥ 50% helpers  ${rate(1)}     < 50%  ${rate(0)}`), W / 2, H - 191, centre);
     } else {
-      label(c, tr("敞水里每抄一份就随机替换一份", "Each new copy replaces a random molecule"), W / 2, H - 207, centre);
+      label(c, tr("敞水里每抄一份就随机替换一份", W < 310 ? "Each copy displaces a resident" : "Each new copy replaces a random molecule"), W / 2, H - 207, centre);
       label(c, tr("分子总数一直是 240", "The pond stays at 240 molecules"), W / 2, H - 189, centre);
     }
     const x0 = 76, span = W - 102;

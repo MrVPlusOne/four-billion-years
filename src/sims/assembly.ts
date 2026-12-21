@@ -76,15 +76,15 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   }
   toggleVesicle();
 
-  function disturb(px: number, py: number) {
+  function disturb(px: number, py: number, radius = 5) {
     if (px < 0 || px > W || py < 0 || py > H) return;
     for (let i = 0; i < world.x.length; i++) {
       const dx = world.x[i] - px;
       const dy = world.y[i] - py;
       const d = Math.hypot(dx, dy);
-      if (d < 5 && d > 0) {
-        world.x[i] = (world.x[i] + (dx / d) * (5 - d) * 0.9 + W) % W;
-        world.y[i] = (world.y[i] + (dy / d) * (5 - d) * 0.9 + H) % H;
+      if (d < radius && d > 0) {
+        world.x[i] = (world.x[i] + (dx / d) * (radius - d) * 0.9 + W) % W;
+        world.y[i] = (world.y[i] + (dy / d) * (radius - d) * 0.9 + H) % H;
       }
     }
     poke = { x: px, y: py, t: 0 };
@@ -185,7 +185,7 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
       if (scene === 2) makeVesicle(world, 9);
     }
     for (let i = Math.max(previous, 0); i < tick; i++) {
-      if (scene === 2 && i === 130) disturb(W / 2 + 9, H / 2);
+      if (scene === 2 && i === 130) disturb(W / 2 + 9, H / 2, 3.6);
       if (scene === 2 && i >= 460 && i <= 520 && i % 2 === 0) heat.set(.7 + (i - 460) / 40);
       if (scene === 2 && i >= 1480) heat.set(2.2 - (i - 1479) * .05);
       if (poke) poke.t += 1 / 90;

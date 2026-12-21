@@ -148,6 +148,19 @@ export function mount(el: HTMLElement): void {
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
+    if (el.dataset.gesture === "distance" && trail.length) {
+      const [startX, startY] = trail[0];
+      ctx.beginPath();
+      ctx.moveTo(startX * w, startY * w);
+      ctx.lineTo(bx.x * w, bx.y * w);
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      dot(ctx, startX * w, startY * w, 4, C.ink);
+      label(ctx, tr("起点", "Start"), startX * w, startY * w - 13, { align: "center" });
+    }
     if (showWater) {
       ctx.globalAlpha = 0.7;
       for (let i = 0; i < SMALL; i++) water(ctx, xs[i] * w, ys[i] * w, 4.5);
@@ -186,7 +199,7 @@ export function mount(el: HTMLElement): void {
     if (elapsed >= 0.05) {
       elapsed -= 0.05;
       trail.push([bx.x, bx.y]);
-      if (trail.length > 400) trail.shift();
+      if (!el.dataset.lectureStep && trail.length > 400) trail.shift();
     }
   }
   animate(host, dt => {

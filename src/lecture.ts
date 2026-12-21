@@ -40,19 +40,26 @@ function cues(root: HTMLElement, lesson: Lesson) {
 }
 
 export type Clip = ReturnType<typeof cues>[number];
+export interface LecturePlace {
+  id: string;
+  fraction: number;
+  state: "paused" | "waiting";
+}
 
 /** One unlocked media element drives the pictures, captions and question stops. */
-export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: boolean, ep: Episode, lesson: Lesson): () => void {
+export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: boolean, ep: Episode, lesson: Lesson, handoff?: LecturePlace) {
   const list = cues(app, lesson);
   const total = list[list.length - 1].end;
   const runtime = clock(Math.round(total));
   const key = "lecture." + lesson.key + (lang() === "en" ? ".en" : "");
-  const saved = store.get(key, { id: "", seconds: 0 });
+  // The two recordings share cue identities, not absolute durations.
+  const saved = handoff ? { id: handoff.id, seconds: 0 } : store.get(key, { id: "", seconds: 0 });
   const audio = new Audio();
   audio.preload = "none";
   let index = reachable(Math.max(0, list.findIndex(c => c.id === saved?.id)));
   let offset = saved?.id === list[index].id ? saved.seconds : 0;
-  let state: State = "idle";
+  let state: State = handoff?.state ?? "idle";
+  if (handoff && list[index].id === handoff.id) offset = handoff.fraction * list[index].duration;
   let request = 0;
   let lastSaved = 0;
   const panel = document.createElement("section");
@@ -258,10 +265,19 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   document.addEventListener("visibilitychange", background);
   document.addEventListener("keydown", keyDown);
   paint();
-  if (location.hash.endsWith("/lecture") || (!fromReader && store.get<string>("lecture.mode", "listen") !== "read")) open();
-  return () => {
+  if (handoff || location.hash.endsWith("/lecture") || (!fromReader && store.get<string>("lecture.mode", "listen") !== "read")) open();
+  if (handoff) save();
+  return { dispose, place };
+
+  function place(): LecturePlace | undefined {
+    if (!panel.isConnected || state === "idle" || state === "done") return;
+    const clip = list[index];
+    return { id: clip.id, fraction: position() / clip.duration, state: state === "waiting" ? "waiting" : "paused" };
+  }
+  function dispose() {
     pause();
     stage.clear();
+    stage.dispose();
     panel.remove();
     document.documentElement.classList.remove("presenting");
     window.removeEventListener("pagehide", leave);
@@ -269,5 +285,5 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     document.removeEventListener("keydown", keyDown);
     audio.removeAttribute("src");
     audio.load();
-  };
+  }
 }

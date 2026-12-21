@@ -13,7 +13,7 @@ const rim = vesicleRim(), folded = protein(C.machine);
 const dark = mix(C.ink, sea, .25);
 
 export function soupDrawing(name: string, mark: string) {
-  const image = name === "axon" ? "neuron" : mark === "capillary" ? "blood" :
+  const image = name === "axon" ? "neuron" :
     name === "drop" && mark !== "rooms" ? "pollen" : "";
   if (image) {
     const picture = new Image();
@@ -83,6 +83,84 @@ function draw(c: Pen, name: string, mark: string) {
   grain(c, field, .24);
   c.restore();
   switch (name) {
+    case "soup": {
+      // The same green circles and red squares first share open water.
+      for (let i = 0; i < 4; i++) {
+        const x = 87 + i * 115;
+        if (mark === "rooms") drop(c, x, 139, 55, 10);
+        else for (let j = 0; j < 10; j++) {
+          const u = x + (random() - .5) * 87, v = 54 + random() * 165;
+          if (j % 3) green(c, u, v, 17);
+          else c.drawImage(square, u - 7, v - 7, 14, 14);
+        }
+      }
+      return;
+    }
+    case "sand": {
+      for (let i = 0; i < 31; i++) {
+        const x = 92 + random() * 328, y = 144 + random() * 55;
+        oil(c, x, y, 8 + random() * 12);
+      }
+      washShape(c, new Path2D("M221 90L231 49L293 60L308 101L273 136L232 118Z"), ochre, 264, 91, 47, 48);
+      line(c, "M221 90L262 82L293 60M262 82L273 136M157 211v11h206v-11M260 211v11", dark, 1.8);
+      note(c, 260, 249, "1 mm");
+      return;
+    }
+    case "arrangement": {
+      // Enlarge a cluster and a cross-section, then cut to the live example.
+      const lipid = (x: number, y: number, a: number) => {
+        c.save();
+        c.translate(x, y); c.rotate(a);
+        line(c, "M0 0L2 21L-1 43", dark, 8);
+        line(c, "M0 0L2 21L-1 43", C.oil, 5);
+        head(c, 0, 0, 14);
+        c.restore();
+      };
+      for (let i = 0; i < 22; i++) {
+        const a = i * Math.PI / 11;
+        lipid(130 + 63 * Math.cos(a), 130 + 63 * Math.sin(a), a + Math.PI / 2);
+      }
+      for (let i = 0; i < 12; i++) {
+        lipid(260 + 17 * i, 83, 0);
+        lipid(260 + 17 * i, 177, Math.PI);
+      }
+      note(c, 130, 226, tr("小团", "Cluster"));
+      note(c, 357, 226, tr("双层的片", "Double layer"));
+      return;
+    }
+    case "gate": {
+      for (let i = 0; i < 28; i++) {
+        const x = 58 + i * 15;
+        if (Math.abs(x - 260) < 49) continue;
+        line(c, `M${x} 111v59`, C.oil, 8);
+        head(c, x, 111, 13); head(c, x, 170, 13);
+      }
+      for (const side of [-1, 1]) folded(c, 260 + 41 * side, 140, 59, 112);
+      for (const x of [98, 137, 179, 258, 351, 404]) red(c, x, 64 + 19 * random(), 15);
+      red(c, 260, 152, 14);
+      arrow(c, 260, 171, 260, 222, rust, 2.5);
+      return;
+    }
+    case "lineage": {
+      drop(c, 94, 133, 56, 13);
+      arrow(c, 161, 133, 211, 133, dark, 2);
+      for (let j = 0; j < 23; j++) {
+        const x = 291 + 13 * Math.sqrt(j) * Math.cos(2.4 * j);
+        const y = 133 + 13 * Math.sqrt(j) * Math.sin(2.4 * j);
+        rim(c, x, y, 27);
+        (mark === "defect" && j < 4 ? red : green)(c, x, y, 12);
+      }
+      arrow(c, 366, 133, 395, 133, dark, 2);
+      for (let i = 0; i < 4; i++) {
+        c.save(); c.translate(437 + (i % 2) * 34, 78 + i * 37); c.rotate(.7 * i);
+        for (const side of [-1, 1]) for (const dx of [-6, 0, 6]) {
+          line(c, `M${dx} 0l${dx} ${side * 9}l4 ${side * 7}`, dark, 1.5);
+        }
+        for (const x of [-9, 0, 11]) dot(c, x, 0, x === 11 ? 7 : 4.5, dark);
+        c.restore();
+      }
+      return;
+    }
     case "drop": case "rooms": case "droplets": {
       const separated = mark !== "rooms" || name === "drop";
       if (!separated) {
@@ -149,6 +227,22 @@ function draw(c: Pen, name: string, mark: string) {
     }
     case "walk": case "square": case "spread": return distance(c, name, mark);
     case "tissue": {
+      if (mark === "capillary") {
+        for (let i = 0; i < 12; i++) for (let j = 0; j < 5; j++) {
+          const x = 63 + 35 * i + (j % 2) * 13, y = 60 + 40 * j;
+          rim(c, x, y, 36);
+          green(c, x - 4, y, 12);
+        }
+        const channel = "M38 152C195 7 301 275 482 119";
+        line(c, channel, dark, 42); line(c, channel, mix(C.paper, rust, .33), 38);
+        for (let i = 0; i < 12; i++) {
+          const t = (i + .5) / 12, u = 1 - t;
+          red(c, 38*u**3 + 585*u*u*t + 903*u*t*t + 482*t**3, 152*u**3 + 21*u*u*t + 825*u*t*t + 119*t**3, 25);
+        }
+        for (const x of [150, 202]) arrow(c, x, 99, x, 50, sea, 2);
+        for (const x of [352, 398]) arrow(c, x, 198, x, 242, sea, 2);
+        return;
+      }
       for (let i = 0; i < 155; i++) {
         const a = i * 2.4, r = 8.2 * Math.sqrt(i);
         const x = 260 + r * Math.cos(a), y = 140 + r * Math.sin(a);
@@ -184,6 +278,18 @@ const beadGray = bead(C.dead, "hatched");
 function mineral(c: Pen, meteor: boolean, mark: string) {
   c.save();
   c.translate(163, 138);
+  if (mark === "specimen") {
+    line(c, "M-67 98Q18 24 36 -104", dark, 2.4);
+    for (let i = 0; i < 6; i++) {
+      c.save(); c.translate(32 - i * 12, -86 + i * 27); c.rotate(i % 2 ? -.48 : 3.9);
+      const leaf = new Path2D("M0 0Q28 -40 77 0Q49 35 0 0Z");
+      washShape(c, leaf, ochre, 37, 0, 39, 20);
+      line(c, "M0 0H70M25 0L48 -12M31 0L56 11", dark, 1.4);
+      c.restore();
+    }
+    c.restore();
+    return;
+  }
   if (meteor) {
     for (let k = 0; k < 7; k++) line(c, `M${-80 + 14 * k} -116l50 84`, wash(ochre, .7), 1 + k / 2);
   }

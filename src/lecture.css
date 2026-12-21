@@ -326,7 +326,7 @@
   .classroom .lecture button { padding: 0 6px; font-size: 14px; }
   .classroom .lecture button.listen { min-width: 86px; padding: 0 10px; }
   .classroom .lecture .speed { font-size: 14px; padding: 0; }
-  .classroom .lecture [role="status"] { position: absolute; right: 50%; transform: translateX(50%); bottom: 72px; white-space: nowrap; }
+  .classroom .lecture [role="status"] { position: absolute; right: 50%; transform: translateX(50%); bottom: 92px; white-space: nowrap; }
   .classroom > footer { padding-bottom: 8px; }
   .classroom .spoken { min-height: 3.2em; }
   .classroom[data-state="idle"] .lecture [role="status"] { bottom: 100%; }
@@ -389,6 +389,8 @@
   .classroom:not(.exploring) [data-sim="freerider"] .readout { display: none; }
 }
 .classroom[data-state="paused"] [role="status"]:not(:empty) { background: var(--paper); }
+.blackboard.fitted { overflow: hidden; }
+.blackboard.fitted .scene { transform-origin: center top; margin-block: 0; }
 .classroom[data-state="idle"] .lecture-choice .read { font-weight: 500; }
 
 .classroom[data-model="freerider"] .sim button:disabled { opacity: 1; }
@@ -431,13 +433,27 @@
 .classroom[data-episode="2"]:not(.exploring) .sim .controls select { min-height: 30px !important; }
 .classroom:not(.exploring) [data-sim="turbine"] .controls { order: -1; }
 .classroom:not(.exploring) [data-sim="turbine"] .controls [data-action="experiment"] { display: none; }
-.classroom:not(.exploring)[data-clip="reverse"] [data-sim="turbine"] .controls [data-action="experiment"] { display: inline-flex; }
+.classroom:not(.exploring) [data-sim="turbine"][data-gesture="experiment"] .controls [data-action="experiment"] { display: inline-flex; }
 .classroom:not(.exploring)[data-model="turbine"][data-scene="demo"] .drawing { max-width: clamp(280px, 81vh - 277px, 470px); }
-.classroom:not(.exploring)[data-model="turbine"][data-clip="equal"] .drawing,
-.classroom:not(.exploring)[data-model="turbine"][data-clip="outside"] .drawing { max-width: clamp(238px, 64vh - 253px, 445px); }
+.classroom:not(.exploring) .rotor-results:not([hidden]) { display: flex; flex-direction: column; }
+.classroom:not(.exploring) [data-sim="turbine"] > .comparing { max-width: clamp(248px, 64vh - 242px, 445px); margin: auto; }
+.classroom:not(.exploring) [data-sim="turbine"] > .comparing > .controls { display: none; }
+@media (min-width: 840px) {
+  .classroom:not(.exploring)[data-model="turbine"][data-scene="demo"] .drawing { width: 95%; max-width: 1010px; }
+  .classroom:not(.exploring) [data-sim="turbine"] > div:not(.comparing) { width: clamp(370px, 86vh - 260px, 470px); margin: auto; }
+  .classroom:not(.exploring) [data-sim="turbine"] > .comparing {
+    display: grid;
+    grid-template-columns: clamp(400px, 82vh - 204px, 475px) minmax(0, 1fr);
+    align-items: center;
+    gap: 28px;
+    max-width: 100%;
+  }
+  .classroom:not(.exploring) .rotor-results { gap: 18px; }
+  .classroom:not(.exploring) .rotor-plate { min-width: 0; }
+}
 .classroom[data-episode="2"][data-scene="demo"]:not(.exploring) h2 { font-size: clamp(19px, 2.45vw, 30px); line-height: 1.25; }
 @media (max-width: 519px) {
-  .classroom[data-episode="2"]:not(.exploring)[data-model="freerider"] .drawing { width: clamp(245px, 64vh - 245px, 100%); }
+  .classroom[data-episode="2"]:not(.exploring)[data-model="freerider"] .drawing { width: clamp(278px, 64vh - 245px, 100%); }
   .classroom[data-episode="2"]:not(.exploring)[data-model="motor"] .drawing { width: clamp(265px, 77vh - 225px, 100%); }
   .classroom[data-episode="2"]:not(.exploring)[data-model="oxygen"] .drawing { width: clamp(246px, 75vh - 295px, 100%); }
   .classroom[data-episode="2"]:not(.exploring)[data-model="oxygen"] .controls .slider input { width: 88px; }

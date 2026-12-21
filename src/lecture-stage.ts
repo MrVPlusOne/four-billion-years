@@ -34,6 +34,18 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
   let cup: ReturnType<typeof lightCup> | undefined;
   let animation = 0;
   const size = new ResizeObserver(point);
+  const scene = board.querySelector<HTMLElement>(".scene")!;
+  // Short phones may lose the result plot below the controls. Fit the
+  // complete narrated scene, leaving hands-on targets at their native size.
+  const fit = new ResizeObserver(() => {
+    const compact = !manual && panel.dataset.scene === "demo" && board.clientHeight > 0;
+    const scale = compact ? Math.min(1, board.clientHeight / scene.offsetHeight) : 1;
+    const shrink = scale < 1 && scale >= .65;
+    scene.style.transform = shrink ? `scale(${scale})` : "";
+    board.classList.toggle("fitted", shrink);
+  });
+  fit.observe(board);
+  fit.observe(scene);
 
   function borrow(el: HTMLElement) {
     const place = document.createComment("figure");
@@ -151,7 +163,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
     const idle = state === "idle", done = state === "done";
     const [main, ...beats] = lesson.boards[idle ? "opening" : clip.id];
     const p = idle ? 0 : 100 * seconds / clip.duration;
-    const [at, zh, en, focus = "", change] = beats.filter(([start]) => start <= p).pop()!;
+    const [at, zh, en, focus = "", change] = beats.filter(([start]) => (typeof start === "number" ? start : start[lang() === "en" ? 1 : 0]) <= p).pop()!;
     const next = change ?? main;
     const key = [clip.id, at, state, manual].join("/");
     if (key === previous) return;
@@ -222,6 +234,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
   };
   return {
     show, follow, exploring: () => manual,
+    dispose() { fit.disconnect(); },
     clear() { release(); follow(); active = undefined; },
   };
 }

@@ -10,12 +10,16 @@ import { netSteps, rotorBatch, TRIES, type Outside } from "./turbine-model";
 const signed = (n: number, digits = 0) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(digits);
 
 export function rotorTrials(el: HTMLElement) {
-  const f = molecularFigure(el, 380, el.querySelector("figcaption")!.textContent!);
-  const { ctx, host } = f;
+  const host = document.createElement("div");
+  el.prepend(host);
+  const f = molecularFigure(host, 380, el.querySelector("figcaption")!.textContent!);
+  f.host.className = "rotor-plate";
+  const { ctx } = f;
   ctx.canvas.style.background = C.paper;
   const paint = rotorArt(f);
   const batch = rotorBatch(), first = batch.paths[0];
-  const plot = traces(host, batch);
+  const results = row(host, "rotor-results");
+  const plot = traces(results, batch);
   const still = reducedMotion();
   // The first turn ends where it started. Disconnect the head before
   // reversing, then let the marked slot catch and lose the same proton.
@@ -38,7 +42,7 @@ export function rotorTrials(el: HTMLElement) {
   let live = false, many = false, fast = false, manual = false;
   let outside: Outside = 4;
   let step = 0, progress = 1, origin = 0;
-  const controls = row(host), choices = row(host);
+  const controls = row(host), choices = row(results);
   const play = stepPlayer(controls, false, on => {
     if (!on) {
       if (live) plot.describe(shown(), many);
@@ -138,7 +142,8 @@ export function rotorTrials(el: HTMLElement) {
     run.style.display = fresh.style.display = demo.style.display = live ? "" : "none";
     choices.style.display = live ? "" : "none";
     note.hidden = !live;
-    plot.canvas.style.display = live ? "block" : "none";
+    results.hidden = !live;
+    host.classList.toggle("comparing", live);
   }
 
   function describe() {

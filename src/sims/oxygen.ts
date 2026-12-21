@@ -69,8 +69,8 @@ export function mount(el: HTMLElement) {
     b.style.paddingInline = "8px";
   }
   ctl.querySelector<HTMLElement>(".btn-play")!.style.whiteSpace = "nowrap";
-  ctl.style.flexWrap = "nowrap";
-  controls.style.flexWrap = "nowrap";
+  // The playback strip needs its own row. Let long action names wrap below it.
+  next.style.maxWidth = "100%";
   const notes = row(host, "experiment-note");
   for (const [name, b] of Object.entries({ next, rate, rim, middle, toggle })) b.dataset.action = name;
   values.classList.add("measurements");
@@ -161,7 +161,7 @@ export function mount(el: HTMLElement) {
         : game.off ? tr("细胞不耗氧", "No oxygen use")
         : game.previous ? tr(`上次 ${game.previous}`, `Last ${game.previous}`) : tr("已画满 1.20 毫米", "1.20 mm drawn");
     } else {
-      paint(profile.c, radius, thickness);
+      paint(profile.c, radius, thickness, undefined, scene !== 1);
       const oxygen = profile.c[0] * 100;
       const centre = oxygen > 0 && oxygen < 0.1 ? "<0.1" : +oxygen.toFixed(oxygen < 1 ? 1 : 0);
       a = tr(`中心氧气 ${centre}%`, `Centre O₂ ${centre}%`);

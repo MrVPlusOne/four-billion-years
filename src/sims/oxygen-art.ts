@@ -72,7 +72,7 @@ export function oxygenArt(s: Stage) {
     vertical[index(x, y)] = Math.min(64, Math.round(Math.abs(y) / R * 64));
   }
 
-  function draw(c: Float32Array | Float64Array, radius: number, thickness: number, route?: Point[]) {
+  function draw(c: Float32Array | Float64Array, radius: number, thickness: number, route?: Point[], markLow = true) {
     const { w, h } = s;
     const { cx, cy, px } = framing(s, radius);
     const area = thickness ? 4 * Math.PI * radius ** 3 / (3 * thickness) : 0;
@@ -116,7 +116,7 @@ export function oxygenArt(s: Stage) {
     for (let j = -rows; j <= rows; j++) for (let k = -cols; k <= cols; k++) {
       const x = (k + (j & 1) / 2) * gap, y = j * gap * 0.875;
       if (Math.abs(x) > rx || (!thickness && x * x + y * y >= rx * rx)) continue;
-      if (sample(index(x / dx, y / dy)) < LOW) ctx.rect(x - mark / 2, y - mark / 2, mark, mark);
+      if (markLow && sample(index(x / dx, y / dy)) < LOW) ctx.rect(x - mark / 2, y - mark / 2, mark, mark);
     }
     ctx.fillStyle = grey;
     ctx.fill();
@@ -148,7 +148,7 @@ export function oxygenArt(s: Stage) {
       ctx.lineWidth = 1.4;
       ctx.stroke();
       dot(ctx, 0, 0, 5, mix(C.paper, C.membrane, c[0]));
-      if (c[0] < LOW) {
+      if (markLow && c[0] < LOW) {
         ctx.fillStyle = grey;
         ctx.fillRect(-2.5, -2.5, 5, 5);
       }
@@ -167,7 +167,7 @@ export function oxygenArt(s: Stage) {
     for (const end of [x, x + bar]) ctx.fillRect(end, y - 3, 1.4, 7);
     label(ctx, tr("0.1 毫米", "0.1 mm"), x, y + 11, { size: 11, halo: false });
     const key = w - 13;
-    const lowWidth = label(ctx, tr("■ 缺氧", "■ Low oxygen"), key, y, { align: "right", halo: false });
+    const lowWidth = markLow ? label(ctx, tr("■ 缺氧", "■ Low oxygen"), key, y, { align: "right", halo: false }) : 0;
     const moreWidth = label(ctx, tr("氧多", "More O₂"), key - lowWidth - 15, y, { align: "right", halo: false });
     const left = key - lowWidth - moreWidth - 55;
     for (let i = 0; i < blues.length; i++) dot(ctx, left + i * 8, y, 3.5, blues[i]);

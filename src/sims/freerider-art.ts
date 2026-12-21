@@ -142,7 +142,7 @@ export function pondArt(s: Stage) {
       const share = percent(h / list.length);
       const down = copies === 6 && h / list.length < h0 / start.length ? " ↓" : "";
       label(c, names[j] + "   " + (copies ? `${h0}/7 → ${h}/${list.length}` : count), x, H * 0.61, { ...centre, size: 14 });
-      label(c, (copies ? percent(h0 / 7) + " → " : "") + share + down, x, H * 0.675, { ...centre, size: 15 });
+      label(c, (copies ? percent(h0 / 7) + " → " : "") + share + down, x, H * 0.675, { ...centre, size: W < 295 ? 12 : 15 });
     });
 
     const gap = Math.min(21, (W - 28) / 20);

@@ -35,7 +35,7 @@ const lectures = import.meta.env.VITE_BETA === "1"
   : {};
 
 let routing = 0;
-let closeLecture: (() => void) | undefined;
+let activeLecture: ReturnType<typeof import("./lecture").lecture> | undefined;
 /** The language of the home page the entry page was built with, until something else is shown. */
 let built = app.dataset.built;
 
@@ -44,12 +44,12 @@ let built = app.dataset.built;
  * stopped in it, unless `keep` gives the place to show instead (`null`: the
  * top), as when the language changes.
  */
-async function route(keep?: Place | null): Promise<void> {
+async function route(keep?: Place | null, handoff?: import("./lecture").LecturePlace): Promise<void> {
   const m = location.hash.match(/^#\/ep\/(\d+)/);
   const n = m && available().has(Number(m[1])) ? Number(m[1]) : 0;
   const now = ++routing;
-  closeLecture?.();
-  closeLecture = undefined;
+  activeLecture?.dispose();
+  activeLecture = undefined;
   // A reader may already be reading the home page the entry page was built with.
   const shown = !n && built === lang();
   built = undefined;
@@ -82,7 +82,7 @@ async function route(keep?: Place | null): Promise<void> {
   if (import.meta.env.VITE_BETA === "1" && loadLecture) {
     try {
       const [{ lecture }, { default: lesson }] = await Promise.all([import("./lecture"), loadLecture()]);
-      if (now === routing) closeLecture = lecture(app, stopSettling, keep !== undefined, ep, lesson);
+      if (now === routing) activeLecture = lecture(app, stopSettling, keep !== undefined, ep, lesson, handoff);
     } catch (err) {
       console.error("Could not load narration", err);
     }
@@ -344,12 +344,13 @@ function renderEpisode(ep: Episode, markTerms: MarkTerms): void {
 
 /** Re-renders the page in the other language and keeps the reader's place. */
 function switchLang(): void {
+  const handoff = activeLecture?.place();
   const place = app.querySelector(".classroom") ? undefined : app.querySelector(".episode") ? readingPlace() : null;
   setLang(lang() === "zh" ? "en" : "zh");
   // On the web, move to the other language's entry page (without reloading),
   // so a link copied now opens in the language the reader is using.
   if (import.meta.env.MODE === "web") history.replaceState(null, "", `${import.meta.env.BASE_URL}${lang() === "en" ? "en/" : ""}${location.hash}`);
-  route(place);
+  route(place, handoff);
 }
 
 // ---------- reading place ----------

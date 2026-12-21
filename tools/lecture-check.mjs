@@ -24,7 +24,7 @@ async function exercise(lang, lesson) {
   const base = "src/content/lecture/" + lesson.key;
   const stem = base + (lang === "en" ? "-en" : "");
   const script = lesson.number === 1 ? JSON.parse(readFileSync(stem + ".json", "utf8"))
-    : JSON.parse(readFileSync(base + ".json", "utf8")).map(row => [row[0], row[1], row[lang === "en" ? 6 : 5]]);
+    : JSON.parse(readFileSync(base + ".json", "utf8")).map(row => [row[0], row[1], row[lang === "en" ? 6 : 5], row[2]]);
   const times = JSON.parse(readFileSync(stem + "-timing.json", "utf8"));
   const phone = lang === "zh";
   const viewport = phone ? { width: 390, height: 844 } : { width: 1280, height: 1053 };
@@ -54,7 +54,7 @@ async function exercise(lang, lesson) {
   await page.locator(".captions").tap();
   await page.locator(".listen").tap();
   let bets = 0;
-  for (const [id, anchor, text] of script) {
+  for (const [id, anchor, text, picture = anchor] of script) {
     await page.waitForFunction(id => document.querySelector(".classroom").dataset.clip === id
       && !speaker.paused && speaker.readyState >= 2 && speaker.currentTime > 0, id);
     const info = await page.evaluate(() => ({
@@ -65,8 +65,8 @@ async function exercise(lang, lesson) {
     assert(Math.abs(info.speed - 1.3) < .001 && info.pitch, id);
     assert(info.title && info.line && text.includes(info.line), id);
     assert(await page.locator(".episode").isHidden(), id);
-    if (anchor.startsWith("@")) {
-      const [name, mode] = anchor.slice(1).split(".");
+    if (picture.startsWith("@")) {
+      const [name, mode] = picture.slice(1).split(":")[0].split(".");
       const figure = page.locator(`.drawing [data-sim="${name}"]`);
       if (mode) assert.equal(await figure.getAttribute("data-mode"), mode);
       await figure.locator("canvas, .blindspot-stage svg").first().waitFor({ state: "visible" });
@@ -171,6 +171,34 @@ async function checkDemos(page, script, times, demos) {
       assert(rate > .01 && rate < .08);
       await at(id, .4);
       assert.equal(await error.inputValue(), "0.08");
+    }
+    if (id === "heal") {
+      // Count the ochre tails at the lecturer's poke. Comparing a replay to
+      // itself cannot detect a repeatable run in which the hole stays open.
+      const tails = () => canvas.first().evaluate(el => {
+        const u = (el.clientWidth - 20) / 64;
+        const d = el.width / el.clientWidth;
+        const r = Math.round(1.7 * u * d);
+        const x = Math.round((10 + 41 * u) * d);
+        const y = Math.round((el.clientHeight - 10 - 20 * u) * d);
+        const pixels = el.getContext("2d").getImageData(x - r, y - r, 2 * r, 2 * r).data;
+        let n = 0;
+        for (let i = 0; i < pixels.length; i += 4) if (pixels[i] - pixels[i + 2] > 70) n++;
+        return n / (4 * r * r);
+      });
+      await at(id, .29);
+      assert(await tails() < .06, "a visible gap");
+      for (const time of [.7, .85, .99]) {
+        await at(id, time);
+        assert(await tails() > .2, "the gap closes during the explanation");
+      }
+    }
+    if (id === "outside") {
+      await at(id, .2);
+      const first = sim.locator(".segmented .on");
+      assert.match(await first.textContent(), /外侧多|More outside/);
+      await at(id, .45);
+      assert.match(await first.textContent(), /内侧多|More inside/);
     }
     await at(id, .94);
     const end = await fingerprint();
