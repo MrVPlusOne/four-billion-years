@@ -7,22 +7,23 @@ import { molecularFigure } from "./molecular-drawing-kit";
 import { proteinSurface } from "./protein-surface";
 import { bloom, disc, fill, grain, line, plate } from "./illustration";
 import { waterField } from "./energy-art";
+import { rotorArt } from "./turbine-art";
+import { rotorTrials } from "./turbine-trials";
 
 type Figure = ReturnType<typeof molecularFigure>;
 type View = "rotor" | "equal" | "head";
-const pitch = Math.PI / 4;
 const third = 2 * Math.PI / 3;
 
 /** Episode 2 follows a slot. Episode 3 starts at the other end of the shaft. */
 export function mount(el: HTMLElement, data: DOMStringMap) {
-  const withHead = data.view === "head";
+  if (data.view !== "head") return rotorTrials(el);
   const f = molecularFigure(el, 380, el.querySelector("figcaption")!.textContent!);
   f.ctx.canvas.style.background = C.paper;
   const still = reducedMotion();
-  const rotor = drawRotor(f);
-  const head = withHead ? drawHead(f) : undefined;
+  const rotor = rotorArt(f);
+  const head = drawHead(f);
   const controls = row(f.host);
-  let view: View = withHead ? "head" : "rotor";
+  let view: View = "head";
   let step = 0, progress = 1, manual = false;
   const scenes = {
     rotor: [
@@ -61,7 +62,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
   const choices = segmented<View>(row(f.host), "", [
     { label: tr("外侧质子多", "More outside"), value: "rotor" },
     { label: tr("两侧一样多", "Equal sides"), value: "equal" },
-    ...(withHead ? [{ label: tr("固定的头部", "Fixed head"), value: "head" as const }] : []),
+    { label: tr("固定的头部", "Fixed head"), value: "head" },
   ], view, v => { view = v; jump(0); });
   const out = readout(f.host);
   out.setAttribute("aria-live", "polite");
@@ -91,8 +92,12 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     label(ctx, scenes[view][step][0], 13, 17, { weight: 600, size: 15 });
     stepDots(ctx, step, scenes[view].length - 1, 291, 17);
     const p = still ? 1 : progress;
-    if (view === "head" && head) head(step ? step - 1 + easeInOut(p / 0.55) : 0);
-    else rotor(view === "equal", step, p);
+    if (view === "head") head(step ? step - 1 + easeInOut(p / 0.55) : 0);
+    else {
+      const equal = view === "equal", t = Math.min(1, p / 0.65);
+      const time = equal ? [0, 3 * t, 3 - t, 2 - 2 * t][step] : [0, 0, t, 1 + t, 2 + t, 3 + 18 * p, 21 + 3 * t][step];
+      rotor(time, equal ? 4 : 7, equal ? "equal" : "coupled", step, p);
+    }
   });
   describe();
   animate(f.host, dt => {
@@ -109,186 +114,6 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     }
     if (!still) f.redraw();
   });
-}
-
-// One exchange has three distinct phases: bind, turn, release. Running the
-// same exchange backwards swaps the two mouths, including the proton tracks.
-function drawRotor(f: Figure) {
-  const { ctx } = f;
-  const proton = disc(C.proton), lipid = disc(C.membrane, "open");
-  const fixed = proteinSurface(110, 204, [
-    [54, 98, 44, 76], [56, 47, 40, 44], [56, 157, 40, 44], [33, 84, 31, 40],
-    [31, 128, 29, 34], [79, 99, 27, 40], [81, 42, 20, 28], [80, 163, 22, 30],
-  ]);
-  const site = proteinSurface(46, 50, [
-    [22, 24, 21, 23], [31, 26, 13, 19], [12, 17, 11, 12], [17, 37, 12, 10], [30, 10, 10, 9],
-  ]);
-  const core = mix(C.paper, C.oil, 0.13);
-  const shade = mix(C.machine, C.ink, 0.43);
-  const x = 106, y = 177, radius = 67;
-  const lipX = x + radius * Math.cos(pitch / 2), offset = radius * Math.sin(pitch / 2);
-  const channel = new Path2D();
-  for (const side of [-1, 1]) {
-    channel.moveTo(lipX, y + side * offset);
-    channel.quadraticCurveTo(230, y + side * offset, 230, y + side * 102);
-  }
-  // The membrane and both bodies of water stay fixed behind the rotor.
-  const layer = plate(320, 286, c => {
-    c.translate(-10, -34);
-    const bath = new Path2D();
-    bath.roundRect(10, 34, 320, 286, 12);
-    c.clip(bath);
-    fill(c, bath, C.water);
-    bloom(c, 188, 61, 161, 40, C.membrane, 0.1, 12);
-    bloom(c, 155, 278, 181, 35, C.membrane, 0.1, 37);
-    c.save();
-    c.beginPath();
-    c.rect(10, 85, 320, 184);
-    c.clip();
-    fill(c, bath, core);
-    bloom(c, 110, 88, 186, 36, C.oil, 0.15, 46);
-    bloom(c, 195, 269, 193, 56, C.oil, 0.13, 93);
-    c.restore();
-    grain(c, bath, 0.18);
-    c.strokeStyle = mix(C.oil, C.ink, 0.28);
-    c.lineWidth = 1.3;
-    for (const side of [-1, 1]) {
-      for (let i = 0; i < 32; i++) {
-        const px = 15 + i * 10, py = y + side * (92 + Math.sin(0.5 * i));
-        for (const d of [-2, 2]) {
-          c.beginPath(); c.moveTo(px + d, py);
-          for (let k = 1; k <= 4; k++) c.lineTo(px + d + Math.sin(i + k * 3), py - side * (k * 4 + Math.cos(i * 2)));
-          c.stroke();
-        }
-        c.drawImage(lipid, px - 5, py - 5, 10, 10);
-      }
-    }
-  });
-  const wheel = plate(168, 168, c => {
-    c.translate(84, 84);
-    const ring = new Path2D();
-    ring.arc(0, 0, 82, 0, 2 * Math.PI);
-    ring.moveTo(42, 0);
-    ring.arc(0, 0, 42, 0, 2 * Math.PI, true);
-    fill(c, ring, mix(C.machine, C.water, 0.36));
-    c.save();
-    c.clip(ring);
-    bloom(c, 16, 22, 106, 61, C.machine, 0.69, 55);
-    bloom(c, -53, -36, 61, 60, shade, 0.45, 61);
-    grain(c, ring, 0.56);
-    const cuts = new Path2D();
-    for (let i = 0; i < 96; i++) {
-      const a = i * Math.PI / 48;
-      cuts.moveTo(43 * Math.cos(a), 43 * Math.sin(a));
-      cuts.lineTo(53 * Math.cos(a + 0.06), 53 * Math.sin(a + 0.06));
-    }
-    line(c, cuts, shade, 0.75);
-    c.restore();
-    line(c, ring, shade, 1.8);
-  });
-
-  function particle(px: number, py: number, size: number, charged = false) {
-    ctx.drawImage(proton, px - size / 2, py - size / 2, size, size);
-    if (charged) {
-      f.line([[px - 4, py], [px + 4, py]], C.card, 2);
-      f.line([[px, py - 4], [px, py + 4]], C.card, 2);
-    }
-  }
-  function slot(px: number, py: number, loaded: boolean) {
-    f.dot(px, py, 12, shade); f.dot(px, py, 10, C.card);
-    if (loaded) particle(px, py, 17);
-    else f.line([[px - 5, py], [px + 5, py]], C.ink, 2.6);
-  }
-  function bath(equal: boolean) {
-    ctx.drawImage(layer, 10, 34, 320, 286);
-    for (const side of [-1, 1]) {
-      const n = equal ? 7 : side < 0 ? 14 : 2;
-      const by = y + side * 119;
-      const title = side < 0 ? tr("膜外侧", "Outside") : tr("膜内侧", "Inside");
-      label(ctx, title, 20, by, { size: 14, weight: 600, halo: false });
-      for (let i = 0; i < n; i++) {
-        const px = 96 + (i * 47 % 211);
-        particle(px + (px > 214 ? 25 : 0), by + side * (i % 2 ? 9 : -7), 11);
-      }
-    }
-    ctx.drawImage(fixed, 160, 75, 110, 204);
-    ctx.lineCap = "butt";
-    ctx.strokeStyle = shade; ctx.lineWidth = 26; ctx.stroke(channel);
-    ctx.strokeStyle = C.water; ctx.lineWidth = 22; ctx.stroke(channel);
-    ctx.lineCap = "round";
-    label(ctx, equal ? tr("外侧", "Outer") : tr("入口", "Entry"), 273, 119, { weight: 600, halo: false });
-    label(ctx, equal ? tr("内侧", "Inner") : tr("出口", "Exit"), 273, 235, { weight: 600, halo: false });
-    label(ctx, tr("固定部分", "Fixed part"), 322, 177, { align: "right", halo: C.water });
-    f.line([[268, 119], [242, 119]], C.inkSoft, 1.4);
-    f.line([[268, 235], [242, 235]], C.inkSoft, 1.4);
-    label(ctx, tr("油层", "Oil"), 17, 110, { halo: core });
-    for (const side of [-1, 1]) {
-      const start = y + side * 90, end = y + side * 63;
-      if (side === -1 || equal) arrow(ctx, equal ? 225 : 230, start, equal ? 220 : 225, end, C.proton, 2);
-      if (side === 1 || equal) arrow(ctx, equal ? 231 : 225, end, equal ? 236 : 230, start, C.proton, 2);
-    }
-  }
-
-  return (equal: boolean, step: number, p: number) => {
-    // Seven forward steps take the marked slot from the entry to the exit.
-    // The eighth returns it empty along the water-facing, fixed interface.
-    const t = Math.min(1, p / 0.65);
-    const phases = equal ? [0, 3 * t, 3 - t, 2 - 2 * t] : [0, 0, t, 1 + t, 2 + t, 3 + 18 * p, 21 + 3 * t];
-    const time = phases[step], count = Math.max(0, Math.ceil(time / 3) - 1), phase = time - 3 * count;
-    const blocked = !equal && (step === 1 || step === 4 && phase > 2.6);
-    const jitter = equal || blocked && step === 4 ? Math.max(0, (p - 0.65) / 0.35) : blocked ? p : 0;
-    const rock = (0.13 * Math.sin(17 * jitter) + 0.05 * Math.sin(31 * jitter)) * Math.sin(Math.PI * jitter);
-    const turn = count + easeInOut(phase - 1) + rock;
-    bath(equal);
-    f.dot(x, y, 42, C.water);
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(-turn * pitch);
-    ctx.drawImage(wheel, -84, -84, 168, 168);
-    ctx.restore();
-    for (let i = 0; i < 8; i++) {
-      const angle = -(i + turn + 0.5) * pitch;
-      const px = x + radius * Math.cos(angle), py = y + radius * Math.sin(angle);
-      ctx.drawImage(site, px - 22, py - 23, 44, 46);
-      const index = (i + count) % 8;
-      const filled = index === 0 ? phase >= 1 : index !== 7 && (index !== 6 || phase <= 2);
-      slot(px, py, filled);
-      if (i === 0) {
-        ctx.beginPath(); ctx.arc(px, py, 16, 0, 2 * Math.PI);
-        ctx.strokeStyle = C.card; ctx.lineWidth = 5; ctx.stroke();
-        ctx.strokeStyle = C.ink; ctx.lineWidth = 2.6; ctx.stroke();
-      }
-    }
-    label(ctx, tr("转子", "Rotor"), x, y, { size: 15, weight: 600, align: "center", halo: false });
-    ctx.beginPath(); ctx.arc(x, y, 30, -0.36, -2.76, true);
-    ctx.lineWidth = 2; ctx.strokeStyle = C.inkSoft; ctx.stroke();
-    arrow(ctx, x - 24, y - 18, x - 29, y - 9, C.inkSoft, 2);
-    if (equal || step === 1) arrow(ctx, x + 24, y - 18, x + 29, y - 9, C.inkSoft, 2);
-    // Mark the oil boundary, first on entry and then on the return path.
-    if (blocked) {
-      const side = step === 1 ? -1 : 1;
-      const bar = [[147, y + side * 39], [173, y + side * 57]];
-      f.line(bar, C.card, 6);
-      f.line(bar, C.ink, 2.6);
-    }
-    // Follow the same quadratic paths as the two channels.
-    for (const side of [-1, 1]) {
-      const u = side < 0 ? 1 - easeInOut(phase) : easeInOut(phase - 2);
-      if (!u) {
-        if (equal) particle(230, y + side * 119, 11);
-        continue;
-      }
-      const px = lipX + (230 - lipX) * u * (2 - u);
-      const py = y + side * (offset + (119 - offset) * u * u);
-      particle(px, py, 17, u > 0.15);
-    }
-    slot(27, 339, false); slot(178, 339, true);
-    label(ctx, tr("空槽，带负电", "Empty · negative"), 46, 339, { halo: false });
-    label(ctx, tr("带质子，不带电", "With proton · neutral"), 197, 339, { halo: false });
-    const atp = equal ? 0 : Math.floor((count + easeInOut(phase - 1)) * 3 / 8);
-    label(ctx, tr(`净转过 ${Math.round(turn)} 格`, `Net steps  ${Math.round(turn)}`), 16, 365, { weight: 600, size: 14 });
-    label(ctx, tr(`放出 ${atp} 个 ATP`, `ATP released  ${atp}`), 324, 365, { align: "right", weight: 600, size: 14 });
-  };
 }
 
 // Viewed along the same shaft, each pocket stays put. The offset tip
