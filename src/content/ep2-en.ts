@@ -85,11 +85,11 @@ ${bet(
     { label: "The size of a grape, two centimetres", reply: "Two centimetres doesn't sound far. But…" },
     { label: "Any size, as long as there is enough food", reply: "Food is only half the story. The other half is whether it can be delivered." },
   ],
-  `<p>Only a fraction of a millimetre. Oxygen seeping into breathing tissue gets about 0.1 to 0.2 millimetres before the cells along the way have used it all up. Drag the radius below:</p>
-${sim("oxygen", "The arrows show oxygen penetrating about 0.15 mm from the surface. Cells beyond its reach, shown as grey squares, slowly die.")}
+  `<p>Only a fraction of a millimetre. Oxygen seeping into breathing tissue gets about 0.1 to 0.2 millimetres before the cells along the way have used it all up. Watch the centre of the ball, then change its radius once the cells start using oxygen.</p>
+${sim("oxygen", "Darker blue means more oxygen. Grey squares mark levels below 10% of the surface concentration, a cutoff chosen for comparison. The model leaves out blood flow and cell death.")}
 <p>This isn't just a model. When cancer cells are grown in the lab as little balls without blood vessels, the cells in the middle usually start dying once the ball is about half a millimetre across.</p>
 <p>There are two ways out.</p>
-<p><strong>Flatten yourself.</strong> Press “The same cells pressed into a sheet”. Every cell is close to the surface, and they all live. This is what flatworms do. They have no lungs and no blood vessels, and their bodies are as flat as a leaf.</p>
+<p><strong>Flatten yourself.</strong> Press “The same cells pressed into a sheet”. Make the sheet thin enough and every cell is close to the surface. The grey squares disappear. This is what flatworms do. They have no lungs and no blood vessels, and their bodies are as flat as a leaf.</p>
 <p><strong>Build the surface into the body.</strong> That is what blood vessels are. In tissues that use a lot of oxygen, almost every cell is within about 0.2 millimetres of the nearest capillary. Your heart, blood vessels and lungs are all answers to the same question. If oxygen can only diffuse so far before it’s used up, how do you supply a big body? The episode on bodies will follow this thread.</p>
 <p>The rules of the last episode (copying, copying mistakes, limited space) tell us who leaves more copies. Here it’s physics that sets the rules. Anything delivered by random collisions has to obey the square law. How far oxygen gets also depends on how quickly cells use it up along the way and whether a current helps it along.</p>`,
 )}
