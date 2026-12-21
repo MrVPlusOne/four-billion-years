@@ -164,7 +164,7 @@ ${story(
 <p>The wall also offers an opportunity. Its two sides can be different. If there is more of something on one side than the other, that difference itself stores energy, like water held behind a dam.</p>
 <p>Nearly all life on Earth does the same strange thing. It pumps tiny, positively charged particles called protons to one side of a membrane, then lets them come back through a little turbine. Every full turn releases three molecules of ATP.</p>
 <p>The turbine’s moving ring, the rotor, has slots around its rim, each big enough for one proton. Remember the random battering we started with? It rocks the rotor both ways. What gives one direction the edge?</p>
-${sim("turbine", "Looking down on the rotor, with the two channels drawn out to the side. Follow the slot circled in black as it carries an orange proton.")}
+${sim("turbine", "This top view spreads the two channels in the fixed part out to the right, with protons in orange. The experiment disconnects the ATP-making head, holds both concentrations steady and leaves out membrane voltage.")}
 <p>Try “Equal sides”. The rotor still jiggles, but now it’s just as likely to step back as forward. The difference across the wall is what keeps it turning one way.</p>
 <p>But how does a turn squeeze out ATP? Next episode opens up the turbine’s head to see.</p>
 <p>The ATP you make in a day adds up to about your own body weight. Yet at any moment your body holds only a few tens to a few hundred grams of ATP: it is spent within minutes of being made.</p>
