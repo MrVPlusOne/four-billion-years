@@ -3,7 +3,7 @@
 import { tr } from "../i18n";
 import { cellSequence } from "./cell-sequence";
 import { bloom, disc, dot, fill, grain, line, plate, type Pen } from "./illustration";
-import { C, NARROW, arrow, easeInOut, label, mix, readout, stage, stepDots, stepText } from "./lib";
+import { C, NARROW, arrow, easeInOut, guide, label, mix, readout, stage, stepDots, stepText } from "./lib";
 
 const blue = mix(C.membrane, C.ink, 0.3);
 const amber = mix(C.energy, C.ink, 0.32);
@@ -76,7 +76,7 @@ export function mount(el: HTMLElement): void {
   ];
   const s = stage(host, 0.68, 416, () => draw(time, slow), 1.18);
   const { ctx } = s;
-  cellSequence(host, [tr("先来快的", "Fast first"), tr("先来慢的", "Slow first")], titles.length, draw);
+  const sequence = cellSequence(host, [tr("先来快的", "Fast first"), tr("先来慢的", "Slow first")], titles.length, draw);
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
   const tank = chamber();
@@ -238,4 +238,5 @@ export function mount(el: HTMLElement): void {
     label(ctx, note, mid, h - 15, { align: "center", weight: 600, size: 13 });
   }
   draw(0, false);
+  guide(el, (mode, tick) => sequence.seek(tick / 100, mode === 1));
 }

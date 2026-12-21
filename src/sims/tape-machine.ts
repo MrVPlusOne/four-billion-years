@@ -3,7 +3,7 @@
 import { tr } from "../i18n";
 import { cellSequence } from "./cell-sequence";
 import { bloom, dot, fill, grain, hatch, line, plate, type Pen } from "./illustration";
-import { arrow, C, easeInOut, label, mix, readout, stepDots, stepText, wash } from "./lib";
+import { arrow, C, easeInOut, guide, label, mix, readout, stepDots, stepText, wash } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 const brass = mix(C.energy, C.ink, 0.36);
@@ -22,7 +22,7 @@ export function mount(el: HTMLElement): void {
   const slot = new Path2D("M217 185V117Q217 111 225 111H309Q318 111 318 119V185Z");
   let position = 0, dent = false, last = "";
   const n = 5;
-  cellSequence(f.host, [tr("改一个字", "Edit a symbol"), tr("敲个坑", "Dent the case")], n, (p, d) => {
+  const sequence = cellSequence(f.host, [tr("改一个字", "Edit a symbol"), tr("敲个坑", "Dent the case")], n, (p, d) => {
     position = p;
     dent = d;
     f.redraw();
@@ -110,6 +110,7 @@ export function mount(el: HTMLElement): void {
     ];
     out.textContent = stepText(step + 1, n) + " · " + words[step];
   });
+  guide(el, (mode, tick) => sequence.seek(tick / 100, mode === 1));
 }
 
 function badge(c: Pen, x: number, y: number, r: number, edited: boolean) {

@@ -23,8 +23,10 @@ export function mount(el: HTMLElement): void {
   const local = tr("只保存在这个浏览器里，不上传。", "Saved in this browser only. Nothing you write is sent anywhere.");
   const temporary = tr("浏览器不允许保存。关掉或刷新这一页，字就会消失。", "Storage is unavailable. Closing or refreshing this page will clear your words.");
   try {
-    draft ??= localStorage.getItem(key) ?? "";
-    status.textContent = local;
+    // A language switch keeps the draft even if the last write failed.
+    const saved = localStorage.getItem(key) ?? "";
+    draft ??= saved;
+    status.textContent = draft === saved ? local : temporary;
   } catch {
     status.textContent = temporary;
   }

@@ -4,7 +4,7 @@ import { stepPlayer } from "./step-player";
 import { courseMap } from "../content/map";
 import { PLAN } from "../content/types";
 import { lang, tr } from "../i18n";
-import { button, readout, reducedMotion, row } from "./lib";
+import { button, guide, readout, reducedMotion, row } from "./lib";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -56,6 +56,11 @@ export function mount(el: HTMLElement): void {
       : `${n} · ${p.title[lang()]}`;
   }
   draw();
+  guide(el, (_, tick, previous) => {
+    if (previous < 0) play.set(false);
+    time = Math.min(end, tick / 100);
+    draw();
+  });
   play.animate(map, (dt) => {
     if (!play.isPlaying()) return;
     time = Math.min(end, time + dt);

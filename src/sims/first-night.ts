@@ -3,7 +3,7 @@
 import { animateStep } from "./step-player";
 import { tr } from "../i18n";
 import { fill, line, type Pen } from "./illustration";
-import { arrow, button, C, easeInOut, label, markRestart, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
+import { arrow, button, C, easeInOut, guide, label, markRestart, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
 
 const blue = mix(C.membrane, C.ink, 0.26);
 const red = mix(C.selfish, C.ink, 0.16);
@@ -23,12 +23,13 @@ export function mount(el: HTMLElement): void {
   ];
   let step = 0, progress = 1;
   const next = button(controls, "", () => visit((step + 1) % words.length), "btn-primary");
+  next.dataset.action = "advance";
   const prev = button(controls, tr("上一步", "Back"), () => visit(step - 1));
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
-  function visit(i: number) {
+  function visit(i: number, fraction = still || !i ? 1 : 0) {
     step = i;
-    progress = still || !i ? 1 : 0;
+    progress = fraction;
     const last = step === words.length - 1;
     next.textContent = last ? tr("从头看", "Start over") : tr("下一步", "Next step");
     markRestart(next, last);
@@ -46,6 +47,7 @@ export function mount(el: HTMLElement): void {
     stepDots(c, step + 1, words.length, w / 2, h - 14);
   }
   visit(0);
+  guide(el, (i, tick) => visit(i, tick / 100));
   animateStep(controls, () => progress < 1, dt => {
     progress = Math.min(1, progress + dt / 0.78);
     draw();

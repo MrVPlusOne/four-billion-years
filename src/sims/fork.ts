@@ -2,7 +2,7 @@
 // Both the score and the optional sound use these same pitches.
 import { tr } from "../i18n";
 import { dot, line } from "./illustration";
-import { animate, button, C, label, markRestart, mix, readout, row, segmented, stepDots, stepText, wash } from "./lib";
+import { animate, button, C, guide, label, markRestart, mix, readout, row, segmented, stepDots, stepText, wash } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { songbird } from "./songbird";
 
@@ -25,9 +25,11 @@ export function mount(el: HTMLElement): void {
   const first = () => step === 1 || step === 2 ? pitch : 0;
   const note = () => pitch === 1 ? tr("高音", "high") : tr("低音", "low");
   const advance = button(controls, "", () => update((step + 1) % 4), "btn-primary");
+  advance.dataset.action = "advance";
   const listen = button(controls, tr("听甲，再听乙", "Hear A, then B"), sing);
   listen.hidden = !window.AudioContext;
-  const choices = segmented(row(f.host), tr("只给甲听", "For A alone"), [
+  if (!listen.hidden) listen.dataset.action = "hear";
+  const choices = segmented(row(f.host, "controls experiment-controls"), tr("只给甲听", "For A alone"), [
     { value: 1, label: tr("高音", "High") }, { value: -1, label: tr("低音", "Low") },
   ], 0, p => {
     pitch = p;
@@ -37,6 +39,12 @@ export function mount(el: HTMLElement): void {
   out.setAttribute("aria-live", "polite");
   f.drawWith(draw);
   update(0);
+  // Only the reader plays the notes. Returning to the voice also stops
+  // any duet still playing and restores the lecturer's low note.
+  guide(el, i => {
+    pitch = -1;
+    update(i);
+  });
 
   function update(i: number) {
     stop();

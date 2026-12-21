@@ -3,7 +3,7 @@
 import { animateStep } from "./step-player";
 import { tr } from "../i18n";
 import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "./illustration";
-import { arrow, button, C, easeInOut, label, markRestart, mix, readout, reducedMotion, row, stage, stepText, wash } from "./lib";
+import { arrow, button, C, easeInOut, guide, label, markRestart, mix, readout, reducedMotion, row, stage, stepText, wash } from "./lib";
 
 const green = mix(C.ok, C.ink, 0.36);
 const amber = mix(C.energy, C.ink, 0.39);
@@ -18,6 +18,7 @@ export function mount(el: HTMLElement): void {
   const stops = itinerary();
   const controls = row(host);
   const next = button(controls, "", () => visit((index + 1) % stops.length), "btn-primary");
+  next.dataset.action = "advance";
   const back = button(controls, tr("除以十", "÷ 10"), () => visit(index - 1));
   const still = reducedMotion();
   const out = readout(host);
@@ -25,23 +26,31 @@ export function mount(el: HTMLElement): void {
   let index = 0, start = 0, progress = 1;
   let scene: HTMLCanvasElement;
   let last: HTMLCanvasElement | undefined;
-  function visit(i: number) {
-    start = index;
+  function visit(i: number, fraction = still ? 1 : 0, from = index) {
+    start = from;
     index = i;
-    last = scene;
-    progress = still ? 1 : 0;
+    progress = fraction;
     resize();
   }
   function resize() {
-    const { w, h } = s;
-    const [subject, fact, plan] = stops[index];
+    const [, fact, plan] = stops[index];
     const final = index + 1 === stops.length;
     next.textContent = final ? tr("回到十年", "Back to 10 years") : tr("乘以十", "× 10");
     markRestart(next, final);
     back.disabled = index === 0;
     const wait = amount(10 ** (index + 1));
     out.innerHTML = `<strong>${stepText(index + 1, stops.length)} · ${tr(wait + " 年", wait + " years")}</strong>　${fact}<br><strong>${tr("设想", "Imagine")}</strong>　${plan}`;
-    scene = plate(w, h, c => {
+    // The outgoing picture belongs to the transition, even after a seek
+    // from a different part of the scale or a change of viewport.
+    last = progress < 1 && start !== index ? picture(start) : undefined;
+    scene = picture(index);
+    draw();
+  }
+  function picture(index: number) {
+    const { w, h } = s;
+    const [subject] = stops[index];
+    const final = index + 1 === stops.length;
+    return plate(w, h, c => {
       const y = h * 0.34;
       const r = Math.min(0.095 * h, w * 0.1);
       const field = new Path2D();
@@ -90,7 +99,6 @@ export function mount(el: HTMLElement): void {
       c.restore();
       label(c, subject, w / 2, h * 0.54, { ...centre, size: 13 });
     });
-    draw();
   }
 
   function draw() {
@@ -144,6 +152,11 @@ export function mount(el: HTMLElement): void {
     label(c, tr("假设两地间距不变，收到即回", "Fixed distances, instant replies"), w / 2, h - 11, { ...centre, color: C.inkSoft, size: 11 });
   }
   resize();
+  guide(el, (i, tick, previous) => {
+    if (previous < 0) return visit(i, tick / 100, Math.max(0, i - 1));
+    progress = tick / 100;
+    draw();
+  });
   animateStep(controls, () => progress < 1, dt => {
     progress = Math.min(1, progress + dt / 0.95);
     draw();

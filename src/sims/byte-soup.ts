@@ -3,7 +3,7 @@
 import { tr } from "../i18n";
 import { cellSequence } from "./cell-sequence";
 import { bloom, dot, fill, grain, line, plate } from "./illustration";
-import { C, NARROW, arrow, easeInOut, label, mix, readout, stage, stepDots, stepText, wash } from "./lib";
+import { C, NARROW, arrow, easeInOut, guide, label, mix, readout, stage, stepDots, stepText, wash } from "./lib";
 
 const marks = [
   new Path2D("M0 -6L6 5H-6Z"),
@@ -58,7 +58,7 @@ export function mount(el: HTMLElement): void {
   let time = 0, alternate = false, last = "";
   const s = stage(host, 0.63, 396, () => draw(time, alternate), 1.13);
   const { ctx } = s;
-  cellSequence(host, [tr("能抄自己", "Copies itself"), tr("只差一格", "One mark off")], titles.length, draw);
+  const sequence = cellSequence(host, [tr("能抄自己", "Copies itself"), tr("只差一格", "One mark off")], titles.length, draw);
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
 
@@ -218,4 +218,5 @@ export function mount(el: HTMLElement): void {
     label(ctx, summary, left + width - 2, h - 15, { align: "right", weight: 600, size: w < NARROW ? 12 : 14 });
   }
   draw(0, false);
+  guide(el, (mode, tick) => sequence.seek(tick / 100, mode === 1));
 }

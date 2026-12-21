@@ -4,7 +4,7 @@ import { animateStep } from "./step-player";
 import { tr } from "../i18n";
 import { songbird } from "./songbird";
 import { dot, fill, line, plate, type Pen } from "./illustration";
-import { arrow, button, C, easeInOut, label, markRestart, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText } from "./lib";
+import { arrow, button, C, easeInOut, guide, label, markRestart, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText } from "./lib";
 
 const blue = mix(C.membrane, C.ink, 0.26);
 const green = mix(C.ok, C.ink, 0.32);
@@ -17,14 +17,14 @@ type Ticket = { listens: boolean; qualifies: boolean; slot: number };
 
 const start = () => ({ ears: places / 2, scores: places / 2 });
 
-function drawLots(parents: Flock, rule: Rule) {
+function drawLots(parents: Flock, rule: Rule, random: () => number) {
   const tickets: Ticket[] = [];
   const eligible: Ticket[] = [];
   for (let i = 0; i < parents.ears * 2 + parents.scores * 3; i++) {
     const listens = i < parents.ears * 2;
     // A fixed song ends high. Each new singer gets its own toss only
     // when the test varies. Hearing the call guarantees a match.
-    const qualifies = listens || rule !== "random" || Math.random() < 0.5;
+    const qualifies = listens || rule !== "random" || random() < 0.5;
     const ticket = { listens, qualifies, slot: -1 };
     tickets.push(ticket);
     if (qualifies) eligible.push(ticket);
@@ -32,7 +32,7 @@ function drawLots(parents: Flock, rule: Rule) {
   // Draw without replacement. There may be fewer singers than seats.
   const children = { ears: 0, scores: 0 };
   for (let i = 0; i < places && eligible.length; i++) {
-    const j = Math.floor(Math.random() * eligible.length);
+    const j = Math.floor(random() * eligible.length);
     const winner = eligible[j];
     eligible[j] = eligible[eligible.length - 1];
     eligible.pop();
@@ -53,11 +53,11 @@ export function mount(el: HTMLElement): void {
   controls.style.columnGap = "6px";
   let step = 0, low = false, progress = 1, generation = 0, more = 0;
   let rule: Rule = "beat";
-  let drawResult = drawLots(start(), rule);
-  let otherPonds = Array.from({ length: 20 }, start);
+  let drawResult: ReturnType<typeof drawLots>;
+  let otherPonds: Flock[];
   const pitch = button(controls, "", () => {
     low = !low;
-    update(true);
+    update(still ? 1 : 0);
   });
   const next = button(controls, "", () => {
     if (step === 4) {
@@ -78,33 +78,42 @@ export function mount(el: HTMLElement): void {
   const single = button(controls, tr("抽一代", "Draw 1"), () => advance(1), "btn-primary");
   const many = button(controls, tr("走 12 代", "Run 12"), () => advance(12));
   const reset = button(controls, tr("重置", "Reset"), restart);
-  const mode = row(host);
+  next.dataset.action = "advance";
+  pitch.dataset.action = "pitch";
+  single.dataset.action = "single";
+  many.dataset.action = "many";
+  const mode = row(host, "controls experiment-controls");
   const rules = segmented<Rule>(mode, "", [
     { value: "beat", label: tr("只要合拍", "Beat only") },
     { value: "random", label: tr("接唱·随机", "Vary the note") },
     { value: "fixed", label: tr("接唱·固定", "Same note") },
   ], rule, value => {
     rule = value;
-    restart();
+    if (el.dataset.lectureStep === undefined) restart();
   });
   const out = readout(host);
 
-  function restart() {
+  function resetPonds(random: () => number) {
     more = generation = 0;
-    drawResult = drawLots(start(), rule);
+    drawResult = drawLots(start(), rule, random);
     otherPonds = Array.from({ length: 20 }, start);
+  }
+  function restart() {
+    resetPonds(Math.random);
     update();
+  }
+  function drawGeneration(random: () => number) {
+    // The first main draw was made when its candidates appeared.
+    if (generation) drawResult = drawLots(drawResult.children, rule, random);
+    otherPonds = otherPonds.map(p => drawLots(p, rule, random).children);
+    generation++;
   }
   function advance(count: number) {
     more = still ? 0 : count - 1;
-    for (let i = 0; i < count - more; i++) {
-      if (generation) drawResult = drawLots(drawResult.children, rule);
-      otherPonds = otherPonds.map(p => drawLots(p, rule).children);
-      generation++;
-    }
-    update(true);
+    for (let i = 0; i < count - more; i++) drawGeneration(Math.random);
+    update(still ? 1 : 0);
   }
-  function update(moving = false) {
+  function update(fraction = still || (step !== 1 && step !== 2) ? 1 : 0) {
     const pond = step === 4;
     prev.style.display = !step || pond ? "none" : "";
     next.textContent = [tr("下一步", "Next step"), tr("看整池", "All families"), tr("抽第一代", "Draw 12"),
@@ -125,7 +134,7 @@ export function mount(el: HTMLElement): void {
     ];
     out.setAttribute("aria-live", more ? "off" : "polite");
     out.textContent = stepText(step + 1, words.length) + "　" + words[step];
-    progress = still || !(moving || step === 1 || step === 2) ? 1 : 0;
+    progress = fraction;
     draw();
   }
   function describeDraw() {
@@ -157,7 +166,25 @@ export function mount(el: HTMLElement): void {
     else lottery(c, w, h, drawResult, generation, step === 4 ? otherPonds : [], t);
     if (step < 4) stepDots(c, step + 1, 5, w / 2, h - 14);
   }
-  update();
+  if (el.dataset.lectureStep === undefined) restart();
+  // Each comparison restarts with the same six families on either side.
+  // Replay every intervening pond in the same order as a manual draw.
+  guide(el, (part, tick, previous, random) => {
+    if (previous < 0) {
+      step = Math.min(part, 4);
+      rules.set(part === 5 ? "random" : part === 6 ? "fixed" : "beat");
+      resetPonds(random);
+    }
+    const lowNote = part > 0 || tick > 0;
+    const target = part >= 3 ? Math.ceil(tick / 100) : 0;
+    const changed = previous < 0 || generation !== target || low !== lowNote;
+    low = lowNote;
+    while (generation < target) drawGeneration(random);
+    const fraction = part < 3 ? (low ? tick / 100 : 1) : (tick % 100 || 100) / 100;
+    if (changed) return update(fraction);
+    progress = fraction;
+    draw();
+  }, Array(7).fill(2231));
   animateStep(controls, () => progress < 1, dt => {
     progress = Math.min(1, progress + dt / (more ? 0.35 : 0.78));
     draw();
