@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { button, markRestart, readout, reducedMotion, row, segmented, slider, stepText } from "./lib";
+import { button, guide, markRestart, readout, reducedMotion, row, segmented, slider, stepText } from "./lib";
 import { rnasePlate } from "./ribonuclease-art";
 import data from "./ribonuclease.json";
 
@@ -28,6 +28,11 @@ export function mount(el: HTMLElement) {
   const intro = 40;
   const end = intro + data.counts.length - 1;
   const stops = [0, 20, intro, intro + 40, intro + data.open, intro + 200, end];
+  const landmarks = [
+    tr("实测结构", "Measured fold"), tr("活性位点", "Active site"), tr("四根二硫键", "Four disulphide bonds"),
+    tr("解开按扣", "Bonds released"), tr("链子散开", "Unfolding"),
+    tr("重新靠拢", "Coming together"), tr("折回原形附近", "Refolding"),
+  ];
   const still = reducedMotion();
   let cursor = 0, goal = 0, focus = 0, elapsed = 0, single = false;
   const ctl = row(host);
@@ -43,14 +48,67 @@ export function mount(el: HTMLElement) {
     single = true;
     play.set(true);
   }, "btn-primary");
+  next.dataset.action = "advance";
   const seek = slider(ctl, {
-    label: tr("进度", "Seek"), min: 0, max: end, step: 1, value: 0, fmt: () => "", onInput: jump,
+    label: tr("进度", "Seek"), min: 0, max: end, step: 1, value: 0, fmt: () => "", onInput: preview,
   }).input;
   seek.parentElement!.style.flex = "1 1 100px";
   seek.style.width = "0";
   seek.style.flex = "1";
   seek.style.height = "40px";
-  (seek.nextElementSibling as HTMLElement).style.display = "none";
+  const hint = seek.nextElementSibling as HTMLElement;
+  hint.hidden = true;
+  hint.style.cssText = "position:absolute;right:0;top:100%;z-index:2;pointer-events:none;width:max-content;max-width:min(270px,80vw);" +
+    "padding:5px 9px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font-size:13px;line-height:1.45";
+  seek.parentElement!.style.position = "relative";
+  seek.setAttribute("aria-label", tr("进度，方向键预览，回车跳转", "Seek. Preview with arrows, Enter to jump."));
+  let pending: number | undefined;
+  function destination(at: number) {
+    const i = stops.findIndex(t => t >= at);
+    const title = stepText(i + 1, stops.length) + " · " + landmarks[i];
+    if (at <= intro) return title;
+    const count = data.counts[at - intro];
+    return title + tr(` · 原有接触 ${count}/${data.counts[0]}`, ` · ${count}/${data.counts[0]} contacts`);
+  }
+  function preview(to: number) {
+    pending = to;
+    seek.value = String(to);
+    hint.textContent = destination(to);
+    seek.setAttribute("aria-valuetext", hint.textContent);
+    hint.hidden = false;
+  }
+  function cancel() {
+    pending = undefined;
+    hint.hidden = true;
+    seek.value = String(cursor);
+    seek.setAttribute("aria-valuetext", destination(cursor));
+  }
+  seek.onpointermove = e => {
+    if (e.buttons || pending !== undefined || e.pointerType === "touch") return;
+    const box = seek.getBoundingClientRect();
+    // A native range thumb stops with its centre inset from each end.
+    const fraction = (e.clientX - box.left - 8) / (box.width - 16);
+    const at = Math.round(end * Math.max(0, Math.min(1, fraction)));
+    hint.textContent = destination(at);
+    hint.hidden = false;
+  };
+  seek.onpointerleave = () => { if (pending === undefined) hint.hidden = true; };
+  seek.onpointercancel = cancel;
+  seek.onblur = cancel;
+  seek.onchange = () => jump(seek.valueAsNumber);
+  seek.onkeydown = e => {
+    const at = pending ?? cursor;
+    const positions: Record<string, number> = {
+      ArrowLeft: at - 1, ArrowRight: at + 1, ArrowDown: at - 1, ArrowUp: at + 1,
+      Home: 0, End: end, PageUp: stops.find(t => t > at) ?? end, PageDown: stops.filter(t => t < at).pop() ?? 0,
+    };
+    if (e.key in positions) preview(Math.max(0, Math.min(end, positions[e.key])));
+    else if (e.key === "Escape") cancel();
+    else if (e.key === "Enter" || e.key === " ") jump(at);
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
   const trace = row(host);
   trace.style.columnGap = "8px";
   const sites = [0, ...data.sites];
@@ -61,7 +119,8 @@ export function mount(el: HTMLElement) {
     choice.buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(sites[j] === i)));
     show();
   });
-  button(trace, tr("摆正", "Front"), plate.front);
+  trace.classList.add("experiment-controls");
+  button(trace, tr("摆正", "Front"), plate.front).dataset.action = "front";
   host.querySelectorAll("button").forEach(b => { b.style.minWidth = b.style.minHeight = "40px"; });
   const note = readout(host);
   note.setAttribute("aria-live", "polite");
@@ -79,15 +138,16 @@ export function mount(el: HTMLElement) {
       next.textContent = atEnd ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next");
       markRestart(next, atEnd);
     }
-    seek.value = String(cursor);
-    seek.setAttribute("aria-valuetext", step < 3 ? note.textContent : tr(
-      `第 ${step+1} 步，原有的 ${data.counts[0]} 对接触还剩 ${data.counts[frame]} 对`,
-      `Step ${step+1}, ${data.counts[frame]} of ${data.counts[0]} native contacts`,
-    ));
+    if (pending === undefined) {
+      seek.value = String(cursor);
+      seek.setAttribute("aria-valuetext", destination(cursor));
+    }
     plate.show(step, frame, focus, cursor / intro);
   }
   function jump(to: number) {
     play.set(false);
+    pending = undefined;
+    hint.hidden = true;
     cursor = goal = to;
     show();
   }
@@ -107,6 +167,18 @@ export function mount(el: HTMLElement) {
     if (single || cursor === end) play.set(false);
   }
   choice.set(0);
+  // The first view follows a selected site. A turn is an absolute angle,
+  // so dragging by hand or seeking back cannot offset the next view.
+  guide(el, (view, tick, prior) => {
+    if (prior < 0) {
+      plate.front();
+      choice.set(view === 119 || view === 12 ? view : 0);
+    }
+    if (view === 1) {
+      if (prior < 0) jump(0);
+      plate.orient(tick / 100, -tick / 350);
+    } else jump(tick);
+  });
   play.animate(host, dt => {
     if (!play.isPlaying()) return;
     if (cursor === goal) {

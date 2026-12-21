@@ -1,7 +1,7 @@
 import { stepPlayer } from "./step-player";
 import { bloom, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
-import { arrow, button, C, easeInOut, label, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText, wash } from "./lib";
+import { arrow, button, C, easeInOut, guide, label, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText, wash } from "./lib";
 
 // The same continuous strand, from the first turn to the last, in two projections.
 // Each row is a cubic curve. Draw the turns in sequence so they pass over one another.
@@ -17,7 +17,7 @@ const flat = [
 ];
 
 /** Draw one fold once for all the copies at the same point in their turn. */
-function strand(t: number) {
+export function strand(t: number) {
   const colour = mix(C.ok, C.machine, t);
   const edge = mix(colour, C.ink, 0.63), tint = mix(colour, C.paper, 0.19);
   const at = (i: number, j: number) => curled[i][j] * (1 - t) + flat[i][j] * t;
@@ -67,7 +67,7 @@ export function mount(el: HTMLElement) {
     }
     target = playing ? last : time;
   });
-  button(controls, tr("下一步", "Next"), () => {
+  const next = button(controls, tr("下一步", "Next"), () => {
     play.set(false);
     if (time === last) return restart();
     target = Math.floor(time) + 1;
@@ -75,7 +75,10 @@ export function mount(el: HTMLElement) {
     draw();
   });
   button(controls, tr("重来", "Restart"), restart);
-  segmented(row(host), "", [
+  next.dataset.action = "advance";
+  const choice = row(host);
+  choice.classList.add("experiment-controls");
+  const initial = segmented(choice, "", [
     { label: tr("已有一摞", "With a stack"), value: true },
     { label: tr("只有正常链子", "Normal copies only"), value: false },
   ], seeded, v => {
@@ -197,6 +200,12 @@ export function mount(el: HTMLElement) {
     if (message !== previous) out.textContent = previous = message;
   }
   draw();
+  guide(el, (alone, tick, prior) => {
+    if (prior < 0) initial.set(!alone);
+    time = target = tick / 100;
+    reading = false;
+    draw();
+  });
   play.animate(host, dt => {
     if (!seeded || time >= target) return;
     // Let the eye settle on each completed step and its explanation.

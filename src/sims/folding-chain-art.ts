@@ -204,13 +204,14 @@ export function foldingArt(s: Stage) {
       const length = w*0.38, left = x-length/2, y = h-78;
       c.fillStyle = wash(C.ink, 0.14); c.fillRect(left, y, length, 8);
       c.fillStyle = gold; c.fillRect(left, y, length*cutoff, 8);
+      centre(tr(`松开的机会 ${Math.round(cutoff*100)}%`, `${Math.round(cutoff*100)}% to break`), x, y-15, 12, 400);
+      if (!t) continue;
       const point = left + draws[which]*length;
       dot(c, point, y+4, 5.5, C.paper);
       ring(point, y+4, 4.5, 2.5);
-      centre(tr(`松开的机会 ${Math.round(cutoff*100)}%`, `${Math.round(cutoff*100)}% to break`), x, y-15, 12, 400);
-      centre(a.count ? tr("没松开", "Held") : tr("松开了", "Broke"), x, y+31, 15);
+      if (t === 1) centre(a.count ? tr("没松开", "Held") : tr("松开了", "Broke"), x, y+31, 15);
     }
-    centre(tr(`同一张签 · ${draws[which]*100}%`, `Same draw · ${draws[which]*100}%`), w/2, h-18, 13);
+    if (t) centre(tr(`同一张签 · ${draws[which]*100}%`, `Same draw · ${draws[which]*100}%`), w/2, h-18, 13);
   }
 
   function ribbon(sequence: string, numbered: boolean, swap: number) {

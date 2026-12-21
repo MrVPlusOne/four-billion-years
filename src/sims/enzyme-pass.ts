@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { arrow, button, C, circle, easeInOut as ease, label, mix, readout, reducedMotion, row, stepDots, stepText, markRestart } from "./lib";
+import { arrow, button, C, circle, easeInOut as ease, guide, label, mix, readout, reducedMotion, row, stepDots, stepText, markRestart } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { proteinSurface } from "./protein-surface";
 import { bloom, disc, fill, grain, line, plate } from "./illustration";
@@ -47,6 +47,9 @@ export function mount(el: HTMLElement): void {
     play.set(false);
     show(step === last ? 1 : step + 1);
   }, "btn-primary");
+  back.dataset.action = "back";
+  next.dataset.action = "advance";
+  controls.classList.add("experiment-controls");
   const out = readout(f.host);
   out.setAttribute("aria-live", "polite");
 
@@ -73,6 +76,15 @@ export function mount(el: HTMLElement): void {
     draw(step || 3, progress);
   });
   show(0);
+  guide(el, (i, tick, prior) => {
+    if (prior < 0) {
+      play.set(false);
+      show(i, true);
+    }
+    progress = tick / 100;
+    elapsed = progress * (i === 1 ? 1.9 : 0.8);
+    f.redraw();
+  });
   play.animate(f.host, dt => {
     if (paused || (progress === 1 && !play.isPlaying())) return;
     elapsed += dt;

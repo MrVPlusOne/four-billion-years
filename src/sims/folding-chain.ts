@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { button, easeInOut, markRestart, readout, reducedMotion, row, segmented, stage, stepText } from "./lib";
+import { button, easeInOut, guide, markRestart, readout, reducedMotion, row, segmented, stage, stepText } from "./lib";
 import { catalogues, draws, foldingArt, lostPartners } from "./folding-chain-art";
 import { contacts, equilibrium, preference, sample } from "./folding-chain-model";
 
@@ -12,6 +12,8 @@ export function mount(el: HTMLElement): void {
   // The shared readout remembers an integer offsetHeight when a line wraps.
   out.style.cssText = "margin:0 0 8px;line-height:26px";
   const s = stage(host, 0.63, 440, draw, 1.16);
+  const comparison = row(host, "experiment-result");
+  comparison.setAttribute("role", "status");
   const art = foldingArt(s);
   const still = reducedMotion();
   const [original, test, swapped] = catalogues;
@@ -75,9 +77,17 @@ export function mount(el: HTMLElement): void {
     if (value === bias) return;
     bias = value;
     if (live) rewind(attempts);
-    if (live && target && !still) play.set(true);
+    if (!live || !target) return;
+    if (still) run(target);
+    else play.set(true);
   });
-  button(options, tr("看折法", "Folds"), () => browse(index));
+  groups.classList.add("experiment-controls");
+  options.classList.add("experiment-controls");
+  next.dataset.action = "advance";
+  swap.dataset.action = "undo";
+  release.dataset.action = "run";
+  refresh.dataset.action = "fresh";
+  button(options, tr("看折法", "Folds"), () => browse(index)).dataset.action = "folds";
   for (const b of host.querySelectorAll("button")) {
     b.style.minHeight = "40px";
     b.style.paddingInline = "6px";
@@ -85,6 +95,7 @@ export function mount(el: HTMLElement): void {
   }
 
   const note = document.createElement("details");
+  note.className = "experiment-note";
   note.style.cssText = "font-size:13px;line-height:1.7;margin-top:6px";
   const summary = document.createElement("summary"), explanation = document.createElement("div");
   summary.style.cssText = "cursor:pointer;line-height:40px";
@@ -134,14 +145,16 @@ export function mount(el: HTMLElement): void {
     if (target) n = Math.min(n, target-attempts);
     else if (previous) {
       previous = "";
-      out.textContent = liveHint;
+      comparison.hidden = true;
     }
     for (let i = 0; i < n; i++) batch.step();
     attempts += n;
     draw();
-    if (attempts !== target) return;
+    if (!target || attempts !== target) return;
     play.set(false);
-    out.textContent = tr(`同样各试 ${target} 次，切换前${previous}。`, `After the same ${target} tries each, the previous run had ${previous}.`);
+    comparison.textContent = tr(`切换前（各 ${target} 次）· ${previous}`,
+      `Previous run (${target} ${target === 1 ? "try" : "tries"} each) · ${previous}`);
+    comparison.hidden = false;
     target = 0;
   }
 
@@ -156,6 +169,7 @@ export function mount(el: HTMLElement): void {
   }
 
   function update() {
+    comparison.hidden = true;
     const model = catalogues[index], free = !live && step === last;
     const gallery = !live && (step === 6 || (free && index !== 2));
     show(playKey, !free);
@@ -173,7 +187,12 @@ export function mount(el: HTMLElement): void {
     show(release, free);
     show(refresh, live);
     show(options, live);
-    modes.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === (bias ? 0 : 1))));
+    ctl.classList.toggle("fold-batch", live);
+    modes.buttons.forEach((b, i) => {
+      const active = i === (bias ? 0 : 1);
+      b.setAttribute("aria-pressed", String(active));
+      b.classList.toggle("on", active);
+    });
     show(groups, gallery);
     if (gallery) makeGroups();
     const prompt = steps[step];
@@ -213,6 +232,7 @@ export function mount(el: HTMLElement): void {
         highlight();
         draw();
       });
+      b.dataset.action = "group";
       b.style.cssText = "min-width:40px;flex:1;padding:3px 0;font-size:12px";
       const mini = art.thumbnail(group[0]);
       mini.style.cssText = "display:block;width:42px;margin:auto";
@@ -249,6 +269,37 @@ export function mount(el: HTMLElement): void {
   }
 
   update();
+  guide(el, (part, tick, prior) => {
+    // The first nine plates are the ordinary step sequence. Undoing the
+    // swap returns to the test chain, including for the four batch runs.
+    if (prior < 0) {
+      play.set(false);
+      manual = live = false;
+      const gallery = part >= 14;
+      selected = gallery ? (part === 16 ? test.groups[1][0] : test.groups[0][part - 10]) : demonstration;
+      step = gallery ? 6 : Math.min(part, last);
+      index = step < 5 ? 0 : part === last ? 2 : 1;
+      if (part < 10 || gallery) update();
+      else {
+        live = true;
+        seed = part < 12 ? 741 : 1978;
+        const compare = part === 11 || part === 13;
+        const setting = part === 10 || part === 13 ? preference : 0;
+        if (compare) {
+          // Reconstruct the preceding tally even when the viewer has
+          // jumped straight into the second half of a paired comparison.
+          bias = preference - setting;
+          rewind();
+          run(1024);
+        }
+        bias = setting;
+        rewind(compare ? 1024 : 0);
+      }
+    }
+    if (live) return run(tick - attempts);
+    t = tick / 100;
+    draw();
+  });
   play.animate(host, dt => {
     if (t < 1 && (manual || play.isPlaying())) {
       t = Math.min(1, t + dt/0.7);

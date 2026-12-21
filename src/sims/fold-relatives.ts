@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { arrow, button, C, circle, easeInOut, label, mix, NARROW, readout, reducedMotion, row, stage, stepDots, stepText, wash, markRestart } from "./lib";
+import { arrow, button, C, circle, easeInOut, guide, label, mix, NARROW, readout, reducedMotion, row, stage, stepDots, stepText, wash, markRestart } from "./lib";
 import { bloom, disc, fill, grain, hatch, line, plate } from "./illustration";
 
 // An invented alignment. Only 1/8, 2/7 and 3/6 have opposite sizes in every row.
@@ -46,6 +46,10 @@ export function mount(el: HTMLElement): void {
   const back = button(controls, tr("上一步", "Back"), () => { play.set(false); go(step - 1); });
   const next = button(controls, "", () => { play.set(false); go(step === last ? 0 : step + 1); });
   const cover = button(controls, "", () => { play.set(false); hidden = !hidden; draw(); });
+  controls.classList.add("experiment-controls");
+  next.dataset.action = "advance";
+  back.dataset.action = "back";
+  cover.dataset.action = "cover";
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
 
@@ -239,6 +243,13 @@ export function mount(el: HTMLElement): void {
       : messages[step]);
   }
   draw();
+  guide(el, (i, tick) => {
+    play.set(false);
+    step = i;
+    hidden = tick === 300;
+    pose = hidden ? 0 : tick / 100;
+    draw();
+  });
   play.animate(host, dt => {
     const target = Math.max(0, step - 2);
     if (paused) return;

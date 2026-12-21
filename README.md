@@ -39,7 +39,7 @@ Install with `NODE_ENV=development npm ci --include=dev` (agent shells set
 
 ### Narration preview
 
-Episodes 1–4, 6–8, 10, 12 and 14 offer a guided lecture and a shorter read in both languages. The lecture
+Episodes 1–8, 10, 12 and 14 offer a guided lecture and a shorter read in both languages. The lecture
 uses the article’s figures, controls and guesses. The recordings are distributed
 separately. In `src/content/lecture/`, pair each script row with its recording.
 
@@ -50,6 +50,7 @@ separately. In `src/content/lecture/`, pair each script row with its recording.
 | `soup.json` | `audio/soup/<id>.mp3` and `audio/soup/en/<id>.mp3` |
 | `battery.json` | `audio/battery/<id>.mp3` and `audio/battery/en/<id>.mp3` |
 | `letters.json` | `audio/letters/<id>.mp3` and `audio/letters/en/<id>.mp3` |
+| `origami.json` | `audio/origami/<id>.mp3` and `audio/origami/en/<id>.mp3` |
 | `switches.json` | `audio/switches/<id>.mp3` and `audio/switches/en/<id>.mp3` |
 | `symbiosis.json` | `audio/symbiosis/<id>.mp3` and `audio/symbiosis/en/<id>.mp3` |
 | `shuffle.json` | `audio/shuffle/<id>.mp3` and `audio/shuffle/en/<id>.mp3` |

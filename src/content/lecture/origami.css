@@ -1,0 +1,57 @@
+/* During narration keep the control the teacher is using beside the plate.
+   The full set of article controls returns on take-over. */
+.classroom[data-episode="5"]:not(.exploring) .sim .controls {
+  gap: 4px 7px;
+  margin: 2px auto 5px;
+}
+.classroom[data-episode="5"]:not(.exploring) .sim .controls button {
+  min-height: 29px !important;
+  line-height: 1.2;
+  padding: 4px 7px;
+}
+.classroom[data-episode="5"]:not(.exploring) .sim .controls > :is(.btn-play, .btn-restart),
+.classroom[data-episode="5"]:not(.exploring) [data-sim="folding-chain"] .controls:has([data-action="group"]) > div,
+.classroom[data-episode="5"]:not(.exploring) .fold-batch [data-action="advance"],
+.classroom[data-episode="5"]:not(.exploring) .sim .experiment-controls > button[data-action="folds"],
+.classroom[data-episode="5"]:not(.exploring):not([data-clip="fresh"],[data-clip="replay"]) .sim [data-action="fresh"],
+.classroom[data-episode="5"]:not(.exploring) .cell-batch [data-action="advance"],
+.classroom[data-episode="5"]:not(.exploring):not([data-clip="mixture"],[data-clip="closeup"]) .cell-batch [data-action="zoom"],
+.classroom[data-episode="5"]:not(.exploring):not([data-clip="normal"],[data-clip="source"]) [data-sim="prion-stack"] .experiment-controls {
+  display: none;
+}
+
+.classroom[data-episode="5"]:not(.exploring) .sim[data-gesture="front"] [data-action="front"],
+.classroom[data-episode="5"]:not(.exploring) .sim[data-gesture="cover"] [data-action="cover"],
+.classroom[data-episode="5"]:not(.exploring) .sim[data-gesture="undo"] [data-action="undo"],
+.classroom[data-episode="5"]:not(.exploring) .sim[data-gesture="run"] [data-action="run"],
+.classroom[data-episode="5"]:not(.exploring) .sim[data-gesture="fresh"] [data-action="fresh"],
+.classroom[data-episode="5"]:not(.exploring) .sim[data-gesture="gallery"] [data-action="group"][aria-pressed="true"],
+.classroom[data-episode="5"]:not(.exploring) .sim[data-gesture="time"] [data-action="time"],
+.classroom[data-episode="5"]:not(.exploring) .sim[data-gesture="dilute"] [data-action="dilute"],
+.classroom[data-episode="5"]:not(.exploring) .sim[data-gesture="kind"] [data-action="kind"] .on,
+.classroom[data-episode="5"]:not(.exploring) .sim[data-gesture="oxygen"] [data-action="oxygen"] .on {
+  box-shadow: 0 0 0 2px var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+.classroom[data-episode="5"]:not(.exploring) [data-action="group"] { flex-direction: column; }
+.classroom[data-episode="5"]:not(.exploring) .experiment-result {
+  font-size: 14px;
+  text-align: center;
+}
+.classroom[data-episode="5"]:not(.exploring) [data-sim="haemoglobin-fibre"] > div {
+  width: min(100%, 490px);
+  margin: auto;
+}
+@media (max-height: 760px) {
+  .classroom[data-episode="5"]:not(.exploring) .sim > div > .sim-canvas {
+    width: auto;
+    height: auto !important;
+    max-height: clamp(245px, 80vh - 166px, 445px);
+    max-width: 100%;
+    align-self: center;
+  }
+}
+@media (max-height: 680px) {
+  .classroom[data-episode="5"]:not(.exploring)[data-scene="demo"] .drawing { padding-bottom: 4px; }
+}

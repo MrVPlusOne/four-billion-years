@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { C, button, circle, css, easeInOut, label, mix, segmented, stage } from "./lib";
+import { C, button, circle, css, easeInOut, guide, label, mix, segmented, stage, stagePoint } from "./lib";
 import { bloom, disc, grain, line, plate } from "./illustration";
 import { proteinSurface } from "./protein-surface";
 import { concentrationSeries, outcome } from "./red-cell-race-model";
@@ -87,6 +87,11 @@ export function mount(el: HTMLElement): void {
     if (lab) player.replay();
     else player.finish();
   });
+  const controlsRow = player.extra.parentElement!;
+  controlsRow.querySelector<HTMLElement>(".btn-primary")!.dataset.action = "advance";
+  time.dataset.action = "time";
+  less.dataset.action = "dilute";
+  zoom.dataset.action = "zoom";
   const options = document.createElement("div");
   player.extra.appendChild(options);
   const kind = segmented(options, "", [
@@ -95,6 +100,8 @@ export function mount(el: HTMLElement): void {
   const oxygen = segmented(options, tr("氧", "O₂"), [
     { label: tr("充足", "High"), value: false }, { label: tr("减少", "Low"), value: true },
   ], true, v => { low = v; if (lab) player.replay(); });
+  kind.element.dataset.action = "kind";
+  oxygen.element.dataset.action = "oxygen";
   function controls() {
     zoom.textContent = lab ? tr("看整批", "48 cells") : tr("看分子", "Molecules");
     time.style.display = less.style.display = lab ? "none" : "";
@@ -285,8 +292,9 @@ export function mount(el: HTMLElement): void {
   // is 40 px. On smaller screens grow downwards instead of shrinking targets.
   const cols = () => s.w < 320 ? 6 : 8;
   const gridY = 226;
+  const gridHeight = () => gridY + 40 * 48 / cols() + 2;
   function fitGrid() {
-    const height = picking ? gridY + 40 * 48 / cols() + 2 : s.h;
+    const height = picking ? gridHeight() : s.h;
     const dpr = Math.min(2, devicePixelRatio || 1);
     if (canvas.height !== Math.round(height * dpr)) {
       canvas.style.height = height + "px";
@@ -301,9 +309,10 @@ export function mount(el: HTMLElement): void {
   }
   canvas.addEventListener("click", e => {
     if (!picking) return;
-    const box = canvas.getBoundingClientRect();
-    const row = Math.floor((e.clientY - box.top - gridY) / 40);
-    if (row >= 0) pick(row * cols() + Math.floor((e.clientX - box.left) * cols() / box.width));
+    // The six-column grid extends below the height of the molecular view.
+    const [x, y] = stagePoint({ ...s, h: gridHeight() }, e);
+    const row = Math.floor((y - gridY) / 40);
+    if (row >= 0) pick(row * cols() + Math.floor(x * cols() / s.w));
   });
   canvas.addEventListener("keydown", e => {
     if (!picking) return;
@@ -315,6 +324,7 @@ export function mount(el: HTMLElement): void {
 
   function draw(index: number, t: number) {
     const many = index === steps.length;
+    controlsRow.classList.toggle("cell-batch", many);
     const interactive = many && !lab;
     if (interactive !== picking) {
       picking = interactive;
@@ -327,7 +337,7 @@ export function mount(el: HTMLElement): void {
     const group = many ? batch : index === 5 ? fast : slow;
     const cell = group[many ? chosen : 24], state = outcome(cell, t);
     ctx.fillStyle = C.paper;
-    ctx.fillRect(0, 0, w, gridY + 40 * 48 / cols() + 2);
+    ctx.fillRect(0, 0, w, gridHeight());
     label(ctx, many ? tr(`第 ${chosen + 1} 颗`, `Cell ${chosen + 1}`) : tr("已卸氧", "Oxygen released"), 12, 16, { weight: 600, size: 14 });
     label(ctx, result(state), w - 12, 16, right);
     art.lane(w, 33, many ? 102 : 136, cell, t);
@@ -362,4 +372,20 @@ export function mount(el: HTMLElement): void {
   }
   controls();
   player.start();
+  guide(el, (part, tick, prior) => {
+    if (prior < 0) {
+      // Keep the cell highlighted through both comparisons. Only the
+      // crossing time and concentration change, never the cell's draw.
+      chosen = part === 8 ? 0 : part >= 9 ? 47 : 24;
+      longer = part === 10 || part === 11;
+      dilute = part >= 11;
+      batch = concentrationSeries(dilute, longer);
+      lab = false;
+      kind.set(part < 15);
+      oxygen.set(part !== 14 && part !== 15);
+      lab = part >= 13;
+      controls();
+    }
+    player.seek(Math.min(part, steps.length), tick / 100);
+  });
 }

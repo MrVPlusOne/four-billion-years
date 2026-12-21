@@ -256,17 +256,24 @@ export function rnasePlate(el: HTMLElement) {
   let pointer = -1, px = 0, py = 0;
   canvas.onpointerdown = e => {
     if (pointer !== -1) return;
-    pointer = e.pointerId; px = e.clientX; py = e.clientY;
+    pointer = e.pointerId;
+    [px, py] = figure.point(e);
     canvas.setPointerCapture(pointer);
     canvas.style.cursor = "grabbing";
   };
   canvas.onpointermove = e => {
     if (e.pointerId !== pointer) return;
-    rotate((e.clientX - px) / 90, (e.clientY - py) / 90);
-    px = e.clientX; py = e.clientY;
+    const [x, y] = figure.point(e);
+    rotate((x - px) / 90, (y - py) / 90);
+    px = x; py = y;
   };
   canvas.onlostpointercapture = () => { pointer = -1; canvas.style.cursor = "grab"; };
-  function front() { yaw = tilt = 0; redraw(); }
+  function orient(horizontal: number, vertical: number) {
+    yaw = horizontal;
+    tilt = vertical;
+    redraw();
+  }
+  function front() { orient(0, 0); }
   canvas.onkeydown = e => {
     if (e.key === "Home") front();
     else if (e.key === "ArrowLeft") rotate(-0.15, 0);
@@ -276,7 +283,7 @@ export function rnasePlate(el: HTMLElement) {
     else return;
     e.preventDefault();
   };
-  return { host, front, show(s: number, index: number, selected: number, intro: number) {
+  return { host, front, orient, show(s: number, index: number, selected: number, intro: number) {
     step = s; frame = index; focus = selected; progress = intro;
     redraw();
   } };
