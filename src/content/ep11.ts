@@ -1,9 +1,10 @@
 import type { Episode } from "./types";
 import { markup } from "./markup";
 
-const { bet, sim, story, t, paper } = markup("zh");
+const { bet, sim, story, bridge, t, paper } = markup("zh");
 
 const CHANNEL = (w = "通道") => t(w, "嵌在膜上的蛋白质小孔，开着的时候只放某一种离子通过。有的会被电压打开。");
+const REFRACTORY = (w = "不应期") => t(w, "一块膜刚放完电后的短暂恢复期。起初怎么刺激也不能再放电；等一部分钠通道恢复后，得推得更猛才能再放一次电。");
 
 export const ep11: Episode = {
   number: 11,
@@ -137,8 +138,26 @@ ${bet(
 )}
 <p>神经不像电线，并没有一股电流沿着它一路流过去。一根神经其实是一束细长的纤维，每一根都是一个神经细胞伸出的长突起；每根纤维更像一长串充好电的电池。和第三集一样，膜上的泵一刻不停地搬东西，只是这回搬的不是质子，而是钠和钾：钠离子往外搬，钾离子往里搬。两种离子都带正电。神经歇着的时候，膜更容易放钾离子通过，挤在里面的钾离子就往外漏，带走一点正电。于是膜里外有了落差：里面比外面低大约 70 毫伏。</p>
 <p>信号来的时候，膜一小块接一小块地“开门”。上半是一小段膜的侧面：上面是膜外，下面是纤维里面，每一小块膜上有一个钠${CHANNEL()}和一个钾通道。下半是纤维里面每一处的电压，和上面的膜一块块对齐。</p>
-${sim("impulse", "前五步是慢镜头示意，−70 和 −55 毫伏只是约数。接着从外面刺激一根纤维，七块膜是观察窗，橙色越深，电压越高。这里用乌贼的通道模型，开门还要看电压维持多久、通道恢复了多少。")}
-<p><strong>离子只是穿过膜，走了几纳米；沿着神经往前跑的，是“开门”这件事。</strong></p>
+${sim("impulse", "先看前四步慢镜头示意（−70 和 −55 毫伏只是约数）；猜完下面的题，还能在乌贼通道模型上从任意位置刺激这根纤维。七块膜是观察窗，橙色越深，电压越高。")}
+<p><strong>没有哪一个离子要从神经的一头跑到另一头；跑完全程的，是一块接一块的“开门”。</strong></p>
+<p>要是把电极放在一根歇着的神经纤维正中间呢？</p>
+${bet(
+  "midfibre",
+  "拿电极在一根歇着的、粗细均匀的神经纤维正中间点一下，给一个足以让这一小块放电的电刺激。信号会怎么走？",
+  [
+    { label: "只往平时送信的那一头走，纤维天生是单行道", reply: "在身体里，信号平时确实朝那一头传。可想一想：歇着的时候，膜上这串电池让纤维的哪一头更高了吗？" },
+    { label: "分头往两头跑，各自到头就停，不会折返", reply: "押中了。" },
+    { label: "分头往两头跑，撞到尽头还会折回来", reply: "绳子上的波撞到尽头确实会弹回来。可这里的波要往回走，刚刚放过电的那一段膜得做什么？" },
+  ],
+  `<p>分头往两头跑，各自到头就停，不会折返。</p>
+<p>手电筒亮着的时候，电池在灯泡两端撑开电压差，电流才朝一个方向流过灯泡。再看这根歇着的神经纤维：每一处的落差都在膜外和膜内之间（里面比外面低大约 70 毫伏），顺着纤维从这一头到那一头却是平的。在正中间的第 4 块给一下刺激，它翻成正的，左右邻居还在低处，两边就同时有了下坡；左右邻居都还没开过门，于是两道波分头往两头跑。按“下一步”看两道波分头跑，再按“刺激两头”看它们迎面相遇。最后按“自己试”，就能点任意一块膜。</p>
+${sim("impulse", "乌贼通道模型：先从正中间的第 4 块出发，再看两道波迎面相遇时会怎样。橙色越深电压越高，黑点标出各处升过 0 毫伏的时刻。", { start: "middle" })}
+<p>平时在身体里，许多神经元都是在靠近细胞体、也就是长纤维开头的地方，先把第一批门打开。往前是一路还没放过电的膜；紧跟在波后面的那一小段，刚开过门的钠通道自动关上并锁住，还处在${REFRACTORY()}里，暂时打不开，信号也就没法往回传，只能顺着纤维一路传向末梢。</p>
+${bridge(
+  `<p>神经纤维常被比作电线，可它更像一根火药引线：引线两头没有高低之分，从一头点就往另一头烧，从中间点就往两头烧；火苗不会回头，只因为身后的那一截刚烧过。</p>
+<p>引线烧一次就完了，神经纤维却还能再用。钠通道会陆续解锁，泵一直在后台维持着膜两边的离子落差。有些传声音的神经细胞，一秒钟能放电几百次。</p>`,
+)}`,
+)}
 ${story(
   "乌贼的巨大神经",
   `<p>1939 年起，英国的霍奇金和赫胥黎用乌贼来研究神经。乌贼有一根管喷水逃跑的神经，粗到半毫米甚至一毫米，粗得能往里面插进一根细银丝当电极。二战打断了工作，战后他们接着测，把一次放电拆成钠和钾两股电流，写出了一组方程。</p>
@@ -211,6 +230,8 @@ ${sim("hebb", "两只新铃各响四次，挪动四份食物，能让它只记�
     { kind: "estimate", text: "走出胸腺的 T 细胞约 3% 到 5%：大多数是因为什么都认不出而死，真正因为“认自己太强”被淘汰的约占 5% 左右。" },
     { kind: "debated", text: "1918 年幸存者的记忆：这些老人此后几十年里可能还接触过相近的流感病毒，所以记忆未必是九十年里一次也没被“刷新”过。" },
     { kind: "estimate", text: "亥姆霍兹几组测量的结果在每秒 26 到 35 米之间；乌贼巨大神经约每秒 25 米（20°C 时），人最快的纤维约每秒 80 到 120 米。神经的速度还和温度有关。" },
+    { kind: "simplified", text: "图中把钠通道刚关上后的“失活”画成内侧扣上一道横闩，这是示意。真实通道是一整块蛋白质自身的构象变化（胞内侧一段小环卡进孔道侧面的口袋，把内侧门瓣挤拢锁住；早年教材也曾把它想象成“球和链”堵孔）。刚放过电的那一小段，起初钠通道大多锁着，怎么推也打不开（绝对不应期）；接着钠通道逐渐解锁、钾通道慢慢关上，要推得更猛才能再放电（相对不应期）。泵不需要在两次放电之间把整根纤维重新充满，而是在后台持续维持膜两边的离子落差。" },
+    { kind: "simplified", text: "一根均匀的神经纤维本身可以往两头传信号；许多神经元在靠近细胞体的纤维起点处先把门打开，有些放电也会往细胞体和接收分支（树突）传一段。两个神经元之间的常见化学突触则通常是单向交接的：由发送的一侧放出信号分子，去打开接收那一侧膜上的受体。" },
     { kind: "estimate", text: "脑占体重 2%、用掉静息能量的 20%，是常引用的整数；放电的能量大部分花在泵上，来自对啮齿类大脑灰质的模型估算（Attwell 和 Laughlin，2001）。" },
     { kind: "estimate", text: "基因组写不下接线图的计算是粗略的：只算了“接谁”，每个突触按 860 亿个神经元里选一个算；真实的接线有很多规律可循，用不着逐个写。" },
     { kind: "simplified", text: "两种门讲的是突触变强的一种常见办法。只要突触这一小块膜上的电压升得够高，就能顶走镁离子，接收信号的神经元不一定非得放一次电。" },
@@ -242,6 +263,10 @@ ${sim("hebb", "两只新铃各响四次，挪动四份食物，能让它只记�
     "Helmholtz H (1850). Messungen über den zeitlichen Verlauf der Zuckung animalischer Muskeln und die Fortpflanzungsgeschwindigkeit der Reizung in den Nerven. <i>Archiv für Anatomie, Physiologie und wissenschaftliche Medicin</i>, 276–364.（神经信号的速度）",
     "Hodgkin AL, Huxley AF (1952). A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544.（乌贼神经和那组方程）",
     "Huxley AF (1963). The quantitative analysis of excitation and conduction in nerve. Nobel lecture.（手摇计算器算了几个星期）",
+    "Armstrong CM, Bezanilla F (1977). Inactivation of the sodium channel. II. Gating current experiments. <i>Journal of General Physiology</i> 70:567–590. <a href=\"https://doi.org/10.1085/jgp.70.5.567\">doi:10.1085/jgp.70.5.567</a>（钠通道打开后迅速失活的经典实验）",
+    "Pan X et al. (2018). Structure of the human voltage-gated sodium channel Nav1.4 in complex with β1. <i>Science</i> 362:eaau2486. <a href=\"https://doi.org/10.1126/science.aau2486\">doi:10.1126/science.aau2486</a>（人类钠通道的结构与变构失活门机理）",
+    "Stuart GJ, Sakmann B (1994). Active propagation of somatic action potentials into neocortical pyramidal cell dendrites. <i>Nature</i> 367:69–72. <a href=\"https://doi.org/10.1038/367069a0\">doi:10.1038/367069a0</a>（放电有时也会向树突方向传一段）",
+    "Kim DO et al. (1991). Spatial response profiles of posteroventral cochlear nucleus neurons and auditory-nerve fibers in unanesthetized decerebrate cats: response to pure tones. <i>Journal of the Acoustical Society of America</i> 89:2804–2817. <a href=\"https://doi.org/10.1121/1.400687\">doi:10.1121/1.400687</a>（听觉通路上有些神经细胞每秒可放电数百次）",
     "Hartline DK, Colman DR (2007). Rapid conduction and the evolution of giant axons and myelinated fibers. <i>Current Biology</i> 17:R29–R35.（粗神经和髓鞘两条路）",
     "Attwell D, Laughlin SB (2001). An energy budget for signaling in the grey matter of the brain. <i>Journal of Cerebral Blood Flow and Metabolism</i> 21:1133–1145.（放电的能量账）",
     "Shapson-Coe A et al. (2024). A petavoxel fragment of human cerebral cortex reconstructed at nanoscale resolution. <i>Science</i> 384:eadk4858. <a href=\"https://doi.org/10.1126/science.adk4858\">doi:10.1126/science.adk4858</a>（一立方毫米皮层里的细胞和突触）",
