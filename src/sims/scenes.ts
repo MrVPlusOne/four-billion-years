@@ -7,7 +7,7 @@
 // the five scenes with a way back to each missed rule. No shuffle, no grading.
 
 import "./scenes.css";
-import { button, markRestart, reducedMotion } from "./lib";
+import { betAnswered, button, markRestart, reducedMotion } from "./lib";
 import { lang, tr } from "../i18n";
 
 type Text = [zh: string, en: string];
@@ -32,6 +32,8 @@ interface Scene {
   why: Tier;
   /** Three or four sentences on the mechanism, shown once both tiers are picked. */
   explain: Text;
+  /** A comparison that would give away the earlier treatment bet. */
+  afterCasgevy?: Text;
   /** Where the course taught the rule: episode number and act title. */
   taught: { ep: number; act: Text }[];
 }
@@ -158,8 +160,8 @@ const SCENES: Scene[] = [
         {
           text: ["喝奶胀气的人，造这个酶的配方坏了", "In those who get bloated, the enzyme's recipe is broken"],
           lure: [
-            "这是最自然的第一反应，上面镰状细胞那一回，第一个念头也是把写错的字母改回来。可每个婴儿都造得出这个酶：配方要是坏了，婴儿也造不出来。",
-            "That's the natural first instinct, the same one as fixing the misspelt letter in the sickle cell bet above. But every baby makes the enzyme; with a broken recipe, babies couldn't either.",
+            "少了这种酶，很容易想到配方出了错。可要是配方从一开始就坏了，小时候怎么消化奶里的乳糖呢？",
+            "A faulty recipe would explain the missing enzyme. But then how did the same person digest milk as a baby?",
           ],
         },
         {
@@ -191,8 +193,12 @@ const SCENES: Scene[] = [
       ],
     },
     explain: [
-      "断奶后这个基因慢慢关掉，和出生后胎儿型血红蛋白关掉是同一招，也就是上面那场镰状细胞治疗重新拨开的那种开关。在北欧，常见的改动是DNA 上基因前头不远处一个开关里的一个字母，它让基因到成年还开着。东非一些放牧的人群，在同一片开关区域里带着别的字母：选择不止一次找到了同一类办法。这就是第六集的乳糖开关，只是换成了人。",
-      "The gene shutting down after weaning is the same move as fetal haemoglobin shutting down after birth, the kind of switch the sickle cell treatment above flipped back on. In northern Europe the common change is one letter in a switch a little way ahead of the gene on the DNA, which keeps it on into adulthood. Some herding peoples in East Africa carry different letters in the same switch region: selection found the same kind of fix more than once. It's episode 6's lactose switch, in people.",
+      "断奶以后，制造这种酶的基因通常会慢慢关掉。在北欧，常见的差别是这个基因附近的开关里有一个字母不同，让基因到成年还开着。东非一些放牧的人群，在同一片开关区域里带着别的字母：选择不止一次找到了同一类办法。",
+      "The gene that makes this enzyme usually shuts down gradually after weaning. In northern Europe, a single letter in a nearby switch often keeps the gene on into adulthood. Some herding peoples in East Africa carry different letters in the same switch region: selection found the same kind of fix more than once.",
+    ],
+    afterCasgevy: [
+      "还记得前面那种镰状细胞病疗法吗？它也改了一个开关，让出生后关掉的胎儿型血红蛋白基因重新打开。",
+      "Remember the sickle cell treatment? It too changes a switch, turning the genes for fetal haemoglobin back on after they normally shut down.",
     ],
     taught: [{ ep: 6, act: ["午饭有两种糖", "Two sugars for lunch"] }],
   },
@@ -235,8 +241,8 @@ const SCENES: Scene[] = [
       ],
     },
     explain: [
-      "造精子和卵子的那一支细胞，在胚胎很早的时候就分出去了：第十二集说过，每一代的身体都是载具，只有生殖细胞这一支传下去。这次治疗只改了取出来的造血干细胞，所以他照样可能把镰状细胞的那个版本传给孩子；修好的那一处，只活在他的血里。也正因为这样，改胚胎完全是另一回事：那时改动会进到每一个细胞，连同生殖细胞，一代代传下去。（治疗前的化疗可能伤到生育能力，所以医生会先帮他冻存精子；那些精子带的，也还是原来的版本。）",
-      "The cells that make sperm and eggs split off early in the embryo: as episode 12 put it, each body is a vehicle, and only the germ line goes on. The treatment edited only the blood stem cells taken out, so he can still pass the sickle version to his children; the fix lives only in his blood. That's also why editing an embryo is a different matter: the change would reach every cell, sperm and eggs included, and every later generation. (The chemotherapy beforehand can harm fertility, so doctors offer to freeze sperm first; that sperm carries the original version too.)",
+      "造精子和卵子的那一支细胞，在胚胎很早的时候就分出去了：第十二集说过，每一代的身体都是载具，只有生殖细胞这一支传下去。这次治疗只改了取出来的造血干细胞，所以他照样可能把镰状细胞的那个版本传给孩子；这次改动只留在造血干细胞和它们的后代里。也正因为这样，改胚胎完全是另一回事：那时改动会进到每一个细胞，连同生殖细胞，一代代传下去。（治疗前的化疗可能伤到生育能力，所以医生会先帮他冻存精子；那些精子带的，也还是原来的版本。）",
+      "The cells that make sperm and eggs split off early in the embryo: as episode 12 put it, each body is a vehicle, and only the germ line goes on. The treatment edited only the blood stem cells taken out, so he can still pass the sickle version to his children; the edit stays in his blood stem cells and their descendants. That's also why editing an embryo is a different matter: the change would reach every cell, sperm and eggs included, and every later generation. (The chemotherapy beforehand can harm fertility, so doctors offer to freeze sperm first; that sperm carries the original version too.)",
     ],
     taught: [{ ep: 12, act: ["为什么会老", "Why we age"] }],
   },
@@ -311,6 +317,7 @@ export function mount(el: HTMLElement): void {
   el.prepend(box);
   const behavior = reducedMotion() ? "instant" : "smooth";
   const picks = load();
+  const answered = betAnswered("casgevy", () => box.querySelector(".sc-treatment")?.removeAttribute("hidden"));
 
   const show = (k: number) => {
     const s = SCENES[k];
@@ -348,6 +355,13 @@ export function mount(el: HTMLElement): void {
         }),
       );
       reply.innerHTML = feedback(s, w, y, l);
+      if (s.afterCasgevy) {
+        const comparison = document.createElement("p");
+        comparison.className = "sc-treatment";
+        comparison.textContent = s.afterCasgevy[l];
+        comparison.hidden = !answered();
+        reply.querySelector(".sc-where")!.before(comparison);
+      }
       const last = k === SCENES.length - 1;
       const next = button(reply, last ? tr("看看五个场面 →", "See all five →") : tr("下一个场面 →", "Next scene →"), () => {
         if (last) finish();
