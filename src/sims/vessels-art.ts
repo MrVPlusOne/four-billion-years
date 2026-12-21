@@ -91,15 +91,18 @@ export function vesselArt(s: Stage) {
     }
     ctx.drawImage(oxygen, -0.5, -0.5, W, H);
 
-    let count = enough ? 1 : 0;
+    let count = enough ? 1 : 0, changed = false;
     for (let j = 1; j < m.cells.length; j++) {
       const ok = ox[m.sample[j]] >= threshold;
       if (ok) count++;
-      if (states[j] === ok) continue;
+      if (states[j] !== ok) changed = true;
       states[j] = ok;
-      const p = m.cells[j];
-      layer.clearRect(p.x - 1.9, p.y - 1.9, 3.8, 3.8);
-      cell(layer, p, cellRadius, ok);
+    }
+    // Clearing a square around one cell can erase the rim of its neighbour.
+    // Rebuild the layer only when a cell crosses the oxygen threshold.
+    if (changed) {
+      layer.clearRect(0, 0, 80, 60);
+      for (let j = 1; j < m.cells.length; j++) cell(layer, m.cells[j], cellRadius, states[j]);
     }
     ctx.globalAlpha = 0.22 + 0.78 * a;
     ctx.drawImage(tissue, 0, 0, 80, 60);
@@ -179,17 +182,16 @@ export function vesselArt(s: Stage) {
       label(ctx, tr("氧气够用的细胞", "Cells with enough O₂"), left + 4, s.h - 21, { weight: 600 });
       label(ctx, count + " / " + m.cells.length, s.w - left - 4, s.h - 21, { ...right, size: 16 });
     } else {
-      const equal = i === 3 || i === 4;
-      const high = i === 3 ? 1 - easeInOut(t / 0.5) : i === 5 ? easeInOut(t / 0.5) : equal ? 0 : 1;
+      const high = i === 3 ? 1 - easeInOut(t / 0.5) : i === 5 ? easeInOut(t / 0.5) : i === 4 ? 0 : 1;
       column(ctx, left + 14, top - 7, high);
       column(ctx, s.w - left - 14, top - 7, 0);
       label(ctx, tr("左端", "Left"), left + 31, top - 20, { weight: 600 });
       label(ctx, tr("右端", "Right"), s.w - left - 31, top - 20, right);
-      label(ctx, equal ? tr("两端等压", "Equal pressure") : tr("左端压力高", "Higher on the left"), s.w / 2, top - 20, { ...centre, size: 14 });
+      label(ctx, high === 0 ? tr("两端等压", "Equal pressure") : tr("左端压力高", "Higher on the left"), s.w / 2, top - 20, { ...centre, size: 14 });
       if (!enough) label(ctx, tr("信号 · VEGF", "VEGF signal"), x(40), y(17.6), centre);
       if (i === 1) label(ctx, tr("受体", "Receptors"), x(20.5), y(21.2), centre);
       if (i === 2 || i === 3) label(ctx, tr("还没接上", "Gap"), x(58), y(35.5), centre);
-      if (i === 4) label(ctx, tr("接通", "Joined"), x(60), y(35.5), centre);
+      if (i === 4 && m.join.open) label(ctx, tr("接通", "Joined"), x(60), y(35.5), centre);
       if (i >= 6) label(ctx, tr("夹住", "Clipped"), x(21), y(36.3), centre);
       if (i === 7) label(ctx, tr("旁路", "Bypass"), x(25.5), y(21.4), centre);
       if (m.middle[1].q) arrow(ctx, x(33), y(34.8), x(39), y(33.6), wall, 2);

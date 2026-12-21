@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { button, markRestart, readout, reducedMotion, row, segmented, stage, stepText } from "./lib";
+import { button, guide as teach, markRestart, readout, reducedMotion, row, segmented, stage, stagePoint, stepText } from "./lib";
 import { vesselArt, type View } from "./vessels-art";
 import { cellRadius, distanceTo, threshold, vesselBed, type Point, type Vessel } from "./vessels-model";
 
@@ -28,6 +28,11 @@ export function mount(el: HTMLElement) {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.82, 538, draw, 0.99);
+  // The probe's numbers must stay with the map. Instructions can be
+  // longer, so keep them out of the space reserved for measurements.
+  const measurement = row(host, "readout experiment-result");
+  measurement.setAttribute("aria-live", "polite");
+  measurement.hidden = true;
   const art = vesselArt(s);
   const still = reducedMotion();
   let m = vesselBed();
@@ -35,7 +40,7 @@ export function mount(el: HTMLElement) {
   let advancing = false, growing = false, finished = false, carry = 0;
   let tool: Tool = "clip";
   const clipHint = tr("点一段血管夹住它，再点松开。", "Tap a vessel to clip it. Tap again to release it.");
-  let hint = "", lastText = "", lastDescription = "";
+  let hint = "", lastDescription = "";
   const controls = row(host);
   const play = stepPlayer(controls, false, on => {
     if (!on) { advancing = false; return; }
@@ -71,7 +76,12 @@ export function mount(el: HTMLElement) {
     view.probe = -1;
     guide();
   });
-  const bypass = button(tools, "", () => {
+  const bypass = button(tools, "", switchBypass);
+  next.dataset.action = "advance";
+  grow.dataset.action = "grow";
+  bypass.dataset.action = "bypass";
+  tools.classList.add("experiment-controls");
+  function switchBypass() {
     const wasUpper = m.upper.open;
     m.upper.open = !wasUpper && !m.lower.open;
     m.lower.open = wasUpper;
@@ -82,7 +92,7 @@ export function mount(el: HTMLElement) {
     if (!m.lower.open) return guide(tr("旁路拆掉了，再按一次就接回上方。", "The bypass is out. Press again to reconnect it above."));
     guide(m.lower.q ? tr("下方有血流过，看看它能送到哪儿。", "Blood is flowing below. How far does the oxygen reach?")
       : tr("下方这条旁路两头压力一样，血过不去。", "Both ends of the lower bypass are at the same pressure. No blood flows through."));
-  });
+  }
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
   for (const b of host.querySelectorAll("button")) b.style.minHeight = "40px";
@@ -98,8 +108,7 @@ export function mount(el: HTMLElement) {
     advancing = !still;
   }
 
-  function show(i: number) {
-    const jump = still || view.wide || i < view.step;
+  function show(i: number, jump = still || view.wide || i < view.step) {
     if (view.wide) {
       m = vesselBed();
       view.wide = false;
@@ -184,7 +193,7 @@ export function mount(el: HTMLElement) {
 
   function change() {
     m.flow();
-    if (!play.isPlaying() || still) settle();
+    if ((!play.isPlaying() || still) && el.dataset.lectureStep === undefined) settle();
   }
 
   function finishGrowth() {
@@ -214,16 +223,18 @@ export function mount(el: HTMLElement) {
       const i = m.cells.indexOf(p);
       const old = m.cells[m.demand];
       m.useMore(old && Math.hypot(old.x - p.x, old.y - p.y) < 8 ? -1 : i);
-      if (!play.isPlaying() || still) settle();
+      if ((!play.isPlaying() || still) && el.dataset.lectureStep === undefined) settle();
       guide(m.demand === -1 ? "" : tr("虚线圈里用氧多了，看看新芽会从哪里冒出来。", "The dashed patch uses more oxygen. Where will sprouts appear?"));
     }
   }
 
   s.canvas.addEventListener("click", ev => {
     if (!view.wide) return;
-    const p = art.point(ev.offsetX, ev.offsetY);
+    const p = art.point(...stagePoint(s, ev));
+    // Keep the hit radius in screen pixels when the map fits a short viewport.
+    const scale = s.w / s.canvas.getBoundingClientRect().width;
     let near: Point | Vessel | undefined;
-    let best = 21 / art.scale;
+    let best = 21 * scale / art.scale;
     for (const o of tool === "clip" ? m.edges : m.cells) {
       if ("path" in o && !o.open) continue;
       const d = "path" in o ? distanceTo(p, o) : Math.hypot(o.x - p.x, o.y - p.y);
@@ -260,17 +271,19 @@ export function mount(el: HTMLElement) {
 
   function paint() {
     const n = art.draw(m, view);
-    let text = hint;
-    if (view.wide && tool === "probe" && view.probe >= 0) {
+    const probing = view.wide && tool === "probe" && view.probe >= 0;
+    if (out.textContent !== hint) out.textContent = hint;
+    measurement.toggleAttribute("hidden", !probing);
+    if (probing) {
       const p = m.cells[view.probe];
       let d = Infinity;
       for (const e of m.edges) if (e.open) d = Math.min(d, distanceTo(p, e) - e.r);
       const distance = (d / (2 * cellRadius)).toFixed(1);
       const level = (Math.floor(m.oxygen.c[m.sample[view.probe]] * 100) / 100).toFixed(2);
-      text = tr(`离管壁 ${distance} 个细胞宽，氧量 ${level}（相对值，图里以 ${threshold} 为界）。`,
+      const text = tr(`离管壁 ${distance} 个细胞宽，氧量 ${level}（相对值，图里以 ${threshold} 为界）。`,
         `Wall ${distance} cell widths away · relative O₂ ${level} (model cutoff ${threshold}).`);
+      if (measurement.textContent !== text) measurement.textContent = text;
     }
-    if (lastText !== text) out.textContent = lastText = text;
     const status = m.oxygen.c[m.sample[0]] >= threshold ? tr("圈内够氧", "Circled cell has enough oxygen") : tr("圈内缺氧", "Circled cell is low on oxygen");
     const desc = view.wide ? status + tr(`，共 ${n} 颗够氧。用方向键选，回车操作。`,
       `. ${n} have enough oxygen. Arrows select, Enter acts.`) : status;
@@ -279,6 +292,52 @@ export function mount(el: HTMLElement) {
 
   m.oxygen.step(160);
   guide();
+  // Each close-up takes three model seconds. Keep the same tissue and
+  // oxygen field through the pullback, both bypasses and the growth trial.
+  teach(el, (_, at, previous) => {
+    if (previous < 0) {
+      play.set(false);
+      m = vesselBed();
+      m.oxygen.step(160);
+      carry = view.time = view.zoom = view.growth = 0;
+      view.buds = [];
+      view.selection = undefined;
+      view.wide = false;
+      art.invalidate();
+      show(0, false);
+    }
+    for (let i = Math.max(0, previous) + 1; i <= at; i++) {
+      if (i < 1440 && i % 180 === 0) show(i / 180, false);
+      if (i === 1440) {
+        view.elapsed = 3;
+        explore(false);
+        play.set(false);
+      }
+      if (!view.wide) {
+        const frame = i % 180;
+        view.elapsed = frame / 60;
+        if (frame === connectionTick()) connect();
+        m.oxygen.step(2);
+      } else {
+        view.zoom = Math.min(1, (i - 1440) / 45);
+        if (i === 1620 || i === 1800 || i === 1810) switchBypass();
+        if (i === 1990) modes.set("demand");
+        if (i === 2000) act(m.cells[0]);
+        if (i > 2200) {
+          if ((i - 2201) % 42 === 0) view.buds = m.sprout();
+          view.growth = ((i - 2201) % 42 + 1) / 42;
+          if (view.growth === 1) finishGrowth();
+        }
+        m.advance(1);
+      }
+      view.time = i / 60;
+    }
+    paint();
+  });
+
+  function connectionTick() {
+    return view.step === 2 ? 57 : view.step === 4 ? 36 : view.step === 7 ? 45 : -1;
+  }
   play.animate(host, dt => {
     if (!advancing && !play.isPlaying()) return;
     if (still && !view.wide) {
@@ -291,7 +350,7 @@ export function mount(el: HTMLElement) {
     const ticks = Math.floor(carry);
     carry -= ticks;
     if (!view.wide) {
-      const end = view.step === 2 ? 0.95 : view.step === 4 ? 0.6 : view.step === 7 ? 0.75 : 0;
+      const end = connectionTick() / 60;
       if (view.elapsed < end && view.elapsed + ticks / 60 >= end) connect();
       view.elapsed += ticks / 60;
       if (view.elapsed >= 3) {

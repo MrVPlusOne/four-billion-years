@@ -6,7 +6,7 @@
 // set to fill 90% of the joint at about 16 cm in today's air, and assumed to
 // shrink in proportion when the air holds more oxygen.
 
-import { C, NARROW, animate, circle, label, legend, mix, playButton, randn, readout, row, segmented, slider, stage } from "./lib";
+import { C, NARROW, animate, circle, guide, label, legend, mix, playButton, randn, readout, row, segmented, slider, stage } from "./lib";
 import { bloom, dot, fill, grain, hatch, line, plate } from "./illustration";
 import { volume } from "./cell-illustration";
 import { cellStamp } from "./cell-stamp";
@@ -41,7 +41,7 @@ export function mount(el: HTMLElement): void {
   });
   range.input.parentElement!.style.flex = "1 1 185px";
   range.input.style.cssText = "flex:1;min-width:65px;width:0";
-  segmented(ctl, tr("氧气", "O₂"), [
+  const airChoice = segmented(ctl, tr("氧气", "O₂"), [
     { label: tr("21%（今天）", "21% (today)"), value: 21 },
     { label: tr("约 30%（高氧）", "~30% (richer air)"), value: 30 },
   ], o2, (v) => { o2 = v; draw(); });
@@ -259,15 +259,15 @@ export function mount(el: HTMLElement): void {
     }
   }
 
-  function tick(dt: number) {
+  function tick(dt: number, random = Math.random) {
     owed += 45 * (o2 / 21) * dt;
-    for (; owed >= 1; owed--) puffs.push({ tube: Math.floor(Math.random() * tubes.length), s: 0 });
+    for (; owed >= 1; owed--) puffs.push({ tube: Math.floor(random() * tubes.length), s: 0 });
     for (let i = puffs.length - 1; i >= 0; i--) {
       const p = puffs[i];
-      p.s += 0.03 + randn() * 0.06;
+      p.s += 0.03 + randn(random) * 0.06;
       if (p.s < 0) p.s = -p.s;
       // Used up by the tissue along the way, or arrived at the tip.
-      if (p.s >= 1 || Math.random() < 0.012) puffs.splice(i, 1);
+      if (p.s >= 1 || random() < 0.012) puffs.splice(i, 1);
     }
   }
 
@@ -283,11 +283,31 @@ export function mount(el: HTMLElement): void {
     particles();
   });
   draw();
+
+  // The magnification changes with length, but only the air setting
+  // affects the rate at which new oxygen particles enter the tubes.
+  guide(el, (_, at, previous, random) => {
+    if (previous < 0) {
+      puffs.length = 0;
+      carry = owed = 0;
+      o2 = 21;
+      for (let i = 0; i < 30; i++) tick(1 / 60, random);
+    }
+    for (let i = Math.max(0, previous); i < at; i++) {
+      if (i === 1100) o2 = 30;
+      tick(1 / 60, random);
+    }
+    if (previous < 0 || previous < 1100 && at >= 1100) airChoice.set(at >= 1100 ? 30 : 21);
+    const leg = (a: number, b: number) => Math.max(0, Math.min(1, (at - a) / (b - a)));
+    const cm = 2 + 6 * leg(600, 720) + 8 * leg(810, 920) + 10 * leg(1550, 1740);
+    if (previous < 0 || Math.abs(cm - lenCm) > .0001) range.set(Math.log10(cm));
+    else particles();
+  }, [1709]);
 }
 
 // The tracing of the wing cases lies under the cutaway. Their seam and
 // engraved furrows run lengthwise, across the paths of the blue air tubes.
-function beetle() {
+export function beetle() {
   return plate(360, 192, c => {
     c.translate(40, 96);
     const head = new Path2D("M0 0Q-3 -17 16 -30Q37 -44 72 -29V29Q37 44 16 30Q-3 17 0 0Z");

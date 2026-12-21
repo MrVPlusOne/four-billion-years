@@ -6,7 +6,7 @@
 // overshoot and swing.
 
 import { example } from "./worked-example";
-import { C, animate, button, circle, label, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
+import { C, animate, button, circle, guide, label, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
 import { bloom, grain, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -29,7 +29,7 @@ type Body = "healthy" | "type1" | "type2";
 export function mount(el: HTMLElement): void {
   const normal = mealTrace(1, 0), late = mealTrace(2, 30);
   const stops = [15, 45, 150, 45, 93, 240];
-  example(el, 280, [
+  const lesson = example(el, 280, [
     tr("刚吃完饭，糖从小肠进了血，金线开始往上走。",
       "The gold line rises as sugar from the meal enters the blood through the small intestine."),
     tr("血糖一高，胰腺就多放胰岛素，等它起了作用（蓝线），肌肉多收糖，血糖就回落了。",
@@ -84,6 +84,11 @@ export function mount(el: HTMLElement): void {
     ctx.beginPath(); ctx.moveTo(x(end), 51); ctx.lineTo(x(end), 250); ctx.stroke();
     for (let h = 0; h <= 4; h++) label(ctx, tr(`${h} 小时`, `${h} h`), x(h * 120), 266, { align: "center", size: 11 });
   }, { label: tr("自己调一调", "Try the controls"), mount: experiment });
+
+  guide(el, (trial, tick, previous) => {
+    if (!trial) lesson.seek(tick / 100);
+    else if (previous < 0) lesson.seek(null);
+  });
 }
 
 function mealTrace(gain: number, delay: number) {
@@ -133,8 +138,8 @@ function experiment(el: HTMLElement) {
   const ranges = row(host);
   ranges.style.alignItems = "end";
   ranges.style.columnGap = "10px";
-  button(ctl, tr("吃一顿饭", "Eat a meal"), reset, "btn-primary");
-  slider(ranges, {
+  button(ctl, tr("吃一顿饭", "Eat a meal"), reset, "btn-primary").dataset.action = "experiment";
+  const strength = slider(ranges, {
     label: tr("力度", "Strength"),
     min: 0.3,
     max: 3,
@@ -143,7 +148,7 @@ function experiment(el: HTMLElement) {
     fmt: (v) => `×${v.toFixed(1)}`,
     onInput: (v) => (gain = v),
   });
-  slider(ranges, {
+  const lag = slider(ranges, {
     label: tr("延迟", "Delay"),
     min: 0,
     max: 40,
@@ -206,6 +211,7 @@ function experiment(el: HTMLElement) {
   let last = "";
   function draw() {
     const { ctx, w, h } = s;
+    ctx.lineCap = ctx.lineJoin = "round";
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     const left = 36;
@@ -274,7 +280,6 @@ function experiment(el: HTMLElement) {
       ctx.fill();
     }
     ctx.setLineDash([]);
-    ctx.lineCap = ctx.lineJoin = "round";
     function trace(series: number[], max: number, y0: number, y1: number, color: string) {
       let y = y0;
       ctx.strokeStyle = color;
@@ -303,6 +308,11 @@ function experiment(el: HTMLElement) {
     }
     label(ctx, tr("6 小时前", "6 h ago"), left, h - 14, { size: 11 });
     label(ctx, tr("现在", "Now"), right, h - 14, { align: "right", size: 11 });
+    if (t <= WINDOW) {
+      const minutes = Math.round(t);
+      label(ctx, tr(`饭后 ${minutes} 分钟`, `${minutes} min after eating`), (left + right) / 2, h - 14,
+        { size: 12, align: "center", weight: 600 });
+    }
     const state = G < 3.9 ? tr("低于绿带", "below the band") : G > 7.8 ? tr("高于绿带", "above the band") : tr("在绿带内", "in the band");
     const action = body === "type1" ? tr("胰岛素分泌极少", "Very little insulin is released")
       : body === "type2" ? tr("胰岛素敏感度只有平时的三成", "Insulin sensitivity is 30% of normal")
@@ -324,5 +334,29 @@ function experiment(el: HTMLElement) {
     draw();
   });
   reset();
+
+  // One trial per meal. Ticks after the reading move only the controls
+  // for the next trial, leaving the old curves on screen until the press.
+  guide(el, (trial, tick, previous) => {
+    if (!trial) return;
+    if (previous < 0) {
+      strength.set(trial === 3 ? 2 : 1);
+      lag.set(trial === 2 || trial === 3 ? 30 : 0);
+      modes.set(trial === 4 ? "type1" : trial === 5 ? "type2" : "healthy");
+      play.set(false);
+    }
+    const stop = (trial === 3 ? 93 : 90) / DT;
+    for (let i = Math.max(0, previous); i < Math.min(tick, stop); i++) step();
+    const n = tick - stop;
+    if (n > 0) {
+      if (trial === 1) lag.set(5 * n);
+      if (trial === 2) strength.set(1 + n / 10);
+      if (trial === 3) {
+        strength.set(2 - Math.min(n, 10) / 10);
+        lag.set(30 - Math.max(n - 10, 0) * 5);
+      }
+    }
+    draw();
+  });
   return host;
 }

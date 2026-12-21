@@ -1,4 +1,4 @@
-import { bloom, dot, grain, line, plate } from "./illustration";
+import { bloom, dot, grain, line, plate, type Pen } from "./illustration";
 import { tr } from "../i18n";
 import { arrow, C, css, label, mix, stage } from "./lib";
 
@@ -7,13 +7,19 @@ import { arrow, C, css, label, mix, stage } from "./lib";
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.51, 307, draw, 0.83);
+  const draw = capillarySection();
+  const s = stage(host, 0.51, 307, () => draw(s.ctx, s.w, s.h), 0.83);
   s.canvas.setAttribute("aria-label", tr(
     "同样多的血分流到毛细血管，总截面积约为主动脉的 1,000 倍，平均流速从每秒约 300 毫米降到 0.3 毫米。",
     "The same flow divides among capillaries with about 1,000 times the aorta’s total cross-section. Average speed falls from about 300 to 0.3 millimetres per second.",
   ));
+  draw(s.ctx, s.w, s.h);
+}
+
+// The lecture points to the same cross-section without offering controls
+// for a static comparison.
+export function capillarySection() {
   const wall = css("--cell"), blood = mix(C.selfish, C.ink, 0.25);
-  const { ctx: c } = s;
   // Cut across the vessel. The walls are concentric, with short strokes
   // following each layer. Leave the tiny capillary openings unshaded.
   const aorta = plate(104, 104, pen => {
@@ -52,8 +58,7 @@ export function mount(el: HTMLElement): void {
     pen.stroke();
     dot(pen, 10, 10, 7.4, C.selfish);
   });
-  function draw() {
-    const { w, h } = s;
+  return (c: Pen, w: number, h: number) => {
     const a = w * 0.205, b = w * 0.736, y = (h - 34) / 2;
     const field = Math.min(w * 0.222, (h - 113) / 2);
     const r = field * 0.44, gap = field * 0.145;
@@ -94,6 +99,5 @@ export function mount(el: HTMLElement): void {
       label(c, one, a, yy, title);
       label(c, many, b, yy, title);
     }
-  }
-  draw();
+  };
 }

@@ -1,0 +1,9 @@
+.classroom:not(.exploring) [data-sim="ear-heat"][data-gesture="area"] [data-action="area"],
+.classroom:not(.exploring) [data-sim="vessels"][data-gesture="grow"] [data-action="grow"],
+.classroom:not(.exploring) [data-sim="vessels"][data-gesture="bypass"] [data-action="bypass"],
+.classroom:not(.exploring) [data-sim="glucose"][data-gesture="strength"] .slider:first-of-type,
+.classroom:not(.exploring) [data-sim="glucose"][data-gesture="delay"] .slider:last-of-type {
+  box-shadow: 0 0 0 2px var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}

@@ -13,6 +13,7 @@ const lessons = [
   { number: 3, key: "battery", demos: ["oxygenmass", "fold", "gates", "pry", "bypass", "block", "poison", "challenge", "match", "heater", "isotope", "contrast", "onebeam", "otherbeam", "four", "crowd", "dark", "miss"] },
   { number: 4, key: "letters", demos: ["guess", "pieces", "light", "cycle", "insert", "neighbours", "equilibrium", "challenge", "fast", "slow", "before"] },
   { number: 6, key: "switches", demos: ["menu", "back", "flip", "when", "delay", "edge", "restore", "compare", "inherited"] },
+  { number: 10, key: "dimensions", demos: ["stretch", "rich", "mass", "burn", "estimate", "bypass", "lower", "test", "sprouts", "knobs", "delay", "double", "types", "second", "halve", "arearesult"] },
 ];
 const browser = await chromium.launch();
 try {
@@ -77,11 +78,14 @@ async function exercise(lang, lesson) {
     assert(Math.abs(info.speed - 1.3) < .001 && info.pitch, id);
     assert(info.title && info.line && text.includes(info.line), id);
     assert(await page.locator(".episode").isHidden(), id);
-    if (picture.startsWith("@")) {
+    // Some spoken transitions open on a plate before borrowing a live figure.
+    if (lesson.number === 10 && ["river", "area", "skin", "rabbit"].includes(id)) {
+      assert(await page.locator(".drawing .sketch").isVisible(), id);
+    } else if (picture.startsWith("@")) {
       const [name, mode] = picture.slice(1).split(":")[0].split(".");
       const figure = page.locator(`.drawing [data-sim="${name}"]`);
       if (mode) assert.equal(await figure.getAttribute("data-mode"), mode);
-      await figure.locator("canvas, .blindspot-stage svg").first().waitFor({ state: "visible" });
+      await figure.locator("canvas:visible, .blindspot-stage svg:visible").first().waitFor({ state: "visible" });
     }
     if (lesson.number === 1 && id === "wiring") {
       const bounds = await page.locator(".drawing .retina").evaluateAll(els =>
@@ -143,7 +147,7 @@ async function checkPreview(page, number) {
   await rail.locator("input").focus();
   await page.keyboard.press("Home");
   await page.keyboard.press("ArrowRight");
-  const nextTopic = { 1: /红点|red dot/, 2: /小颗粒|speck/, 3: /脂肪|fat/, 4: /点亮|flash/, 6: /肠细胞|gut cell/ };
+  const nextTopic = { 1: /红点|red dot/, 2: /小颗粒|speck/, 3: /脂肪|fat/, 4: /点亮|flash/, 6: /肠细胞|gut cell/, 10: /后腿|hind leg/ };
   assert.match(await preview.locator("strong").innerText(), nextTopic[number]);
   await page.keyboard.press("Escape");
   assert(await preview.isHidden());
@@ -171,7 +175,7 @@ async function checkJump(page, script, times, lesson, lang) {
   await playing(questions[0][0]);
   await page.evaluate(() => { speaker.currentTime = speaker.duration - .11; });
   await page.waitForSelector('.classroom[data-state="waiting"]');
-  const target = { 1: "corn", 2: "layers", 3: "match", 4: "challenge", 6: "restore" }[lesson.number];
+  const target = { 1: "corn", 2: "layers", 3: "match", 4: "challenge", 6: "restore", 10: "knobs" }[lesson.number];
   const index = script.findIndex(([id]) => id === target);
   const earlier = script.slice(0, index);
   const skipped = earlier.filter(([, a]) => a.startsWith("?")).map(([, a]) => a.slice(1));
@@ -267,7 +271,7 @@ async function checkDemos(page, script, times, lesson, lang) {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }, times[id][0] * fraction);
   };
-  const canvas = page.locator(".drawing canvas");
+  const canvas = page.locator(".drawing canvas:visible");
   const fingerprint = () => canvas.evaluateAll(els => els.map(el => {
     const pixels = el.getContext("2d").getImageData(0, 0, el.width, el.height).data;
     let sum = 0;
@@ -407,6 +411,22 @@ async function checkDemos(page, script, times, lesson, lang) {
         assert.match(await sim.locator(".segmented .on").textContent(), /抗药性遗传|Inherited resistance/);
       }
     }
+    if (lesson.number === 10) {
+      const invitation = {
+        stretch: [.19, .19, ".slider input"],
+        mass: [.19, .17, ".slider input"],
+        burn: [.14, .18, ".segmented button:last-child"],
+        bypass: [.15, .17, '[data-action="bypass"]'],
+        test: [.68, .66, ".experiment-controls .segmented button:nth-child(2)"],
+        knobs: [.64, .60, ".slider:last-child input"],
+        types: [.13, .15, ".segmented button:nth-child(2)"],
+        halve: [.22, .22, ".experiment-controls input"],
+      }[id];
+      if (invitation) {
+        await at(id, invitation[lang === "en" ? 1 : 0]);
+        await checkInvitation(page, 1, invitation[2]);
+      }
+    }
     await at(id, .94);
     if (lesson.number === 3) {
       if (id === "oxygenmass") assert.match(await sim.locator(".readout").textContent(), /29.*28.*11/);
@@ -452,6 +472,23 @@ async function checkDemos(page, script, times, lesson, lang) {
       if (position) assert.equal(await error.inputValue(), position);
       if (id === "restore") assert.match(await canvas.first().getAttribute("aria-label"), /1157.*1133/);
       if (id === "inherited") assert.match(await sim.locator(".segmented .on").textContent(), /持留菌|Persisters/);
+    }
+    if (lesson.number === 10) {
+      if (id === "burn") assert.match(await sim.locator(".readout").textContent(), /58\.5/);
+      if (id === "mass" || id === "estimate") {
+        // The lifetime total belongs only to the later, post-bet demonstration.
+        assert.equal(await sim.getAttribute("data-lecture-step"), id === "mass" ? "0" : "1");
+      }
+      const count = { bypass: 44, lower: 30, test: 40, sprouts: 70 }[id];
+      if (count) assert((await canvas.first().getAttribute("aria-label")).includes(String(count)), id);
+      const glucose = { delay: "3.8", double: "2.4", types: "19.1", second: "7.9" }[id];
+      if (glucose) {
+        assert.equal(await canvas.count(), 1);
+        const reading = await canvas.evaluate(el => el.parentElement.querySelector(".readout").textContent);
+        assert(reading.includes(glucose + " mmol/L"), id + " " + reading);
+      }
+      if (id === "halve") assert.match(await sim.locator('[data-action="area"]').textContent(), /面积减半|Halve area/);
+      if (id === "arearesult") assert.match(await canvas.first().getAttribute("aria-label"), /0\.29.*0\.70/);
     }
     const end = await fingerprint();
     await at(id, .1);

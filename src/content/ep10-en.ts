@@ -54,7 +54,7 @@ ${bet(
 ${sim("scaling", "Drag from mouse to elephant. Compare the daily total, then the cost per kilogram. Each row has its own log scale, so equal distances mean equal factors. The tick marks the mouse. The animation shows up to 600 beats/min.")}
 <p>Why three-quarters, and not the two-thirds you'd expect from surface area? One well-known idea says it comes from the delivery network itself: a branching network that must reach every cell while wasting as little effort as possible works out to three-quarters. In this model each tiny vessel at the end delivers about the same amount of oxygen. Longer routes tie up more blood on the way to each tip, so doubling body mass and blood volume buys fewer than twice as many tips. That idea is still argued over.</p>
 <p>If an elephant burned fuel as fast per kilogram as a mouse, could it shed all that heat through the skin it has?</p>
-${sim("scaling", "Switch between the two rates on the same elephant. Each row has its own log scale and the tick marks the mouse.", { view: "heat" })}
+${sim("scaling", "Switch between the two rates on the same elephant. Each row has its own log scale and the tick marks the mouse.", { mode: "heat" })}
 <p>Each square centimetre would have to shed dozens of times as much heat. The elephant would cook itself. As bodies get bigger, metabolism per kilogram has to slow down.</p>`,
 )}
 ${bet(

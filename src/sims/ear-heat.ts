@@ -6,7 +6,7 @@ import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
 import { jackrabbit } from "./ear-heat-art";
 import { dot } from "./illustration";
-import { C, arrow, button, easeInOut, label, markRestart, mix, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { C, arrow, button, easeInOut, guide, label, markRestart, mix, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 
 const bloodTemp = 39, low = 0.04, high = 0.32, minAir = 10;
 const maxWatts = heat(minAir, high, 1).watts;
@@ -60,6 +60,9 @@ export function mount(el: HTMLElement) {
     change(target.air, target.area === 1 ? 0.5 : 1, high, true);
   });
   const adjust = row(host);
+  next.dataset.action = "advance";
+  size.dataset.action = "area";
+  adjust.classList.add("experiment-controls");
   const sliderAir = slider(adjust, {
     label: tr("气温", "Air temperature"), min: minAir, max: 46, step: 1, value: 28,
     fmt: v => v + "°C",
@@ -209,6 +212,24 @@ export function mount(el: HTMLElement) {
   }
 
   show(0);
+  guide(el, (_, tick, previous) => {
+    const scene = Math.min(notes.length, Math.floor(tick / 360));
+    if (previous < 0 || scene !== step) {
+      play.set(false);
+      show(scene);
+    }
+    const ramp = (at: number, duration = 36) => easeInOut((tick - at) / duration);
+    const air = Math.round(28 + 11 * ramp(720) + 5 * ramp(1080) - 16 * ramp(1440)
+      + 11 * ramp(1650, 90) + ramp(1770, 30) - 12 * ramp(1830, 60));
+    const area = 1 - .5 * ramp(1920) + .5 * ramp(2340);
+    if (scene === notes.length && target.air !== air) sliderAir.set(air);
+    current = target = { air, area, flow: low + (high - low) * ramp(360) };
+    elapsed = (tick - scene * 360) / 60;
+    left = tick * 17 / 60 % 55;
+    right = (tick + Math.max(0, tick - 360) * 3) * 17 / 60 % 55;
+    pulse = tick * .84 / 60 % 1;
+    update();
+  });
   play.animate(host, dt => {
     if (!play.isPlaying()) return;
     elapsed += dt;
