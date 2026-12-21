@@ -97,9 +97,9 @@ ${bet(
     { label: "At least two hundred, one for each cell type", reply: "How many roads a cell might eventually take is a different number from how many hands it takes to throw the master switches." },
     { label: "It took everything an egg contains", reply: "A frog egg certainly does the job. What made this experiment remarkable was doing without the egg." },
   ],
-  `<p>Just four. Delivering those four regulatory factors coaxed a small fraction of fibroblasts into colonies that could keep dividing and turn into many different tissues. They became known as induced pluripotent stem cells. That first 2006 crop resembled embryonic stem cells (the unspecialised cells in an early embryo that can still branch into many tissues) in many ways, though not in every detail.</p>`,
+  `<p>Just four. Delivering those four regulatory factors coaxed a small fraction of fibroblasts into colonies that could keep dividing and turn into many different tissues. They became known as induced pluripotent stem cells. That first 2006 crop resembled embryonic stem cells (the unspecialised cells in an early embryo that can still branch into many tissues) in many ways, though not in every detail.</p>
+${sim("fate-valleys", "The bold edge shows the slope now, and circles on the graph mark two identical pushes to the right at different times. We chose a symmetric model, and a single valley doesn’t imply pluripotency.")}`,
 )}
-${sim("fate-valleys", "The ball’s position represents the cell’s state, with the two valleys like high A and high B in the last act. Try the same cue deep in a valley and back at the fork, and compare.")}
 ${story(
   "From 24 down to 4",
   `<p>Yamanaka's team did not know at the outset that four would be enough. They started with 24 regulatory genes that are especially active in embryonic stem cells and put all 24 into mouse fibroblasts at once. Sure enough, a few cells transformed. Then came the patient, methodical part: remove one gene at a time and test whether the remaining 23 still worked. Any gene the recipe failed without stayed in, leaving ten; whittling those ten down one by one left four. In 2012 Yamanaka shared the Nobel Prize in Physiology or Medicine with Gurdon, for two experiments more than forty years apart.</p>`,
