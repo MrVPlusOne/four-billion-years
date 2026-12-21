@@ -1,260 +1,410 @@
-// A nerve impulse travelling along two equally thin fibres, one bare and one
-// wrapped in myelin. Along the bare fibre each patch of membrane opens its
-// sodium channels in turn, so the flip creeps along; along the wrapped one,
-// ions can only cross at the gaps, and the signal jumps from gap to gap.
-// Gold dots: sodium rushing in; purple squares: potassium flowing out. A trace
-// underneath records the voltage at one point on each fibre.
-
-import { C, animate, button, circle, label, legend, mix, playButton, readout, row, segmented, stage } from "./lib";
-import { bloom, fill, grain, line, plate } from "./illustration";
+// A matched pair of fibres. The two electrodes, the heat records and the
+// enlarged gate all read from the same samples, even when playback is paused.
+import { C, animate, arrow, button, label, legend, markRestart, mix, playButton, reducedMotion, row, stepText } from "./lib";
+import { bloom, dot, fill, grain, hatch, line, plate, type Pen } from "./illustration";
+import { clock, compact, gates, history, instrument, ion, K, RIM, tint } from "./cable-art";
+import { DT, LAST, record, SPAN, WIDTH, type Trial } from "./cable-model";
 import { tr } from "../i18n";
 
-/** Seconds of animation for the bare fibre's signal to cross the whole width. */
-const BARE_CROSS = 7;
-/** Seconds of animation the signal spends at each gap of the wrapped fibre. */
-const NODE_DELAY = 0.16;
-const TRACE_S = 9;
-/** Real seconds per second of the model above: slow enough to watch the gaps fire one by one. */
-const SLOW = 2.5;
+const needle = mix(C.ink, C.machine, 0.4);
+const gold = mix(C.energy, C.paper, 0.38);
+const voltage = (v: number) => v.toFixed(1).replace("-", "−");
 
-// Six identical internodes at every width. Record at the fifth gap in both
-// lanes. Pixel dimensions must never change conduction time.
-const INTERVALS = 6;
-const PROBE = 5;
-const BARE = BARE_CROSS * PROBE / INTERVALS;
-const WRAPPED = NODE_DELAY * PROBE;
-const K = mix(C.membrane, C.proton, 0.48);
-const SHEATH = mix(C.energy, C.paper, 0.31);
-const EDGE = mix(C.energy, C.ink, 0.44);
-const VOLT = Array.from({ length: 121 }, (_, i) => mix(C.water, C.proton, i / 120));
-
-export function mount(el: HTMLElement): void {
-  const host = document.createElement("div");
-  el.prepend(host);
-  const s = stage(host, 0.69, 500, () => draw(), 1.28);
-  const ctl = row(host);
-  let clock = -1;
-  let last = "";
-  const play = playButton(ctl, false, (on) => {
-    if (on && (clock < 0 || clock >= TRACE_S * SLOW)) clock = 0;
-  });
-  button(ctl, tr("重新刺激", "Stimulate again"), () => { clock = 0; stepped = false; play.set(true); draw(); });
-  // One press moves time on by one jump of the wrapped fibre, so the gaps can
-  // be followed one at a time against the bare fibre's creep.
-  let goal = -1, stepped = false;
-  button(ctl, tr("走一跳", "One jump"), () => {
-    play.set(false);
-    if (clock < 0 || clock >= TRACE_S * SLOW) clock = 0;
-    // Snap to whole jumps, so presses after Play still land on a gap.
-    const d = NODE_DELAY * SLOW;
-    goal = Math.min(TRACE_S * SLOW, (Math.floor(clock / d + 1e-6) + 1) * d);
-    stepped = true;
-    draw();
-  });
-  // Stimulating one fibre on its own lets the eye follow it.
-  let lanes: "both" | "bare" | "wrapped" = "both";
-  segmented(ctl, tr("刺激", "Stimulate"), [
-    { label: tr("两根", "both"), value: "both" as const },
-    { label: tr("只刺激裸露的", "bare only"), value: "bare" as const },
-    { label: tr("只刺激包着的", "wrapped only"), value: "wrapped" as const },
-  ], lanes, (v) => { lanes = v; clock = 0; stepped = false; goal = -1; play.set(true); draw(); });
-  const fired = (wrapped: boolean) => lanes === "both" || lanes === (wrapped ? "wrapped" : "bare");
-  const out = readout(host);
-  // Print the folds once. The open space between successive wraps still
-  // lines up with the channels in the membrane below them.
-  const myelin = plate(84, 16, c => {
-    const wrap = new Path2D("M2 8Q2 2 10 2Q45 1 75 2Q82 2 82 8Q82 14 75 14Q39 15 10 14Q2 14 2 8Z");
-    fill(c, wrap, SHEATH);
+function sheath() {
+  return plate(80, 15, c => {
+    const shape = new Path2D("M2 8Q2 2 11 2Q45 1 71 2Q79 2 78 8Q78 13 70 13Q39 14 10 13Q2 13 2 8Z");
+    fill(c, shape, gold);
     c.save();
-    c.clip(wrap);
-    bloom(c, 30, 4, 25, 9, C.paper, 0.69, 11);
-    bloom(c, 74, 11, 30, 9, C.energy, 0.48, 2);
-    grain(c, wrap, 0.32);
+    c.clip(shape);
+    bloom(c, 25, 4, 25, 8, C.paper, 0.72, 11);
+    bloom(c, 68, 12, 30, 8, C.energy, 0.53, 2);
+    grain(c, shape, 0.36);
     c.restore();
-    line(c, wrap, EDGE, 1.7);
-    line(c, "M7 12Q2 5 12 5Q42 4 73 5Q84 8 74 11L12 11Q8 11 10 8L74 8", EDGE, 0.88);
+    line(c, shape, RIM, 1.6);
+    line(c, "M8 12Q1 5 12 5Q42 4 70 5Q78 8 69 10L12 10Q8 10 11 8L66 8", RIM, 0.92);
+    const cuts = new Path2D();
+    for (let x = 46; x < 78; x += 4) {
+      cuts.moveTo(x, 10);
+      cuts.lineTo(x + 3, 14);
+    }
+    hatch(c, shape, cuts, RIM);
   });
-  const current = plate(38, 38, c => {
-    bloom(c, 19, 19, 14, 13, C.energy, 0.32, 42);
-    bloom(c, 19, 19, 6, 10, C.energy, 0.39, 7);
+}
+
+export function mount(el: HTMLElement) {
+  const { host, out, s, ctl, targets } = instrument(el, 493, () => { layout(); draw(); });
+  const still = reducedMotion();
+  const wrap = sheath();
+  const pulse = [{ site: 0, start: 0 }];
+  const bare = record(null, pulse), intact = record(0, pulse);
+  const upper = history(bare), reference = history(intact);
+  let lower = reference, trial = intact, mask = 0;
+  const notes = [
+    tr("先看裸纤维，右端的电极在等信号，下面放大了靠近左端的一块膜。", "A probe waits at the far right of the bare fibre, and below we zoom in near the left end."),
+    tr("刺激左端，电流往右推，放大的这块膜电压刚抬高了一点。", "Stimulate the left end. Current spreads to the right and the voltage at our spot starts to rise."),
+    tr("这里的钠通道也打开了，正电涌进来，这块膜自己生出一个波峰。", "Sodium channels open here too. Positive charge pours in and this patch produces its own peak."),
+    tr("给下面这根同样粗的纤维包上一段髓鞘，这段漏电少，抬高同样的电压也只需更少的电荷。", "Wrap a stretch of an equally thick fibre in myelin. Less current leaks out, and less charge is needed for the same rise in voltage."),
+    tr("现在一段段包好，同样刺激左端，电流从髓鞘底下传到第一个缺口。", "Finish wrapping the fibre and give it the same pulse. Current spreads under the first wrap to the gap."),
+    tr("第一个缺口的钠通道打开，波峰在这里重新长高了。", "Sodium enters at the first gap and the voltage rises to a fresh peak."),
+  ];
+  const race = notes.length;
+  // The first two stops are on the rising limb, before the local upstroke.
+  const stops = [0, bare.sites[1].crossings[0] - 28, bare.sites[1].peak, 0,
+    intact.sites[1].crossings[0] - 22, intact.sites[1].peak];
+  let step = 0, tick = 0, goal = 0, fraction = 0, hold = 0, speed = 0;
+  let free = false, focus = 1, moving = false, last = "";
+  let lanes: "both" | "bare" | "wrapped" = "both";
+  const play = playButton(ctl, false, on => {
+    if (!on) { moving = false; return; }
+    if (step < race && tick === goal) teach(step + 1);
+    else if (step < race) moving = true;
+    else playRace();
   });
-  const ions = [
-    { color: C.energy, label: tr("钠离子进入", "Sodium in") },
-    { color: K, label: tr("钾离子流出", "Potassium out"), shape: "square" as const },
+  const next = button(ctl, "", () => {
+    play.set(false);
+    if (step < race) teach(step + 1);
+    else jump();
+  }, "btn-primary");
+  const lane = button(ctl, "", () => {
+    lanes = lanes === "both" ? "bare" : lanes === "bare" ? "wrapped" : "both";
+    rerun(mask);
+  });
+  const reset = button(ctl, tr("↺ 从头看", "↺ Reset"), () => {
+    play.set(false);
+    lanes = "both";
+    free = false;
+    changeMask(0);
+    teach(0);
+  });
+  markRestart(reset, true);
+  const options = row(host);
+  options.style.gap = "6px";
+  const presets = [
+    { bits: 0, label: tr("完好", "Intact") },
+    { bits: 18, label: tr("分开两处", "Apart") },
+    { bits: 12, label: tr("相邻两处", "Together") },
+  ].map(p => ({ ...p, b: button(options, p.label, () => { lanes = "both"; rerun(p.bits); }) }));
+  const strips = targets(6, i => {
+    if (lanes === "bare") lanes = "both";
+    rerun(mask ^ (1 << i));
+  });
+  const gaps = targets(6, i => inspect(i + 1));
+  gaps.buttons.forEach((b, i) => {
+    b.setAttribute("aria-label", tr(`放大第 ${i + 1} 个缺口`, `Inspect gap ${i + 1}`));
+    b.onpointerdown = () => inspect(i + 1);
+  });
+  compact(host);
+
+  function geometry() {
+    const x = 28, pitch = (s.w - x - 23) / 6;
+    const plot = (s.h - 337) / 2;
+    const first = 63, second = first + 96 + plot;
+    return { x, pitch, plot, first, second, select: second + 51 + plot };
+  }
+
+  function layout() {
+    const { x, pitch, second, select } = geometry();
+    const choose = step === race && lanes !== "bare";
+    strips.place(second, x + pitch / 2, pitch, free);
+    gaps.place(select, x + pitch, pitch, choose);
+    options.style.display = free ? "flex" : "none";
+    lane.style.display = free ? "" : "none";
+    lane.textContent = lanes === "both" ? tr("两根", "Both") : lanes === "bare" ? tr("只上", "Top") : tr("只下", "Lower");
+    lane.setAttribute("aria-label", tr(`切换刺激对象，当前为${lane.textContent}`, `Cycle fibres, now ${lane.textContent}`));
+    next.textContent = step === 4 || step === race && lanes !== "bare" ? tr("走一跳", "One jump")
+      : step === 5 ? tr("一起出发", "Race") : step === race ? tr("走一段", "One step") : tr("下一步", "Next step");
+    for (const p of presets) {
+      p.b.classList.toggle("on", mask === p.bits);
+      p.b.setAttribute("aria-pressed", String(mask === p.bits));
+      p.b.style.flex = "1";
+    }
+    strips.buttons.forEach((b, i) => {
+      const removed = mask & (1 << i);
+      b.setAttribute("aria-label", removed ? tr(`装回第 ${i + 1} 段髓鞘`, `Restore wrap ${i + 1}`)
+        : tr(`拆掉第 ${i + 1} 段髓鞘`, `Remove wrap ${i + 1}`));
+    });
+  }
+
+  function advance(to: number, duration: number) {
+    goal = to;
+    fraction = hold = 0;
+    speed = (goal - tick) / duration;
+    moving = goal > tick && !still;
+    if (!moving) tick = goal;
+    draw();
+  }
+
+  function teach(i: number) {
+    step = i;
+    focus = 1;
+    tick = i === 2 || i === 5 ? stops[i - 1] : 0;
+    layout();
+    if (i < race) return advance(stops[i], 1.2);
+    if (play.isPlaying()) playRace();
+    else jump();
+  }
+
+  function changeMask(bits: number) {
+    if (mask === bits) return;
+    mask = bits;
+    trial = mask ? record(mask, pulse) : intact;
+    lower = mask ? history(trial) : reference;
+  }
+
+  function rerun(bits: number) {
+    changeMask(bits);
+    tick = 0;
+    focus = 1;
+    layout();
+    if (still) {
+      tick = trial.end;
+      finish();
+    } else play.set(true);
+  }
+
+  function playRace() {
+    if (tick === trial.end) { tick = 0; focus = 1; }
+    advance(trial.end, (trial.end - tick) * DT / 1.7);
+    if (still) finish();
+  }
+
+  function jump() {
+    if (tick === trial.end) tick = 0;
+    const sites = lanes === "bare" ? bare.sites : trial.sites;
+    for (let i = 1; i <= 6; i++) {
+      const site = sites[i], end = site.crossings[0] || site.peak;
+      if (tick < end) {
+        focus = i;
+        return advance(end, 0.72);
+      }
+      if (!site.crossings.length) break;
+    }
+    advance(trial.end, 1.25);
+    if (still) finish();
+  }
+
+  function inspect(i: number) {
+    play.set(false);
+    focus = i;
+    if (tick === trial.end) tick = trial.sites[i].peak;
+    draw();
+  }
+
+  const blocked = () => trial.sites.findIndex(site => site.crossings.length === 0);
+  function finish() {
+    play.set(false);
+    free = true;
+    focus = lanes !== "bare" && blocked() > 0 ? blocked() : 6;
+    layout();
+    draw();
+  }
+
+  function narration() {
+    if (step < race) return `${stepText(step + 1, race)} · ${notes[step]}`;
+    const failed = lanes === "bare" ? -1 : blocked();
+    if (failed > 0 && tick >= trial.sites[failed].peak) {
+      const peak = voltage(trial.value(failed, trial.sites[failed].peak));
+      if (mask === 63) return tr("下面六段都拆了，原来包着的地方没长出新通道，仍然只有缺口能放电。",
+        "All six wraps are gone, but no new channels appeared underneath. Only the old gaps can fire.");
+      return tr(`第 ${failed} 个缺口只升到 ${peak} 毫伏，没能接着放电。点虚线补回一段试试。`,
+        `Gap ${failed} only reached ${peak} mV. The wave died there. Tap a dashed wrap to put it back.`);
+    }
+    if (tick === trial.end) {
+      if (lanes === "bare") return tr("上面沿路都有通道，电压一处处升过零，点“只上”换一根试。", "The bare fibre can fire all along its length. Tap Top to switch fibres.");
+      if (lanes === "wrapped") return tr("下方的信号传到了，点“只下”再让两根一起出发。", "The lower signal arrived. Tap Lower to race both fibres again.");
+      if (!mask) {
+        const first = trial.sites[6].crossings[0] < bare.sites[6].crossings[0]
+          ? tr("下方先到！", "The lower fibre won. ") : tr("上方先到！", "The upper fibre won. ");
+        return first + tr("点金色髓鞘拆下或装回，只拆两段，能让电极等不到信号吗？",
+          "Tap gold wraps to remove or replace them. Can you stop the wave by removing just two?");
+      }
+      if ((mask & (mask - 1)) && !(mask & (mask >> 1))) {
+        return tr("信号传到了！两处损伤之间的缺口又放了电，电流有了新的来源。再试试相邻两处。",
+          "It got through! A gap between missing wraps fired, supplying fresh current. Now try neighbouring wraps.");
+      }
+      return tr("信号传到了，试试拆掉相邻的两段，缺口还能接上吗？",
+        "The signal got through. What if you remove two neighbouring wraps?");
+    }
+    if (lanes === "bare") return tr("只刺激上面一根，看裸纤维上的门怎样接连打开。", "Only the top fibre was stimulated. Watch its channels open in turn.");
+    if (lanes === "wrapped") return tr("只刺激下面一根，点编号能看清那个缺口的门和电压。", "Only the lower fibre was stimulated. Tap a number to inspect a gap.");
+    if (!moving) return tr(`同时出发，放大的是第 ${focus} 个缺口，按“走一跳”接着看，或点别的编号。`,
+      `Both started together. Gap ${focus} is enlarged. Take one jump or tap another number.`);
+    return tr("两根同时出发，看同样远的两支电极什么时候记下放电。", "Both start together. Watch the two probes, the same distance away, for the first signs of firing.");
+  }
+
+  const key = [
+    { color: C.energy, label: tr("钠进", "Sodium") },
+    { color: K, label: tr("钾出", "Potassium"), shape: "square" as const },
+    { color: C.ink, label: tr("升过零", "0 mV ↑") },
   ];
 
   function draw() {
     const { ctx, w, h } = s;
-    const now = clock < 0 ? -1 : clock / SLOW;
-    const x0 = 16;
-    const x1 = w - 16;
-    const gap = (x1 - x0) / INTERVALS;
-    const px = x0 + PROBE * gap;
-    const top = Math.min(255, h * 0.63);
+    const { first, second, plot, x, pitch, select } = geometry();
     ctx.lineJoin = ctx.lineCap = "round";
-    ctx.fillStyle = C.water;
-    ctx.fillRect(0, 0, w, top - 12);
     ctx.fillStyle = C.paper;
-    ctx.fillRect(0, top - 12, w, h - top + 12);
-    legend(ctx, ions, 14, 17, w - 28);
-    for (const wrapped of [false, true]) {
-      const t = fired(wrapped) ? now : -1;
-      const y = wrapped ? top * 0.736 : top * 0.338;
-      const color = wrapped ? C.membrane : C.proton;
-      const at = wrapped ? WRAPPED : BARE;
-      const title = wrapped ? tr("包着的", "Wrapped") : tr("裸露的", "Bare");
-      label(ctx, title, x0, y - 34, { size: 14, weight: 600, halo: false });
-      label(ctx, t < at ? tr("电极", "Probe") : tr(`${(at * SLOW).toFixed(1)} 秒`, `${(at * SLOW).toFixed(1)} s`), px, y - 34, { align: "center", weight: 600, halo: false });
-      // The current spreads quickly under each wrap. Regeneration only takes
-      // place at exposed nodes, which have their own delay.
-      for (let x = x0; x < x1; x += 2) {
-        const k = (x - x0) / gap;
-        const arrival = wrapped ? (Math.floor(k) + (k % 1) * 0.15) * NODE_DELAY : k / INTERVALS * BARE_CROSS;
-        ctx.fillStyle = VOLT[Math.round(volt(t - arrival) + 80)];
-        ctx.fillRect(x, y - 9, 2.2, 18);
-      }
-      const count = wrapped ? INTERVALS : Math.floor((x1 - x0) / 8);
-      for (const side of [-1, 1]) {
-        ctx.lineWidth = 3.5;
-        ctx.strokeStyle = C.membrane;
-        ctx.beginPath();
-        ctx.moveTo(x0, y + side * 9);
-        ctx.lineTo(x1, y + side * 9);
-        ctx.stroke();
-        // The same membrane runs under the sheath. Channel openings
-        // interrupt it only where it is exposed to extracellular fluid.
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = C.water;
-        ctx.stroke();
+    ctx.fillRect(0, 0, w, h);
+    legend(ctx, key, 10, 14, w - 80, 11);
+    label(ctx, clock(tick), w - 10, 14, { align: "right", size: 12, weight: 600 });
+    const onlyBare = step < 3;
+    const bareTime = onlyBare || step === race && lanes !== "wrapped" ? tick : 0;
+    const lowerTime = step >= 4 && lanes !== "bare" ? tick : 0;
+    function lanePicture(wrapped: boolean, y: number, data: Trial, t: number, on: boolean) {
+      const hit = data.sites[6].crossings[0];
+      const status = !on ? tr("未刺激", "At rest") : hit <= t ? tr(`电极 · ${clock(hit)}`, `Probe · ${clock(hit)}`)
+        : t === data.end ? tr("电极没等到", "No signal") : tr("电极在等", "Probe waiting");
+      label(ctx, wrapped ? tr("下方纤维", "Lower fibre") : tr("裸纤维", "Bare fibre"), 10, y - 28, { weight: 600, size: 13 });
+      label(ctx, status, w - 10, y - 28, { weight: 600, align: "right", size: 12, halo: false });
+      fibre(ctx, x, y, pitch, data, t, wrapped, mask, wrap, step === 3);
+      const paint = wrapped ? lower : upper;
+      const depth = onlyBare ? 2 * plot + 30 : plot;
+      paint(ctx, t, x, y + 25, pitch * 6, depth);
+      label(ctx, tr("毫秒", "ms"), x - 5, y + 25 + depth * 0.5 + 14, { align: "right", size: 11 });
+    }
+    lanePicture(false, first, bare, bareTime, step < 3 || step === race && lanes !== "wrapped");
+    if (!onlyBare) lanePicture(true, second, trial, lowerTime, step >= 4 && lanes !== "bare");
+    if (onlyBare) {
+      const y = select - 42;
+      label(ctx, tr("把前面这一段放大看", "Closer look at the first stretch"), 12, y - 33, { weight: 600 });
+      const dx = pitch * 6 / SPAN;
+      for (let i = 0; i <= SPAN; i++) {
+        const v = bare.voltage[bareTime * WIDTH + i];
+        ctx.fillStyle = tint(v);
+        ctx.fillRect(x + i * dx - 3, y - 8, i === SPAN ? 6 : dx + 0.3, 16);
         ctx.fillStyle = C.machine;
-        for (let j = 0; j <= count; j++) {
-          const x = x0 + (x1 - x0) * j / count;
-          const local = t - (wrapped ? j * NODE_DELAY : j / count * BARE_CROSS);
-          const d = local > 0 && local < 0.62 ? 2.4 : 1.1;
-          const py = y + side * 9 - 3;
-          ctx.fillRect(x - d - 0.9, py, 1.8, 6);
-          ctx.fillRect(x + d - 0.9, py, 1.8, 6);
-        }
-        if (!wrapped) continue;
-        for (let i = 0; i < INTERVALS; i++) {
-          const a = x0 + i * gap + 5;
-          const b = y + side * 13;
-          ctx.drawImage(myelin, a - 0.5, b - 8, gap - 9, 16);
-        }
+        ctx.fillRect(x + i * dx - 2, y - 13, 4, 9);
       }
-      // Ions are tied to local elapsed time. No particle can cross a sheath.
-      for (let i = 0; i <= count; i++) {
-        const local = t - (wrapped ? i * NODE_DELAY : i / count * BARE_CROSS);
-        if (local < 0 || local > 0.77) continue;
-        const x = x0 + (x1 - x0) * i / count;
-        if (local < 0.32) {
-          ctx.save();
-          ctx.globalAlpha = Math.sin(local / 0.32 * Math.PI);
-          ctx.drawImage(current, x - 19, y - 19, 38, 38);
-          ctx.restore();
-        }
-        for (const side of [-1, 1]) {
-          const q = local - (side === 1 ? 0.045 : 0);
-          if (q < 0) continue;
-          if (q < 0.32) {
-            ctx.fillStyle = C.energy;
-            circle(ctx, x, y + side * (24 - q / 0.32 * 21), 2.8);
-            ctx.fill();
-            ctx.lineWidth = 0.9;
-            ctx.strokeStyle = EDGE;
-            ctx.stroke();
-          }
-          if (q >= 0.29 && q < 0.71) {
-            ctx.fillStyle = K;
-            ctx.fillRect(x - 2.5, y + side * (3 + (q - 0.29) / 0.42 * 21) - 2.5, 5, 5);
-          }
-        }
+      ctx.fillStyle = C.membrane;
+      ctx.fillRect(x, y - 9, pitch * 6, 2);
+      ctx.fillRect(x, y + 8, pitch * 6, 2);
+      const dv = bare.value(0, tick) - bare.value(1, tick);
+      if (Math.abs(dv) > 2) {
+        const mid = x + pitch * 3, d = pitch * 1.4 * Math.sign(dv);
+        arrow(ctx, mid - d, y, mid + d, y, C.inkSoft, 1.6);
       }
-      ctx.strokeStyle = C.ink;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(px, y - 24);
-      ctx.lineTo(px, y);
-      ctx.stroke();
-      circle(ctx, px, y, 3.5);
-      ctx.fillStyle = t >= at ? color : C.ink;
-      ctx.fill();
-      if (wrapped) {
-        label(ctx, tr("髓鞘", "Myelin"), x0 + gap * 1.5, y + 34, { align: "center", halo: false });
-        label(ctx, tr("缺口", "Gap"), x0 + gap * 3, y + 34, { align: "center", halo: false });
+      label(ctx, tr("刺激处", "Stimulus"), x, y + 23);
+      label(ctx, tr("观察处", "Recording site"), x + pitch * 6, y + 23, { align: "right" });
+    } else if (lanes !== "bare") {
+      for (let i = 1; i <= 6; i++) {
+        const use = i === focus;
+        if (step === 3 && i > 1) break;
+        const px = x + i * pitch;
+        dot(ctx, px, select, 10, use ? C.ink : C.card);
+        ctx.strokeStyle = C.inkSoft;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        label(ctx, String(i), px, select, { align: "center", color: use ? C.paper : C.ink, weight: 600, halo: false });
       }
+      label(ctx, tr("缺口", "Gap"), 10, select, { size: 11 });
     }
-    const left = 40;
-    const bottom = h - 30;
-    const X = (sec: number) => left + (x1 - left) * (sec / TRACE_S);
-    const Y = (v: number) => bottom - (v + 90) / 140 * (bottom - top - 36);
-    label(ctx, tr("电极处的电压（毫伏）", "Voltage at the probe (mV)"), 14, top + 10, { weight: 600 });
-    for (const v of [-70, 0, 40]) {
-      const y = Y(v);
+    const bareZoom = onlyBare || lanes === "bare";
+    const data = bareZoom ? bare : trial;
+    const time = bareZoom ? bareTime : lowerTime;
+    const top = select + 25;
+    const compare = !bareZoom && mask !== 0;
+    const title = bareZoom ? tr("裸膜", "Bare") : tr(`缺口 ${focus}`, `Gap ${focus}`);
+    const value = voltage(data.value(focus, time));
+    label(ctx, title + tr(` · ${value} 毫伏`, ` · ${value} mV`), 10, top, { weight: 600 });
+    if (compare) label(ctx, tr("灰线 · 完好时", "Grey · intact"), w - 10, top, { align: "right", size: 11 });
+    const cy = (h + top) / 2;
+    ctx.fillStyle = C.water;
+    ctx.fillRect(9, cy - 28, 76, 28);
+    ctx.fillStyle = C.membrane;
+    for (const side of [-1, 1]) ctx.fillRect(9, cy + side * 6 - 1.5, 76, 3);
+    gates(ctx, data, time, focus, 47, cy, 17);
+    ion(ctx, 16, cy - 20, true);
+    ion(ctx, 76, cy + 20, false);
+    const X = (t: number) => 116 + (w - 130) * t / data.end;
+    const Y = (v: number) => h - 24 - (v + 80) / 130 * (h - top - 39);
+    for (const v of [40, 0, -65]) {
+      label(ctx, String(v), 112, Y(v), { align: "right", size: 11, halo: false });
       ctx.fillStyle = C.line;
-      ctx.fillRect(left, y, x1 - left, 1);
-      label(ctx, String(v), left - 5, y, { size: 11, align: "right" });
+      ctx.fillRect(116, Y(v), w - 130, 1);
     }
-    ctx.fillStyle = C.machine;
-    ctx.fillRect(left, Y(40), 1, bottom - Y(40));
-    ctx.fillRect(left, bottom, x1 - left, 1);
-    for (let i = 0; i <= TRACE_S; i++) ctx.fillRect(X(i), bottom, 1, 3);
-    const t = now;
-    for (const at of [BARE, WRAPPED]) {
-      if (t < 0) break;
-      const wrapped = at === WRAPPED;
-      if (!fired(wrapped)) continue;
-      ctx.strokeStyle = wrapped ? C.membrane : C.proton;
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash(wrapped ? [5, 3] : []);
+    function curve(a: Trial, to: number, reference: boolean) {
+      ctx.strokeStyle = reference ? C.muted : C.proton;
+      ctx.lineWidth = reference ? 1.3 : 2.5;
       ctx.beginPath();
-      for (let j = 0; j <= t * 60; j++) ctx.lineTo(X(j / 60), Y(volt(j / 60 - at)));
+      for (let t = 0; t <= to; t++) ctx.lineTo(X(t), Y(a.value(focus, t)));
       ctx.stroke();
-      ctx.setLineDash([]);
-      if (t >= at) {
-        label(ctx, wrapped ? tr("包着的", "Wrapped") : tr("裸露的", "Bare"), X(at) + 10, Y(35), { weight: 600, size: 11 });
-      }
-      ctx.fillStyle = ctx.strokeStyle;
-      circle(ctx, X(t), Y(volt(t - at)), 3);
-      ctx.fill();
     }
-    label(ctx, "0", left, h - 13, { size: 11 });
-    label(ctx, tr(`动画时间 · ${TRACE_S * SLOW} 秒`, `Animation time · ${TRACE_S * SLOW} s`), x1, h - 13, { align: "right", size: 11 });
-    const elapsed = (a: number) => t < a ? "…" : tr(`${(a * SLOW).toFixed(1)} 秒`, `${(a * SLOW).toFixed(1)} s`);
-    const bare = tr(`裸露的 ${elapsed(BARE)}`, `bare ${elapsed(BARE)}`);
-    const wrap = tr(`包着的 ${elapsed(WRAPPED)}`, `wrapped ${elapsed(WRAPPED)}`);
-    const note = stepped ? tr("每按一次“走一跳”，时间往前走一小段，正好够包着的那根跳过一个缺口；同样的时间里，裸露的那根只往前挪一点点。", "Each press of “One jump” moves time on just enough for the wrapped fibre to jump one gap; in the same time the bare one creeps only a little way.") + " " : "";
-    const text = note + (t < 0 ? tr("按播放，同时刺激两根神经纤维的左端；也可以只刺激一根，看清它怎么传。", "Press Play to stimulate both fibres at the left end, or stimulate one at a time to follow it.")
-      : tr(`到达电极 · ${lanes === "both" ? `${bare}，${wrap}` : lanes === "bare" ? bare : wrap}（动画时间）。`,
-        `At the probe · ${lanes === "both" ? `${bare} · ${wrap}` : lanes === "bare" ? bare : wrap} (animation time).`));
+    if (compare) curve(intact, data.end, true);
+    curve(data, time, false);
+    const site = data.sites[focus];
+    if (compare && !site.crossings.length && time >= site.peak) {
+      const px = X(site.peak), py = Y(data.value(focus, site.peak));
+      dot(ctx, px, py, 4, C.paper);
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+    dot(ctx, X(time), Y(data.value(focus, time)), 3, C.ink);
+    label(ctx, "0", X(0), h - 11, { size: 11 });
+    label(ctx, tr("12 毫秒", "12 ms"), X(data.end), h - 11, { align: "right", size: 11 });
+    const text = narration();
     if (text !== last) out.textContent = last = text;
   }
 
-  animate(host, (dt) => {
-    if (!play.isPlaying()) {
-      if (clock >= goal) return;
-      clock = Math.min(goal, clock + dt);
+  animate(host, dt => {
+    if (moving) {
+      fraction += dt * speed;
+      tick = Math.min(goal, tick + Math.floor(fraction));
+      fraction %= 1;
+      moving = tick !== goal;
+      if (tick === trial.end) return finish();
       draw();
-      return;
-    }
-    stepped = false;
-    goal = -1;
-    clock = Math.min(TRACE_S * SLOW, clock + dt);
-    if (clock === TRACE_S * SLOW) play.set(false);
-    draw();
+    } else if (step < race && play.isPlaying() && (hold += dt) > 2.8) teach(step + 1);
   });
-  draw();
+  teach(0);
 }
 
-/** The shape of one impulse at a fixed spot, in mV, against seconds of animation since it arrived. */
-function volt(tau: number): number {
-  if (tau < 0) return -70;
-  if (tau < 0.12) return -70 + 110 * smooth(tau / 0.12);
-  if (tau < 0.45) return 40 - 120 * smooth((tau - 0.12) / 0.33);
-  if (tau < 1.4) return -80 + 10 * smooth((tau - 0.45) / 0.95);
-  return -70;
-}
-
-function smooth(x: number): number {
-  return x * x * (3 - 2 * x);
+/** The blue membrane continues under every layer. Sparse gates stay at the
+ * original gaps even after all the wraps have been lifted off. */
+function fibre(ctx: Pen, x: number, y: number, pitch: number, data: Trial, t: number,
+  wrapped: boolean, mask: number, wrap: HTMLCanvasElement, firstOnly: boolean) {
+  const dx = pitch / SPAN;
+  for (let j = 0; j <= LAST; j++) {
+    ctx.fillStyle = tint(data.voltage[t * WIDTH + j]);
+    ctx.fillRect(x + (j - 0.5) * dx, y - 7, dx + 0.5, 14);
+  }
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = C.membrane;
+    ctx.fillRect(x - 4, y + side * 7 - 1.5, pitch * 6 + 8, 3);
+    ctx.fillStyle = C.water;
+    ctx.fillRect(x - 4, y + side * 7, pitch * 6 + 8, 0.7);
+    if (!wrapped) continue;
+    for (let i = 0; i < (firstOnly ? 1 : 6); i++) {
+      const px = x + pitch * i + 5;
+      if (mask & (1 << i)) {
+        ctx.strokeStyle = C.machine;
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(px, y + side * 16);
+        ctx.lineTo(px + pitch - 10, y + side * 16);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else ctx.drawImage(wrap, px - 1, y + side * 13 - 7, pitch - 8, 14);
+    }
+  }
+  for (let j = 0; j <= LAST; j += wrapped ? SPAN : 3) {
+    if (wrapped && firstOnly && j > SPAN) break;
+    const px = x + j * dx, v = data.voltage[t * WIDTH + j];
+    const d = v > -30 ? 2.6 : 1.3;
+    ctx.fillStyle = C.machine;
+    for (const side of [-1, 1]) {
+      ctx.fillRect(px - d - 1, y + side * 7 - 4.5, 2, 9);
+      ctx.fillRect(px + d - 1, y + side * 7 - 4.5, 2, 9);
+    }
+    if (j % SPAN) continue;
+    const site = data.sites[j / SPAN];
+    const phase = (t % 22) / 22;
+    if (site.m[t] ** 3 * site.h[t] > 0.07) ion(ctx, px, y - 17 + 16 * phase, true);
+    if (site.n[t] ** 4 > 0.09) ion(ctx, px, y + 1 + 16 * phase, false);
+  }
+  const probe = x + 6 * pitch;
+  ctx.fillStyle = needle;
+  ctx.fillRect(probe - 0.9, y - 21, 1.8, 21);
+  dot(ctx, probe, y, 3.8, C.paper);
+  dot(ctx, probe, y, 2.9, data.sites[6].crossings[0] <= t ? C.proton : C.ink);
 }
