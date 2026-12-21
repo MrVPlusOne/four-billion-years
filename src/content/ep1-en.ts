@@ -99,6 +99,8 @@ ${bet(
 ${sim("landscape", "Each dot is one individual. Tap a slope to start the population somewhere else.")}
 <p>Even at the summit, offspring still land on either side of their parents. But the further down into the valley they go, the more often they lose the next contest. A downhill streak is hard to sustain. <strong>Selection can only see the ground under its feet.</strong> Try “wild jumps” and an individual can sometimes leap across in one go.</p>
 <p>Here’s one possible route to an eye. Curve a patch of light sensors into a cup. Now you can tell which way the light comes from by which side of the cup lights up. Narrow the opening and you get a dim image, like a pinhole camera. A nautilus sees that way today. Add a lens to focus the light and the picture gets sharper. Each step can pay off straight away.</p>
+<p>Can you pick out both fish in the upside-down image on the retina, shown on the right?</p>
+${sim("eye", "Exposure time is fixed and the wide-open cup sets the 100% light level. We use distant fish, a flat retina and an ideal thin lens, ignoring diffraction, aberrations and neural processing.")}
 <p>How about rewiring the eye? On a flat patch it might hardly matter which side the wires ran along. In a working eye, if moving them to the back meant several generations of worse sight first, selection alone would have a hard time getting there. The hole remains. The brain fills it in. One patch on top of another.</p>`,
 )}
 ${bet(
