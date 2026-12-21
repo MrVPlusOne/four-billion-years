@@ -396,8 +396,8 @@ const GLOSSARY: Record<string, Entry> = {
   },
   nematode: {
     ep: 8,
-    zh: ["秀丽隐杆线虫|线虫", "秀丽隐杆线虫，一种约一毫米长的透明小虫，常被简称线虫，是实验室里的常客。"],
-    en: ["nematode worm|nematode worms|nematode|nematodes", "Caenorhabditis elegans, a see-through worm about a millimetre long and a laboratory favourite."],
+    zh: ["秀丽隐杆线虫|线虫", "一大类细长、身体不分节的虫。实验室里常见的秀丽隐杆线虫只是其中一种。"],
+    en: ["nematode worm|nematode worms|nematode|nematodes", "A roundworm. The tiny, transparent laboratory worm Caenorhabditis elegans is one of many species."],
   },
   // Episode 9
   receptor: {

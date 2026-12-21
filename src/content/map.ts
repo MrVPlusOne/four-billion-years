@@ -20,7 +20,7 @@ const THREADS: { name: [string, string]; color: string; links: [number, number][
   { name: ["搭便车与层级", "Free riders and levels"], color: "var(--act1)", links: [[1, 2], [2, 7], [7, 8], [2, 12], [11, 12], [12, 14]] },
   { name: ["扩散的极限", "The diffusion limit"], color: "var(--blue)", links: [[2, 6], [2, 9], [2, 10], [10, 14]] },
   { name: ["膜上的电池", "The membrane battery"], color: "var(--gold)", links: [[2, 3], [3, 7], [3, 10], [3, 11]] },
-  { name: ["信息、形状和开关", "Information, shape and switches"], color: "var(--green)", links: [[4, 5], [5, 8], [6, 9], [4, 12], [4, 13], [6, 13], [5, 14], [13, 14]] },
+  { name: ["信息、形状和开关", "Information, shape and switches"], color: "var(--green)", links: [[4, 5], [5, 8], [6, 9], [4, 12], [4, 13], [6, 13], [4, 14], [5, 14], [13, 14]] },
 ];
 
 /** A small line drawing of each episode's key object, centred on 0,0 in a 40×40 box. */
