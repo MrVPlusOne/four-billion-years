@@ -223,7 +223,7 @@ ${sim("hebb", "A schematic: the connection strengths, the threshold and the size
     { kind: "simplified", text: "In the bell-and-food figure the food connection is drawn as born at its ceiling, so it never grows. Real synapses can be strengthened too, but only up to a limit, and a connection that starts strong has little room left." },
     { kind: "mainstream", text: "That synapses strengthen when they fire together is a mainstream view of an important basis of learning and memory; exactly how memories are stored is still being worked out. \"Cells that fire together wire together\" is a later slogan (Shatz 1992), not Hebb's own words." },
     { kind: "mainstream", text: "Multiple sclerosis is caused by the immune system attacking myelin; this is the mainstream view, though why it happens is not fully understood. Type 1 diabetes is likewise an autoimmune disease." },
-    { kind: "simplified", text: "The animations and models are schematic: the number of pieces, the shapes of lock and key, the speed ratio of the two fibres and the strengths of the bell and food connections were chosen to make things easy to see." },
+    { kind: "simplified", text: "We simplified the number of pieces, the lock and key shapes and the strengths of the bell and food connections for clarity. In the nerve model we chose the length and insulation of each segment. The model calculates when the signal arrives." },
   ],
   sources: [
     "Landsteiner K, van der Scheer J (1927). On the influence of acid groups on the serological specificity of azoproteins. <i>Journal of Experimental Medicine</i> 45:1045–1056. (Rabbits telling apart molecules that differ only in position)",

@@ -222,7 +222,7 @@ ${sim("hebb", "示意图：连接的强弱、门槛和每次增加多少，都�
     { kind: "simplified", text: "铃声和食物的图里，食物那条连接画成天生就到顶、不再变强。真实的突触也会被加强，但强度都有上限；天生就很强的连接，能加的余地很小。" },
     { kind: "mainstream", text: "突触按“一起放电就加强”来改变，是学习和记忆的重要基础，这是主流看法；记忆到底怎样存在大脑里，细节仍在研究。“一起放电的，连在一起”这句口诀是后人（Shatz，1992）编的，不是赫布的原话。" },
     { kind: "mainstream", text: "多发性硬化是免疫系统攻击髓鞘造成的，这是主流看法；它为什么会发生，还没有完全弄清楚。1 型糖尿病同样是自身免疫病。" },
-    { kind: "simplified", text: "页面里的动画和模型都是示意：拼接的零件数、锁和钥匙的形状、两根神经的速度比、铃声和食物的连接强度，都为了看清楚而选。" },
+    { kind: "simplified", text: "为了让人看清每一步，图里的拼接零件数、锁和钥匙的形状、铃声和食物的连接强度都作了简化。神经纤维上各段的长度和绝缘程度是示例设定，信号何时到达由模型算出。" },
   ],
   sources: [
     "Landsteiner K, van der Scheer J (1927). On the influence of acid groups on the serological specificity of azoproteins. <i>Journal of Experimental Medicine</i> 45:1045–1056.（兔子分得清位置不同的分子）",
