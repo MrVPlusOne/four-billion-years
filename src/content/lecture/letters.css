@@ -24,18 +24,6 @@
   display: none;
 }
 
-/* Fit the mode buttons and Restart on one line above the totals. */
-@media (max-width: 370px) and (max-height: 640px) {
-  .classroom.exploring[data-scene="demo"][data-model="trnaproof"] .sim .controls {
-    margin-block: 0 3px;
-    padding-block: 0;
-  }
-  .classroom.exploring[data-model="trnaproof"] .controls button {
-    font-size: 12px;
-    padding-inline: 4px !important;
-  }
-}
-
 /* Use the molecular plates' full drawing width on laptops. The player
    scales the whole scene together if a tall cutaway needs more room. */
 @media (min-width: 768px) {

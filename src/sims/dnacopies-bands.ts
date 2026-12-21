@@ -184,10 +184,8 @@ export function bandStudy(f: ReturnType<typeof molecularFigure>) {
   }
 
   function middleBand(e: MouseEvent, round: number) {
-    const { width, height } = c.canvas.getBoundingClientRect();
-    const scale = Math.min(width / 340, height / 344);
-    const a = (e.offsetX - width / 2) / scale + 170;
-    if (Math.abs(e.offsetY / scale - depth(0.5)) > 23) return false;
+    const [a, y] = f.point(e);
+    if (Math.abs(y - depth(0.5)) > 23) return false;
     return x.some((centre, j) => Math.abs(a - centre) <= 26 &&
       (j === 3 || predictions[j][round].copies.some(copy => copy.fraction === 0.5)));
   }

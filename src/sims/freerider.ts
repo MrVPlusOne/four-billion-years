@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { C, guide, NARROW, Stage, animate, button, circle, label, markRestart, playButton, readout, reducedMotion, row, segmented, stage, stepText, wash } from "./lib";
+import { C, guide, NARROW, Stage, animate, button, circle, label, markRestart, playButton, readout, reducedMotion, row, segmented, stage, stagePoint, stepText, wash } from "./lib";
 import { populationHistory, populationShare } from "./population-history";
 import { Mode, PAIRS, Pond, SOUP_SIZE, example, openingPond, openWater, trials } from "./freerider-model";
 import { pondArt } from "./freerider-art";
@@ -164,7 +164,7 @@ function bubbles(host: HTMLElement) {
   picker.onchange = () => { selected = picker.selectedIndex; draw(); };
   s.canvas.addEventListener("click", e => {
     if (step !== live) return;
-    const hit = plots.pick(e.offsetX, e.offsetY);
+    const hit = plots.pick(...stagePoint(s, e));
     if (!hit) return;
     selected = picker.selectedIndex = hit.index;
     modes.set(hit.mode);

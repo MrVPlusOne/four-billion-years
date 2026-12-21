@@ -1,7 +1,7 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
 import { dot } from "./illustration";
-import { button, C, circle, easeInOut, guide, markRestart, readout, reducedMotion, row, stage, stepText } from "./lib";
+import { button, C, circle, easeInOut, guide, markRestart, readout, reducedMotion, row, stage, stagePoint, stepText } from "./lib";
 import { drawing } from "./two-colour-cells-art";
 import { COUNT, sample } from "./two-colour-cells-model";
 
@@ -208,8 +208,7 @@ export function mount(el: HTMLElement) {
 
   canvas.onclick = event => {
     if (step < 4) return;
-    const r = canvas.getBoundingClientRect();
-    const px = (event.clientX - r.left) * s.w / r.width, py = (event.clientY - r.top) * s.h / r.height;
+    const [px, py] = stagePoint(s, event);
     let best = 22, pick = -1;
     // Cycle through coincident points on repeated taps.
     for (let offset = 1; offset <= COUNT; offset++) {

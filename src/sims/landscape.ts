@@ -1,7 +1,7 @@
 // No foresight: a population climbing a fitness landscape by small random
 // steps. It climbs whichever hill it starts on and rarely crosses the valley.
 
-import { C, guide, animate, circle, easeInOut, label, mix, playButton, randn, readout, reducedMotion, row, segmented, stage, button } from "./lib";
+import { C, guide, animate, circle, easeInOut, label, mix, playButton, randn, readout, reducedMotion, row, segmented, stage, stagePoint, button } from "./lib";
 import { bloom, brushRandom, fill, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -44,8 +44,8 @@ export function mount(el: HTMLElement): void {
   };
 
   s.canvas.addEventListener("click", (e) => {
-    const r = s.canvas.getBoundingClientRect();
-    const x = (e.clientX - r.left - pad) / (s.w - 2 * pad);
+    const [px] = stagePoint(s, e);
+    const x = (px - pad) / (s.w - 2 * pad);
     if (x >= 0 && x <= 1) start(x);
   });
   s.canvas.style.cursor = "crosshair";

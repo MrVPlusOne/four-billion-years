@@ -2,7 +2,7 @@
 // from a mature spot. Only timing varies within each column of the last plate.
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { C, guide, arrow, button, easeInOut, label, markRestart, readout, reducedMotion, row, slider, stage, stepText, wash } from "./lib";
+import { C, guide, arrow, button, easeInOut, label, markRestart, readout, reducedMotion, row, slider, stage, stagePoint, stepText, wash } from "./lib";
 import { dot, line, type Pen } from "./illustration";
 import { kernel } from "./maize-art";
 import { deal, DEPTH, families, type Point } from "./maize-model";
@@ -197,13 +197,12 @@ export function mount(el: HTMLElement) {
     draw();
   }
   s.canvas.addEventListener("click", e => {
-    const rect = s.canvas.getBoundingClientRect();
-    const py = e.clientY - rect.top;
+    const [px, py] = stagePoint(s, e);
     if (mode === "grid") {
       const i = Math.floor((py - 36) * 3 / (s.h - 44));
       if (i >= 0 && i < 3) choose(i);
     }
-    if (mode === "grown") moveSite((e.clientX - rect.left - s.w / 2) / scale(DEPTH), (py - s.h / 2 - 16) / scale(DEPTH));
+    if (mode === "grown") moveSite((px - s.w / 2) / scale(DEPTH), (py - s.h / 2 - 16) / scale(DEPTH));
   });
   s.canvas.addEventListener("keydown", e => {
     if (mode !== "grown" || !e.key.startsWith("Arrow")) return;

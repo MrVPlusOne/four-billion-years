@@ -1,6 +1,6 @@
 // Lipids keep their actual simulated shape, even in the hand-placed vesicle.
 // One stroke follows each chain of oily beads, with a round head at the end.
-import { C, guide, PEN, animate, betAnswered, button, circle, legend, mix, playButton, readout, row, segmented, slider, stage } from "./lib";
+import { C, guide, PEN, animate, betAnswered, button, circle, legend, mix, playButton, readout, row, segmented, slider, stage, stagePoint } from "./lib";
 import { disc } from "./illustration";
 import { pondWater } from "./pond-art";
 import { tr } from "../i18n";
@@ -94,7 +94,8 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
   s.canvas.tabIndex = 0;
   s.canvas.addEventListener("click", (e) => {
     const sc = (s.w - 20) / W;
-    disturb((e.offsetX - 10) / sc, (e.offsetY - (s.h - sc * H) + 10) / sc);
+    const [x, y] = stagePoint(s, e);
+    disturb((x - 10) / sc, (y - (s.h - sc * H) + 10) / sc);
   });
   s.canvas.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" && e.key !== " ") return;

@@ -1,6 +1,6 @@
 // The same pond replayed ten times. Keep the ten end states separate even
 // when several histories meet the same boundary.
-import { C, guide, PEN, animate, binomial, button, circle, label, lineChart, mix, readout, reducedMotion, row, segmented, stage, wash } from "./lib";
+import { C, guide, PEN, animate, binomial, button, circle, label, lineChart, mix, readout, reducedMotion, row, segmented, stage, stagePoint, wash } from "./lib";
 import { hatch, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -45,7 +45,8 @@ export function mount(el: HTMLElement): void {
   s.canvas.tabIndex = 0;
   s.canvas.style.cursor = "pointer";
   s.canvas.addEventListener("click", (e) => {
-    const i = Math.round((e.offsetX - s.w / 2) / (pondRadius() * 2.45) + 4.5);
+    const [x] = stagePoint(s, e);
+    const i = Math.round((x - s.w / 2) / (pondRadius() * 2.45) + 4.5);
     focus = i === focus || i < 0 || i >= RUNS ? -1 : i;
     draw();
   });

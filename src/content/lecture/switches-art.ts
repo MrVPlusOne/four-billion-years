@@ -30,11 +30,12 @@ export function switchesDrawing(name: string, mark: string) {
       case "menu": case "message": return lunch(c, mark);
       case "printing": return printing(c, mark);
       case "pen": return pen(c, mark);
+      case "turnover": return turnover(c, mark);
       case "rivals": return rivals(c, mark);
       case "glow": case "drop": return drop(c, mark);
       case "packing": return packing(c, mark);
       case "fork": return fork(c, mark);
-      case "skin": return skin(c);
+      case "skin": return skin(c, mark);
       case "network": return network(c, mark);
       case "colony": return colony(c, mark);
       case "counts": return counts(c, mark);
@@ -138,11 +139,11 @@ function lining(c: Pen, mark: string) {
   }
   if (mark === "brush") {
     ring(c, 260, 61, 53, 19);
-    note(c, 260, 22, tr("刷状缘", "Brush border"));
+    note(c, 260, 22, tr("刷毛", "Bristles"));
   } else if (mark === "nucleus") {
     line(c, "M280 185L345 151H422", ink);
     note(c, 396, 130, tr("细胞核", "Nucleus"));
-  } else {
+  } else if (mark === "room") {
     line(c, "M259 219v37", ink);
     note(c, 260, 274, tr("细胞核", "Nucleus"));
   }
@@ -278,12 +279,22 @@ function lunch(c: Pen, mark: string) {
 }
 
 function printing(c: Pen, mark: string) {
-  if (mark === "entrance" || mark === "genes") {
+  const copy = "M36 197q26 -35 65 -11T178 189T272 186T366 192T475 192";
+  if (mark === "copy") {
+    helix(c, 44, 82, 6);
+    note(c, 259, 41, "DNA");
+    arrow(c, 256, 106, 256, 155, indigo, 2.5);
+    line(c, copy, ink, 4);
+    note(c, 255, 239, tr("信使 RNA", "Messenger RNA"));
+    return;
+  }
+  if (mark === "entrance" || mark === "genes" || mark === "clear") {
     helix(c, 44, 127, 6);
     const x = 126;
     line(c, `M${x} 109V82h44`, ink, 2);
     arrow(c, x, 82, 174, 82);
-    note(c, 123, 53, tr("抄写入口", "Start"));
+    if (mark === "clear") ring(c, x, 126, 30, 22);
+    note(c, 123, 53, mark === "clear" ? tr("抄写入口空着", "Start unblocked") : tr("抄写入口", "Start"));
     for (let i = 0; i < 3; i++) {
       const gene = new Path2D(`M${148 + i * 111} 156h83l14 12 -14 12h-83Z`);
       fill(c, gene, wash(blue, .23)); line(c, gene, indigo);
@@ -294,7 +305,6 @@ function printing(c: Pen, mark: string) {
     }
     return;
   }
-  const copy = "M36 197q26 -35 65 -11T178 189T272 186T366 192T475 192";
   line(c, copy, ink, 4);
   machine(c, 244, 181, 154, 125);
   machine(c, 251, 216, 117, 62);
@@ -333,6 +343,28 @@ function pen(c: Pen, mark: string) {
   if (mark === "extended") ring(c, 471, 216, 22);
 }
 
+function turnover(c: Pen, mark: string) {
+  // Four intact proteins remain after two are broken down. Follow those
+  // same four into the pair of daughters.
+  const divided = mark === "divide";
+  rod(c, 129, 148, 1.83, C.water);
+  for (const x of [78, 180]) for (const y of [129, 167]) machine(c, x, y, 38);
+  for (const y of [129, 167]) {
+    if (mark === "stock") machine(c, 129, y, 38);
+    else for (const [dx, dy] of [[-9,-7], [8,-9], [-4,9], [11,5]]) dot(c, 129 + dx, y + dy, 4, indigo);
+  }
+  if (!divided) {
+    line(c, "M129 109L161 61H286", indigo);
+    note(c, 310, 39, mark === "stock" ? tr("蛋白质", "Protein") : tr("拆开的零件", "Fragments"));
+    return;
+  }
+  for (const y of [81, 215]) {
+    arrow(c, 237, 148, 298, y, ink, 2);
+    rod(c, 390, y, 1.38, C.water);
+    for (const x of [364, 416]) machine(c, x, y, 38);
+  }
+}
+
 function rivals(c: Pen, mark: string) {
   const bHigh = mark === "signalB";
   for (const [i, colour] of [blue,red].entries()) {
@@ -341,7 +373,7 @@ function rivals(c: Pen, mark: string) {
     const count = (mark === "pulse" || bHigh) && Number(bHigh) === i ? 3 : 1;
     for (let j = 0; j < count; j++) part(c, 343 + j * 45, y, 58);
     arrow(c, 267, y, 305, y, colour, 2);
-    note(c, 157, y + 35, tr(`造 ${i ? "B" : "A"}`, `Make ${i ? "B" : "A"}`), ink, 18);
+    note(c, 157, y + (i ? 35 : -35), tr(`造 ${i ? "B" : "A"}`, `Make ${i ? "B" : "A"}`), ink, 18);
     note(c, 344, y - 46, i ? "B" : "A", colour, 25);
   }
   if (mark === "rivals") return;
@@ -393,7 +425,7 @@ function fork(c: Pen, mark: string) {
   }
 }
 
-function skin(c: Pen) {
+function skin(c: Pen, mark: string) {
   const skin = new Path2D("M35 69Q100 44 180 63T334 63T485 77V240Q396 220 331 242T156 238T35 232Z");
   washShape(c, skin, mix(C.dead, red, .24), 260, 146, 238, 106);
   c.save(); c.clip(skin);
@@ -415,7 +447,7 @@ function skin(c: Pen) {
     c.restore();
   }
   ring(c, 237, 196, 75, 28);
-  note(c, 255, 277, tr("成纤维细胞", "Fibroblast"));
+  if (mark === "skin") note(c, 255, 277, tr("成纤维细胞", "Fibroblast"));
 }
 
 function network(c: Pen, mark: string) {
@@ -434,13 +466,20 @@ function network(c: Pen, mark: string) {
   }
   const n = mark === "factors" ? 5 : 4;
   for (let row = 0; row < 3; row++) {
-    const lit = mark === "spread" || (row === 0 && mark === "keys") || (row < 2 && mark === "active");
+    const lit = mark === "spread" || mark === "packed" || (row === 0 && mark === "keys") || (row < 2 && mark === "active");
     for (let j = 0; j < n; j++) {
       const x = 260 + (j - (n - 1) / 2) * 100, y = 38 + row * 96;
       if (row < 2) {
         const direction = j === n-1 || (row === 1 && j > 0) ? -1 : 1;
         arrow(c, x, y+23, x, y+56, lit ? indigo : C.muted, lit ? 2.5 : 1.2);
         arrow(c, x+12*direction, y+18, x+82*direction, y+56, lit ? indigo : C.muted, lit ? 2.5 : 1.2);
+      }
+      if (mark === "packed" && row === 2 && (j === 0 || j === 2)) {
+        for (const dx of [-18, 0, 18]) {
+          washShape(c, ellipse(x + dx, y - 23, 11, 13), C.machine, x + dx, y - 23, 11, 13);
+        }
+        line(c, `M${x-35} ${y-19}q13 -24 29 -2t32 -1`, ink, 3);
+        continue;
       }
       if (row) {
         const gene = new Path2D(`M${x-34} ${y-35}h56l12 9 -12 9h-56Z`);
@@ -558,9 +597,9 @@ function power(c: Pen, mark: string) {
     hostSurface(c, 260, 146, 203);
     nucleus(c, 165, 137, 72);
     mito(c, 348, 151, 169, 86, -.2);
-    line(c, "M160 144L141 218M349 151L369 217", indigo, 2);
-    note(c, 145, 237, tr("核内 DNA", "Nuclear DNA"), ink, 18);
-    note(c, 365, 237, tr("线粒体 DNA", "Mitochondrial DNA"), ink, 18);
+    line(c, "M160 144L126 262M349 151L391 262", indigo, 2);
+    note(c, 126, 280, tr("核内 DNA", "Nuclear DNA"), ink, 18);
+    note(c, 391, 280, tr("线粒体 DNA", "Mitochondrial DNA"), ink, 18);
     return;
   }
   const zoom = mark !== "outside";

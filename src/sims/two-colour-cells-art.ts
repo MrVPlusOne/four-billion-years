@@ -171,9 +171,10 @@ export function drawing(s: Stage, group: Reading[], limit: number, single: boole
       const id = (k ? donor : i) + 1, x = field * (k ? 0.75 : 0.25);
       const name = k ? tr(`${id} 号黄光`, `Yellow #${id}`) : tr(`${id} 号青光`, `Cyan #${id}`);
       const total = k ? totalB : totalA;
-      label(c, name, x + 12, y, { align: "right", weight: 600, halo: false });
-      label(c, String(k ? group[donor].yellow : group[i].cyan), x + 34, y, number);
-      label(c, tr(`合计 ${total}`, `Total ${total}`), x, y + 19, centre);
+      const size = field < 270 ? 13 : 15;
+      label(c, name, x + 21, y, { align: "right", size, weight: 600, halo: false });
+      label(c, String(k ? group[donor].yellow : group[i].cyan), x + 39, y, { ...number, size: 18 });
+      label(c, tr(`合计 ${total}`, `Total ${total}`), x, y + 19, { ...centre, size: 14 });
     }
   }
 

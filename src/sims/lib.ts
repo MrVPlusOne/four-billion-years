@@ -55,6 +55,12 @@ export function stage(parent: HTMLElement, aspect: number, maxH = 520, onResize?
   return s;
 }
 
+/** Convert a tap or drag on a fitted picture back to its drawing coordinates. */
+export function stagePoint(s: Stage, event: MouseEvent): [number, number] {
+  const r = s.canvas.getBoundingClientRect();
+  return [(event.clientX - r.left) * s.w / r.width, (event.clientY - r.top) * s.h / r.height];
+}
+
 /**
  * Calls `frame(dt)` every animation frame while `el` is on screen and the tab is
  * showing; dt is in seconds, capped at 0.05.

@@ -9,7 +9,7 @@ import { chromium } from "playwright";
 const site = process.argv[2] || pathToFileURL(resolve("dist/index.html")).href;
 const lessons = [
   { number: 1, key: "replicators", demos: ["speed", "valley", "focus", "fade", "longer", "small", "copies", "timing", "soup"] },
-  { number: 2, key: "soup", demos: ["water", "circle", "protein", "scarce", "routes", "heal", "weight", "shared", "outside"] },
+  { number: 2, key: "soup", demos: ["water", "circle", "protein", "scarce", "thick", "vessel", "routes", "heal", "weight", "shared", "outside"] },
   { number: 3, key: "battery", demos: ["oxygenmass", "fold", "gates", "pry", "bypass", "block", "poison", "challenge", "match", "heater", "isotope", "contrast", "onebeam", "otherbeam", "four", "crowd", "dark", "miss"] },
   { number: 4, key: "letters", demos: ["guess", "pieces", "light", "cycle", "insert", "neighbours", "equilibrium", "challenge", "fast", "slow", "before"] },
   { number: 6, key: "switches", demos: ["menu", "back", "flip", "when", "delay", "edge", "restore", "compare", "inherited"] },
@@ -148,27 +148,43 @@ async function checkPreview(page, number) {
   assert.equal(await page.locator(".classroom").getAttribute("data-state"), "waiting");
 }
 
-// Measure the first hands-on frame. A click or a scrollIntoView on the
-// desired control would silently reveal a button hidden under the footer.
-async function checkInvitation(page, count, selector = count === 1 ? ".experiment-controls input" : ".experiment-controls button") {
+// A locator click would scroll a hidden target into view. Tap its actual
+// screen position, then check for clipping at both ends of the result plot.
+async function checkInvitation(page, count, selector = count === 1 ? ".experiment-controls input" : ".experiment-controls button", pick = 0) {
   const saved = page.viewportSize();
-  for (const [width, height] of [[390, 844], [375, 667], [320, 568], [1280, 800]]) {
+  const measure = () => page.locator(".drawing .sim").evaluate(async (sim, { selector, pick }) => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const controls = [...sim.querySelectorAll(selector)].filter(el => el.offsetHeight);
+    const board = document.querySelector(".blackboard").getBoundingClientRect();
+    const bar = document.querySelector(".classroom footer").getBoundingClientRect();
+    const language = document.querySelector(".lecture-lang span:last-child").getBoundingClientRect();
+    const read = document.querySelector(".classroom header .read").getBoundingClientRect();
+    const visible = el => {
+      const r = el.getBoundingClientRect();
+      return r.top >= board.top && r.bottom <= Math.min(board.bottom, bar.top) && r.left >= 0 && r.right <= innerWidth
+        && [2, r.height / 2, r.height - 2].every(y => el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + y)));
+    };
+    const results = [...sim.querySelectorAll(".sim-canvas, .experiment-result, .measurements")].filter(el => el.offsetHeight);
+    const target = controls[pick];
+    const r = target?.getBoundingClientRect();
+    return {
+      header: language.right <= read.left,
+      controls: controls.every(visible) ? controls.length : 0,
+      plot: results.length > 0 && results.every(visible),
+      point: r && !target.disabled && [r.x + r.width * (target.type === "range" ? .9 : .5), r.y + r.height / 2],
+    };
+  }, { selector, pick });
+  for (const [width, height] of [[390, 844], [390, 664], [375, 667], [320, 568], [1280, 800]]) {
     await page.setViewportSize({ width, height });
     await page.locator(".example").tap();
-    const visible = await page.locator(".drawing .sim").evaluate(async (sim, { count, selector }) => {
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const controls = [...sim.querySelectorAll(selector)]
-        .filter(el => el.offsetHeight);
-      const board = document.querySelector(".blackboard").getBoundingClientRect();
-      const language = document.querySelector(".lecture-lang span:last-child").getBoundingClientRect();
-      const read = document.querySelector(".classroom header .read").getBoundingClientRect();
-      return language.right <= read.left && controls.length === count && controls.every(el => {
-        const r = el.getBoundingClientRect();
-        return r.top >= board.top && r.bottom <= board.bottom && r.left >= 0 && r.right <= innerWidth
-          && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-      });
-    }, { count, selector });
-    assert(visible, `first hands-on frame at ${width} × ${height}`);
+    const before = await measure();
+    const id = await page.locator(".classroom").getAttribute("data-clip");
+    const where = `${id} at ${width} × ${height}`;
+    assert(before.header && before.controls === count && before.point, "controls " + where);
+    assert(before.plot, "initial plot " + where);
+    await page.touchscreen.tap(...before.point);
+    const after = await measure();
+    assert(after.plot && after.controls === count, "result and controls " + where);
     await page.locator(".example").tap();
   }
   await page.setViewportSize(saved);
@@ -220,6 +236,18 @@ async function checkDemos(page, script, times, lesson, lang) {
       assert(rate > .01 && rate < .08);
       await at(id, .4);
       assert.equal(await error.inputValue(), "0.08");
+      await checkInvitation(page, 2, ".slider input");
+    }
+    if (lesson.number === 1 && id === "timing") {
+      await at(id, .12);
+      await checkInvitation(page, 1, ".slider input");
+    }
+    if (lesson.number === 2 && ["thick", "vessel", "outside"].includes(id)) {
+      const [atPrompt, selector] = {
+        thick: [.12, ".slider input"], vessel: [.85, '[data-action="middle"]'], outside: [.73, '[data-action="fresh"]'],
+      }[id];
+      await at(id, atPrompt);
+      await checkInvitation(page, 1, selector);
     }
     if (lesson.number === 2 && id === "heal") {
       // Count the ochre tails at the lecturer's poke. Comparing a replay to
@@ -257,7 +285,7 @@ async function checkDemos(page, script, times, lesson, lang) {
       }
       if (["poison", "challenge", "onebeam"].includes(id)) {
         await at(id, id === "onebeam" ? .04 : id === "challenge" ? .4 : .47);
-        await checkInvitation(page, id === "challenge" ? 1 : 3);
+        await checkInvitation(page, id === "challenge" ? 1 : 3, undefined, id === "poison" ? 1 : 0);
       }
       if (id === "block") {
         await at(id, .45);
@@ -294,23 +322,24 @@ async function checkDemos(page, script, times, lesson, lang) {
         await at(id, .55);
         assert(await sim.locator(".segmented").isHidden());
       }
-      // Time of the invitation in each recording, then number of controls.
+      // Invitation times, number of controls and the one to operate.
       const invitation = {
-        guess: [.697, .609, 5], light: [.473, .595, 4], insert: [.315, .24, 2],
-        neighbours: [.56, .568, 3], challenge: [.391, .463, 1], before: [.621, .626, 2],
+        guess: [.697, .609, 5, 3], light: [.473, .595, 4, 0], insert: [.315, .24, 2, 1],
+        neighbours: [.56, .568, 3, 1], challenge: [.391, .463, 1, 0], before: [.621, .626, 2, 1],
       }[id];
       if (invitation) {
         await at(id, invitation[lang === "en" ? 1 : 0] + .015);
-        await checkInvitation(page, invitation[2], id === "light" ? ".experiment-controls button:not(.btn-restart)" : undefined);
+        const selector = id === "light" ? ".experiment-controls button:not(.btn-restart)" : undefined;
+        await checkInvitation(page, invitation[2], selector, invitation[3]);
       }
     }
     if (lesson.number === 6) {
       const invitation = {
-        menu: [.012, .012, '[data-action="lactose"] button:last-child'],
-        back: [.012, .012, '[data-action="A"]'],
-        when: [.526, .475, 'input[type="range"]'],
-        restore: [.415, .405, '[data-action="pair"]'],
-        compare: [.566, .566, ".segmented button:last-child"],
+        menu: [.16, .15, '[data-action="lactose"] button:last-child'],
+        back: [.34, .30, '[data-action="A"]'],
+        when: [.56, .52, 'input[type="range"]'],
+        restore: [.47, .52, '[data-action="pair"]'],
+        compare: [.62, .62, ".segmented button:last-child"],
       }[id];
       if (invitation) {
         await at(id, invitation[lang === "en" ? 1 : 0]);

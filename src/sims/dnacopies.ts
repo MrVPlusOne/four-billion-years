@@ -199,6 +199,9 @@ function guess(el: HTMLElement) {
   controls.classList.add("experiment-controls");
   controls.style.columnGap = "8px";
   const out = narration(f.host);
+  // A wrong letter leaves the gap unchanged. Only this line tells the
+  // reader which partner the chosen letter actually needs.
+  out.classList.add("experiment-result");
   let hidden = 2, solved = false;
   for (const letter of Object.keys(pair)) {
     button(controls, letter, () => {

@@ -35,14 +35,31 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
   let animation = 0;
   const size = new ResizeObserver(point);
   const scene = board.querySelector<HTMLElement>(".scene")!;
-  // Short phones may lose the result plot below the controls. Fit the
-  // complete narrated scene, leaving hands-on targets at their native size.
+  // Fit the whole narrated scene. In exploration only the picture can
+  // shrink: measure the real space left by the full-size controls, including
+  // wrapped labels. Readouts and extra notes remain reachable below it.
   const fit = new ResizeObserver(() => {
     const compact = !manual && panel.dataset.scene === "demo" && board.clientHeight > 0;
     const scale = compact ? Math.min(1, board.clientHeight / scene.offsetHeight) : 1;
     const shrink = scale < 1 && scale >= .65;
     scene.style.transform = shrink ? `scale(${scale})` : "";
     board.classList.toggle("fitted", shrink);
+    if (!manual || !sim) return;
+    const plots = sim.querySelectorAll<HTMLElement>(":scope > div > :is(.sim-canvas, .experiment-plate)");
+    const plot = [...plots].find(el => el.offsetWidth);
+    if (!plot) return;
+    const rect = plot.getBoundingClientRect();
+    const top = rect.top - scene.getBoundingClientRect().top;
+    const results = plot.parentElement!.querySelectorAll(":scope > .experiment-result");
+    const bottom = Math.max(rect.bottom, ...[...results].map(el => el.getBoundingClientRect().bottom));
+    // Keep the picture legible even in landscape. The board can still scroll.
+    const room = Math.max(180, Math.floor(board.clientHeight - top - (bottom - rect.bottom) - 4));
+    frame.style.setProperty("--plot-height", room + "px");
+    if (plot.classList.contains("experiment-plate")) {
+      // Scale any overlaid buttons with the marks they belong to.
+      frame.style.setProperty("--plate-scale", String(Math.min(1, room / plot.offsetHeight)));
+      frame.style.setProperty("--plate-margin", Math.min(0, room - plot.offsetHeight) + "px");
+    }
   });
   fit.observe(board);
   fit.observe(scene);
@@ -202,7 +219,8 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
     title.textContent = idle ? tr(zh, en)
       : manual && blind ? (clip.id === "dot" ? tr("红点的位置变白了", "White replaces the dot") : tr("缺口被补上了", "The gap fills in"))
       : manual ? tr("自己动手试一试", "Try it yourself") : tr(zh, en);
-    example.hidden = !sim || (blind && !trial);
+    // The closing map is a guided recap with no adjustable experiment.
+    example.hidden = !sim || (blind && !trial) || sim.dataset.sim === "strand";
     example.textContent = manual ? tr("继续听讲", "Resume lecture")
       : trial ? tr("看效果示意", "Show the effect") : tr("自己试试", "Try it yourself");
     if (done) {

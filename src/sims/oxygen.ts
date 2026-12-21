@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { button, guide, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { button, guide, markRestart, readout, reducedMotion, row, slider, stage, stagePoint, stepText } from "./lib";
 import { framing, index, LOW, N, oxygenArt, type Point, R } from "./oxygen-art";
 import { oxygenGrid, oxygenProfile } from "./oxygen-field";
 
@@ -176,7 +176,8 @@ export function mount(el: HTMLElement) {
   let dragging = false;
   function point(e: PointerEvent) {
     const { cx, cy, px } = framing(s, R / 100);
-    return [(e.offsetX - cx) * 100 / px, (e.offsetY - cy) * 100 / px] as Point;
+    const [x, y] = stagePoint(s, e);
+    return [(x - cx) * 100 / px, (y - cy) * 100 / px] as Point;
   }
   s.canvas.onpointerdown = e => {
     if (scene !== 4 || !e.isPrimary || game.length >= LIMIT) return;

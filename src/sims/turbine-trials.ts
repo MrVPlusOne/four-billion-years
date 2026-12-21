@@ -13,7 +13,7 @@ export function rotorTrials(el: HTMLElement) {
   const host = document.createElement("div");
   el.prepend(host);
   const f = molecularFigure(host, 380, el.querySelector("figcaption")!.textContent!);
-  f.host.className = "rotor-plate";
+  f.host.className = "rotor-plate experiment-plate";
   const { ctx } = f;
   ctx.canvas.style.background = C.paper;
   const paint = rotorArt(f);
@@ -108,6 +108,7 @@ export function rotorTrials(el: HTMLElement) {
   const note = row(host, "experiment-note");
   group.dataset.action = "many";
   trial.dataset.action = "experiment";
+  fresh.dataset.action = "fresh";
   note.style.cssText = "margin-top:6px;font-size:13px;line-height:1.6;color:var(--ink-soft)";
   note.textContent = tr("这里只看两个水道口，用橙点个数表示先接到质子的机会，概率是举例用的。改浓度沿用同一批随机数，点「换一批」才重抽。", "In this simplified model the orange dots give the odds of binding first at either opening. Only “New set” changes the random draws.");
   for (const r of [controls, choices]) r.style.gap = "5px";

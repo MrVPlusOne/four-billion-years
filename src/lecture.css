@@ -120,10 +120,9 @@
 .classroom .observation .example { color: var(--ink); background: #e5e9df; }
 .classroom .observation button:hover { border-color: currentColor; }
 .classroom.exploring .spoken:empty { display: none; }
-/* A hand-off should reveal the controls before the reader touches or
-   scrolls the board. Keep the experiment in reach while viewing a tall plot. */
-.classroom.exploring[data-scene="demo"] .scene-label { display: none; }
-.classroom.exploring[data-scene="demo"] h2 { font-size: 19px; margin: 0 0 4px; }
+/* The lesson is paused while the viewer operates the figure. Keep its
+   own clock and both ways back, without a second row of playback controls. */
+.classroom.exploring[data-scene="demo"] :is(.scene-label, h2, .lecture, .elapsed) { display: none; }
 .classroom.exploring[data-scene="demo"] .scene { padding-block: 0; }
 .classroom.exploring[data-scene="demo"] .sim > div { display: flex; flex-direction: column; }
 .classroom.exploring[data-scene="demo"] .sim .controls {
@@ -131,34 +130,33 @@
   margin: 2px 0 6px;
   row-gap: 4px;
 }
-.classroom.exploring[data-scene="demo"] .sim .experiment-controls {
-  order: -3;
+.classroom.exploring[data-scene="demo"] .sim .experiment-controls { order: -3; }
+.classroom.exploring[data-scene="demo"] .sim > div:not(:has(.controls ~ .controls)) > .controls,
+.classroom.exploring[data-scene="demo"] .sim > div > .controls.experiment-controls {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 4px 0;
   background: var(--paper);
 }
-/* Use the room left by the controls for the drawing, retaining native
-   touch sizes and the canvas aspect ratio. A very short board can scroll. */
-.classroom.exploring .molecular-figure:has(.experiment-controls) > canvas {
+.classroom.exploring[data-scene="demo"] .sim > div > .readout:where(:not(.measurements)) { order: 2; margin-top: 8px; }
+.classroom.exploring[data-scene="demo"] .sim > div > :is(.experiment-note, .slider-label) { order: 3; }
+.classroom.exploring[data-scene="demo"] .sim > div > .experiment-result { order: 1; }
+/* In the two-panel rotor experiment the controls change the traces.
+   Keep those together, followed by the enlarged view of one rotor. */
+.classroom.exploring .rotor-results:not([hidden]) { display: flex; flex-direction: column; order: -1; }
+.classroom.exploring .rotor-results .segmented { flex: 1; min-width: 0; }
+.classroom.exploring .rotor-results .segmented button { flex: 1; }
+.classroom.exploring[data-scene="demo"] .sim > div > .experiment-plate {
+  transform-origin: center top;
+  transform: scale(var(--plate-scale, 1));
+  margin-bottom: var(--plate-margin, 0);
+}
+.classroom.exploring[data-scene="demo"] .sim > div > .sim-canvas {
   align-self: center;
   width: auto;
   height: auto !important;
   max-width: 100%;
-  max-height: max(298px, 100vh - 356px);
-}
-@media (max-width: 519px) and (min-height: 736px) {
-  .classroom.exploring .molecular-figure:has(.experiment-controls) > canvas {
-    max-height: max(300px, 100vh - 440px);
-  }
-}
-@media (max-height: 735px) {
-  .classroom.exploring[data-scene="demo"] h2 { display: none; }
-  .classroom.exploring .molecular-figure > .readout { order: 1; }
-  .classroom.exploring .molecular-figure:has(.experiment-controls) > canvas {
-    max-height: max(285px, 100vh - 322px);
-  }
+  max-height: var(--plot-height);
 }
 .classroom .teacher[hidden] { display: none; }
 .classroom .example[hidden], .classroom button[hidden] { display: none; }

@@ -226,9 +226,7 @@ export function mount(el: HTMLElement) {
 
   function overSplitter(e: MouseEvent) {
     if (mode !== "light" && !(mode === "guide" && step === 4)) return false;
-    const rect = canvas.getBoundingClientRect(), scale = rect.height / height;
-    const x = (e.clientX - rect.left - rect.width / 2) / scale + 170;
-    const y = (e.clientY - rect.top) / scale;
+    const [x, y] = f.point(e);
     return x >= 5 && x <= 118 && y >= 216 && y <= 320;
   }
   canvas.addEventListener("click", e => { if (overSplitter(e)) openLens(); });

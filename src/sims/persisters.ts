@@ -63,7 +63,7 @@ export function mount(el: HTMLElement): void {
     grain(c, area, 0.17);
   });
   const titles = [
-    tr("用药前", "Before the drug"), tr("换了谁在睡？", "Who’s asleep now?"), tr("药来了", "Drug present"), tr("药撤走了", "Drug gone"),
+    tr("用药前", "Before the drug"), tr("换了谁在睡？", "Who is asleep now?"), tr("药来了", "Drug present"), tr("药撤走了", "Drug gone"),
     tr("看它们的后代", "The next generations"), tr("同一种药又来了", "Same drug again"),
   ];
   const lines = [
@@ -201,8 +201,9 @@ export function mount(el: HTMLElement): void {
     for (const [i, name] of [tr("有药", "Drug"), tr("没药", "No drug"), tr("又有药", "Drug again")].entries()) {
       label(ctx, name, px([0.5, 2, 3.5][i]), bottom + 16, { align: "center", halo: false });
     }
-    // A fine guide shows both encounters even before playback. Ink follows the cells.
-    for (const t of [4, time - 1]) {
+    // Keep the article's faint guide. In the lecture the second encounter
+    // is still an open question while we watch the first one.
+    for (const t of el.closest(".classroom") ? [time - 1] : [4, time - 1]) {
       ctx.beginPath();
       ctx.moveTo(x, py(0));
       for (let i = 0; i < t * 40; i++) ctx.lineTo(px(i / 40), py(i / 40));

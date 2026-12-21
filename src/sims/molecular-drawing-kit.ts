@@ -1,6 +1,6 @@
 // Fixed drawing coordinates keep molecular labels legible at phone width.
 // The canvas still fits its container and stays sharp on a high-density screen.
-import { C, css, FONT, PEN, stage } from "./lib";
+import { C, css, FONT, PEN, stage, stagePoint } from "./lib";
 
 export function molecularFigure(el: HTMLElement, height: number, description: string) {
   const host = document.createElement("div");
@@ -18,9 +18,17 @@ export function molecularFigure(el: HTMLElement, height: number, description: st
   const water = C.water;
   let paint = () => {};
 
+  const drawingScale = () => Math.min(s.w / 340, s.h / height);
+
+  function point(event: MouseEvent): [number, number] {
+    const [x, y] = stagePoint(s, event);
+    const scale = drawingScale();
+    return [(x - s.w / 2) / scale + 170, y / scale];
+  }
+
   function redraw() {
     ctx.clearRect(0, 0, s.w, s.h);
-    const scale = Math.min(s.w / 340, s.h / height);
+    const scale = drawingScale();
     ctx.save();
     ctx.translate((s.w - 340 * scale) / 2, 0);
     ctx.scale(scale, scale);
@@ -60,5 +68,5 @@ export function molecularFigure(el: HTMLElement, height: number, description: st
     ctx.fillText(value, x, y);
   }
 
-  return { host, ctx, ink, accent, blue, green, pale, water, line, dot, box, text, redraw, drawWith(fn: () => void) { paint = fn; redraw(); } };
+  return { host, ctx, point, ink, accent, blue, green, pale, water, line, dot, box, text, redraw, drawWith(fn: () => void) { paint = fn; redraw(); } };
 }

@@ -69,8 +69,20 @@ For each invitation, tap **Try it yourself** just as the lecturer says it.
 Before scrolling, focusing or clicking anything else, check the entire named
 control against the board edges and bottom bar. Test a hit at its centre.
 Automation can scroll a hidden control into view and make the test pass.
+Now operate it with a tap at that screen position. Check the **result**
+the listener was asked to watch, with no intervening scroll. An accessible
+button alone missed three failures in episode 6, including a switch that
+changed a survival curve below the player. Check the whole plot, its axes
+and any separate counts against both the controls and the bottom bar.
+
 Use the shared `.controls` rows and mark the primary group
-`.experiment-controls` to keep it above a tall plot during exploration.
+`.experiment-controls`. During exploration the player fits the drawing
+below the full-size controls. Mark a separate, essential result next to
+the canvas with `.experiment-result` to reserve space below it. If the
+picture has a separate layer of tap targets, put that layer and the canvas
+in one `.experiment-plate` beside the controls so they scale together.
+Map taps and drags to drawing coordinates with `stagePoint(stage, event)`
+or, on a molecular figure, `figure.point(event)`. Test near the edges too.
 
 | Moment to inspect | Evidence on screen |
 | --- | --- |
@@ -80,8 +92,8 @@ Use the shared `.controls` rows and mark the primary group
 | With questions still closed | Hover, drag and use the keyboard to preview both ends and every question. Jumping ahead stops at the first unanswered bet. Check answer, skip and replay. |
 | When changing languages | Preserve the cue and relative position from the start screen, during playback, while paused, at an unanswered question and at the end. Try a reload and a return from the article. |
 
-Check both languages with captions. Try 390 × 844, 375 × 667 and 1280 × 800,
-plus 320 × 568 for long English labels. Inspect the actual drawing size and
+Check both languages with captions at 390 × 844, 390 × 664 (browser bars
+visible), 375 × 667, 320 × 568 and 1280 × 800. Inspect the actual drawing size and
 the controls during the lecture, exploration and article reading. A
 page without horizontal overflow can still hide a control behind the player.
 
