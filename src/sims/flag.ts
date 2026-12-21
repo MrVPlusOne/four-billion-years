@@ -5,8 +5,9 @@
 // dose moves the boundaries away from the source; stretching the embryo
 // shows that a gradient only reaches a fixed distance.
 
-import { C, NARROW, animate, betAnswered, button, circle, label, mix, playButton, randn, readout, row, slider, stage } from "./lib";
+import { C, NARROW, animate, betAnswered, button, circle, label, markRestart, mix, playButton, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 import { bloom, dot, fill, grain, line, plate } from "./illustration";
+import { mountReadings } from "./flag-memory";
 import { tr } from "../i18n";
 
 /** Decay length of the gradient, in units of the normal embryo length. */
@@ -26,23 +27,47 @@ const LOW = C0 * Math.exp(-2 / 3 / LAMBDA);
 const MAX_MOLECULES = 7000;
 
 export function mount(el: HTMLElement): void {
+  const red = mix(C.selfish, C.paper, 0.08);
+  const neutral = mix(C.paper, C.dead, 0.6);
+  const colours = [C.membrane, C.card, red];
+  const cellsInSection = colours.map(colour => plate(16, 50, c => {
+    const body = new Path2D("M8 1Q15 1 15 11L15 40Q15 49 8 49C3 49 1 46 1 40L1 9Q1 1 8 1Z");
+    const ink = mix(colour, C.ink, 0.64);
+    fill(c, body, colour);
+    c.save();
+    c.clip(body);
+    bloom(c, 5, 14, 12, 15, C.paper, 0.29, 7);
+    bloom(c, 10, 41, 10, 12, ink, 0.18, 3);
+    grain(c, body, 0.33);
+    c.restore();
+    line(c, body, ink, 1.2);
+    line(c, "M3 34Q2 46 8 47M5 39Q5 43 8 44", ink, 0.8);
+    dot(c, 8.5, 30, 4.5, ink);
+  }));
+  if (el.dataset.view === "readings") {
+    const open = () => mountReadings(el, cellsInSection);
+    if (betAnswered("dose", open)()) open();
+    return;
+  }
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.5, 380, () => draw(), 0.94);
   const ctl = row(host);
-  const play = playButton(ctl);
+  let target = 0;
+  const play = playButton(ctl, false, () => { target = 0; });
   const unlocked = betAnswered("dose", () => {
-    source.input.disabled = false;
+    ranges.prepend(sourceLabel);
     draw();
   });
-  button(ctl, tr("下一步", "Next step"), () => {
+  const next = button(ctl, tr("下一步", "Next step"), () => {
     play.set(false);
-    if (time >= 9) reset();
-    const stop = time < 1 ? 1 : time < 3 ? 3 : 9;
-    while (time < stop) tick(1 / 30);
-    draw();
-  });
-  button(ctl, tr("↺ 重来", "↺ Reset"), () => { play.set(false); reset(); draw(); });
+    if (ticks >= 270) {
+      reset();
+      draw();
+      return;
+    }
+    target = ticks < 30 ? 30 : ticks < 90 ? 90 : 270;
+  }, "btn-primary");
   let dose = 1;
   let len = 1;
   const ranges = row(host);
@@ -54,9 +79,9 @@ export function mount(el: HTMLElement): void {
     step: 0.5,
     value: dose,
     fmt: (v) => `×${v}`,
-    onInput: (v) => { if (!unlocked()) return; dose = v; play.set(true); draw(); },
+    onInput: (v) => { if (!unlocked()) return; dose = v; adjust(); },
   });
-  source.input.disabled = !unlocked();
+  const sourceLabel = source.input.parentElement!;
   slider(ranges, {
     label: tr("胚胎长度", "Embryo length"),
     min: 1,
@@ -67,17 +92,24 @@ export function mount(el: HTMLElement): void {
     onInput: (v) => {
       len = v;
       resize();
-      play.set(true);
-      draw();
+      adjust();
     },
   });
   // Keep the two related sliders side by side, with values above the tracks.
   for (const input of ranges.querySelectorAll("input")) {
     input.parentElement!.style.cssText = "display:grid;grid-template-columns:1fr auto;row-gap:0;flex:1;min-width:0";
-    input.style.cssText = "grid-row:2;grid-column:1/-1;width:100%;min-width:0;margin:0";
+    input.style.cssText = "height:40px;grid-row:2;grid-column:1/-1;width:100%;min-width:0;margin:0";
     (input.nextElementSibling as HTMLElement).style.minWidth = "0";
   }
+  if (!unlocked()) sourceLabel.remove();
+  for (const b of ctl.querySelectorAll("button")) b.style.minHeight = "40px";
   const out = readout(host);
+  const still = reducedMotion();
+  function adjust() {
+    play.set(!still);
+    if (still) target = ticks + 270;
+    draw();
+  }
 
   const xs = new Float32Array(MAX_MOLECULES);
   const ys = new Float32Array(MAX_MOLECULES);
@@ -85,7 +117,13 @@ export function mount(el: HTMLElement): void {
   let level = new Float32Array(CELLS_PER_UNIT);
   let counts = new Uint16Array(CELLS_PER_UNIT);
   let owed = 0;
-  let time = 0;
+  let ticks = 0, carry = 0;
+  let seed = 73;
+  // Keep a replay independent of redraws and the page's other animations.
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return (seed + 0.5) / 4294967296;
+  }
 
   const cells = () => Math.round(CELLS_PER_UNIT * len);
   function resize() {
@@ -105,16 +143,17 @@ export function mount(el: HTMLElement): void {
   }
   function reset() {
     n = 0;
-    time = owed = 0;
+    ticks = carry = owed = 0;
+    seed = 73;
     level.fill(0);
   }
 
   function tick(dt: number) {
-    time += dt;
+    ticks++;
     owed += RATE * dose * dt;
     while (owed >= 1 && n < MAX_MOLECULES) {
-      xs[n] = Math.random() * 0.01;
-      ys[n] = 0.5 + (Math.random() - 0.5) * 0.6;
+      xs[n] = random() * 0.01;
+      ys[n] = 0.5 + (random() - 0.5) * 0.6;
       n++;
       owed -= 1;
     }
@@ -122,18 +161,20 @@ export function mount(el: HTMLElement): void {
     const step = Math.sqrt(2 * D * dt);
     const die = K * dt;
     for (let i = 0; i < n; i++) {
-      if (Math.random() < die) {
+      if (random() < die) {
         n--;
         xs[i] = xs[n];
         ys[i] = ys[n];
         i--;
         continue;
       }
-      let x = xs[i] + step * randn();
+      const r = Math.sqrt(-2 * Math.log(random()));
+      const a = 2 * Math.PI * random();
+      let x = xs[i] + step * r * Math.cos(a);
       if (x < 0) x = -x;
       if (x > len) x = 2 * len - x;
       xs[i] = x;
-      let y = ys[i] + 0.08 * randn();
+      let y = ys[i] + 0.08 * r * Math.sin(a);
       if (y < 0.05) y = 0.1 - y;
       if (y > 0.95) y = 1.9 - y;
       ys[i] = y;
@@ -145,24 +186,7 @@ export function mount(el: HTMLElement): void {
     for (let c = 0; c < m; c++) level[c] += (counts[c] - level[c]) * a;
   }
 
-  const red = mix(C.selfish, C.paper, 0.08);
-  const neutral = mix(C.paper, C.dead, 0.6);
-  const colours = [C.membrane, C.card, red];
-  const cellsInSection = colours.map(colour => plate(16, 50, c => {
-    const body = new Path2D("M8 1Q15 1 15 11L15 40Q15 49 8 49C3 49 1 46 1 40L1 9Q1 1 8 1Z");
-    const ink = mix(colour, C.ink, 0.64);
-    fill(c, body, colour);
-    c.save();
-    c.clip(body);
-    bloom(c, 5, 14, 12, 15, C.paper, 0.29, 7);
-    bloom(c, 10, 41, 10, 12, ink, 0.18, 3);
-    grain(c, body, 0.33);
-    c.restore();
-    line(c, body, ink, 1.2);
-    line(c, "M3 34Q2 46 8 47M5 39Q5 43 8 44", ink, 0.8);
-    dot(c, 8.5, 30, 4.5, ink);
-  }));
-  let last = "";
+  let last = "", atEnd = false;
   function draw() {
     const { ctx, w, h } = s;
     const left = 18;
@@ -247,27 +271,40 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr("源", "Source"), left, h - 16, { weight: 600 });
     label(ctx, tr("胚胎另一端", "Far end"), right, h - 16, { align: "right" });
     const pct = (count: number) => Math.round(count / m * 100);
-    const text = time === 0 ? tr("按下一步。左端的源一打开，分子会往哪儿去？", "Press Next step. Where will the molecules go when the source opens?")
-      : time < 2 ? tr("分子从左端散开，一路上不断分解，越往右柱子就越矮。",
-        "The bars fall off to the right as molecules spread from the left and break down along the way.")
-      : time < 5 ? tr("看框里的细胞，柱子低于两条线是红色，超过下边的变白，再超过上边的变蓝。",
-        "The boxed cell is red below both lines, white above the lower line and blue above the upper one.")
+    const step = ticks === 0 ? 1 : ticks <= 30 ? 2 : ticks <= 90 ? 3 : 4;
+    const text = stepText(step, 4) + " · " + (step === 1
+      ? tr("按下一步，看看分子从左端的源放出来后会往哪儿走。", "Press Next step to release molecules at the left end.")
+      : step === 2 ? tr("分子一边扩散一边分解，离源越远，留下的就越少。", "Molecules spread and break down, so fewer reach the far end.")
+      : step === 3 ? tr("看框里的细胞，柱子越过下面的门槛就从红变白，再过上面那道就变蓝。", "Watch the boxed cell turn from red to white past the lower line and blue past the upper one.")
       : tr(`蓝 ${pct(blue)}% · 白 ${pct(white)}% · 红 ${pct(m - blue - white)}%`,
         `Blue ${pct(blue)}% · white ${pct(white)}% · red ${pct(m - blue - white)}%`) +
         (dose !== 1 ? tr(" · 黑线是原来蓝色的大致边界。", " · The black mark is the old blue boundary.")
         : len > 1 ? tr(" · 胚胎变长，扩散的距离没变。", " · A longer embryo, the same diffusion length.")
-        : unlocked() ? "" : tr(" · 押完下一题就能调源放出的量。", " · Try the next bet to unlock the source."));
+        : unlocked() ? "" : tr(" · 押完下一题就能调源放出的量。", " · Try the next bet to unlock the source.")));
+    const restart = ticks >= 270;
+    if (atEnd !== restart) {
+      atEnd = restart;
+      markRestart(next, restart);
+      next.textContent = restart ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
+    }
     if (text !== last) out.textContent = last = text;
   }
 
-  let carry = 0;
   animate(host, (dt) => {
-    if (!play.isPlaying()) return;
-    carry += dt;
-    if (carry < 1 / 30) return;
-    while (carry >= 1 / 30) {
-      tick(1 / 30);
-      carry -= 1 / 30;
+    if (!target && !play.isPlaying()) return;
+    if (target) {
+      // Jump to stops in small slices, including on reduced-motion phones.
+      const deadline = performance.now() + 5;
+      do tick(1 / 30); while (ticks < target && performance.now() < deadline);
+      if (ticks < target) return;
+      target = 0;
+    } else {
+      carry += dt;
+      if (carry < 1 / 30) return;
+      while (carry >= 1 / 30) {
+        tick(1 / 30);
+        carry -= 1 / 30;
+      }
     }
     draw();
   });

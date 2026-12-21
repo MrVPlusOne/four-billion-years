@@ -55,7 +55,8 @@ ${bet(
   `<p>The boundary moved back. In 1988 Wolfgang Driever and Christiane Nüsslein-Volhard saw the slope in fly eggs. The fold marking the edge of the head normally appears about a third of the way from the front. In eggs from mothers with four copies of <i>bicoid</i>, it appeared nearly halfway along.</p>
 <p>A cell doesn’t have to know how long a head should be. It can just check whether the local concentration clears a threshold. Release more at the source and even cells further away clear it. In the egg the fold moved a little less far than this simple rule predicts.</p>
 <p>Back in 1969 Lewis Wolpert used a French flag to explain the idea. How could a row of cells with identical instructions sort themselves into blue, white and red bands? Give them two thresholds for the same molecule, a morphogen. Try turning up the source.</p>
-${sim("flag", "The dots sample molecules released from the left. Each bar shows one cell’s average reading. The logarithmic scale spreads out the low readings so you can see the differences.")}`,
+${sim("flag", "The dots sample molecules released from the left. Each bar shows one cell’s average reading. The logarithmic scale spreads out the low readings so you can see the differences.")}
+${sim("flag", "Each row is independent, and both panels use the same counts. Only the model switches the source midstream. The fly study varied gene copy number in the mother.", { view: "readings" })}`,
 )}
 <p>How good is that slope as a ruler? In ${paper("a 2007 study", "10.1016/j.cell.2007.05.025", "Gregor et al., Cell 2007")}, a Princeton team found that near the middle of the embryo, the protein level could pinpoint a position to within 1–2% of the egg’s length. That’s nearly enough to tell neighbouring nuclei apart.</p>
 <p>With molecules jostling at random, a single nucleus might have to average its readings for longer than it has. Neighbouring nuclei may help by pooling their readings.</p>
