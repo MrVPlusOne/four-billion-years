@@ -126,8 +126,8 @@ ${bet(
     { label: "Several years", reply: "In the lab it goes a lot faster than you'd think." },
   ],
   `<p>About ten days. Press Play: each band holds the bacteria back for a while, until a mutant with one extra copying mistake that lets it survive the next dose turns up at the front. As soon as it appears, it leads its descendants into the next band.</p>
-${sim("megaplate", "A schematic model after the experiment by Baym and colleagues (2016). The darker a colony, the more resistance mutations it has collected.")}
-<p>Now switch "How the drug is laid out" to "full strength at once". With no steps in between, the bacteria can't get across at all: they would need several mutations at the same time, which is so unlikely it practically never happens. <strong>Resistance climbs one step at a time.</strong> On this dish, each step is one a single small mutation can manage.</p>`,
+${sim("megaplate", "Original diagram after Baym and colleagues (2016). Touching edges alone can’t tell us which bacteria are related.")}
+<p>In a separate observation without the intermediate steps, the bacteria stopped at the edge. <strong>Resistance climbs one step at a time.</strong> On this dish, each step is one a single small mutation can manage.</p>`,
 )}
 <p>The same logic can be turned around. HIV copies itself very sloppily. An untreated patient makes about ten billion new viruses a day, and roughly one copy in three carries a new mistake, so every single-letter change is tried somewhere in the body every day. Against one drug, a variant that dodges it is already there. From 1996, doctors gave three drugs at once: the virus can then barely copy itself, so it can't climb one step at a time; to escape, a single copy would have to carry the changes against all three drugs together. That is how HIV went from a death sentence to a long-term, manageable condition.</p>`,
     },
