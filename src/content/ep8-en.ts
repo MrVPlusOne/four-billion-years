@@ -57,8 +57,8 @@ ${bet(
     { label: "The one that ended up wrinkled", reply: "You called it. It swelled up so much it stretched its skin." },
     { label: "Much the same, growing side by side in one pod", reply: "Both drew water from the same plant. How much went in also depended on what was inside each pea." },
   ],
-  `<p>The wrinkled pea took up more water as it grew. Take away that one enzyme and the rest is physics.</p>
-${sim("peachain", "Red bars mark the inserted transposon. Follow the sugar in both growing seeds. The bars below show relative amounts.")}
+  `<p>The wrinkled pea took up more water as it grew. Dry both peas, then change just how much their coats shrink.</p>
+${sim("peachain", "Blue dashes trace each fresh pea, green its coat from the mother plant. Sizes and sugar amounts are illustrative, and uneven shrinkage is one possible explanation for the folds.")}
 <p>Back to the round pea Mendel planted. An enzyme can do the same job over and over. <strong>One working copy of the gene makes enough enzyme</strong> to pack the sugar away as starch in time. With one copy of each kind, the pea still comes out round. We call roundness the dominant trait and the hidden one, wrinkling, recessive.</p>
 <p>You’ve probably eaten these wrinkled peas. The extra sugar makes them sweeter, so many frozen garden peas are wrinkled varieties. Why are the ones on your plate so plump? They were picked before they dried.</p>`,
 )}
