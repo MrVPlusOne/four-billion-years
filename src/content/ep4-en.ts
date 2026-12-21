@@ -36,7 +36,9 @@ ${sim("tobacco", "The tobacco plant gave off so little light that it took a long
       title: "A zipper",
       html: `
 <p>DNA is written in just four letters: A, T, G and C. It is not a single thread, but two strands clipped face to face and twisted into a double helix. Straighten it out in your head and it looks like a zipper, with a row of letters along each side. One strict rule governs how the two sides pair up: A only pairs with T, and G only pairs with C.</p>
-<p>Cover up the letters down one side and you can still tell what they say. But when the cell turns one zipper into two, where do the two original sides end up?</p>
+<p>Cover up the letters down one side and you can still tell what they say.</p>
+${sim("dnacopies", "A short stretch of the double helix, straightened out. The letter across from the hidden one is your clue.")}
+<p>But when the cell turns one zipper into two, where do the two original sides end up?</p>
 ${bet(
   "heavycopy",
   "In 1958, researchers labelled bacterial DNA so both original strands were heavy and all new letters were light. After one round of copying, how did the densities of the new double strands compare?",
@@ -53,7 +55,7 @@ ${story(
 <p>Five years earlier, James Watson and Francis Crick had proposed the double helix, drawing on crucial X-ray diffraction data from Rosalind Franklin, Raymond Gosling and others. Near the end of their paper came a famous understatement. “It has not escaped our notice,” they wrote, that this pairing suggested a way to copy the molecule.</p>`,
 )}
 <p>Unzip the two strands and give each a new partner. In round two the original heavy strands each get another light partner. The two light strands made in round one also get light partners. There’s your all-light half.</p>
-${sim("dnacopies", "A short, straightened piece of DNA. Press Play or Next to watch the dark old strands separate and each guide a new blue strand. Enzymes and the real replication fork are left out so you can follow the pairing.")}
+${sim("dnacopies", "The models omit enzymes and the replication fork and compare equal DNA samples after whole rounds. The 1958 results at right are a sketch. Band positions are approximate and darkness doesn’t measure quantity.", { view: "experiment" })}
 <p>Back in the jostling soup of episode 2, molecules carrying letters bump into an old strand. Matches tend to stick. A copying enzyme links each one into the growing chain and can even back up to fix a mistake. <strong>One simple pairing rule lets either strand specify the exact sequence of its partner.</strong></p>`,
 )}
 <p>But copy A, T, G and C as accurately as you like and you still have a string of letters. How do those letters become a protein?</p>`,
