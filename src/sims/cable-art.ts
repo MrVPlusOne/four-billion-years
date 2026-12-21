@@ -14,8 +14,8 @@ export function tint(v: number) {
   return heat[index(v)];
 }
 
-/** Each column records one fixed position as time runs down the page. */
-export function history(trial: Trial) {
+/** Each column tracks one position. A sketch uses step numbers instead of model time. */
+export function history(trial: { voltage: Float32Array; end: number; sites: { crossings: number[] }[] }, steps?: number) {
   const tile = document.createElement("canvas");
   tile.width = WIDTH;
   tile.height = trial.end + 1;
@@ -47,9 +47,10 @@ export function history(trial: Trial) {
         ctx.stroke();
       }
     }
-    const duration = trial.end * DT;
-    for (const ms of [0, Math.round(duration / 2), duration]) {
-      label(ctx, String(+ms.toFixed(1)), x - 6, y + h * ms / duration, { size: 11, align: "right", halo: false });
+    const duration = steps ? steps - 1 : trial.end * DT;
+    for (const value of [0, Math.round(duration / 2), duration]) {
+      const text = steps ? String(value + 1) : String(+value.toFixed(1));
+      label(ctx, text, x - 6, y + h * value / duration, { size: 11, align: "right", halo: false });
     }
     if (tick < trial.end) {
       ctx.fillStyle = C.inkSoft;
