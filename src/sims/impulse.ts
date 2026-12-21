@@ -53,9 +53,9 @@ export function mount(el: HTMLElement, data: DOMStringMap = el.dataset) {
     tr("钾离子从膜里往外漏，带走正电，曲线上的七处都停在约 −70 毫伏。", "Potassium leaking out carries positive charge away, leaving all seven patches near −70 mV."),
     tr("第 1 块的钠通道打开，钠离子带着正电涌进来，膜里面一下翻到约 +40 毫伏。", "Sodium channels open in patch 1 and positive sodium ions rush in, driving the voltage up to about +40 mV."),
     tr("正电荷在纤维里推着邻近的电荷，一小股电流把第 2 块推到开门的门槛附近。", "The incoming charge pushes on nearby charges, raising patch 2 close to the threshold for opening its channels."),
-    tr("第 2 块也开了门；第 1 块的钠通道自动关上并锁住，钾离子往外流，把电压拉回来。", "Patch 2 fires as the sodium channels in patch 1 shut and lock themselves while potassium flows out, pulling the voltage down."),
+    tr("第 2 块也开了门。第 1 块的钠通道已经锁上，钾离子往外流，电压落了回来。", "Patch 2 fires. In patch 1 the sodium channels have locked shut and potassium flows out, bringing the voltage back down."),
     tr("电流往两边推，第 1 块的钠通道还锁着、没恢复，只有第 3 块能接着放电。", "Current spreads both ways, but patch 1’s sodium channels are still locked shut and recovering, so only patch 3 can fire next."),
-    tr("现在换用乌贼神经的通道模型。正中间的第 4 块已经放电了，按“下一步”看两边的邻居会怎样。", "Now we use a model of squid nerve channels. Patch 4 has just fired. Press “Next step” to see what its neighbours do."),
+    tr("正中间的第 4 块刚放电。按“下一步”，看黑点怎样往两边排。", "Patch 4 has just fired. Press “Next step” and follow the black dots out to the sides."),
     tr("左右两边的钠通道都能开，两道波分头跑到尽头熄灭，身后留下一串暂时锁住的门。", "Channels open on both sides and two waves run out to the ends and die out, leaving a trail of temporarily locked sodium channels."),
     tr("这次同时刺激两头，两道波中间只剩第 4 块还没放电，接下来呢？", "With both ends stimulated and only patch 4 left to fire, what happens when the waves meet?"),
     tr("两边的电流一起推高第 4 块的电压，中间最后这一块也放电了。", "Current from both sides lifts the voltage in patch 4 and the last patch fires."),
@@ -64,8 +64,10 @@ export function mount(el: HTMLElement, data: DOMStringMap = el.dataset) {
   const free = notes.length;
   let step = minStep, progress = 1, hold = 0, paused = false;
   const unlocked = midOnly ? () => true : betAnswered("midfibre", () => {
-    markRestart(next, false);
-    if (step === 3) next.textContent = tr("下一步", "Next step");
+    if (step === 3) {
+      next.textContent = tr("下一步", "Next step");
+      reset.style.display = "none";
+    }
     draw();
   });
   const maxStep = () => unlocked() ? free : 3;
@@ -93,7 +95,11 @@ export function mount(el: HTMLElement, data: DOMStringMap = el.dataset) {
   });
   const next = button(ctl, "", () => {
     play.set(false);
-    if (!unlocked() && step >= 3) { show(0); return; }
+    if (!unlocked() && step === 3) {
+      show(step, true);
+      document.querySelector('.bet[data-bet="midfibre"] .bet-q')?.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+      return;
+    }
     if (step < free) show(step + 1);
     else if (!pulses.length) stimulate(3);
     else {
@@ -153,20 +159,18 @@ export function mount(el: HTMLElement, data: DOMStringMap = el.dataset) {
     paused = false;
     hold = 0;
     progress = jump || i === minStep || still ? 1 : 0;
-    reset.style.display = i === free ? "" : "none";
+    const lockedEnd = !unlocked() && i === 3;
+    reset.style.display = i === free || lockedEnd ? "" : "none";
     back.disabled = i === minStep;
     layout();
     if (i === free) {
-      markRestart(next, false);
       pulses = [];
       return run(0, false);
     }
     interval.input.parentElement!.style.display = "none";
     playKey.style.display = "";
     back.textContent = tr("上一步", "Back");
-    const lockedEnd = !unlocked() && i === 3;
-    markRestart(next, lockedEnd);
-    next.textContent = lockedEnd ? tr("↺ 从头看", "↺ Start over")
+    next.textContent = lockedEnd ? tr("去押注 ↓", "Go to bet ↓")
       : i === 4 ? tr("刺激中间", "Try the middle")
       : i === 6 ? tr("刺激两头", "Try both ends") : i === 9 ? tr("自己试", "Try it") : tr("下一步", "Next step");
     if (i >= 5) {

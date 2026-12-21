@@ -138,24 +138,24 @@ ${bet(
 )}
 <p>A nerve doesn’t carry a single current all the way along its length like a wire. A nerve is really a bundle of long, thin fibres, each one an outgrowth of a single nerve cell, and each fibre is more like a row of charged batteries. As in episode 3, pumps in the membrane work without a break, only this time they move sodium and potassium instead of protons: sodium ions are pumped out, potassium ions in. Both carry positive charge. But in a resting nerve the open channels let potassium through much more readily than sodium, so some of the potassium crowded inside leaks out, taking positive charge with it. That sets up a difference across the membrane, the inside sitting about 70 millivolts below the outside.</p>
 <p>When a signal comes, the membrane opens its doors one small patch after another. The top half is a short stretch of membrane seen side on: outside above, the inside of the fibre below, and in each patch one sodium ${CHANNEL("channel")} and one potassium channel. The bottom half shows the voltage inside the fibre at every point, lined up with the patches above.</p>
-${sim("impulse", "Start with the first four slow-motion sketch steps (−70 and −55 mV are approximate). Once you place the bet below, you can also stimulate any of the seven patches on a squid-channel model; deeper orange means higher voltage.")}
-<p><strong>No single ion has to travel the length of the nerve; what runs from end to end is one patch after another opening its doors.</strong></p>
-<p>What if we put an electrode halfway along a resting nerve fibre?</p>
+${sim("impulse", "Deeper orange means higher voltage. The −70 and −55 mV in the sketch are approximate. Once you’ve seen the answer below, you can try stimulating any patch.")}
+<p><strong>One patch after another opens its doors, so no single ion has to travel the length of the fibre.</strong></p>
 ${bet(
   "midfibre",
-  "Touch an electrode to the middle of a resting, uniform nerve fibre and give a brief electrical pulse strong enough to make that patch fire. Which way does the signal go?",
+  "Take a resting nerve fibre of uniform thickness. Give it a brief electrical pulse right in the middle, strong enough to make that patch fire. Which way does the signal go?",
   [
-    { label: "Only towards the usual sending end: the fibre is a one-way street", reply: "In the body, signals usually do travel that way. Ask yourself, though: at rest, do those membrane batteries make one end of the fibre higher than the other?" },
-    { label: "Out towards both ends at once, stopping there without bouncing back", reply: "You called it." },
-    { label: "Out towards both ends, then bouncing back from the ends", reply: "Waves on a rope really do bounce back from the end. For this wave to turn back, though, what would the membrane right behind it have to do?" },
+    { label: "Only in the usual direction", reply: "That’s how signals usually travel in the body. But at rest, which end of the fibre is at the higher voltage?" },
+    { label: "Both ways, stopping at the ends", reply: "You called it." },
+    { label: "Both ways, then bouncing back from the ends", reply: "A wave on a rope really can bounce back. For this wave to turn back, the patches that just fired would have to fire again straight away." },
   ],
-  `<p>Out towards both ends at once, stopping there without bouncing back.</p>
-<p>When a torch is lit, the battery holds a voltage difference across the two sides of the bulb, driving current through it one way. Now look at our resting nerve fibre: at every spot the 70-millivolt drop sits between outside and inside the membrane, while along the fibre from end to end the line is flat. Trigger patch 4 in the middle and it flips positive while both neighbours still sit low, creating a downhill slope on either side; neither neighbour has fired yet, so two waves set off in opposite directions. Press “Next step” to follow the waves, then “Try both ends” to make them meet. After “Try it” you can tap any numbered patch.</p>
-${sim("impulse", "Squid-channel model: start from patch 4 in the middle, then see what happens when two waves meet. Deeper orange means higher voltage; black dots mark when each site crosses 0 mV.", { start: "middle" })}
-<p>In a living body, many neurons open the first doors on their long fibre near its start, close to the cell body. Ahead of the wave, every patch is rested and ready; right behind it, the sodium channels that just opened have shut and locked themselves in their ${REFRACTORY()}, temporarily unable to reopen, so the signal cannot travel back and runs down the fibre towards its tips instead.</p>
+  `<p>Two waves set off in opposite directions. Each stops when it reaches the end.</p>
+<p>In a torch, the battery puts a voltage across the two ends of the bulb. Now picture that flat orange line. At rest, the voltage is the same all along the fibre. The 70 mV drop is across the membrane at each spot.</p>
+<p>Raise the voltage at patch 4 and it’s downhill both ways. Watch the current push both neighbours over the threshold.</p>
+${sim("impulse", "This model uses squid nerve channels. A black dot marks the moment each patch crosses 0 mV. Then press “Try both ends” to see what happens when the waves meet.", { start: "middle" })}
+<p>So why does the signal usually travel one way? In many neurons it starts near one end of the fibre, close to the cell body. Ahead of the wave, the doors are ready to open. Just behind it, the sodium channels have snapped shut and locked. That patch is in its ${REFRACTORY()}. At first it can’t fire again at all. That’s why two waves stop when they meet. Neither can cross the stretch the other has just travelled.</p>
 ${bridge(
-  `<p>A nerve fibre is often compared to a wire, yet it behaves much more like a gunpowder fuse: neither end is higher than the other, so light one end and it burns to the other, light the middle and two flames run out both ways, and neither flame turns back because the stretch behind it has just burned.</p>
-<p>A fuse burns once and is gone. A nerve fibre can fire again as its sodium channels recover. Pumps keep the ion gradients topped up in the background. Some neurons in the hearing pathway can fire hundreds of times a second.</p>`,
+  `<p>Light a gunpowder fuse in the middle and two flames race towards opposite ends. Neither turns back. The stretch behind it has already burned.</p>
+<p>A fuse burns only once. A nerve fibre can fire again as its sodium channels unlock. All the while, pumps maintain the difference in ion concentrations across the membrane. Some neurons in the hearing pathway can fire hundreds of times a second.</p>`,
 )}`,
 )}
 ${story(
@@ -175,7 +175,7 @@ ${bet(
   `<p>Your fastest fibres carry a signal at about a hundred metres a second, against about 25 in the squid. The secret is insulation. Other cells wrap their own membrane round and round the fibre, dozens of layers, forming myelin, with a small gap left about every millimetre. Ions can only cross at the gaps, so the signal jumps from one gap to the next.</p>
 <p>Why is jumping faster? Think back to the bare fibre: each patch has to wait for its own sodium channels to open and flip before it passes the current on, and the current leaks out through the membrane as it goes, so it can only push the next short stretch. Myelin wraps the membrane so the current can barely leak out. The positive charge rushing in at one gap pushes all the way to the next gap and lifts the voltage there past the threshold. The long stretch in between never has to open patch by patch, and that waiting is what is saved.</p>
 ${sim("spike", "Time runs down the charts. Darker orange means higher voltage. Black dots mark the first crossing of 0 mV at each site. After the race, tap a number to inspect a gap or a wrap to remove or replace it. This model uses squid channels. Removing myelin changes only the leak and the charge needed to raise voltage. It can’t predict human nerve speeds, disease severity or recovery time.")}
-<p>Myelin also saves power: the pumps only need to move ions back at the gaps. That matters, because firing is expensive. Your brain is 2% of your body weight but uses about 20% of your energy at rest, and much of that goes on the pumps: after every impulse, the ions that rushed in and out have to be moved back so the batteries are charged again.</p>
+<p>Myelin also saves power: the pumps only need to move ions back at the gaps. That matters, because firing is expensive. Your brain is 2% of your body weight but uses about 20% of your energy at rest, and much of that goes on the pumps: each impulse lets sodium in and potassium out, and the pumps keep moving them back.</p>
 <p>Here the two machines meet. In multiple sclerosis the immune system mistakes myelin for an enemy. As the insulation is stripped away patch by patch, signals slow down and get lost, and patients have blurred vision and weak hands and feet.</p>`,
 )}
 <p>The bell has fallen silent and the wave of electricity is long gone. What’s still different inside the dog?</p>`,
