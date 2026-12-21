@@ -25,7 +25,7 @@ export function racePlayer(host: HTMLElement, stops: Stop[], draw: (index: numbe
     single = false;
     if (progress === 1) show(Math.min(last, index + 1));
   });
-  const back = button(ctl, tr("上一步", "Back"), () => jump(index - 1));
+  const back = button(ctl, tr("上一步", "Back"), () => seek(index - 1));
   const next = button(ctl, "", () => {
     if (index < last) return run(index + 1);
     play.set(false);
@@ -34,7 +34,7 @@ export function racePlayer(host: HTMLElement, stops: Stop[], draw: (index: numbe
   }, "btn-primary");
   const restart = button(ctl, tr("↺ 从头看", "↺ Restart"), () => {
     reset();
-    jump(0);
+    seek(0);
   });
   markRestart(restart, true);
   const extra = row(ctl, "");
@@ -46,10 +46,10 @@ export function racePlayer(host: HTMLElement, stops: Stop[], draw: (index: numbe
   function paint() {
     draw(index, progress);
   }
-  function show(i: number, jumpToEnd = false) {
+  function show(i: number, at = still ? 1 : 0) {
     index = i;
     elapsed = 0;
-    progress = still || jumpToEnd ? 1 : 0;
+    progress = at;
     const batch = i === last;
     back.style.display = batch ? "none" : "";
     back.disabled = !i;
@@ -60,9 +60,11 @@ export function racePlayer(host: HTMLElement, stops: Stop[], draw: (index: numbe
     paint();
     if (progress === 1 && (single || batch)) play.set(false);
   }
-  function jump(i: number) {
+  /** A zero-based scene, or stops.length for the batch. Resume from this exact frame. */
+  function seek(i: number, at = 1) {
+    single = false;
     play.set(false);
-    show(i, true);
+    show(i, Math.max(0, Math.min(1, at)));
   }
   function run(i: number) {
     // Start the requested transition without advancing twice via Play's handler.
@@ -94,7 +96,7 @@ export function racePlayer(host: HTMLElement, stops: Stop[], draw: (index: numbe
       b.style.paddingInline = "7px";
       b.style.minWidth = "40px";
     }
-    jump(0);
+    seek(0);
   }
-  return { extra, start, paint, explain, finish: () => jump(last), replay: () => run(last) };
+  return { extra, start, paint, explain, seek, finish: () => seek(last), replay: () => run(last) };
 }
