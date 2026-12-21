@@ -75,8 +75,10 @@ async function exercise(lang, lesson) {
       && !speaker.paused && speaker.readyState >= 2 && speaker.currentTime > 0, id);
     const info = await page.evaluate(() => ({
       seconds: speaker.duration, speed: speaker.playbackRate, pitch: speaker.preservesPitch,
+      embedded: speaker.currentSrc.startsWith("data:audio/"),
       title: document.querySelector(".scene h2").textContent, line: document.querySelector(".spoken").textContent,
     }));
+    if (site.startsWith("file:")) assert(info.embedded, `Missing embedded audio for ${id}`);
     assert(Math.abs(times[id][0] - info.seconds) < .15, id);
     assert(Math.abs(info.speed - 1.3) < .001 && info.pitch, id);
     assert(info.title && info.line && text.includes(info.line), id);

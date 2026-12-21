@@ -1,6 +1,8 @@
 import { createServer, defineConfig, type Plugin, type ViteDevServer } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
+import { createWriteStream, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { pipeline } from "node:stream/promises";
 
 // Two builds from the same source:
 // - `vite build`: one self-contained HTML file, so the course opens by
@@ -33,10 +35,45 @@ export default defineConfig(({ mode }) =>
     : {
         base: "./",
         publicDir: false,
-        plugins: [viteSingleFile()],
+        plugins: [offlineRecordings(), viteSingleFile()],
         build: { outDir: "dist", target: TARGET, assetsInlineLimit: 100_000_000 },
       },
 );
+
+// The recordings together exceed V8's limit for a single JS string. Keep the
+// offline file self-contained by streaming one inert data block per recording
+// into the head after bundling. The module runs after the document is parsed.
+function offlineRecordings(): Plugin {
+  const clips = new Map<string, string>();
+  return {
+    name: "offline-recordings",
+    apply: "build",
+    enforce: "pre",
+    load(id) {
+      const clip = id.match(/\/src\/content\/lecture\/audio\/(.+\.mp3)$/);
+      if (!clip || this.environment.config.env.VITE_BETA !== "1") return;
+      const key = "recording-" + encodeURIComponent(clip[1]);
+      clips.set(key, id);
+      return `export default document.getElementById("${key}").textContent`;
+    },
+    async writeBundle({ dir }) {
+      if (!clips.size) return;
+      const file = resolve(dir!, "index.html");
+      const html = readFileSync(file, "utf8");
+      const end = html.indexOf("</head>");
+      if (end < 0) this.error("Missing head in offline preview");
+      function* parts() {
+        yield html.slice(0, end);
+        for (const [key, path] of [...clips].sort()) {
+          const audio = readFileSync(path, "base64");
+          yield `<script type="audio/mpeg" id="${key}">data:audio/mpeg;base64,${audio}</script>\n`;
+        }
+        yield html.slice(end);
+      }
+      await pipeline(parts(), createWriteStream(file));
+    },
+  };
+}
 
 const HEAD = {
   zh: {
