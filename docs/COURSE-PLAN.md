@@ -274,10 +274,30 @@ over with the line given below.
 
 ## 番外 · 接下来的四十亿年 / The Next Four Billion Years
 
-*当 AI 加速生物学，这些老规矩会长出什么.* Episode number 14 in the code (`ep14.ts`,
-`ep14-en.ts`, `act: 5` in `PLAN`), shown everywhere as 番外篇 / Bonus episode. On the home
-map it sits beyond "today", at the end of a dotted line. An inspiring, partly
-science-fiction look ahead: what the course's rules could grow into if AI that outdoes
-human experts speeds up biotech research. Keeps what exists today, what is plausible and
-what is daydream clearly apart. It is the course's last chapter, so it holds the
-finale: the whole strand lighting up.
+*生命是一种东西，还是一件事？* Episode 14 in the code, shown as 番外篇 / Bonus episode.
+Pick up episode 13’s question with a worm in the permafrost. Which parts of a
+living thing would we need to send into the future?
+
+1. **Two drawers.** Compare keeping every atom with keeping the DNA. What
+   keeps the machinery running when individual parts wear out?
+2. **A second factory.** Build from instructions, then pass a copy on. Trace
+   which changes children can inherit and which require a teacher.
+3. **A pot of programs.** Copy a letter, a tune and a rule. Which parts of a
+   simulation really happen?
+4. **One bit of memory.** Put a price on a single physical operation. Compare
+   the work of a cell and a computer before asking what can travel in a file.
+5. **Yesterday's last note.** Change one mechanical bird's memory. Test how
+   much a wiring diagram can tell us about the brain it came from.
+6. **A ticket to Saturn.** Move from recognising a singer to the harder
+   question of whose life continues.
+7. **The first night.** Start with Tierra. Then change the selection rule in
+   a fictional population of singers and see who still listens.
+8. **Who fixes the aerial?** Compare families within one island and whole
+   bands spreading between islands. Ask when partners become one organism.
+9. **Between notes.** Give the reply time to arrive. Who keeps things going
+   while the singer waits?
+10. **When the stars go out.** Follow the energy bill into a cooling universe.
+   Can thinking continue indefinitely?
+
+Mark the three future scenes as fiction. Leave the fifth article of a plan for
+the future to the reader. Revisit the blind spot and light up the whole strand.

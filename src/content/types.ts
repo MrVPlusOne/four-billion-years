@@ -54,7 +54,7 @@ export const PLAN: PlannedEpisode[] = [
   { number: 11, title: { zh: "两台学习机", en: "Two Learning Machines" }, line: { zh: "神经与免疫，怎么记住病毒和铃声？", en: "How do nerves and immunity remember a virus or a bell?" }, act: 4 },
   { number: 12, title: { zh: "身体里的叛徒", en: "Traitors Within" }, line: { zh: "病毒、癌症、衰老，是同一种冲突吗？", en: "Are viruses, cancer and ageing one conflict?" }, act: 4 },
   { number: 13, title: { zh: "老规矩，新工具", en: "Old Rules, New Tools" }, line: { zh: "疫苗和 CRISPR，借的是谁的本事？", en: "Whose tricks do CRISPR and mRNA vaccines borrow?" }, act: 4 },
-  { number: 14, title: { zh: "接下来的四十亿年", en: "The Next Four Billion Years" }, line: { zh: "AI 能让研究快些，让人老得慢些吗？", en: "Could AI speed up discovery and slow down ageing?" }, act: 5 },
+  { number: 14, title: { zh: "接下来的四十亿年", en: "The Next Four Billion Years" }, line: { zh: "生命是一种东西，还是一件事？", en: "Is life a thing or something that happens?" }, act: 5 },
 ];
 
 /** The bonus episode: after the course, beyond today. */

@@ -1,8 +1,8 @@
-// One ruler, with today exactly halfway along it. The span for green plants
-// is an estimate. A separate dotted stem leads into the imagined future.
+// Each notch buys ten times as much time. Both light paths use the same
+// linear distance scale within a notch, even when the illustration changes.
 import { tr } from "../i18n";
-import { bloom, brushRandom, dot, fill, grain, hatch, line, plate, type Pen } from "./illustration";
-import { animate, button, C, easeInOut, label, mix, NARROW, playButton, readout, reducedMotion, row, slider, stage, wash } from "./lib";
+import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "./illustration";
+import { animate, arrow, button, C, easeInOut, label, markRestart, mix, readout, reducedMotion, row, stage, stepText, wash } from "./lib";
 
 const green = mix(C.ok, C.ink, 0.36);
 const amber = mix(C.energy, C.ink, 0.39);
@@ -12,221 +12,218 @@ const centre = { align: "center", weight: 600, halo: false } as const;
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.73, 510, resize, 1.35);
+  const s = stage(host, 0.7, 410, resize, 1.1);
+  const sun = sunlight(), garden = glasshouse(), earth = planet("green"), hot = planet("hot");
+  const stops = itinerary();
   const controls = row(host);
+  const next = button(controls, "", () => visit((index + 1) % stops.length), "btn-primary");
+  const back = button(controls, tr("除以十", "÷ 10"), () => visit(index - 1));
   const still = reducedMotion();
-  const sun = sunlight(), garden = glasshouse();
-  const ocean = planet("early"), leaves = planet("green"), hot = planet("hot");
-  let ground: HTMLCanvasElement;
-  let branch: Path2D;
-  let time = -4, last = -100, hold = 0;
-  const stops = [0, 1, 1.9, 4];
-  const play = playButton(controls, false, running => {
-    if (running && time === 4) time = -4;
-  });
-  button(controls, tr("下一站", "Next stop"), () => {
-    const next = stops.find(year => year > time + 0.001);
-    seek(next ?? -4);
-  });
-  button(controls, tr("↺ 从头", "↺ Start over"), () => seek(-4));
-  const scrub = slider(row(host), {
-    label: tr("沿时间尺走", "Travel in time"),
-    min: -40, max: 40, step: 1, value: -40, fmt: () => "",
-    onInput: n => seek(n / 10),
-  });
-  scrub.input.parentElement!.style.flex = "1";
-  scrub.input.style.cssText = "flex:1;min-width:0;width:0";
-  (scrub.input.nextElementSibling as HTMLElement).hidden = true;
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
-
-  function seek(year: number) {
-    play.set(false);
-    hold = 0;
-    time = year;
-    draw();
+  let index = 0, start = 0, progress = 1;
+  let scene: HTMLCanvasElement;
+  let last: HTMLCanvasElement | undefined;
+  function visit(i: number) {
+    start = index;
+    index = i;
+    last = scene;
+    progress = still ? 1 : 0;
+    resize();
   }
-  const X = (year: number) => 18 + (year + 4) * (s.w - 36) / 8;
-  const axis = () => s.h * 0.6;
-
   function resize() {
     const { w, h } = s;
-    const y = axis();
-    ground = plate(w, h, c => {
-      c.fillStyle = C.paper;
-      c.fillRect(0, 0, w, h);
-      const sky = new Path2D();
-      sky.roundRect(9, 38, w - 18, h * 0.36 - 20, 18);
-      c.save();
-      c.clip(sky);
-      bloom(c, w * 0.26, h * 0.235, w * 0.23, h * 0.16, C.energy, 0.11, 27);
-      bloom(c, w * 0.75, h * 0.23, w * 0.21, h * 0.15, C.membrane, 0.055, 33);
-      grain(c, sky, 0.1);
+    const [subject, fact, plan] = stops[index];
+    const final = index + 1 === stops.length;
+    next.textContent = final ? tr("回到十年", "Back to 10 years") : tr("乘以十", "× 10");
+    markRestart(next, final);
+    back.disabled = index === 0;
+    const wait = amount(10 ** (index + 1));
+    out.innerHTML = `<strong>${stepText(index + 1, stops.length)} · ${tr(wait + " 年", wait + " years")}</strong>　${fact}<br><strong>${tr("设想", "Imagine")}</strong>　${plan}`;
+    scene = plate(w, h, c => {
+      const y = h * 0.34;
+      const r = Math.min(0.095 * h, w * 0.1);
+      const field = new Path2D();
+      field.rect(6, h * 0.16, w - 12, h * 0.36);
+      c.save(); c.clip(field);
+      bloom(c, w * 0.58, y, w * 0.42, 1.72 * r, C.membrane, 0.11, 13);
+      const random = brushRandom(131);
+      for (let j = 0; j < w / 6; j++) {
+        const x = random() * w, v = y + (random() - 0.5) * r * 3.4;
+        dot(c, x, v, 0.35 + random() * 0.8, wash(C.machine, 0.52));
+      }
+      if ((index >= 3 && index <= 7) || final) {
+        galaxy(c, w * 0.5, y, r * 4.6, final);
+        if (!final) {
+          // Mark a ten-thousand-light-year pair on a roughly 100,000 ly disc.
+          const left = index === 3 ? w * 0.5 - r * 0.46 : w * 0.5 - r * 3.8;
+          const right = w - left;
+          c.setLineDash([3, 3]);
+          line(c, `M${left} ${y}H${right}`, C.inkSoft, 1.25);
+          c.setLineDash([]);
+          for (const x of [left, right]) star(c, x, y, 6);
+        }
+      } else {
+        const near = index < 3, redDwarf = index >= 10;
+        const x = w * 0.245, size = index === 9 ? r * 0.28 : redDwarf ? r * 0.68 : r;
+        const glow = size * (index === 8 ? 2 : 1.63);
+        bloom(c, x, y, glow, glow, C.energy, 0.13, 27);
+        c.drawImage(sun.rays, x - glow, y - glow, 2 * glow, 2 * glow);
+        c.drawImage(sun.body, x - size, y - size, size * 2, size * 2);
+        if (redDwarf) dot(c, x, y, size * 0.95, wash(C.proton, 0.66));
+        if (index === 9) dot(c, x, y, size * 0.96, C.card);
+        const planetX = w - x;
+        if (index < 2) {
+          star(c, planetX, y, r * 0.7);
+        } else if (index === 2 || redDwarf) {
+          c.drawImage(garden, planetX - 1.4 * r, y - 1.4 * r, r * 2.8, r * 2.8);
+        } else {
+          c.drawImage(index === 9 ? hot : earth, planetX - r, y - r, 2 * r, 2 * r);
+        }
+        for (let j = -2; j <= 2; j++) {
+          const dy = j * r * 0.2;
+          line(c, `M${x + size * 1.1} ${y + dy * 0.7}L${planetX - r * 1.2} ${y + dy}`, wash(amber, near ? 0.48 : 0.8), j === 0 ? 1.7 : 0.75);
+        }
+      }
+      grain(c, field, 0.11);
       c.restore();
-      label(c, tr("地球（示意）", "Earth (sketch)"), w * 0.76, h * 0.425, { ...centre, size: 13 });
-      // The green wash starts at today. Its broken end shows the spread
-      // between models, never a single deadline for all life.
-      const band = new Path2D();
-      band.roundRect(X(0), y - 31, X(1.9) - X(0), 12, 3);
-      fill(c, band, mix(C.paper, C.ok, 0.25));
-      c.save();
-      c.clip(band);
-      bloom(c, X(0.43), y - 24, X(0.97) - X(0), 16, C.ok, 0.85, 18);
-      grain(c, band, 0.32);
-      c.restore();
-      const marks = new Path2D();
-      for (let x = X(0.5); x < X(1.9); x += 3.5) {
-        marks.moveTo(x, y - 17);
-        marks.lineTo(x + 5, y - 33);
-      }
-      hatch(c, band, marks, green);
-      label(c, tr("陆地植物还能长多久", "Land plants on Earth"), X(0) - 10, y - 25, { align: "right", weight: 600, color: green });
-      c.fillStyle = green;
-      c.fillRect(X(1) - 0.75, y - 34, 1.5, 18);
-      label(c, tr("约十亿年 · 估计", "About 1 billion years"), X(0), y - 45, { weight: 600, color: green });
-      // Regular ticks are dates. The current position travels across both
-      // the measured past and the projected future at the same rate.
-      line(c, `M18 ${y}H${w - 18}`, C.inkSoft, 1.25);
-      for (let i = -40; i <= 40; i++) {
-        const x = X(i / 10);
-        c.fillStyle = i % 10 ? C.machine : C.ink;
-        const len = i % 10 === 0 ? 9 : i % 5 === 0 ? 6 : 3;
-        c.fillRect(x - 0.5, y - len, 1, len + (i % 10 ? 0 : 4));
-      }
-      // Short English end labels on phones, so they don't run into "Today".
-      const short = w < NARROW;
-      label(c, tr("40 亿年前", short ? "4 bn yrs ago" : "4 billion years ago"), X(-4) - 4, y + 19, { weight: 600 });
-      label(c, tr("今天", "Today"), X(0), y + 19, centre);
-      label(c, tr("40 亿年后", short ? "In 4 bn yrs" : "In 4 billion years"), X(4) + 4, y + 19, { align: "right", weight: 600 });
-      // A double thread recalls the course strand. The future branch has
-      // no dated destination. Its whole route is marked as imagination.
-      const stem = h * 0.735;
-      c.beginPath();
-      for (let i = 0; i <= 56; i++) {
-        const x = X(-4 + i / 14);
-        const a = Math.sin(i * Math.PI / 14) * 5;
-        c.moveTo(x, stem - a);
-        c.lineTo(x, stem + a);
-      }
-      c.strokeStyle = wash(blue, 0.44);
-      c.lineWidth = 0.8;
-      c.stroke();
-      for (const sign of [-1, 1]) {
-        c.beginPath();
-        for (let i = 0; i <= 112; i++) c.lineTo(X(-4 + i / 28), stem + sign * Math.sin(i * Math.PI / 28) * 5);
-        c.strokeStyle = blue;
-        c.lineWidth = 1.65;
-        c.stroke();
-      }
-      dot(c, X(0), stem, 3.4, blue);
-      c.setLineDash([3, 4]);
-      line(c, `M${X(0)} ${stem}H${X(4)}`, C.machine, 1.35);
-      branch = new Path2D();
-      branch.moveTo(X(0), stem);
-      branch.bezierCurveTo(w * 0.59, stem + 2, w * 0.55, h * 0.915, w * 0.74, h * 0.915);
-      line(c, branch, C.dead, 1.15);
-      c.setLineDash([]);
-      label(c, tr("离开地球", "Beyond Earth"), 17, h * 0.855, { weight: 600, size: 15 });
-      label(c, tr("下面这一枝是想象", "An imagined branch"), 17, h * 0.912, { color: C.inkSoft });
+      label(c, subject, w / 2, h * 0.54, { ...centre, size: 13 });
     });
     draw();
   }
 
   function draw() {
     const { ctx: c, w, h } = s;
-    const light = (time + 4) / 8;
-    c.drawImage(ground, 0, 0, w, h);
-    const x = w * 0.239, y = h * 0.236;
-    const radius = Math.min(w * 0.135, h * 0.102);
-    c.lineCap = c.lineJoin = "round";
-    // Keep the disc the same size. Bring up the gold halo, then fill the
-    // gaps between rays so the change reads even on the short phone ruler.
-    const reach = radius * (1.08 + 0.56 * light);
-    c.globalAlpha = 0.26 + 0.74 * light;
-    c.drawImage(sun.rays, x - reach, y - reach, 2 * reach, 2 * reach);
-    c.globalAlpha = 1;
-    c.drawImage(sun.body, x - radius, y - radius, radius * 2, radius * 2);
-    c.globalAlpha = 0.78 * light * light;
-    dot(c, x, y, radius * 0.94, C.paper);
-    c.strokeStyle = C.energy;
-    for (let i = -6; i <= 6; i++) {
-      const dy = i * radius * 0.114;
-      const fine = i % 2 !== 0;
-      c.globalAlpha = fine ? easeInOut((light - 0.5) * 2) : 0.23 + 0.77 * light;
-      c.lineWidth = fine ? 1.1 : 0.8 + 1.6 * light;
-      c.beginPath();
-      c.moveTo(x + radius, y + dy * 0.77);
-      c.lineTo(w * 0.76 - radius * 0.86, y + dy);
-      c.stroke();
+    c.fillStyle = C.paper;
+    c.fillRect(0, 0, w, h);
+    const t = easeInOut(progress), years = 10 ** (index + 1);
+    const x = (i: number) => 20 + (w - 40) * i / (stops.length - 1);
+    const axis = h * 0.126;
+    label(c, tr(`等 ${amount(years)} 年`, `Wait ${amount(years)} years`), w / 2, axis * 0.43, { ...centre, size: 16 });
+    line(c, `M${x(0)} ${axis}H${x(stops.length - 1)}`, C.dead, 1.1);
+    const pos = x(start + (index - start) * t);
+    line(c, `M${x(0)} ${axis}H${pos}`, blue, 1.65);
+    for (let i = 0; i < stops.length; i++) {
+      const len = i % 3 ? 3 : 6;
+      c.fillStyle = x(i) <= pos ? blue : C.machine;
+      c.fillRect(x(i) - 0.65, axis - len, 1.3, 2 * len);
     }
-    c.globalAlpha = 1;
-    const r = radius * 0.85;
-    const worldX = w * 0.76;
-    c.drawImage(ocean, worldX - r, y - r, r * 2, r * 2);
-    // Green on the globe is schematic. It fades across model estimates.
-    const greenCover = easeInOut((time + 0.47) / 0.19) * (1 - easeInOut((time - 0.5) / 1.4));
-    c.globalAlpha = greenCover;
-    c.drawImage(leaves, worldX - r, y - r, r * 2, r * 2);
-    c.globalAlpha = easeInOut((time - 1.9) / 2.1);
-    c.drawImage(hot, worldX - r, y - r, r * 2, r * 2);
-    c.globalAlpha = 1;
-    const tenths = Math.round(time * 10);
-    const when = dateLabel(tenths);
-    label(c, when, w / 2, 20, { ...centre, size: 16 });
-    label(c, tenths < 0 ? tr("太阳比今天暗", "A dimmer Sun") : tenths === 0 ? tr("今天的太阳", "Today's Sun") : tr("太阳比今天亮", "A brighter Sun"), x, h * 0.425, { ...centre, size: 13 });
-    dot(c, X(time), axis(), 7.5, C.paper);
-    dot(c, X(time), axis(), 5.6, C.energy);
-    c.strokeStyle = amber;
-    c.lineWidth = 1;
-    c.stroke();
-    // Follow the strand to the present, then let the imagined fork unfold.
-    if (time <= 0) {
-      dot(c, X(time), h * 0.735, 5.5, C.paper);
-      dot(c, X(time), h * 0.735, 3.8, C.energy);
+    dot(c, pos, axis, 6, blue);
+    dot(c, pos, axis, 3, C.paper);
+    if (last && progress < 1) {
+      c.globalAlpha = 1 - t;
+      c.drawImage(last, 0, 0, w, h);
     }
-    const start = easeInOut(time / 3.3);
-    c.save();
-    c.setLineDash([3, 4]);
-    c.beginPath();
-    c.rect(0, 0, w * (0.5 + start * 0.24), h);
-    c.clip();
-    line(c, branch, green, 2.1);
-    c.restore();
-    const size = Math.min(h * 0.228, w * 0.32);
-    c.globalAlpha = 0.25 + 0.75 * start;
-    c.drawImage(garden, w * 0.808 - size / 2, h * 0.88 - size / 2, size, size);
+    c.globalAlpha = t;
+    c.drawImage(scene, 0, 0, w, h);
     c.globalAlpha = 1;
-    if (last === tenths) return;
-    last = tenths;
-    scrub.input.value = String(tenths);
-    scrub.input.setAttribute("aria-valuetext", when);
-    const message = tenths < 0 ? tr("走完前十三集的四十亿年，也只走了这把尺的一半。", "The four billion years of our first thirteen episodes take up just half the ruler.")
-      : tenths === 0 ? tr("站在正中间。看看前面那半把尺，绿叶还能陪我们走多远？", "We’re halfway along. How much of the next half can green leaves share with us?")
-      : tenths < 10 ? tr("太阳越来越亮。有些模型里，叶子先缺二氧化碳。另一些模型里，天先热过了头。", "The Sun brightens. In some models leaves run short of carbon dioxide first. In others they overheat.")
-      : tenths <= 19 ? tr("斜线这段，各种模型算得不一样。有的估计，陆地植物从今天算起还能再长近十九亿年。", "The hatching shows where estimates differ. Some models give land plants up to 1.9 billion years from today.")
-      : tr("陆地植物的日子可能已经过完，微生物还可能活得更久。想象有一枝生命在别处发了芽。", "Land plants may be gone. Microbes could last longer. Imagine one branch of life taking root elsewhere.");
-    if (out.textContent !== message) out.textContent = message;
+
+    const left = 18, length = w - 2 * left;
+    // Same elapsed time and same light speed. On the second path the
+    // receiver replies immediately as soon as the outward pulse arrives.
+    const route = (y: number, reply: boolean) => {
+      const end = left + length / (reply ? 2 : 1);
+      const colour = reply ? blue : amber;
+      const text = reply ? tr("想等到回音", "With a reply") : tr("只发出去", "One way");
+      label(c, text, left - 4, y - 20, { weight: 600, color: colour });
+      const d = amount(years / (reply ? 2 : 1));
+      label(c, tr(`${d} 光年`, index < 4 ? `${d} light-years` : `${d} ly`), w - left + 4, y - 20, { weight: 600, size: 13, align: "right" });
+      arrow(c, left, y, end, y, colour, 1.65);
+      if (reply) {
+        line(c, `M${end} ${y}v11`, colour, 1);
+        arrow(c, end, y + 11, left, y + 11, colour, 1.65);
+      }
+      const returning = reply && progress > 0.5;
+      const px = left + length * (returning ? 1 - progress : progress);
+      dot(c, px, y + (returning ? 11 : 0), 5, C.paper);
+      dot(c, px, y + (returning ? 11 : 0), 3.6, colour);
+    };
+    route(h * 0.7, false);
+    route(h * 0.86, true);
+    label(c, tr("假设两地间距不变，收到即回", "Fixed distances, instant replies"), w / 2, h - 11, { ...centre, color: C.inkSoft, size: 11 });
   }
   resize();
   animate(host, dt => {
-    if (!play.isPlaying()) return;
-    if (hold > 0) {
-      hold -= dt;
-      return;
-    }
-    const next = stops.find(year => year > time) ?? 4;
-    // The long past goes by quickly; the future, where the stops are, more slowly.
-    time = Math.min(next, time + dt * (time < -0.5 ? 1.2 : 0.5));
-    if (time === 4) play.set(false);
-    else if (time === next) hold = 1.7;
-    if (!still || Math.round(time * 10) !== last) draw();
+    if (progress === 1) return;
+    progress = Math.min(1, progress + dt / 0.95);
+    draw();
   });
 }
 
-function dateLabel(tenths: number) {
-  if (!tenths) return tr("今天", "Today");
-  const n = Math.abs(tenths);
-  return tenths < 0 ? tr(`${n} 亿年前`, `${n / 10} billion years ago`) : tr(`${n} 亿年后`, `${n / 10} billion years from now`);
+function amount(n: number): string {
+  const short = (unit: number, name: string) => n / unit + name;
+  return tr(n >= 1e12 ? short(1e12, " 万亿") : n >= 1e8 ? short(1e8, " 亿") : n >= 1e4 ? short(1e4, " 万") : String(n),
+    n >= 1e12 ? short(1e12, " trillion") : n >= 1e9 ? short(1e9, " billion") : n >= 1e6 ? short(1e6, " million") : n.toLocaleString("en"));
+}
+
+function itinerary() {
+  return [
+    [tr("太阳与比邻星", "Sun and Proxima Centauri"),
+      tr("到比邻星的光走一趟约 4.25 年，十年够等一声回音。", "Light takes about 4.25 years to reach Proxima. Ten years buys a reply."),
+      tr("发四个音，把第五个留给那边。", "Send four notes. Leave the fifth to the other end.")],
+    [tr("两颗星之间", "Between stars"),
+      tr("相隔 50 光年，一来一回就用完了这一百年。", "At 50 light-years, one exchange takes the whole century."),
+      tr("第一代写信，孙辈来认回信里的暗号。", "Let the grandchildren learn the code for a reply to the first letter.")],
+    [tr("远行的温室", "A garden in transit"),
+      tr("若水泵每 20 年一换，千年要备 50 轮。", "At one new pump every 20 years, a thousand years takes 50 pumps."),
+      tr("试着让温室里的工厂用坏泵造新泵。", "Build a workshop that makes new pumps from the old ones.")],
+    [tr("相隔一万光年", "10,000 light-years apart"),
+      tr("一万年只够第一声唱到对岸，再等一万年才听得见回答。", "In 10,000 years the first note just arrives. The answer takes another 10,000."),
+      tr("把一拍放慢到两万年，给回音留个位置。", "Make one beat last 20,000 years so a reply can land on it.")],
+    [tr("银河系恒星盘", "The Milky Way’s stellar disc"),
+      tr("光大致能横穿银河系的恒星盘一次。", "Light can cross the Milky Way’s stellar disc roughly once."),
+      tr("把乐谱寄到另一头，当地的修理交给当地。", "Send the score across the galaxy. Leave repairs to the locals.")],
+    [tr("一首跨越银河的歌", "A song across the galaxy"),
+      tr("相隔十万光年的两头，约能问答五回。", "Two singers 100,000 light-years apart have time for five exchanges."),
+      tr("把五次回答拼成一首谁也没法独自写完的歌。", "Make a song from five replies that neither side could write alone.")],
+    [tr("一条远航路线", "A passage between stars"),
+      tr("假如一路保持光速的百分之一，一千万年能走约十万光年。", "A journey at 1% of light speed would cover 100,000 light-years."),
+      tr("让途中出生的每一代都有权改目的地。", "Give each generation born on board a vote on where to go.")],
+    [tr("会移动的星星", "Stars on the move"),
+      tr("星星也在绕银河中心转。出发时瞄准的地方，到时可能早就空了。", "Stars orbit the galaxy. Aim at where a star is now and you may find empty space."),
+      tr("让星图跟着时间走，航线也能一代代改。", "Give the map a clock so each generation can chart a new course.")],
+    [tr("越来越亮的太阳", "A brightening Sun"),
+      tr("一些模型估计，地球上的陆地植物从今天起还能长约十亿到近二十亿年。", "Models give land plants on Earth roughly one to two billion more years."),
+      tr("让第一座离开地球的花园学会自己授粉、过冬。", "See if a garden away from Earth can manage pollination and winter on its own.")],
+    [tr("地球的远景 · 示意", "A possible Earth"),
+      tr("到这时，太阳可能只剩一颗白矮星。地球还能留下来吗？", "The Sun will likely be a white dwarf by now. Will Earth still be there?"),
+      tr("把海潮和蛙鸣装进远方孩子的第一本书。", "Put the tides and the calls of frogs in a distant child’s first book.")],
+    [tr("红矮星旁的花园 · 设想", "An imagined red dwarf garden"),
+      tr("这么久的等待已经超过今天的宇宙年龄。光程只按固定距离算。", "This wait exceeds the present age of the universe. The paths below assume fixed distances."),
+      tr("找一颗长寿的小恒星，试种能利用它那种光的叶子。", "Look for leaves that can live by the light of a long-lived little star.")],
+    [tr("一万代花园 · 设想", "10,000 gardens · imagined"),
+      tr("就算每座花园能维持一亿年，一万座接力才够。", "Even gardens lasting 100 million years each would need 10,000 turns."),
+      tr("每一座都试着给下一座留下能用的土。", "Ask each garden to leave living soil for the next.")],
+    [tr("低质量恒星 · 示意", "A low-mass star"),
+      tr("模型里，一些很小的恒星亮了十万亿年，还没烧完氢。", "Models give some of the smallest stars more than ten trillion years of light."),
+      tr("趁还有光，再做一份谁都能读的花园图纸。", "While there’s light, draw plans for a garden anyone can read.")],
+    [tr("恒星时代的尾声 · 估计", "The stellar era wanes · estimate"),
+      tr("常规的恒星时代可能走到尾声。很久以后，仍可能有褐矮星相撞，点亮新星。", "The age of ordinary stars may be ending. Much later, colliding brown dwarfs could still light new stars."),
+      tr("给下一点星光留一双能认出它的眼睛。", "Leave a pair of eyes that could recognise the next light.")],
+  ];
+}
+
+function star(c: Pen, x: number, y: number, r: number) {
+  bloom(c, x, y, r * 1.7, r * 1.7, C.energy, 0.35, 91);
+  dot(c, x, y, r * 0.32, amber);
+  dot(c, x, y, r * 0.2, C.paper);
+  line(c, `M${x - r} ${y}h${2 * r}M${x} ${y - r}v${2 * r}`, amber, 1);
+}
+
+function galaxy(c: Pen, x: number, y: number, r: number, fading: boolean) {
+  const random = brushRandom(79);
+  c.save(); c.translate(x, y); c.scale(1, 0.37);
+  if (!fading) {
+    bloom(c, 0, 0, r, r * 0.9, C.machine, 0.19, 17);
+    bloom(c, 0, 0, r * 0.31, r * 0.23, C.energy, 0.42, 41);
+  }
+  for (let i = 0; i < 1300; i++) {
+    const a = random(), theta = (i % 3) * Math.PI * 2 / 3 + a * 4.5 + (random() - 0.5) * 0.56;
+    const dx = Math.cos(theta) * a * r, dy = Math.sin(theta) * a * r;
+    if (fading && i % 53) continue;
+    dot(c, dx, dy, random() * 1.6 + 0.35, i % 5 ? wash(blue, 0.45) : amber);
+  }
+  c.restore();
 }
 
 function sunlight() {
@@ -272,7 +269,7 @@ function sunlight() {
   return { rays, body };
 }
 
-function planet(age: "early" | "green" | "hot") {
+function planet(age: "green" | "hot") {
   const greenLand = age === "green";
   const sea = age === "hot" ? C.dead : C.membrane;
   const dark = age === "hot" ? amber : blue;

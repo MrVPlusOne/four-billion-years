@@ -37,6 +37,9 @@ const store = {
     }
   },
 };
+// The new bonus shares act numbers with an entirely different story.
+// Keep bookmarks for those two stories separate, including across open tabs.
+const bookmark = (n: number) => n === BONUS ? "place.future-of-life" : `place.${n}`;
 const doneSet = () => new Set(store.get<number[]>("done", []));
 
 // ---------- pages ----------
@@ -267,7 +270,7 @@ function renderEpisode(ep: Episode, markTerms: MarkTerms): void {
   const toc = tr("本集各幕", "Acts in this episode");
   const menu = tr("课程目录", "Episodes");
   const done = doneSet();
-  const started = new Set(PLAN.map((p) => p.number).filter((n) => !done.has(n) && store.get(`place.${n}`, null)));
+  const started = new Set(PLAN.map((p) => p.number).filter((n) => !done.has(n) && store.get(bookmark(n), null)));
   const links = sections.map((s, i) => `<a href="#a${i}" data-i="${i}" title="${s.title.replace(/"/g, "&quot;")}"><span>${label(i)}</span></a>`).join("");
   const open = available();
   const previous = PLAN.find((p) => p.number === ep.number - 1 && open.has(p.number));
@@ -439,11 +442,11 @@ function goToPlace(place: Place): void {
  * offers the top instead. The opening's first stretch counts as the top.
  */
 function resume(ep: Episode): void {
-  const saved = store.get<Place | null>(`place.${ep.number}`, null);
+  const saved = store.get<Place | null>(bookmark(ep.number), null);
   if (!saved || saved.key === "act:0:1") return;
   // A place in a part of the episode that has since been rewritten away: start at the top, without the note.
   if (!landmarks().some((m) => m.key === saved.key)) {
-    store.set(`place.${ep.number}`, null);
+    store.set(bookmark(ep.number), null);
     return;
   }
   goToPlace(saved);
@@ -453,7 +456,7 @@ function resume(ep: Episode): void {
   note.innerHTML = `<span>${tr("接着上次看到的地方", "Where you left off")}</span><button type="button">${tr("从头看", "From the top")}</button>`;
   note.querySelector("button")!.addEventListener("click", () => {
     stopSettling();
-    store.set(`place.${ep.number}`, null);
+    store.set(bookmark(ep.number), null);
     window.scrollTo(0, 0);
     note.remove();
   });
@@ -622,7 +625,7 @@ function wireProgress(ep: Episode): void {
       // The top of the page is where every visit starts, so it never replaces a bookmark.
       if (!bar.isConnected || scrollY < 200) return;
       const place = readingPlace();
-      if (place) store.set(`place.${ep.number}`, place);
+      if (place) store.set(bookmark(ep.number), place);
     }, 400);
   };
   const onScroll = () => {

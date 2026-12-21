@@ -52,3 +52,20 @@ These scores describe the figures just before this pass, with the shared cell an
 | Bonus · Strand | 4 | 5 | 5 | 4 | 4 | 5 | 5 | 4 | Uses the same engraved symbols and helix as the map, with finer strokes at phone scale. |
 
 The redraw was checked in the Chromium development preview in Chinese and English at 390 and 1280 px. Each layout covered 34 figure states and the home map, including both taps on a phone, desktop keyboard navigation, all twelve placements, and all fourteen lit stops and twenty-eight links with reduced motion. At 390 px with 4× CPU slowdown, the final samples for the map and the sixteen figure placements measured 16.7–16.8 ms at the 95th percentile. Clipping the landscape paintings once at display resolution kept all four phases of the bridge within that range. These checks used emulation.
+
+## The Next Four Billion Years
+
+The time ruler replaces the linear past/future view. Scores are for the
+previous view. The remaining experiments are new. The blind spot and the
+closing strand reuse their existing figures.
+
+| Figure | Clarity | Process | Accuracy | Craft | Phone | Motion | Performance | Consistency | What changed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Time ruler | 4 | 4 | 4 | 5 | 4 | 4 | 4 | 5 | Fourteen powers of ten. Compare the one-way path with the reach of a return signal. Each illustration separates physical estimates from imagined projects. |
+| Ribbon and machine | | | | | | | | | Track the same mark through construction and copying. Switch between a dent and a changed instruction at the same generation. |
+| Byte soup | | | | | | | | | Follow one randomly matched pair. One altered symbol leads to two different histories in a labelled illustration. |
+| The demon | | | | | | | | | Follow a fast or slow molecule, then watch two possible records converge on the same blank. |
+| Two copies | | | | | | | | | Two clockwork birds start on the notes they remember. The optional sound follows the score. Replacing one from the other loses a note. |
+| The first night | | | | | | | | | Trace two lengths of program separately, then look at the local shortage of hosts. |
+| The song pond | | | | | | | | | Compare a pair of singers, the offspring of one family, the draw for twelve places and twenty independent populations. |
+| The fifth line | | | | | | | | | A ruled line for the reader’s own ending, with a storage notice and a temporary fallback. |
