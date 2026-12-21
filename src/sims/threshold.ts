@@ -1,7 +1,7 @@
 // The error threshold: a population of RNA-like strings where only the exact
 // original copies fast. Raise the error rate and the original "melts".
 
-import { C, FONT, animate, button, label, mix, playButton, readout, row, slider, stage, wash } from "./lib";
+import { C, guide, FONT, animate, button, label, mix, playButton, readout, row, slider, stage, wash } from "./lib";
 import { bloom, grain, plate } from "./illustration";
 import { populationHistory, populationShare } from "./population-history";
 import { tr } from "../i18n";
@@ -48,7 +48,7 @@ export function mount(el: HTMLElement): void {
     gen = 0;
     draw();
   };
-  slider(ctl, {
+  const error = slider(ctl, {
     label: tr("每字抄错率", "Error per letter"),
     min: 0,
     max: 0.15,
@@ -60,7 +60,7 @@ export function mount(el: HTMLElement): void {
       draw();
     },
   });
-  slider(ctl, {
+  const length = slider(ctl, {
     label: tr("字母数", "Letters"),
     min: 8,
     max: 40,
@@ -183,4 +183,9 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   reset();
+  guide(el, step => {
+    if (step !== 1 || L !== 20) length.set(step === 2 ? 40 : 20);
+    error.set([0.01, 0.08, 0.04][step]);
+    play.set(true);
+  });
 }

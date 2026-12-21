@@ -1,5 +1,5 @@
 // One bacterium, doubling without limit. One clock tick is exactly one division.
-import { C, slider, stage, row, readout } from "./lib";
+import { C, guide, slider, stage, row, readout } from "./lib";
 import { Landmark, ruler } from "./landmark-ruler";
 import { tr } from "../i18n";
 
@@ -24,7 +24,7 @@ export function mount(el: HTMLElement): void {
   const ctl = row(host);
   const out = readout(host);
   let divisions = 0;
-  slider(ctl, {
+  const time = slider(ctl, {
     label: tr("时间", "Time"), min: 0, max: 144, step: 1, value: 0,
     fmt: (v) => tr(`${Math.floor(v / 3)} 小时 ${(v % 3) * 20} 分`, `${Math.floor(v / 3)}h ${(v % 3) * 20}m`),
     onInput: (v) => { divisions = v; draw(); },
@@ -44,4 +44,5 @@ export function mount(el: HTMLElement): void {
       );
   }
   draw();
+  guide(el, step => time.set(step === 0 ? 72 : 133));
 }

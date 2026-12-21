@@ -4,7 +4,7 @@
 // the cell's defences silence more of them the more there are, so the burst
 // burns out and leaves the genome full of dead copies.
 
-import { C, animate, button, easeInOut, label, legend, mix, playButton, readout, row, stage, wash } from "./lib";
+import { C, guide, animate, button, easeInOut, label, legend, mix, playButton, readout, row, stage, wash } from "./lib";
 import { dot, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -252,4 +252,8 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   reset();
+  guide(el, () => {
+    reset();
+    play.set(true);
+  });
 }

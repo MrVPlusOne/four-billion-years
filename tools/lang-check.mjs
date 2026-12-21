@@ -106,8 +106,6 @@ for (const n of ready) {
 // The same leak check on every Chinese page.
 const zh = await open({ width: 1280, height: 900 });
 await zh.goto(url);
-await zh.evaluate(() => localStorage.setItem("bio.lang", "zh"));
-await zh.reload();
 await zh.waitForTimeout(300);
 reportLeaks("zh home", await leaks(zh));
 for (const n of ready) {
@@ -134,13 +132,9 @@ console.log("act before/after switching to Chinese:", before, after, "| title:",
 // Phone width, English.
 const phone = await open({ width: 390, height: 844 }, { deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 await phone.goto(url);
-await phone.evaluate(() => {
-  localStorage.setItem("bio.lang", "en");
-  // Bets already placed, so figures inside reveals are showing.
-  const all = (ids) => JSON.stringify(Object.fromEntries(ids.map((id) => [id, 0])));
-  localStorage.setItem("bio.bets.1", all(["octopus", "growth", "spiegelman", "landscape", "giraffe", "mutagen", "pingelap", "genome", "freerider"]));
-  localStorage.setItem("bio.bets.2", all(["hits", "meter", "lump", "lipid", "bags"]));
-});
+// Use the page's own settings so this works in both storage namespaces.
+await phone.locator(".lang-switch").first().tap();
+await phone.waitForSelector('html[lang="en"]');
 for (const [hash, sel, name] of [
   ["", null, "en-phone-home"],
   ["#/ep/1", ".retina", "en-phone-retina"],
@@ -151,6 +145,8 @@ for (const [hash, sel, name] of [
   await phone.goto(`${url}${hash}`);
   await phone.waitForTimeout(300);
   if (sel) {
+    await phone.waitForSelector('html[lang="en"] .act');
+    await phone.locator(".bet:not(.revealed) .bet-opt:first-child").evaluateAll(opts => opts.forEach(o => o.click()));
     await phone.locator(sel).first().scrollIntoViewIfNeeded();
     await phone.evaluate(() => window.scrollBy(0, -80));
     await phone.waitForTimeout(600);

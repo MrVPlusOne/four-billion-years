@@ -1,6 +1,6 @@
 // Keep the anatomy in one coordinate system. Resizing the browser must not
 // change the illustrated ratio between the recurrent and direct routes.
-import { C, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, row, slider, stage, wash } from "./lib";
+import { C, guide, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, row, slider, stage, wash } from "./lib";
 import { bloom, brushRandom, fill, grain, hatch, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -100,12 +100,12 @@ export function mount(el: HTMLElement): void {
     if (on && t === 1) sl.set(0);
   });
   const names = [tr("鱼一样的祖先", "Fish-like ancestor"), tr("短颈", "Short neck"), tr("长颈鹿", "Giraffe")];
-  for (const [i, v] of [0, 0.38, 1].entries()) {
+  const stops = [0, 0.38, 1];
+  const presets = stops.map((v, i) =>
     button(ctl, [tr("鱼形祖先", "Fish"), tr("短颈", "Short neck"), tr("长颈鹿", "Giraffe")][i], () => {
       play.set(false);
       sl.set(v);
-    });
-  }
+    }));
   const sl = slider(ctl, {
     label: tr("颈部伸长", "Neck growth"), min: 0, max: 1, step: 0.01, value: 0,
     fmt: (v) => `${Math.round(v * 100)}%`,
@@ -353,4 +353,8 @@ export function mount(el: HTMLElement): void {
     if (t >= 1) play.set(false);
   });
   draw();
+  guide(el, step => {
+    play.set(false);
+    sl.set(stops[step]);
+  }, presets);
 }

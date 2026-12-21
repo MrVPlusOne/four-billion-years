@@ -1,7 +1,7 @@
 // Follow a successful excision in one cell, then read the lineage backwards
 // from a mature spot. Only timing varies within each column of the last plate.
 import { tr } from "../i18n";
-import { C, animate, arrow, button, easeInOut, label, markRestart, playButton, readout, reducedMotion, row, slider, stage, stepText, wash } from "./lib";
+import { C, guide, animate, arrow, button, easeInOut, label, markRestart, playButton, readout, reducedMotion, row, slider, stage, stepText, wash } from "./lib";
 import { dot, line, type Pen } from "./illustration";
 import { kernel } from "./maize-art";
 import { deal, DEPTH, families, type Point } from "./maize-model";
@@ -170,6 +170,7 @@ export function mount(el: HTMLElement) {
       mode === "back" ? tr("退一轮", "Back one") : mode === "grow" ? tr("分一轮", "One round") :
       goal === 2 || root ? tr("长到成熟", "Grow to maturity") : tr("下一步", "Next step");
     markRestart(next, grown);
+    if (import.meta.env.VITE_BETA === "1") next.dataset.guide = grown ? "0" : mode === "lesson" ? String(goal + 1) : "";
     s.canvas.style.cursor = grown || (grid && choice === -1) ? "pointer" : "";
     s.canvas.tabIndex = grown ? 0 : -1;
     const text = narration();
@@ -293,6 +294,16 @@ export function mount(el: HTMLElement) {
     if (hold > (mode === "lesson" ? 2.3 : still ? 0.9 : 0.24)) advance();
   });
   update();
+  guide(el, step => {
+    timing.set(example);
+    if (step === 4) return;
+    stopAt("lesson", Math.max(0, step - 1));
+    if (step === 3) play.set(true);
+    else if (step > 0) {
+      stepping = true;
+      advance();
+    }
+  });
 }
 
 function rounds(n: number) {

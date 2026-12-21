@@ -1,7 +1,7 @@
 // No foresight: a population climbing a fitness landscape by small random
 // steps. It climbs whichever hill it starts on and rarely crosses the valley.
 
-import { C, animate, circle, easeInOut, label, mix, playButton, randn, readout, reducedMotion, row, segmented, stage, button } from "./lib";
+import { C, guide, animate, circle, easeInOut, label, mix, playButton, randn, readout, reducedMotion, row, segmented, stage, button } from "./lib";
 import { bloom, brushRandom, fill, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -21,7 +21,7 @@ export function mount(el: HTMLElement): void {
   const instant = reducedMotion();
   button(ctl, tr("↺ 从左边开始", "↺ Start on left"), () => start(0.08));
   let stepSize = 0.012;
-  segmented(ctl, tr("步子", "Changes"), [
+  const stride = segmented(ctl, tr("步子", "Changes"), [
     { label: tr("小步", "small"), value: 0.012 },
     { label: tr("大步", "large"), value: 0.05 },
     { label: tr("乱跳", "wild jumps"), value: 0.25 },
@@ -184,4 +184,9 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   start(0.08);
+  guide(el, step => {
+    stride.set(step === 0 ? 0.012 : 0.25);
+    if (!step) start(0.08);
+    play.set(true);
+  }, [stride.buttons[0], stride.buttons[2]]);
 }

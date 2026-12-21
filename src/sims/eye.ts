@@ -1,5 +1,5 @@
 import { tr } from "../i18n";
-import { C, animate, button, easeInOut, label, markRestart, playButton, readout, reducedMotion, row, slider, stage } from "./lib";
+import { C, guide, animate, button, easeInOut, label, markRestart, playButton, readout, reducedMotion, row, slider, stage } from "./lib";
 import { line } from "./illustration";
 import { beam, cup, shoal } from "./eye-art";
 import { H, W, optics, sensor } from "./eye-model";
@@ -92,6 +92,7 @@ export function mount(el: HTMLElement) {
   function narrate() {
     out.textContent = `${step + 1}/4　${steps[step]}`;
     next.textContent = actions[step];
+    if (import.meta.env.VITE_BETA === "1") next.dataset.guide = String((step + 1) % steps.length);
     markRestart(next, step === 3);
   }
 
@@ -201,6 +202,10 @@ export function mount(el: HTMLElement) {
   controls(false);
   narrate();
   draw();
+  guide(el, to => {
+    restart();
+    for (let i = 0; i < to; i++) advance();
+  });
   animate(el, dt => {
     if (move) transition(dt);
     else if (play.isPlaying() && (hold -= dt) <= 0) advance();

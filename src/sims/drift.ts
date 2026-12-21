@@ -1,6 +1,6 @@
 // The same pond replayed ten times. Keep the ten end states separate even
 // when several histories meet the same boundary.
-import { C, PEN, animate, binomial, button, circle, label, lineChart, mix, readout, reducedMotion, row, segmented, stage, wash } from "./lib";
+import { C, guide, PEN, animate, binomial, button, circle, label, lineChart, mix, readout, reducedMotion, row, segmented, stage, wash } from "./lib";
 import { hatch, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -30,11 +30,11 @@ export function mount(el: HTMLElement): void {
   let shown = 0;
   let previous = "";
   button(ctl, tr("↻ 重播", "↻ Replay"), replay, "btn-primary");
-  segmented(ctl, "", [
+  const size = segmented(ctl, "", [
     { label: "20", value: 20 }, { label: "200", value: 200 },
     { label: "2,000", value: 2000 }, { label: "20,000", value: 20000 },
   ], N, (v) => { N = v; replay(); });
-  segmented(ctl, tr("蓝色的优势", "Blue advantage"), [
+  const advantage = segmented(ctl, tr("蓝色的优势", "Blue advantage"), [
     { label: tr("没有", "none"), value: 0 },
     { label: "+2%", value: 0.02 },
     { label: "+10%", value: 0.1 },
@@ -142,4 +142,9 @@ export function mount(el: HTMLElement): void {
     if (before !== Math.floor(shown)) draw();
   });
   replay();
+  guide(el, step => {
+    focus = -1;
+    size.set(step === 2 ? 2000 : 20);
+    advantage.set(step ? 0.02 : 0);
+  });
 }

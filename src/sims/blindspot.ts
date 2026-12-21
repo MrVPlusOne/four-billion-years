@@ -3,7 +3,7 @@
 // when it is far from the cross: on narrow screens (phones) both move to the
 // edges of a full-width figure.
 
-import { C, mix, row, segmented } from "./lib";
+import { C, guide, mix, row, segmented } from "./lib";
 import { tr } from "../i18n";
 
 export function mount(el: HTMLElement): void {
@@ -66,4 +66,5 @@ export function mount(el: HTMLElement): void {
     draw();
   }).observe(box);
   draw();
+  guide(el, step => control.set(modes[step].value), control.buttons);
 }

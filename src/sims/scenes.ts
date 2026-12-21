@@ -1,3 +1,4 @@
+import { storageKey } from "../storage";
 // Episode 13's closing exercise: five scenes the course never covered. For
 // each, the reader first predicts what happens, then picks the reason; only
 // when both are chosen does the card say how each choice went, why a wrong
@@ -307,7 +308,7 @@ const SCENES: Scene[] = [
 /** The reader's picks per scene: [what, why], each an option index or null. */
 type Picks = [number | null, number | null][];
 
-const KEY = "bio.scenes.13";
+const KEY = storageKey("scenes.13");
 const ZH_NUM = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三"];
 
 export function mount(el: HTMLElement): void {

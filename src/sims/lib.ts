@@ -697,3 +697,14 @@ function round2(x: number): string {
   if (x >= 10) return x.toFixed(0);
   return x.toFixed(1).replace(/\.0$/, "");
 }
+
+/** Replay the current explanation if the speaker got here before the figure mounted. */
+export function guide(el: HTMLElement, show: (step: number) => void, choices: HTMLButtonElement[] = []) {
+  if (import.meta.env.VITE_BETA !== "1") return;
+  choices.forEach((button, i) => { button.dataset.guide = String(i); });
+  const sync = () => {
+    if (el.dataset.lectureStep !== undefined) show(Number(el.dataset.lectureStep));
+  };
+  el.addEventListener("lecture-step", sync);
+  sync();
+}

@@ -2,3 +2,4 @@ node_modules/
 dist/
 shots/
 dist-web/
+src/content/lecture/audio/

@@ -1,6 +1,7 @@
+import { storageKey } from "../storage";
 import { tr } from "../i18n";
 
-const key = "bio.fifth-clause";
+const key = storageKey("fifth-clause");
 // A reader can still switch languages when the browser forbids storage.
 let draft: string | undefined;
 

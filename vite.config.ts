@@ -100,6 +100,7 @@ function entryHead(): Plugin {
       const url = `${SITE}${BASE}${h.path}`;
       const image = `${SITE}${BASE}og-${lang}.png`;
       const tags = [
+        ...(process.env.VITE_BETA === "1" ? ['<meta name="robots" content="noindex, nofollow" />'] : []),
         `<meta name="description" content="${esc(h.description)}" />`,
         `<link rel="canonical" href="${url}" />`,
         `<link rel="alternate" hreflang="zh-CN" href="${SITE}${BASE}" />`,

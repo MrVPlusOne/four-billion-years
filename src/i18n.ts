@@ -1,10 +1,11 @@
+import { storageKey } from "./storage";
 // The reading language. The course is written twice, in Chinese and in
 // English; switching re-renders the page, so figures read the language once
 // when they are drawn.
 
 export type Lang = "zh" | "en";
 
-const KEY = "bio.lang";
+const KEY = storageKey("lang");
 
 // On the web each language has its own entry page, which says which language
 // it is; the page a reader arrived at wins over a choice saved earlier. The

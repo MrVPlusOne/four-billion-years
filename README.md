@@ -35,6 +35,16 @@ facts. Figures in `src/sims/` pick their labels with `tr(zh, en)` from
 Install with `NODE_ENV=development npm ci --include=dev` (agent shells set
 `NODE_ENV=production`, which skips the build tools).
 
+### Narration preview
+
+For the Chinese first episode, `src/content/lecture/replicators.json` pairs each
+recording ID with a page anchor and the spoken script. Put the corresponding
+`<id>.mp3` files in `src/content/lecture/audio/` (recordings are distributed
+separately). Use `VITE_BETA=1 npm run dev` to try it, or `VITE_BETA=1 npm run build`
+for a self-contained preview and `node tools/lecture-check.mjs` to exercise it.
+A hosted preview also needs its own `COURSE_BASE`. Previews use separate browser
+storage and ask search engines not to index them. Normal builds omit the player.
+
 ## Hosting
 
 `npm run build:web` builds the hosted site into `dist-web/`: a Chinese entry at the base

@@ -1,4 +1,5 @@
 import "./compat";
+import { store } from "./storage";
 import "./styles.css";
 import { ZH_NUM, arrow, clock, contents, displayTitle, epName, langSwitch, rosette, specimen } from "./book";
 import type { Caveat, Episode } from "./content/types";
@@ -20,23 +21,6 @@ const CAVEAT_LABEL: Record<Caveat["kind"], [string, string]> = {
 
 // ---------- saved state ----------
 
-const store = {
-  get<T>(key: string, fallback: T): T {
-    try {
-      const v = localStorage.getItem(`bio.${key}`);
-      return v ? (JSON.parse(v) as T) : fallback;
-    } catch {
-      return fallback;
-    }
-  },
-  set(key: string, value: unknown): void {
-    try {
-      localStorage.setItem(`bio.${key}`, JSON.stringify(value));
-    } catch {
-      // Private browsing or file:// restrictions: progress just isn't kept.
-    }
-  },
-};
 // The new bonus shares act numbers with an entirely different story.
 // Keep bookmarks for those two stories separate, including across open tabs.
 const bookmark = (n: number) => n === BONUS ? "place.future-of-life" : `place.${n}`;
@@ -47,6 +31,7 @@ const doneSet = () => new Set(store.get<number[]>("done", []));
 const app = document.getElementById("app")!;
 
 let routing = 0;
+let closeLecture: (() => void) | undefined;
 /** The language of the home page the entry page was built with, until something else is shown. */
 let built = app.dataset.built;
 
@@ -59,6 +44,8 @@ async function route(keep?: Place | null): Promise<void> {
   const m = location.hash.match(/^#\/ep\/(\d+)/);
   const n = m && available().has(Number(m[1])) ? Number(m[1]) : 0;
   const now = ++routing;
+  closeLecture?.();
+  closeLecture = undefined;
   // A reader may already be reading the home page the entry page was built with.
   const shown = !n && built === lang();
   built = undefined;
@@ -87,6 +74,14 @@ async function route(keep?: Place | null): Promise<void> {
   if (keep) goToPlace(keep);
   else if (keep === undefined) resume(ep);
   count(n);
+  if (import.meta.env.VITE_BETA === "1" && n === 1 && lang() === "zh") {
+    try {
+      const { lecture } = await import("./lecture");
+      if (now === routing) closeLecture = lecture(app, stopSettling);
+    } catch (err) {
+      console.error("Could not load narration", err);
+    }
+  }
 }
 
 // Episodes are `#` links, which never reach the server, so the hosted site

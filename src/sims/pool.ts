@@ -1,7 +1,7 @@
 // Selection with nobody choosing: a pond with room for a fixed number of
 // replicators. Faster copiers leave more copies; copies are sometimes wrong.
 
-import { C, animate, arrow, circle, label, mix, playButton, randn, readout, row, segmented, stage, button } from "./lib";
+import { C, guide, animate, arrow, circle, label, mix, playButton, randn, readout, row, segmented, stage, button } from "./lib";
 import { populationHistory } from "./population-history";
 import { disc } from "./illustration";
 import { pondWater } from "./pond-art";
@@ -33,7 +33,7 @@ export function mount(el: HTMLElement): void {
     { label: "16×", value: 16 },
   ], 4, (v) => (speed = v));
   let mutate = true;
-  segmented(ctl, "", [
+  const errors = segmented(ctl, "", [
     { label: tr("偶尔抄错", "can err"), value: true },
     { label: tr("永不出错", "never wrong"), value: false },
   ], true, (v) => {
@@ -185,4 +185,9 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   reset();
+  guide(el, step => {
+    errors.set(step === 0);
+    reset();
+    play.set(true);
+  }, errors.buttons);
 }
