@@ -29,6 +29,7 @@ export function cellSequence(
     stepping = true;
     advance();
   });
+  next.dataset.action = "advance";
   button(ctl, tr("↺ 重来", "↺ Reset"), () => {
     play.set(false);
     reset();
@@ -37,29 +38,24 @@ export function cellSequence(
     alternative = value;
     if (restartOnSwitch) {
       play.set(false);
-      markChoice();
       return reset();
     }
-    markChoice();
     draw(position, alternative);
   });
-  function markChoice() {
-    modes.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === Number(alternative))));
+  function updateNext() {
+    const last = goal === count - 1;
+    next.textContent = last ? tr("回到开头", "Start over") : tr("下一步", "Next step");
+    markRestart(next, last);
   }
-  markChoice();
   function reset() {
     position = goal = 0;
-    next.textContent = tr("下一步", "Next step");
-    markRestart(next, false);
+    updateNext();
     draw(position, alternative);
   }
   function advance() {
     position = goal;
     goal++;
-    if (goal === count - 1) {
-      next.textContent = tr("回到开头", "Start over");
-      markRestart(next, true);
-    }
+    updateNext();
     if (still) {
       position = goal;
       draw(position, alternative);
@@ -76,4 +72,17 @@ export function cellSequence(
     if (!play.isPlaying()) return;
     if (play.read(dt)) advance();
   }, () => stepping && position < goal);
+
+  // A reader taking over in mid-motion can play the rest of this step.
+  function seek(at: number, other: boolean) {
+    play.set(false);
+    if (other !== alternative) modes.set(other);
+    position = at;
+    if (goal !== Math.ceil(at)) {
+      goal = Math.ceil(at);
+      updateNext();
+    }
+    draw(position, alternative);
+  }
+  return { seek };
 }

@@ -7,6 +7,7 @@ export function guidedExample(host: HTMLElement, steps: string[], experiment: st
   let index = 0;
   const back = button(controls, tr("上一步", "Back"), () => go(index - 1));
   const next = button(controls, "", () => go(index === steps.length ? 0 : index + 1), "btn-primary");
+  next.dataset.action = "advance";
   const extra = document.createElement("div");
   controls.appendChild(extra);
   const out = readout(host);
@@ -25,5 +26,5 @@ export function guidedExample(host: HTMLElement, steps: string[], experiment: st
     show(guided ? i : null);
   }
 
-  return { extra, out, start: () => go(0) };
+  return { extra, out, start: () => go(0), go };
 }
