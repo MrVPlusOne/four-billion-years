@@ -34,8 +34,8 @@ export function mount(el: HTMLElement): void {
   let xs: number[] = [];
   let gen = 0;
   let last = -1;
-  const start = (x: number) => {
-    xs = Array.from({ length: POP }, () => Math.max(0, Math.min(1, x + randn() * 0.01)));
+  const start = (x: number, random = Math.random) => {
+    xs = Array.from({ length: POP }, () => Math.max(0, Math.min(1, x + randn(random) * 0.01)));
     gen = 0;
     last = -1;
     cursor = x;
@@ -56,14 +56,14 @@ export function mount(el: HTMLElement): void {
     start(Math.max(0, Math.min(1, cursor + (e.key === "ArrowRight" ? 0.05 : -0.05))));
   });
 
-  const generation = () => {
+  const generation = (random = Math.random) => {
     // Tournament selection of two, then a small random change.
     const next: number[] = [];
     for (let i = 0; i < POP; i++) {
-      const a = xs[Math.floor(Math.random() * POP)];
-      const b = xs[Math.floor(Math.random() * POP)];
+      const a = xs[Math.floor(random() * POP)];
+      const b = xs[Math.floor(random() * POP)];
       const p = fitness(a) >= fitness(b) ? a : b;
-      const child = Math.max(0, Math.min(1, p + randn() * stepSize));
+      const child = Math.max(0, Math.min(1, p + randn(random) * stepSize));
       next.push(child);
       // Trace just one observed parent-to-offspring jump across the valley.
       if (!leap && !instant && (p - 0.5) * (child - 0.5) < 0 && Math.abs(child - p) > 0.32) {
@@ -184,9 +184,18 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   start(0.08);
-  guide(el, step => {
-    stride.set(step === 0 ? 0.012 : 0.25);
-    if (!step) start(0.08);
-    play.set(true);
+  guide(el, (_, tick, previous, random) => {
+    if (previous < 0) {
+      play.set(false);
+      stride.set(.012);
+      start(.08, random);
+    }
+    while (gen < tick) {
+      if (gen === 84) stride.set(.05);
+      if (gen === 96) stride.set(.25);
+      generation(random);
+      if (leap && (leap.t += .2) >= 1) leap = null;
+    }
+    draw();
   });
 }

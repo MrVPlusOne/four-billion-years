@@ -100,14 +100,14 @@ export function mount(el: HTMLElement): void {
     }
   };
 
-  function step(dt: number) {
+  function step(dt: number, random = Math.random) {
     clock += dt;
     const load = teLen() / total();
     const silence = SILENCE_BASE + SILENCE_LOAD * load * load;
     segs.forEach((g, i) => {
       if (!g.active) return;
-      if (Math.random() < COPY_RATE * dt) jumps.push({ from: startOf(i) + 1, to: Math.random(), t: 0, active: Math.random() < BORN_ACTIVE });
-      if (clock > GRACE && Math.random() < silence * dt) g.active = false;
+      if (random() < COPY_RATE * dt) jumps.push({ from: startOf(i) + 1, to: random(), t: 0, active: random() < BORN_ACTIVE });
+      if (clock > GRACE && random() < silence * dt) g.active = false;
     });
     for (const j of jumps) {
       j.t += dt / FLIGHT;
@@ -252,8 +252,12 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   reset();
-  guide(el, () => {
-    reset();
-    play.set(true);
-  });
+  guide(el, (_, tick, previous, random) => {
+    if (previous < 0) {
+      play.set(false);
+      reset();
+    }
+    for (let i = Math.max(0, previous); i < tick; i++) step(1 / 30, random);
+    draw();
+  }, [1709, 1776]); // A burst and a second run that fizzles early.
 }

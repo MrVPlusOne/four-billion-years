@@ -1,153 +1,287 @@
-import { plate } from "../../book";
+import { plate as specimen } from "../../book";
 import { tr } from "../../i18n";
+import { C, arrow, label, mix, wash } from "../../sims/lib";
+import { bloom, brushRandom, dot, fill, grain, hatch, line, plate, type Pen } from "../../sims/illustration";
+import { DEPTH, families } from "../../sims/maize-model";
+import { kernel } from "../../sims/maize-art";
+import { city, hills, island, ocean } from "./landscapes";
 
-const ink = "#263d3b", rust = "#a84019", amber = "#d8a321", blue = "#29699c", green = "#307a52", pale = "#e0ecea";
-const row = (n: number, item: (i: number) => string) => Array.from({ length: n }, (_, i) => item(i)).join("");
-const line = (d: string, stroke = ink, width = 2, fill = "none") =>
-  `<path d="${d}" stroke="${stroke}" stroke-width="${width}" fill="${fill}"/>`;
-const dot = (x: number, y: number, r: number, fill: string, stroke = ink) =>
-  `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>`;
-const label = (x: number, y: number, text: string, color = ink, size = 22) =>
-  `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="middle">${text}</text>`;
-const arrow = (d: string) => `<path d="${d}" fill="none" stroke="${rust}" stroke-width="3" marker-end="url(#tip)"/>`;
-const focus = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${rust}" stroke-width="3"/>`;
+const blue = C.membrane, amber = C.energy, red = C.selfish, green = C.ok;
+const dark = mix(C.ink, C.membrane, .23);
 
-// Small diagrams for the stretches between interactive figures. Keep the same
-// objects in place when a spoken example changes just one thing.
-export function drawing(name: string, mark: string): string {
-  const image = plate(name);
-  if (image) return `<img src="${image}" alt="">`;
-  return `<svg class="sketch" viewBox="0 0 520 280" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
-    <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${rust}"/></marker></defs>
-    ${diagram(name, mark)}
-  </svg>`;
+function oval(x: number, y: number, rx: number, ry = rx) {
+  const p = new Path2D();
+  p.ellipse(x, y, rx, ry, 0, 0, 2 * Math.PI);
+  return p;
 }
 
-function diagram(name: string, mark: string): string {
-  const strand = (x: number, y: number, count: number, color: string) => row(count, i =>
-    line(`M${x + i * 15} ${y}v25`, i % 3 ? color : ink, 11));
-  const person = (x: number, y: number, active: boolean) =>
-    dot(x, y, 10, active ? rust : pale) + line(`M${x - 16} ${y + 39}q0 -32 16 -24q16 -8 16 24Z`, ink, 1.6, active ? rust : pale);
+// Use the figure kit's pigment and cuts on each object. The same contours
+// and print marks persist when the next beat changes a copy or a cell.
+function tint(c: Pen, outline: Path2D, ink: string, x: number, y: number, w: number, h: number) {
+  c.save();
+  c.clip(outline);
+  fill(c, outline, mix(ink, C.paper, .46));
+  bloom(c, x + .73 * w, y + .55 * h, .6 * w, .7 * h, ink, .85, 124);
+  bloom(c, x + .24 * w, y + .2 * h, .54 * w, .31 * h, C.paper, .52, 82);
+  grain(c, outline, .61);
+  c.restore();
+  const strokes = new Path2D();
+  for (let i = 0; i < w; i += 3.6) {
+    strokes.moveTo(x + i, y + h + 2);
+    strokes.quadraticCurveTo(x + i + 3, y + h * .84, x + i + 3, y + h * (.78 - .13 * i / w));
+  }
+  hatch(c, outline, strokes, wash(dark, .47));
+  line(c, outline, mix(ink, C.ink, .65), 1.45);
+}
+
+function text(c: Pen, x: number, y: number, value: string, color = C.ink, size = 21) {
+  label(c, value, x, y, { size, color, align: "center", halo: false, weight: 600 });
+}
+
+function cell(c: Pen, x: number, y: number, color: string, size = 1, square = false) {
+  c.save();
+  c.translate(x, y);
+  c.scale(size, size);
+  const edge = new Path2D(square ? "M-14 -14H14V14H-14Z" : "M-16 -3C-15 -14 -4 -18 6 -15Q20 -10 15 6C11 19 -12 20 -15 6Z");
+  tint(c, edge, color, -16, -16, 32, 32);
+  line(c, square ? "M-7 0H7" : "M-11 -4Q-8 -12 1 -11", wash(C.ink, .68), 1);
+  c.restore();
+}
+
+function person(c: Pen, x: number, y: number, active: boolean) {
+  c.save();
+  c.translate(x, y);
+  const shape = new Path2D("M-5 6Q-14 -5 -7 -10Q1 -17 8 -9Q12 -4 6 6L6 11C19 16 19 21 20 34Q0 40 -20 34C-18 19 -16 15 -6 11Z");
+  tint(c, shape, active ? red : "#99bbb7", -20, -12, 40, 49);
+  line(c, "M-8 13L0 21L8 13M0 21V35M-7 -7Q-3 -1 8 -4", dark, 1.3);
+  if (active) line(c, "M-5 26L0 31L8 22", C.paper, 2.4);
+  c.restore();
+}
+
+function chain(c: Pen, x: number, y: number, n: number, accent = -1) {
+  line(c, `M${x - 6} ${y}h${15 * n - 3}m0 28h-${15 * n - 3}`, dark, 2);
+  for (let i = 0; i < n; i++) {
+    const at = x + 15 * i, hot = i >= accent && i < accent + 4 && accent >= 0;
+    const hue = hot ? red : blue;
+    fill(c, `M${at - 5} ${y + 2}h10v23h-10Z`, mix(hue, C.paper, hot ? .06 : .52));
+    line(c, `M${at - 4} ${y + 14}h8m-8 4h8m-8 4h8`, mix(hue, C.ink, .4), .9);
+    dot(c, at, y, 3.4, dark);
+    dot(c, at, y + 28, 3.4, dark);
+  }
+}
+
+function kernelPlate(c: Pen, marked: boolean) {
+  const art = kernel();
+  const sites = [[-38, -56], [52, 20], [-8, 50], [47, -67]].map(([x, y]) => art.siteAt(x, y));
+  for (let i = 0; i < 3; i++) {
+    c.save();
+    const size = i === 1 ? 1.04 : .65;
+    c.translate(260 + (i - 1) * 166, i === 1 ? 132 : 156);
+    c.rotate((i - 1) * .21);
+    c.scale(size, size);
+    const rounds = [3, 7, 5][i];
+    art.paint(c, families(sites, rounds).parents, rounds, DEPTH, i !== 1, marked && i === 1);
+    c.restore();
+  }
+}
+
+/** The same scientific plates and colors as the article. Only the visual
+ * comparison changes, with no paragraph competing with the speaker. */
+export function drawing(name: string, mark: string): HTMLElement {
+  const image = specimen(name === "color" ? "dragonfly" : name);
+  if (image) {
+    const img = new Image();
+    img.src = image;
+    img.alt = "";
+    if (mark === "mono") img.style.filter = "grayscale(1)";
+    return img;
+  }
+  const canvas = plate(520, 280, c => diagram(c, name, mark));
+  canvas.className = "sketch";
+  canvas.setAttribute("aria-hidden", "true");
+  return canvas;
+}
+
+function diagram(c: Pen, name: string, mark: string) {
+  const rng = brushRandom(118);
   switch (name) {
-    case "sea":
-      return line("M12 87Q75 60 132 85T254 82T379 86T508 84V244Q260 267 12 243Z", blue, 2, "#dcebed")
-        + line("M154 5L117 41H145L121 74L185 29H154L176 5", amber, 4)
-        + line("M328 248L406 186L427 190L505 244", ink, 2, "#b4b7a5")
-        + row(5, i => line(`M25 ${113 + i * 27}q47 -11 85 0t85 0t85 0t85 0`, "#adced6", 1.5))
-        + row(28, i => dot(39 + (i * 137) % 429, 112 + i * 47 % 106, 3 + i % 4, [amber, blue, green][i % 3]))
-        + (mark ? focus(176, 159, 22) : "");
+    case "sea": return ocean(c, mark);
+    case "hills": return hills(c, mark);
+    case "island": return island(c, mark);
+    case "city": return city(c, mark);
+    case "kernel": return kernelPlate(c, !!mark);
     case "strand":
-      return row(2, j => row(10, i => {
-        const changed = j && (mark === "many" ? i % 3 === 1 : mark === "error" && i === 6);
-        const x = 49 + i * 47, y = 90 + j * (mark ? 97 : 55 + (i * 49 % 79));
-        return (i && (!j || mark) ? line(`M${x - 47} ${y}h47`, ink, 3) : "")
-          + dot(x, y, 17, changed ? rust : [amber, pale, green, "#83bad3", pale][i % 5])
-          + (changed ? focus(x, y, 24) : "");
-      })) + (mark ? arrow("M260 117v39") : "");
+      for (let j = 0; j < 2; j++) {
+        const joined = !j || !!mark;
+        for (let i = 0; i < 10; i++) {
+          const x = 49 + i * 47, y = j ? (joined ? 194 : 132 + (i * 37) % 99) : 78;
+          const changed = j && (mark === "many" ? i % 3 === 1 : mark === "error" && i === 6);
+          if (i && joined) line(c, `M${x - 32} ${y - 3}h18m0 6h-18`, dark, 1.6);
+          cell(c, x, y, changed ? red : [amber, "#a4c7bb", green, blue, "#c1bdd0"][i % 5], 1.06, !!changed);
+          if (changed) line(c, oval(x, y, 26), red, 2);
+        }
+      }
+      if (mark) arrow(c, 260, 110, 260, 160, dark, 2.6);
+      return;
     case "doubling":
-      return row(5, i => {
-        const n = 2 ** i, x = 48 + i * 105, dy = 230 / n;
-        return row(n, j => {
+      for (let i = 0; i < 5; i++) {
+        const n = 2 ** i, x = 53 + i * 103, dy = 235 / n;
+        for (let j = 0; j < n; j++) {
           const y = 140 + (j - (n - 1) / 2) * dy;
-          return (i ? line(`M${x - 105} ${y + (j % 2 ? -1 : 1) * dy / 2}L${x} ${y}`, "#a8b3a8") : "")
-            + dot(x, y, Math.min(13, dy * .36), mark === "limit" && i === 4 ? "#f0e7da" : green);
-        });
-      }) + (mark === "limit" ? line("M411 16V264", rust, 5) : "");
+          if (i) {
+            const py = y + (j % 2 ? -1 : 1) * dy / 2;
+            line(c, `M${x - 103} ${py}C${x - 47} ${py} ${x - 63} ${y} ${x} ${y}`, "#7c9f9b", 1.6);
+          }
+        }
+      }
+      for (let i = 0; i < 5; i++) {
+        const n = 2 ** i, dy = 235 / n;
+        for (let j = 0; j < n; j++) {
+          c.save(); c.translate(53 + i * 103, 140 + (j - (n - 1) / 2) * dy);
+          const size = Math.min(1.15, 7 / n);
+          c.rotate(rng() * .63 - .315); c.scale(size, size);
+          const bacterium = oval(0, 0, 23, 11);
+          tint(c, bacterium, mark === "limit" && i === 4 ? C.dead : green, -23, -11, 46, 22);
+          line(c, "M-14 0Q-9 -8 -4 0T6 0T15 0M-23 1Q-28 -6 -32 1T-40 0", dark, 1.3);
+          c.restore();
+        }
+      }
+      if (mark === "limit") line(c, "M407 13V267", red, 3.4);
+      return;
     case "crowd":
-      return row(36, i => {
-        const x = 76 + (i % 9) * 46, y = 62 + Math.floor(i / 9) * 48;
+      bloom(c, 254, 138, 233, 116, blue, .1, 341);
+      for (let i = 0; i < 36; i++) {
+        const x = 76 + i % 9 * 46, y = 62 + Math.floor(i / 9) * 49;
         const a = i % 3 === 0 || (!!mark && i === 14) || (mark === "spread" && i % 4 !== 0);
-        return dot(x, y, 19, a ? "#f4cead" : pale) + label(x, y + 6, a ? tr("甲", "A") : tr("乙", "B"), ink, 16)
-          + (mark === "replace" && i === 14 ? focus(x, y, 24) : "");
-      });
+        cell(c, x, y, a ? "#db9759" : "#82b8c1", 1.18);
+        text(c, x, y, a ? tr("甲", "A") : tr("乙", "B"), C.ink, 17);
+        if (i === 14 && mark === "replace") line(c, oval(x, y, 23), red, 2.7);
+      }
+      return;
     case "selection":
-      return row(3, i => {
-        const y = 54 + i * 85, color = [blue, rust, green][i];
-        const n = mark === "inherit" ? [2, 6, 3][i] : mark === "flip" ? [6, 2, 3][i] : 3;
-        return dot(80, y, 22, color) + arrow(`M122 ${y}H211`)
-          + row(n, j => dot(249 + j * 38, y, 14, color));
-      });
+      for (let i = 0; i < 3; i++) {
+        const y = 54 + i * 85, color = [blue, red, green][i];
+        const count = mark === "inherit" ? [2, 6, 3][i] : mark === "flip" ? [6, 2, 3][i] : 3;
+        cell(c, 66, y, color, 1.46, i === 1);
+        arrow(c, 108, y, 184, y, dark, 2.2);
+        for (let j = 0; j < count; j++) cell(c, 225 + j * 46, y, color, 1, i === 1);
+      }
+      return;
     case "race":
-      return strand(42, 60, 30, blue) + label(260, 40, tr("约 4,200 个字母", "About 4,200 letters"))
-        + (mark === "short" ? arrow("M260 116v49") + strand(231, 194, 5, rust) + label(260, 255, "≈ 17%", rust)
-          : row(4, i => line(`M${77 + i * 118} 143v65a19 19 0 0 0 38 0v-65`, ink, 3, pale)
-            + line(`M${73 + i * 118} 143h46`, ink) + (i < 3 && mark ? arrow(`M${133 + i * 118} 179h39`) : "")));
-    case "cup": {
-      const bend = mark === "bend";
-      return row(17, i => {
-        const t = (i - 8) / 8, x = 260 + t * 146, y = 216 - (bend ? t * t * 114 : 0);
-        return dot(x, y, 9, bend && i > 12 ? pale : amber);
-      }) + row(4, i => line(`M${180 + i * 32} 30l${bend ? -47 : -74} ${bend ? 108 : 164}`, "#be8a24", 3))
-        + (bend ? line("M101 97Q259 370 419 97", ink, 4) : line("M103 230H417", ink, 4));
-    }
-    case "hills": {
-      const shallow = mark === "shallow" || mark === "drift";
-      const ridge = `M12 224C59 224 63 112 127 112S188 ${shallow ? 149 : 222} 247 ${shallow ? 149 : 222}S309 46 383 46S449 224 508 224`;
-      return line(ridge + "V246H12Z", "none", 0, "#d8e9dc") + line(ridge, green, 3)
-        + (mark === "height" ? arrow("M383 215V59") : "")
-        + (mark === "contest" ? dot(73, 144, 8, blue) + dot(121, 106, 8, rust) + arrow("M126 79q20 -18 39 9") : "")
-        + (mark === "valley" ? focus(247, 212, 32) : "")
-        + (mark === "leap" ? arrow("M127 98Q242 -26 357 43") : "")
-        + (mark === "drift" ? row(9, i => dot(127 + i * 27, 100 + Math.sin(i * .45) * 41, 5, rust)) : "");
-    }
-    case "city":
-      return row(24, i => {
-        const x = 29 + i % 8 * 61, y = 27 + Math.floor(i / 8) * 90;
-        if (i >= 8 && i < 16 || (i > 17 && i < 22)) return "";
-        return line(`M${x} ${y}h41v42h-41Z`, "#738c80", 1.5, "#dce5d7");
-      }) + (mark === "river" ? line("M260 13C182 73 330 106 254 177", "#7cbed7", 30) : "")
-        + line("M12 132H155Q190 132 190 175Q190 219 236 219H278Q327 219 327 175Q327 132 369 132H508", ink, 12)
-        + (mark === "shortcut" ? arrow("M144 132H366") : "");
+      chain(c, 43, 59, 30);
+      text(c, 260, 29, tr("约 4,200 个字母", "About 4,200 letters"));
+      if (mark === "short") {
+        arrow(c, 260, 109, 260, 157, red, 3);
+        chain(c, 230, 180, 5);
+        text(c, 260, 246, "≈ 17%", red, 27);
+        return;
+      }
+      for (let j = 0; j < 4; j++) {
+        c.save(); c.translate(85 + j * 117, 127);
+        const glass = new Path2D("M-22 2V87a22 22 0 0 0 44 0V2");
+        fill(c, glass, C.water);
+        tint(c, new Path2D("M-21 42Q0 51 21 42V87A21 21 0 0 1 -21 87Z"), "#6da9ad", -21, 42, 42, 66);
+        line(c, glass, dark, 1.7);
+        line(c, oval(0, 1, 26, 5), dark, 1.5);
+        line(c, "M-14 11V80", C.paper, 3.4);
+        for (let k = 0; k < 5; k++) line(c, `M12 ${20 + k * 12}h10`, dark, 1);
+        if (j < 3 && mark) arrow(c, 36, 54, 81, 54, red, 2.4);
+        c.restore();
+      }
+      return;
     case "ratio":
-      return row(2, j => row(18, i => dot(39 + i * 26, 86 + j * 110, 9, j && i ? "none" : rust, j && i ? "#bfb5a6" : ink)))
-        + label(260, 54, tr("原来", "Before")) + label(260, 246, "1 / 18", rust, 29);
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 18; i++) {
+        const x = 39 + i * 26, y = 84 + j * 110;
+        if (j && i) line(c, oval(x, y, 9), "#afa798", 1.4);
+        else cell(c, x, y, red, .64);
+      }
+      text(c, 260, 41, tr("原来", "Before"));
+      text(c, 260, 243, "1 / 18", red, 29);
+      arrow(c, 260, 112, 260, 161, red, 2.6);
+      return;
     case "shape":
-      return row(2, j => {
-        const x = 144 + j * 232;
-        return dot(x, 140, 66, pale) + row(13, i => {
-          const a = i * 2 * Math.PI / 13, dx = Math.sin(a), dy = Math.cos(a);
-          return line(`M${x + dx * 65} ${140 + dy * 65}l${19 * dx} ${19 * dy}`, ink, 3)
-            + dot(x + dx * 86, 140 + dy * 86, 8, j && mark && i % 3 === 0 ? rust : amber);
-        });
-      });
+      for (let j = 0; j < 2; j++) {
+        c.save(); c.translate(139 + j * 242, 139);
+        tint(c, oval(0, 0, 71), "#82a3bd", -71, -71, 142, 142);
+        line(c, oval(0, 0, 64), dark, 1.1);
+        for (let i = 0; i < 17; i++) {
+          c.rotate(2 * Math.PI / 17);
+          const changed = !!(j && mark && i % 3 === 0);
+          line(c, "M0 -69V-87", dark, 2.7);
+          const head = new Path2D(changed ? "M-10 -84L0 -101L10 -84Z" : "M-6 -83Q-19 -97 0 -98Q19 -97 6 -83Z");
+          tint(c, head, changed ? red : amber, -10, -99, 20, 15);
+          line(c, "M0 -60V-55", C.inkSoft, 1.3);
+        }
+        for (let i = 0; i < 6; i++) {
+          c.rotate(.73);
+          line(c, "M-10 -11Q-33 -20 -25 -38T-9 -24L-6 -10", dark, 1.4);
+        }
+        c.restore();
+      }
+      return;
     case "inherit":
-      return line("M143 87V132H377V87M260 132V190", ink, 3)
-        + row(2, i => person(143 + 234 * i, 41, !!mark)) + person(260, 196, mark === "both")
-        + (mark === "generations" ? row(5, i => dot(189 + i * 36, 132, 6, amber)) : "");
-    case "cost":
-      return line("M260 68L103 228H417Z", "#a8b3a8", 3)
-        + label(260, 46, tr("速度", "Speed"), rust, 27) + label(103, 263, tr("成本", "Cost"), ink, 27)
-        + label(417, 263, tr("准确度", "Accuracy"), blue, 27) + (mark ? label(260, 190, "?", rust, 49) : "");
+      line(c, "M143 87V132H377V87M260 132V184", dark, 2);
+      for (const x of [143, 377]) {
+        person(c, x, 41, mark === "both");
+        if (mark === "both") arrow(c, x, 139, 250 + Math.sign(x - 260) * 19, 182, red, 2);
+      }
+      person(c, 260, 201, mark === "both");
+      if (mark === "generations") for (let i = 0; i < 5; i++) cell(c, 188 + i * 36, 132, amber, .56);
+      return;
+    case "cost": {
+      const triangle = new Path2D("M260 45L94 202H426Z");
+      tint(c, triangle, "#b7cfc8", 92, 43, 336, 161);
+      for (let i = 0; i < 3; i++) {
+        const x = [260, 94, 426][i], y = [45, 202, 202][i];
+        const color = [red, green, blue][i];
+        line(c, `M260 151L${x} ${y}`, dark, 1);
+        cell(c, x, y, color, .86);
+        text(c, x, y === 45 ? 15 : 244, [tr("速度", "Speed"), tr("成本", "Cost"), tr("准确度", "Accuracy")][i], dark, 23);
+      }
+      if (mark) text(c, 260, 151, "?", dark, 46);
+      return;
+    }
     case "cycle":
-      return arrow("M140 92Q258 -32 380 92") + arrow("M380 185Q260 306 140 185")
-        + label(129, 144, tr("准确的拷贝", "Accurate copies"), mark === "plans" ? rust : ink, 24)
-        + label(389, 144, tr("校对机器", "Proofreading"), mark === "machine" ? rust : ink, 24);
-    case "island":
-      return line("M22 150Q45 27 233 25T494 148Q467 266 249 252T22 150Z", "none", 0, "#d9e9ec")
-        + line("M93 159Q136 85 234 79T427 125Q400 185 299 209T93 159Z", "#5c8862", 19)
-        + line("M93 159Q136 85 234 79T427 125Q400 185 299 209T93 159Z", "#e7d9aa", 8)
-        + (mark === "storm" ? line("M43 63C355 -17 450 218 235 211C54 204 110 53 260 80C423 112 352 217 213 145", blue, 5) : "")
-        + (mark === "survivors" ? row(20, i => dot(184 + i % 10 * 16, 126 + Math.floor(i / 10) * 24, 6, i ? ink : rust)) : "");
-    case "color":
-      return row(7, i => line(`M${42 + i * 64} 64h53v152h-53Z`, ink, 1,
-        mark ? ["#565656","#838383","#aaa","#737373","#444","#777","#555"][i] : [rust,"#d77837",amber,green,blue,"#7a79a7","#963c74"][i]));
+      chain(c, 56, 117, 10);
+      for (let i = 0; i < 12; i++) {
+        c.save(); c.translate(386, 130); c.rotate(i * Math.PI / 6);
+        fill(c, "M-7 -32L-6 -46H6L7 -32", C.machine);
+        line(c, "M-7 -32L-6 -46H6L7 -32", dark, 1.6);
+        c.restore();
+      }
+      tint(c, oval(386, 130, 37), C.machine, 349, 93, 74, 74);
+      dot(c, 386, 130, 17, C.paper);
+      line(c, oval(386, 130, 17), dark, 1.8);
+      line(c, "M146 82Q256 -17 360 67", mark === "machine" ? red : dark, 2.6);
+      arrow(c, 355, 63, 365, 71, mark === "machine" ? red : dark, 2.6);
+      line(c, "M379 220Q257 307 140 227", mark === "plans" ? red : dark, 2.6);
+      arrow(c, 145, 230, 135, 224, mark === "plans" ? red : dark, 2.6);
+      text(c, 129, 193, tr("准确的拷贝", "Accurate copies"), mark === "plans" ? red : dark);
+      text(c, 389, 193, tr("校对机器", "Proofreading"), mark === "machine" ? red : dark);
+      return;
     case "people":
-      return row(mark ? 10 : 15, i => person(100 + (i % 5) * 80, 48 + Math.floor(i / 5) * 75, i === 1));
+      for (let i = 0; i < (mark ? 10 : 15); i++) person(c, 95 + i % 5 * 82, 47 + Math.floor(i / 5) * 76, i === 1);
+      return;
     case "jump":
-      return strand(43, 67, 30, blue) + strand(105, 67, 4, rust) + strand(43, 191, 30, blue)
-        + (mark ? arrow("M128 111Q184 175 345 176") + strand(347, 191, 4, rust) : "")
-        + (mark !== "move" ? strand(105, 191, 4, rust) : "");
-    case "kernel":
-      return line("M170 62Q257 6 349 61Q389 135 294 241Q247 269 201 208Q142 136 170 62Z", "#89582c", 3, "#efd59a")
-        + row(145, i => {
-          const x = 260 + Math.cos(i * 2.4) * Math.sqrt(i) * 7, y = 130 + Math.sin(i * 2.4) * Math.sqrt(i) * 7.4;
-          return dot(x, y, 5.8, (x - 221) ** 2 + (y - 109) ** 2 < 870 || (x - 286) ** 2 + (y - 169) ** 2 < 350 ? "#663747" : "#efd59a", "#bf9660");
-        }) + (mark ? focus(221, 109, 34) : "");
+      chain(c, 43, 65, 30, 4);
+      chain(c, 43, 191, 30, mark === "move" ? -1 : 4);
+      if (mark) {
+        line(c, "M124 105Q181 165 359 171", red, 2.7);
+        arrow(c, 348, 170, 368, 172, red, 2.7);
+        chain(c, 343, 191, 4, 0);
+      }
+      return;
     case "helpers":
-      return dot(260, 140, 122, "#e5eedc", "#a1bca5")
-        + row(12, i => dot(260 + Math.sin(i * Math.PI / 6) * 88, 140 + Math.cos(i * Math.PI / 6) * 88, 13, green))
-        + (mark === "free" ? line("M246 126h28v28h-28Z", ink, 2, rust) : dot(260, 140, 17, green))
-        + row(8, i => dot(260 + Math.sin(i * Math.PI / 4) * 47, 140 + Math.cos(i * Math.PI / 4) * 47, 5, amber));
+      tint(c, oval(260, 140, 127), "#b7d8ce", 133, 13, 254, 254);
+      for (let i = 0; i < 12; i++) cell(c, 260 + Math.sin(i * Math.PI / 6) * 92, 140 + Math.cos(i * Math.PI / 6) * 92, green, .91);
+      cell(c, 260, 140, mark === "free" ? red : green, 1.2, mark === "free");
+      for (let i = 0; i < 9; i++) {
+        const a = 2 * i * Math.PI / 9;
+        const x = 260 + Math.sin(a) * 51, y = 140 + Math.cos(a) * 51;
+        cell(c, x, y, amber, .34);
+        if (mark === "cost" && i % 3 === 0) arrow(c, 260 + Math.sin(a) * 26, 140 + Math.cos(a) * 26, x, y, dark, 1.6);
+      }
+      return;
     default: throw new Error("Missing lecture picture: " + name);
   }
 }

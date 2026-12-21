@@ -112,11 +112,15 @@
 .classroom .drawing { position: relative; width: 100%; max-width: min(760px, 80vh); margin: auto; }
 .classroom .drawing > img, .classroom .sketch { display: block; margin: 0 auto; width: min(95%, 77vh, 670px); mix-blend-mode: multiply; }
 .classroom .drawing figure { width: 100%; min-width: 0; margin: 0; padding: 0; }
-.classroom .drawing figcaption, .classroom .eye-name, .classroom .blindspot .controls,
+.classroom .drawing figcaption, .classroom .eye-name, .classroom .blindspot .controls > span,
 .classroom:not(.exploring) .sim .step-playback,
-.classroom:not(.exploring) .sim .readout, .classroom:not(.exploring) .sim .controls { display: none; }
-.classroom .observation:has(button[hidden]) { display: none; }
-.classroom .example { color: var(--accent); text-decoration: underline; text-underline-offset: 5px; }
+.classroom:not(.exploring) .sim .readout { display: none; }
+.classroom .observation { display: flex; gap: 5px; justify-content: center; }
+.classroom .observation button { border: 1px solid transparent; border-radius: 22px; font: 500 14px/1.25 var(--sans); padding: 7px 13px; min-height: 40px; cursor: pointer; color: var(--accent); background: transparent; }
+.classroom .observation .example { color: var(--ink); background: #e5e9df; }
+.classroom .observation button:hover { border-color: currentColor; }
+.classroom.exploring .spoken:empty { display: none; }
+.classroom .teacher[hidden] { display: none; }
 .classroom .example[hidden], .classroom button[hidden] { display: none; }
 .classroom[data-scene="trial"] .drawing { max-width: 760px; background: white; }
 .classroom[data-scene="trial"] h2 { min-height: 2.72em; display: grid; place-items: center; margin: 0 auto; }
@@ -128,6 +132,8 @@
   background: white;
 }
 .classroom .blindspot { width: 100%; }
+.classroom .blindspot .controls { position: absolute; left: 0; right: 0; bottom: 100%; }
+.classroom[data-scene="trial"] .drawing { margin-top: 52px; }
 .classroom .blindspot-stage svg { border: none; border-radius: 0; }
 .classroom[data-scene="bet"] .drawing { width: calc(100% - 36px); max-width: 555px; }
 .classroom .bet-opts { gap: 9px; }
@@ -179,14 +185,50 @@
 .classroom .sim .controls { justify-content: center; }
 
 .classroom .sim .readout { text-align: center; }
-.classroom:not(.exploring) .sim[data-sim="growth"] .controls,
-.classroom:not(.exploring) .sim[data-sim="drift"] .controls,
-.classroom:not(.exploring) .sim[data-sim="freerider"] .controls,
-.classroom:not(.exploring)[data-clip="timing"] .sim .controls { display: flex; }
-.classroom:not(.exploring) .sim[data-sim="drift"] .controls > :not(.btn),
-.classroom:not(.exploring) .sim[data-sim="freerider"] .controls > :not(:disabled) { display: none; }
+/* During a demonstration the model's actual controls show the lecturer's
+   choices. The article's independent playback strip returns in explore mode. */
+.classroom:not(.exploring) .sim { pointer-events: none; }
+.classroom:not(.exploring) .sim > div { display: flex; flex-direction: column; }
+.classroom:not(.exploring) .sim .controls { order: -1; margin: 3px auto 7px; max-width: 100%; width: 100%; gap: 6px 12px; }
+.classroom:not(.exploring) .sim .controls > .btn,
+.classroom:not(.exploring) [data-sim="pool"] .segmented:first-of-type,
+.classroom:not(.exploring) [data-sim="eye"] .readout + canvas + .controls { display: none; }
+.classroom:not(.exploring) [data-sim="drift"] .controls > .btn-primary,
+.classroom:not(.exploring)[data-clip="rooms"] .controls > .btn:disabled,
+.classroom:not(.exploring)[data-clip="copies"] .controls > .btn:not(.btn-play),
+.classroom:not(.exploring)[data-clip="timing"] .controls > .btn-primary:not(.btn-restart) { display: inline-flex; align-items: center; }
+.classroom:not(.exploring) [data-sim="threshold"] .controls,
+.classroom:not(.exploring) [data-sim="eye"] .controls,
+.classroom:not(.exploring) [data-sim="nerve"] .controls { flex-wrap: nowrap; padding: 0 8px; }
+.classroom:not(.exploring) .sim .slider { min-width: 0; padding: 1px 7px; border-radius: 6px; }
+.classroom:not(.exploring) .sim .slider-value { font-weight: 650; font-size: 14px; font-variant-numeric: tabular-nums; }
+.classroom:not(.exploring) .sim .slider input { min-width: 0; }
+.classroom:not(.exploring) .sim[data-gesture="error"] .slider:first-of-type,
+.classroom:not(.exploring) .sim[data-gesture="diameter"] .slider:first-of-type,
+.classroom:not(.exploring) .sim[data-gesture="length"] .slider:last-of-type,
+.classroom:not(.exploring) .sim[data-gesture="lens"] .slider:last-of-type,
+.classroom:not(.exploring) .sim[data-gesture="time"] .slider,
+.classroom:not(.exploring) .sim[data-gesture="neck"] .slider,
+.classroom:not(.exploring) .sim[data-gesture="timing"] .slider,
+.classroom:not(.exploring) .sim[data-gesture="grid"] .btn-primary:not(.btn-restart),
+.classroom:not(.exploring) .sim[data-gesture="replay"] .btn-primary,
+.classroom:not(.exploring) .sim[data-gesture="restart"] .btn:not(.btn-play),
+.classroom:not(.exploring) .sim[data-gesture="rule"] .segmented .on,
+.classroom:not(.exploring) .sim[data-gesture="stride"] .segmented .on,
+.classroom:not(.exploring) .sim[data-gesture="size"] .controls > .segmented .on,
+.classroom:not(.exploring) .sim[data-gesture="advantage"] .choice-field .on {
+  box-shadow: 0 0 0 2px var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.classroom:not(.exploring) [data-sim="jumping"] .controls,
+.classroom:not(.exploring) [data-sim="freerider"] .controls { order: 1; }
+@media (min-height: 780px) {
+  .classroom:not(.exploring) [data-sim="jumping"][data-lecture-step="0"] .readout,
+  .classroom:not(.exploring) [data-sim="freerider"] .readout { display: block; order: 1; margin: 2px 0; }
+}
 .classroom[data-focus="lock"] .sim button:disabled { outline: 2px solid var(--accent); }
-.classroom.exploring .drawing { max-width: 690px; padding: 0 10px; }
+.classroom.exploring[data-scene="demo"] .drawing { width: 100%; max-width: 690px; padding: 0 10px; }
 @media (prefers-reduced-motion: no-preference) {
   .classroom .pointer > *, .classroom .blindspot-marks > *, .lecture-mark { animation: mark-in .3s ease-out; }
   @keyframes mark-in { from { opacity: 0; } to { opacity: 1; } }
@@ -206,13 +248,47 @@
   font: 13px/1.5 var(--sans);
   font-variant-numeric: tabular-nums;
 }
-.classroom .rail-time { position: relative; flex: 1; height: 30px; display: flex; align-items: center; }
-.classroom .rail-time input { position: absolute; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.classroom .rail-time { position: relative; flex: 1; height: 40px; display: flex; align-items: center; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.classroom .rail-time input { position: absolute; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .classroom .rail-time:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .classroom .line-time { width: 100%; height: 3px; background: var(--line); position: relative; }
 .classroom .line-time i { display: block; height: 100%; background: var(--accent); position: relative; }
 .classroom .line-time i::after { content: ""; position: absolute; right: -5px; top: -4px; background: var(--accent); border-radius: 50%; width: 11px; height: 11px; }
-.classroom .line-time b { position: absolute; top: -2px; height: 7px; width: 7px; transform: rotate(45deg); background: var(--accent); }
+.classroom .line-time b { position: absolute; top: -2px; height: 7px; width: 7px; transform: translateX(-50%) rotate(45deg); background: var(--accent); }
+.classroom .seek-preview::after {
+  top: calc(100% + 5px);
+  content: "";
+  position: absolute;
+  left: var(--probe, 0);
+  width: 2px;
+  height: 24px;
+  transform: translateX(-1px);
+  background: var(--ink);
+  pointer-events: none;
+}
+.classroom .seek-preview {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% - 3px);
+  width: min(328px, 100vw - 40px);
+  padding: 12px 16px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 4px 18px #18332e29;
+  border-radius: 10px;
+  pointer-events: none;
+  font: 14px/1.45 var(--sans);
+}
+.classroom .seek-preview span { color: #efd3ab; font-size: 13px; font-weight: 550; }
+.classroom .seek-preview strong { display: block; margin-top: 4px; font: 650 19px/1.35 var(--serif); }
+.classroom .seek-preview small:not([hidden]) {
+  display: block;
+  margin-top: 9px;
+  border-top: 1px solid #faf7f045;
+  padding-top: 7px;
+  color: #f4e6cd;
+  font-size: 14px;
+}
 .classroom .lecture { display: flex; align-items: center; gap: 8px; }
 .classroom button:disabled { color: var(--muted); cursor: default; opacity: .5; }
 .classroom .speed { font-variant-numeric: tabular-nums; min-height: 44px; }
@@ -238,8 +314,13 @@
   .classroom[data-scene="compare"] h2 { margin: 6px 0 10px; }
   .classroom[data-scene="compare"] .eye-name { margin-bottom: 0; font-size: 14px; }
   .classroom[data-scene="demo"] .drawing { width: min(100%, max(250px, 83vh - 192px)); }
-  .classroom[data-model="freerider"] .drawing { width: min(100%, max(244px, 67vh - 247px)); }
-  .classroom[data-model="nerve"] .drawing { width: min(100%, max(255px, 74vh - 228px)); }
+  .classroom[data-model="freerider"] .drawing { width: min(100%, max(244px, 67vh - 270px)); }
+  .classroom[data-model="nerve"] .drawing { width: min(100%, max(255px, 74vh - 288px)); }
+  .classroom[data-model="threshold"] .drawing { width: min(100%, max(283px, 76vh - 290px)); }
+  .classroom[data-model="eye"] .drawing, .classroom[data-model="maize"] .drawing { width: min(100%, max(260px, 94vh - 330px)); }
+  .classroom:not(.exploring) [data-sim="drift"] .controls { column-gap: 7px; }
+  .classroom:not(.exploring) [data-sim="drift"] .controls > .btn-primary { font-size: 12px; }
+  .classroom:not(.exploring) .sim .slider-label { font-size: 12px; }
   .classroom .bet-opt { font-size: 16px; padding: 10px 12px; }
   .classroom .lecture, .classroom[data-state="idle"] .lecture { gap: 0; justify-content: space-between; }
   .classroom .lecture button { padding: 0 6px; font-size: 14px; }
@@ -286,9 +367,30 @@
   .classroom[data-scene="demo"] .scene { padding: 0; }
   .classroom[data-scene="demo"] h2 { margin: 3px 0; }
 }
+@media (max-height: 735px), (min-width: 520px) and (max-height: 880px) {
+  .classroom > header { padding: 0; }
+  .classroom > footer { padding-bottom: 2px; }
+  .classroom .spoken { font-size: 15px; line-height: 1.33; min-height: 2.7em; }
+  .classroom .elapsed, .classroom .rail-time { height: 34px; }
+  .classroom[data-scene="demo"] h2 { font-size: 19px; line-height: 1.2; }
+  .classroom:not(.exploring) .sim .slider input { max-height: 23px; }
+  .classroom:not(.exploring) .sim .slider-label { line-height: 1.2; }
+  .classroom:not(.exploring) .sim .controls { margin: 1px auto 4px; }
+  .classroom:not(.exploring) .sim .controls button { min-height: 29px; padding-block: 3px; }
+}
+/* Keep the wide canvas layout on short laptops. Dropping below 520px
+   would stack the plots and make them taller than the available space. */
+@media (min-width: 520px) and (max-height: 1010px) {
+  .classroom[data-scene="demo"]:not(.exploring) .drawing { width: 100%; max-width: clamp(520px, 105vh - 295px, 750px); }
+  .classroom[data-scene="demo"] .scene-label { display: none; }
+  .classroom[data-scene="demo"] .scene { padding: 0; }
+  .classroom[data-scene="demo"] h2 { margin: 3px 0; }
+  .classroom:not(.exploring) [data-sim="jumping"] .readout,
+  .classroom:not(.exploring) [data-sim="freerider"] .readout { display: none; }
+}
 .classroom[data-state="paused"] [role="status"]:not(:empty) { background: var(--paper); }
 .classroom[data-state="idle"] .lecture-choice .read { font-weight: 500; }
-.classroom:not(.exploring)[data-model="freerider"]:not([data-clip="rooms"]) .controls { display: none; }
+
 .classroom[data-model="freerider"] .sim button:disabled { opacity: 1; }
 
 @media (max-width: 520px) {

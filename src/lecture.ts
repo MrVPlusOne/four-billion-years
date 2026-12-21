@@ -7,10 +7,11 @@ import zhTimes from "./content/lecture/replicators-timing.json";
 import enTimes from "./content/lecture/replicators-en-timing.json";
 import { boards } from "./content/lecture/boards";
 import { blackboard } from "./lecture-stage";
+import { topics } from "./content/lecture/topics";
+import { clock, timeline } from "./lecture-timeline";
 import "./lecture.css";
 
 const files = import.meta.glob<string>("./content/lecture/audio/**/*.mp3", { eager: true, import: "default" });
-const clock = (n: number) => Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
 type State = "idle" | "playing" | "paused" | "waiting" | "done";
 
 function cues(root: HTMLElement) {
@@ -34,8 +35,11 @@ function cues(root: HTMLElement) {
     const cuts = [[0, 0], ...breaks as number[][]];
     const captions = cuts.map(([at, offset], i) => ({ at, line: text.slice(offset, cuts[i + 1]?.[1]).trim() }));
     const bet = question ? target.closest<HTMLElement>(".bet") : null;
-    const section = target.closest(".act")?.querySelector(".act-label")?.textContent;
-    return { id, target, url, bet, start, duration, end, captions, section };
+    const heading = target.closest(".act")?.querySelector("h2");
+    const section = heading?.querySelector(".act-label")?.textContent;
+    const chapter = heading?.textContent?.slice(section?.length ?? 0).trim();
+    const topic = tr(...topics[id]);
+    return { id, target, url, bet, start, duration, end, captions, section, chapter, topic };
   });
 }
 
@@ -65,10 +69,12 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     </header>
     <div class="blackboard"></div>
     <footer>
+      <div class="observation"><button class="teacher"></button><button class="example"></button></div>
       <div class="spoken"></div>
       <div class="elapsed">
         <div class="rail-time"><div class="line-time"><i></i></div>
-          <input type="range" min="0" max="${total}" step="0.1" aria-label="${tr("讲解进度", "Lecture position")}">
+          <input type="range" min="0" step="0.1" aria-label="${tr("讲解进度，方向键预览，回车跳转", "Lecture position. Preview with arrows, Enter to jump.")}">
+          <div class="seek-preview" hidden><span></span><strong></strong><small></small></div>
         </div>
         <time></time>
       </div>
@@ -85,20 +91,16 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   const find = <T extends HTMLElement = HTMLButtonElement>(s: string) => panel.querySelector<T>(s)!;
   const toggle = find(".listen"), previous = find(".before"), next = find(".after"), restart = find(".restart");
   const cc = find(".captions"), caption = find(".spoken"), status = find('[role="status"]');
-  const speed = find<HTMLSelectElement>(".speed"), range = find<HTMLInputElement>(".rail-time input");
-  const elapsed = find("time"), progress = find(".line-time i");
+  const speed = find<HTMLSelectElement>(".speed");
+  const scrubber = timeline(panel, list, reachable, (i, seconds) => play(i, false, seconds));
   const entry = document.createElement("button");
   entry.className = "open-lecture";
   app.querySelector(".masthead .contents")!.before(entry);
-  const stage = blackboard(app, panel, () => pause(), () => play(index + 1), present);
+  const stage = blackboard(app, panel, () => pause(), () => play(index + 1), present, position, () => play(index));
   const reader = find(".read");
   const choices = document.createElement("div");
   choices.className = "lecture-choice";
   find(".scene").append(choices);
-  let seeking = false;
-  for (const clip of list) {
-    if (clip.bet) find(".line-time").insertAdjacentHTML("beforeend", `<b style="left:${100 * clip.end / total}%"></b>`);
-  }
   const rates = [0.8, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.75, 2];
   const preferred = store.get<number>("lecture.speed", 1);
   for (const rate of rates) speed.add(new Option(rate.toFixed(rate === 1.75 ? 2 : 1) + "×", String(rate)));
@@ -133,11 +135,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     if (!panel.isConnected) return;
     const clip = list[index];
     const seconds = position();
-    const now = clip.start + seconds;
-    if (!seeking) range.value = String(now);
-    elapsed.textContent = (state === "done" ? runtime : clock(now)) + " / " + runtime;
-    range.setAttribute("aria-valuetext", elapsed.textContent);
-    progress.style.width = 100 * now / total + "%";
+    scrubber.update(clip.start + seconds);
     const sub = clip.captions.filter(c => c.at <= seconds).pop()!;
     const captioned = cc.getAttribute("aria-pressed") === "true" && (state === "playing" || state === "paused");
     caption.textContent = captioned && !stage.exploring() ? sub.line : "";
@@ -188,6 +186,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   }
   function read() {
     pause();
+    scrubber.clear();
     stage.clear();
     panel.remove();
     document.documentElement.classList.remove("presenting");
@@ -228,15 +227,6 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   previous.onclick = () => play(index - 1);
   next.onclick = () => play(index + 1);
   restart.onclick = () => { store.set("lecture.mode", "listen"); play(0); };
-  range.oninput = () => { seeking = true; };
-  range.onchange = () => {
-    seeking = false;
-    const wanted = list.findIndex(c => c.end > range.valueAsNumber);
-    const to = wanted < 0 ? list.length - 1 : wanted;
-    const at = reachable(to);
-    const seconds = at === to ? Math.min(range.valueAsNumber - list[at].start, list[at].duration - .1) : 0;
-    play(at, false, Math.max(0, seconds));
-  };
   audio.onloadedmetadata = () => {
     applySpeed();
     if (offset > 0 && offset < audio.duration) audio.currentTime = offset;

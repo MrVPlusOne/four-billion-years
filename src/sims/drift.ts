@@ -29,16 +29,16 @@ export function mount(el: HTMLElement): void {
   let focus = -1;
   let shown = 0;
   let previous = "";
-  button(ctl, tr("↻ 重播", "↻ Replay"), replay, "btn-primary");
+  button(ctl, tr("↻ 重播", "↻ Replay"), () => replay(), "btn-primary");
   const size = segmented(ctl, "", [
     { label: "20", value: 20 }, { label: "200", value: 200 },
     { label: "2,000", value: 2000 }, { label: "20,000", value: 20000 },
-  ], N, (v) => { N = v; replay(); });
+  ], N, (v) => { N = v; if (!el.hasAttribute("data-lecture-step")) replay(); });
   const advantage = segmented(ctl, tr("蓝色的优势", "Blue advantage"), [
     { label: tr("没有", "none"), value: 0 },
     { label: "+2%", value: 0.02 },
     { label: "+10%", value: 0.1 },
-  ], adv, (v) => { adv = v; replay(); });
+  ], adv, (v) => { adv = v; if (!el.hasAttribute("data-lecture-step")) replay(); });
   const out = readout(host);
 
   const pondRadius = () => Math.min(17, (s.w - 32) / 25);
@@ -58,13 +58,13 @@ export function mount(el: HTMLElement): void {
     draw();
   });
 
-  function replay() {
+  function replay(random = Math.random) {
     for (const f of runs) {
       f[0] = 0.5;
       let p = 0.5;
       for (let g = 0; g < GENS; g++) {
         const q = (p * (1 + adv)) / (1 + p * adv);
-        p = binomial(N, q) / N;
+        p = binomial(N, q, random) / N;
         f[g + 1] = p;
       }
     }
@@ -142,9 +142,14 @@ export function mount(el: HTMLElement): void {
     if (before !== Math.floor(shown)) draw();
   });
   replay();
-  guide(el, step => {
-    focus = -1;
-    size.set(step === 2 ? 2000 : 20);
-    advantage.set(step ? 0.02 : 0);
+  guide(el, (step, tick, previous, random) => {
+    if (previous < 0) {
+      focus = -1;
+      size.set(step === 2 ? 2000 : 20);
+      advantage.set(step ? 0.02 : 0);
+      replay(random);
+    }
+    shown = tick;
+    draw();
   });
 }

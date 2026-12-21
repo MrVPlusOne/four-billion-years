@@ -1,21 +1,23 @@
 import { tr } from "./i18n";
 import type { Clip } from "./lecture";
 import { boards } from "./content/lecture/boards";
+import { demonstrate, releaseDemo } from "./content/lecture/demos";
+import { lightCup } from "./content/lecture/cup";
 import { drawing } from "./content/lecture/drawings";
 
 // The same live figure moves between the article and the lecture. Its controls,
 // selection, canvas and lazy-load observer all belong to that one DOM node.
-export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => void, answer: () => void, refresh: () => void) {
+export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => void, answer: () => void, refresh: () => void, playhead: () => number, replay: () => void) {
   const board = panel.querySelector<HTMLElement>(".blackboard")!;
   board.innerHTML = `<div class="scene">
     <div class="scene-label"></div><h2></h2>
     <div class="drawing"></div>
-    <div class="observation"><button class="example"></button></div>
   </div>`;
   const title = board.querySelector("h2")!;
   const label = board.querySelector<HTMLElement>(".scene-label")!;
   const frame = board.querySelector<HTMLElement>(".drawing")!;
-  const example = board.querySelector<HTMLButtonElement>(".example")!;
+  const example = panel.querySelector<HTMLButtonElement>(".example")!;
+  const teacher = panel.querySelector<HTMLButtonElement>(".teacher")!;
   const pin = document.createElement("i");
   pin.className = "lecture-mark";
   const figures = new Map([...app.querySelectorAll<HTMLElement>("[data-sim]")].map(el => [el.dataset.sim!, el]));
@@ -28,6 +30,8 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
   let manual = false;
   let sim: HTMLElement | undefined;
   let previous = "";
+  let cup: ReturnType<typeof lightCup> | undefined;
+  let animation = 0;
   const size = new ResizeObserver(point);
 
   function borrow(el: HTMLElement) {
@@ -38,10 +42,10 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
   }
 
   function release() {
+    cancelAnimationFrame(animation);
     size.disconnect();
     for (const [el, place] of homes) {
-      delete el.dataset.lectureStep;
-      delete el.dataset.lecturePaused;
+      if (el.dataset.sim) releaseDemo(el);
       el.querySelector(".pointer")?.remove();
       el.querySelector(".eye-name")?.remove();
       const svg = el.querySelector("svg[data-cut]");
@@ -99,7 +103,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
     pin.hidden = true;
     if (!canvas || !mark || manual) return;
     const w = canvas.offsetWidth, h = canvas.offsetHeight;
-    const region = highlight(mark, w, h, Number(sim?.dataset.lectureStep));
+    const region = highlight(mark, w, h, Number(sim?.dataset.lectureTick));
     if (!region) return;
     const [x, y, width, height] = region;
     pin.hidden = false;
@@ -107,7 +111,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
   }
 
   function paint(clip: Clip, next: string, focus: string) {
-    const [asset, step] = next.split(":");
+    const [asset] = next.split(":");
     const [before] = picture.split(":");
     const isSim = asset.startsWith("@");
     const blind = asset === "@blindspot";
@@ -129,11 +133,14 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
       else if (asset === "genome") borrow(genome);
     }
     panel.dataset.focus = focus;
+    const priorMark = mark;
     mark = focus;
-    if (sketch) frame.innerHTML = drawing(asset, mark);
-    if (sim && sim.dataset.lectureStep !== step) {
-      sim.dataset.lectureStep = step;
-      sim.dispatchEvent(new Event("lecture-step"));
+    if (asset === "cup") {
+      cup ??= lightCup();
+      if (!cup.canvas.isConnected) frame.append(cup.canvas);
+    } else if (sketch && (asset !== before || focus !== priorMark)) {
+      frame.textContent = "";
+      frame.append(drawing(asset, mark));
     }
     picture = next;
     point();
@@ -155,7 +162,24 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
     else if (blind) panel.dataset.focus = clip.id === "dot" ? "white" : "blue";
     active = clip;
     panel.classList.toggle("exploring", manual);
-    if (sim) sim.toggleAttribute("data-lecture-paused", state === "paused" && !manual);
+    cancelAnimationFrame(animation);
+    if (!manual && (sim || next === "cup")) {
+      const step = Number(next.split(":")[1]);
+      sim?.setAttribute("inert", "");
+      const render = () => {
+        const progress = playhead() / clip.duration;
+        if (sim) {
+          const tick = sim.dataset.lectureTick;
+          demonstrate(sim, clip.id, step, progress);
+          if (sim.dataset.lectureTick !== tick && sim.dataset.sim === "nerve") point();
+        }
+        else cup?.show(progress, clip.id === "sight");
+        if (state === "playing" && panel.isConnected) animation = requestAnimationFrame(render);
+      };
+      render();
+    }
+    teacher.hidden = !sim || blind;
+    teacher.textContent = manual ? tr("看老师演示", "Watch the demo") : tr("↻ 重看这段演示", "↻ Replay demo");
     label.textContent = idle ? tr("四十亿年 · 第一集", "Four Billion Years · Episode 1")
       : done ? tr("第一集完", "End of episode 1") : next === "bet" ? tr("押一个", "Place a bet")
       : blind && (!trial || manual) ? tr("效果示意", "What you might see")
@@ -166,7 +190,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
       : manual && blind ? (clip.id === "dot" ? tr("红点的位置变白了", "White replaces the dot") : tr("缺口被补上了", "The gap fills in"))
       : manual ? tr("自己动手试一试", "Try it yourself") : tr(zh, en);
     example.hidden = !sim || (blind && !trial);
-    example.textContent = manual ? tr("回到讲解", "Back to the lecture")
+    example.textContent = manual ? tr("继续听讲", "Resume lecture")
       : trial ? tr("看效果示意", "Show the effect") : tr("自己试试", "Try it yourself");
     if (done) {
       title.innerHTML = `<a href="#/ep/2">${tr("下一集 · 沸腾的汤", "Next · A Boiling Soup")} →</a>`;
@@ -174,14 +198,16 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
   }
 
   function follow() {
-    if (manual && sim) delete sim.dataset.lectureStep;
+    if (manual && sim) releaseDemo(sim);
     manual = false;
     previous = "";
   }
+  teacher.onclick = replay;
   example.onclick = () => {
     if (manual) return panel.querySelector<HTMLButtonElement>(".listen")!.click();
     pause();
     manual = true;
+    if (sim && sim.dataset.sim !== "blindspot") releaseDemo(sim);
     pin.hidden = true;
     refresh();
   };
@@ -197,7 +223,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, pause: () => vo
 
 // Positions use each canvas's drawing coordinates. The mobile layout of the
 // last experiment places its two plots below the pond instead of beside it.
-function highlight(mark: string, w: number, h: number, step: number) {
+function highlight(mark: string, w: number, h: number, tick: number) {
   const narrow = w < 520;
   const square = (x: number, y: number, r: number) => [x - r, y - r, 2 * r, 2 * r];
   switch (mark) {
@@ -205,7 +231,7 @@ function highlight(mark: string, w: number, h: number, step: number) {
     case "whale": return square(w < 540 ? w * .625 : 32 + (w - 64) * .459, 44, 26);
     case "earth": return square(w < 540 ? w * .875 : w - 50, h - 44, 26);
     case "scale": return [w * .33, h / 2 - 11, w * .34, 22];
-    case "curve": return [7, h - 107, w - 14, 104];
+    case "curve": return [7, h - 118, w - 14, 116];
     case "legend": return [w - 179, 1, 175, 33];
     case "far": return square(18 + .74 * (w - 36), 74, 32);
     case "valley": return square(w / 2, h - 52, 34);
@@ -216,12 +242,12 @@ function highlight(mark: string, w: number, h: number, step: number) {
     case "light-in": return [w / 2, h - 39, w / 2 - 6, 36];
     case "loop": case "throat": {
       const scale = Math.min((h - 46) / 400, w / 335);
-      const vy = 145 + 182 * [0, .38, 1][step];
+      const vy = 145 + 182 * tick / 100;
       const top = 38 + (h - 42 - (vy + 72) * scale) / 2;
       return mark === "loop" ? square(w / 2 - 9 * scale, top + (vy + 6) * scale, 30 * scale)
         : square(w / 2 + 11 * scale, top + 98 * scale, 33 * scale);
     }
-    case "original": return [8, 4, w - 16, 55];
+    case "original": return [7, 28, w - 14, w < 520 ? 26 : 31];
     case "errors": return [14, 66, w - 28, h - 188];
     case "ponds": return [6, h - 58, w - 12, 54];
     case "origin": return square(48, 41 + (h - 124) / 2, 20);

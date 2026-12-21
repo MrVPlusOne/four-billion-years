@@ -40,9 +40,10 @@ export function mount(el: HTMLElement): void {
   let pop = new Uint8Array(0);
   let history: number[] = [];
   let gen = 0;
-  const reset = () => {
-    master.length = 0;
-    for (let i = 0; i < L; i++) master.push(Math.floor(Math.random() * 4));
+  const reset = (random = Math.random, extend = false) => {
+    // A length comparison extends the same reference, one letter at a time.
+    if (!extend) master.length = 0;
+    while (master.length < L) master.push(Math.floor(random() * 4));
     pop = new Uint8Array(N * L);
     for (let k = 0; k < N; k++) for (let i = 0; i < L; i++) pop[k * L + i] = master[i];
     history = [1];
@@ -70,7 +71,7 @@ export function mount(el: HTMLElement): void {
     fmt: (v) => `${v}`,
     onInput: (v) => {
       L = v;
-      reset();
+      if (!el.hasAttribute("data-lecture-step")) reset();
     },
   });
   // Keep both scales side by side, with each value directly above its track.
@@ -86,7 +87,7 @@ export function mount(el: HTMLElement): void {
     return true;
   };
 
-  const generation = () => {
+  const generation = (random = Math.random) => {
     const cum = new Float64Array(N);
     let t = 0;
     for (let k = 0; k < N; k++) {
@@ -95,7 +96,7 @@ export function mount(el: HTMLElement): void {
     }
     const next = new Uint8Array(N * L);
     for (let k = 0; k < N; k++) {
-      const r = Math.random() * t;
+      const r = random() * t;
       let lo = 0;
       let hi = N - 1;
       while (lo < hi) {
@@ -105,7 +106,7 @@ export function mount(el: HTMLElement): void {
       }
       for (let i = 0; i < L; i++) {
         let c = pop[lo * L + i];
-        if (Math.random() < mu) c = (c + 1 + Math.floor(Math.random() * 3)) % 4;
+        if (random() < mu) c = (c + 1 + Math.floor(random() * 3)) % 4;
         next[k * L + i] = c;
       }
     }
@@ -184,9 +185,27 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   reset();
-  guide(el, step => {
-    if (step !== 1 || L !== 20) length.set(step === 2 ? 40 : 20);
-    error.set([0.01, 0.08, 0.04][step]);
-    play.set(true);
+  // Keep the original history through the first error-rate change. Then
+  // start fresh trials at the same rate to isolate the effect of length.
+  guide(el, (_, tick, previous, random) => {
+    if (previous < 0) {
+      play.set(false);
+      error.set(.01);
+      length.set(20);
+      reset(random);
+    }
+    for (let i = Math.max(1, previous + 1); i <= tick; i++) {
+      if (i > 87 && i <= 101) error.set((i - 85) / 200);
+      if (i > 150 && i <= 158) error.set((166 - i) / 200);
+      if (i === 158 || i === 250) reset(random, true);
+      if (i > 180 && i <= 200) {
+        length.set(i - 160);
+        reset(random, true);
+        continue;
+      }
+      if (i > 244 && i <= 250) error.set((252 - i) / 200);
+      generation(random);
+    }
+    draw();
   });
 }

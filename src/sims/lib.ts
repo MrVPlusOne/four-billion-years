@@ -2,6 +2,7 @@
 // follows its container's width, an animation loop that sleeps while the
 // figure is off screen, small controls, a line chart, and random numbers.
 
+import { seeded } from "./random";
 import { lang, tr } from "../i18n";
 
 /** Below this width (CSS pixels, roughly a phone held upright) figures switch to a taller shape. */
@@ -66,7 +67,7 @@ export function animate(el: HTMLElement, frame: (dt: number) => void): void {
   const tick = (t: number) => {
     const dt = last ? Math.min(0.05, (t - last) / 1000) : 1 / 60;
     last = t;
-    if (import.meta.env.VITE_BETA !== "1" || !el.closest("[data-lecture-paused]")) frame(dt);
+    if (import.meta.env.VITE_BETA !== "1" || !el.closest("[data-lecture-step]")) frame(dt);
     raf = visible ? requestAnimationFrame(tick) : 0;
   };
   const update = () => {
@@ -620,20 +621,20 @@ export function mix(a: string, b: string, t: number): string {
 
 // ---------- random numbers ----------
 
-export function randn(): number {
+export function randn(random = Math.random): number {
   let u = 0;
-  while (u === 0) u = Math.random();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random());
+  while (u === 0) u = random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * random());
 }
 
 /** Binomial(n, p): exact for small n·p·(1-p), normal approximation otherwise. */
-export function binomial(n: number, p: number): number {
+export function binomial(n: number, p: number, random = Math.random): number {
   if (p <= 0) return 0;
   if (p >= 1) return n;
   const v = n * p * (1 - p);
-  if (v > 25) return Math.max(0, Math.min(n, Math.round(n * p + Math.sqrt(v) * randn())));
+  if (v > 25) return Math.max(0, Math.min(n, Math.round(n * p + Math.sqrt(v) * randn(random))));
   let k = 0;
-  for (let i = 0; i < n; i++) if (Math.random() < p) k++;
+  for (let i = 0; i < n; i++) if (random() < p) k++;
   return k;
 }
 
@@ -698,11 +699,27 @@ function round2(x: number): string {
   return x.toFixed(1).replace(/\.0$/, "");
 }
 
-/** Replay the current explanation if the speaker got here before the figure mounted. */
-export function guide(el: HTMLElement, show: (step: number) => void) {
+/** The recording owns the model clock during a demonstration. A delayed
+ * mount or a backward seek replays the same draws from the start. A reader
+ * exploring on their own uses the ordinary controls and simulation clock. */
+export function guide(el: HTMLElement, show: (step: number, tick: number, previous: number, random: () => number) => void, seeds: number[] = []) {
   if (import.meta.env.VITE_BETA !== "1") return;
+  let step = -1, tick = -1;
+  let random: () => number;
   const sync = () => {
-    if (el.dataset.lectureStep !== undefined) show(Number(el.dataset.lectureStep));
+    if (el.dataset.lectureStep === undefined) {
+      step = -1;
+      return;
+    }
+    const next = Number(el.dataset.lectureStep);
+    const at = Number(el.dataset.lectureTick);
+    if (next !== step || at < tick) {
+      random = seeded(seeds[next] ?? 1709 + next);
+      tick = -1;
+    }
+    step = next;
+    if (at !== tick) show(step, at, tick, random);
+    tick = at;
   };
   el.addEventListener("lecture-step", sync);
   sync();

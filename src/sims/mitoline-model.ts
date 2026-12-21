@@ -1,3 +1,5 @@
+import { seeded } from "./random";
+
 // Only the number of red copies affects a cell's chances. Number its red slots
 // first so the same draw can also identify the source of a particular copy.
 export const CELLS = 36;
@@ -20,10 +22,6 @@ export function fitness(red: number) {
 
 export function redChance(red: number) {
   return (1 + EDGE) * red / (PER_CELL + EDGE * red);
-}
-
-export function seeded(seed: number) {
-  return () => (seed = seed * 16807 % 2147483647) / 2147483647;
 }
 
 /** The first draw is part of the histogram. With mutation off every arm

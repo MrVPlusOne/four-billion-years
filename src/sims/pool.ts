@@ -68,17 +68,17 @@ export function mount(el: HTMLElement): void {
     draw();
   };
 
-  const event = (showCopy = false) => {
+  const event = (showCopy = false, random = Math.random) => {
     // Fitness-proportional parent by rejection sampling, random death.
     let max = 0;
     for (let i = 0; i < N; i++) if (rates[i] > max) max = rates[i];
     let p = 0;
-    do p = Math.floor(Math.random() * N);
-    while (Math.random() * max > rates[p]);
-    const dead = Math.floor(Math.random() * N);
+    do p = Math.floor(random() * N);
+    while (random() * max > rates[p]);
+    const dead = Math.floor(random() * N);
     let r = rates[p];
     if (showCopy) trace = { parent: p, copy: dead, sourceRate: r };
-    if (mutate && Math.random() < 0.05) r *= Math.exp(-0.03 + 0.08 * randn());
+    if (mutate && random() < 0.05) r *= Math.exp(-0.03 + 0.08 * randn(random));
     rates[dead] = Math.max(0.2, Math.min(MAX_RATE, r));
     r = rates[dead];
     inks[dead] = Math.round(r < 1 ? (r - 0.2) * 10 : 8 + 40 * Math.log(r) / Math.log(MAX_RATE));
@@ -185,9 +185,18 @@ export function mount(el: HTMLElement): void {
     draw();
   });
   reset();
-  guide(el, step => {
-    errors.set(step === 0);
-    reset();
-    play.set(true);
+  guide(el, (step, tick, previous, random) => {
+    if (previous < 0) {
+      play.set(false);
+      errors.set(step === 0);
+      reset();
+      clock = 0;
+    }
+    const target = tick * (N / 4);
+    while (events < target) {
+      clock = events / (8 * N);
+      event(false, random);
+    }
+    draw();
   });
 }

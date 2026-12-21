@@ -171,7 +171,37 @@ Use these primitives in both kinds of scene. There is no per-episode style switc
   narration at that step (`docs/WRITING.md`, Pictures and animations). Text before the figure
   only sets it up.
 
+## Interactive figures in a lecture
+
+- Plan each demonstration around the comparisons the figure was built to show.
+  Start from a visible baseline. Show the lecturer moving the actual slider or
+  selecting the option, with its label and value in view, before the consequence.
+  Keep the chart and the control visible together on phones. For example, keep
+  message length fixed while changing copying accuracy, then compare lengths at
+  the same error rate. Mark a fresh trial when the history resets.
+- Make every narrated run reproducible. Give it a fixed seed and advance the
+  model to the position in the recording. Frame rate, playback speed, jumping
+  in halfway, and an earlier attempt at the controls must all produce the same
+  demonstration. Check the actual outcomes against the spoken words.
+- Offer a choice at each hands-on example. Let readers try the controls on
+  their own, watch the lecturer work through the example, and return to the
+  explanation. Use the introduction to orient them. Leave discoveries that
+  depend on their own touch in their hands. Free exploration can use fresh
+  randomness. A short guided illustration may just need a replay.
+
 ## Controls and step-throughs
+
+**Show the destination before a jump.** Every progress bar or scrubber should
+give readers enough information to decide where to go. For a lecture, show the
+section and a short description of the moment, such as “Comparing human and
+octopus eyes”. Name each bet by its question. Keep unanswered results out of
+previews, including thumbnails and captions. If a jump would stop at a question,
+say which one. Time alone and identical markers leave readers guessing.
+
+Check that someone can find a specific explanation by hovering on a desktop,
+dragging on a phone or using the keyboard, before committing to the jump. Keep
+the preview on screen at both ends. In an interactive figure, a labelled picture
+that updates as the reader drags can itself supply the preview.
 
 - Use the kit: `playButton`, `button`, `slider`, `segmented`, `readout`. Don't style
   your own buttons.

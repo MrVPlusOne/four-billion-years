@@ -71,12 +71,14 @@ async function exercise(lang) {
     if (!anchor.startsWith("?")) continue;
     await page.waitForSelector('.classroom[data-state="waiting"]');
     assert(await page.locator(".after").isDisabled(), id);
+    if (!bets) await checkPreview(page);
     const bet = page.locator(`[data-bet="${anchor.slice(1)}"]`);
     assert.equal(await bet.locator(".bet-reveal").getAttribute("hidden"), "", id);
     await page.locator(bets++ % 2 ? ".drawing .bet-skip" : ".drawing .bet-opt").first().tap();
     assert.equal(await bet.locator(".bet-reveal").getAttribute("hidden"), null, id);
   }
   await page.waitForSelector('.classroom[data-state="done"]');
+  await checkDemos(page, script, times);
   await page.locator(".classroom .read").tap();
   assert.equal(await page.locator(".classroom").count(), 0);
   assert(await page.locator(".episode").isVisible());
@@ -85,4 +87,94 @@ async function exercise(lang) {
   assert.deepEqual(errors, []);
   console.log(`${lang}: ${script.length} clips and ${bets} bets passed.`);
   await page.close();
+}
+
+// A preview should identify a destination without crossing a closed question.
+async function checkPreview(page) {
+  const rail = page.locator(".rail-time");
+  const preview = rail.locator(".seek-preview");
+  const markers = await rail.locator("b").all();
+  assert.equal(markers.length, 9);
+  for (const [i, marker] of markers.entries()) {
+    const r = await marker.boundingBox();
+    await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+    assert((await preview.innerText()).includes(`${i + 1} / 9`));
+    assert.match(await preview.locator("strong").innerText(), /[?？]$/);
+    const box = await preview.boundingBox();
+    assert(box.x >= 0 && box.x + box.width <= page.viewportSize().width);
+    if (i) assert.match(await preview.locator("small").innerText(), /章鱼|octopus/i);
+  }
+  await rail.locator("input").focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowRight");
+  assert.match(await preview.innerText(), /红点|red dot/);
+  await page.keyboard.press("Escape");
+  assert(await preview.isHidden());
+  assert.equal(await page.locator(".classroom").getAttribute("data-state"), "waiting");
+}
+
+// After checking the real recordings, drive the same player with a fixed
+// playhead. Compare each trial to its own pixels, independent of the font or OS.
+async function checkDemos(page, script, times) {
+  await page.evaluate(() => {
+    Object.defineProperty(speaker, "currentTime", { writable: true, value: 0 });
+    speaker.play = async () => {};
+  });
+  let elapsed = 0;
+  const starts = new Map();
+  for (const [id] of script) {
+    starts.set(id, elapsed);
+    elapsed += times[id][0];
+  }
+  const at = async (id, fraction) => {
+    await page.evaluate(async seconds => {
+      speaker.currentTime = seconds;
+      speaker.dispatchEvent(new Event("timeupdate"));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }, times[id][0] * fraction);
+  };
+  const canvas = page.locator(".drawing canvas");
+  const fingerprint = () => canvas.evaluate(el => {
+    const pixels = el.getContext("2d").getImageData(0, 0, el.width, el.height).data;
+    let sum = 0;
+    for (const byte of pixels) sum = Math.imul(sum, 31) + byte | 0;
+    return sum;
+  });
+  for (const id of ["speed", "valley", "focus", "fade", "longer", "small", "copies", "timing", "soup"]) {
+    await page.locator(".rail-time input").evaluate((el, start) => {
+      speaker.currentTime = 0;
+      el.value = String(start + .1);
+      el.dispatchEvent(new Event("change"));
+      speaker.dispatchEvent(new Event("loadedmetadata"));
+    }, starts.get(id));
+    await canvas.waitFor();
+    const sim = page.locator(".drawing .sim");
+    const error = sim.locator("input").first();
+    await at(id, .03);
+    if (id === "fade") {
+      assert(await error.isVisible());
+      assert.equal(await error.inputValue(), "0.01");
+      await at(id, .14);
+      const rate = Number(await error.inputValue());
+      assert(rate > .01 && rate < .08);
+      await at(id, .4);
+      assert.equal(await error.inputValue(), "0.08");
+    }
+    await at(id, .94);
+    const end = await fingerprint();
+    await at(id, .1);
+    await at(id, .94);
+    assert.equal(await fingerprint(), end, "rewind " + id);
+    await page.locator(".example").tap();
+    assert.equal(await sim.getAttribute("inert"), null);
+    if (id === "fade") {
+      await error.focus();
+      await page.keyboard.press("End");
+      assert.equal(await error.inputValue(), "0.15");
+    }
+    await page.locator(".example").tap();
+    await at(id, .94);
+    assert.equal(await sim.getAttribute("inert"), "");
+    assert.equal(await fingerprint(), end, "return from exploration " + id);
+  }
 }

@@ -201,9 +201,16 @@ export function mount(el: HTMLElement) {
   controls(false);
   narrate();
   draw();
-  guide(el, to => {
-    restart();
-    for (let i = 0; i < to; i++) advance();
+  guide(el, (to, percent) => {
+    move = null;
+    exposure = 1;
+    step = 3;
+    controls(true);
+    opening.set(to === 3 ? 100 : percent);
+    focus.set(to === 3 ? percent : 0);
+    next.textContent = actions[3];
+    markRestart(next, true);
+    draw();
   });
   play.animate(el, dt => {
     if (move) transition(dt);

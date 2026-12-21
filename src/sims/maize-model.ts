@@ -11,19 +11,19 @@ export function families(sites: number[], left: number) {
 
 /** Keep all four events distinct even in the earliest row. Reuse the very
  * same addresses down a column so changing timing is the only intervention. */
-export function deal() {
+export function deal(random = Math.random) {
   const rounds = [7, 4, 1];
   const earliest = Math.max(...rounds);
   const columns = Array.from({ length: 4 }, () => {
     const sites: number[] = [];
     while (sites.length < 4) {
-      const site = Math.floor(Math.random() * 2 ** DEPTH);
+      const site = Math.floor(random() * 2 ** DEPTH);
       if (!sites.some(s => (s >> earliest) === (site >> earliest))) sites.push(site);
     }
     return sites;
   });
   for (let i = rounds.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [rounds[i], rounds[j]] = [rounds[j], rounds[i]];
   }
   return { columns, rounds };

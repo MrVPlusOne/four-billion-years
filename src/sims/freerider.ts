@@ -18,13 +18,13 @@ function locked(host: HTMLElement) {
   const art = pondArt(s);
   const ctl = row(host);
   const play = playButton(ctl);
-  button(ctl, "↺", reset).setAttribute("aria-label", tr("重来", "Restart"));
+  button(ctl, "↺", () => reset()).setAttribute("aria-label", tr("重来", "Restart"));
   button(ctl, tr("🔒 加一层膜 · 下一集", "🔒 Add a membrane next episode"), () => {}).disabled = true;
   const out = readout(host);
   const shares: number[] = [], rates: number[] = [];
   let w: Pond, acc = 0;
-  function reset() {
-    w = openWater();
+  function reset(random = Math.random) {
+    w = openWater(random);
     acc = shares.length = rates.length = 0;
     record();
     draw();
@@ -64,9 +64,16 @@ function locked(host: HTMLElement) {
     draw();
   });
   reset();
-  guide(host.parentElement!, () => {
-    reset();
-    play.set(true);
+  guide(host.parentElement!, (_, tick, previous, random) => {
+    if (previous < 0) {
+      play.set(false);
+      reset(random);
+    }
+    while (w.events < tick * SOUP_SIZE) {
+      w.advance(SOUP_SIZE);
+      record();
+    }
+    draw();
   });
 }
 

@@ -44,5 +44,5 @@ export function mount(el: HTMLElement): void {
       );
   }
   draw();
-  guide(el, step => time.set([72, 133, 144][step]));
+  guide(el, (_, divisions) => time.set(divisions));
 }

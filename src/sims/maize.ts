@@ -293,15 +293,20 @@ export function mount(el: HTMLElement) {
     if (mode === "lesson" ? play.read(dt) : (hold += dt) > (still ? 0.9 : 0.24)) advance();
   }, () => stepping && position !== goal);
   update();
-  guide(el, step => {
-    timing.set(example);
-    if (step === 4) return;
-    stopAt("lesson", Math.max(0, step - 1));
-    if (step === 3) play.set(true);
-    else if (step > 0) {
-      stepping = true;
-      advance();
+  guide(el, (step, tick, previous, random) => {
+    if (previous < 0) {
+      [x, y] = initial;
+      site = exampleSite;
+      choice = -1;
+      if (step === 5) batch = deal(random);
+      timing.set(example);
     }
+    if (step === 5) return stopAt("grid", left + 1);
+    if (step === 4) return timing.set(tick);
+    const t = tick / 20;
+    stopAt(step < 3 ? "lesson" : t >= left + 1 ? "grown" : "grow", Math.ceil(t));
+    position = t;
+    draw();
   });
 }
 

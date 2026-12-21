@@ -354,8 +354,8 @@ export function mount(el: HTMLElement): void {
     if (t >= 1) play.set(false);
   });
   draw();
-  guide(el, step => {
+  guide(el, (_, percent) => {
     play.set(false);
-    sl.set(stops[step]);
+    sl.set(percent / 100);
   });
 }
