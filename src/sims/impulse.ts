@@ -1,23 +1,23 @@
 // First follow two neighbouring patches in slow motion. Then look through
 // seven windows on a continuous fibre and choose where to stimulate it.
-import { C, animate, arrow, button, easeInOut, label, legend, markRestart, mix, playButton, reducedMotion, slider, stepDots, stepText } from "./lib";
+import { C, animate, arrow, betAnswered, button, easeInOut, label, legend, markRestart, mix, playButton, reducedMotion, slider, stepDots, stepText } from "./lib";
 import { dot, fill, line, plate } from "./illustration";
 import { channel, clock, compact, gates, history, instrument, ion, K, RIM } from "./cable-art";
 import { DT, LAST, record, SPAN, WIDTH, type Pulse } from "./cable-model";
 import { tr } from "../i18n";
 
 const REST = -70, THRESHOLD = -55, PEAK = 40;
-const rest = { v: REST, na: 0, plug: 0, k: 0, naIn: 0, kOut: 0 };
+const rest = { v: REST, na: 0, lock: 0, k: 0, naIn: 0, kOut: 0 };
 const open = { ...rest, v: PEAK, na: 1, naIn: 1 };
-const shut = { ...rest, v: -80, plug: 1, k: 1, naIn: 1, kOut: 1 };
+const shut = { ...rest, v: -80, lock: 1, k: 1, naIn: 1, kOut: 1 };
 const rising = { ...rest, v: THRESHOLD };
 const poses = [[], [open], [open, rising], [shut, open], [{ ...shut, v: -74, k: 0.3 }, open, rising]];
 
 // The walkthrough and the solver feed the same two plots. Interpolating
 // between teaching poses gives the sketch a step axis, never a time in ms.
 const FRAMES = 40;
-function sketchTrace() {
-  const end = (poses.length - 1) * FRAMES;
+function sketchTrace(steps = poses.length) {
+  const end = (steps - 1) * FRAMES;
   const voltage = new Float32Array((end + 1) * WIDTH);
   const sites = Array.from({ length: 7 }, () => ({ crossings: [] as number[] }));
   for (let t = 0; t <= end; t++) {
@@ -38,12 +38,14 @@ function sketchTrace() {
   return { voltage, sites, end };
 }
 
-export function mount(el: HTMLElement) {
+export function mount(el: HTMLElement, data: DOMStringMap = el.dataset) {
+  const midOnly = data.start === "middle";
+  const minStep = midOnly ? 5 : 0;
   const { host, out, s, ctl, targets } = instrument(el, 458, () => { layout(); draw(); });
   const still = reducedMotion();
   const titles = [
     tr("歇着", "At rest"), tr("第 1 块开门", "Patch 1 opens"), tr("电流推向隔壁", "A local current"),
-    tr("第 2 块接上了", "Patch 2 fires"), tr("刚走过的地方", "Just behind the wave"),
+    tr("第 2 块接上了", "Patch 2 fires"), tr("为什么不往回走", "Why it can’t go back"),
     tr("从中间开始", "Start in the middle"), tr("两边都能走", "Both ways"),
     tr("两头一起刺激", "From both ends"), tr("相遇的一刻", "When they meet"), tr("还能往哪儿走？", "Where next?"),
   ];
@@ -51,18 +53,25 @@ export function mount(el: HTMLElement) {
     tr("钾离子从膜里往外漏，带走正电，曲线上的七处都停在约 −70 毫伏。", "Potassium leaking out carries positive charge away, leaving all seven patches near −70 mV."),
     tr("第 1 块的钠通道打开，钠离子带着正电涌进来，膜里面一下翻到约 +40 毫伏。", "Sodium channels open in patch 1 and positive sodium ions rush in, driving the voltage up to about +40 mV."),
     tr("正电荷在纤维里推着邻近的电荷，一小股电流把第 2 块推到开门的门槛附近。", "The incoming charge pushes on nearby charges, raising patch 2 close to the threshold for opening its channels."),
-    tr("第 2 块也开了门，第 1 块的钠通道却已堵上，钾离子往外流，电压落了回来。", "Patch 2 fires as the sodium channels in patch 1 plug themselves and potassium flows out, pulling the voltage down."),
-    tr("电流往两边推，第 1 块的钠通道还没恢复，只有第 3 块能接着放电。", "Current spreads both ways, but the sodium channels in patch 1 haven’t recovered, so only patch 3 can fire next."),
-    tr("现在换用乌贼神经的通道模型。刺激第 4 块，下面逐行记下模型算出的电压。", "Now we use a model of squid nerve channels. Stimulate patch 4 and watch the calculated voltages fill the chart, one row at a time."),
-    tr("左右两边的钠通道都能开，两道波越跑越远，身后留下一串暂时堵住的门。", "Channels open on both sides and two waves spread apart, leaving a trail of plugged sodium channels."),
+    tr("第 2 块也开了门；第 1 块的钠通道自动关上并锁住，钾离子往外流，把电压拉回来。", "Patch 2 fires as the sodium channels in patch 1 shut and lock themselves while potassium flows out, pulling the voltage down."),
+    tr("电流往两边推，第 1 块的钠通道还锁着、没恢复，只有第 3 块能接着放电。", "Current spreads both ways, but patch 1’s sodium channels are still locked shut and recovering, so only patch 3 can fire next."),
+    tr("现在换用乌贼神经的通道模型。正中间的第 4 块已经放电了，按“下一步”看两边的邻居会怎样。", "Now we use a model of squid nerve channels. Patch 4 has just fired. Press “Next step” to see what its neighbours do."),
+    tr("左右两边的钠通道都能开，两道波分头跑到尽头熄灭，身后留下一串暂时锁住的门。", "Channels open on both sides and two waves run out to the ends and die out, leaving a trail of temporarily locked sodium channels."),
     tr("这次同时刺激两头，两道波中间只剩第 4 块还没放电，接下来呢？", "With both ends stimulated and only patch 4 left to fire, what happens when the waves meet?"),
     tr("两边的电流一起推高第 4 块的电压，中间最后这一块也放电了。", "Current from both sides lifts the voltage in patch 4 and the last patch fires."),
-    tr("电流还在往外推，可两侧的钠通道没恢复，钾还在外流，两道波就停在了这里。", "Current still flows outwards, but the sodium channels on both sides are still plugged and potassium is leaving, so both waves die here."),
+    tr("电流还在往外传，可两侧的钠通道还锁着、钾还在外流，两道波就停在了这里。", "Current still spreads outwards, but the sodium channels on both sides are still locked shut and potassium is leaving, so both waves stop here."),
   ];
   const free = notes.length;
-  let step = 0, progress = 1, hold = 0, paused = false;
+  let step = minStep, progress = 1, hold = 0, paused = false;
+  const unlocked = midOnly ? () => true : betAnswered("midfibre", () => {
+    markRestart(next, false);
+    if (step === 3) next.textContent = tr("下一步", "Next step");
+    draw();
+  });
+  const maxStep = () => unlocked() ? free : 3;
   let pulses: Pulse[] = [], delay = 4;
   const sketch = sketchTrace(), sketchHistory = history(sketch, poses.length);
+  const lockedHistory = unlocked() ? sketchHistory : history(sketchTrace(4), 4);
   let trial = record(null, [{ site: 3, start: 0 }], 9);
   let paintHistory = history(trial);
   let tick = 0, from = 0, goal = 0, elapsed = 0;
@@ -70,12 +79,13 @@ export function mount(el: HTMLElement) {
   const play = playButton(ctl, false, on => {
     paused = !on;
     if (!on) return;
-    if (step < free && progress === 1) show(step + 1);
+    if (step < maxStep() && progress === 1) show(step + 1);
+    else if (!unlocked() && step === 3 && progress === 1) show(0);
     else if (step === free && tick === trial.end) rewind(0);
   });
   const back = button(ctl, "", () => {
     play.set(false);
-    if (step < free || !pulses.length) show(step - 1, true);
+    if (step < free || !pulses.length) show(Math.max(minStep, step - 1), true);
     else {
       const removed = pulses.pop()!;
       run(removed.start, false);
@@ -83,6 +93,7 @@ export function mount(el: HTMLElement) {
   });
   const next = button(ctl, "", () => {
     play.set(false);
+    if (!unlocked() && step >= 3) { show(0); return; }
     if (step < free) show(step + 1);
     else if (!pulses.length) stimulate(3);
     else {
@@ -91,7 +102,7 @@ export function mount(el: HTMLElement) {
       draw();
     }
   }, "btn-primary");
-  const reset = button(ctl, tr("↺ 从头看", "↺ Start over"), () => { play.set(false); show(0); });
+  const reset = button(ctl, tr("↺ 从头看", "↺ Start over"), () => { play.set(false); show(minStep); });
   markRestart(reset, true);
   const interval = slider(ctl, {
     label: tr("两下相隔", "Interval"), min: 0, max: 20, step: 0.5, value: delay,
@@ -141,18 +152,22 @@ export function mount(el: HTMLElement) {
     step = i;
     paused = false;
     hold = 0;
-    progress = jump || i === 0 || still ? 1 : 0;
+    progress = jump || i === minStep || still ? 1 : 0;
     reset.style.display = i === free ? "" : "none";
-    back.disabled = i === 0;
+    back.disabled = i === minStep;
     layout();
     if (i === free) {
+      markRestart(next, false);
       pulses = [];
       return run(0, false);
     }
     interval.input.parentElement!.style.display = "none";
     playKey.style.display = "";
     back.textContent = tr("上一步", "Back");
-    next.textContent = i === 4 ? tr("刺激中间", "Try the middle")
+    const lockedEnd = !unlocked() && i === 3;
+    markRestart(next, lockedEnd);
+    next.textContent = lockedEnd ? tr("↺ 从头看", "↺ Start over")
+      : i === 4 ? tr("刺激中间", "Try the middle")
       : i === 6 ? tr("刺激两头", "Try both ends") : i === 9 ? tr("自己试", "Try it") : tr("下一步", "Next step");
     if (i >= 5) {
       const middle = i < 7;
@@ -163,7 +178,7 @@ export function mount(el: HTMLElement) {
       }
       const center = trial.sites[3];
       from = previous === i - 1 && i !== 5 && i !== 7 ? goal : 0;
-      goal = i === 5 ? center.crossings[0] : i === 6 ? trial.sites[1].peak
+      goal = i === 5 ? center.crossings[0] : i === 6 ? trial.end
         : i === 7 ? center.crossings[0] - 25 : i === 8 ? center.peak : center.peak + 60;
       tick = progress ? goal : from;
     }
@@ -215,8 +230,10 @@ export function mount(el: HTMLElement) {
       : pulses.length === 1 ? tr(`刺激第 ${pulses[0].site + 1} 块`, `Patch ${pulses[0].site + 1}`)
       : tr(`第 ${pulses[0].site + 1} 块 → 第 ${pulses[1].site + 1} 块`, `Patch ${pulses[0].site + 1} → patch ${pulses[1].site + 1}`);
     label(ctx, title, 12, 17, { size: 14, weight: 600 });
+    const guidedTotal = unlocked() ? free - minStep : 4;
+    const guidedIndex = step - minStep + 1;
     if (step === free) label(ctx, clock(tick), w - 12, 17, { align: "right", weight: 600 });
-    else stepDots(ctx, step + 1, free, w - 70, 17);
+    else stepDots(ctx, guidedIndex, guidedTotal, w - 14 - ((guidedTotal - 1) * 12) / 2, 17);
     legend(ctx, key, 12, 40, w - 24, 11);
     ctx.fillStyle = C.water;
     ctx.fillRect(0, top, w, M - top);
@@ -259,7 +276,7 @@ export function mount(el: HTMLElement) {
       } else {
         const a = (step && poses[step - 1][i]) || rest, b = poses[step][i] || rest;
         for (const k of fields) p[k] = a[k] + (b[k] - a[k]) * q;
-        channel(ctx, x - d, M, p.na, RIM, p.plug);
+        channel(ctx, x - d, M, p.na, RIM, p.lock);
         channel(ctx, x + d, M, p.k, K);
         if (p.naIn) ion(ctx, x - d, M - 25 + p.naIn * 47, true);
         if (p.kOut) ion(ctx, x + d, M + 24 - p.kOut * 42, false);
@@ -275,7 +292,7 @@ export function mount(el: HTMLElement) {
       const mid = X(i + 0.5), dx = Math.sign(dv) * pitch * 0.34 * push;
       arrow(ctx, mid - dx, M + 33, mid + dx, M + 33, C.proton, 1.9);
     }
-    if (step === 4) label(ctx, tr("堵着", "Plugged"), X(0), M + 65, { align: "center", size: 11, weight: 600 });
+    if (step === 4) label(ctx, tr("锁着", "Locked"), X(0), M + 65, { align: "center", size: 11, weight: 600 });
 
     const base = bottom + (h - bottom) * 0.46;
     const V = (v: number) => base - (v + 85) / 130 * (base - bottom - 33);
@@ -309,7 +326,7 @@ export function mount(el: HTMLElement) {
     label(ctx, live ? tr("时间往下（毫秒）", "Time ↓ (ms)") : tr("步骤往下", "Step ↓"), 12, base + 12, { weight: 600 });
     if (live) label(ctx, tr("◇ 刺激", "◇ Pulse"), w / 2, base + 12, { align: "center" });
     label(ctx, tr("● 升过 0 毫伏", "● Crossed 0 mV"), w - 12, base + 12, { align: "right" });
-    const paint = live ? paintHistory : sketchHistory;
+    const paint = live ? paintHistory : unlocked() ? sketchHistory : lockedHistory;
     paint(ctx, sample, x0, y, pitch * 6, depth);
     if (live) {
       for (const pulse of pulses) {
@@ -327,7 +344,7 @@ export function mount(el: HTMLElement) {
       }
     }
     const mode = live ? tr("模型计算", "Simulation") : tr("慢镜头示意", "Slow-motion sketch");
-    const text = step < free ? `${mode} · ${stepText(step + 1, free)} · ${notes[step]}` : freeNote();
+    const text = step < free ? `${mode} · ${stepText(guidedIndex, guidedTotal)} · ${notes[step]}` : freeNote();
     if (text !== last) out.textContent = last = text;
   }
 
@@ -367,7 +384,10 @@ export function mount(el: HTMLElement) {
       progress = Math.min(1, progress + dt / (step < 5 ? 1.25 : 1.65));
       if (step >= 5) tick = Math.round(from + (goal - from) * progress);
       draw();
-    } else if (play.isPlaying() && (hold += dt) > 2.6) show(step + 1);
+    } else if (play.isPlaying() && (hold += dt) > 2.6) {
+      if (!unlocked() && step >= 3) play.set(false);
+      else show(step + 1);
+    }
   });
-  show(0);
+  show(minStep);
 }
