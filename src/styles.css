@@ -726,6 +726,8 @@ a.brand:hover,
   position: fixed;
   /* Sides apart and a plain fallback first: older phones drop the whole line otherwise. */
   top: calc(var(--bar) + 1px);
+  /* Native popovers default to left: 0, which wins over right at a fixed width. */
+  left: auto;
   right: 5vw;
   right: max(5vw, 50% - 564px);
   margin: 0;
@@ -810,7 +812,6 @@ a.brand:hover,
 }
 @media (max-width: 560px) {
   #episodes {
-    left: 0;
     right: 0;
     width: 100%;
     max-height: calc(100vh - var(--bar) - 1px);
@@ -1667,9 +1668,8 @@ a.brand:hover,
   .resume {
     animation: enter 0.25s ease-out;
   }
-  /* Apart, so browsers that don't know popovers keep the rule above. */
-  #episodes:popover-open {
-    animation: enter 0.25s ease-out;
+  #episodes {
+    animation: menu-enter 0.25s ease-out;
   }
   .start,
   .bet-opt,
@@ -1691,6 +1691,12 @@ a.brand:hover,
   from {
     opacity: 0;
     translate: 0 4px;
+  }
+}
+@keyframes menu-enter {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
   }
 }
 
