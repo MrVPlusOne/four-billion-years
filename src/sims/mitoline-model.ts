@@ -1,98 +1,172 @@
-// A population of cells, each holding a handful of mitochondria. A selfish
-// mitochondrial variant copies itself faster than its neighbours inside a
-// cell but makes the cell worse at living. When offspring take mitochondria
-// from both parents, the variant keeps hopping into fresh lineages and
-// spreads; when they take them from one parent only, a cell's mitochondria
-// stay a family, and lineages that the variant takes over die out.
-
+// Only the number of red copies affects a cell's chances. Number its red slots
+// first so the same draw can also identify the source of a particular copy.
 export const CELLS = 36;
-/** Mitochondria per cell. */
 export const PER_CELL = 10;
-/** Extra copying speed of the selfish variant inside a cell. */
-export const SELFISH_EDGE = 0.6;
-/** How much a cell full of selfish mitochondria loses. */
-export const HARM = 0.9;
-/** Chance a newly copied mitochondrion turns selfish. */
+export const TRIALS = 192;
 export const MUTATE = 0.004;
-
+export const EDGE = 0.6;
+const HARM = 0.9;
 export type Mode = "both" | "one";
 
-export interface MitoWorld {
-  mode: Mode;
-  /** Each cell's mitochondria: true for the selfish variant. */
-  cells: boolean[][];
-  /** For each cell, which cells of the last generation it came from (one or two). */
-  parents: number[][];
-  generation: number;
+export interface Copy {
+  parent: number;
+  slot: number;
+  red: boolean;
 }
 
-export function makeMitoWorld(mode: Mode): MitoWorld {
-  const cells = Array.from({ length: CELLS }, () => Array.from({ length: PER_CELL }, () => false));
-  // A few cells start with one selfish copy each.
-  for (let i = 0; i < 6; i++) cells[i * 6 + (i % 6)][0] = true;
-  return { mode, cells, parents: cells.map(() => []), generation: 0 };
+export function fitness(red: number) {
+  return 1 - HARM * red / PER_CELL;
 }
 
-export function selfishShare(mitos: boolean[]): number {
-  return mitos.filter(Boolean).length / mitos.length;
+export function redChance(red: number) {
+  return (1 + EDGE) * red / (PER_CELL + EDGE * red);
 }
 
-export function fitness(mitos: boolean[]): number {
-  return 1 - HARM * selfishShare(mitos);
+export function seeded(seed: number) {
+  return () => (seed = seed * 16807 % 2147483647) / 2147483647;
 }
 
-/** Advance one generation and return the source slots of the first child's copies for the close-up. */
-export function mitoGeneration(w: MitoWorld, random = Math.random): number[] {
-  const slots: number[] = [];
-  const fit = w.cells.map(fitness);
-  const total = fit.reduce((a, b) => a + b, 0);
-  const pick = () => {
-    let r = random() * total;
-    for (let i = 0; i < fit.length; i++) {
-      r -= fit[i];
-      if (r <= 0) return i;
-    }
-    return fit.length - 1;
+/** The first draw is part of the histogram. With mutation off every arm
+ * consumes exactly eleven random numbers per birth, even for an all-red cell. */
+export function experiment(families: number, seed: number) {
+  const random = seeded(seed);
+  const cells = Uint8Array.from({ length: 10 }, (_, i) =>
+    i < families ? Math.floor(10 / families) + Number(i < 10 % families) : 0);
+  const expected = cells.reduce((sum, n) => sum + fitness(n) * redChance(n), 0)
+    / cells.reduce((sum, n) => sum + fitness(n), 0);
+  const trace = pedigree(cells.length);
+  const children = new Uint8Array(cells.length);
+  const hist = new Uint16Array(101);
+  const first = generation(cells, children, "one", random, 0, trace);
+  hist[first]++;
+  const scratch = new Uint8Array(cells.length);
+  for (let i = 1; i < TRIALS; i++) hist[generation(cells, scratch, "one", random, 0)]++;
+  const tail = hist.subarray(41).reduce((sum, n) => sum + n, 0);
+  return { families, cells, expected, trace, children, first, hist, tail };
+}
+
+export type Experiment = ReturnType<typeof experiment>;
+
+/** Follow one run in detail and keep its 191 companions at the same generation.
+ * The next births are drawn once, so inspecting a family cannot change the run. */
+export function runs(mode: Mode, seed: number) {
+  const start = new Uint8Array(CELLS);
+  for (let i = 0; i < 6; i++) start[i * 7] = 1;
+  const trace = pedigree(CELLS);
+  const first = new Uint8Array(CELLS);
+  // Replay the course's original close-up. After this birth cohort each
+  // repeat gets fresh draws, independent of which view the reader opens.
+  generation(start, first, mode, seeded(7230), MUTATE, trace);
+  const samples = Array.from({ length: TRIALS }, () => first.slice());
+  let scratch = new Uint8Array(CELLS);
+  const cells = start.slice();
+  const bins = new Uint8Array(PER_CELL + 1);
+  const totals = new Uint16Array(TRIALS).fill(6);
+  const hist = new Uint16Array(11);
+  const random = () => {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    return (seed >>> 0) / 4294967296;
   };
-  const next: boolean[][] = [];
-  const parents: number[][] = [];
-  for (let c = 0; c < CELLS; c++) {
-    const mom = pick();
-    const pair = [mom];
-    if (w.mode === "both") {
-      let dad = pick();
-      if (dad === mom) dad = pick();
-      pair.push(dad);
-    }
-    parents.push(pair);
-    next.push(pair.flatMap(i => copies(w.cells[i], PER_CELL / pair.length, random, c === 0 ? slots : undefined)));
+  function tally() {
+    bins.fill(0);
+    for (const n of cells) bins[n]++;
+    hist.fill(0);
+    // A separate zero bin distinguishes extinction in this generation
+    // from a small share. Each of the ten other bins spans 36 copies.
+    for (const total of totals) hist[Math.ceil(total / CELLS)]++;
   }
-  w.cells = next;
-  w.parents = parents;
-  w.generation++;
-  return slots;
-}
-
-export function totalSelfish(w: MitoWorld): number {
-  return w.cells.reduce((n, c) => n + selfishShare(c), 0) / CELLS;
-}
-
-export function meanFitness(w: MitoWorld): number {
-  return w.cells.reduce((n, c) => n + fitness(c), 0) / CELLS;
-}
-
-/** `n` new mitochondria copied from a cell's own, the selfish ones copying faster. */
-function copies(mitos: boolean[], n: number, random: () => number, slots?: number[]): boolean[] {
-  const weight = mitos.map((m) => (m ? 1 + SELFISH_EDGE : 1));
-  const total = weight.reduce((a, b) => a + b, 0);
-  return Array.from({ length: n }, () => {
-    let r = random() * total;
-    let i = 0;
-    for (; i < mitos.length - 1; i++) {
-      r -= weight[i];
-      if (r <= 0) break;
+  tally();
+  function advance() {
+    cells.set(samples[0]);
+    for (let i = 0; i < TRIALS; i++) {
+      const current = samples[i];
+      totals[i] = current.reduce((sum, n) => sum + n, 0);
+      generation(current, scratch, mode, random, MUTATE, i === 0 ? trace : undefined);
+      samples[i] = scratch;
+      scratch = current;
     }
-    slots?.push(i);
-    return mitos[i] || random() < MUTATE;
+    tally();
+  }
+  return { mode, cells, trace, bins, totals, hist, advance };
+}
+
+export type Runs = ReturnType<typeof runs>;
+
+function pedigree(size: number) {
+  return Array.from({ length: size }, () =>
+    Array.from({ length: PER_CELL }, () => ({ parent: 0, slot: 0, red: false })));
+}
+
+// In the other 191 runs only the number inherited matters. Tabulate the
+// exact binomial CDF for five or ten copies, including mutations on green.
+// After each draw, P(X ≤ k) = (1-p) P(prev ≤ k) + p P(prev ≤ k-1).
+function copyCounts(size: number) {
+  return Array.from({ length: PER_CELL + 1 }, (_, red) => {
+    const p = MUTATE + (1 - MUTATE) * redChance(red);
+    const cdf = new Float64Array(size).fill(1);
+    for (let draw = 0; draw < size; draw++) {
+      for (let k = draw; k > 0; k--) cdf[k] += p * (cdf[k - 1] - cdf[k]);
+      cdf[0] *= 1 - p;
+    }
+    return cdf;
   });
+}
+
+const half = copyCounts(PER_CELL / 2);
+const all = copyCounts(PER_CELL);
+function countRed(cdf: Float64Array, draw: number) {
+  let red = 0;
+  while (red < cdf.length && draw >= cdf[red]) red++;
+  return red;
+}
+
+const weights = new Float64Array(CELLS);
+function generation(cells: Uint8Array, children: Uint8Array, mode: Mode, random: () => number,
+                    mutation: number, trace?: Copy[][]) {
+  let total = 0;
+  for (let i = 0; i < cells.length; i++) {
+    total += fitness(cells[i]);
+    weights[i] = total;
+  }
+  function pick() {
+    const draw = random() * total;
+    let i = 0;
+    while (weights[i] < draw) i++;
+    return i;
+  }
+  let sum = 0;
+  for (let i = 0; i < cells.length; i++) {
+    const mother = pick();
+    let father = mother;
+    if (mode === "both") {
+      father = pick();
+      if (father === mother) father = pick(); // One retry, as in the original model.
+    }
+    if (!trace && mutation) {
+      const n = mode === "both" ? countRed(half[cells[mother]], random()) + countRed(half[cells[father]], random())
+        : countRed(all[cells[mother]], random());
+      children[i] = n;
+      sum += n;
+      continue;
+    }
+    let count = 0;
+    for (let k = 0; k < PER_CELL; k++) {
+      const parent = k < PER_CELL / 2 ? mother : father;
+      const n = cells[parent];
+      const draw = random() * (PER_CELL + EDGE * n);
+      const inherited = draw < (1 + EDGE) * n;
+      const red = inherited || (mutation > 0 && random() < mutation);
+      if (red) count++;
+      if (!trace) continue;
+      const copy = trace[i][k];
+      copy.parent = parent;
+      copy.slot = Math.floor(inherited ? draw / (1 + EDGE) : draw - EDGE * n);
+      copy.red = red;
+    }
+    children[i] = count;
+    sum += count;
+  }
+  return sum;
 }
