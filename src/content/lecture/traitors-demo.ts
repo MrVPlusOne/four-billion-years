@@ -29,7 +29,10 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, part, progress) => {
     case "older":
       return show(1, p < 36 ? move(240, 480, 3, en ? 10 : 16) : move(480, 720, 37, en ? 43 : 49),
         during(4, "speed"));
-    case "retry": return show(1, 720);
+    case "retry": {
+      const play = en ? 27 : 22;
+      return show(1, 720, p < play ? "broken" : p < (en ? 35 : 30) ? "play" : "");
+    }
     case "broken": {
       const play = en ? 29 : 23, slow = en ? 55 : 52;
       if (p < 9) return show(1, 720);
@@ -67,7 +70,10 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, part, progress) => {
       if (p < far) return show(4, 20);
       return p < near ? show(7, 20, during(far, "far")) : show(4, 20, during(near, "near"));
     }
-    case "trygap": return show(4, 20);
+    case "trygap": {
+      const play = en ? 7 : 14, reset = en ? 30 : 28;
+      return show(4, 20, p < play ? "gap" : p < play + 8 ? "play" : during(reset, "reset"));
+    }
     case "gap": {
       const play = 38;
       if (p < 5) return show(4, 20);
@@ -81,16 +87,17 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, part, progress) => {
     }
     case "reason": return show(6, 20);
 
-    case "twocounts": case "fourlocks": case "years": case "whale": return show(part, 100);
+    case "twocounts": case "fourlocks": case "years": return show(part, 100);
+    case "whale": return show(part, 100, p < 22 || p >= 74 && p < 91 ? "options" : "");
     case "fifth": {
       const five = en ? 8 : 5;
       return p < five ? show(4, 100) : show(5, move(0, 100, five, en ? 33 : 25), during(five, "select"));
     }
     case "seventh": {
-      const seven = en ? 43 : 35;
-      if (p < 4) return show(5, 100);
-      return p < seven ? show(6, move(0, 100, 4, en ? 9 : 11), during(4, "select"))
-        : show(7, move(0, 100, seven, en ? 54 : 48), during(seven, "select"));
+      const six = en ? 4 : 3.8, seven = en ? 43 : 35.5;
+      if (p < six) return show(5, 100);
+      return p < seven ? show(6, move(0, 100, six, en ? 9 : 6.5), during(six, "select"))
+        : show(7, move(0, 100, seven, en ? 54 : 51.5), during(seven, "select"));
     }
 
     // Each step is a separate scene. Keep the old control visible while
@@ -125,7 +132,7 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, part, progress) => {
     }
     case "six": return p < 8 ? show(1, 100, press(8)) : show(2, move(100, 600, 8, en ? 31 : 34));
     case "steady": return p < 10 ? show(2, 600, press(10)) : show(3, move(600, 6000, 10, en ? 80 : 83));
-    case "hazard": return show(3, 6000);
+    case "hazard": return show(3, 6000, p >= (en ? 65 : 62) && p < 90 ? "options" : "");
     case "rates": {
       const low = en ? 49 : 46;
       if (p < 6) return show(3, 6000);
@@ -133,7 +140,8 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, part, progress) => {
         : show(5, move(0, 6000, low, 67), during(low, "select"));
     }
     case "back": return p < 9 ? show(5, 6000) : show(3, move(0, 6000, 9, en ? 24 : 25), during(9, "select"));
-    case "late": case "drag": return show(0, 24);
+    case "late": return show(0, 24);
+    case "drag": return show(0, 24, p < 45 ? "scale" : "");
     case "early": {
       const left = en ? 14 : 19, right = en ? 31 : 49, end = en ? 60 : 71;
       return show(0, p < right ? move(24, 6, 2, left) : move(6, 36, right, end),

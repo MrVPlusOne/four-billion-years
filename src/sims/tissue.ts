@@ -68,7 +68,7 @@ function lifetime(el: HTMLElement) {
   button(ctl, tr("换一生", "New life"), () => {
     seed = Math.floor(Math.random() * 4294967296);
     reset();
-  });
+  }).dataset.action = "new-life";
   const tempo = segmented(ctl, "", [
     { label: tr("慢放", "Slow"), value: SPEEDS[0] },
     { label: tr("快进", "Fast"), value: SPEEDS[1] },
@@ -213,8 +213,9 @@ function lifetime(el: HTMLElement) {
       const ay = y - size * 0.69;
       arrow(c, left, ay, caught ? x + size * 0.12 : right, ay, C.ink, 2);
     }
-    label(c, step ? tr("留在原地", "Stays here") : tr("一道锁", "One hit"), left, leadY, { align: "center", weight: 600 });
-    label(c, step === 1 ? tr("两道锁", "Two hits") : tr("邻居", "Neighbour"), right, leadY, { align: "center", weight: 600 });
+    const compact = size < 76;
+    label(c, step ? tr("留在原地", compact ? "Stays" : "Stays here") : tr("一道锁", "One hit"), left, leadY, { align: "center", weight: 600 });
+    label(c, step === 1 ? tr("两道锁", "Two hits") : tr("邻居", compact ? "Next door" : "Neighbour"), right, leadY, { align: "center", weight: 600 });
     label(c, tr("一个点代表撬开一道锁，开四道就算癌。", "One dot per lock. Four hits count as cancer."), x, h - 50,
       { align: "center", size: w < 360 ? 11 : 12 });
     stepDots(c, step + 1, 3, x, h - 20);

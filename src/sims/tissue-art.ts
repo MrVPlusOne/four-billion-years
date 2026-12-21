@@ -96,7 +96,8 @@ export function patchArt(s: Stage) {
     const span = Math.min(w - 20, 390), start = (w - span) / 2;
     key(0, ordinary, start);
     key(STRIPED, mutant, start + span * 0.32);
-    key(LESION, tr(`红斑 · ${count} 格`, count === 1 ? "Patch · 1 cell" : `Patch · ${count} cells`), start + span * 0.62);
+    const size = w < 360 ? `Patch · ${count}` : count === 1 ? "Patch · 1 cell" : `Patch · ${count} cells`;
+    key(LESION, tr(`红斑 · ${count} 格`, size), start + span * 0.62);
     if (cursor >= 0) {
       const { q, r } = cells[cursor];
       const outline = new Path2D();

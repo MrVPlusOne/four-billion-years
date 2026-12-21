@@ -67,6 +67,9 @@ export function advance(t: Tissue, years: number, mu: number, check: number): vo
       }
       h++;
       t.flash[j] = 0.8;
+    } else {
+      // A new occupant does not inherit the previous cell's white rim.
+      t.flash[j] = 0;
     }
     t.hits[j] = h;
     if (h === HITS && t.cancerAt < 0) t.cancerAt = t.years + (years * e) / events;

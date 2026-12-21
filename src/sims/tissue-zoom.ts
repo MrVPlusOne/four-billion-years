@@ -93,6 +93,7 @@ export function mountPatch(host: HTMLElement, back: () => void) {
       reset();
     }));
   arrangements.forEach(b => b.dataset.action = "layout");
+  arrangements[2].dataset.layout = "gap";
   const speed = button(controls, "", () => {
     play.set(false);
     fast = !fast;

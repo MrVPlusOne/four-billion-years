@@ -1,5 +1,6 @@
 /* During the lecture, keep the real control for the current action, and
    leave the article's longer instructions to the reader. */
+.classroom[data-episode="12"]:not(.exploring):not([data-clip="retry"]) .sim .controls [data-action="new-life"],
 .classroom[data-episode="12"]:not(.exploring) .sim .controls > .btn:not([data-action]),
 .classroom[data-episode="12"]:not(.exploring) .sim .controls > .btn-restart,
 .classroom[data-episode="12"]:not(.exploring) .sim > div > .slider-label { display: none; }
@@ -13,6 +14,10 @@
   min-height: 30px !important;
   padding-block: 0 !important;
 }
+.classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="broken"] .choice-field button:last-child,
+.classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="gap"] [data-layout="gap"],
+.classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="reset"] [data-action="reset"],
+.classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="options"] .choice-field .segmented,
 .classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="speed"] .controls > .segmented .on,
 .classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="check"] .choice-field .on,
 .classroom[data-episode="12"]:not(.exploring) .sim[data-gesture="play"] .btn-play,
