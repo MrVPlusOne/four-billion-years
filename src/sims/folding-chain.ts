@@ -1,164 +1,266 @@
-// A two-dimensional hydrophobic/polar lattice model. Moves preserve bond lengths;
-// the only energetic reward is for a new non-backbone oily/oily contact.
-import { bloom, disc, grain, plate } from "./illustration";
 import { tr } from "../i18n";
-import { animate, button, C, easeInOut, legend, mix, playButton, readout, reducedMotion, row, segmented, stage } from "./lib";
-
-type Point = [number, number];
-const oil = [false, true, true, false, false, true, false, true, true, false, false, true, true, false];
-const extended = (): Point[] => oil.map((_, i) => [Math.ceil(i / 2), Math.floor(i / 2)]);
-
-function contacts(chain: Point[]): [number, number][] {
-  const edges: [number, number][] = [];
-  for (let i = 0; i < chain.length; i++) {
-    if (!oil[i]) continue;
-    for (let j = i + 2; j < chain.length; j++) {
-      if (oil[j] && Math.abs(chain[i][0] - chain[j][0]) + Math.abs(chain[i][1] - chain[j][1]) === 1) edges.push([i, j]);
-    }
-  }
-  return edges;
-}
+import { animate, button, easeInOut, markRestart, playButton, readout, reducedMotion, row, segmented, stage, stepText } from "./lib";
+import { catalogues, draws, foldingArt, lostPartners } from "./folding-chain-art";
+import { contacts, equilibrium, preference, sample } from "./folding-chain-model";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.5, 382, () => draw(), 0.94);
-  const controls = row(host);
-  const play = playButton(controls);
-  let bias = 2.2;
-  let chain = extended();
-  let edges = contacts(chain);
-  let attempts = 0;
-  let last: [number, number] | undefined;
-  let wait = 0;
-  const still = reducedMotion();
-  const oily = disc(C.oil, "hatched"), polar = disc(C.membrane, "open");
-  // One still wash for the water. The fine cuts stay on the beads as they move.
-  const water = plate(340, 260, c => {
-    c.fillStyle = C.water;
-    c.fillRect(0, 0, 340, 260);
-    bloom(c, 130, 124, 148, 89, C.membrane, 0.06, 23);
-    bloom(c, 218, 161, 146, 94, C.membrane, 0.055, 17);
-    const area = new Path2D();
-    area.rect(0, 0, 340, 260);
-    grain(c, area, 0.15);
-  });
-  const contact = mix(C.oil, C.ink, 0.43);
-  const key = [
-    { color: C.oil, stamp: oily, label: tr("怕水", "Water-shy") },
-    { color: C.membrane, stamp: polar, label: tr("亲水", "Water-loving") },
-  ];
-  let before = chain, pivot = 0, angle = 0, phase = 1;
-  const direction = () => Math.random() < 0.5 ? -1 : 1;
-
-  function bend() {
-    attempts++;
-    const k = Math.floor(Math.random() * chain.length);
-    const [cx, cy] = chain[k];
-    let side = direction(), turn = direction();
-    let rotation = 0;
-    let next: Point[];
-    // A single corner can also turn inside a compact fold where a tail cannot swing.
-    if (k > 0 && k < chain.length - 1 && Math.random() < 0.5) {
-      const [ax, ay] = chain[k - 1], [bx, by] = chain[k + 1];
-      if (ax === bx || ay === by) return;
-      next = chain.slice();
-      next[k] = [ax + bx - cx, ay + by - cy];
-    } else {
-      // Hold the longer arm still. Turning the other one in the opposite
-      // direction gives exactly the same shape, without swinging the whole view.
-      if ((side > 0 ? chain.length - 1 - k : k) > chain.length / 2) {
-        side *= -1; turn *= -1;
-      }
-      rotation = turn * Math.PI / 2;
-      next = chain.map(([x, y], i) => side * (i - k) > 0 ? [cx - turn * (y - cy), cy + turn * (x - cx)] : [x, y]);
-    }
-    if (new Set(next.map(p => p.join(","))).size !== chain.length) return;
-    const after = contacts(next);
-    if (Math.random() > Math.exp(bias * (after.length - edges.length))) return;
-    if (next.every(([x, y], i) => x === chain[i][0] && y === chain[i][1])) return;
-    before = chain;
-    phase = still ? 1 : 0;
-    angle = rotation;
-    pivot = k;
-    last = after.find(([i, j]) => !edges.some(([a, b]) => a === i && b === j)) ?? last;
-    edges = after;
-    chain = next;
-  }
-  button(controls, tr("弯一次", "One bend"), () => {
-    play.set(false);
-    const start = chain;
-    for (let i = 0; i < 100 && start === chain; i++) bend();
-    wait = 0; draw();
-  });
-  button(controls, tr("拉开重来", "Stretch"), () => {
-    chain = before = extended(); edges = []; attempts = 0; last = undefined;
-    phase = 1; wait = 0; draw();
-  });
-  segmented(row(host), "", [
-    { label: tr("油珠会抱团", "Oily beads cluster"), value: 2.2 },
-    { label: tr("没有偏好", "No preference"), value: 0 },
-  ], bias, v => { bias = v; });
   const out = readout(host);
-  const pos = extended();
-  let lastCount = -1;
-  function draw() {
-    const { ctx, w, h } = s;
-    ctx.drawImage(water, 0, 0, w, h);
-    legend(ctx, key, 16, 22, w - 32, 13);
-    const t = easeInOut(phase);
-    const [px, py] = before[pivot];
-    const c = Math.cos(angle * t), d = Math.sin(angle * t);
-    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
-    for (let i = 0; i < chain.length; i++) {
-      const [bx, by] = before[i], [ax, ay] = chain[i];
-      const turn = angle && t < 1 && (bx !== ax || by !== ay);
-      const x = turn ? px + (bx - px) * c - (by - py) * d : bx + (ax - bx) * t;
-      const y = turn ? py + (bx - px) * d + (by - py) * c : by + (ay - by) * t;
-      pos[i][0] = x; pos[i][1] = y;
-      left = Math.min(left, x); right = Math.max(right, x);
-      top = Math.min(top, y); bottom = Math.max(bottom, y);
-    }
-    const scale = Math.min(43, (w - 56) / Math.max(7, right - left), (h - 82) / Math.max(6, bottom - top));
-    const radius = Math.min(12, scale * 0.29);
-    ctx.lineCap = ctx.lineJoin = "round";
-    for (const p of pos) {
-      p[0] = w / 2 + (p[0] - (left + right) / 2) * scale;
-      p[1] = (h + 30) / 2 + (p[1] - (top + bottom) / 2) * scale;
-    }
-    for (const [i, j] of edges) {
-      const [x, y] = pos[i], [u, v] = pos[j];
-      if (Math.hypot(x - u, y - v) > 1.02 * scale) continue;
-      const fresh = last?.[0] === i && last[1] === j;
-      if (fresh) {
-        ctx.strokeStyle = C.paper; ctx.lineWidth = 2 * radius + 9;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(u, v); ctx.stroke();
-      }
-      ctx.setLineDash([2, 5]); ctx.strokeStyle = contact; ctx.lineWidth = fresh ? 3.5 : 2.5;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(u, v); ctx.stroke(); ctx.setLineDash([]);
-    }
-    ctx.strokeStyle = C.ink; ctx.lineWidth = 3.7; ctx.beginPath();
-    for (const [x, y] of pos) ctx.lineTo(x, y);
-    ctx.stroke(); ctx.lineWidth = 1.25; ctx.strokeStyle = C.paper; ctx.stroke();
-    pos.forEach(([x, y], i) => {
-      ctx.drawImage(oil[i] ? oily : polar, x - radius, y - radius, 2 * radius, 2 * radius);
-    });
-    if (phase < 1 || lastCount === attempts) return;
-    lastCount = attempts;
-    out.textContent = tr(`试弯 ${attempts} 次 · 油珠间的额外接触 ${edges.length} 对（虚线）`, `Bends tried: ${attempts} · extra oily contacts: ${edges.length} (dashes)`);
+  out.setAttribute("aria-live", "polite");
+  // The shared readout remembers an integer offsetHeight when a line wraps.
+  out.style.cssText = "margin:0 0 8px;line-height:26px";
+  const s = stage(host, 0.63, 440, draw, 1.16);
+  const art = foldingArt(s);
+  const still = reducedMotion();
+  const [original, test, swapped] = catalogues;
+  const threshold = Math.round(Math.exp(-preference)*100);
+  const overlay = tr(`对齐底下的金色方格，叠上 ${test.folds.length} 种同样稳的折法，看看链头能摆到哪儿。`,
+    `Line up the gold square in all ${test.folds.length} tied folds and see how far the loose end can reach.`);
+  const steps = [
+    tr("把油珠和亲水珠串起来，试着绕圈里的珠子转一下链尾。", "Take a chain of oily and water-loving beads and turn its tail around the circled bead."),
+    tr("往上转，两颗珠子会挤进同一格，链子只好留在原处。", "The outlines show an upward turn, but one spot is taken, so the chain stays put."),
+    tr("往下转，2 号和 13 号油珠贴在一起，水就碰不到它们相贴的那一面了。", "Turn down and oily beads 2 and 13 meet at the dashed line, hiding two faces from water."),
+    tr(`试着转回去，同样抽到 ${draws[0]*100}%，左边偏爱抱团，只有右边松开了。`, `Both try to turn back on a ${draws[0]*100}% draw, but the left chain favours oily contacts and holds on.`),
+    tr(`再从贴着的那一刻试一次，抽到 ${draws[1]*100}%，落在前 ${threshold}% 里，两边都松开了。`, `Try again from the same fold: ${draws[1]*100}% falls in the first ${threshold}%, so both let go.`),
+    tr(`换一条对照链，把所有折法数一遍，油珠最多能贴 ${test.max} 对，贴满就最稳。`, `Count every fold of a different chain: the steadiest folds make ${test.max} oily contacts, the most possible.`),
+    overlay,
+    swapSentence,
+    tr(`贴满 ${swapped.max} 对的折法只找到一种，刚才那 ${test.folds.length} 种里还没有它。`, `Only one fold makes all ${swapped.max} contacts now, and it wasn’t among the previous ${test.folds.length}.`),
+  ];
+  const liveHint = tr("让 24 条链各自试弯，换个偏好就从头重放同一批转法和抽签。", "Let 24 chains try turns independently, then switch the preference to replay the same turns and draws.");
+  const last = steps.length - 1;
+  let step = 0, index = 0, t = 1, wait = 0, manual = false;
+  // An upright example keeps the free end and its many other positions in view.
+  const demonstration = test.groups[0][3];
+  let selected = demonstration;
+  let live = false, bias = preference, seed = 741, attempts = 0;
+  let batch = sample(seed, original.sequence, bias);
+  let tally = "", target = 0, previous = "";
+  const groups = row(host);
+  const ctl = row(host), options = row(host);
+  for (const r of [groups, ctl, options]) r.style.gap = "6px";
+  const play = playButton(ctl, false, running => {
+    if (!running) return;
+    manual = false;
+    if (!live && t === 1) advance();
+  });
+  const playKey = ctl.querySelector("button")!;
+  const back = button(ctl, tr("上一步", "Back"), () => go(step-1));
+  const next = button(ctl, "", () => {
+    play.set(false);
+    if (live) run(1);
+    else if (step === last) go(0);
+    else advance();
+  }, "btn-primary");
+  const swap = button(ctl, "", () => {
+    if (index === 1) go(7);
+    else browse(1);
+  });
+  const other = button(ctl, "", () => browse(index === 0 ? 1 : 0));
+  const release = button(ctl, tr("放手试弯", "Run 24"), () => {
+    live = true;
+    rewind();
+    if (!still) play.set(true);
+  }, "btn-primary");
+  const refresh = button(ctl, tr("换一批", "New batch"), () => {
+    seed = Math.floor(Math.random() * 4294967296);
+    rewind();
+  });
+  const modes = segmented(options, "", [
+    { value: preference, label: tr("偏爱抱团", "Oil favoured") },
+    { value: 0, label: tr("无偏好", "No preference") },
+  ], bias, value => {
+    if (value === bias) return;
+    bias = value;
+    if (live) rewind(attempts);
+    if (live && target && !still) play.set(true);
+  });
+  button(options, tr("看折法", "Folds"), () => browse(index));
+  for (const b of host.querySelectorAll("button")) {
+    b.style.minHeight = "40px";
+    b.style.paddingInline = "6px";
+    b.style.fontSize = "13px";
   }
-  draw();
+
+  const note = document.createElement("details");
+  note.style.cssText = "font-size:13px;line-height:1.7;margin-top:6px";
+  const summary = document.createElement("summary"), explanation = document.createElement("div");
+  summary.style.cssText = "cursor:pointer;line-height:40px";
+  note.append(summary, explanation);
+  host.appendChild(note);
+
+  function go(value: number, auto = false) {
+    if (!auto || value === last) play.set(false);
+    const forward = value === step + 1 || (value === 7 && step === last);
+    if (value === 0) {
+      selected = demonstration;
+      seed = 741;
+      if (!bias) modes.set(preference);
+    }
+    manual = !auto;
+    t = forward && !still && [1, 2, 3, 4, 6, 7].includes(value) ? 0 : 1;
+    wait = 0;
+    step = value;
+    index = step < 5 ? 0 : step === last ? 2 : 1;
+    update();
+  }
+
+  function advance() {
+    go(step+1, play.isPlaying());
+  }
+
+  function browse(value: number) {
+    play.set(false);
+    live = false;
+    step = last;
+    index = value;
+    if (!catalogues[index].folds.includes(selected)) selected = catalogues[index].folds[0];
+    t = 1;
+    update();
+  }
+
+  function rewind(stop = 0) {
+    play.set(false);
+    target = stop;
+    previous = stop ? tally : "";
+    attempts = wait = 0;
+    batch = sample(seed, catalogues[index].sequence, bias);
+    update();
+  }
+
+  function run(n: number) {
+    if (target) n = Math.min(n, target-attempts);
+    else if (previous) {
+      previous = "";
+      out.textContent = liveHint;
+    }
+    for (let i = 0; i < n; i++) batch.step();
+    attempts += n;
+    draw();
+    if (attempts !== target) return;
+    play.set(false);
+    out.textContent = tr(`同样各试 ${target} 次，切换前${previous}。`, `After the same ${target} tries each, the previous run had ${previous}.`);
+    target = 0;
+  }
+
+  function show(b: HTMLElement, visible: boolean) {
+    b.style.display = visible ? "" : "none";
+  }
+
+  function swapSentence() {
+    const lost = lostPartners(selected).map(i => i+1);
+    return tr(`骨架不动，对调第 2、5 颗，5 号和 ${lost.join("、")} 号之间的虚线就断了。`,
+      `Swap 2 and 5 on the same backbone and bead 5 loses contact with ${lost.join(" and ")}.`);
+  }
+
+  function update() {
+    const model = catalogues[index], free = !live && step === last;
+    const gallery = !live && (step === 6 || (free && index !== 2));
+    show(playKey, !free);
+    show(back, !live && !free);
+    back.disabled = step === 0;
+    markRestart(next, free);
+    next.textContent = live ? tr("各试一次", "One try each") : free ? tr("↺ 从头看", "↺ Reset")
+      : step === 5 ? tr("叠起来看", "Overlay") : step === 6 ? tr("对调 2、5", "Swap 2 & 5")
+      : step === 7 ? tr("找最稳的", "Find best") : tr("下一步", "Next");
+    show(swap, free && index !== 0);
+    swap.textContent = index === 2 ? tr("换回去", "Undo swap") : tr("对调 2、5", "Swap");
+    swap.setAttribute("aria-label", index === 2 ? tr("换回第 2、5 颗", "Undo swap") : tr("对调第 2、5 颗", "Swap beads 2 and 5"));
+    show(other, free);
+    other.textContent = index ? tr("原链", "Original") : tr("对照链", "Test chain");
+    show(release, free);
+    show(refresh, live);
+    show(options, live);
+    modes.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === (bias ? 0 : 1))));
+    show(groups, gallery);
+    if (gallery) makeGroups();
+    const prompt = steps[step];
+    let sentence = typeof prompt === "string" ? prompt : prompt();
+    if (free && index === 0) sentence = tr(`课文原链能贴到 ${model.max} 对，最稳的 ${model.folds.length} 种折法里有 ${model.groups.length} 套油珠接法。`,
+      `The original makes up to ${model.max} contacts, with ${model.groups.length} ways of pairing oily beads across ${model.folds.length} tied folds.`);
+    if (free && index === 1) sentence = overlay;
+    if (live) sentence = target ? tr(`从头重放同一批转轴、转向和抽签，到各试 ${target} 次时停下。`,
+      `Replaying the same pivots, turns and draws up to ${target} tries per chain.`)
+      : liveHint;
+    out.textContent = (!live && (!free || index === 2) ? stepText(step + 1, steps.length) + " · " : "") + sentence;
+    show(note, live || step >= 5);
+    note.open = false;
+    summary.textContent = live ? tr("最稳的折法有多常见？", "How common are the best folds?")
+      : tr("怎么数出这些折法？", "How did we count the folds?");
+    const total = model.counts.reduce((a,b) => a+b, 0).toLocaleString("en");
+    const counting = tr(`每节走一格，不能重叠。从头数到尾，平移、转动或翻面能重合的只算一次，共 ${total} 种。两颗油珠横着或竖着相邻就算一对，骨架上直接相连的不算。`,
+      `Each bond spans one grid step and no two beads can overlap. We counted ${total} shapes, keeping bead numbers fixed and counting shifts, rotations and mirror images only once. Oily beads one grid step apart count as a pair unless directly linked along the chain.`);
+    const chance = (100*equilibrium(model.counts)).toFixed(2);
+    const probability = tr(`差一对的折法有 ${model.counts[model.max-1]} 种，贴满 ${model.max} 对的只有 ${model.folds.length} 种。按图里的抱团偏好，每多一对，一种姿势在平衡时出现的机会就变成约 9 倍。把各种折法和朝向都算进去，最稳的合起来约占 ${chance}%。试弯时链子不看答案，只看这一步接触数怎么变，撞上也算试过。`,
+      `There are ${model.counts[model.max-1]} folds one contact short and just ${model.folds.length} with all ${model.max}. With the oily preference on, each extra contact makes an individual arrangement about nine times as likely at equilibrium. Counting all orientations, the best folds together account for about ${chance}%. These trials use only the change in contacts, never a target shape. Blocked turns count too.`);
+    explanation.textContent = live ? probability : counting;
+    draw();
+  }
+
+  function makeGroups() {
+    groups.textContent = "";
+    const hint = document.createElement("div");
+    hint.style.cssText = "width:100%;font-size:12px";
+    hint.textContent = tr("按哪几颗油珠相贴分组，点同一组换个折法。", "Grouped by which beads touch. Tap again for another fold.");
+    groups.appendChild(hint);
+    for (const group of catalogues[index].groups) {
+      const b = button(groups, "", () => {
+        play.set(false);
+        t = 1;
+        selected = group[(group.indexOf(selected) + 1) % group.length];
+        highlight();
+        draw();
+      });
+      b.style.cssText = "min-width:40px;flex:1;padding:3px 0;font-size:12px";
+      const mini = art.thumbnail(group[0]);
+      mini.style.cssText = "display:block;width:42px;margin:auto";
+      mini.setAttribute("aria-hidden", "true");
+      b.append(mini, String(group.length));
+      const pairs = group[0].pairs.map(([a,b]) => `${a+1}–${b+1}`).join(", ");
+      b.setAttribute("aria-label", tr(`接触 ${pairs}，共 ${group.length} 种，换一种看`, `Contacts ${pairs}, ${group.length} folds. Show another.`));
+    }
+    highlight();
+  }
+
+  function highlight() {
+    const list = catalogues[index].groups;
+    groups.querySelectorAll("button").forEach((b,i) => {
+      const pressed = list[i].includes(selected);
+      b.setAttribute("aria-pressed", String(pressed));
+      b.style.boxShadow = pressed ? "inset 0 0 0 2px currentColor" : "";
+      b.lastChild!.textContent = pressed ? `${list[i].indexOf(selected)+1} / ${list[i].length}` : String(list[i].length);
+    });
+  }
+
+  function draw() {
+    if (live) {
+      tally = art.live(index, batch.chains, attempts);
+      s.canvas.setAttribute("aria-label", tr(`每条试弯 ${attempts} 次，${tally}。`, `${attempts} tries per chain, ${tally}.`));
+      return;
+    }
+    const f = index === 2 ? swapped.folds[0] : selected;
+    if (step < 5) art.lesson(step, easeInOut(t));
+    else art.gallery(index, f, step, easeInOut(t));
+    if (t > 0 && t < 1) return;
+    const count = step === 7 ? contacts(f.path, swapped.sequence) : f.pairs.length;
+    const detail = step < 5 ? "" : tr(` 这条链贴了 ${count} 对。`, ` This fold has ${count} contacts.`);
+    s.canvas.setAttribute("aria-label", out.textContent + detail);
+  }
+
+  update();
   animate(host, dt => {
-    if (phase < 1) {
-      phase = Math.min(1, phase + dt / 0.23);
+    if (t < 1 && (manual || play.isPlaying())) {
+      t = Math.min(1, t + dt/0.7);
       draw();
+      return;
     }
     if (!play.isPlaying()) return;
     wait += dt;
-    if (wait < 0.32) return;
-    wait -= 0.32;
-    const start = chain;
-    for (let i = 0; i < 4 && start === chain; i++) bend();
-    draw();
+    if (live) {
+      if (wait < 0.125) return;
+      wait -= 0.125;
+      run(32);
+    } else if (wait >= 3.6) advance();
   });
 }
