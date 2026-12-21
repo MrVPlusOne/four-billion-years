@@ -1,132 +1,326 @@
-// This is the area of a central slice, not the volume fraction of a sphere.
-// Flattening preserves the slice area and the scale of its cells.
-import { C, arrow, circle, css, label, legend, mix, readout, row, segmented, slider, stage, wash } from "./lib";
-import { cellStamp } from "./cell-stamp";
-import { pondWater } from "./pond-art";
 import { tr } from "../i18n";
+import { animate, button, markRestart, playButton, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { framing, index, LOW, N, oxygenArt, type Point, R } from "./oxygen-art";
+import { oxygenGrid, oxygenProfile } from "./oxygen-field";
 
-const REACH_MM = 0.15;
-const CELL_MM = 0.02;
+// D in mm²/s, as in the distance slider. Uptake and half-saturation are
+// illustrative, in units of the surface concentration (per second for Q).
+const D = 0.002, Q = 0.22, K = 0.04;
+const LIMIT = 120; // one grid spacing is 0.01 mm
 
-export function mount(el: HTMLElement): void {
+export function mount(el: HTMLElement) {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.62, 394, draw, 1.04);
+  const narration = readout(host);
+  const values = row(host, "readout");
+  values.style.cssText = "display:flex; justify-content:space-between; margin:0 0 5px; font-weight:600";
+  const left = document.createElement("span"), right = document.createElement("span");
+  values.append(left, right);
+  const s = stage(host, 0.77, 448, draw, 1.16);
+  const paint = oxygenArt(s);
+  const still = reducedMotion();
+  const game = vesselGame();
+  let scene = 1, radius = R / 100, thickness = 0, half = false;
+  let profile: ReturnType<typeof oxygenProfile>;
+  let touring = true, settled = false, hold = 0, credit = 0;
   const ctl = row(host);
-  let radius = 0.15;
-  let flat = false;
-  const pink = css("--cell");
-  const water = pondWater();
-  const cell = cellStamp(pink);
-  const edge = mix(pink, C.ink, 0.66);
-  const core = mix(C.dead, C.ink, 0.22);
-  // One repeating pair of staggered rows replaces thousands of cell draws
-  // when the radius slider zooms out. Both tissues use the same spatial scale.
-  function tissue(reached: boolean) {
-    const tile = document.createElement("canvas");
-    tile.width = 48;
-    tile.height = 96;
-    const ctx = tile.getContext("2d")!;
-    ctx.fillStyle = reached ? mix(C.paper, pink, 0.32) : C.dead;
-    ctx.fillRect(0, 0, 48, 96);
-    ctx.fillStyle = core;
-    for (const [x, y] of [[24, 24], [37, 72], [-11, 72]]) {
-      if (reached) ctx.drawImage(cell, x - 19, y - 19, 38, 38);
-      else ctx.fillRect(x - 18, y - 18, 36, 36);
-    }
-    return s.ctx.createPattern(tile, "repeat")!;
-  }
-  const outerTissue = tissue(true);
-  const innerTissue = tissue(false);
-
-  slider(ctl, {
-    label: tr("球半径", "Ball radius"), min: 0.04, max: 0.8, step: 0.01, value: radius,
-    fmt: (v) => `${v.toFixed(2)} ${tr("毫米", "mm")}`,
-    onInput: (v) => { radius = v; draw(); },
+  const play = playButton(ctl, true, running => { if (running) touring = true; });
+  const next = button(ctl, "", () => {
+    enter(scene === 4 ? 1 : scene + 1);
+    runOnce();
+  }, "btn-primary");
+  const erase = button(ctl, tr("擦掉", "Erase"), () => { game.clear(); runOnce(); });
+  const controls = row(host);
+  for (const r of [ctl, controls]) r.style.gap = "6px";
+  const mm = (v: number) => tr(`${v.toFixed(2)} 毫米`, `${v.toFixed(2)} mm`);
+  const measure = slider(controls, {
+    label: "", min: 0.04, max: 0.8, step: 0.01, value: radius,
+    fmt: mm,
+    onInput: v => {
+      if (scene === 2) radius = v;
+      else thickness = v;
+      const old = profile.c;
+      profile = oxygenProfile(thickness ? "sheet" : "ball", thickness ? thickness / 2 : radius, D, K, 0.04);
+      profile.c.set(old);
+      runOnce();
+    },
   });
-  segmented(ctl, "", [
-    { label: tr("球", "Ball"), value: false },
-    { label: tr("同样多的细胞压成薄片", "The same cells pressed into a sheet"), value: true },
-  ], false, (v) => { flat = v; draw(); });
-  const out = readout(host);
+  const scale = measure.input.parentElement!;
+  scale.style.cssText = "flex:1; min-width:0; gap:4px";
+  measure.input.style.cssText = "min-width:40px; height:40px; flex:1; width:0";
+  const rate = button(controls, "", () => {
+    half = !half;
+    rate.textContent = half ? tr("恢复原速", "Full rate") : tr("耗氧减半", "Halve use");
+    runOnce();
+  });
+  const rim = button(controls, tr("沿边画", "Hug the edge"), () => { game.preset(false); runOnce(); });
+  const middle = button(controls, tr("拐进去", "Cut across"), () => { game.preset(true); runOnce(); });
+  const toggle = button(controls, "", () => {
+    game.toggle();
+    toggle.textContent = game.off ? tr("恢复耗氧", "Use O₂") : tr("停止耗氧", "Stop use");
+    runOnce();
+  });
+  for (const b of host.querySelectorAll("button")) {
+    b.style.minHeight = "40px";
+    b.style.paddingInline = "8px";
+  }
+  ctl.querySelector<HTMLElement>(".btn-play")!.style.whiteSpace = "nowrap";
+  ctl.style.flexWrap = "nowrap";
+  controls.style.flexWrap = "nowrap";
+  const notes = row(host, "");
+  notes.style.cssText = "font-size:13px; line-height:1.6; margin-top:6px; color:var(--ink-soft)";
+
+  function enter(step: number) {
+    scene = step;
+    hold = credit = 0;
+    settled = false;
+    const sheet = scene === 3, playingField = scene === 4;
+    if (scene === 1) {
+      radius = R / 100;
+      half = false;
+      game.restart();
+      rate.textContent = tr("耗氧减半", "Halve use");
+      toggle.textContent = tr("停止耗氧", "Stop use");
+    }
+    thickness = sheet ? Math.min(0.14, Math.round(40 * radius) / 100) : 0;
+    if (!playingField) {
+      profile = oxygenProfile(sheet ? "sheet" : "ball", sheet ? thickness / 2 : radius, D, K, 0.04);
+      if (scene === 2 || (still && scene === 1)) profile.c.fill(1);
+    }
+    const sentence = [
+      tr("先让细胞歇一歇，不用氧，看蓝色怎么从表面渗到球心。", "With the cells using no oxygen, watch the blue spread all the way to the centre."),
+      tr("每层细胞都开始用氧了，把球变大，再把耗氧速度减半试试。", "As the cells use oxygen, try a bigger ball and then halve the rate."),
+      tr("同样多的细胞铺成薄片，氧从两面重新渗进来，铺多厚才会出现灰格？", "With oxygen coming in from both faces, how thick can the sheet get before grey squares appear?"),
+      tr("血管能把氧气送进组织，从左边蓝圈画一条，能把灰区缩到多小？", "How much grey can you clear by drawing an oxygen-carrying vessel from the blue ring?"),
+    ][scene - 1];
+    narration.innerHTML = `<b>${stepText(scene, 4)}</b>　${sentence}`;
+    next.textContent = [
+      tr("让细胞用氧", "Let cells use oxygen"),
+      tr("同样多的细胞压成薄片", "The same cells pressed into a sheet"),
+      tr("试试血管", "Add a blood vessel"),
+      tr("↺ 从头看", "↺ Start over"),
+    ][scene - 1];
+    markRestart(next, playingField);
+    controls.style.display = scene === 1 ? "none" : "flex";
+    for (const b of [erase, rim, middle, toggle]) b.style.display = playingField ? "" : "none";
+    scale.style.display = playingField ? "none" : "flex";
+    rate.style.display = playingField ? "none" : "";
+    if (scene === 2 || sheet) {
+      scale.firstElementChild!.textContent = sheet ? tr("厚度", "Thickness") : tr("球半径", "Radius");
+      measure.input.min = sheet ? "0.02" : "0.04";
+      measure.input.max = sheet ? String(radius) : "0.80";
+      measure.input.value = String(thickness || radius);
+      scale.lastElementChild!.textContent = mm(thickness || radius);
+    }
+    s.canvas.tabIndex = playingField ? 0 : -1;
+    s.canvas.style.touchAction = playingField ? "none" : "auto";
+    s.canvas.style.cursor = playingField ? "crosshair" : "";
+    left.textContent = "";
+    notes.textContent = playingField
+      ? tr("血管全长 1.20 毫米，沿途和外缘一样供氧。也可用方向键画，等氧气散开后再比缺氧面积。",
+        "You have 1.20 mm of vessel. It supplies oxygen like the rim. Draw with a finger or arrow keys, then let oxygen spread before comparing areas.")
+      : sheet ? tr("只看薄片中间，忽略从侧边进来的氧气。", "Far from the edges, only the two broad faces supply oxygen.") : "";
+    draw();
+  }
+
+  function runOnce() {
+    settled = false;
+    credit = 0;
+    if (still && scene !== 4) evolveProfile(20000);
+    const running = scene === 4 ? !game.ready : !settled;
+    if (running !== play.isPlaying()) play.set(running);
+    touring = false;
+    // Slider and pointer events can arrive faster than the display refresh.
+    // Let the animation paint once, after advancing the field.
+    if (still || !running) draw();
+  }
+
+  function evolveProfile(count: number) {
+    const uptake = scene === 1 ? 0 : half ? Q / 2 : Q;
+    for (let i = 0; i < count; i++) {
+      if (profile.step(uptake) > 0.000001) continue;
+      settled = true;
+      hold = touring ? (still ? 3.5 : 1.6) : 0;
+      break;
+    }
+  }
 
   function draw() {
-    const { ctx, w, h } = s;
-    ctx.drawImage(water, 0, 0, w, h);
-    legend(ctx, [
-      { color: pink, stamp: cell, label: tr("氧气够得到", "Within reach") },
-      { color: core, label: tr("缺氧", "Beyond reach"), shape: "square" },
-    ], 13, 18, w - 24);
-    const cx = w / 2;
-    const cy = h / 2 + 2;
-    const px = Math.min(h - 124, w - 50) / (2 * Math.max(radius, 0.23));
-    const thick = Math.min(2 * radius, 1.8 * REACH_MM);
-    const len = (Math.PI * radius * radius) / thick;
-    const cropped = flat && len * px > w - 38;
-    const rx = flat ? Math.min(len * px / 2, cx - 20) : radius * px;
-    const ry = (flat ? thick / 2 : radius) * px;
-    const r = px * CELL_MM / 2;
-    const slice = new Path2D();
-    if (flat) slice.rect(cx - rx, cy - ry, rx * 2, ry * 2);
-    else slice.arc(cx, cy, rx, 0, 2 * Math.PI);
-    const scale = new DOMMatrix().translate(cx - r, cy - r).scale(r / 24);
-    outerTissue.setTransform(scale);
-    ctx.fillStyle = outerTissue;
-    ctx.fill(slice);
-    ctx.save();
-    ctx.clip(slice);
-    const inner = Math.max(0, radius - REACH_MM) * px;
-    if (!flat && inner > 0) {
-      circle(ctx, cx, cy, inner);
-      innerTissue.setTransform(scale);
-      ctx.fillStyle = innerTissue;
-      ctx.fill();
+    let a: string, b: string;
+    if (scene === 4) {
+      paint(game.c, R / 100, 0, game.route);
+      const remain = (Math.ceil(LIMIT - game.length) / 100).toFixed(2);
+      const score = game.ready ? game.low() : "";
+      a = score ? tr(`缺氧面积 ${score}`, `Low oxygen ${score}`) : tr("氧气在扩散…", "Oxygen spreading…");
+      b = game.length < LIMIT ? tr(`还可画 ${remain} 毫米`, `${remain} mm left`)
+        : game.off ? tr("细胞不耗氧", "No oxygen use")
+        : game.previous ? tr(`上次 ${game.previous}`, `Last ${game.previous}`) : tr("已画满 1.20 毫米", "1.20 mm drawn");
+    } else {
+      paint(profile.c, radius, thickness);
+      const oxygen = profile.c[0] * 100;
+      const centre = oxygen > 0 && oxygen < 0.1 ? "<0.1" : +oxygen.toFixed(oxygen < 1 ? 1 : 0);
+      a = tr(`中心氧气 ${centre}%`, `Centre O₂ ${centre}%`);
+      b = scene === 1 ? tr("细胞不耗氧", "No oxygen use") : half ? tr("耗氧速度减半", "Half rate") : tr("细胞正在耗氧", "Cells using oxygen");
     }
-    // Show the fall in oxygen supply from the surface towards the centre.
-    // The distinct square cells still mark the exact boundary in the model.
-    const penetration = Math.min(ry, REACH_MM * px);
-    const oxygen = flat
-      ? ctx.createLinearGradient(cx, cy - ry, cx, cy + ry)
-      : ctx.createRadialGradient(cx, cy, ry - penetration, cx, cy, ry);
-    if (flat) {
-      oxygen.addColorStop(0, wash(C.water, 0.38));
-      oxygen.addColorStop(0.5, wash(C.water, 0.0));
-    } else oxygen.addColorStop(0, wash(C.water, 0.0));
-    oxygen.addColorStop(1, wash(C.water, 0.38));
-    ctx.fillStyle = oxygen;
-    ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
-    ctx.restore();
-    // Open ends on a cropped sheet keep it from looking like a closed slice.
-    ctx.strokeStyle = edge;
-    ctx.lineWidth = 1.3;
-    if (cropped) {
-      ctx.beginPath();
-      ctx.moveTo(cx - rx, cy - ry); ctx.lineTo(cx + rx, cy - ry);
-      ctx.moveTo(cx - rx, cy + ry); ctx.lineTo(cx + rx, cy + ry);
-      ctx.stroke();
-    } else ctx.stroke(slice);
-    const depth = Math.min(ry - 6, REACH_MM * px);
-    for (const dir of [-1, 1]) {
-      const edge = cy + dir * ry;
-      arrow(ctx, cx, edge + dir * 18, cx, edge - dir * depth, C.membrane, 2.5);
-      if (flat && rx > 70) {
-        for (const x of [cx - 0.62 * rx, cx + 0.62 * rx]) arrow(ctx, x, edge + dir * 18, x, edge - dir * depth, C.membrane);
-      }
-    }
-    label(ctx, "O₂", cx + 10, cy - ry - 14, { color: C.membrane, size: 14, weight: 600, halo: false });
-    if (cropped) {
-      for (const dx of [-1, 1]) label(ctx, "…", cx + dx * (rx + 7), cy, { align: "center", halo: false });
-    }
-    ctx.fillStyle = C.inkSoft;
-    ctx.fillRect(14, h - 16, 0.1 * px, 2);
-    label(ctx, tr("0.1 毫米", "0.1 mm"), 14, h - 26, { size: 11, halo: false });
-    label(ctx, cropped ? tr("薄片向两边延伸", "Sheet continues") : tr("切面", "Cross-section"), w - 13, h - 20, { align: "right", halo: false });
-    const pct = flat ? 100 : Math.round(100 * (1 - (inner / rx) ** 2));
-    const d = (flat ? thick : radius * 2).toFixed(2);
-    out.innerHTML = tr(
-      `${flat ? "薄片厚" : "球直径"} <b>${d} 毫米</b> · 氧气能到达切面的 <b>${pct}%</b>。`,
-      `${flat ? "Sheet thickness" : "Ball diameter"} <b>${d} mm</b> · oxygen reaches <b>${pct}%</b> of this slice.`,
-    );
+    if (left.textContent === a && right.textContent === b) return;
+    left.textContent = a;
+    right.textContent = b;
+    s.canvas.setAttribute("aria-label", `${narration.textContent} ${a} · ${b} ${notes.textContent}`);
   }
-  draw();
+
+  let dragging = false;
+  function point(e: PointerEvent) {
+    const { cx, cy, px } = framing(s, R / 100);
+    return [(e.offsetX - cx) * 100 / px, (e.offsetY - cy) * 100 / px] as Point;
+  }
+  s.canvas.onpointerdown = e => {
+    if (scene !== 4 || !e.isPrimary || game.length >= LIMIT) return;
+    const [x, y] = point(e), [u, v] = game.tip();
+    const { px } = framing(s, R / 100);
+    if (Math.hypot(x - u, y - v) * px / 100 > 25) return;
+    dragging = true;
+    s.canvas.setPointerCapture(e.pointerId);
+  };
+  s.canvas.onpointermove = e => {
+    if (!dragging || !e.isPrimary || game.length >= LIMIT) return;
+    game.add(...point(e));
+    if (!play.isPlaying()) runOnce();
+    else if (still) draw();
+  };
+  s.canvas.onlostpointercapture = () => { dragging = false; };
+  s.canvas.onkeydown = e => {
+    if (scene !== 4 || game.length >= LIMIT) return;
+    const [x, y] = game.tip();
+    const direction: Record<string, Point> = { ArrowUp: [0, -4], ArrowDown: [0, 4], ArrowLeft: [-4, 0], ArrowRight: [4, 0] };
+    const d = direction[e.key];
+    if (!d) return;
+    e.preventDefault();
+    game.add(x + d[0], y + d[1]);
+    runOnce();
+  };
+
+  enter(1);
+  if (still) settled = true;
+  animate(s.canvas, dt => {
+    if (!play.isPlaying()) return;
+    if (scene === 4) {
+      if (game.ready) game.replay();
+      credit += dt * (still ? 1800 : 540);
+      // Leave room for input while a finger is moving. Finish the same
+      // number of steps after the last point regardless of drawing speed.
+      const count = Math.min(still ? 32 : dragging ? 5 : 10, Math.floor(credit));
+      credit -= count;
+      game.evolve(count);
+      if (game.ready) play.set(false);
+      if (!still || game.ready) draw();
+      return;
+    }
+    // Prepare the rim-only slice over many frames while the ball fills.
+    if (!game.ready) game.evolve(6);
+    if (!settled) {
+      credit += dt * (scene === 1 ? 480 : 140);
+      const count = Math.floor(credit);
+      credit -= count;
+      evolveProfile(still ? 20000 : count);
+      if (settled && !touring) play.set(false);
+      draw();
+    } else if ((hold -= dt) <= 0) {
+      enter(scene + 1);
+      if (scene === 4 && game.ready) play.set(false);
+    }
+  });
+}
+
+// The player draws a polyline of an exact physical length. Sample it more
+// finely than the mesh so fast drags and sparse pointer events leave no gaps.
+function vesselGame() {
+  const field = oxygenGrid(N, N, D * 0.01 / 0.01 ** 2, K);
+  const rim = new Uint8Array(N * N).fill(1);
+  const inside: number[] = [];
+  for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
+    if (x * x + y * y >= R * R) continue;
+    const i = index(x, y);
+    rim[i] = 0;
+    inside.push(i);
+  }
+  let base: Float32Array | undefined;
+  let remaining = 0, length = 0, off = false, previous = "";
+  const settlingSteps = () => off ? 6000 : 1800;
+  const route: Point[] = [];
+  const tip = () => route[route.length - 1];
+
+  function low() {
+    let count = 0;
+    for (const i of inside) if (field.c[i] < LOW) count++;
+    return (100 * count / inside.length).toFixed(1) + "%";
+  }
+
+  function evolve(count: number) {
+    const n = Math.min(count, remaining);
+    field.step(n);
+    remaining -= n;
+    if (!remaining && !length && !off && !base) base = field.c.slice();
+  }
+
+  function replay() {
+    remaining = settlingSteps();
+    if (base && (length || off)) field.c.set(base);
+    else field.c.fill(1);
+  }
+
+  function clear() {
+    if (length === LIMIT && !remaining && !off) previous = low();
+    field.fixed.set(rim);
+    route.length = length = 0;
+    route.push([-R, 0]);
+    remaining = settlingSteps();
+  }
+
+  function restart() {
+    off = false;
+    clear();
+    previous = "";
+    field.uptake.fill(Q * 0.01);
+    if (base) {
+      field.c.set(base);
+      remaining = 0;
+    } else field.c.fill(1);
+  }
+
+  function toggle() {
+    off = !off;
+    field.uptake.fill(off ? 0 : Q * 0.01);
+    remaining = settlingSteps();
+  }
+
+  function add(x: number, y: number) {
+    const r = Math.hypot(x, y);
+    if (r > R) { x *= R / r; y *= R / r; }
+    const [a, b] = tip();
+    const d = Math.hypot(x - a, y - b);
+    if (d < 0.02 || length >= LIMIT) return;
+    const take = Math.min(d, LIMIT - length), n = Math.ceil(take * 3);
+    const u = (x - a) * take / d, v = (y - b) * take / d;
+    for (let i = 1; i <= n; i++) field.fixed[index(a + u * i / n, b + v * i / n)] = 1;
+    route.push([a + u, b + v]);
+    length += take;
+    remaining = settlingSteps();
+  }
+
+  function preset(middle: boolean) {
+    clear();
+    if (middle) {
+      for (const [x, y] of [[-14, 15], [16, 15], [16, -15], [-14, -15]]) add(x, y);
+    } else {
+      add(-37, 0);
+      for (let j = 1; length < LIMIT; j++) add(-37 * Math.cos(j * 0.05), 37 * Math.sin(j * 0.05));
+    }
+    replay();
+  }
+
+  return {
+    get c() { return field.c; }, get length() { return length; }, get off() { return off; },
+    get ready() { return remaining === 0; }, get previous() { return previous; },
+    route, tip, add, low, evolve, restart, clear, toggle, preset, replay,
+  };
 }
