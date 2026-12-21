@@ -202,7 +202,7 @@ export const beats: Record<string, Beat[]> = {
   pushb: [[[22, 27], "淡红底色是外力持续的时间", "Shading marks the pulse"], [[81, 68], "给这批 B 做个记号", "Mark this batch of B"]],
   old: [[[53, 52], "虚线已经贴底", "The dashed line is almost at zero"], [[70, 67], "老一批几乎没了，B 还有 99%", "Old B nearly gone, total B at 99%"]],
   feedback: [[[30, 20], "B 压住 A", "B keeps A low"], [[66, 65], "A 少了，新的 B 接上来", "Less A lets fresh B take over"]],
-  loop: [[[52, 46], "正反馈", "Positive feedback"]],
+  loop: [[[56, 46], "正反馈", "Positive feedback"]],
   pusha: [[[32, 25], "撤力后，A 仍占上风", "A stays high after release"], [[65, 64], "两个稳定状态", "Two stable states"]],
   noise: [[[59, 56], "这次别再碰按钮", "Leave the buttons alone"]],
   flip: [[[13, 15], "这次是 A 翻了身", "A has taken the lead"]],
