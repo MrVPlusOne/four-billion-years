@@ -39,8 +39,8 @@ const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
     case "sand": return show(1, ramp(en ? .65 : .46, .94, 0, 1960));
     case "breath": return p < .1 ? show(1, 1960, "next") : show(2, ramp(.1, .43, 0, 370));
     case "radius": {
-      const grow = en ? .18 : .29;
-      return show(3, p < grow ? ramp(en ? 0 : .05, en ? .11 : .19, 42, 11) : ramp(grow, grow + .17, 11, 32), "scale");
+      const grow = en ? .18 : .25;
+      return show(3, p < grow ? ramp(en ? 0 : .04, en ? .11 : .14, 42, 11) : ramp(grow, grow + .17, 11, 32), "scale");
     }
     case "consume": return show(p < .15 ? 3 : 4, 32, p < .35 ? "rate" : "");
     case "sheet": return p < .15 ? show(3, 32, "next") : show(5, 14);
@@ -93,10 +93,10 @@ const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
 };
 
 const episode = bilingual("soup", rows, zh, en, {
-  opening: [[[37, 48], "如果把汤分成小屋", "What if the soup had rooms?", "rooms"]],
+  opening: [[[43, 48], "如果把汤分成小屋", "What if the soup had rooms?", "rooms"]],
   speck: [[45, "它下一步往哪边拐？", "Which way will it turn?"]],
   count: [[41, "看蛋白质表面", "Watch the protein’s surface", "arrival"]],
-  brown: [[47, "干标本里的颗粒也动", "Even dried specimens jitter", "specimen", "stones"], [77, "再试一试碎石", "Try powdered rock", "dust", "stones"]],
+  brown: [[[61, 58], "干标本里的颗粒也动", "Even dried specimens jitter", "specimen", "stones"], [[88, 81], "再试一试碎石", "Try powdered rock", "dust", "stones"]],
   perrin: [[45, "从颗粒推算分子的大小", "From specks to molecules", "size", "hydration"]],
   delivery: [[[45, 47], "从脊髓到脚趾，约一米", "About a metre to a toe", "toe", "axon"]],
   race: [[39, "四百个分子，和一个直走的橙点", "Four hundred walkers and one straight path"]],
@@ -128,7 +128,7 @@ const episode = bilingual("soup", rows, zh, en, {
   turn: [[60, "这一圈 · 8 个质子，3 个 ATP", "One turn · 8 protons, 3 ATP"]],
   reverse: [[24, "两边一样多", "Equal on both sides"], [65, "也可能原路返回", "A proton can go straight back out"]],
   equal: [[60, "再看 64 台的平均", "Now average all 64"]],
-  ending: [[22, "一天的用量 ≈ 你的体重", "A day’s turnover ≈ your body weight", "day"]],
+  ending: [[[29, 30], "一天的用量 ≈ 你的体重", "A day’s turnover ≈ your body weight", "day"]],
 }, soupDrawing, demonstrate);
 
 // These headings are fine on the board after the answer, but a future

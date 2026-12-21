@@ -50,9 +50,18 @@ async function exercise(lang, lesson) {
   await page.waitForSelector(".classroom .listen");
   assert.equal(await page.evaluate(() => document.documentElement.lang.slice(0, 2)), lang);
   assert.equal(await page.evaluate(() => speaker.getAttribute("src")), null);
+  if (lesson.number === 2) {
+    await page.evaluate(en => {
+      localStorage.setItem("bio.beta.lecture.soup" + (en ? ".en" : ""), JSON.stringify({ id: "speck", seconds: 3 }));
+    }, lang === "en");
+    await page.reload();
+    await page.waitForSelector('.classroom[data-clip="speck"][data-state="idle"]');
+    await switchBack(page, lang, "idle", "speck");
+    assert(await page.locator(".restart").isVisible());
+  }
   await page.locator(".speed").selectOption("1.3");
   await page.locator(".captions").tap();
-  await page.locator(".listen").tap();
+  await page.locator(lesson.number === 2 ? ".restart" : ".listen").tap();
   let bets = 0;
   for (const [id, anchor, text, picture = anchor] of script) {
     await page.waitForFunction(id => document.querySelector(".classroom").dataset.clip === id
@@ -82,12 +91,14 @@ async function exercise(lang, lesson) {
     await page.waitForSelector('.classroom[data-state="waiting"]');
     assert(await page.locator(".after").isDisabled(), id);
     if (!bets) await checkPreview(page, lesson.number);
+    if (!bets && lesson.number === 2) await switchBack(page, lang, "waiting", id);
     const bet = page.locator(`[data-bet="${anchor.slice(1)}"]`);
     assert.equal(await bet.locator(".bet-reveal").getAttribute("hidden"), "", id);
     await page.locator(bets++ % 2 ? ".drawing .bet-skip" : ".drawing .bet-opt").first().tap();
     assert.equal(await bet.locator(".bet-reveal").getAttribute("hidden"), null, id);
   }
   await page.waitForSelector('.classroom[data-state="done"]');
+  if (lesson.number === 2) await switchBack(page, lang, "done", "ending");
   await checkDemos(page, script, times, lesson.demos);
   await page.locator(".classroom .read").tap();
   assert.equal(await page.locator(".classroom").count(), 0);
@@ -97,6 +108,14 @@ async function exercise(lang, lesson) {
   assert.deepEqual(errors, []);
   console.log(`${lesson.number} ${lang}: ${script.length} clips and ${bets} bets passed.`);
   await page.close();
+}
+
+async function switchBack(page, lang, state, id) {
+  for (const to of [lang === "en" ? "zh" : "en", lang]) {
+    await page.locator(".lecture-lang").tap();
+    await page.waitForSelector(`html[lang^="${to}"] .classroom[data-state="${state}"][data-clip="${id}"]`);
+    assert(await page.evaluate(() => speaker.paused));
+  }
 }
 
 // A preview should identify a destination without crossing a closed question.

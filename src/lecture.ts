@@ -43,7 +43,7 @@ export type Clip = ReturnType<typeof cues>[number];
 export interface LecturePlace {
   id: string;
   fraction: number;
-  state: "paused" | "waiting";
+  state: Exclude<State, "playing">;
 }
 
 /** One unlocked media element drives the pictures, captions and question stops. */
@@ -266,13 +266,14 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   document.addEventListener("keydown", keyDown);
   paint();
   if (handoff || location.hash.endsWith("/lecture") || (!fromReader && store.get<string>("lecture.mode", "listen") !== "read")) open();
-  if (handoff) save();
+  if (handoff && state === "idle") store.set(key, { id: list[index].id, seconds: offset });
+  else if (handoff) save();
   return { dispose, place };
 
   function place(): LecturePlace | undefined {
-    if (!panel.isConnected || state === "idle" || state === "done") return;
+    if (!panel.isConnected) return;
     const clip = list[index];
-    return { id: clip.id, fraction: position() / clip.duration, state: state === "waiting" ? "waiting" : "paused" };
+    return { id: clip.id, fraction: position() / clip.duration, state: state === "playing" ? "paused" : state };
   }
   function dispose() {
     pause();
