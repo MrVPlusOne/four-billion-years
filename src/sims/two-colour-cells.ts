@@ -1,144 +1,238 @@
-// One fixed schematic sample. Keeping each gene's deviation unchanged when
-// adding the shared shift makes the direction of the extra spread visible.
 import { tr } from "../i18n";
-import { bloom, disc, grain, line, plate } from "./illustration";
-import { arrow, C, circle, label, legend, mix, NARROW, readout, row, segmented, stage, wash } from "./lib";
+import { dot } from "./illustration";
+import { animate, button, C, circle, easeInOut, markRestart, playButton, readout, reducedMotion, row, stage, stepText } from "./lib";
+import { drawing } from "./two-colour-cells-art";
+import { COUNT, sample } from "./two-colour-cells-model";
 
-const sample = Array.from({ length: 40 }, (_, i) => {
-  const angle = 2.4 * i;
-  const r = 0.24 * Math.sqrt((i + 0.5) / 40);
-  return { cyan: 0.5 + r * Math.cos(angle), yellow: 0.5 + r * Math.sin(angle), size: Math.sin(0.569 * i + 0.42) };
-});
+// In this reproducible example the sixth event is cyan and the seventh yellow.
+const FIRST = 1888;
+const original = Array.from({ length: COUNT }, (_, i) => i);
 
-export function mount(el: HTMLElement): void {
+export function mount(el: HTMLElement) {
   const host = document.createElement("div");
   el.prepend(host);
-  let varied = false;
-  const s = stage(host, 0.52, 385, draw, 1.26);
-  const { ctx } = s;
-  const modes = segmented(row(host), "", [
-    { label: tr("只看各自的运气", "Gene luck only"), value: false },
-    { label: tr("个头也有差别", "Cell sizes vary too"), value: true },
-  ], varied, (v) => { varied = v; draw(); });
+  const s = stage(host, 0.61, 400, () => { layout(); draw(); }, 1.53);
+  const { ctx, canvas } = s;
+  let progress = 1, hold = 0, paused = false;
+  const controls = row(host);
+  const play = playButton(controls, false, on => {
+    paused = !on;
+    if (on && progress === 1) advance(step + 1);
+  });
+  const playKey = controls.querySelector<HTMLButtonElement>(".btn-play")!;
+  const back = button(controls, tr("上一步", "Back"), () => { play.set(false); advance(step - 1, true); });
+  const next = button(controls, "", () => { play.set(false); advance(step === last ? 0 : step + 1); }, "btn-primary");
+  const follow = button(controls, tr("下一只", "Next cell"), () => select(selected + 1));
+  const fresh = button(controls, tr("换一滴水", "New drop"), () => {
+    batch = sample(FIRST + Math.imul(++drop, 0x9e3779b9));
+    group = varied ? batch.varied : batch.equal;
+    order = order === original ? original : batch.shuffle();
+    layout();
+    change(true, tr("换了一滴水，再看一次配对有什么用。", "Here’s a fresh drop. How much do the pairings matter this time?"));
+  });
+  const experiment = row(controls, "");
+  experiment.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
+  const mix = button(experiment, "", () => {
+    switchPairs();
+    change(false, order === original
+      ? tr("两种光又按原来的细菌配成了对，点群有什么变化？", "The readings are back with their original partners. How did the dots move?")
+      : tr("只打乱黄光记录，看看点群和两排短柱，哪里变了？", "Only the yellow readings changed partners. What changed in the dots and the bars?"));
+  }, "btn-primary");
+  const vary = button(experiment, "", () => {
+    varied = !varied;
+    group = varied ? batch.varied : batch.equal;
+    layout();
+    change(false, varied
+      ? tr("个头又有了差别，再比一比打乱前后的点群。", "Sizes vary again. Compare the dots with and without their original partners.")
+      : tr("现在细菌一样大了，打乱黄光还会有那么大变化吗？", "Now all the cells are the same size. Does shuffling still make as much difference?"));
+  });
+  controls.style.gap = "6px";
+  for (const b of controls.querySelectorAll("button")) {
+    b.style.minHeight = "40px";
+    b.style.paddingInline = "9px";
+  }
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
-  const cyanMark = disc(C.reporterA), yellowMark = disc(C.reporterB);
-  const water = plate(340, 132, c => {
-    bloom(c, 117, 59, 146, 50, C.membrane, 0.085, 19);
-    bloom(c, 253, 75, 106, 44, C.machine, 0.075, 57);
-    const field = new Path2D();
-    field.rect(0, 0, 340, 132);
-    c.globalCompositeOperation = "source-atop";
-    grain(c, field, 1);
-  });
-  // Only the ink rim carries texture. Keep both readings free of shading.
-  const wall = new Path2D("M-0.25 -0.24Q0 -0.25 0.25 -0.24C0.58 -0.23 0.58 0.24 0.25 0.24Q0 0.25 -0.25 0.24C-0.58 0.23 -0.58 -0.24 -0.25 -0.24Z");
-  const inner = new Path2D("M-0.43 0Q-0.42 0.17 -0.24 0.17L0.24 0.17Q0.42 0.17 0.43 0");
-  const cut = wash(C.ink, 0.6);
+  const note = row(host, "");
+  note.style.cssText = "margin-top:6px;font-size:12px;color:var(--ink-soft)";
+  const steps = [
+    tr("同一只细菌造两种发光蛋白，发青光的记一行，发黄光的记一行。", "Count the two proteins one cell makes, cyan in one row and yellow in the other."),
+    tr("青光添一笔，点向右走一格。", "One more cyan tick moves the dot one square to the right."),
+    tr("黄光添一笔，点向上走一格。", "A yellow tick moves the dot up one square."),
+    tr("再看一会儿，两行记录越来越长，点也走出了一段台阶。", "Follow the trail of steps as the two tallies grow."),
+    tr("96 只同样大的细菌各占一个点，短柱越长，同样亮的细菌越多。", "For these 96 equal-sized cells, a longer bar means more cells at that brightness."),
+    tr("假定大个子两种蛋白都造得快，点群就沿着斜线拉长了。", "When bigger cells make both proteins faster, the dots form a diagonal band."),
+    tr("只打乱黄光记录，斜带散了，两排短柱却一根都没变。", "Shuffling just the yellow readings breaks up the band but leaves every bar intact."),
+  ];
+  const last = steps.length - 1;
+  let step = 0, selected = 0, drop = 0, varied = false;
+  let batch = sample(FIRST), group = batch.equal, order = original;
+  let art: ReturnType<typeof drawing>;
+  const x = new Float64Array(COUNT), y = new Float64Array(COUNT);
+  const startX = new Float64Array(COUNT), startY = new Float64Array(COUNT);
+  const overlaps = new Uint8Array(COUNT);
+
+  function layout() {
+    art = drawing(s, group, step < 3 ? 6 : batch.limit, step < 4, varied);
+  }
+
+  function switchPairs() {
+    // A fast second press can arrive during the size change. Finish that
+    // comparison first so a permutation can move points only vertically.
+    if (progress < 1) {
+      progress = 1;
+      draw();
+    }
+    order = order === original ? batch.shuffle() : original;
+  }
+
+  function advance(n: number, jump = false) {
+    if (n === last) {
+      switchPairs();
+      step = n;
+      change();
+      return;
+    }
+    if (n === 0) {
+      batch = sample(FIRST);
+      selected = drop = 0;
+    }
+    step = n;
+    varied = step >= 5;
+    group = varied ? batch.varied : batch.equal;
+    order = original;
+    if (step < 4) selected = 0;
+    layout();
+    change(jump || step === 0);
+  }
+
+  function change(jump = false, message?: string) {
+    startX.set(x); startY.set(y);
+    paused = false;
+    hold = 0;
+    progress = jump || reducedMotion() ? 1 : 0;
+    if (step >= 4) {
+      const bins = new Uint8Array((batch.limit + 1) ** 2);
+      const bin = (i: number) => group[i].cyan * (batch.limit + 1) + group[order[i]].yellow;
+      for (const i of original) bins[bin(i)]++;
+      for (const i of original) overlaps[i] = bins[bin(i)];
+    }
+    describe(message || stepText(step + 1, steps.length) + " · " + steps[step]);
+    draw();
+  }
+
+  function describe(message?: string) {
+    const free = step === last, mixed = order !== original;
+    playKey.style.display = back.style.display = free ? "none" : "";
+    follow.style.display = fresh.style.display = free ? "" : "none";
+    experiment.style.display = free ? "flex" : "none";
+    back.disabled = step === 0;
+    next.textContent = free ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next");
+    markRestart(next, free);
+    mix.textContent = mixed ? tr("还给原主", "Restore pairs") : tr("打乱黄光", "Mix yellow");
+    vary.textContent = varied ? tr("变得一样大", "Equal sizes") : tr("有大有小", "Vary sizes");
+    const j = order[selected], u = group[selected].cyan, v = group[j].yellow;
+    const pair = tr(`${selected + 1} 号的青光（${u}）配上了 ${j + 1} 号的黄光（${v}）。`,
+      `Cyan ${u} from cell ${selected + 1} is paired with yellow ${v} from cell ${j + 1}.`);
+    out.textContent = message || pair;
+    canvas.tabIndex = step >= 4 ? 0 : -1;
+    canvas.style.cursor = step >= 4 ? "pointer" : "";
+    if (step < 4) {
+      const end = batch.trail[step < 3 ? 5 + step : batch.trail.length - 1];
+      canvas.setAttribute("aria-label", tr(`同一只细菌，青光向右 ${end.cyan} 格，黄光向上 ${end.yellow} 格。`,
+        `One cell. Cyan takes the dot ${end.cyan} squares right, yellow ${end.yellow} squares up.`));
+      note.textContent = tr("两种光在细菌里混在一起，画成左青右黄，方便比较。", "The colours mix inside a cell. We show them side by side for comparison.");
+      return;
+    }
+    canvas.setAttribute("aria-label", pair + tr(`青光合计 ${art.totalA}，黄光合计 ${art.totalB}。用方向键换一只。`,
+      ` Cyan total ${art.totalA}, yellow total ${art.totalB}. Use the arrow keys to select another cell.`));
+    if (!mixed) {
+      note.textContent = tr("点一只细菌或一个点，圈就跟着它走。点越粗，叠在一起的读数越多。", "The ring follows one cell. Tap a cell or dot to switch. Larger dots mark overlaps.");
+    } else if (j === selected) {
+      note.textContent = tr("这只碰巧配回了自己的黄光。点另一个试试。", "This cell got its own yellow reading by chance. Tap another dot.");
+    } else {
+      note.textContent = tr("点细菌或图上的点，看看青光来自哪只（实圈），黄光来自哪只（虚圈）。", "Tap a cell or dot to trace the cyan reading (solid ring) and the yellow one (dashed ring).");
+    }
+  }
 
   function draw() {
-    const { w, h } = s;
-    const narrow = w < NARROW;
-    ctx.fillStyle = C.paper;
-    ctx.fillRect(0, 0, w, h);
-    ctx.lineCap = ctx.lineJoin = "round";
-    const fieldW = narrow ? w : w * 0.49;
-    const fieldH = narrow ? w * 0.42 : fieldW * 0.52;
-    const top = narrow ? 10 : (h - fieldH) / 2;
-    ctx.drawImage(water, 0, top + 18, fieldW, fieldH - 8);
-    legend(ctx, [
-      { color: C.reporterA, stamp: cyanMark, label: tr("左边 · 青光", "Left · cyan") },
-      { color: C.reporterB, stamp: yellowMark, label: tr("右边 · 黄光", "Right · yellow") },
-    ], 15, top + 9, fieldW - 24);
-
-    const plotWidth = narrow ? w : w - fieldW;
-    const side = Math.min(narrow ? h - fieldH - 64 : h - 58, plotWidth - 58);
-    const left = w - (plotWidth + side) / 2 + 10;
-    const bottom = narrow ? h - 36 : (h + side) / 2 - 8;
-    arrow(ctx, left, bottom, left, bottom - side);
-    arrow(ctx, left, bottom, left + side, bottom);
-    ctx.strokeStyle = C.muted;
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([4, 5]);
-    ctx.beginPath();
-    ctx.moveTo(left, bottom);
-    ctx.lineTo(left + side, bottom - side);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    const type = { size: 12, weight: 600, align: "center", halo: false } as const;
-    label(ctx, tr("青光越往右越亮", "Brighter cyan"), left + side / 2, bottom + 20, type);
-    ctx.save();
-    ctx.translate(left - 19, bottom - side / 2);
-    ctx.rotate(-Math.PI / 2);
-    label(ctx, tr("黄光越往上越亮", "Brighter yellow"), 0, 0, type);
-    ctx.restore();
-
-    const cells = sample.map(({ cyan, yellow, size }) => {
-      const shift = varied ? size * 0.275 : 0;
-      return { a: cyan + shift, b: yellow + shift, scale: 1 + shift * 0.57 };
-    });
-    const hi = varied ? 24 : 35, lo = varied ? 7 : 39;
-    const dx = (fieldW - 20) / 8, dy = (fieldH - 20) / 5;
-    cells.forEach(({ a, b, scale }, i) => {
-      // Shuffle the disk's radial order so the dish has no spatial gradient.
-      const j = (i * 17 + 5) % cells.length;
-      const x = 10 + (j % 8 + 0.5) * dx, y = top + 24 + (Math.floor(j / 8) + 0.5) * dy;
-      cell(x, y, dx * 0.71 * scale, a, b, i === hi || i === lo);
-      circle(ctx, left + a * side, bottom - b * side, 3.5);
-      ctx.fillStyle = C.inkSoft;
-      ctx.fill();
-      ctx.strokeStyle = C.paper;
-      ctx.lineWidth = 0.9;
-      ctx.stroke();
-    });
-    // Enlarge the ringed examples next to their dots, in the empty corners.
-    for (const i of [hi, lo]) {
-      const { a, b } = cells[i];
-      const upper = i === hi;
-      const desc = upper ? (varied ? tr("两色都亮", "Both bright") : tr("黄光更亮", "More yellow"))
-        : (varied ? tr("两色都暗", "Both dim") : tr("青光更亮", "More cyan"));
-      const x = left + side * (upper ? 0.23 : 0.78), y = bottom - side * (upper ? 0.84 : 0.17);
-      const px = left + a * side, py = bottom - b * side;
-      ctx.strokeStyle = C.ink;
-      ctx.lineWidth = 1.5;
-      circle(ctx, px, py, 6.5);
-      ctx.stroke();
-      const angle = Math.atan2(y - py, x - px);
-      ctx.beginPath();
-      ctx.moveTo(px + Math.cos(angle) * 7, py + Math.sin(angle) * 7);
-      ctx.lineTo(x, y);
-      ctx.stroke();
-      cell(x, y, 43, a, b, false);
-      label(ctx, desc, x, y + (upper ? -21 : 21), { align: "center", size: 12 });
+    art.background();
+    const t = easeInOut(progress);
+    if (step < 4) {
+      const end = batch.trail.length - 1;
+      const n = 7 + (end - 7) * progress;
+      const count = step === 3 ? Math.floor(n) + easeInOut(n % 1) : step === 0 ? 5 : 4 + step + t;
+      art.one(batch.trail, count);
+      return;
     }
-    modes.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === Number(varied))));
-    out.textContent = varied
-      ? tr("大个子两色都亮，小个子两色都暗。点沿着虚线拉开了。", "Larger cells glow more in both colours. The dots stretch out along the dashed line.")
-      : tr("虚线上两色一样亮。离线越远，两份基因各自的运气差得越多。", "On the dashed line the colours are equally bright. The farther a dot sits from the line, the more the two genes' luck differed.");
+    // A shuffle leaves all x coordinates alone. The cells and marginal
+    // counts stay on their original layer, including the donor's own glow.
+    for (const i of original) {
+      const a = group[i].cyan, b = group[order[i]].yellow;
+      x[i] = step === 4 ? a : startX[i] + (a - startX[i]) * t;
+      y[i] = step === 4 ? b : startY[i] + (b - startY[i]) * t;
+    }
+    const px = art.X(x[selected]), py = art.Y(y[selected]);
+    if (order !== original || (step === last && progress < 1 && startX[selected] === group[selected].cyan)) {
+      const old = art.Y(group[selected].yellow);
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(px, old); ctx.lineTo(px, py); ctx.stroke();
+      ctx.setLineDash([]);
+      circle(ctx, px, old, 5);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = step === 4 ? t : 1;
+    ctx.strokeStyle = C.paper; ctx.lineWidth = 0.7;
+    for (const i of original) {
+      dot(ctx, art.X(x[i]), art.Y(y[i]), 2.8 + Math.min(2, overlaps[i] - 1) * t, C.inkSoft);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    art.focus(px, py);
+    art.pair(selected, order[selected]);
   }
 
-  function cell(x: number, y: number, width: number, a: number, b: number, ring: boolean) {
-    const r = width * 0.245;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.save();
-    ctx.scale(width, width);
-    ctx.clip(wall);
-    for (const [value, colour, start] of [[a, C.reporterA, -0.5], [b, C.reporterB, 0]] as const) {
-      const intensity = Math.min(1, Math.max(0, (value - 0.14) / 0.68));
-      ctx.fillStyle = intensity < 0.66 ? mix(C.ink, colour, intensity / 0.66) : mix(colour, C.card, intensity - 0.66);
-      ctx.fillRect(start, -0.25, 0.5, 0.5);
-    }
-    line(ctx, inner, cut, 0.65 / width);
-    line(ctx, wall, C.inkSoft, 2.2 / width);
-    ctx.restore();
-    if (ring) {
-      ctx.beginPath();
-      ctx.roundRect(-width / 2 - 2.5, -r - 2.5, width + 5, 2 * r + 5, r + 2.5);
-      ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
-      ctx.stroke();
-    }
-    ctx.restore();
+  function select(i: number) {
+    play.set(false);
+    selected = (i + COUNT) % COUNT;
+    progress = 1;
+    describe();
+    draw();
   }
-  draw();
+
+  canvas.onclick = event => {
+    if (step < 4) return;
+    const r = canvas.getBoundingClientRect();
+    const px = (event.clientX - r.left) * s.w / r.width, py = (event.clientY - r.top) * s.h / r.height;
+    let best = 22, pick = -1;
+    // Cycle through coincident points on repeated taps.
+    for (let offset = 1; offset <= COUNT; offset++) {
+      const i = (selected + offset) % COUNT;
+      const d = Math.min(Math.hypot(px - art.cx(i), py - art.cy(i)), Math.hypot(px - art.X(x[i]), py - art.Y(y[i])));
+      if (d < best) { best = d; pick = i; }
+    }
+    if (pick >= 0) select(pick);
+  };
+  canvas.onkeydown = event => {
+    if (step < 4) return;
+    const delta: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: -12, ArrowDown: 12 };
+    if (!delta[event.key]) return;
+    event.preventDefault();
+    select(selected + delta[event.key]);
+  };
+  layout();
+  change(true);
+  animate(el, dt => {
+    if (paused) return;
+    if (progress < 1) {
+      const seconds = step === 3 ? (batch.trail.length - 8) * 0.15 : step < 3 ? 0.56 : 0.8;
+      progress = Math.min(1, progress + dt / seconds);
+      draw();
+    } else if (play.isPlaying()) {
+      hold += dt;
+      if (step === last) play.set(false);
+      else if (hold > 2.3) advance(step + 1);
+    }
+  });
 }
