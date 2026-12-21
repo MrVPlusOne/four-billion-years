@@ -1,4 +1,4 @@
-// The rates and the equal mix of arrivals belong to the example in the bet.
+// The rates and the equal mix of arrivals are for this illustration.
 // None of them are estimates of rates in a cell.
 export const batchSize = 200;
 const offMatch = 1 / 9, offNear = 9;

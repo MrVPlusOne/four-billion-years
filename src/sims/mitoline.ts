@@ -193,7 +193,7 @@ export function mount(el: HTMLElement) {
     const adjusting = step === 7;
     show(playKey, id < 0 && !adjusting);
     show(next, id < 0);
-    next.textContent = chart ? tr("下一代", "+1 gen") : adjusting ? tr("回到原题", "36 cells")
+    next.textContent = chart ? tr("下一代", "+1 gen") : adjusting ? tr("看两种传法", "Compare modes")
       : step === 6 ? tr(`看 ${TRIALS} 次`, `${TRIALS} trials`) : tr("下一步", "Step");
     show(back, step > 0 && step < live);
     show(again, chart);
@@ -281,6 +281,6 @@ function report(pair: Runs[], gen: number, many: boolean, focus: number, id: num
     return prefix + tr(`${focus >= 11 ? "只从母亲传" : "双亲各半"}，有 ${n} 家各带 ${focus % 11} 颗红点，按回车看孩子。`,
       `${focus >= 11 ? "Mother only" : "Both parents"} · ${n} cells with ${focus % 11} red each. Enter shows offspring.`);
   }
-  return prefix + (gen === 0 ? tr("两边都从原题的 36 家出发，点左边「1」旁的横条，看刚才的父亲还传给了谁。", "Both sides start with the same 36 cells. Tap the left bar beside 1 to trace the father’s other children.")
+  return prefix + (gen === 0 ? tr("两边都从同样的 36 家出发，点左边「1」旁的横条，看刚才的父亲还传给了谁。", "Both sides start with the same 36 cells. Tap the left bar beside 1 to trace the father’s other children.")
     : tr("中间是每家有几颗红点，两侧是这样的家庭各有几家，点横条看孩子。", "The middle shows red dots per cell. The bars count cells. Tap one to trace its offspring."));
 }
