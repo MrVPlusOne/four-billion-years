@@ -82,7 +82,7 @@ async function route(keep?: Place | null, handoff?: import("./lecture").LectureP
   if (import.meta.env.VITE_BETA === "1" && loadLecture) {
     try {
       const [{ lecture }, { default: lesson }] = await Promise.all([import("./lecture"), loadLecture()]);
-      if (now === routing) activeLecture = lecture(app, stopSettling, keep !== undefined, ep, lesson, handoff);
+      if (now === routing) activeLecture = lecture(app, stopSettling, keep !== undefined, ep, lesson, countMode, handoff);
     } catch (err) {
       console.error("Could not load narration", err);
     }
@@ -146,6 +146,16 @@ function reportTime(): void {
 }
 
 const passed = new Set<string>();
+
+/** Count each mode once per episode and page load, only where both are available.
+ * The article behind the opening choice can already have visible milestones. */
+function countMode(mode: "listen" | "read"): void {
+  if (import.meta.env.MODE !== "web") return;
+  const key = `${shown} ${mode}`;
+  if (passed.has(key)) return;
+  passed.add(key);
+  hit(`e=${shown}&mode=${mode}`);
+}
 
 /**
  * Reports, once per page load, each milestone of an episode as it comes into

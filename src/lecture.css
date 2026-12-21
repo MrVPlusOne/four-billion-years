@@ -375,7 +375,6 @@
   .classroom .lecture button.listen { padding: 0 6px; min-width: 75px; }
   .classroom .course-home { font-size: 14px; }
   .classroom .read { padding: 0 7px; font-size: 13px; }
-  .classroom > header .read span { display: none; }
   .classroom .bet-opts { gap: 6px; }
   .classroom .bet-opt { font-size: 14px; padding: 7px 9px; }
 }
@@ -398,6 +397,8 @@
 
 .classroom .lecture-choice:not(:empty) { display: flex; justify-content: center; gap: 14px; margin-top: 24px; }
 .classroom .lecture-choice button { min-height: 48px; padding: 0 23px; font-size: 17px; }
+.classroom .lecture-hint { margin: 12px 12px 0; color: var(--muted); font-size: 15px; text-wrap: balance; }
+.classroom .lecture-choice:empty + .lecture-hint { display: none; }
 .classroom[data-state="idle"] .lecture { justify-content: center; gap: 14px; }
 .classroom[data-state="idle"] .lecture [role="status"] { position: static; transform: none; }
 .classroom[data-state="idle"] .drawing > img { width: min(93%, 58vh, 550px); }

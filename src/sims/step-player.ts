@@ -66,7 +66,7 @@ function playback(controls: HTMLElement, single = false) {
   function display(moving: boolean, remaining = 0, duration = 0, modelSpeed = 0) {
     const reading = moving && remaining > 0;
     const name = !moving ? (single ? tr("已定格", "Still") : tr("已暂停", "Paused"))
-      : reading ? tr("定格讲解", "Reading pause") : tr("播放中", "Playing");
+      : reading ? tr("读图时间", "Reading pause") : tr("播放中", "Playing");
     let text = "";
     if (reading) {
       const seconds = Math.ceil(remaining / rate);

@@ -39,7 +39,7 @@ Install with `NODE_ENV=development npm ci --include=dev` (agent shells set
 
 ### Narration preview
 
-Episodes 1–4 and 6 offer a lecture and the full article in both languages. The lecture
+Episodes 1–4 and 6 offer a guided lecture and a shorter read in both languages. The lecture
 uses the article’s figures, controls and guesses. The recordings are distributed
 separately. In `src/content/lecture/`, pair each script row with its recording.
 
@@ -90,7 +90,11 @@ figures it requests `hit?e=<episode>&m=<which>&i=<its order on the page>` (it ne
 they bet), and when the page is left or put away,
 `hit?e=<episode>&t=<seconds on screen>&a=<seconds active>&r=<furthest section>&n=<last section>`
 (active: the reader scrolled, tapped, clicked or typed in the last 45 seconds), so the access log
-shows which episodes are read, for how long and how far. The offline file sends nothing.
+shows which episodes are read, for how long and how far. In episodes with both modes,
+`hit?e=<episode>&mode=listen` is sent when audio starts playing and `mode=read` when the
+article opens, including a saved reading preference. Each is sent once per episode per
+page load. Opening the choice screen alone counts toward neither mode. The offline file
+sends nothing.
 
 ## License
 

@@ -47,7 +47,8 @@ export interface LecturePlace {
 }
 
 /** One unlocked media element drives the pictures, captions and question stops. */
-export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: boolean, ep: Episode, lesson: Lesson, handoff?: LecturePlace) {
+export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: boolean, ep: Episode, lesson: Lesson,
+  onMode: (mode: "listen" | "read") => void, handoff?: LecturePlace) {
   const list = cues(app, lesson);
   const total = list[list.length - 1].end;
   const runtime = clock(Math.round(total));
@@ -69,7 +70,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   panel.innerHTML = `<header>
       <a href="#/" class="course-home">${rosette}${tr(epName(ep.number), String(ep.number)) + " · " + ep.title}</a>
       ${langSwitch("lecture-lang")}
-      <button class="read">${tr("阅读原文", "Read<span> the article</span>")}</button>
+      <button class="read">${tr("读精简版", "Quick read")}</button>
     </header>
     <div class="blackboard"></div>
     <footer>
@@ -108,7 +109,10 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   const reader = find(".read");
   const choices = document.createElement("div");
   choices.className = "lecture-choice";
-  find(".scene").append(choices);
+  const hint = document.createElement("p");
+  hint.className = "lecture-hint";
+  hint.textContent = tr("跟着讲解，一步步看演示", "Listen for a step-by-step guide to the demos.");
+  find(".scene").append(choices, hint);
   const rates = [0.8, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.75, 2];
   const preferred = store.get<number>("lecture.speed", 1);
   for (const rate of rates) speed.add(new Option(rate.toFixed(rate === 1.75 ? 2 : 1) + "×", String(rate)));
@@ -203,6 +207,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     panel.remove();
     document.documentElement.classList.remove("presenting");
     store.set("lecture.mode", "read");
+    onMode("read");
     if (location.hash.endsWith("/lecture")) history.replaceState(null, "", `#/ep/${ep.number}`);
     if (state !== "idle") list[index].target.scrollIntoView({ block: "center" });
     else entry.focus({ preventScroll: true });
@@ -240,6 +245,10 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   previous.onclick = () => play(index - 1);
   next.onclick = () => play(index + 1);
   restart.onclick = () => { store.set("lecture.mode", "listen"); play(0); };
+  // A tap may be blocked by the browser or fail to load the recording.
+  audio.onplaying = () => {
+    if (state === "playing" && !audio.paused && panel.isConnected) onMode("listen");
+  };
   audio.onloadedmetadata = () => {
     applySpeed();
     if (offset > 0 && offset < audio.duration) audio.currentTime = offset;
@@ -266,7 +275,10 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   audio.onpause = () => { if (audio.paused && !audio.ended) pause(); };
   audio.onerror = failed;
   const leave = () => pause();
-  const background = () => { if (document.hidden) leave(); };
+  const background = () => {
+    if (document.hidden) leave();
+    else if (!panel.isConnected) onMode("read");
+  };
   const keyDown = (e: KeyboardEvent) => {
     if (e.key === "Escape" && panel.isConnected) read();
   };
@@ -275,6 +287,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   document.addEventListener("keydown", keyDown);
   paint();
   if (handoff || location.hash.endsWith("/lecture") || (!fromReader && store.get<string>("lecture.mode", "listen") !== "read")) open();
+  else if (!document.hidden) onMode("read");
   if (handoff && state === "idle") store.set(key, { id: list[index].id, seconds: offset });
   else if (handoff) save();
   return { dispose, place };
