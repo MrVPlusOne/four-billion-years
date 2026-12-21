@@ -78,8 +78,8 @@ export function inherit(sperm: boolean, egg: boolean) {
 
 export type Pea = ReturnType<typeof inherit>;
 
-export function harvest() {
+export function harvest(random = Math.random) {
   return Array.from({ length: 6 }, () =>
-    Array.from({ length: 4 + Math.floor(Math.random() * 3) }, () => inherit(Math.random() < 0.5, Math.random() < 0.5)),
+    Array.from({ length: 4 + Math.floor(random() * 3) }, () => inherit(random() < 0.5, random() < 0.5)),
   );
 }

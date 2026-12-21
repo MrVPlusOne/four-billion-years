@@ -1,7 +1,7 @@
 // Distance along a strand and distance across a cell are different. Keep
 // the bend independent of the letter change, which affects *where* Shh is on.
 import { tr } from "../i18n";
-import { C, PEN, animate, arrow, button, easeInOut, label, mix, readout, reducedMotion, row, segmented, wash } from "./lib";
+import { C, PEN, animate, arrow, button, easeInOut, guide, label, mix, readout, reducedMotion, row, segmented, wash } from "./lib";
 import { bloom, brushRandom, dot, fill, grain, hatch, line, plate, type Pen } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { proteinSurface } from "./protein-surface";
@@ -21,7 +21,8 @@ export function mount(el: HTMLElement) {
     bent = !bent;
     update();
   });
-  const choices = segmented(row(host), "", [
+  bend.dataset.action = "experiment";
+  const choices = segmented(row(host, "controls experiment-controls"), "", [
     { value: false, label: tr("原来的开关", "Usual switch") },
     { value: true, label: tr("改一个字母", "Change one letter") },
   ], altered, value => {
@@ -84,7 +85,10 @@ export function mount(el: HTMLElement) {
       return;
     }
     ctx.restore();
-    label(ctx, altered ? tr("六个趾头", "Six toes") : tr("五个趾头", "Five toes"), 251, 222, centre);
+    // Let the new signal appear before labelling its eventual effect.
+    if (change === 0 || change === 1) {
+      label(ctx, change ? tr("六个趾头", "Six toes") : tr("五个趾头", "Five toes"), 251, 222, centre);
+    }
     patch(ctx, 128, 283, 1);
     const active = easeInOut(change * 2);
     ctx.globalAlpha = active;
@@ -103,6 +107,16 @@ export function mount(el: HTMLElement) {
     ctx.globalAlpha = 1;
   });
   update();
+  guide(el, (part, tick, previous) => {
+    if (previous < 0) {
+      bent = part !== 1;
+      choices.set(part === 3);
+    }
+    const t = tick / 100;
+    loop = part === 1 ? 1 - t : part === 2 ? t : 1;
+    change = part === 3 ? t : part === 4 ? 1 - t : 0;
+    f.redraw();
+  });
   animate(host, dt => {
     if (loop === Number(bent) && change === Number(altered)) return;
     const advance = (v: number, on: boolean) => Math.max(0, Math.min(1, v + (on ? 1 : -1) * dt / 0.8));
@@ -178,7 +192,7 @@ function patch(c: Pen, x: number, y: number, side: number) {
 
 // Underside of a forepaw. Four toes face forward. The fifth sits further
 // up the inner edge, the same side as the extra toe in this example.
-function frontPaw(extra: boolean) {
+export function frontPaw(extra: boolean) {
   return plate(148, 164, c => {
     const fur = mix(C.paper, C.energy, 0.32);
     const sepia = mix(C.ink, C.energy, 0.34);

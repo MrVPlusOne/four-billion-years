@@ -84,9 +84,9 @@ ${bet(
   ],
   `<p>Almost never. Drift, the stroke of luck we met in episode 1, has wiped out the cleanest class. Selection can favour the best of what’s left, but each clone inherits every mark on its mother’s strip. Lose the cleanest class again and the minimum goes up another notch. That one-way click gives the process its name, Muller’s ratchet.</p>
 <p>What if two copies each carry one mark? Could shuffling make a clean copy?</p>
-${sim("ratchet", "Follow just the two strands that take part in the swap. A red cross marks damage.", { view: "sperm" })}
+${sim("ratchet", "Follow just the two strands that take part in the swap. A red cross marks damage.", { mode: "sperm" })}
 <p>Now switch from one person to two ponds. We’ll use just one strip per individual. Its number counts the marks.</p>
-${sim("ratchet", "See how a child inherits a strip, then run both ponds. In each generation the box picks out one of the cleanest strips.")}
+${sim("ratchet", "See how a child inherits a strip, then run both ponds. In each generation the box picks out one of the cleanest strips.", { mode: "ponds" })}
 <p>The picture pauses when the asexual pond loses its last “0”. Press Play again. Each click takes the red line up a step it can never come back down. The blue line can come back down.</p>
 <p>In episode 7, the many mitochondria in a cell could compete by copying faster, and passing them down one line helped keep the contest in the family. When chromosomes separate to make sperm or eggs, each copy of a nuclear gene normally has a fifty-fifty chance of getting through, so the two sets can mix and shuffle without that race.</p>
 <p>The DNA inside mitochondria behaves much like the DNA in the asexual pond, and this may be one reason their genes moved one after another into the nucleus. In the mitochondrion, a perfectly good gene can be stuck travelling with the mistakes elsewhere on the same DNA. In the nucleus, shuffling can part them.</p>`,

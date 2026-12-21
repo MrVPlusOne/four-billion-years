@@ -1,0 +1,51 @@
+/* In the lecture the plot and the counts have to fit above the captions.
+   The shared player owns the full-sized controls during exploration. */
+.classroom[data-episode="8"]:not(.exploring) .sim .controls {
+  gap: 4px 6px;
+  margin: 2px auto 4px;
+}
+.classroom[data-episode="8"]:not(.exploring) .sim .controls button {
+  min-height: 29px !important;
+  padding: 4px 7px !important;
+  justify-content: center;
+  line-height: 1.2;
+}
+.classroom[data-episode="8"]:not(.exploring) .experiment-result:not([hidden]) {
+  display: block;
+  margin: 3px auto;
+  line-height: 1.24;
+  font-size: 14px;
+}
+.classroom[data-episode="8"]:not(.exploring) .sim[data-gesture="run"] [data-action="run"],
+.classroom[data-episode="8"]:not(.exploring) .sim:is([data-gesture="reset"], [data-gesture="rewind"]) [data-action="restart"],
+.classroom[data-episode="8"]:not(.exploring) .sim[data-gesture="clone"] [data-action="clone"],
+.classroom[data-episode="8"]:not(.exploring) .sim[data-gesture="fixed"] [data-action="fixed"],
+.classroom[data-episode="8"]:not(.exploring) .sim[data-gesture="single"] [data-action="single"] {
+  box-shadow: 0 0 0 2px var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+.classroom[data-episode="8"]:not(.exploring) [data-sim="redqueen"]:not([data-lecture-step="14"]):not([data-gesture="run"]) [data-action="run"],
+.classroom[data-episode="8"]:not(.exploring) [data-sim="peachain"] [data-action="return"],
+.classroom[data-episode="8"]:not(.exploring) .sim .controls .btn-restart:not([data-action="experiment"]) {
+  display: none;
+}
+.classroom[data-episode="8"]:not(.exploring) [data-sim="redqueen"] .controls .on {
+  color: var(--paper);
+  background: var(--ink);
+}
+@media (max-width: 519px) {
+  .classroom[data-episode="8"]:not(.exploring) .sim .controls button { font-size: 12px; padding-inline: 5px !important; }
+}
+/* At generation three the student is explicitly invited to return to one. */
+.classroom[data-episode="8"]:not(.exploring) .sim[data-sim="twofold"] .controls [data-action="advance"].btn-restart {
+  display: inline-flex;
+}
+.classroom[data-episode="8"]:not(.exploring) [data-sim="redqueen"] .slider-label {
+  display: inline;
+  white-space: nowrap;
+}
+/* Only the one-gene example adds a second thousand or clears the board. */
+.classroom[data-episode="8"]:not(.exploring) [data-sim="galton"]:not([data-lecture-step="1"]) .controls:has(> [data-action="many"]) {
+  display: none;
+}

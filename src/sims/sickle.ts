@@ -5,7 +5,7 @@
 // has the highest survival in the model. Survivors become the next generation's parents.
 
 import { stepPlayer } from "./step-player";
-import { C, NARROW, button, circle, label, lineChart, mix, readout, row, slider, stage } from "./lib";
+import { C, NARROW, button, circle, guide, label, lineChart, mix, readout, row, slider, stage } from "./lib";
 import { bloom, fill, grain, line, plate } from "./illustration";
 import { example } from "./worked-example";
 import { tr } from "../i18n";
@@ -43,7 +43,7 @@ const disc = specimen(false), crescent = specimen(true);
 type Kids = Uint8Array;
 
 export function mount(el: HTMLElement): void {
-  example(el, 211, [
+  const children = example(el, 211, [
     tr("圆的是普通拷贝，弯的是镰状拷贝，蓝框里的孩子两种各有一份。",
       "The boxed child has one ordinary copy (disc) and one sickle copy (crescent)."),
     tr("这回左边的孩子躲过了疟疾，右边的死于镰状细胞病，蓝框里那位既不容易得镰状细胞病，也不容易得重症疟疾。",
@@ -75,21 +75,28 @@ export function mount(el: HTMLElement): void {
     if (t >= 1) label(ctx, tr("活下来", "Survive"), 115, 117, centre);
     if (t === 2) label(ctx, tr("镰状拷贝占 1/4", "1 in 4 copies is sickle"), 170, 195, centre);
   }, { label: tr("看 200 个孩子", "Try 200 children"), mount: cohort });
+  guide(el, (part, tick, previous) => {
+    if (part === 0) children.seek(tick / 100);
+    else if (previous < 0) children.seek(null);
+  });
 }
 
 function cohort(el: HTMLElement) {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.6, 440, draw, 1.17);
-  const ctl = row(host);
+  const ctl = row(host, "controls experiment-controls");
   const play = stepPlayer(ctl);
-  button(ctl, tr("下一步", "Step"), () => {
+  const next = button(ctl, tr("下一步", "Step"), () => {
     play.set(false);
     if (phase < 0.45) { deaths(); phase = 0.45; }
     else { nextGeneration(); phase = 0; }
     draw();
   });
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
+  const restart = button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
+  next.dataset.action = "advance";
+  restart.dataset.action = "restart";
+  ctl.querySelector<HTMLButtonElement>(".btn-play")!.dataset.action = "run";
   let malaria = 0.15;
   const risk = slider(ctl, {
     label: tr("两份普通 · 疟疾死亡率", "Malaria deaths · two ordinary"),
@@ -103,6 +110,9 @@ function cohort(el: HTMLElement) {
   risk.input.parentElement!.style.cssText = "display:grid;grid-template-columns:1fr auto;row-gap:0;flex:1 1 100%";
   risk.input.style.cssText = "grid-row:2;grid-column:1/-1;width:100%;margin:0";
   const out = readout(host);
+  const tally = document.createElement("div");
+  tally.className = "readout experiment-result";
+  s.canvas.after(tally);
 
   let kids: Kids = new Uint8Array(N);
   let dead = new Uint8Array(N);
@@ -111,9 +121,9 @@ function cohort(el: HTMLElement) {
   /** Seconds into the current generation: births, then deaths, then the next. */
   let phase = 0;
 
-  const reset = () => {
+  const reset = (random = Math.random) => {
     play.set(false);
-    kids = births(0.03);
+    kids = births(0.03, random);
     dead = new Uint8Array(N);
     hist = [share(kids)];
     gen = 0;
@@ -123,15 +133,15 @@ function cohort(el: HTMLElement) {
   const share = (k: Kids) => k.reduce((a, b) => a + b, 0) / (2 * N);
 
   /** N children of random parents, when a share q of the parents' copies are sickle. */
-  function births(q: number): Kids {
+  function births(q: number, random: () => number): Kids {
     const k = new Uint8Array(N);
-    for (let i = 0; i < N; i++) k[i] = (Math.random() < q ? 1 : 0) + (Math.random() < q ? 1 : 0);
+    for (let i = 0; i < N; i++) k[i] = (random() < q ? 1 : 0) + (random() < q ? 1 : 0);
     return k;
   }
-  function deaths() {
-    for (let i = 0; i < N; i++) dead[i] = Math.random() < (kids[i] === 0 ? malaria : kids[i] === 2 ? SICKLE_DEATH : 0) ? 1 : 0;
+  function deaths(random = Math.random) {
+    for (let i = 0; i < N; i++) dead[i] = random() < (kids[i] === 0 ? malaria : kids[i] === 2 ? SICKLE_DEATH : 0) ? 1 : 0;
   }
-  function nextGeneration() {
+  function nextGeneration(random = Math.random) {
     let copies = 0;
     let sickle = 0;
     for (let i = 0; i < N; i++)
@@ -139,7 +149,7 @@ function cohort(el: HTMLElement) {
         copies += 2;
         sickle += kids[i];
       }
-    kids = births(copies ? sickle / copies : 0);
+    kids = births(copies ? sickle / copies : 0, random);
     dead = new Uint8Array(N);
     gen++;
     hist.push(share(kids));
@@ -200,14 +210,20 @@ function cohort(el: HTMLElement) {
     circle(ctx, chart.x + chart.w * (hist.length - 1) / xmax, chart.y + chart.h * (1 - q / yMax), 4);
     ctx.fillStyle = C.membrane; ctx.fill();
     const passed = kids.reduce((sum, k, i) => sum + (dead[i] ? 0 : k), 0);
+    out.hidden = gen > 0 || showDeaths;
+    tally.hidden = !out.hidden;
     if (!gen && !showDeaths) {
       out.textContent = tr("另抽 200 个孩子，从约 3% 的镰状拷贝开始。按播放，再拖滑块。实线是这一群，虚线是大群体的理论平衡点。",
         "A fresh group of 200 starts with about 3% sickle copies. Press Play, then drag. The solid line tracks this sample. Dashes give the large-population balance.");
       return;
     }
-    out.textContent = tr(`第 ${gen} 代 · 出生时镰状拷贝占 ${Math.round(q * 100)}%`,
-      `Generation ${gen} · ${Math.round(q * 100)}% sickle copies at birth`) + (showDeaths ? tr(
-      ` · 存活者的 ${(N - deadN) * 2} 份里有 ${passed} 份镰状`, ` · Survivors carry ${passed} sickle copies out of ${(N - deadN) * 2}`) : "");
+    const shareAtBirth = Math.round(q * 100);
+    const amongSurvivors = `${passed}/${(N - deadN) * 2}`;
+    tally.textContent = tr(`第 ${gen} 代 · 镰状拷贝 ${shareAtBirth}%`, `Gen ${gen} · Sickle copies ${shareAtBirth}%`)
+      + (showDeaths ? ` → ${amongSurvivors}` : tr("（出生时）", " at birth"));
+    tally.setAttribute("aria-label", tr(`第 ${gen} 代，出生时镰状拷贝占 ${shareAtBirth}%`,
+      `Generation ${gen}, ${shareAtBirth}% sickle copies at birth`)
+      + (showDeaths ? tr(`，存活者中 ${amongSurvivors}`, `, among survivors ${amongSurvivors}`) : ""));
   }
 
   play.animate(host, (dt) => {
@@ -221,7 +237,22 @@ function cohort(el: HTMLElement) {
     } else return;
     draw();
   });
-  reset();
+  if (el.dataset.lectureStep === undefined) reset();
+  guide(el, (part, tick, previous, random) => {
+    if (!part) return;
+    // Replay the same cohort and the same draws at each mortality rate.
+    // The first 30 ticks move the control before any children are lost.
+    if (previous < 0) reset(random);
+    const change = Math.min(30, tick);
+    const percent = part === 1 ? 15 : part === 2 ? 15 + Math.round(change / 2) : 30 - change;
+    if (malaria !== percent / 100) risk.set(percent / 100);
+    for (let k = Math.max(30, previous); k < tick; k++) {
+      if (k % 2 === 0) { deaths(random); phase = 0.45; }
+      else { nextGeneration(random); phase = 0; }
+    }
+    play.set(tick > 32 && tick < 110);
+    draw();
+  }, Array(4).fill(1537));
   return host;
 }
 

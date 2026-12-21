@@ -1,7 +1,7 @@
 // First follow two clean stretches into one sperm. Then watch the least
 // damaged class in each pond, stopping at the first irreversible loss.
 import { stepPlayer } from "./step-player";
-import { FONT, NARROW, arrow, button, C, circle, easeInOut as ease, label, lineChart, mix, readout, row, stage } from "./lib";
+import { FONT, NARROW, arrow, button, C, circle, easeInOut as ease, guide, label, lineChart, mix, readout, row, stage } from "./lib";
 import { chromosomePaint } from "./chromosome-art";
 import { example } from "./worked-example";
 import { pond } from "./inheritance-art";
@@ -14,19 +14,24 @@ const STRIP = mix(C.machine, C.water, 0.65);
 const HIST = 300;
 
 export function mount(el: HTMLElement): void {
-  if (el.dataset.view === "sperm") {
-    example(el, 280, [
+  if (el.dataset.mode === "sperm") {
+    const exchange = example(el, 280, [
       tr("一个人身上的一对染色体，各有一处损伤，位置不同。", "In one parent, the two chromosomes carry marks in different places."),
       tr("沿虚线互换一段，两个红叉都到了下面那条上。", "Swapping ends at the dashed line puts both marks on the lower strip."),
       tr("这个精子碰巧拿到了上面那条，一个红叉都没带走。", "This sperm happens to get the upper strip, free of both marks."),
     ], (ctx, t) => drawExchange(ctx, chromosomePaint(ctx), 340, 280, t));
+    guide(el, (_, tick) => exchange.seek(tick / 100));
     return;
   }
-  example(el, 240, [
+  const comparison = example(el, 240, [
     tr("每个个体一条带子，红叉代表损伤，框里的这一条损伤最少。", "Each individual gets one strip, and the box picks out the strip with the fewest marks."),
     tr("克隆传下整条带子，最后一个零没留下孩子，新一代就都带着损伤。", "Clones copy whole strips, so when the last zero leaves no children, every child has a mark."),
     tr("换成有性生殖，孩子每一处都从双亲中随机挑一方来抄，两个红叉恰好都躲过了。", "Copying each position from a randomly chosen parent lets this child miss both marks."),
   ], pondExample, { label: tr("比较两个池塘", "Compare ponds"), mount: population });
+  guide(el, (part, tick, previous) => {
+    if (part === 0) comparison.seek(tick / 100);
+    else if (previous < 0) comparison.seek(null);
+  });
 }
 
 function pondExample(ctx: CanvasRenderingContext2D, t: number) {
@@ -73,30 +78,41 @@ function population(el: HTMLElement) {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.63, 460, draw, 1.19);
-  const ctl = row(host);
+  const ctl = row(host, "controls experiment-controls");
   const play = stepPlayer(ctl);
-  button(ctl, tr("下一步", "Step"), () => {
+  const next = button(ctl, tr("下一步", "Step"), () => {
     play.set(false);
     acc = lost = 0;
     step();
     draw();
   });
   let fast = false;
-  const fastBtn = button(ctl, tr("快进", "Fast"), () => {
-    fast = !fast;
+  const fastBtn = button(ctl, tr("快进", "Fast"), () => setFast(!fast));
+  function setFast(on: boolean) {
+    fast = on;
     fastBtn.classList.toggle("on", fast);
     fastBtn.setAttribute("aria-pressed", String(fast));
-  });
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
+  }
+  const restart = button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
+  next.dataset.action = "advance";
+  restart.dataset.action = "restart";
+  fastBtn.dataset.action = "experiment";
+  ctl.querySelector<HTMLButtonElement>(".btn-play")!.dataset.action = "run";
   fastBtn.setAttribute("aria-pressed", "false");
   const out = readout(host);
+  const tally = document.createElement("div");
+  tally.className = "readout experiment-result";
+  s.canvas.after(tally);
 
   let ponds: Pond[];
   let bestHist: number[][];
   let acc = 0;
   let previous = "";
-  function describe(text: string) {
-    if (text !== previous) out.innerHTML = previous = text;
+  function describe(text: string, numbers: boolean) {
+    if (text === previous) return;
+    out.hidden = numbers;
+    tally.hidden = !numbers;
+    (numbers ? tally : out).innerHTML = previous = text;
   }
   let lost = 0;
 
@@ -107,12 +123,12 @@ function population(el: HTMLElement) {
     draw();
   }
 
-  function step() {
+  function step(random = Math.random) {
     const a = ponds[0];
     const before = a.best;
     const zeros = before === 0 ? a.genomes.filter(g => !g.some(Boolean)).length : 0;
     ponds.forEach((p, i) => {
-      pondGeneration(p);
+      pondGeneration(p, random);
       bestHist[i].push(p.best);
       if (bestHist[i].length > HIST) bestHist[i].shift();
     });
@@ -126,6 +142,7 @@ function population(el: HTMLElement) {
   function draw() {
     const { ctx, w, h } = s;
     const narrow = w < NARROW;
+    ctx.lineJoin = "round";
     ctx.fillStyle = C.paper; ctx.fillRect(0, 0, w, h);
     const pondH = narrow ? h * 0.315 : h * 0.57;
     const pondW = narrow ? w : w / 2;
@@ -191,7 +208,6 @@ function population(el: HTMLElement) {
     bestHist.forEach((history, k) => {
       ctx.strokeStyle = k ? SEX : ASEX;
       ctx.lineWidth = 2.5;
-      ctx.lineJoin = "round";
       if (k) ctx.setLineDash([6, 4]);
       const y = (v: number) => chart.y + chart.h * (1 - v / ymax);
       ctx.beginPath();
@@ -215,7 +231,7 @@ function population(el: HTMLElement) {
     ) : tr(
       `第 <b>${a.generation}</b> 代 · 损伤最少的个体：无性池塘 <b style="color:${ASEX}">${a.best}</b> 处，有性池塘 <b style="color:${SEX}">${b.best}</b> 处 · 棘轮响了 <b>${a.clicks}</b> 下`,
       `Generation <b>${a.generation}</b> · Fewest marks · asexual <b style="color:${ASEX}">${a.best}</b> · sexual <b style="color:${SEX}">${b.best}</b> · Ratchet clicks <b>${a.clicks}</b>`,
-    ));
+    ), a.generation > 0 && !lost);
   }
 
   play.animate(host, (dt) => {
@@ -229,6 +245,20 @@ function population(el: HTMLElement) {
     draw();
   });
   reset();
+  guide(el, (part, tick, previous, random) => {
+    if (!part) return;
+    if (previous < 0) {
+      play.set(false);
+      reset();
+    }
+    while (ponds[0].generation < tick) {
+      lost = 0;
+      step(random);
+    }
+    setFast(part === 3);
+    play.set(part > 1 && !lost && tick < 120);
+    draw();
+  }, Array(4).fill(1743));
   return host;
 }
 

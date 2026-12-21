@@ -1,7 +1,7 @@
 import { stepPlayer } from "./step-player";
 import { dot } from "./illustration";
 import { tr } from "../i18n";
-import { button, C, easeInOut, label, markRestart, PEN, readout, reducedMotion, row, slider, stepText } from "./lib";
+import { button, C, easeInOut, guide, label, markRestart, PEN, readout, reducedMotion, row, slider, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { specimens } from "./redqueen-art";
 import { chase, matchRate, type Rules } from "./redqueen-model";
@@ -62,6 +62,7 @@ export function mount(el: HTMLElement) {
 
   const controls = row(host);
   const play = stepPlayer(controls, false, on => {
+    if (el.dataset.lectureStep !== undefined) return;
     paused = !on;
     if (on && progress === 1) advance();
     else if (!on && step > 0) {
@@ -70,6 +71,7 @@ export function mount(el: HTMLElement) {
     }
   });
   const playControl = controls.querySelector("button")!;
+  playControl.dataset.action = "run";
   const next = button(controls, "", () => { play.set(false); advance(); }, "btn-primary");
   const rewind = button(controls, tr("第 0 轮", "Round 0"), () => {
     play.set(false);
@@ -103,6 +105,10 @@ export function mount(el: HTMLElement) {
     b.setAttribute("aria-label", title);
     return b;
   });
+  next.dataset.action = "advance";
+  rewind.dataset.action = "restart";
+  track.classList.add("experiment-controls");
+  toggles.forEach((button, i) => button.dataset.action = options[i][0]);
   for (const group of [controls, choices]) {
     group.style.gap = "6px";
     group.querySelectorAll("button").forEach(b => {
@@ -179,9 +185,7 @@ export function mount(el: HTMLElement) {
 
   canvas.addEventListener("click", event => {
     if (!free()) return;
-    const rect = canvas.getBoundingClientRect(), scale = Math.min(rect.width / 340, rect.height / 350);
-    const x = (event.clientX - rect.left - rect.width / 2) / scale + 170;
-    const y = (event.clientY - rect.top) / scale;
+    const [x, y] = f.point(event);
     if (y > 142 || x < 50 || x >= 330) return;
     selected = Math.floor((x - 50) / 70);
     update();
@@ -279,6 +283,27 @@ export function mount(el: HTMLElement) {
 
   f.drawWith(draw);
   update();
+  guide(el, (part, tick, previous) => {
+    if (previous < 0) {
+      play.set(false);
+      paused = false;
+      wait = 0;
+      step = Math.min(part, steps.length);
+      // Keep following the same column through the three rule changes.
+      selected = part >= 10 ? 1 : 0;
+      rules.single = part === 11;
+      rules.clone = part === 12;
+      rules.fixed = part === 13;
+      rounds = part >= 11 && part <= 13 ? chase(rules, last) : baseline;
+    }
+    // Compare old locks with a fixed set of keys. Rule switches replay
+    // the population from round zero, never from an edited mid-run sample.
+    today = part === 14 ? tick : step < 5 ? 0 : step === 5 ? 2 : 6;
+    if (part === 14) play.set(tick > 0 && tick < 12);
+    past = free() && part !== 14 ? tick : today;
+    progress = free() ? 1 : tick / 100;
+    update();
+  });
   play.animate(host, dt => {
     if (paused) return;
     if (progress < 1) {

@@ -37,12 +37,12 @@ export function load(g: Uint32Array): number {
   return n;
 }
 
-export function pondGeneration(p: Pond): void {
+export function pondGeneration(p: Pond, random = Math.random): void {
   const loads = p.genomes.map(load);
   const fit = loads.map((k) => (1 - COST) ** k);
   const total = fit.reduce((a, b) => a + b, 0);
   const pick = () => {
-    let r = Math.random() * total;
+    let r = random() * total;
     for (let i = 0; i < fit.length; i++) {
       r -= fit[i];
       if (r <= 0) return i;
@@ -57,12 +57,12 @@ export function pondGeneration(p: Pond): void {
       const b = p.genomes[pick()];
       // Each site comes from one parent or the other at random.
       for (let w = 0; w < WORDS; w++) {
-        const mask = (Math.random() * 0x100000000) >>> 0;
+        const mask = (random() * 0x100000000) >>> 0;
         child[w] = (a[w] & mask) | (b[w] & ~mask);
       }
     } else child.set(a);
-    for (let m = poisson(NEW_PER_BIRTH); m > 0; m--) {
-      const site = Math.floor(Math.random() * SITES);
+    for (let m = poisson(NEW_PER_BIRTH, random); m > 0; m--) {
+      const site = Math.floor(random() * SITES);
       child[site >> 5] |= 1 << (site & 31);
     }
     next.push(child);
@@ -80,13 +80,13 @@ function popcount(x: number): number {
   return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
 }
 
-function poisson(mean: number): number {
+function poisson(mean: number, random: () => number): number {
   const l = Math.exp(-mean);
   let k = 0;
-  let p = Math.random();
+  let p = random();
   while (p > l) {
     k++;
-    p *= Math.random();
+    p *= random();
   }
   return k;
 }

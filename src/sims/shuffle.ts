@@ -2,7 +2,7 @@ import { stepPlayer } from "./step-player";
 import { pond } from "./inheritance-art";
 import { tr } from "../i18n";
 import { chromosomePaint } from "./chromosome-art";
-import { arrow, button, C, easeInOut, label, readout, reducedMotion, row, stepDots, stepText, markRestart } from "./lib";
+import { arrow, button, C, easeInOut, guide, label, readout, reducedMotion, row, stepDots, stepText, markRestart } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 const pairs = [{ x: 24, width: 131 }, { x: 207, width: 92 }];
@@ -27,6 +27,7 @@ export function mount(el: HTMLElement) {
   // The first hand makes the two independent draws easy to see.
   let cuts = [0.37, 0.63], picks = [0, 1];
   let step = 0, progress = 1, paused = false;
+  let onePairAtATime = false;
   const ctl = row(host);
   const play = stepPlayer(ctl, false, on => {
     paused = !on;
@@ -45,17 +46,19 @@ export function mount(el: HTMLElement) {
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
 
-  function shuffle() {
-    cuts = pairs.map(() => 0.25 + Math.random() * 0.5);
-    picks = pairs.map(() => Math.random() < 0.5 ? 0 : 1);
+  function shuffle(random = Math.random) {
+    cuts = pairs.map(() => 0.25 + random() * 0.5);
+    picks = pairs.map(() => random() < 0.5 ? 0 : 1);
     show(0, true);
   }
   function show(index: number, jump = false) {
     paused = false;
+    onePairAtATime = false;
     step = index;
     progress = jump || still ? 1 : 0;
     next.textContent = [tr("交换片段", "Swap ends"), tr("形成精子", "Make sperm"), tr("结合", "Join egg"), tr("再洗一次", "Shuffle again")][step];
     markRestart(next, step === 3);
+    next.dataset.action = step === 3 ? "experiment" : "advance";
     back.disabled = !step;
     next.disabled = progress < 1;
     out.textContent = stepText(step + 1, 4) + " · " + messages[step];
@@ -97,8 +100,10 @@ export function mount(el: HTMLElement) {
       // rows, which is easiest to see at a different cut on each pair.
       arrow(ctx, mid, 123, mid, 157);
       arrow(ctx, mid, 220, mid, 247);
-      const swap = easeInOut(t * 1.25 - i * 0.25);
-      const draw = easeInOut((t - 1) * 1.25 - i * 0.25);
+      // The first narrated hand holds the long pair in place before
+      // starting the short pair. A second hand shows both moves together.
+      const move = (u: number) => easeInOut(onePairAtATime ? 2 * u - i : u * 1.25 - i * .25);
+      const swap = move(t), draw = move(t - 1);
       const pickedY = 175 + 27 * picks[i];
       // Each half stays traceable to its source, including while the two
       // ends pass one another. The unchosen copies stay in the diagram.
@@ -134,6 +139,21 @@ export function mount(el: HTMLElement) {
   }
   f.drawWith(draw);
   show(0, true);
+  guide(el, (part, tick, previous, random) => {
+    if (previous < 0) {
+      play.set(false);
+      if (part >= 4) shuffle(random);
+      else {
+        cuts = [0.37, 0.63];
+        picks = [0, 1];
+      }
+      show(part % 4, true);
+      onePairAtATime = part === 1 || part === 2;
+    }
+    progress = tick / 100;
+    next.disabled = progress < 1;
+    f.redraw();
+  }, Array(8).fill(1487));
   play.animate(host, dt => {
     if (paused) return;
     if (progress < 1) {

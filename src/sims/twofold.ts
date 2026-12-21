@@ -1,7 +1,7 @@
 // Follow only the maternal lines. A son can father young, but never adds
 // another mother to this count. The whole comparison is visible on entry.
 import { tr } from "../i18n";
-import { C, PEN, button, label, legend, mix, readout, row, stage, markRestart } from "./lib";
+import { C, PEN, button, guide, label, legend, mix, readout, row, stage, markRestart } from "./lib";
 import { bloom, disc, grain, plate } from "./illustration";
 
 export function mount(el: HTMLElement) {
@@ -11,6 +11,9 @@ export function mount(el: HTMLElement) {
   const controls = row(host);
   const next = button(controls, "", () => show(generation % 3 + 1), "btn-primary");
   const all = button(controls, tr("看全图", "Show all"), () => show(0));
+  next.dataset.action = "advance";
+  all.dataset.action = "experiment";
+  controls.classList.add("experiment-controls");
   const out = readout(host);
   out.setAttribute("aria-live", "polite");
   const ordinary = disc(C.membrane), clone = disc(C.energy);
@@ -92,8 +95,9 @@ export function mount(el: HTMLElement) {
     ctx.strokeRect(14, h - 37, w - 28, 26);
     ctx.beginPath(); ctx.moveTo(14 + split, h - 37); ctx.lineTo(14 + split, h - 11); ctx.stroke();
     ctx.restore();
-    label(ctx, tr("克隆约占一半", "Clones ≈ half"), 14 + split / 2, h - 24, { ...heading, size: 13 });
-    label(ctx, tr("其余的", "All others"), (w + split) / 2, h - 24, { ...heading, size: 13 });
+    label(ctx, tr("克隆 · 1,024", "Clones · 1,024"), 14 + split / 2, h - 24, { ...heading, size: 13 });
+    label(ctx, tr("其余 · 998", "Others · 998"), (w + split) / 2, h - 24, { ...heading, size: 13 });
   }
   show(0);
+  guide(el, g => show(g));
 }

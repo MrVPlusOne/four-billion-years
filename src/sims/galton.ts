@@ -1,7 +1,8 @@
 // Each row of pegs adds one random copy (five at a time in the largest board).
 // The falling ball and the histogram use the very same draw.
-import { C, PEN, animate, button, easeInOut, label, mix, playButton, randn, readout, row, segmented, stage } from "./lib";
+import { C, PEN, animate, button, easeInOut, guide, label, mix, playButton, randn, readout, row, segmented, stage } from "./lib";
 import { bloom, disc, grain, plate } from "./illustration";
+import { seeded } from "./random";
 import { example } from "./worked-example";
 import { tr } from "../i18n";
 
@@ -17,7 +18,7 @@ interface Ball {
 
 export function mount(el: HTMLElement): void {
   const ball = disc(C.energy);
-  example(el, 230, [
+  const path = example(el, 230, [
     tr("让一个球代表一个人，每碰一排钉子就像掷一次骰子，抽到一份拷贝。",
       "Each ball is a person, and each row of pegs rolls the dice for one gene copy."),
     tr("第一份没让他长高，球往左弹。",
@@ -50,6 +51,10 @@ export function mount(el: HTMLElement): void {
       ctx.drawImage(ball, x - 8, y - 8 - (side === 1 ? 16 * easeInOut(k - 1) : 0), 16, 16);
     }
   }, { label: tr("看人群", "Open pegboard"), mount: board });
+  guide(el, (part, tick, previous) => {
+    if (part === 0) path.seek(tick / 100);
+    else if (previous < 0) path.seek(null);
+  });
 }
 
 function board(el: HTMLElement) {
@@ -58,17 +63,26 @@ function board(el: HTMLElement) {
   const s = stage(host, 0.65, 480, layout, 1.3);
   const ctl = row(host);
   const play = playButton(ctl, true);
-  button(ctl, tr("加 1000 人", "+1,000"), () => { sample(); draw(); });
-  button(ctl, tr("↺ 清空", "↺ Clear"), () => reset(false));
+  ctl.querySelector<HTMLButtonElement>(".btn-play")!.dataset.action = "run";
+  button(ctl, tr("加 1000 人", "+1,000"), () => { sample(); draw(); }).dataset.action = "many";
+  button(ctl, tr("↺ 清空", "↺ Clear"), () => reset(false)).dataset.action = "restart";
   let genes = 1, env = false;
-  const choices = row(host);
-  segmented(choices, tr("基因", "Genes"), [1, 2, 5, 50].map(n => ({ label: String(n), value: n })), genes, v => {
+  const choices = row(host, "controls experiment-controls");
+  const selection = segmented(choices, tr("基因", "Genes"), [1, 2, 5, 50].map(n => ({ label: String(n), value: n })), genes, v => {
     genes = v;
     reset();
   });
   const environment = button(choices, "", () => { env = !env; reset(); });
+  environment.dataset.action = "experiment";
+  let random = Math.random, noise = Math.random;
   const out = readout(host);
+  const tally = document.createElement("div");
+  tally.className = "readout experiment-result";
+  s.canvas.after(tally);
   const balls: Ball[] = [], bins = new Array<number>(BINS);
+  // Two members of the same sample reach the centre after 50 right turns.
+  // The lecture follows their actual destinations without counting them twice.
+  const landings: number[] = [];
   const copies = () => genes * 2;
   const rows = () => Math.min(copies(), MAX_ROWS);
   let people = 0, spawn = 0, peak = 0, status = "";
@@ -80,7 +94,7 @@ function board(el: HTMLElement) {
 
   function flips(n: number) {
     let k = 0;
-    for (let i = 0; i < n; i++) if (Math.random() < 0.5) k++;
+    for (let i = 0; i < n; i++) if (random() < 0.5) k++;
     return k;
   }
   // Scaling by sqrt(n) preserves the variance when the number of genes changes.
@@ -88,7 +102,7 @@ function board(el: HTMLElement) {
     return 0.5 + (2 * tall - passed) * SPREAD / Math.sqrt(copies());
   }
   function bin(tall: number) {
-    const x = position(tall, copies()) + (env ? randn() * SPREAD * 0.5 : 0);
+    const x = position(tall, copies()) + (env ? randn(noise) * SPREAD * 0.5 : 0);
     const i = Math.round(Math.max(0, Math.min(1, x)) * (BINS - 1));
     // Pool neighbouring heights only when environmental variation is on.
     return env ? Math.floor(i / 3) * 3 + 1 : i;
@@ -108,14 +122,22 @@ function board(el: HTMLElement) {
     balls.push({ path, bin: bin(tall), t: 0 });
   }
   function sample() {
-    for (let i = 0; i < 1000; i++) land(bin(flips(copies())));
+    const trace = el.dataset.lectureStep === "51";
+    for (let i = 0; i < 1000; i++) {
+      const tall = flips(copies()), dest = bin(tall);
+      if (trace && tall === 50 && (dest < 44 || dest > 56)) {
+        const side = Number(dest > 50);
+        landings[side] ??= dest;
+      }
+      land(dest);
+    }
   }
   function reset(populate = true) {
     environment.textContent = env ? tr("计入环境", "Environment on") : tr("只算基因", "Genes only");
     environment.classList.toggle("on", env);
     environment.setAttribute("aria-pressed", String(env));
     environment.setAttribute("aria-label", tr("计入环境差异", "Include environmental variation"));
-    balls.length = 0;
+    balls.length = landings.length = 0;
     bins.fill(0);
     people = peak = spawn = 0;
     if (populate) sample();
@@ -189,6 +211,16 @@ function board(el: HTMLElement) {
     ctx.beginPath(); ctx.moveTo(12, bottom); ctx.lineTo(w - 12, bottom); ctx.stroke();
     label(ctx, tr("← 矮", "← Shorter"), 14, h - 16, { halo: false });
     label(ctx, tr("高 →", "Taller →"), w - 14, h - 16, { align: "right", halo: false });
+    if (landings.length) {
+      const k = easeInOut(Number(el.dataset.lectureTick) / 100);
+      for (const dest of landings) {
+        const dx = X(dest / (BINS - 1)) - w / 2;
+        const x = w / 2 + dx * k, y = baseline + (barY(dest) - 7 - baseline) * k;
+        ctx.beginPath(); ctx.moveTo(w / 2, baseline); ctx.lineTo(x, y);
+        ctx.strokeStyle = C.energy; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.drawImage(ball, x - 6, y - 6, 12, 12);
+      }
+    }
     for (const b of balls) {
       const j = Math.min(nr, Math.floor(b.t)), u = b.t - j;
       const f = b.path[j], next = j === nr ? b.bin / (BINS - 1) : b.path[j + 1];
@@ -212,11 +244,15 @@ function board(el: HTMLElement) {
       : tr(`${factors} · 向右一步，个子高一点。`, `${factors} · Each step right adds height.`);
     const tip = (n > nr ? tr("100 份拷贝分成 20 排，每排合算 5 份。", "Each of 20 rows combines five of the 100 draws. ") : "")
       + (env ? tr("过了最后一排，环境差异再把球往左或往右推一点。", "After the last peg, the environment nudges the ball left or right. ") : "");
-    if (tip + msg !== status) out.textContent = status = tip + msg;
+    if (tip + msg === status) return;
+    status = tip + msg;
+    tally.hidden = !people;
+    tally.textContent = people ? msg : "";
+    out.textContent = people ? tip : status;
+    out.hidden = !out.textContent;
   }
 
-  animate(host, dt => {
-    if (!play.isPlaying()) return;
+  function advance(dt: number) {
     const nr = rows(), speed = nr <= 4 ? 2 : nr <= 10 ? 5 : 9;
     spawn += dt;
     const delay = nr <= 4 ? 0.45 : 0.19;
@@ -229,8 +265,38 @@ function board(el: HTMLElement) {
         balls.splice(i, 1);
       }
     }
+  }
+  animate(host, dt => {
+    if (!play.isPlaying()) return;
+    advance(dt);
     draw();
   });
-  reset();
+  if (el.dataset.lectureStep === undefined) reset();
+  guide(el, (part, tick, previous) => {
+    if (!part) return;
+    if (previous < 0) {
+      play.set(false);
+      // Switch on environmental noise without redrawing anyone’s genes.
+      random = seeded(1847);
+      noise = seeded(2503);
+      env = part === 51;
+      selection.set(env ? 50 : part);
+    }
+    if (part === 51) return draw();
+    if (previous < 1 && tick >= 1) sample();
+    if (previous < 2 && tick >= 2) reset(false);
+    // The lecturer lets balls fall for eleven seconds, then holds the pile.
+    const falling = tick > 2 && tick < 2 + 11 * 60;
+    if (play.isPlaying() !== falling) play.set(falling);
+    for (let i = Math.max(2, previous); i < tick; i++) advance(1 / 60);
+    draw();
+  });
+  el.addEventListener("lecture-step", () => {
+    if (el.dataset.lectureStep === undefined) {
+      random = noise = Math.random;
+      landings.length = 0;
+      draw();
+    }
+  });
   return host;
 }

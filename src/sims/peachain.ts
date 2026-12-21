@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { button, C, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { button, C, guide, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 import { DRY, harvest, inherit, type Pea } from "./pea-coat-model";
 import { drawHarvest, drawPair, peaX, peaY, pitch } from "./pea-coat-art";
 
@@ -10,10 +10,14 @@ const durations = [1.8, 2.8, 2.1, 3.6];
 export function mount(el: HTMLElement) {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, H / W, H * 1.35, resize, H / W);
+  const plate = row(host, "experiment-plate");
+  const s = stage(plate, H / W, H * 1.35, resize, H / W);
   s.canvas.style.background = C.paper;
-  const targets = row(host, "");
+  const targets = row(plate, "");
   targets.style.cssText = "width:0;height:0;position:relative;transform-origin:top left";
+  const tally = document.createElement("div");
+  tally.className = "readout experiment-result";
+  plate.after(tally);
   const controls = row(host), more = row(host);
   controls.style.gap = more.style.gap = "6px";
   const out = readout(host);
@@ -79,6 +83,11 @@ export function mount(el: HTMLElement) {
     many.focus({ preventScroll: true });
   });
   more.prepend(returnToPair);
+  next.dataset.action = "advance";
+  match.dataset.action = "experiment";
+  many.dataset.action = "many";
+  returnToPair.dataset.action = "return";
+  more.classList.add("experiment-controls");
   host.querySelectorAll<HTMLButtonElement>("button").forEach(b => {
     b.style.minHeight = "40px";
     b.style.flex = b.classList.contains("btn-play") ? "0 0 auto" : "1 1 auto";
@@ -121,6 +130,7 @@ export function mount(el: HTMLElement) {
         : tr("右边的胚失水缩得多，种皮缩得少，多出来的皮就挤出了褶子。",
           "On the right the embryo shrinks more than the seed coat as it dries, and the extra skin buckles."),
     ][step];
+    tally.hidden = !batch;
     if (batch) cropNote();
     else out.textContent = stepText(step + 1, 4) + " · " + sentence;
     dirty = true;
@@ -128,16 +138,18 @@ export function mount(el: HTMLElement) {
 
   function cropNote() {
     tallied = t === 1;
+    tally.hidden = !tallied;
+    tally.textContent = tr(`两份都坏 · ${double} / ${total} 颗`, `Both copies broken · ${double} of ${total} peas`);
     out.textContent = tallied
-      ? tr(`每颗豆有四分之一的机会拿到两份坏拷贝，这回 ${total} 颗里有 ${double} 颗，点开看看。`,
-        `Each pea has a one-in-four chance of two broken copies. This time ${double} of ${total} got both. Pick one to check.`)
+      ? tr("每颗豆有四分之一的机会拿到两份坏拷贝。点一颗看看。",
+        "Each pea has a one-in-four chance of two broken copies. Pick one to check.")
       : tr("这株豌豆又用自己的花粉结了六荚，拖到右边一起晒干，点一颗看它的两份拷贝。",
         "Six pods from the same self-pollinating plant. Drag right to dry them all, then tap a pea to see its two copies.");
   }
 
   // Native radio buttons give a crop one tab stop and arrow-key selection.
-  function newCrop() {
-    crop = harvest();
+  function newCrop(random = Math.random) {
+    crop = harvest(random);
     selected = crop[0][0];
     const peas = crop.flat();
     total = peas.length;
@@ -165,6 +177,7 @@ export function mount(el: HTMLElement) {
     scale = Math.min(s.w / W, s.h / H);
     targets.style.transform = `translate(${(s.w - W * scale) / 2}px, ${-s.h}px) scale(${scale})`;
     dirty = true;
+    if (el.dataset.lectureStep !== undefined) draw();
   }
 
   function draw() {
@@ -181,6 +194,27 @@ export function mount(el: HTMLElement) {
   }
 
   resize(); update(); draw();
+  guide(el, (part, tick, previous, random) => {
+    if (previous < 0) {
+      play.set(false);
+      focused = false;
+      batch = part >= 5;
+      sync = part === 4;
+      if (batch) {
+        saved = 1;
+        newCrop(random);
+      }
+    }
+    // The first 120 ticks dry the peas. A later tick selects one of the
+    // original, keyboard-accessible radio targets, in pod order.
+    enter(Math.min(part, 3), Math.min(1, tick / DRY));
+    if (batch && tick > DRY) {
+      const i = tick - DRY - 1;
+      selected = crop.flat()[i];
+      (targets.children[i] as HTMLInputElement).checked = true;
+    }
+    draw();
+  }, [0, 0, 0, 0, 0, 1487, 7291]);
   play.animate(s.canvas, dt => {
     if (play.isPlaying()) {
       if (t < 1) {
