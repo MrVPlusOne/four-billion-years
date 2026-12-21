@@ -108,6 +108,7 @@ async function exercise(lang, lesson) {
   assert(await page.locator(".episode").isVisible());
   assert.equal(await page.evaluate(() => localStorage.getItem("bio.bets.1")), '{"octopus":1}');
   assert.equal(bets, await page.locator(".bet").count());
+  await checkJump(page, script, times, lesson, lang);
   assert.deepEqual(errors, []);
   console.log(`${lesson.number} ${lang}: ${script.length} clips and ${bets} bets passed.`);
   await page.close();
@@ -127,7 +128,8 @@ async function checkPreview(page, number) {
   const preview = rail.locator(".seek-preview");
   const markers = await rail.locator("b").all();
   assert.equal(markers.length, await page.locator(".bet").count());
-  let firstQuestion;
+  const note = preview.locator("small");
+  await page.mouse.move(2, 2);
   for (const [i, marker] of markers.entries()) {
     const r = await marker.boundingBox();
     await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
@@ -135,8 +137,8 @@ async function checkPreview(page, number) {
     assert.match(await preview.locator("strong").innerText(), /[?？]$/);
     const box = await preview.boundingBox();
     assert(box.x >= 0 && box.x + box.width <= page.viewportSize().width);
-    if (!i) firstQuestion = await preview.locator("strong").innerText();
-    else assert((await preview.locator("small").innerText()).includes(firstQuestion));
+    if (!i) assert(await note.isHidden());
+    else assert((await note.innerText()).includes(String(i)));
   }
   await rail.locator("input").focus();
   await page.keyboard.press("Home");
@@ -146,6 +148,61 @@ async function checkPreview(page, number) {
   await page.keyboard.press("Escape");
   assert(await preview.isHidden());
   assert.equal(await page.locator(".classroom").getAttribute("data-state"), "waiting");
+  assert.equal(await page.locator(".bet.revealed").count(), 0);
+}
+
+// Use the actual rail from an unanswered question. A seek must carry the
+// offset into the requested clip, even when its figure needs an earlier bet.
+async function checkJump(page, script, times, lesson, lang) {
+  const questions = script.filter(([, anchor]) => anchor.startsWith("?"));
+  await page.evaluate(({ number, key, lang }) => {
+    localStorage.removeItem("bio.beta.bets." + number);
+    localStorage.removeItem("bio.beta.skipped." + number);
+    localStorage.removeItem("bio.beta.lecture." + key + (lang === "en" ? ".en" : ""));
+    localStorage.removeItem("bio.beta.lecture.mode");
+  }, { number: lesson.number, key: lesson.key, lang });
+  await page.reload();
+  await page.locator(".listen").tap();
+  const rail = page.locator(".rail-time");
+  const first = rail.locator("b").first();
+  await first.click();
+  const playing = id => page.waitForFunction(id => document.querySelector(".classroom").dataset.clip === id
+    && !speaker.paused && speaker.readyState >= 2 && !speaker.seeking && speaker.currentTime > 0, id);
+  await playing(questions[0][0]);
+  await page.evaluate(() => { speaker.currentTime = speaker.duration - .11; });
+  await page.waitForSelector('.classroom[data-state="waiting"]');
+  const target = { 1: "corn", 2: "layers", 3: "match", 4: "challenge", 6: "restore" }[lesson.number];
+  const index = script.findIndex(([id]) => id === target);
+  const earlier = script.slice(0, index);
+  const skipped = earlier.filter(([, a]) => a.startsWith("?")).map(([, a]) => a.slice(1));
+  const duration = rows => rows.reduce((sum, [id]) => sum + times[id][0], 0);
+  const offset = times[target][0] / 2;
+  const r = await rail.boundingBox();
+  const x = r.x + r.width * (duration(earlier) + offset) / duration(script);
+  const y = r.y + r.height / 2;
+  await page.mouse.move(x, y);
+  assert((await rail.locator(".seek-preview small").innerText()).includes(String(skipped.length)));
+  assert.equal(await page.locator(".bet.revealed").count(), 0);
+  if (lang === "zh") await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+  await playing(target);
+  const actual = await page.evaluate(() => speaker.currentTime);
+  assert(Math.abs(actual - offset) < duration(script) / r.width + 1, target);
+  assert.deepEqual(await page.evaluate(n => JSON.parse(localStorage.getItem("bio.beta.skipped." + n)), lesson.number), skipped);
+  assert.equal(await page.locator(".bet.revealed").count(), skipped.length);
+  assert.equal(await page.locator(".bet-opt.picked").count(), 0);
+  if (lesson.number !== 1) await page.locator(".drawing canvas:visible").first().waitFor();
+  await first.click();
+  await playing(questions[0][0]);
+  await page.locator(".drawing .bet-opt").first().tap();
+  assert.equal(await page.locator(".bet-opt.picked").count(), 1);
+  await rail.locator("input").focus();
+  await page.keyboard.press("End");
+  assert.equal(await page.locator(".bet.revealed").count(), skipped.length);
+  await page.keyboard.press("Enter");
+  await playing(script[script.length - 1][0]);
+  assert.equal(await page.locator(".bet.revealed").count(), questions.length);
+  assert.equal(await page.locator(".bet-opt.picked").count(), 1);
 }
 
 // A locator click would scroll a hidden target into view. Tap its actual

@@ -89,7 +89,7 @@ or, on a molecular figure, `figure.point(event)`. Test near the edges too.
 | Before, during and after a change | The baseline, the control in motion and the claimed result. Episode 2's membrane must visibly open **and** close. A repeatable picture alone missed a gap that always stayed open. |
 | At a hand-off | The named control is already reachable. Use it, see the result, then return to the lecturer's original run. Also try replaying the demo. |
 | After a backward seek or a speed change | Same picture, readings and selected controls at the same recording position. Compare within one browser and viewport. |
-| With questions still closed | Hover, drag and use the keyboard to preview both ends and every question. Jumping ahead stops at the first unanswered bet. Check answer, skip and replay. |
+| With questions still closed | Hover, drag and use the keyboard to preview both ends and every question. A confirmed jump lands at the previewed time, even across unanswered bets. Check that earlier bets remain answerable, saved choices survive, and normal playback still pauses for questions. |
 | When changing languages | Preserve the cue and relative position from the start screen, during playback, while paused, at an unanswered question and at the end. Try a reload and a return from the article. |
 
 Check both languages with captions at 390 × 844, 390 × 664 (browser bars

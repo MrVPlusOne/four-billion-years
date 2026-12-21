@@ -56,7 +56,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   const saved = handoff ? { id: handoff.id, seconds: 0 } : store.get(key, { id: "", seconds: 0 });
   const audio = new Audio();
   audio.preload = "none";
-  let index = reachable(Math.max(0, list.findIndex(c => c.id === saved?.id)));
+  let index = Math.max(0, list.findIndex(c => c.id === saved?.id));
   let offset = saved?.id === list[index].id ? saved.seconds : 0;
   let state: State = handoff?.state ?? "idle";
   if (handoff && list[index].id === handoff.id) offset = handoff.fraction * list[index].duration;
@@ -96,7 +96,11 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   const toggle = find(".listen"), previous = find(".before"), next = find(".after"), restart = find(".restart");
   const cc = find(".captions"), caption = find(".spoken"), status = find('[role="status"]');
   const speed = find<HTMLSelectElement>(".speed");
-  const scrubber = timeline(panel, list, reachable, (i, seconds) => play(i, false, seconds));
+  const questions = list.filter(c => c.bet);
+  const scrubber = timeline(panel, list, i => unansweredBefore(i).length, (i, seconds) => {
+    skipBefore(i);
+    play(i, false, seconds);
+  });
   const entry = document.createElement("button");
   entry.className = "open-lecture";
   app.querySelector(".masthead .contents")!.before(entry);
@@ -125,11 +129,13 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     present();
   };
 
-  // A saved choice can disappear separately from a bookmark. Neither a
-  // scrub nor a resume may jump over a question the reader hasn't seen.
-  function reachable(at: number) {
-    const closed = list.findIndex(c => c.bet && !c.bet.classList.contains("revealed"));
-    return closed < 0 ? at : Math.min(at, closed);
+  function unansweredBefore(at: number) {
+    return questions.filter(q => q.start < list[at].start && !q.bet!.classList.contains("revealed"));
+  }
+  // Use the article's skip action so the destination's figures are unlocked.
+  // A skipped bet can still be answered later, including in the other edition.
+  function skipBefore(at: number) {
+    for (const q of unansweredBefore(at)) q.bet!.querySelector<HTMLButtonElement>(".bet-skip")!.click();
   }
   function position() {
     if (state === "done" || state === "waiting") return list[index].duration;
@@ -177,6 +183,8 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     document.querySelector(".resume")?.remove();
     document.documentElement.classList.add("presenting");
     app.append(panel);
+    // With storage disabled a language switch keeps the place but loses skips.
+    if (state !== "idle") skipBefore(index);
     paint();
     if (state !== "idle") toggle.focus({ preventScroll: true });
   }
@@ -223,6 +231,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     if (state === "playing") return pause();
     store.set("lecture.mode", "listen");
     if (state === "done") return play(0);
+    if (state === "idle") skipBefore(index);
     play(index, state !== "waiting");
   }
   entry.onclick = () => { open(); togglePlay(); };

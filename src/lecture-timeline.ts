@@ -5,7 +5,7 @@ export const clock = (n: number) => Math.floor(n / 60) + ":" + String(Math.floor
 
 /** Preview the destination independently of the playing clip. Only a release
  * or keyboard confirmation seeks. Reading a hint must never open a bet. */
-export function timeline(panel: HTMLElement, clips: Clip[], reachable: (i: number) => number, jump: (i: number, offset: number) => void) {
+export function timeline(panel: HTMLElement, clips: Clip[], skipCount: (i: number) => number, jump: (i: number, offset: number) => void) {
   const rail = panel.querySelector<HTMLElement>(".rail-time")!;
   const track = rail.querySelector<HTMLElement>(".line-time")!;
   const progress = track.querySelector("i")!;
@@ -14,7 +14,7 @@ export function timeline(panel: HTMLElement, clips: Clip[], reachable: (i: numbe
   const preview = rail.querySelector<HTMLElement>(".seek-preview")!;
   const heading = preview.querySelector("span")!;
   const topic = preview.querySelector("strong")!;
-  const gate = preview.querySelector("small")!;
+  const note = preview.querySelector("small")!;
   const total = clips[clips.length - 1].end;
   const runtime = clock(Math.round(total));
   const bets = clips.filter(c => c.bet);
@@ -38,12 +38,13 @@ export function timeline(panel: HTMLElement, clips: Clip[], reachable: (i: numbe
     candidate = seconds;
     const i = locate(seconds);
     const clip = clips[i];
-    const stop = reachable(i);
+    const count = skipCount(i);
     const kind = clip.bet ? tr("押注 ", "Bet ") + (bets.indexOf(clip) + 1) + " / " + bets.length : clip.section;
     heading.textContent = [clock(seconds), kind, clip.chapter].filter(Boolean).join(" · ");
     topic.textContent = clip.topic;
-    gate.hidden = stop === i;
-    gate.textContent = gate.hidden ? "" : tr("先停在 ", "First stop: ") + clock(clips[stop].start) + " · " + clips[stop].topic;
+    note.hidden = count === 0;
+    note.textContent = count ? tr(`将跳过 ${count} 道未答题，回看时仍可答`,
+      `Skip ${count} unanswered ${count === 1 ? "bet" : "bets"}. You can come back to answer.`) : "";
     preview.hidden = false;
     // Clamp the card, leaving the thin cursor at the exact instant under the finger.
     const x = rail.clientWidth * seconds / total;
@@ -53,7 +54,7 @@ export function timeline(panel: HTMLElement, clips: Clip[], reachable: (i: numbe
     preview.style.setProperty("--probe", x - left + "px");
     if (keyboard || pointer !== undefined) {
       input.value = String(seconds);
-      input.setAttribute("aria-valuetext", [heading.textContent, clip.topic, gate.textContent].filter(Boolean).join(". "));
+      input.setAttribute("aria-valuetext", [heading.textContent, clip.topic, note.textContent].filter(Boolean).join(". "));
     }
   }
 
@@ -77,9 +78,8 @@ export function timeline(panel: HTMLElement, clips: Clip[], reachable: (i: numbe
 
   function commit(seconds: number) {
     const i = locate(seconds);
-    const at = reachable(i);
     clear();
-    jump(at, at === i ? Math.max(0, Math.min(seconds - clips[i].start, clips[i].duration - .1)) : 0);
+    jump(i, Math.max(0, Math.min(seconds - clips[i].start, clips[i].duration - .1)));
   }
 
   // Follow the painted track exactly, including both ends. Native range
@@ -87,8 +87,9 @@ export function timeline(panel: HTMLElement, clips: Clip[], reachable: (i: numbe
   function probe(e: PointerEvent) {
     const rect = rail.getBoundingClientRect();
     const t = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * total;
-    // A wide snap zone on a phone could swallow the entire adjoining clip.
-    const marker = bets.find(c => Math.abs(c.start - t) <= Math.min(4 * total / rect.width, c.duration / 3));
+    // WebKit rounds pointer positions to CSS pixels. Allow that rounding
+    // at a question marker without catching the clip that follows it.
+    const marker = bets.find(c => t < c.end && Math.abs(c.start - t) <= total / rect.width);
     show(marker?.start ?? t);
   }
   rail.onpointerdown = e => {

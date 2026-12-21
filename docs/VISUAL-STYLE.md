@@ -195,8 +195,11 @@ Use these primitives in both kinds of scene. There is no per-episode style switc
 give readers enough information to decide where to go. For a lecture, show the
 section and a short description of the moment, such as “Comparing human and
 octopus eyes”. Name each bet by its question. Keep unanswered results out of
-previews, including thumbnails and captions. If a jump would stop at a question,
-say which one. Time alone and identical markers leave readers guessing.
+previews, including thumbnails and captions. Show how many unanswered bets
+a jump would skip. A click, a released drag or a keyboard confirmation takes
+the listener straight to the previewed position. Only then mark earlier
+unanswered bets as skipped. Listeners can return and answer them. Normal
+playback still pauses for each bet.
 
 Check that someone can find a specific explanation by hovering on a desktop,
 dragging on a phone or using the keyboard, before committing to the jump. Keep
