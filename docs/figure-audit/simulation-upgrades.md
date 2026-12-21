@@ -11,6 +11,8 @@ Performance scores refer to the previous phone checks. A dash marks a static vie
 | 1 · Copying errors | 4 | 4 | 3 | 4 | 4 | 4 | 5 | 4 | Count the last exact copies explicitly. Boxes show differences from the original, including inherited ones. |
 | 1 and 2 · Helpers | 4 | 4 | 3 | 4 | 4 | 4 | 5 | 4 | Report the counts when rounding to a percentage would hide the last helper or free rider. |
 | 5 · Enzyme, folding template and related sequences | 3 | 4 | 4 | 4 | 4 | 4 | 5 | 4 | Open each figure and its explanation with the corresponding answer, including the time comparison in the final frame. |
+| 9 · Turing patterns | 4 | 3 | 2 | 4 | 4 | 4 | 4 | 5 | Compare three spacings, repeat with equal diffusion and inspect a cross-section through the sheet. Large seeds use a separate reaction. |
+| 9 · Angelfish | 3 | 3 | 3 | 5 | 2 | 3 | 5 | 5 | Watch a new stripe emerge on growing skin, freeze a copy and trace the start of each new stripe in the history of one row. |
 | 10 · Beetle | 4 | 4 | 2 | 4 | 4 | 4 | 5 | 4 | A light rim and a dashed line identify the opening at the base of the hind leg. |
 | 11 · Impulse | 4 | 4 | 3 | 4 | 3 | 4 | 5 | 4 | Keep the first five steps aligned with the voltage trace. Let two impulses collide or follow one another on a model fibre. |
 | 11 · Myelin | 4 | 3 | 3 | 4 | 4 | 3 | 5 | 4 | Stimulate both fibres equally and compute the time to each probe. Remove wraps and inspect the first gap where a wave fails. |
