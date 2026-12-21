@@ -1,7 +1,10 @@
 // Keep the simulated skin a grid: the marks inside a square count its hits.
-import { C, FONT, NARROW, animate, button, label, mix, playButton, readout, row, segmented, stage } from "./lib";
+import { C, FONT, NARROW, animate, arrow, betAnswered, button, label, mix, playButton, readout, row, segmented, stage, stepDots } from "./lib";
 import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { advance, makeTissue, mutantShare } from "./tissue-kit";
+import { fitControls, walkthrough } from "./tissue-steps";
+import { mountPatch } from "./tissue-zoom";
+import { populationShare } from "./population-history";
 import { tr } from "../i18n";
 
 /**
@@ -17,38 +20,98 @@ const COLORS = [C.ok, C.energy, C.selfish, C.selfish, C.selfish];
 const PIPS = [[], [[0, 0]], [[-1, -1], [1, 1]], [[-1, 1], [0, -1], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]]];
 
 export function mount(el: HTMLElement): void {
+  // No controls, accessible descriptions or canvas until the skin bet opens.
+  const answered = betAnswered("skin", unlock);
+  const waiting = document.createElement("div");
+  waiting.textContent = tr("答过或跳过上面的眼皮问题，就能看细胞分裂了。", "Answer or skip the eyelid question above to watch a cell divide.");
+  el.prepend(waiting);
+  if (answered()) unlock();
+
+  function unlock() {
+    if (!answered()) return;
+    waiting.remove();
+    lifetime(el);
+  }
+}
+
+function lifetime(el: HTMLElement) {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.6, 470, () => draw(), 1.19);
   const tiles = cellTiles();
+  const out = readout(host);
+  const intro = walkthrough(s, host, out, [
+    tr("每格一个细胞，带一个点的这格撬开了一道锁，正要分裂。", "The cell with one dot has picked one lock and is about to divide."),
+    tr("一个后代留在原地，另一个抄错了，又开一道锁，挤掉了右边的邻居。", "One daughter stays put while a copying error gives the other a second hit as it takes the next square."),
+    tr("再看同一次分裂，这回检查点拦下了抄错的后代，邻居还在。", "This time the checkpoint catches the faulty daughter, so the neighbour keeps its place."),
+  ], division, tr("看一生", "Lifetime"), () => {
+    ctl.style.display = "";
+    note.style.display = "";
+    previous = "";
+    draw();
+    ctl.querySelector("button")!.focus({ preventScroll: true });
+  });
   const ctl = row(host);
+  ctl.style.columnGap = "6px";
+  ctl.style.display = "none";
+  let openPatch: (() => void) | undefined;
   const grid = () => s.w < NARROW ? GRIDS.narrow : GRIDS.wide;
-  const fresh = () => makeTissue(grid().cols, grid().rows);
-  let tissue = fresh();
+  let tissue = makeTissue(grid().cols, grid().rows);
+  let seed = tissue.seed;
   let speed = SPEEDS[0];
   let elapsed = 0;
   let check = 0.85;
   const play = playButton(ctl, false, (running) => {
     if (running && tissue.years >= MAX_YEARS) reset();
   });
-  button(ctl, tr("↺ 重来", "↺ Restart"), () => reset());
+  button(ctl, tr("换一生", "New life"), () => {
+    seed = Math.floor(Math.random() * 4294967296);
+    reset();
+  });
   segmented(ctl, "", [
     { label: tr("慢放", "Slow"), value: SPEEDS[0] },
     { label: tr("快进", "Fast"), value: SPEEDS[1] },
   ], speed, (v) => (speed = v));
-  segmented(ctl, tr("检查点（p53）", "Checkpoint (p53)"), [
+  button(ctl, tr("看分裂", "Division"), () => {
+    play.set(false);
+    ctl.style.display = "none";
+    note.style.display = "none";
+    intro.start();
+    intro.controls.querySelector("button")!.focus({ preventScroll: true });
+  });
+  segmented(ctl, tr("检查点 p53", "Checkpoint (p53)"), [
     { label: tr("正常", "working"), value: 0.85 },
     { label: tr("坏了", "broken"), value: 0 },
   ], check, (v) => {
     check = v;
     reset();
   });
-  const out = readout(host);
+  const magnify = button(ctl, tr("放大补丁", "Zoom in"), () => {
+    play.set(false);
+    host.style.display = "none";
+    if (!openPatch) {
+      const zoom = document.createElement("div");
+      el.prepend(zoom);
+      openPatch = mountPatch(zoom, () => {
+        zoom.style.display = "none";
+        host.style.display = "";
+        magnify.focus({ preventScroll: true });
+      });
+    }
+    openPatch();
+  }, "btn-primary");
+  const note = row(host, "slider-label");
+  note.style.cssText = "margin-top:8px;display:none";
+  note.textContent = tr(
+    "模型里，正常的检查点能拦下大部分刚抄错的后代。切换检查点，重放同一生。",
+    "A working checkpoint catches most new copying errors in this model. Switch it to replay the same life.",
+  );
+  fitControls(host);
   const labels = [tr("正常", "normal"), tr("1 道", "1 hit"), "2", "3", tr("癌 · 4", "cancer · 4"), tr("拦下", "caught")];
   let previous = "";
 
   function reset() {
-    tissue = fresh();
+    tissue = makeTissue(grid().cols, grid().rows, seed);
     elapsed = 0;
     draw();
   }
@@ -56,7 +119,8 @@ export function mount(el: HTMLElement): void {
   function square(x: number, y: number, size: number, hits: number, i = 0) {
     // Break up diagonal repeats without drawing from the model's random stream.
     const variant = (Math.imul(i ^ (i >>> 4), 2654435761) >>> 16) % 7;
-    s.ctx.drawImage(tiles, variant * 48, hits * 48, 48, 48, x, y, size, size);
+    const side = tiles.width / 7;
+    s.ctx.drawImage(tiles, variant * side, hits * side, side, side, x, y, size, size);
   }
 
   /** The key under the grid: one row if it fits, else two, centred. */
@@ -76,6 +140,8 @@ export function mount(el: HTMLElement): void {
     return { at, height: rows.length * 22 };
   }
 
+  let keyWidth = s.w, key = keyLayout(s.ctx, s.w);
+
   function rim(x: number, y: number, size: number) {
     const c = s.ctx;
     c.lineWidth = 1.6;
@@ -87,29 +153,80 @@ export function mount(el: HTMLElement): void {
 
   function cross(x: number, y: number, size: number) {
     const c = s.ctx;
-    c.lineWidth = 1.6;
+    c.lineWidth = size > 30 ? 4 : 1.7;
     c.strokeStyle = C.ink;
     c.beginPath();
     c.moveTo(x + 2, y + 2);
     c.lineTo(x + size - 2, y + size - 2);
     c.moveTo(x + size - 2, y + 2);
     c.lineTo(x + 2, y + size - 2);
+    if (size > 30) {
+      c.strokeStyle = C.paper;
+      c.stroke();
+      c.strokeStyle = C.ink;
+      c.lineWidth = 2.4;
+    }
     c.stroke();
   }
 
+  function division(step: number, p: number) {
+    const { ctx: c, w, h } = s;
+    const size = Math.min((w - 24) / 4.4, (h - 125) / 3.2, 94);
+    const x = w / 2, y = h * 0.43;
+    c.fillStyle = C.paper;
+    c.fillRect(0, 0, w, h);
+    const caught = step === 2;
+    const title = [tr("分裂前", "Before division"), tr("白框标出新开的锁", "The white rim marks a new hit"),
+      tr("叉号标出被拦下的后代", "The checkpoint stops this daughter")];
+    label(c, title[step], x, 23, { align: "center", weight: 600, size: 15 });
+    // A quiet margin of neighbours makes the two occupied sites easy to track.
+    for (let r = -1; r <= 1; r++) {
+      for (let q = -1; q <= 2; q++) {
+        const active = !r && (q === 0 || q === 1);
+        c.globalAlpha = active ? 1 : 0.28;
+        square(x + (q - 1) * size, y + (r - 0.5) * size, size, !r && !q ? 1 : 0, 6 + q + 4 * r);
+      }
+    }
+    c.globalAlpha = 1;
+    const left = x - size / 2, right = x + size / 2;
+    const leadY = y + size * 0.87;
+    if (step) {
+      const scale = caught ? 0.56 : 0.53 + 0.47 * p;
+      const side = size * scale;
+      const dx = left + size * p - side / 2;
+      const dy = y - side / 2 - size * (caught ? 0.77 * p : 0.28 * Math.sin(Math.PI * p));
+      c.globalAlpha = Math.min(1, 3 * p);
+      square(dx, dy, side, 2);
+      if (caught && p > 0.75) cross(dx, dy, side);
+      if (!caught) rim(dx, dy, side);
+      c.globalAlpha = 1;
+      const ay = y - size * 0.69;
+      arrow(c, left, ay, caught ? x + size * 0.12 : right, ay, C.ink, 2);
+    }
+    label(c, step ? tr("留在原地", "Stays here") : tr("一道锁", "One hit"), left, leadY, { align: "center", weight: 600 });
+    label(c, step === 1 ? tr("两道锁", "Two hits") : tr("邻居", "Neighbour"), right, leadY, { align: "center", weight: 600 });
+    label(c, tr("一个点代表撬开一道锁，开四道就算癌。", "One dot per lock. Four hits count as cancer."), x, h - 50,
+      { align: "center", size: w < 360 ? 11 : 12 });
+    stepDots(c, step + 1, 3, x, h - 20);
+  }
+
   function draw() {
+    if (intro.redraw()) return;
     const { ctx: c, w, h } = s;
     const t = tissue;
-    const key = keyLayout(c, w);
+    if (keyWidth !== w) {
+      key = keyLayout(c, w);
+      keyWidth = w;
+    }
     const size = Math.min((w - 24) / t.cols, (h - 42 - key.height) / t.rows);
     const gx = (w - size * t.cols) / 2;
     const gy = 34 + (h - 42 - key.height - size * t.rows) / 2;
-    const share = Math.round(mutantShare(t) * 100);
+    const share = populationShare(mutantShare(t), t.hits.length);
     const age = Math.floor(t.years);
     c.fillStyle = C.paper;
     c.fillRect(0, 0, w, h);
     label(c, tr(`${age} 岁`, `Age ${age}`), 14, 21, { size: 15, weight: 600 });
-    label(c, tr(`带突变的细胞 ${share}%`, `Cells with hits · ${share}%`), w - 14, 21, { size: 14, weight: 600, align: "right" });
+    label(c, tr(`带突变的细胞 ${share}`, `Cells with hits · ${share}`), w - 14, 21, { size: 14, weight: 600, align: "right" });
     for (let i = 0; i < t.hits.length; i++) {
       const x = gx + (i % t.cols) * size;
       const y = gy + Math.floor(i / t.cols) * size;
@@ -129,10 +246,13 @@ export function mount(el: HTMLElement): void {
     const cancer = t.cancerAt < 0 ? tr("还没有", "none yet")
       : tr(`${Math.floor(t.cancerAt)} 岁时出现`, `first seen at age ${Math.floor(t.cancerAt)}`);
     const text = tr(
-      `${age} 岁 · ${share}% 的细胞带突变 · 检查点拦下 ${t.caught} 次 · 癌：${cancer}`,
-      `Age ${age} · ${share}% with hits · ${t.caught} caught by the checkpoint · cancer: ${cancer}`,
+      `${age} 岁 · 带突变的细胞 ${share} · 检查点拦下 ${t.caught} 次 · 癌：${cancer}`,
+      `Age ${age} · ${share} with hits · ${t.caught} caught by the checkpoint · cancer: ${cancer}`,
     );
-    if (text !== previous) out.textContent = previous = text;
+    if (text !== previous) {
+      out.textContent = previous = text;
+      s.canvas.setAttribute("aria-label", text);
+    }
   }
 
   animate(s.canvas, (dt) => {
@@ -147,12 +267,14 @@ export function mount(el: HTMLElement): void {
         const f = tissue.flash[i];
         if (f) tissue.flash[i] = Math.sign(f) * Math.max(0, Math.abs(f) - fade);
       }
-      advance(tissue, speed / 24, tissue.cols === GRIDS.narrow.cols ? GRIDS.narrow.mu : GRIDS.wide.mu, check);
+      const mu = tissue.cols === GRIDS.narrow.cols ? GRIDS.narrow.mu : GRIDS.wide.mu;
+      // Fast-forward the same history, including rounding of the event count.
+      for (let i = 0; i < speed / SPEEDS[0] && tissue.years < MAX_YEARS; i++) advance(tissue, SPEEDS[0] / 24, mu, check);
     }
     if (tissue.years === MAX_YEARS) play.set(false);
     draw();
   });
-  draw();
+  intro.start();
 }
 
 // Keep the marks on a quiet centre. The seven impressions differ only in
@@ -160,7 +282,8 @@ export function mount(el: HTMLElement): void {
 function cellTiles(): HTMLCanvasElement {
   const tones = [mix(C.ok, C.water, 0.7), mix(C.energy, C.paper, 0.38),
     mix(C.selfish, C.energy, 0.63), C.selfish, mix(C.selfish, C.ink, 0.53)];
-  return plate(7 * 24, COLORS.length * 24, c => {
+  return plate(7 * 60, COLORS.length * 60, c => {
+    c.scale(2.5, 2.5);
     COLORS.forEach((colour, hits) => {
       const rim = mix(tones[hits], C.ink, hits ? 0.45 : 0.24);
       for (let j = 0; j < 7; j++) {

@@ -12,6 +12,7 @@ export const FITNESS = [1, 1.12, 1.3, 1.55, 4];
 export const DIVISIONS_PER_YEAR = 1.2;
 
 export interface Tissue {
+  seed: number;
   cols: number;
   rows: number;
   hits: Uint8Array;
@@ -23,9 +24,9 @@ export interface Tissue {
   cancerAt: number;
 }
 
-export function makeTissue(cols: number, rows: number): Tissue {
+export function makeTissue(cols: number, rows: number, seed = Math.floor(Math.random() * 4294967296)): Tissue {
   const n = cols * rows;
-  return { cols, rows, hits: new Uint8Array(n), flash: new Float32Array(n), years: 0, caught: 0, cancerAt: -1 };
+  return { seed, cols, rows, hits: new Uint8Array(n), flash: new Float32Array(n), years: 0, caught: 0, cancerAt: -1 };
 }
 
 /**
@@ -37,18 +38,31 @@ export function advance(t: Tissue, years: number, mu: number, check: number): vo
   const events = Math.round(n * DIVISIONS_PER_YEAR * years);
   // Rejection sampling by fitness: pick a cell, keep it with probability f / fmax.
   const fmax = FITNESS[HITS];
+  // Mulberry32, with a separate starting point for each division.
+  let z = 0;
+  function draw() {
+    z = (z + 0x6d2b79f5) | 0;
+    let x = Math.imul(z ^ (z >>> 15), z | 1);
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  }
   for (let e = 0; e < events; e++) {
+    // A fresh stream per division keeps the direction, mutation and checkpoint
+    // draws aligned on replay, even if fitter cells need fewer retries.
+    t.seed = (Math.imul(t.seed, 1664525) + 1013904223) >>> 0;
+    z = t.seed;
+    const direction = Math.floor(draw() * 4), hit = draw(), caught = draw();
     let i = 0;
     for (;;) {
-      i = Math.floor(Math.random() * n);
-      if (Math.random() * fmax < FITNESS[t.hits[i]]) break;
+      i = Math.floor(draw() * n);
+      if (draw() * fmax < FITNESS[t.hits[i]]) break;
     }
-    const j = neighbour(t, i);
+    const j = neighbour(t, i, direction);
     let h = t.hits[i];
-    if (h < HITS && Math.random() < mu) {
-      if (Math.random() < check) {
+    if (h < HITS && hit < mu) {
+      if (caught < check) {
         t.caught++;
-        t.flash[i] = -0.8;
+        t.flash[j] = -0.8;
         continue;
       }
       h++;
@@ -67,10 +81,9 @@ export function mutantShare(t: Tissue): number {
   return k / t.hits.length;
 }
 
-function neighbour(t: Tissue, i: number): number {
+function neighbour(t: Tissue, i: number, d: number): number {
   const x = i % t.cols;
   const y = Math.floor(i / t.cols);
-  const d = Math.floor(Math.random() * 4);
   const nx = (x + (d === 0 ? 1 : d === 1 ? -1 : 0) + t.cols) % t.cols;
   const ny = (y + (d === 2 ? 1 : d === 3 ? -1 : 0) + t.rows) % t.rows;
   return ny * t.cols + nx;
