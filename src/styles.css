@@ -1189,6 +1189,50 @@ a.brand:hover,
   font-size: 14px;
 }
 
+.step-playback {
+  order: -1;
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 2px solid var(--line);
+}
+.step-playback strong {
+  white-space: nowrap;
+}
+.step-playback[data-state="playing"] strong {
+  color: var(--accent);
+}
+.step-playback select {
+  margin-left: auto;
+  min-height: 40px;
+  padding: 0 4px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.reading-time {
+  display: none;
+  position: absolute;
+  bottom: -2px;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+}
+.step-playback[data-state="reading"] .reading-time {
+  display: block;
+}
+
 .slider {
   display: flex;
   align-items: center;

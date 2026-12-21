@@ -4,7 +4,8 @@
 // and over the following days the messages are taken apart. Every position is
 // a function of the day, so the day slider scrubs back and forth through the
 // same scene and the narration follows it.
-import { C, animate, button, circle, easeInOut, label, legend, mix, readout, reducedMotion, row, slider, stage, stepDots, stepText, markRestart } from "./lib";
+import { animateStep } from "./step-player";
+import { C, button, circle, easeInOut, label, legend, mix, readout, reducedMotion, row, slider, stage, stepDots, stepText, markRestart } from "./lib";
 import { fill, grain, hatch, line, plate } from "./illustration";
 import { helix, membrane, vesicle, volume } from "./cell-illustration";
 import { tr } from "../i18n";
@@ -322,7 +323,7 @@ export function mount(el: HTMLElement): void {
     }
   }
 
-  animate(s.canvas, (dt) => {
+  animateStep(ctl, () => !!anim, dt => {
     if (!anim) return;
     anim.t += dt;
     const v = anim.from + (anim.to - anim.from) * easeInOut(anim.t / anim.dur);

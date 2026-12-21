@@ -2,10 +2,11 @@
 // Hill & Veghte (1976), doi:10.1126/science.982027, describe heat influx in
 // hot air. Wathen et al. (1971), doi:10.1016/S0006-3495(71)86276-8, measured
 // convection from ears of different shapes. The conductances here are examples.
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
 import { jackrabbit } from "./ear-heat-art";
 import { dot } from "./illustration";
-import { C, animate, arrow, button, easeInOut, label, markRestart, mix, playButton, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { C, arrow, button, easeInOut, label, markRestart, mix, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 
 const bloodTemp = 39, low = 0.04, high = 0.32, minAir = 10;
 const maxWatts = heat(minAir, high, 1).watts;
@@ -48,18 +49,10 @@ export function mount(el: HTMLElement) {
   let step = 0;
   let target = { air: 28, area: 1, flow: low }, current = target, start = target;
   let elapsed = 0, left = 0, right = 0, pulse = 0;
-  let touring = false, started = false;
-  const play = playButton(ctl, true, on => {
+  let touring = false;
+  const play = stepPlayer(ctl, true, on => {
     touring = on;
-    if (!on) {
-      // Only pause at an equilibrium that matches the narration.
-      current = target;
-      if (started) draw();
-      return;
-    }
-    // Dwell on the opening when first seen. An explicit Play moves on now.
-    if ((started || still) && step < notes.length - 1) show(step + 1);
-    started = true;
+    if (on && elapsed >= 4.8 && step < notes.length - 1) show(step + 1);
   });
   const back = button(ctl, tr("上一步", "Back"), () => select(step - 1));
   const next = button(ctl, "", () => select(step === notes.length ? 0 : step + 1), "btn-primary");
@@ -216,7 +209,7 @@ export function mount(el: HTMLElement) {
   }
 
   show(0);
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (!play.isPlaying()) return;
     elapsed += dt;
     if (touring && step < notes.length - 1 && elapsed >= 4.8) show(step + 1);

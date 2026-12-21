@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, C, easeInOut, markRestart, NARROW, playButton, readout, reducedMotion, row, segmented, slider, stage, stepText } from "./lib";
+import { button, C, easeInOut, markRestart, NARROW, readout, reducedMotion, row, segmented, slider, stage, stepText } from "./lib";
 import { chart, poolRect, waterPainter } from "./merger-art";
 import { historyScene } from "./merger-history";
 import { FAR, MID_Y, NEAR, Pool } from "./merger-model";
@@ -31,12 +32,12 @@ export function mount(el: HTMLElement) {
   const status = readout(host);
   if (!CSS.supports("selector(:has(*))") && s.w < NARROW) host.prepend(status);
   status.setAttribute("aria-live", "polite");
-  let step = 0, scene = -1, elapsed = 0, rest = 0;
+  let step = 0, scene = -1, elapsed = 0;
   let automatic = false, done = false, dirty = false;
   let ticks = 0, limit = 0, credit = 0, samples = 0, time = 0;
   let drag = -1, offset = 0, approaching = false;
 
-  const play = playButton(ctl, true, playing => {
+  const play = stepPlayer(ctl, true, playing => {
     if (!playing) {
       if (scene < 0) describeWater();
       return;
@@ -133,7 +134,6 @@ export function mount(el: HTMLElement) {
     scene = i;
     elapsed = freeze || still ? sceneTime[i] : 0;
     done = elapsed === sceneTime[i];
-    rest = 0;
     controls();
     draw();
   }
@@ -151,7 +151,7 @@ export function mount(el: HTMLElement) {
   function showPool(i: number) {
     step = i;
     done = still && step !== 3;
-    rest = elapsed = credit = ticks = time = 0;
+    elapsed = credit = ticks = time = 0;
     limit = i === 3 ? 12000 : history.length * sampleInterval();
     pool.producing = i !== 1;
     pool.consuming = i !== 0;
@@ -244,7 +244,7 @@ export function mount(el: HTMLElement) {
   }
 
   showPool(0);
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (dirty && still) {
       pool.settle();
       history.fill(rate());
@@ -256,9 +256,8 @@ export function mount(el: HTMLElement) {
       return;
     }
     if (done) {
-      rest += dt;
       if (!automatic || scene === 4) play.set(false);
-      else if (rest > (still ? 3.8 : 1.4)) forward();
+      else if (play.read(dt)) forward();
       return;
     }
     if (scene >= 0) {

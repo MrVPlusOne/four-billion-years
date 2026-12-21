@@ -1,8 +1,9 @@
+import { stepPlayer } from "./step-player";
 import { guidedExample } from "./guided-example";
 import { bloom, grain, line, plate } from "./illustration";
 import { proteinSurface } from "./protein-surface";
 import { tr } from "../i18n";
-import { animate, arrow, C, easeInOut, label, playButton, reducedMotion, segmented, stage, wash } from "./lib";
+import { arrow, C, easeInOut, label, reducedMotion, segmented, stage, wash } from "./lib";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -63,7 +64,7 @@ export function mount(el: HTMLElement): void {
     update();
   });
   const ctl = guide.extra;
-  const play = playButton(ctl);
+  const play = stepPlayer(ctl);
   const opts = [{ label: tr("无", "Off"), value: false }, { label: tr("有", "On"), value: true }];
   const lac = segmented(ctl, tr("乳糖", "Lactose"), opts, lactose, v => { lactose = v; update(); });
   const glu = segmented(ctl, tr("葡萄糖", "Glucose"), opts, glucose, v => { glucose = v; update(); });
@@ -185,7 +186,7 @@ export function mount(el: HTMLElement): void {
     }
   }
   guide.start();
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (guided && (still || elapsed >= 1.6) || !guided && !play.isPlaying()) return;
     const slide = (a: number, v: boolean) => v ? Math.min(1, a + dt * 2) : Math.max(0, a - dt * 2);
     const moving = unbound !== Number(lactose) || away !== Number(glucose);
@@ -214,5 +215,5 @@ export function mount(el: HTMLElement): void {
       else if (!moving && (!wait || wait < (glucose ? 4.25 : 0))) return;
     }
     draw();
-  });
+  }, () => guided && !still && elapsed < 1.6);
 }

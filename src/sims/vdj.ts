@@ -6,7 +6,8 @@
 // soon hits a stop. One join that slips, one that reads through, then a
 // hundred at once to show how often each happens.
 
-import { C, FONT, NARROW, animate, button, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
+import { stepPlayer } from "./step-player";
+import { C, FONT, NARROW, button, circle, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
 import { bloom, disc, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -44,8 +45,12 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.5, 430, () => draw(), 0.9);
   const ctl = row(host);
   const still = reducedMotion();
-  const play = playButton(ctl, false, (on) => {
-    if (on && phase >= STEPS - 1 + SETTLE) { restart(); phase = stopAt = 0; }
+  const play = stepPlayer(ctl, false, (on) => {
+    if (!on) return;
+    if (phase >= STEPS - 1 + SETTLE) { restart(); phase = 0; }
+    else if (phase === Math.floor(phase) + SETTLE) phase = Math.floor(phase) + 1;
+    stopAt = phase;
+    draw();
   });
   const next = button(ctl, "", () => {
     play.set(false);
@@ -326,22 +331,24 @@ export function mount(el: HTMLElement): void {
     return parts.join(" · ");
   }
 
-  animate(host, (dt) => {
+  play.animate(host, (dt) => {
     const playing = play.isPlaying();
     if (!playing && phase >= stopAt) return;
-    const before = phase;
-    phase += dt * RATE[Math.min(STEPS - 1, Math.floor(phase))];
-    if (!playing) phase = Math.min(phase, stopAt);
+    const page = Math.floor(phase);
+    const end = page + SETTLE;
+    if (phase < end) {
+      phase = still ? end : Math.min(end, phase + dt * RATE[page]);
+    } else if (playing && play.read(dt)) {
+      phase = page + 1;
+    } else return;
     // Play stops on the first hundred, so its tally stays up; another
     // hundred is one press away.
-    let done = false;
     if (phase >= STEPS - 1 + SETTLE) {
       phase = stopAt = STEPS - 1 + SETTLE;
       play.set(false);
-      done = true;
     }
-    if (!still || done || Math.floor(phase) !== Math.floor(before)) draw();
-  });
+    draw();
+  }, () => phase < stopAt);
   draw();
 }
 

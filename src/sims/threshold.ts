@@ -1,7 +1,8 @@
 // The error threshold: a population of RNA-like strings where only the exact
 // original copies fast. Raise the error rate and the original "melts".
 
-import { C, guide, FONT, animate, button, label, mix, playButton, readout, row, slider, stage, wash } from "./lib";
+import { stepPlayer } from "./step-player";
+import { C, guide, FONT, button, label, mix, readout, row, slider, stage, wash } from "./lib";
 import { bloom, grain, plate } from "./illustration";
 import { populationHistory, populationShare } from "./population-history";
 import { tr } from "../i18n";
@@ -26,7 +27,7 @@ export function mount(el: HTMLElement): void {
   const box = wash(C.selfish, 0.16);
   const changed = mix(C.selfish, C.ink, 0.34);
   const ctl = row(host);
-  const play = playButton(ctl);
+  const play = stepPlayer(ctl);
   button(ctl, tr("下一代", "+1 gen"), () => {
     play.set(false);
     generation();
@@ -174,7 +175,7 @@ export function mount(el: HTMLElement): void {
   }
 
   let acc = 0;
-  animate(host, (dt) => {
+  play.animate(host, (dt) => {
     if (!play.isPlaying()) return;
     acc += dt;
     if (acc < 0.12) return;

@@ -12,7 +12,8 @@
 // the end of one step is exactly the start of the next and Back can jump to
 // any held pose.
 
-import { C, FONT, PEN, animate, button, css, easeInOut, label, markRestart, type LabelOpts, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash, whenSeen } from "./lib";
+import { animateStep } from "./step-player";
+import { C, FONT, PEN, button, css, easeInOut, label, markRestart, type LabelOpts, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash, whenSeen } from "./lib";
 import { bloom, disc, grain, line, plate } from "./illustration";
 import { proteinSurface } from "./protein-surface";
 import { tr } from "../i18n";
@@ -596,8 +597,7 @@ export function mount(el: HTMLElement): void {
     c.globalAlpha = 1;
   }
 
-  animate(host, (dt) => {
-    if (!started || g >= step + 1) return;
+  animateStep(ctl, () => started && g < step + 1, dt => {
     g = Math.min(step + 1, g + dt / DURATION[step]);
     draw();
   });

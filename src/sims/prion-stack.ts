@@ -1,6 +1,7 @@
+import { stepPlayer } from "./step-player";
 import { bloom, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
-import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, stage, stepDots, stepText, wash } from "./lib";
+import { arrow, button, C, easeInOut, label, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText, wash } from "./lib";
 
 // The same continuous strand, from the first turn to the last, in two projections.
 // Each row is a cubic curve. Draw the turns in sequence so they pass over one another.
@@ -56,10 +57,10 @@ export function mount(el: HTMLElement) {
     tr("每个末端又接上一条，这回一下子多了四条。", "One more copy joins at each end. This time four join at once."),
   ];
   const last = messages.length - 1;
-  let seeded = true, time = 0, target = 0, hold = 0;
+  let seeded = true, time = 0, target = 0, reading = false;
   const controls = row(host);
-  const play = playButton(controls, false, playing => {
-    hold = still ? 2.5 : 0;
+  const play = stepPlayer(controls, false, playing => {
+    reading = false;
     if (playing && time === last) {
       time = 0;
       draw();
@@ -196,15 +197,14 @@ export function mount(el: HTMLElement) {
     if (message !== previous) out.textContent = previous = message;
   }
   draw();
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (!seeded || time >= target) return;
     // Let the eye settle on each completed step and its explanation.
-    hold -= dt;
-    if (hold > 0) return;
+    if (reading) { reading = !play.read(dt); return; }
     const next = Math.floor(time) + 1;
     time = still ? next : Math.min(next, time + dt / 1.5);
-    if (time === next) hold = still ? 2.5 : 1.0;
+    if (time === next) reading = play.isPlaying();
     if (time === last) play.set(false);
     draw();
-  });
+  }, () => time < target);
 }

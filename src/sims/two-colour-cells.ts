@@ -1,6 +1,7 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
 import { dot } from "./illustration";
-import { animate, button, C, circle, easeInOut, markRestart, playButton, readout, reducedMotion, row, stage, stepText } from "./lib";
+import { button, C, circle, easeInOut, markRestart, readout, reducedMotion, row, stage, stepText } from "./lib";
 import { drawing } from "./two-colour-cells-art";
 import { COUNT, sample } from "./two-colour-cells-model";
 
@@ -13,9 +14,9 @@ export function mount(el: HTMLElement) {
   el.prepend(host);
   const s = stage(host, 0.61, 400, () => { layout(); draw(); }, 1.53);
   const { ctx, canvas } = s;
-  let progress = 1, hold = 0, paused = false;
+  let progress = 1, paused = false;
   const controls = row(host);
-  const play = playButton(controls, false, on => {
+  const play = stepPlayer(controls, false, on => {
     paused = !on;
     if (on && progress === 1) advance(step + 1);
   });
@@ -109,7 +110,6 @@ export function mount(el: HTMLElement) {
   function change(jump = false, message?: string) {
     startX.set(x); startY.set(y);
     paused = false;
-    hold = 0;
     progress = jump || reducedMotion() ? 1 : 0;
     if (step >= 4) {
       const bins = new Uint8Array((batch.limit + 1) ** 2);
@@ -223,16 +223,15 @@ export function mount(el: HTMLElement) {
   };
   layout();
   change(true);
-  animate(el, dt => {
+  play.animate(el, dt => {
     if (paused) return;
     if (progress < 1) {
       const seconds = step === 3 ? (batch.trail.length - 8) * 0.15 : step < 3 ? 0.56 : 0.8;
       progress = Math.min(1, progress + dt / seconds);
       draw();
     } else if (play.isPlaying()) {
-      hold += dt;
       if (step === last) play.set(false);
-      else if (hold > 2.3) advance(step + 1);
+      else if (play.read(dt)) advance(step + 1);
     }
-  });
+  }, () => !paused && progress < 1);
 }

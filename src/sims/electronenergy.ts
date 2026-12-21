@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, betAnswered, button, C, markRestart, playButton, readout, reducedMotion, row, stepText } from "./lib";
+import { betAnswered, button, C, markRestart, readout, reducedMotion, row, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { comparison, components, energyArt, height } from "./electronenergy-art";
 import { flashArt } from "./electronenergy-flashes";
@@ -39,7 +40,7 @@ export function mount(el: HTMLElement) {
   let dark = false, misses = false, batch = waterSplitters(false);
   let t = 1, elapsed = 0, paused = false;
   const ctl = row(host), choices = row(host), settings = row(host);
-  const play = playButton(ctl, false, on => {
+  const play = stepPlayer(ctl, false, on => {
     paused = !on && t < 1;
     if (on && t === 1) advance();
   });
@@ -235,7 +236,7 @@ export function mount(el: HTMLElement) {
     else energy.guide(step, t);
   });
   refresh();
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (paused || (t === 1 && !play.isPlaying())) return;
     elapsed += dt;
     if (t < 1) {
@@ -244,7 +245,6 @@ export function mount(el: HTMLElement) {
       f.redraw();
     }
     if (!play.isPlaying()) return;
-    const interval = mode === "many" ? 0.64 : mode === "light" ? 1.38 : 2.65;
-    if (elapsed >= interval) advance();
-  });
+    if (mode === "guide" ? t === 1 && play.read(dt) : elapsed >= (mode === "many" ? 0.64 : 1.38)) advance();
+  }, () => !paused && t < 1);
 }

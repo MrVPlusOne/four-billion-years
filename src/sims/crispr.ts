@@ -12,7 +12,8 @@
 // (T for U) and carries the tag. As with real Cas9, the tag (NGG) starts one
 // letter past the guide's stretch, and the cut falls three letters from it.
 
-import { C, PEN, animate, button, easeInOut, label, mix, playButton, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
+import { stepPlayer } from "./step-player";
+import { C, PEN, button, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
 import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { landingExperiment } from "./crispr-landings";
 import { tr } from "../i18n";
@@ -81,7 +82,7 @@ export function mount(el: HTMLElement): void {
   const ctl = row(host);
   const still = reducedMotion();
   let manual = true;
-  const play = playButton(ctl, false, running => {
+  const play = stepPlayer(ctl, false, running => {
     if (running) manual = false;
     if (running && t >= scenes[step].to) go(step + 1);
   });
@@ -178,7 +179,6 @@ export function mount(el: HTMLElement): void {
   const STEPS = scenes.length - 1;
   let step = 0;
   let t = 0;
-  let hold = 0;
   let search: ReturnType<typeof landingExperiment> | undefined;
 
   function go(i: number, jump = false) {
@@ -196,7 +196,6 @@ export function mount(el: HTMLElement): void {
     step = i;
     const sc = scenes[step];
     t = jump || still ? sc.to : sc.from;
-    hold = 0;
     back.disabled = step === 0;
     next.textContent = step === STEPS ? tr("看它怎么找", "Zoom out") : tr("下一步", "Next step");
     out.textContent = (step ? stepText(step, STEPS) + " · " : "") + sc.say;
@@ -341,17 +340,16 @@ export function mount(el: HTMLElement): void {
     }
   }
 
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (!manual && !play.isPlaying()) return;
     const sc = scenes[step];
     if (t < sc.to) {
       t = Math.min(sc.to, t + dt);
       draw();
     } else if (play.isPlaying()) {
-      hold += dt;
-      if (hold >= 2.6) go(step + 1);
+      if (play.read(dt)) go(step + 1);
     }
-  });
+  }, () => manual && t < scenes[step].to);
   go(0);
 }
 

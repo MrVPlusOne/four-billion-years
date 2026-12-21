@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, easeInOut, markRestart, playButton, readout, reducedMotion, row, segmented, stage, stepText } from "./lib";
+import { button, easeInOut, markRestart, readout, reducedMotion, row, segmented, stage, stepText } from "./lib";
 import { catalogues, draws, foldingArt, lostPartners } from "./folding-chain-art";
 import { contacts, equilibrium, preference, sample } from "./folding-chain-model";
 
@@ -40,7 +41,7 @@ export function mount(el: HTMLElement): void {
   const groups = row(host);
   const ctl = row(host), options = row(host);
   for (const r of [groups, ctl, options]) r.style.gap = "6px";
-  const play = playButton(ctl, false, running => {
+  const play = stepPlayer(ctl, false, running => {
     if (!running) return;
     manual = false;
     if (!live && t === 1) advance();
@@ -248,18 +249,18 @@ export function mount(el: HTMLElement): void {
   }
 
   update();
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (t < 1 && (manual || play.isPlaying())) {
       t = Math.min(1, t + dt/0.7);
       draw();
       return;
     }
     if (!play.isPlaying()) return;
-    wait += dt;
     if (live) {
+      wait += dt;
       if (wait < 0.125) return;
       wait -= 0.125;
       run(32);
-    } else if (wait >= 3.6) advance();
-  });
+    } else if (play.read(dt)) advance();
+  }, () => manual && t < 1);
 }

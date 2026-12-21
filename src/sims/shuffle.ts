@@ -1,7 +1,8 @@
+import { stepPlayer } from "./step-player";
 import { pond } from "./inheritance-art";
 import { tr } from "../i18n";
 import { chromosomePaint } from "./chromosome-art";
-import { animate, arrow, button, C, easeInOut, label, playButton, readout, reducedMotion, row, stepDots, stepText, markRestart } from "./lib";
+import { arrow, button, C, easeInOut, label, readout, reducedMotion, row, stepDots, stepText, markRestart } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 const pairs = [{ x: 24, width: 131 }, { x: 207, width: 92 }];
@@ -25,9 +26,10 @@ export function mount(el: HTMLElement) {
   ];
   // The first hand makes the two independent draws easy to see.
   let cuts = [0.37, 0.63], picks = [0, 1];
-  let step = 0, progress = 1, hold = 0;
+  let step = 0, progress = 1, paused = false;
   const ctl = row(host);
-  const play = playButton(ctl, false, on => {
+  const play = stepPlayer(ctl, false, on => {
+    paused = !on;
     if (on && step === 3 && progress === 1) shuffle();
     if (on && step === 0) show(1);
   });
@@ -49,9 +51,9 @@ export function mount(el: HTMLElement) {
     show(0, true);
   }
   function show(index: number, jump = false) {
+    paused = false;
     step = index;
     progress = jump || still ? 1 : 0;
-    hold = 0;
     next.textContent = [tr("交换片段", "Swap ends"), tr("形成精子", "Make sperm"), tr("结合", "Join egg"), tr("再洗一次", "Shuffle again")][step];
     markRestart(next, step === 3);
     back.disabled = !step;
@@ -132,15 +134,15 @@ export function mount(el: HTMLElement) {
   }
   f.drawWith(draw);
   show(0, true);
-  animate(host, dt => {
+  play.animate(host, dt => {
+    if (paused) return;
     if (progress < 1) {
       progress = Math.min(1, progress + dt / 0.8);
       if (progress === 1) next.disabled = false;
       f.redraw();
     } else if (play.isPlaying()) {
-      hold += dt;
       if (step === 3) play.set(false);
-      else if (hold >= 2.5) show(step + 1);
+      else if (play.read(dt)) show(step + 1);
     }
-  });
+  }, () => !paused && progress < 1);
 }

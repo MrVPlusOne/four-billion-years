@@ -1,5 +1,6 @@
+import { animateStep } from "./step-player";
 import { tr } from "../i18n";
-import { animate, arrow, button, C, circle, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, markRestart } from "./lib";
+import { arrow, button, C, circle, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, markRestart } from "./lib";
 import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { membrane, vesicle, volume } from "./cell-illustration";
 
@@ -194,8 +195,7 @@ export function mount(el: HTMLElement): void {
     }
   }
   go(0);
-  animate(s.canvas, dt => {
-    if (time >= STEP_S) return;
+  animateStep(ctl, () => time < STEP_S, dt => {
     time = Math.min(STEP_S, time + dt);
     draw();
   });

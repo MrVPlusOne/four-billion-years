@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, markRestart, playButton, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { button, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 import { framing, index, LOW, N, oxygenArt, type Point, R } from "./oxygen-art";
 import { oxygenGrid, oxygenProfile } from "./oxygen-field";
 
@@ -22,9 +23,9 @@ export function mount(el: HTMLElement) {
   const game = vesselGame();
   let scene = 1, radius = R / 100, thickness = 0, half = false;
   let profile: ReturnType<typeof oxygenProfile>;
-  let touring = true, settled = false, hold = 0, credit = 0;
+  let touring = true, settled = false, credit = 0;
   const ctl = row(host);
-  const play = playButton(ctl, true, running => { if (running) touring = true; });
+  const play = stepPlayer(ctl, true, running => { if (running) touring = true; });
   const next = button(ctl, "", () => {
     enter(scene === 4 ? 1 : scene + 1);
     runOnce();
@@ -72,7 +73,7 @@ export function mount(el: HTMLElement) {
 
   function enter(step: number) {
     scene = step;
-    hold = credit = 0;
+    credit = 0;
     settled = false;
     const sheet = scene === 3, playingField = scene === 4;
     if (scene === 1) {
@@ -128,7 +129,7 @@ export function mount(el: HTMLElement) {
     credit = 0;
     if (still && scene !== 4) evolveProfile(20000);
     const running = scene === 4 ? !game.ready : !settled;
-    if (running !== play.isPlaying()) play.set(running);
+    play.set(running);
     touring = false;
     // Slider and pointer events can arrive faster than the display refresh.
     // Let the animation paint once, after advancing the field.
@@ -140,7 +141,6 @@ export function mount(el: HTMLElement) {
     for (let i = 0; i < count; i++) {
       if (profile.step(uptake) > 0.000001) continue;
       settled = true;
-      hold = touring ? (still ? 3.5 : 1.6) : 0;
       break;
     }
   }
@@ -201,7 +201,7 @@ export function mount(el: HTMLElement) {
 
   enter(1);
   if (still) settled = true;
-  animate(s.canvas, dt => {
+  play.animate(s.canvas, dt => {
     if (!play.isPlaying()) return;
     if (scene === 4) {
       if (game.ready) game.replay();
@@ -224,7 +224,7 @@ export function mount(el: HTMLElement) {
       evolveProfile(still ? 20000 : count);
       if (settled && !touring) play.set(false);
       draw();
-    } else if ((hold -= dt) <= 0) {
+    } else if (play.read(dt)) {
       enter(scene + 1);
       if (scene === 4 && game.ready) play.set(false);
     }

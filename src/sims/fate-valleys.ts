@@ -1,7 +1,8 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
 import { landscape } from "./fate-valleys-art";
 import { DEMO, EARLY, END, LAST, PUSH, SPACING, trace } from "./fate-valleys-model";
-import { animate, betAnswered, button, markRestart, playButton, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { betAnswered, button, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
@@ -27,14 +28,13 @@ export function mount(el: HTMLElement): void {
     tr("盯住两球之间的空隙，山脊又从这里冒出来了。", "Watch the gap between them as the ridge rises again."),
     tr("虚圈滑回左沟，实心球却滑进了右沟。", "The ring slides back to the left, but the ball rolls to the right."),
   ];
-  let step = 0, now = 0, hold = 0, cue = DEMO;
+  let step = 0, now = 0, cue = DEMO;
   let free = false, single = false, preview = false;
 
   const ctl = row(host);
-  const play = playButton(ctl, false, running => {
+  const play = stepPlayer(ctl, false, running => {
     if (!running) return;
     preview = false;
-    hold = 0;
     if (now === END) now = step = 0;
     if (free && still) now = cue + PUSH / 2;
     if (!free && now === stops[step]) advance();
@@ -57,8 +57,7 @@ export function mount(el: HTMLElement): void {
       timing.focus();
       return;
     }
-    if (play.isPlaying()) advance();
-    else play.set(true);
+    play.set(true);
     single = true;
     if (still) rest();
   }, "btn-primary");
@@ -111,7 +110,6 @@ export function mount(el: HTMLElement): void {
   }
   function advance() {
     single = false;
-    hold = 0;
     step++;
     if (still) now = stops[step];
     update();
@@ -140,7 +138,7 @@ export function mount(el: HTMLElement): void {
     return tr("实心球进了右沟，最晚推到第几格还来得及？", "The ball made it across. What’s the latest push that still works?");
   }
 
-  animate(host, dt => {
+  play.animate(host, dt => {
     // Several input events can arrive in one frame. Paint only the latest timing.
     if (preview) {
       preview = false;
@@ -148,8 +146,7 @@ export function mount(el: HTMLElement): void {
     }
     if (!play.isPlaying()) return;
     if (free && still) {
-      hold += dt;
-      if (hold < 2) return;
+      if (!play.read(dt)) return;
       now = END;
       update();
       return play.set(false);
@@ -162,7 +159,6 @@ export function mount(el: HTMLElement): void {
       update();
     }
     if (single || now === END) return play.set(false);
-    hold += dt;
-    if (hold > (still ? 3 : 1.6)) advance();
+    if (play.read(dt)) advance();
   });
 }

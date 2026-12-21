@@ -1,3 +1,4 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
 import { C, guide, NARROW, Stage, animate, button, circle, label, markRestart, playButton, readout, reducedMotion, row, segmented, stage, stepText, wash } from "./lib";
 import { populationHistory, populationShare } from "./population-history";
@@ -99,12 +100,12 @@ function bubbles(host: HTMLElement) {
   const out = readout(host);
   const still = reducedMotion();
   const live = lines.length;
-  let step = 0, progress = 1, hold = 0, paused = false;
+  let step = 0, progress = 1, paused = false;
   let seed = FIRST_BATCH, batch: ReturnType<typeof trials>, opening: Pond;
   let mode: Mode = "local", compare: Mode = "open", selected = 0;
   let acc = 0, last = "";
   const plots = distribution(s);
-  const play = playButton(ctl, false, on => {
+  const play = stepPlayer(ctl, false, on => {
     paused = !on;
     if (!on) return;
     if (step < live && progress === 1) show(step + 1);
@@ -193,7 +194,6 @@ function bubbles(host: HTMLElement) {
     step = i;
     paused = false;
     progress = still || instant || i === 0 || i === live ? 1 : 0;
-    hold = 0;
     if (i <= 1) opening = openingPond(FIRST_BATCH);
     if (i === live) {
       seed = FIRST_BATCH;
@@ -269,7 +269,7 @@ function bubbles(host: HTMLElement) {
     s.canvas.setAttribute("aria-label", tr(`${pond}，${title}，帮手 ${stats}`, `${pond}, ${title}, helpers ${stats}`));
   }
 
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (step === live) {
       if (!play.isPlaying()) return;
       acc += dt * 720;
@@ -281,10 +281,9 @@ function bubbles(host: HTMLElement) {
       progress = Math.min(1, progress + dt / (step === 1 ? 1.6 : 0.76));
       draw();
     } else if (play.isPlaying()) {
-      hold += dt;
-      if (hold >= 2.15) show(step + 1);
+      if (play.read(dt)) show(step + 1);
     }
-  });
+  }, () => step < live && !paused && progress < 1);
   show(0);
 }
 

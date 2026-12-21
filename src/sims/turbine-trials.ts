@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, C, label, markRestart, playButton, readout, reducedMotion, row, segmented, stage, stepDots, stepText, wash } from "./lib";
+import { button, C, label, markRestart, readout, reducedMotion, row, segmented, stage, stepDots, stepText, wash } from "./lib";
 import { dot, line, plate } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { rotorArt } from "./turbine-art";
@@ -37,7 +38,7 @@ export function rotorTrials(el: HTMLElement) {
   let outside: Outside = 4;
   let step = 0, progress = 1, origin = 0;
   const controls = row(host), choices = row(host);
-  const play = playButton(controls, false, on => {
+  const play = stepPlayer(controls, false, on => {
     if (!on) {
       if (live) plot.describe(shown(), many);
       return;
@@ -124,7 +125,7 @@ export function rotorTrials(el: HTMLElement) {
   function advance() {
     if (step === end()) step = 0;
     step++;
-    progress = still && manual ? 1 : 0;
+    progress = still ? 1 : 0;
     if (progress === 1) manual = false;
     describe();
   }
@@ -187,8 +188,7 @@ export function rotorTrials(el: HTMLElement) {
     }
     const coupled = step < 7;
     const from = guide[Math.max(0, step - 1)][0], to = guide[step][0];
-    const t = step === 5 ? p : Math.min(1, p / 0.7);
-    const time = from + (to - from) * t;
+    const time = from + (to - from) * p;
     paint(time, coupled ? 7 : 4, coupled ? "coupled" : "free", step, p);
     const title = coupled ? tr("整机 · 一种可能", "Turbine · One path") : tr("只看转子 · 一种可能", "Rotor · One path");
     label(ctx, title, 13, 17, { size: 14, weight: 600 });
@@ -201,12 +201,17 @@ export function rotorTrials(el: HTMLElement) {
   });
   layout();
   describe();
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (!manual && !play.isPlaying()) return;
+    if (still) {
+      if (step === end()) return stopAt(step);
+      if (play.read(dt)) advance();
+      return;
+    }
     const duration = live ? (fast ? 1 / 32 : manual ? 0.65 : 1.55) : (step === 5 ? 8 : manual ? 1 : 3.5);
     progress += dt / duration;
     if (progress < 1) {
-      if (!still) f.redraw();
+      f.redraw();
       return;
     }
     if (step === end() || manual) return stopAt(step);
@@ -217,7 +222,7 @@ export function rotorTrials(el: HTMLElement) {
     }
     if (progress >= 1) stopAt(TRIES);
     else f.redraw();
-  });
+  }, () => manual && progress < 1);
 }
 
 function describeTry(from: number, to: number) {

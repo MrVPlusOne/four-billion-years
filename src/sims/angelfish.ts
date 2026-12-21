@@ -1,6 +1,7 @@
 // The fish, the two unrolled strips and the time plot all sample the same
 // field. Moving the freeze point only changes which past frame is copied.
-import { C, animate, arrow, button, label, markRestart, mix, playButton, readout, reducedMotion, row, stage, stepText } from "./lib";
+import { stepPlayer } from "./step-player";
+import { C, arrow, button, label, markRestart, mix, readout, reducedMotion, row, stage, stepText } from "./lib";
 import { tr } from "../i18n";
 import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "./illustration";
 import { duration, H, lengthAt, margin, midline, Skin, threshold, W } from "./angelfish-model";
@@ -40,16 +41,16 @@ export function mount(el: HTMLElement): void {
       "The circles mark where new stripes start, while a fork would lead back to an old stripe."),
   ];
   let skin: Skin;
-  let step = 0, frozen = 0, partial = 0, carry = 0, hold = 0;
-  let continuous = false;
+  let step = 0, frozen = 0, partial = 0, carry = 0;
+  let continuous = false, reading = false;
   const still = reducedMotion();
   const ctl = row(host);
   ctl.style.columnGap = "6px";
-  const play = playButton(ctl, false, running => {
+  const play = stepPlayer(ctl, false, running => {
     if (!running) return;
     if (skin.frame === duration) reset();
     continuous = true;
-    hold = 0;
+    reading = false;
   });
   const next = button(ctl, "", () => {
     if (skin.frame === duration) {
@@ -73,7 +74,8 @@ export function mount(el: HTMLElement): void {
 
   function reset() {
     skin = new Skin();
-    step = partial = carry = hold = 0;
+    step = partial = carry = 0;
+    reading = false;
     starts.length = 0;
     plot.clearRect(0, 0, history.width, history.height);
     record();
@@ -138,7 +140,7 @@ export function mount(el: HTMLElement): void {
     else return false;
     narrate();
     if (step === 3 || !continuous) play.set(false);
-    else hold = 1.6;
+    else reading = true;
     carry = 0;
     return true;
   }
@@ -242,9 +244,9 @@ export function mount(el: HTMLElement): void {
 
   reset();
   resize();
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (!play.isPlaying()) return;
-    if (hold > 0) { hold -= dt; return; }
+    if (reading) { reading = !play.read(dt); return; }
     if (still) {
       const limit = performance.now() + 5;
       while (performance.now() < limit) {

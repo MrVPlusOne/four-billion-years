@@ -31,12 +31,12 @@ async function exercise(page) {
     await opt.scrollIntoViewIfNeeded();
     await opt.click();
   }
-  const h = await page.evaluate(() => document.documentElement.scrollHeight);
-  for (let y = 0; y < h; y += 600) {
-    await page.evaluate((y) => window.scrollTo(0, y), y);
-    await page.waitForTimeout(120);
-  }
   await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+  // Each mounted drawing can push later figures below the original page height.
+  for (const figure of await page.$$("[data-sim]")) {
+    await figure.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForFunction(el => el.children.length > 1, figure);
+  }
 }
 
 /** Visible text with Chinese in it, outside the switch button. */

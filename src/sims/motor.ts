@@ -1,6 +1,7 @@
 // Kinesin, slowed down. One foot stays on a binding site while the other
 // swings to the next free site. The camera follows the motor, not the cargo.
-import { C, animate, button, circle, easeInOut, label, mix, playButton, randn, readout, reducedMotion, row, segmented, stage } from "./lib";
+import { stepPlayer } from "./step-player";
+import { C, button, circle, easeInOut, label, mix, randn, readout, reducedMotion, row, segmented, stage } from "./lib";
 import { bead, protein, vesicleRim } from "./molecular-art";
 import { bloom, fill, grain, line, plate } from "./illustration";
 import { pondWater } from "./pond-art";
@@ -39,7 +40,7 @@ export function mount(el: HTMLElement): void {
   const water = pondWater();
   const ctl = row(host);
   let single = false;
-  const play = playButton(ctl, true, () => { single = false; });
+  const play = stepPlayer(ctl, true, () => { single = false; });
   button(ctl, tr("走一步", "One step"), () => {
     play.set(false);
     single = true;
@@ -230,10 +231,10 @@ export function mount(el: HTMLElement): void {
   }
 
   newWait();
-  animate(host, (dt) => {
+  play.animate(host, (dt) => {
     if (!play.isPlaying() && !single) return;
     tick(dt);
     draw();
-  });
+  }, () => single);
   draw();
 }

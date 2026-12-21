@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, C, markRestart, playButton, readout, reducedMotion, row, segmented, stage, stepText } from "./lib";
+import { button, C, markRestart, readout, reducedMotion, row, segmented, stage, stepText } from "./lib";
 import { batch, NORMAL, PAIRS, ROUNDS, type RecordPoint } from "./germinal-kit";
 import { closeUp, EXAMPLE, STEPS } from "./germinal-art";
 import { drawResults, family, layout, names, pickBand, score, type View } from "./germinal-plot";
@@ -20,7 +21,7 @@ export function mount(el: HTMLElement): void {
   let stepping = false;
   const guided = () => step < STEPS;
   const ctl = row(host);
-  const play = playButton(ctl, false, on => {
+  const play = stepPlayer(ctl, false, on => {
     stepping = false;
     if (!on) return;
     if (!guided() && v.round === ROUNDS) reset();
@@ -240,7 +241,7 @@ export function mount(el: HTMLElement): void {
 
   positionTargets();
   refresh();
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (!play.isPlaying() && !stepping) return;
     if (progress < 1) {
       progress = Math.min(1, progress + dt / 0.78);
@@ -249,7 +250,6 @@ export function mount(el: HTMLElement): void {
     }
     stepping = false;
     if (!play.isPlaying()) return;
-    elapsed += dt;
-    if (elapsed >= (guided() ? 3.2 : v.round === 0 ? 2.5 : 0.18)) advance();
-  });
+    if (guided() || v.round === 0 ? play.read(dt) : (elapsed += dt) >= 0.18) advance();
+  }, () => stepping && progress < 1);
 }

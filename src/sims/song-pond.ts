@@ -1,9 +1,10 @@
 // A thought experiment about passing on a tune and passing on the
 // ability to hear. The caller stays outside the breeding population.
+import { animateStep } from "./step-player";
 import { tr } from "../i18n";
 import { songbird } from "./songbird";
 import { dot, fill, line, plate, type Pen } from "./illustration";
-import { animate, arrow, button, C, easeInOut, label, markRestart, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText } from "./lib";
+import { arrow, button, C, easeInOut, label, markRestart, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText } from "./lib";
 
 const blue = mix(C.membrane, C.ink, 0.26);
 const green = mix(C.ok, C.ink, 0.32);
@@ -157,8 +158,7 @@ export function mount(el: HTMLElement): void {
     if (step < 4) stepDots(c, step + 1, 5, w / 2, h - 14);
   }
   update();
-  animate(host, dt => {
-    if (progress === 1) return;
+  animateStep(controls, () => progress < 1, dt => {
     progress = Math.min(1, progress + dt / (more ? 0.35 : 0.78));
     draw();
     if (progress === 1 && more) advance(more);

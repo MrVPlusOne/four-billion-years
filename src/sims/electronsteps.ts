@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, arrow, button, C, easeInOut, label, PEN, playButton, readout, reducedMotion, row, stepDots, stepText } from "./lib";
+import { arrow, button, C, easeInOut, label, PEN, readout, reducedMotion, row, stepDots, stepText } from "./lib";
 import { bilayer } from "./crista";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { proteinSurface } from "./protein-surface";
@@ -16,7 +17,7 @@ export function mount(el: HTMLElement) {
   const controls = row(f.host);
   const still = reducedMotion();
   let time = 0, target = 0, last = -1;
-  const play = playButton(controls, false, on => {
+  const play = stepPlayer(controls, false, on => {
     if (on && time === 3) time = 0;
     target = on ? 3 : time;
   });
@@ -192,8 +193,11 @@ export function mount(el: HTMLElement) {
     if (time === target) play.set(false);
     if (!still || Math.floor(time) !== last) redraw();
   }
-  animate(f.host, dt => {
-    if (time < target) advance(time + dt / 2);
+  play.animate(f.host, dt => {
+    if (time >= target) return;
+    if (still) {
+      if (play.read(dt)) advance(time + 1);
+    } else advance(time + dt / 3);
   });
 }
 

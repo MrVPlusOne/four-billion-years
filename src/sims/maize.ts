@@ -1,7 +1,8 @@
 // Follow a successful excision in one cell, then read the lineage backwards
 // from a mature spot. Only timing varies within each column of the last plate.
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { C, guide, animate, arrow, button, easeInOut, label, markRestart, playButton, readout, reducedMotion, row, slider, stage, stepText, wash } from "./lib";
+import { C, guide, arrow, button, easeInOut, label, markRestart, readout, reducedMotion, row, slider, stage, stepText, wash } from "./lib";
 import { dot, line, type Pen } from "./illustration";
 import { kernel } from "./maize-art";
 import { deal, DEPTH, families, type Point } from "./maize-model";
@@ -41,7 +42,7 @@ export function mount(el: HTMLElement) {
   let position = 0, goal = 0, hold = 0;
   let stepping = false;
 
-  const play = playButton(ctl, false, running => {
+  const play = stepPlayer(ctl, false, running => {
     stepping = false;
     if (running && position === goal) advance();
   });
@@ -279,7 +280,7 @@ export function mount(el: HTMLElement) {
     });
   }
 
-  animate(s.canvas, dt => {
+  play.animate(s.canvas, dt => {
     if (!play.isPlaying() && !stepping) return;
     if (position !== goal) {
       const step = dt / (mode === "lesson" ? 0.82 : 0.58);
@@ -289,9 +290,8 @@ export function mount(el: HTMLElement) {
     }
     stepping = false;
     if (!play.isPlaying()) return;
-    hold += dt;
-    if (hold > (mode === "lesson" ? 2.3 : still ? 0.9 : 0.24)) advance();
-  });
+    if (mode === "lesson" ? play.read(dt) : (hold += dt) > (still ? 0.9 : 0.24)) advance();
+  }, () => stepping && position !== goal);
   update();
   guide(el, step => {
     timing.set(example);

@@ -1,7 +1,8 @@
 // Keep a single, repeatable example separate from the live population or
 // field that follows it. The reader can return to the example without adding a second model.
+import { animateStep } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, C, readout, reducedMotion, row, stepText, markRestart } from "./lib";
+import { button, C, readout, reducedMotion, row, stepText, markRestart } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 
 export function example(el: HTMLElement, height: number, notes: string[],
@@ -44,8 +45,7 @@ export function example(el: HTMLElement, height: number, notes: string[],
   }
   drawWith(() => paint(ctx, time));
   show(0);
-  animate(host, dt => {
-    if (time === step) return;
+  animateStep(controls, () => time !== step, dt => {
     time = Math.min(step, time + dt / 1.15);
     redraw();
   });

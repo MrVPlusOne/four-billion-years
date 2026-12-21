@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, markRestart, playButton, readout, reducedMotion, row, segmented, slider, stepText } from "./lib";
+import { button, markRestart, readout, reducedMotion, row, segmented, slider, stepText } from "./lib";
 import { rnasePlate } from "./ribonuclease-art";
 import data from "./ribonuclease.json";
 
@@ -28,10 +29,10 @@ export function mount(el: HTMLElement) {
   const end = intro + data.counts.length - 1;
   const stops = [0, 20, intro, intro + 40, intro + data.open, intro + 200, end];
   const still = reducedMotion();
-  let cursor = 0, goal = 0, focus = 0, hold = 0, elapsed = 0, single = false;
+  let cursor = 0, goal = 0, focus = 0, elapsed = 0, single = false;
   const ctl = row(host);
   ctl.style.columnGap = "8px";
-  const play = playButton(ctl, false, running => {
+  const play = stepPlayer(ctl, false, running => {
     if (!running) { single = false; return; }
     if (cursor === end) reset();
     advance();
@@ -96,7 +97,7 @@ export function mount(el: HTMLElement) {
     plate.front();
   }
   function advance() {
-    hold = elapsed = 0;
+    elapsed = 0;
     goal = stops.find(t => t > cursor)!;
     if (still) arrive();
   }
@@ -106,11 +107,10 @@ export function mount(el: HTMLElement) {
     if (single || cursor === end) play.set(false);
   }
   choice.set(0);
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (!play.isPlaying()) return;
     if (cursor === goal) {
-      hold += dt;
-      if (hold >= 3.2) advance();
+      if (play.read(dt)) advance();
       return;
     }
     elapsed += dt * 30;

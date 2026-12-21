@@ -5,7 +5,8 @@
 // young and few old. The second ("onset") takes a rack that has run for a
 // long time, reads each tube as an animal, and marks the ones old enough to
 // meet a harmful gene that strikes late.
-import { C, NARROW, animate, button, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, slider, stage, stepDots, stepText, markRestart } from "./lib";
+import { stepPlayer } from "./step-player";
+import { C, NARROW, button, easeInOut, label, mix, readout, reducedMotion, row, segmented, slider, stage, stepDots, stepText, markRestart } from "./lib";
 import { barInk } from "./comparison-kit";
 import { plate } from "./illustration";
 import { tr } from "../i18n";
@@ -89,7 +90,7 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
   };
 
   let go = (_: number) => {};
-  let play = { isPlaying: () => false, set: (_: boolean) => {} };
+  let player: ReturnType<typeof stepPlayer> | undefined;
   if (onsetScene) {
     // A rack that has run for years: each age as common as the long run makes it.
     for (let i = 0; i < TUBES; i++) ages[i] = Math.floor(Math.log(1 - Math.random()) / Math.log(1 - HAZARD));
@@ -106,9 +107,10 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
   } else {
     const back = button(ctl, tr("上一步", "Back"), () => go(step - 1));
     const next = button(ctl, "", () => go(step === PLAY ? 0 : step + 1), "btn-primary");
-    play = playButton(ctl, false, (running) => {
+    const play = stepPlayer(ctl, false, (running) => {
       if (running && step < PLAY) go(PLAY);
     });
+    player = play;
     // The loss rate belongs to the last step: changing it starts a fresh rack.
     const rate = segmented(ctl, tr("每月打碎", "Broken monthly"), [
       { label: "1/3", value: 1 / 3 },
@@ -293,11 +295,11 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     );
   }
 
-  animate(s.canvas, (dt) => {
-    if (onsetScene) return;
+  if (!player) return draw();
+  player.animate(s.canvas, (dt) => {
     if (step === PLAY) {
       // Keep easing the scale while paused, so it never stops half way.
-      if (!play.isPlaying()) {
+      if (!player.isPlaying()) {
         if (Math.abs(goal - yMax) > 0.5) draw();
         return;
       }
@@ -313,9 +315,8 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     }
     t = Math.min(1, t + dt / MONTH_S[step === 1 ? 0 : 1]);
     draw();
-  });
-  if (onsetScene) draw();
-  else go(0);
+  }, () => step < PLAY && (t < 1 || queued > 0));
+  go(0);
 }
 
 function tube(c: CanvasRenderingContext2D, x: number, y: number, r: number, len: number, fill: string, edge: string, width: number): void {

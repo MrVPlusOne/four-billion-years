@@ -5,7 +5,8 @@
 // dose moves the boundaries away from the source; stretching the embryo
 // shows that a gradient only reaches a fixed distance.
 
-import { C, NARROW, animate, betAnswered, button, circle, label, markRestart, mix, playButton, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { stepPlayer } from "./step-player";
+import { C, NARROW, betAnswered, button, circle, label, markRestart, mix, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { mountReadings } from "./flag-memory";
 import { tr } from "../i18n";
@@ -54,7 +55,7 @@ export function mount(el: HTMLElement): void {
   const s = stage(host, 0.5, 380, () => draw(), 0.94);
   const ctl = row(host);
   let target = 0;
-  const play = playButton(ctl, false, () => { target = 0; });
+  const play = stepPlayer(ctl, false, () => { target = 0; });
   const unlocked = betAnswered("dose", () => {
     ranges.prepend(sourceLabel);
     draw();
@@ -290,7 +291,7 @@ export function mount(el: HTMLElement): void {
     if (text !== last) out.textContent = last = text;
   }
 
-  animate(host, (dt) => {
+  play.animate(host, (dt) => {
     if (!target && !play.isPlaying()) return;
     if (target) {
       // Jump to stops in small slices, including on reduced-motion phones.
@@ -307,6 +308,6 @@ export function mount(el: HTMLElement): void {
       }
     }
     draw();
-  });
+  }, () => target > 0);
   draw();
 }

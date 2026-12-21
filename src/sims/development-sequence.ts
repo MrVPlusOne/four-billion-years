@@ -1,6 +1,7 @@
 // The graft and webbing experiments share a timeline. Holding the same point
 // when switching conditions makes the control a direct visual comparison.
-import { animate, button, playButton, reducedMotion, row, segmented } from "./lib";
+import { stepPlayer } from "./step-player";
+import { button, reducedMotion, row, segmented } from "./lib";
 import { tr } from "../i18n";
 
 export function sequence(host: HTMLElement, choices: [string, string], stops: number[], draw: (time: number, control: boolean) => void) {
@@ -8,7 +9,7 @@ export function sequence(host: HTMLElement, choices: [string, string], stops: nu
   const still = reducedMotion();
   let time = 0;
   let control = false;
-  const play = playButton(ctl, false, (running) => {
+  const play = stepPlayer(ctl, false, (running) => {
     if (running && time >= 1) time = 0;
   });
   button(ctl, tr("下一步", "Next step"), () => {
@@ -25,17 +26,11 @@ export function sequence(host: HTMLElement, choices: [string, string], stops: nu
     control = v;
     draw(time, control);
   });
-  let last = -1;
-  animate(host, (dt) => {
+  play.animate(host, (dt) => {
     if (!play.isPlaying()) return;
-    time = Math.min(1, time + dt / 10);
-    let frame = time;
-    if (still) {
-      frame = 0;
-      for (const t of stops) if (time >= t) frame = t;
-    }
-    if (frame !== last) draw(frame, control);
-    last = frame;
+    if (still && !play.read(dt)) return;
+    time = still ? stops.find(t => t > time) ?? 1 : Math.min(1, time + dt / 10);
+    draw(time, control);
     if (time === 1) play.set(false);
   });
 }

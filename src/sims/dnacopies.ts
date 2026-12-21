@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, arrow, button, C, easeInOut, label, legend, markRestart, mix, playButton, readout, reducedMotion, row, segmented, stepText } from "./lib";
+import { arrow, button, C, easeInOut, label, legend, markRestart, mix, readout, reducedMotion, row, segmented, stepText } from "./lib";
 import { disc, line, plate } from "./illustration";
 import { letterPlate } from "./ribosome-art";
 import { molecularFigure } from "./molecular-drawing-kit";
@@ -37,7 +38,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
   const story = row(host);
   let step = 0, round = 0, elapsed = 0, duration = 0;
   let stepping = false, mean = false, trace = false;
-  const play = playButton(story, false, on => {
+  const play = stepPlayer(story, false, on => {
     stepping = false;
     if (on && elapsed >= duration) show(step + 1);
   });
@@ -148,7 +149,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     else bands.draw(round, step !== 5 && step !== 7, t, trace);
   });
   show(0);
-  animate(ctx.canvas, dt => {
+  play.animate(ctx.canvas, dt => {
     if (!stepping && !play.isPlaying()) return;
     if (elapsed < duration) {
       elapsed += dt;
@@ -156,8 +157,8 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
       return;
     }
     stepping = false;
-    if (play.isPlaying() && (elapsed += dt) >= duration + 3.4) show(step + 1);
-  });
+    if (play.isPlaying() && play.read(dt)) show(step + 1);
+  }, () => stepping && elapsed < duration);
 }
 
 function narration(host: HTMLElement) {

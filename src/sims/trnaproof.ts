@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, C, easeInOut, markRestart, NARROW, playButton, readout, reducedMotion, row, segmented, slider, stepText } from "./lib";
+import { button, C, easeInOut, markRestart, NARROW, readout, reducedMotion, row, segmented, slider, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { proofArt } from "./trnaproof-art";
 import { batchSize, bill, exchange, expected, occupied, outcome, Sample, type Outcome } from "./trnaproof-model";
@@ -36,7 +37,7 @@ export function mount(el: HTMLElement) {
   let sample = new Sample(), target = batchSize, ticks = 0;
   const rate = () => mode === "check" ? 9 ** speed : null;
   const guide = row(f.host);
-  const play = playButton(guide, false, on => {
+  const play = stepPlayer(guide, false, on => {
     manual = false;
     if (on && progress === 1) go(step + 1);
   });
@@ -257,7 +258,7 @@ export function mount(el: HTMLElement) {
     else worked();
   });
   go(Beat.Start);
-  animate(f.host, dt => {
+  play.animate(f.host, dt => {
     if (step === Beat.Lab && mode !== "wait" && sample.trials.length < target) {
       ticks += dt * 60;
       const n = Math.min(Math.floor(ticks) * batchSize, target - sample.trials.length);
@@ -274,8 +275,8 @@ export function mount(el: HTMLElement) {
       progress = Math.min(1, elapsed / 0.8);
       f.redraw();
     }
-    if (play.isPlaying() && elapsed >= 3.8) go(step + 1);
-  });
+    if (play.isPlaying() && progress === 1 && play.read(dt)) go(step + 1);
+  }, () => manual && progress < 1);
 }
 
 const percent = (r: number | null) => r === null ? "–" : `${(100 * r).toFixed(2)}%`;

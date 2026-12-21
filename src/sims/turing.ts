@@ -1,5 +1,6 @@
 // The three rows and the sheet start near the same steady state. Keep the
 // finite-seed experiment separate: its spots need a different reaction.
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
 import {
   C, animate, arrow, button, label, markRestart, mix, playButton, readout, reducedMotion,
@@ -39,10 +40,10 @@ export function mount(el: HTMLElement) {
   const stops = [0, 90, 300, 200, 1200, 1200];
   const last = stops.length - 1;
   let fields: Field[];
-  let step = 0, tick = 0, elapsed = 0, wait = 0, from = 0;
+  let step = 0, tick = 0, elapsed = 0, from = 0;
   let continuous = false;
   let live: HTMLElement | undefined;
-  const play = playButton(ctl, false, running => {
+  const play = stepPlayer(ctl, false, running => {
     if (!running) return;
     continuous = true;
     if (step === last && tick === stops[step]) start(0);
@@ -80,7 +81,7 @@ export function mount(el: HTMLElement) {
       tick = 0;
     }
     from = tick;
-    elapsed = wait = 0;
+    elapsed = 0;
     out.textContent = stepText(step + 1, notes.length) + " · " + notes[step];
     next.textContent = tr("下一步", "Next");
     markRestart(next, false);
@@ -102,11 +103,10 @@ export function mount(el: HTMLElement) {
   }
 
   start(0);
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (!play.isPlaying()) return;
     if (tick === stops[step]) {
-      wait += dt;
-      if (wait > 2.6) start(step + 1);
+      if (play.read(dt)) start(step + 1);
       return;
     }
     elapsed += dt;

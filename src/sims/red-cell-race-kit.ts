@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, markRestart, playButton, readout, reducedMotion, row, stepText } from "./lib";
+import { button, markRestart, readout, reducedMotion, row, stepText } from "./lib";
 
 interface Stop {
   say: string;
@@ -18,11 +19,10 @@ export function racePlayer(host: HTMLElement, stops: Stop[], draw: (index: numbe
   let message = "", description = caption;
   out.setAttribute("aria-live", "polite");
   const still = reducedMotion(), last = stops.length;
-  let index = 0, progress = 1, elapsed = 0, hold = 0, single = false;
-  const play = playButton(ctl, false, running => {
+  let index = 0, progress = 1, elapsed = 0, single = false;
+  const play = stepPlayer(ctl, false, running => {
     if (!running) return;
     single = false;
-    hold = 0;
     if (progress === 1) show(Math.min(last, index + 1));
   });
   const back = button(ctl, tr("上一步", "Back"), () => jump(index - 1));
@@ -48,7 +48,7 @@ export function racePlayer(host: HTMLElement, stops: Stop[], draw: (index: numbe
   }
   function show(i: number, jumpToEnd = false) {
     index = i;
-    elapsed = hold = 0;
+    elapsed = 0;
     progress = still || jumpToEnd ? 1 : 0;
     const batch = i === last;
     back.style.display = batch ? "none" : "";
@@ -71,11 +71,10 @@ export function racePlayer(host: HTMLElement, stops: Stop[], draw: (index: numbe
     single = true;
     show(i);
   }
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (!play.isPlaying()) return;
     if (progress === 1) {
-      hold += dt;
-      if (hold >= (still ? 3.6 : 2.4)) show(index + 1);
+      if (play.read(dt)) show(index + 1);
       return;
     }
     const duration = index === last ? batchSeconds() : stops[index].seconds || 1.35;

@@ -1,6 +1,7 @@
 // After the dose bet: follow one cell, then read 24 independent rows two ways.
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, markRestart, playButton, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { button, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 import { FlagBatch, HISTORY, blueCounts, blueEdge } from "./flag-model";
 import { drawExample, drawRows } from "./flag-readings-art";
 
@@ -18,7 +19,7 @@ export function mountReadings(el: HTMLElement, cells: HTMLCanvasElement[]) {
   let seed = FIRST_BATCH, batch = new FlagBatch(seed);
   let dose = 1, changed = -1, window = HISTORY;
   let carry = 0, jump = 0;
-  const play = playButton(controls, false, (running) => {
+  const play = stepPlayer(controls, false, (running) => {
     carry = 0;
     if (batch.step >= HISTORY) {
       if (running) s.canvas.setAttribute("aria-label", tr("同一批细胞的两种读法，暂停可听各排的蓝格数。", "Two readings of the same rows. Pause for the blue cell counts."));
@@ -152,7 +153,7 @@ export function mountReadings(el: HTMLElement, cells: HTMLCanvasElement[]) {
       `Target of ${target} blue cells per row. Latest count, ${current} Mean of ${window} readings, ${averaged}`));
   }
 
-  animate(host, (dt) => {
+  play.animate(host, (dt) => {
     if (jump) {
       const deadline = performance.now() + 5;
       do batch.advance(dose); while (batch.step < jump && performance.now() < deadline);
@@ -166,7 +167,7 @@ export function mountReadings(el: HTMLElement, cells: HTMLCanvasElement[]) {
     carry += dt;
     if (batch.step < HISTORY) {
       if (batch.step === EXAMPLE - 1) {
-        if (carry >= 2.7) prepare(HISTORY);
+        if (play.read(dt)) prepare(HISTORY);
         return;
       }
       if (carry < 0.3) return;
@@ -184,7 +185,7 @@ export function mountReadings(el: HTMLElement, cells: HTMLCanvasElement[]) {
       }
     }
     draw();
-  });
+  }, () => jump > 0);
   sync();
   draw();
 }

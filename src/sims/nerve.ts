@@ -1,6 +1,7 @@
 // Keep the anatomy in one coordinate system. Resizing the browser must not
 // change the illustrated ratio between the recurrent and direct routes.
-import { C, guide, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, row, slider, stage, wash } from "./lib";
+import { stepPlayer } from "./step-player";
+import { C, guide, arrow, button, circle, easeInOut, label, mix, readout, row, slider, stage, wash } from "./lib";
 import { bloom, brushRandom, fill, grain, hatch, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -96,7 +97,7 @@ export function mount(el: HTMLElement): void {
   ctl.style.columnGap = "5px";
   let t = 0;
   let last = "";
-  const play = playButton(ctl, false, (on) => {
+  const play = stepPlayer(ctl, false, (on) => {
     if (on && t === 1) sl.set(0);
   });
   const names = [tr("鱼一样的祖先", "Fish-like ancestor"), tr("短颈", "Short neck"), tr("长颈鹿", "Giraffe")];
@@ -342,7 +343,7 @@ export function mount(el: HTMLElement): void {
     if (summary !== last) out.innerHTML = last = summary;
   }
 
-  animate(host, (dt) => {
+  play.animate(host, (dt) => {
     if (!play.isPlaying()) return;
     const next = Math.min(1, t + dt / 7);
     if (Math.round(t * 100) !== Math.round(next * 100)) sl.set(next);

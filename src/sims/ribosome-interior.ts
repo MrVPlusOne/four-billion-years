@@ -1,5 +1,6 @@
+import { animateStep } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, C, easeInOut, label, mix, readout, reducedMotion, row, segmented, stepText } from "./lib";
+import { button, C, easeInOut, label, mix, readout, reducedMotion, row, segmented, stepText } from "./lib";
 import { bloom, fill, grain, line, plate } from "./illustration";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { aminoAcid, bond, carrierPlate, complement, foldedCarrier, original, readingPlate, restingPlate } from "./ribosome-art";
@@ -70,8 +71,7 @@ export function mountInterior(el: HTMLElement, view: "interior" | "centre") {
     scene(from + (target - from) * easeInOut(time));
     if (!close) label(f.ctx, steps[target][0], 170, 17, { size: 15, weight: 600, align: "center" });
   });
-  animate(f.host, dt => {
-    if (time === 1) return;
+  animateStep(controls, () => time < 1, dt => {
     time = Math.min(1, time + dt / 0.8);
     f.redraw();
   });

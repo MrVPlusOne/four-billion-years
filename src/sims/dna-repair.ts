@@ -5,7 +5,8 @@
 // the cut, the cell copies it across the gap instead, writing in the template's
 // changed letters: the gene still reads in step, with one amino acid changed.
 
-import { C, animate, button, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, stepText, markRestart } from "./lib";
+import { animateStep } from "./step-player";
+import { C, button, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, stepText, markRestart } from "./lib";
 import { tr } from "../i18n";
 
 /** Five groups of three: ATG CCT CTG AAT GGC. Cas9 cuts after letter 6. */
@@ -236,8 +237,7 @@ export function mount(el: HTMLElement): void {
     }
   }
 
-  animate(host, (dt) => {
-    if (time >= STEP_S) return;
+  animateStep(ctl, () => time < STEP_S, dt => {
     time = Math.min(STEP_S, time + dt);
     draw();
   });

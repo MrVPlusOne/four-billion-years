@@ -1,4 +1,5 @@
-import { animate, button, C, markRestart, playButton, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { stepPlayer } from "./step-player";
+import { button, C, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 import { tr } from "../i18n";
 import { EDGE, Experiment, Runs, TRIALS, experiment, runs } from "./mitoline-model";
 import { ROW_HEIGHT, ROW_TOP, closeUp, descendants, distribution, table, transfers } from "./mitoline-art";
@@ -45,9 +46,9 @@ export function mount(el: HTMLElement) {
     return pair.map(arm => Array.from(many ? arm.hist : arm.bins));
   }
 
-  const play = playButton(ctl, false, playing => {
+  const play = stepPlayer(ctl, false, playing => {
     frozen = !playing;
-    if (playing) elapsed = Infinity;
+    if (playing && t === 1) forward();
   });
   const playKey = ctl.querySelector<HTMLButtonElement>(".btn-play")!;
   const next = button(ctl, "", () => {
@@ -235,7 +236,7 @@ export function mount(el: HTMLElement) {
     else distribution(s, pair, many, previous, t, focus);
   }
 
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (frozen) return;
     if (t < 1) {
       const duration = moves.length ? 0.28 : step === 1 || step === 2 ? 2 : step === 5 ? 1.6 : step === live ? 0.4 : 0.7;
@@ -244,9 +245,8 @@ export function mount(el: HTMLElement) {
       return;
     }
     if (!play.isPlaying()) return;
-    elapsed += dt;
-    if (elapsed >= (step === live ? 0.34 : 2.7)) forward();
-  });
+    if (step === live ? (elapsed += dt) >= 0.34 : play.read(dt)) forward();
+  }, () => !frozen && t < 1);
   update(false);
 }
 

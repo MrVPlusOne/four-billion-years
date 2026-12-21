@@ -1,7 +1,8 @@
 // The close-up answers "what counts as a match?". Here the only question is
 // how many landings it takes to reach one, in a deliberately small world.
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { C, animate, button, circle, easeInOut, label, markRestart, mix, playButton, readout, reducedMotion, row, segmented, slider, stage, stepText } from "./lib";
+import { C, button, circle, easeInOut, label, markRestart, mix, readout, reducedMotion, row, segmented, slider, stage, stepText } from "./lib";
 import { dot, fill, hatch, line, plate, type Pen } from "./illustration";
 import { sampleSearches, SEARCHES, SITES, TARGET } from "./crispr-model";
 
@@ -44,11 +45,10 @@ export function landingExperiment(el: HTMLElement, leave: (restart: boolean) => 
   let map: ReturnType<typeof landingMap>;
 
   const ctl = row(host);
-  const play = playButton(ctl, false, running => {
+  const play = stepPlayer(ctl, false, running => {
     paused = !running;
     if (!running) return;
-    clock = 0;
-    advance();
+    if (drop === 1) { clock = 0; advance(); }
   });
   const playKey = ctl.querySelector("button")!;
   const back = button(ctl, "", () => {
@@ -258,10 +258,12 @@ export function landingExperiment(el: HTMLElement, leave: (restart: boolean) => 
       "Each circle below gets one try per round until it finds the target and earns a tick. Will 30 rounds be enough?");
   }
 
-  animate(host, dt => {
-    if (play.isPlaying()) {
+  play.animate(host, dt => {
+    if (play.isPlaying() && demo < intro.length) {
+      if (drop === 1 && play.read(dt)) return advance();
+    } else if (play.isPlaying()) {
       clock += dt;
-      const delay = demo < intro.length ? 2.5 : replay >= 0 ? 0.5 : 0.18;
+      const delay = replay >= 0 ? 0.5 : 0.18;
       if (clock >= delay) {
         clock -= delay;
         return advance();
@@ -271,7 +273,7 @@ export function landingExperiment(el: HTMLElement, leave: (restart: boolean) => 
       drop = Math.min(1, drop + dt / (play.isPlaying() && replay < 0 && demo === intro.length ? 0.16 : 0.42));
       draw(true);
     }
-  });
+  }, () => !paused && drop < 1);
 
   return () => {
     demo = round = focus = 0;

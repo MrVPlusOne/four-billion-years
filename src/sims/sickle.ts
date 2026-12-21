@@ -4,7 +4,8 @@
 // copies; sickle-cell disease kills most with two sickle copies; one of each
 // has the highest survival in the model. Survivors become the next generation's parents.
 
-import { C, NARROW, animate, button, circle, label, lineChart, mix, playButton, readout, row, slider, stage } from "./lib";
+import { stepPlayer } from "./step-player";
+import { C, NARROW, button, circle, label, lineChart, mix, readout, row, slider, stage } from "./lib";
 import { bloom, fill, grain, line, plate } from "./illustration";
 import { example } from "./worked-example";
 import { tr } from "../i18n";
@@ -81,7 +82,7 @@ function cohort(el: HTMLElement) {
   el.prepend(host);
   const s = stage(host, 0.6, 440, draw, 1.17);
   const ctl = row(host);
-  const play = playButton(ctl);
+  const play = stepPlayer(ctl);
   button(ctl, tr("下一步", "Step"), () => {
     play.set(false);
     if (phase < 0.45) { deaths(); phase = 0.45; }
@@ -209,7 +210,7 @@ function cohort(el: HTMLElement) {
       ` · 存活者的 ${(N - deadN) * 2} 份里有 ${passed} 份镰状`, ` · Survivors carry ${passed} sickle copies out of ${(N - deadN) * 2}`) : "");
   }
 
-  animate(host, (dt) => {
+  play.animate(host, (dt) => {
     if (!play.isPlaying()) return;
     const before = phase;
     phase += dt / (gen < 2 ? 3.5 : 1.2);

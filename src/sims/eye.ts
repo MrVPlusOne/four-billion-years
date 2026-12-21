@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { C, guide, animate, button, easeInOut, label, markRestart, playButton, readout, reducedMotion, row, slider, stage } from "./lib";
+import { C, guide, button, easeInOut, label, markRestart, readout, reducedMotion, row, slider, stage } from "./lib";
 import { line } from "./illustration";
 import { beam, cup, shoal } from "./eye-art";
 import { H, W, optics, sensor } from "./eye-model";
@@ -50,8 +51,8 @@ export function mount(el: HTMLElement) {
   const ctl = row(host);
   let step = 0, diameter = 1, power = 0, exposure = 1;
   let move: { from: number; to: number; elapsed: number; paused: boolean } | null = null;
-  let hold = 0, dirty = false;
-  const play = playButton(ctl, false, running => {
+  let dirty = false;
+  const play = stepPlayer(ctl, false, running => {
     if (move) move.paused = !running;
     else if (running) advance();
   });
@@ -125,7 +126,6 @@ export function mount(el: HTMLElement) {
     else diameter = value;
     if (t === 1) {
       move = null;
-      hold = 3.2;
       if (step === 3) controls(true);
     }
     draw();
@@ -205,9 +205,9 @@ export function mount(el: HTMLElement) {
     restart();
     for (let i = 0; i < to; i++) advance();
   });
-  animate(el, dt => {
+  play.animate(el, dt => {
     if (move) transition(dt);
-    else if (play.isPlaying() && (hold -= dt) <= 0) advance();
+    else if (play.isPlaying() && play.read(dt)) advance();
     else if (dirty) draw();
-  });
+  }, () => !!move && !move.paused);
 }

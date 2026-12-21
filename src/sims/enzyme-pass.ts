@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, arrow, button, C, circle, easeInOut as ease, label, mix, playButton, readout, reducedMotion, row, stepDots, stepText, markRestart } from "./lib";
+import { arrow, button, C, circle, easeInOut as ease, label, mix, readout, reducedMotion, row, stepDots, stepText, markRestart } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { proteinSurface } from "./protein-surface";
 import { bloom, disc, fill, grain, line, plate } from "./illustration";
@@ -34,7 +35,7 @@ export function mount(el: HTMLElement): void {
   const draw = reaction(f);
   const controls = row(f.host);
   let step = 0, elapsed = 0, progress = 1, paused = false;
-  const play = playButton(controls, false, on => {
+  const play = stepPlayer(controls, false, on => {
     paused = !on;
     if (on && (step === 0 || step === last)) show(1);
   });
@@ -72,18 +73,18 @@ export function mount(el: HTMLElement): void {
     draw(step || 3, progress);
   });
   show(0);
-  animate(f.host, dt => {
+  play.animate(f.host, dt => {
     if (paused || (progress === 1 && !play.isPlaying())) return;
     elapsed += dt;
     if (progress < 1) {
       progress = Math.min(1, elapsed / (step === 1 ? 1.9 : 0.8));
       f.redraw();
     }
-    if (play.isPlaying() && elapsed >= (step === 3 ? 5 : 4)) {
+    if (play.isPlaying() && progress === 1 && play.read(dt, step === 3 ? 4.5 : 3.6)) {
       show(step + 1);
       if (step === last) play.set(false);
     }
-  });
+  }, () => !paused && progress < 1);
 }
 
 function reaction(f: Figure) {

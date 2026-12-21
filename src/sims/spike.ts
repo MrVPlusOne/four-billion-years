@@ -1,6 +1,7 @@
 // A matched pair of fibres. The two electrodes, the heat records and the
 // enlarged gate all read from the same samples, even when playback is paused.
-import { C, animate, arrow, button, label, legend, markRestart, mix, playButton, reducedMotion, row, stepText } from "./lib";
+import { stepPlayer } from "./step-player";
+import { C, arrow, button, label, legend, markRestart, mix, reducedMotion, row, stepText } from "./lib";
 import { bloom, dot, fill, grain, hatch, line, plate, type Pen } from "./illustration";
 import { clock, compact, gates, history, instrument, ion, K, RIM, tint } from "./cable-art";
 import { DT, LAST, record, SPAN, WIDTH, type Trial } from "./cable-model";
@@ -51,10 +52,10 @@ export function mount(el: HTMLElement) {
   // The first two stops are on the rising limb, before the local upstroke.
   const stops = [0, bare.sites[1].crossings[0] - 28, bare.sites[1].peak, 0,
     intact.sites[1].crossings[0] - 22, intact.sites[1].peak];
-  let step = 0, tick = 0, goal = 0, fraction = 0, hold = 0, speed = 0;
+  let step = 0, tick = 0, goal = 0, fraction = 0, speed = 0;
   let free = false, focus = 1, moving = false, last = "";
   let lanes: "both" | "bare" | "wrapped" = "both";
-  const play = playButton(ctl, false, on => {
+  const play = stepPlayer(ctl, false, on => {
     if (!on) { moving = false; return; }
     if (step < race && tick === goal) teach(step + 1);
     else if (step < race) moving = true;
@@ -127,8 +128,9 @@ export function mount(el: HTMLElement) {
 
   function advance(to: number, duration: number) {
     goal = to;
-    fraction = hold = 0;
+    fraction = 0;
     speed = (goal - tick) / duration;
+    play.modelSpeed(speed * DT);
     moving = goal > tick && !still;
     if (!moving) tick = goal;
     draw();
@@ -345,7 +347,7 @@ export function mount(el: HTMLElement) {
     if (text !== last) out.textContent = last = text;
   }
 
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (moving) {
       fraction += dt * speed;
       tick = Math.min(goal, tick + Math.floor(fraction));
@@ -353,8 +355,8 @@ export function mount(el: HTMLElement) {
       moving = tick !== goal;
       if (tick === trial.end) return finish();
       draw();
-    } else if (step < race && play.isPlaying() && (hold += dt) > 2.8) teach(step + 1);
-  });
+    } else if (step < race && play.isPlaying() && play.read(dt)) teach(step + 1);
+  }, () => moving);
   teach(0);
 }
 

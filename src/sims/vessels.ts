@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, markRestart, playButton, readout, reducedMotion, row, segmented, stage, stepText } from "./lib";
+import { button, markRestart, readout, reducedMotion, row, segmented, stage, stepText } from "./lib";
 import { vesselArt, type View } from "./vessels-art";
 import { cellRadius, distanceTo, threshold, vesselBed, type Point, type Vessel } from "./vessels-model";
 
@@ -36,7 +37,7 @@ export function mount(el: HTMLElement) {
   const clipHint = tr("点一段血管夹住它，再点松开。", "Tap a vessel to clip it. Tap again to release it.");
   let hint = "", lastText = "", lastDescription = "";
   const controls = row(host);
-  const play = playButton(controls, false, on => {
+  const play = stepPlayer(controls, false, on => {
     if (!on) { advancing = false; return; }
     if (!view.wide && view.elapsed >= 3) show(view.step === notes.length - 1 ? 0 : view.step + 1);
   });
@@ -278,8 +279,13 @@ export function mount(el: HTMLElement) {
 
   m.oxygen.step(160);
   guide();
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (!advancing && !play.isPlaying()) return;
+    if (still && !view.wide) {
+      if (view.step === notes.length - 1) play.set(false);
+      else if (play.read(dt)) show(view.step + 1);
+      return;
+    }
     carry += dt * 60;
     if (carry < 1) return;
     const ticks = Math.floor(carry);
@@ -288,7 +294,7 @@ export function mount(el: HTMLElement) {
       const end = view.step === 2 ? 0.95 : view.step === 4 ? 0.6 : view.step === 7 ? 0.75 : 0;
       if (view.elapsed < end && view.elapsed + ticks / 60 >= end) connect();
       view.elapsed += ticks / 60;
-      if (view.elapsed >= 3 && (!still || view.elapsed >= 6)) {
+      if (view.elapsed >= 3) {
         advancing = false;
         if (view.step === notes.length - 1) play.set(false);
         else if (play.isPlaying()) show(view.step + 1);
@@ -310,5 +316,5 @@ export function mount(el: HTMLElement) {
     if (view.wide) m.advance(ticks);
     else m.oxygen.step(2 * ticks);
     paint();
-  });
+  }, () => advancing);
 }

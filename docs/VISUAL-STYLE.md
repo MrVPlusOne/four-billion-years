@@ -175,6 +175,11 @@ Use these primitives in both kinds of scene. There is no per-episode style switc
 
 - Use the kit: `playButton`, `button`, `slider`, `segmented`, `readout`. Don't style
   your own buttons.
+- Narrated animations use `stepPlayer` in `src/sims/step-player.ts`. Run the model
+  in `play.animate` and use `play.read(dt)` while holding a frame for its sentence.
+  The countdown follows the selected speed and freezes when the reader pauses.
+  Pass the single-step motion predicate to `play.animate` if Next can move the picture
+  with continuous play off. For figures with only manual steps, use `animateStep`.
 - The paper palette stays light in both system themes. A solid accent and pause
   bars mean the figure is playing. Ordinary actions have an outline, the primary
   action uses ink, and disabled buttons have grey hatching. A choice has an

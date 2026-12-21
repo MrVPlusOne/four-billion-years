@@ -1,8 +1,9 @@
 // Each notch buys ten times as much time. Both light paths use the same
 // linear distance scale within a notch, even when the illustration changes.
+import { animateStep } from "./step-player";
 import { tr } from "../i18n";
 import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "./illustration";
-import { animate, arrow, button, C, easeInOut, label, markRestart, mix, readout, reducedMotion, row, stage, stepText, wash } from "./lib";
+import { arrow, button, C, easeInOut, label, markRestart, mix, readout, reducedMotion, row, stage, stepText, wash } from "./lib";
 
 const green = mix(C.ok, C.ink, 0.36);
 const amber = mix(C.energy, C.ink, 0.39);
@@ -143,8 +144,7 @@ export function mount(el: HTMLElement): void {
     label(c, tr("假设两地间距不变，收到即回", "Fixed distances, instant replies"), w / 2, h - 11, { ...centre, color: C.inkSoft, size: 11 });
   }
   resize();
-  animate(host, dt => {
-    if (progress === 1) return;
+  animateStep(controls, () => progress < 1, dt => {
     progress = Math.min(1, progress + dt / 0.95);
     draw();
   });

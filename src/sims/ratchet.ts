@@ -1,6 +1,7 @@
 // First follow two clean stretches into one sperm. Then watch the least
 // damaged class in each pond, stopping at the first irreversible loss.
-import { FONT, NARROW, animate, arrow, button, C, circle, easeInOut as ease, label, lineChart, mix, playButton, readout, row, stage } from "./lib";
+import { stepPlayer } from "./step-player";
+import { FONT, NARROW, arrow, button, C, circle, easeInOut as ease, label, lineChart, mix, readout, row, stage } from "./lib";
 import { chromosomePaint } from "./chromosome-art";
 import { example } from "./worked-example";
 import { pond } from "./inheritance-art";
@@ -73,7 +74,7 @@ function population(el: HTMLElement) {
   el.prepend(host);
   const s = stage(host, 0.63, 460, draw, 1.19);
   const ctl = row(host);
-  const play = playButton(ctl);
+  const play = stepPlayer(ctl);
   button(ctl, tr("下一步", "Step"), () => {
     play.set(false);
     acc = lost = 0;
@@ -217,7 +218,7 @@ function population(el: HTMLElement) {
     ));
   }
 
-  animate(host, (dt) => {
+  play.animate(host, (dt) => {
     if (!play.isPlaying()) return;
     lost = 0;
     acc += dt;

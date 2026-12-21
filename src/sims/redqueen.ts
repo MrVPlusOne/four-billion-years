@@ -1,6 +1,7 @@
+import { stepPlayer } from "./step-player";
 import { dot } from "./illustration";
 import { tr } from "../i18n";
-import { animate, button, C, easeInOut, label, markRestart, PEN, playButton, readout, reducedMotion, row, slider, stepText } from "./lib";
+import { button, C, easeInOut, label, markRestart, PEN, readout, reducedMotion, row, slider, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { specimens } from "./redqueen-art";
 import { chase, matchRate, type Rules } from "./redqueen-model";
@@ -34,7 +35,7 @@ export function mount(el: HTMLElement) {
     tr("放回双尖口的锁，左右各取一半，就拼出了新花样。", "Put the pointed slots back in and a single shuffle can make a new combination."),
   ];
   let rounds = baseline, step = 0, selected = 0, today = 0, past = 0;
-  let progress = 1, wait = 0;
+  let progress = 1, wait = 0, paused = false;
   const free = () => step === steps.length;
   const first = () => Math.max(0, today - 24);
   const fit = (r: number) => matchRate(rounds[today].keys, rounds[r].locks);
@@ -60,10 +61,10 @@ export function mount(el: HTMLElement) {
   track.querySelectorAll("span").forEach(s => s.hidden = true);
 
   const controls = row(host);
-  const play = playButton(controls, false, on => {
-    if (on) advance();
-    else if (step > 0) {
-      progress = 1;
+  const play = stepPlayer(controls, false, on => {
+    paused = !on;
+    if (on && progress === 1) advance();
+    else if (!on && step > 0) {
       out.textContent = note();
       f.redraw();
     }
@@ -72,11 +73,13 @@ export function mount(el: HTMLElement) {
   const next = button(controls, "", () => { play.set(false); advance(); }, "btn-primary");
   const rewind = button(controls, tr("第 0 轮", "Round 0"), () => {
     play.set(false);
+    progress = 1;
     today = past = 0;
     update();
   });
   const restart = button(controls, tr("↺ 从头看", "↺ Replay"), () => {
     play.set(false);
+    progress = 1;
     step = selected = today = past = 0;
     rules.single = rules.clone = rules.fixed = false;
     rounds = baseline;
@@ -116,9 +119,10 @@ export function mount(el: HTMLElement) {
       if (step === 6) today = 6;
     }
     past = today;
+    paused = false;
     progress = still || entering ? 1 : 0;
     wait = 0;
-    if (entering || today === last) play.set(false);
+    if (entering || today === last) { progress = 1; play.set(false); }
     update();
   }
 
@@ -275,14 +279,14 @@ export function mount(el: HTMLElement) {
 
   f.drawWith(draw);
   update();
-  animate(host, dt => {
+  play.animate(host, dt => {
+    if (paused) return;
     if (progress < 1) {
       const duration = free() ? 0.42 : step === 5 || step === 6 ? 1.65 : 0.75;
       progress = Math.min(1, progress + dt / duration);
       f.redraw();
     } else if (play.isPlaying()) {
-      wait += dt;
-      if (wait >= (free() ? 0.55 : 2.6)) advance();
+      if (free() ? (wait += dt) >= 0.55 : play.read(dt)) advance();
     }
-  });
+  }, () => !paused && progress < 1);
 }

@@ -9,7 +9,8 @@
 // meets it after the grab. Two prolines at the hinge pin the knife closed.
 // Schematic: one spike, no structural detail, lengths not to scale.
 
-import { C, PEN, animate, arrow, button, easeInOut, label, markRestart, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
+import { animateStep } from "./step-player";
+import { C, PEN, arrow, button, easeInOut, label, markRestart, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
 import { disc, grain, hatch, line } from "./illustration";
 import { tr } from "../i18n";
 
@@ -264,8 +265,7 @@ export function mount(el: HTMLElement): void {
     if (text !== last) out.textContent = last = text;
   }
 
-  animate(host, (dt) => {
-    if (time >= STEP_S[step]) return;
+  animateStep(ctl, () => time < STEP_S[step], dt => {
     time = Math.min(STEP_S[step], time + dt);
     draw();
   });

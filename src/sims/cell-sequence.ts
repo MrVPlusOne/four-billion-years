@@ -2,7 +2,8 @@
 // Switching conditions keeps the same instant in both versions of the story,
 // unless `restartOnSwitch` is set: then the other version starts from its first
 // step, for stories whose steps don't line up one to one.
-import { animate, button, playButton, reducedMotion, row, segmented, markRestart } from "./lib";
+import { stepPlayer } from "./step-player";
+import { button, reducedMotion, row, segmented, markRestart } from "./lib";
 import { tr } from "../i18n";
 
 export function cellSequence(
@@ -12,9 +13,9 @@ export function cellSequence(
 ) {
   const ctl = row(host);
   const still = reducedMotion();
-  let position = 0, goal = 0, hold = 0;
+  let position = 0, goal = 0;
   let stepping = false, alternative = false;
-  const play = playButton(ctl, false, (running) => {
+  const play = stepPlayer(ctl, false, (running) => {
     stepping = false;
     if (!running) return;
     // From the end, start over and rest on the first stop; from any other resting stop
@@ -47,13 +48,12 @@ export function cellSequence(
   }
   markChoice();
   function reset() {
-    position = goal = hold = 0;
+    position = goal = 0;
     next.textContent = tr("下一步", "Next step");
     markRestart(next, false);
     draw(position, alternative);
   }
   function advance() {
-    hold = 0;
     position = goal;
     goal++;
     if (goal === count - 1) {
@@ -66,7 +66,7 @@ export function cellSequence(
       if (goal === count - 1) play.set(false);
     }
   }
-  animate(host, (dt) => {
+  play.animate(host, (dt) => {
     if (position < goal && (stepping || play.isPlaying())) {
       position = Math.min(goal, position + dt / 1.45);
       draw(position, alternative);
@@ -74,7 +74,6 @@ export function cellSequence(
       return;
     }
     if (!play.isPlaying()) return;
-    hold += dt;
-    if (hold >= (still ? 3.6 : 2.2)) advance();
-  });
+    if (play.read(dt)) advance();
+  }, () => stepping && position < goal);
 }

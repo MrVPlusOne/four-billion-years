@@ -1,5 +1,6 @@
+import { animateStep } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, C, easeInOut, label, readout, reducedMotion, row, segmented, stepText } from "./lib";
+import { button, C, easeInOut, label, readout, reducedMotion, row, segmented, stepText } from "./lib";
 import { aminoAcid, bond, carrierPlate, complement, foldedCarrier, original, readingPlate, restingPlate } from "./ribosome-art";
 import { mountInterior, ribosomeWall } from "./ribosome-interior";
 import { molecularFigure } from "./molecular-drawing-kit";
@@ -103,8 +104,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     strip(f, tape, step, shift);
     translate(f, tape.codons, step, t);
   });
-  animate(f.host, dt => {
-    if (progress === 1) return;
+  animateStep(controls, () => progress < 1, dt => {
     progress = Math.min(1, progress + dt / 0.8);
     f.redraw();
   });

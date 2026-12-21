@@ -1,7 +1,8 @@
 // Two cuts through the same turbine, first along the rotor axis and then
 // through the fixed head. The two water channels are unfolded into the page.
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, segmented, stepDots, stepText } from "./lib";
+import { arrow, button, C, easeInOut, label, mix, readout, reducedMotion, row, segmented, stepDots, stepText } from "./lib";
 import { bilayer, turbine } from "./crista";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { proteinSurface } from "./protein-surface";
@@ -48,7 +49,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
       [tr("第三步，撬开", "Step 3: pry open"), tr("转轴把上方的口袋撬开，ATP 才能脱身。轴转了一圈，三个口袋各放出一个 ATP。", "The shaft pries the top pocket open, freeing its ATP. In one turn all three pockets have released one ATP each."), 3],
     ],
   } as const;
-  const play = playButton(controls, false, on => {
+  const play = stepPlayer(controls, false, on => {
     if (on) manual = false;
     if (on && progress === 1) start(step === scenes[view].length - 1 ? 1 : step + 1);
   });
@@ -83,7 +84,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     describe();
   }
   function start(i: number) {
-    step = i; progress = 0;
+    step = i; progress = still ? 1 : 0;
     describe();
   }
   f.drawWith(() => {
@@ -92,7 +93,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     label(ctx, scenes[view][step][0], 13, 17, { weight: 600, size: 15 });
     stepDots(ctx, step, scenes[view].length - 1, 291, 17);
     const p = still ? 1 : progress;
-    if (view === "head") head(step ? step - 1 + easeInOut(p / 0.55) : 0);
+    if (view === "head") head(step ? step - 1 + easeInOut(p) : 0);
     else {
       const equal = view === "equal", t = Math.min(1, p / 0.65);
       const time = equal ? [0, 3 * t, 3 - t, 2 - 2 * t][step] : [0, 0, t, 1 + t, 2 + t, 3 + 18 * p, 21 + 3 * t][step];
@@ -100,10 +101,11 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
     }
   });
   describe();
-  animate(f.host, dt => {
+  play.animate(f.host, dt => {
     if (!manual && !play.isPlaying()) return;
     if (progress === 1) {
-      if (play.isPlaying()) start(step + 1);
+      if (step === scenes[view].length - 1) play.set(false);
+      else if (play.read(dt)) start(step + 1);
       return;
     }
     const seconds = manual ? (view === "rotor" && step === 5 ? 6 : 1.05) : scenes[view][step][2];
@@ -113,7 +115,7 @@ export function mount(el: HTMLElement, data: DOMStringMap) {
       if (step === scenes[view].length - 1) play.set(false);
     }
     if (!still) f.redraw();
-  });
+  }, () => manual && progress < 1);
 }
 
 // Viewed along the same shaft, each pocket stays put. The offset tip

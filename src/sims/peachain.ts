@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, C, markRestart, playButton, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { button, C, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 import { DRY, harvest, inherit, type Pea } from "./pea-coat-model";
 import { drawHarvest, drawPair, peaX, peaY, pitch } from "./pea-coat-art";
 
@@ -20,12 +21,12 @@ export function mount(el: HTMLElement) {
 
   const pair = [inherit(true, false), inherit(false, false)];
   const still = reducedMotion();
-  let step = 0, t = still ? 1 : 0, pause = 0, auto = true;
+  let step = 0, t = still ? 1 : 0, auto = true;
   let sync = false, batch = false, dirty = true, focused = false;
   let crop: Pea[][] = [], selected: Pea, saved = 1;
   let scale = 1, total = 0, double = 0, tallied = false;
 
-  const play = playButton(controls, true, running => {
+  const play = stepPlayer(controls, true, running => {
     if (!running) return;
     auto = true;
     if (t === 1) enter(Math.min(3, step + 1));
@@ -92,7 +93,7 @@ export function mount(el: HTMLElement) {
   }
 
   function enter(i: number, progress = 0) {
-    step = i; t = progress; pause = 0;
+    step = i; t = progress;
     if (step === 3) scrub.value = String(Math.round(t * DRY));
     update();
   }
@@ -180,14 +181,14 @@ export function mount(el: HTMLElement) {
   }
 
   resize(); update(); draw();
-  animate(s.canvas, dt => {
+  play.animate(s.canvas, dt => {
     if (play.isPlaying()) {
       if (t < 1) {
         t = still ? 1 : Math.min(1, t + dt / durations[step]);
         if (step === 3) scrub.value = String(Math.round(t * DRY));
         dirty = true;
         if (t === 1 && (!auto || step === 3)) play.set(false);
-      } else if ((pause += dt) >= 2.6) enter(step + 1);
+      } else if (play.read(dt)) enter(step + 1);
     }
     if (dirty) draw();
   });

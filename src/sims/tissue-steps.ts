@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, button, easeInOut, markRestart, playButton, reducedMotion, row, stepText, type Stage } from "./lib";
+import { button, easeInOut, markRestart, reducedMotion, row, stepText, type Stage } from "./lib";
 
 /** Keep both rows reachable on a small screen, including with a mouse. */
 export function fitControls(host: HTMLElement) {
@@ -19,9 +20,9 @@ export function walkthrough(
   const controls = row(host);
   controls.style.columnGap = "6px";
   const last = steps.length - 1;
-  let step = 0, time = 0, progress = 1;
+  let step = 0, progress = 1;
   let active = false, stepping = false;
-  const play = playButton(controls, false, running => {
+  const play = stepPlayer(controls, false, running => {
     stepping = false;
     if (running && progress === 1) show(step === last ? 0 : step + 1);
   });
@@ -40,7 +41,6 @@ export function walkthrough(
 
   function show(i: number) {
     step = i;
-    time = 0;
     progress = step === 0 || reducedMotion() ? 1 : 0;
     next.textContent = step === last ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next");
     markRestart(next, step === last);
@@ -51,7 +51,7 @@ export function walkthrough(
     if (progress === 1 && step === last) play.set(false);
   }
 
-  animate(s.canvas, dt => {
+  play.animate(s.canvas, dt => {
     if (!active || (!stepping && !play.isPlaying())) return;
     if (progress < 1) {
       progress = Math.min(1, progress + dt / 0.78);
@@ -60,8 +60,8 @@ export function walkthrough(
       return;
     }
     stepping = false;
-    if (play.isPlaying() && (time += dt) >= 3) show(step + 1);
-  });
+    if (play.isPlaying() && play.read(dt)) show(step + 1);
+  }, () => active && stepping && progress < 1);
 
   return {
     controls,

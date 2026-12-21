@@ -1,7 +1,8 @@
 // Follow one protein-coding gene before fast-forwarding through many moves.
+import { stepPlayer } from "./step-player";
 import { guidedExample } from "./guided-example";
 import { proteinSurface } from "./protein-surface";
-import { C, NARROW, PEN, animate, arrow, circle, easeInOut as ease, label, legend, playButton, reducedMotion, stage } from "./lib";
+import { C, NARROW, PEN, arrow, circle, easeInOut as ease, label, legend, reducedMotion, stage } from "./lib";
 import { bloom, grain, plate } from "./illustration";
 import { tr } from "../i18n";
 import { mito } from "./symbiosis-art";
@@ -80,7 +81,7 @@ export function mount(el: HTMLElement): void {
       draw();
     }
   });
-  const play = playButton(guide.extra, false, onPlay);
+  const play = stepPlayer(guide.extra, false, onPlay);
   const { out } = guide;
 
   let ring: { id: number; fade: number }[] = [];
@@ -403,7 +404,7 @@ export function mount(el: HTMLElement): void {
   }
 
   let elapsed = 0;
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (example !== null) {
       if (progress === 1) return;
       progress = Math.min(1, progress + dt / 1.15);
@@ -418,7 +419,7 @@ export function mount(el: HTMLElement): void {
       step(1 / 60);
     }
     draw();
-  });
+  }, () => example !== null && progress < 1);
   guide.start();
 }
 

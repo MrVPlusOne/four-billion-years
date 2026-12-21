@@ -27,6 +27,8 @@ facts. Figures in `src/sims/` pick their labels with `tr(zh, en)` from
   left on the English pages, and fails if template code or markup shows as text on any
   page in either language; `node tools/figure-shots.mjs en 390 shots` screenshots
   every figure in one language at one width.
+- `node tools/playback-check.mjs` checks that play, pause, speed and single steps work
+  during motion and while a picture holds for reading, including with reduced motion.
 - `node tools/perf-check.mjs zh 390 [episodes]`: frame times of every figure at phone width
   with 4× CPU throttling (the performance budget in `docs/VISUAL-STYLE.md`).
 - `npx tsx tools/assembly-test.ts` and `tools/freerider-test.ts`: quick checks of the two

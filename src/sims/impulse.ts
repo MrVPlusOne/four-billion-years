@@ -1,6 +1,7 @@
 // Pause the same cable model at the events in the bet, then let the reader
 // choose the electrodes and the interval between pulses.
-import { C, animate, arrow, button, label, legend, markRestart, mix, playButton, reducedMotion, slider, stepDots, stepText } from "./lib";
+import { stepPlayer } from "./step-player";
+import { C, arrow, button, label, legend, markRestart, mix, reducedMotion, slider, stepText } from "./lib";
 import { dot, fill, line, plate } from "./illustration";
 import { clock, compact, gates, history, instrument, ion, K, RIM } from "./cable-art";
 import { DT, LAST, record, SPAN, WIDTH, type Pulse } from "./cable-model";
@@ -37,11 +38,12 @@ export function mount(el: HTMLElement) {
       note: tr("电流还能往外传，可两侧的钠通道都还锁着，两道波就停在了这里。", "Current still spreads outwards, but the sodium channels on both sides are locked shut. Both waves stop here.") },
   ];
   const free = steps.length;
-  let view = middle, step = 0, progress = 1, hold = 0, paused = false;
+  const maxSpeed = 1.5; // model milliseconds per second at 1×
+  let view = middle, step = 0, progress = 1, paused = false;
   let pulses: Pulse[] = [], delay = 4;
-  let tick = 0, from = 0, elapsed = 0;
+  let tick = 0, from = 0, elapsed = 0, duration = 0;
 
-  const play = playButton(ctl, false, on => {
+  const play = stepPlayer(ctl, false, on => {
     paused = !on;
     if (!on) return;
     if (step < free && progress === 1) show(step + 1);
@@ -105,15 +107,15 @@ export function mount(el: HTMLElement) {
     interval.input.parentElement!.style.display = ready ? "" : "none";
     back.textContent = ready ? tr("撤回", "Undo") : tr("上一步", "Back");
     next.textContent = ready ? tr("走半毫秒", "+0.5 ms") : tr("刺激第 4 块", "Stimulate patch 4");
+    play.modelSpeed(still ? 1 : maxSpeed);
     if (start && !still) play.set(true);
     draw();
   }
 
   function show(i: number, jump = false) {
     step = i;
-    hold = 0;
     reset.style.display = i >= free - 1 ? "" : "none";
-    playKey.disabled = i === free - 1;
+    playKey.disabled = false;
     back.disabled = i === 0;
     layout();
     if (i === free) {
@@ -122,8 +124,6 @@ export function mount(el: HTMLElement) {
     }
     const stop = steps[i];
     interval.input.parentElement!.style.display = "none";
-    // Keep the collision visible until the reader chooses to experiment.
-    if (playKey.disabled) play.set(false);
     paused = false;
     playKey.style.display = "";
     back.textContent = tr("上一步", "Back");
@@ -132,7 +132,20 @@ export function mount(el: HTMLElement) {
     view = stop.view;
     progress = jump || still || i === 0 ? 1 : 0;
     tick = progress ? stop.tick : from;
+    // Limit the speed of long sweeps. Stretch short events so the
+    // opening of a channel is still visible at the fastest setting.
+    const span = (stop.tick - from) * DT;
+    duration = Math.max(1.65, span / maxSpeed);
+    play.modelSpeed(span / duration);
+    if (progress === 1) arrive();
     draw();
+  }
+
+  function arrive() {
+    // Keep the collision visible until the reader chooses to experiment.
+    if (step !== free - 1) return;
+    play.set(false);
+    playKey.disabled = true;
   }
 
   function geometry() {
@@ -174,8 +187,7 @@ export function mount(el: HTMLElement) {
       : pulses.length === 1 ? tr(`刺激第 ${pulses[0].site + 1} 块`, `Patch ${pulses[0].site + 1}`)
       : tr(`第 ${pulses[0].site + 1} 块 → 第 ${pulses[1].site + 1} 块`, `Patch ${pulses[0].site + 1} → patch ${pulses[1].site + 1}`);
     label(ctx, title, 12, 17, { size: 14, weight: 600 });
-    if (step === free) label(ctx, clock(tick), w - 12, 17, { align: "right", weight: 600 });
-    else stepDots(ctx, step + 1, free, w - 14 - ((free - 1) * 12) / 2, 17);
+    label(ctx, clock(tick), w - 12, 17, { align: "right", weight: 600 });
     legend(ctx, key, 12, 40, w - 24, 11);
     ctx.fillStyle = C.water;
     ctx.fillRect(0, top, w, M - top);
@@ -300,24 +312,25 @@ export function mount(el: HTMLElement) {
       `${twice} of 7 patches crossed zero twice. Vary the interval or tap to start a new pair.`);
   }
 
-  animate(host, dt => {
+  play.animate(host, dt => {
     if (step === free) {
       if (!play.isPlaying()) return;
       // Reduced motion advances between the same stops as the step key.
       const stride = still ? Math.round(0.5 / DT) : 1;
-      elapsed += dt * (still ? 2 : 3 / DT);
+      elapsed += dt * (still ? 2 : maxSpeed / DT);
       if (elapsed < 1) return;
       tick = Math.min(view.trial.end, tick + stride * Math.floor(elapsed));
       elapsed %= 1;
       if (tick === view.trial.end) play.set(false);
       draw();
     } else if (progress < 1 && !paused) {
-      progress = Math.min(1, progress + dt / 1.65);
+      progress = Math.min(1, progress + dt / duration);
       tick = Math.round(from + (steps[step].tick - from) * progress);
+      if (progress === 1) arrive();
       draw();
-    } else if (play.isPlaying() && (hold += dt) > 2.6) {
+    } else if (play.isPlaying() && play.read(dt)) {
       show(step + 1);
     }
-  });
+  }, () => step < free && progress < 1 && !paused);
   show(0);
 }

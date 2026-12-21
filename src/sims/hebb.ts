@@ -1,4 +1,5 @@
-import { animate, button, markRestart, NARROW, playButton, readout, reducedMotion, row, stage, stepText } from "./lib";
+import { stepPlayer } from "./step-player";
+import { button, markRestart, NARROW, readout, reducedMotion, row, stage, stepText } from "./lib";
 import { BELLS, encounter, START, type Bell, type Trial } from "./hebb-model";
 import { CALCIUM, CLEAR, drawing, INSERT, name, SIGNAL, strength, type Frame } from "./hebb-art";
 import { tr } from "../i18n";
@@ -67,7 +68,7 @@ export function mount(el: HTMLElement) {
   let meals = BELLS.map(b => b === 0);
   let run: Trial[] = [];
   const tested: (boolean | null)[] = [null, null];
-  const play = playButton(ctl, false, on => {
+  const play = stepPlayer(ctl, false, on => {
     paused = !on;
     if (on && time === end) advance();
   });
@@ -237,7 +238,7 @@ export function mount(el: HTMLElement) {
       `Both bells rang four times, but only ${who} rang with every meal and now triggers salivation on its own.`);
   }
 
-  animate(s.canvas, dt => {
+  play.animate(s.canvas, dt => {
     if (paused) return;
     if (time < end) {
       time = Math.min(end, time + dt);
@@ -249,14 +250,13 @@ export function mount(el: HTMLElement) {
       player.disabled = true;
     }
     if (!play.isPlaying() && !(mode === "test" && end)) return;
-    hold += dt;
-    if (mode === "test" && end && hold > 1.25) {
+    if (mode === "test" && end && (hold += dt) > 1.25) {
       const resting = encounter(run[run.length - 1].after, null, false);
       show(tr("留下的门", "What remains"), comparison(), resting, 0);
-    } else if (play.isPlaying() && hold > (mode === "guide" ? 2.7 : 1.35)) {
+    } else if (play.isPlaying() && play.read(dt, mode === "guide" ? 3.6 : 2.5)) {
       advance();
     }
-  });
+  }, () => !paused && time < end);
   layout();
   guide(0);
 }

@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, arrow, button, C, circle, easeInOut, label, mix, NARROW, playButton, readout, reducedMotion, row, stage, stepDots, stepText, wash, markRestart } from "./lib";
+import { arrow, button, C, circle, easeInOut, label, mix, NARROW, readout, reducedMotion, row, stage, stepDots, stepText, wash, markRestart } from "./lib";
 import { bloom, disc, fill, grain, hatch, line, plate } from "./illustration";
 
 // An invented alignment. Only 1/8, 2/7 and 3/6 have opposite sizes in every row.
@@ -36,11 +37,11 @@ export function mount(el: HTMLElement): void {
     tr("第 1、8 位和第 3、6 位也有这个规律。三对一起看，折法就少了。", "The pattern also holds for 1 and 8, and for 3 and 6. Fewer folds fit all three."),
   ];
   const last = titles.length - 1;
-  let step = 0, hidden = false, pose = 0, dwell = 0;
+  let step = 0, hidden = false, pose = 0, paused = false;
   const controls = row(host);
-  const play = playButton(controls, false, playing => {
-    if (playing && step === last) go(0);
-    dwell = 0;
+  const play = stepPlayer(controls, false, playing => {
+    paused = !playing;
+    if (playing && pose === Math.max(0, step - 2)) go(step === last ? 0 : step + 1);
   });
   const back = button(controls, tr("上一步", "Back"), () => { play.set(false); go(step - 1); });
   const next = button(controls, "", () => { play.set(false); go(step === last ? 0 : step + 1); });
@@ -49,9 +50,9 @@ export function mount(el: HTMLElement): void {
   out.setAttribute("aria-live", "polite");
 
   function go(i: number) {
+    paused = false;
     step = i;
     hidden = false;
-    dwell = 0;
     if (still || step < 2) pose = Math.max(0, step - 2);
     draw();
   }
@@ -238,15 +239,15 @@ export function mount(el: HTMLElement): void {
       : messages[step]);
   }
   draw();
-  animate(host, dt => {
+  play.animate(host, dt => {
     const target = Math.max(0, step - 2);
+    if (paused) return;
     if (target !== pose) {
       pose += Math.sign(target - pose) * Math.min(Math.abs(target - pose), dt / 0.85);
       paint(false);
     } else if (play.isPlaying()) {
-      dwell += dt;
       if (step === last) play.set(false);
-      else if (dwell >= 3) go(step + 1);
+      else if (play.read(dt)) go(step + 1);
     }
-  });
+  }, () => !paused && pose !== Math.max(0, step - 2));
 }

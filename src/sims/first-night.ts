@@ -1,8 +1,9 @@
 // Tierra’s instruction strips are drawn to the same scale. The two
 // neighbourhoods illustrate the cost of losing nearby hosts.
+import { animateStep } from "./step-player";
 import { tr } from "../i18n";
 import { fill, line, type Pen } from "./illustration";
-import { animate, arrow, button, C, easeInOut, label, markRestart, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
+import { arrow, button, C, easeInOut, label, markRestart, mix, readout, reducedMotion, row, stage, stepDots, stepText, wash } from "./lib";
 
 const blue = mix(C.membrane, C.ink, 0.26);
 const red = mix(C.selfish, C.ink, 0.16);
@@ -45,8 +46,7 @@ export function mount(el: HTMLElement): void {
     stepDots(c, step + 1, words.length, w / 2, h - 14);
   }
   visit(0);
-  animate(host, dt => {
-    if (progress === 1) return;
+  animateStep(controls, () => progress < 1, dt => {
     progress = Math.min(1, progress + dt / 0.78);
     draw();
   });

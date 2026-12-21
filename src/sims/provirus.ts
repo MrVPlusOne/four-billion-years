@@ -2,7 +2,8 @@
 // separate three-step scene inside the placenta bet, how millions of years
 // later its coat protein fuses placental cells. The coat protein stays plain
 // ink in the first scenes; green marks it only once the bet is answered.
-import { C, FONT, NARROW, animate, arrow, button, circle, easeInOut, label, mix, playButton, readout, reducedMotion, row, stage, stepDots, stepText, markRestart } from "./lib";
+import { stepPlayer } from "./step-player";
+import { C, FONT, NARROW, arrow, button, circle, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, stepText, markRestart } from "./lib";
 import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { helix, membrane, vesicle, volume } from "./cell-illustration";
 import { tr } from "../i18n";
@@ -34,7 +35,7 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
   const ctl = row(host);
   let step = 0;
   let time = reducedMotion() ? PLAY_S : 0;
-  const play = playButton(ctl, true, (running) => {
+  const play = stepPlayer(ctl, true, (running) => {
     if (running && time === PLAY_S) time = 0;
   });
   const count = captions.length;
@@ -64,7 +65,7 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     } else scenes[step](ctx, w, h - 24, time / PLAY_S, w < NARROW, envelope);
     stepDots(ctx, step + 1, count, w / 2, h - 15);
   }
-  animate(s.canvas, (dt) => {
+  play.animate(s.canvas, (dt) => {
     if (!play.isPlaying()) return;
     time = Math.min(PLAY_S, time + dt);
     if (time === PLAY_S) play.set(false);

@@ -3,7 +3,8 @@
 // another cell, the chloroplast ended up wrapped in four. In the malaria
 // parasite such a chloroplast is still there, no longer green.
 
-import { C, NARROW, animate, easeInOut as ease, label, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText } from "./lib";
+import { animateStep } from "./step-player";
+import { C, NARROW, easeInOut as ease, label, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText } from "./lib";
 import { bloom, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 import { blobPath, capsulePath, lerp } from "./cell-kit";
@@ -168,8 +169,7 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     label(ctx, source, lineX, h - 20, { align: "center", halo: false, size: narrow ? 12 : 13 });
   }
 
-  animate(host, dt => {
-    if (p === target) return;
+  animateStep(ctl, () => p !== target, dt => {
     p += Math.sign(target - p) * Math.min(Math.abs(target - p), dt / 0.8);
     draw();
   });

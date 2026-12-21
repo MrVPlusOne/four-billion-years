@@ -1,9 +1,10 @@
 // A reader turns the pages of a diagram. The two views share the same ink,
 // and the reader's choice changes only what is marked on that page.
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
 import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "./illustration";
 import {
-  C, animate, button, css, easeInOut, label, markRestart, mix, playButton,
+  C, button, css, easeInOut, label, markRestart, mix,
   readout, reducedMotion, row, segmented, slider, stage, stepText, wash,
 } from "./lib";
 import { frames, LAST, PICK } from "./megaplate-contours";
@@ -27,12 +28,12 @@ export function mount(el: HTMLElement): void {
   const art = artwork(labels);
   let selected: Fan | null = null;
   let alone = false;
-  let position = 0, goal = 0, elapsed = 0, rest = 0;
+  let position = 0, goal = 0, elapsed = 0;
   let stepping = false;
 
   const ctl = row(host);
   ctl.style.columnGap = "8px";
-  const play = playButton(ctl, false, running => {
+  const play = stepPlayer(ctl, false, running => {
     if (!running) return;
     if (position === LAST) restart();
     else if (position === goal) advance();
@@ -93,14 +94,13 @@ export function mount(el: HTMLElement): void {
 
   function advance() {
     goal++;
-    elapsed = rest = 0;
+    elapsed = 0;
     if (still) stop(goal);
     else update();
   }
 
   function stop(at: number) {
     position = goal = at;
-    rest = 0;
     stepping = false;
     if (at === LAST || (at === PICK && selected === null)) play.set(false);
     update();
@@ -201,15 +201,15 @@ export function mount(el: HTMLElement): void {
     label(c, note, zoom.x + width, zoom.y - 14, { weight: 600, align: "right", color: track === null ? C.inkSoft : accent });
   }
 
-  animate(s.canvas, dt => {
+  play.animate(s.canvas, dt => {
     if (!stepping && !play.isPlaying()) return;
     if (position < goal) {
       elapsed += dt;
       if (elapsed >= 0.78) return stop(goal);
       position = goal - 1 + easeInOut(elapsed / 0.78);
       draw();
-    } else if ((rest += dt) >= 2.6) advance();
-  });
+    } else if (play.read(dt)) advance();
+  }, () => stepping && position < goal);
   stop(0);
 }
 

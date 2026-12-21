@@ -1,5 +1,6 @@
+import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { animate, betAnswered, button, C, markRestart, playButton, readout, reducedMotion, row, slider, stepText } from "./lib";
+import { betAnswered, button, C, markRestart, readout, reducedMotion, row, slider, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
 import { height, respirationArt } from "./respiration-art";
 import { dt, Respiration } from "./respiration-model";
@@ -18,7 +19,7 @@ export function mount(el: HTMLElement) {
   let remaining = 0, elapsed = 0, hold = 0;
 
   const ctl = row(host), ideal = row(host), experiment = row(host);
-  const play = playButton(ctl, false, on => {
+  const play = stepPlayer(ctl, false, on => {
     automatic = on;
     paused = !on;
     if (on && free) remaining = Infinity;
@@ -242,7 +243,7 @@ export function mount(el: HTMLElement) {
 
   f.drawWith(() => art.draw(m, showHeat()));
   refresh();
-  animate(host, seconds => {
+  play.animate(host, seconds => {
     if (!play.isPlaying()) return;
     if (free && still) {
       hold += seconds;
@@ -254,8 +255,7 @@ export function mount(el: HTMLElement) {
       return;
     }
     if (!remaining) {
-      hold += seconds;
-      if (hold >= (still ? 3 : 0.6)) {
+      if (play.read(seconds)) {
         if (step === last()) finish(true);
         else advance();
       }
