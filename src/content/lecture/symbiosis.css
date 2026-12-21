@@ -1,0 +1,25 @@
+/* The inheritance chart has eleven fixed rows. Preserve their proportions
+   on short screens, keeping the larger touch targets for exploration. */
+.classroom[data-episode="7"]:not(.exploring) .sim .controls {
+  gap: 4px 8px;
+  margin: 2px auto 4px;
+}
+.classroom[data-episode="7"]:not(.exploring) .sim .controls button {
+  min-height: 29px !important;
+  padding: 4px 8px;
+  line-height: 1.2;
+}
+.classroom[data-episode="7"]:not(.exploring) [data-sim="mitoline"] .controls .btn-restart,
+.classroom[data-episode="7"]:not(.exploring) [data-sim="mitoline"]:not([data-lecture-step="8"]):not([data-lecture-step="9"]):not([data-lecture-step="10"]) .btn-play {
+  display: none;
+}
+@media (max-width: 519px) and (max-height: 779px) {
+  .classroom[data-episode="7"][data-model="mitoline"]:not(.exploring) .drawing { width: 100%; }
+  .classroom[data-episode="7"]:not(.exploring) [data-sim="mitoline"] canvas { height: 360px !important; }
+}
+.classroom[data-episode="7"]:not(.exploring) .sim[data-gesture="run"] [data-action="run"],
+.classroom[data-episode="7"]:not(.exploring) .sim[data-gesture="return"] [data-action="return"] {
+  box-shadow: 0 0 0 2px var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}

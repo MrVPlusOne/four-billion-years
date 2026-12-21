@@ -1,5 +1,5 @@
 import { stepPlayer } from "./step-player";
-import { button, C, markRestart, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
+import { button, C, guide, markRestart, readout, reducedMotion, row, slider, stage, stagePoint, stepText } from "./lib";
 import { tr } from "../i18n";
 import { EDGE, Experiment, Runs, TRIALS, experiment, runs } from "./mitoline-model";
 import { ROW_HEIGHT, ROW_TOP, closeUp, descendants, distribution, table, transfers } from "./mitoline-art";
@@ -9,7 +9,7 @@ export function mount(el: HTMLElement) {
   el.prepend(host);
   const s = stage(host, 2.1, 502, () => draw());
   const ctl = row(host);
-  const extra = row(host);
+  const extra = row(host, "controls experiment-controls");
   const out = readout(host);
   const still = reducedMotion();
   const steps = [
@@ -48,7 +48,7 @@ export function mount(el: HTMLElement) {
 
   const play = stepPlayer(ctl, false, playing => {
     frozen = !playing;
-    if (playing && t === 1) forward();
+    if (playing && t === 1 && el.dataset.lectureStep === undefined) forward();
   });
   const playKey = ctl.querySelector<HTMLButtonElement>(".btn-play")!;
   const next = button(ctl, "", () => {
@@ -105,6 +105,14 @@ export function mount(el: HTMLElement) {
     s.canvas.focus({ preventScroll: true });
   });
   const another = button(ctl, tr("同格下一家", "Next in row"), () => inspect(focus));
+  const generation = document.createElement("strong");
+  generation.className = "experiment-result";
+  s.canvas.after(generation);
+  next.dataset.action = "advance";
+  view.dataset.action = "many";
+  fresh.dataset.action = resample.dataset.action = "experiment";
+  close.dataset.action = "return";
+  playKey.dataset.action = "run";
   markRestart(restart, true);
   markRestart(again, true);
   for (const controls of [ctl, extra]) {
@@ -161,9 +169,9 @@ export function mount(el: HTMLElement) {
   }
   s.canvas.addEventListener("click", e => {
     if (!interactive()) return;
-    const rect = s.canvas.getBoundingClientRect();
-    const bin = Math.floor((e.clientY - rect.top - ROW_TOP) / ROW_HEIGHT);
-    if (bin >= 0 && bin <= 10) inspect((e.clientX - rect.left < s.w / 2 ? 0 : 11) + bin);
+    const [x, y] = stagePoint(s, e);
+    const bin = Math.floor((y - ROW_TOP) / ROW_HEIGHT);
+    if (bin >= 0 && bin <= 10) inspect((x < s.w / 2 ? 0 : 11) + bin);
   });
   s.canvas.addEventListener("keydown", e => {
     if (!interactive()) return;
@@ -192,6 +200,8 @@ export function mount(el: HTMLElement) {
     moves = [];
     const chart = step === live && id < 0;
     const adjusting = step === 7;
+    generation.hidden = !chart;
+    if (chart) generation.textContent = tr(`第 ${gen} 代`, `Generation ${gen}`);
     show(playKey, id < 0 && !adjusting);
     show(next, id < 0);
     next.textContent = chart ? tr("下一代", "+1 gen") : adjusting ? tr("看两种传法", "Compare modes")
@@ -218,7 +228,7 @@ export function mount(el: HTMLElement) {
       detail = many ? tr(` 双亲有 ${a} 局红点过半，只从母亲传有 ${b} 局。`, ` Red majority in ${a} runs with both parents, ${b} with mothers only.`)
         : tr(` 红点数，双亲 ${a}，母亲 ${b}。方向键选格，回车看孩子。`, ` Red counts, both ${a}, mother ${b}. Arrows select a row, Enter shows offspring.`);
     }
-    s.canvas.setAttribute("aria-label", text + detail);
+    s.canvas.setAttribute("aria-label", (chart ? generation.textContent + " · " : "") + text + detail);
     t = still || !moving ? 1 : 0;
     elapsed = 0;
     frozen = false;
@@ -230,10 +240,17 @@ export function mount(el: HTMLElement) {
     c.lineJoin = c.lineCap = "round";
     c.fillStyle = C.paper;
     c.fillRect(0, 0, w, h);
-    if (step < 3) closeUp(s, pair, step, t, live);
-    else if (step < live) table(s, arms, step, t, moves);
-    else if (id >= 0) descendants(s, pair[Number(focus >= 11)], id, t);
-    else distribution(s, pair, many, previous, t, focus);
+    // Only the teacher’s short board uses tighter rows. During exploration
+    // the shared player fits the whole chart, including its 40 px hit rows.
+    const height = el.dataset.lectureStep === undefined ? h : s.canvas.clientHeight || h;
+    const frame = height === h ? s : { ...s, h: height };
+    c.save();
+    c.scale(1, h / height);
+    if (step < 3) closeUp(frame, pair, step, t, live);
+    else if (step < live) table(frame, arms, step, t, moves);
+    else if (id >= 0) descendants(frame, pair[Number(focus >= 11)], id, t);
+    else distribution(frame, pair, many, previous, t, focus);
+    c.restore();
   }
 
   play.animate(host, dt => {
@@ -248,6 +265,69 @@ export function mount(el: HTMLElement) {
     if (step === live ? (elapsed += dt) >= 0.34 : play.read(dt)) forward();
   }, () => !frozen && t < 1);
   update(false);
+
+  // Handing back the chart changes its height without changing its width.
+  if (import.meta.env.VITE_BETA === "1") new ResizeObserver(draw).observe(s.canvas);
+
+  // The slider's three legs are the histogram, the outward sweep and the
+  // return. Derive both ends of each move even when the reader skips frames.
+  function showTable(tick: number) {
+    const families = Math.min(tick, 2000 - tick) / 100;
+    const n = Math.max(1, tick > 1000 ? Math.floor(families) : Math.ceil(families));
+    if (tick > 1900 && tableSeed === exampleSeed) {
+      tableSeed += 7919;
+      layouts.clear();
+      arms[0] = layout(10);
+    }
+    if (arms[1] !== layout(n)) spread.set(n);
+    if (tick <= 100) {
+      t = tick / 100;
+    } else {
+      const from = tick > 1000 ? n + 1 : n - 1;
+      t = (tick % 100 || 100) / 100;
+      moves = t === 1 ? [] : transfers(layout(from).cells, arms[1].cells);
+    }
+  }
+
+  guide(el, (part, tick, prior) => {
+    if (prior < 0) {
+      play.set(false);
+      step = Math.min(part, live);
+      many = part === 9 || part === 10;
+      seed = initialSeed + (part === 10 ? 7919 : 0);
+      if (tableSeed !== exampleSeed) {
+        tableSeed = exampleSeed;
+        layouts.clear();
+      }
+      arms[0] = layout(10);
+      spread.set(1);
+      reset(false);
+    }
+    if (part === 7) showTable(tick);
+    else if (part === 11) {
+      // Select the first cell with one red copy, just like tapping row 1.
+      focus = 1;
+      id = tick ? pair[0].cells.indexOf(1) : -1;
+      if (prior <= 0) update(false);
+      t = tick / 100;
+    } else if (part >= live) {
+      const target = Math.ceil(tick / 100);
+      while (gen < target) {
+        previous = snapshot();
+        pair.forEach(arm => arm.advance());
+        gen++;
+      }
+      if (prior < 0 || target !== Math.ceil(prior / 100)) update(false);
+      t = (tick % 100 || 100) / 100;
+      const running = tick > 100 && tick < 4000 && (tick !== 2000 || part === 10);
+      if (play.isPlaying() !== running) play.set(running);
+    } else t = tick / 100;
+    draw();
+  });
+  el.addEventListener("lecture-step", () => {
+    if (el.dataset.lectureStep !== undefined) return;
+    draw();
+  });
 }
 
 function tableResult(arms: Experiment[]) {
@@ -256,7 +336,7 @@ function tableResult(arms: Experiment[]) {
 }
 
 function report(pair: Runs[], gen: number, many: boolean, focus: number, id: number) {
-  const prefix = tr(`第 ${gen} 代 · `, `Generation ${gen} · `);
+  const prefix = id >= 0 ? tr(`第 ${gen} 代 · `, `Generation ${gen} · `) : "";
   const arm = pair[Number(focus >= 11)];
   if (id >= 0) {
     const copies = arm.trace.flat().filter(c => c.parent === id);

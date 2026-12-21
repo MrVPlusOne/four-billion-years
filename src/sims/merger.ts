@@ -1,11 +1,11 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { button, C, easeInOut, markRestart, NARROW, readout, reducedMotion, row, segmented, slider, stage, stepText } from "./lib";
+import { button, C, easeInOut, guide, markRestart, NARROW, readout, reducedMotion, row, segmented, slider, stage, stagePoint, stepText } from "./lib";
 import { chart, poolRect, waterPainter } from "./merger-art";
 import { historyScene } from "./merger-history";
 import { FAR, MID_Y, NEAR, Pool } from "./merger-model";
 
-const guide = [
+const poolSteps = [
   ["食物还在，氢气却越积越多，古菌分解食物赚不到能量，慢慢停了下来。", "As hydrogen builds up, breaking down food yields too little energy to go on."],
   ["伙伴独自待着，水里的氢气越吃越少，它也渐渐停了下来。", "Alone, the partner slows to a stop as it uses up the available hydrogen."],
   ["同在一片水里，伙伴吃掉氢气，古菌就又能靠分解食物赚到能量。", "Together, one removes hydrogen and the other can break down food again."],
@@ -83,12 +83,16 @@ export function mount(el: HTMLElement) {
   slide.style.flex = "1";
   distance.input.style.cssText = "min-width:48px;width:100%;height:40px;flex:1";
   slide.lastElementChild!.setAttribute("style", "min-width:0");
-  button(explore, tr("看一种合并猜想", "A possible merger"), () => {
+  const conjecture = button(explore, tr("看一种合并猜想", "A possible merger"), () => {
     play.set(false);
     approaching = false;
     showScene(0, true);
     next.focus({ preventScroll: true });
   }, "btn-primary");
+  next.dataset.action = "advance";
+  toggle.dataset.action = "experiment";
+  conjecture.dataset.action = "challenge";
+  explore.classList.add("experiment-controls");
   const stills = segmented(frames, tr("定格", "Stills"), story.map((_, i) => ({ value: i, label: "①②③④⑤"[i] })), 0, i => {
     play.set(false);
     showScene(i, true);
@@ -103,7 +107,7 @@ export function mount(el: HTMLElement) {
 
   function controls() {
     const ancient = scene >= 0, free = !ancient && step === 3;
-    const i = ancient ? scene : step, lines = ancient ? story : guide;
+    const i = ancient ? scene : step, lines = ancient ? story : poolSteps;
     const words = lines[i];
     const sentence = free && !pool.consuming
       ? tr("伙伴停吃了，古菌身边的氢气会怎样变？", "Uptake has stopped. What happens to the hydrogen around the archaeon?")
@@ -148,27 +152,29 @@ export function mount(el: HTMLElement) {
       quantity + tr("的速度为 ", " rate is ") + rate().toFixed(1) + tr(" 个相对单位。", " relative units."));
   }
 
-  function showPool(i: number) {
+  function showPool(i: number, guided = false) {
+    scene = -1;
     step = i;
-    done = still && step !== 3;
+    done = !guided && still && step !== 3;
     elapsed = credit = ticks = time = 0;
     limit = i === 3 ? 12000 : history.length * sampleInterval();
     pool.producing = i !== 1;
     pool.consuming = i !== 0;
     pool.partnerX = FAR;
-    approaching = i === 3 && !still;
+    approaching = !guided && i === 3 && !still;
     if (i === 3) {
       // Even a quick "Next" starts the comparison at the far equilibrium.
-      distance.set(still ? NEAR : FAR);
+      distance.set(!guided && still ? NEAR : FAR);
       pool.settle();
       history.fill(pool.breakdown);
       samples = history.length;
     } else {
-      pool.water.fill(i === 0 ? 0.08 : 1);
-      if (still) pool.settle();
-      else if (i < 2) pool.advance(650); // Start after the initial burst, on the common scale.
+      // Start all three lecture trials with the same amount of hydrogen.
+      pool.water.fill(guided ? 0.54 : i === 0 ? 0.08 : 1);
+      if (!guided && still) pool.settle();
+      else if (guided || i < 2) pool.advance(650); // Skip the initial burst on the common scale.
       history.fill(rate());
-      samples = still ? history.length : 1;
+      samples = !guided && still ? history.length : 1;
     }
     dirty = false;
     controls();
@@ -176,7 +182,7 @@ export function mount(el: HTMLElement) {
   }
 
   function forward() {
-    if (scene < 0) showPool((step + 1) % guide.length);
+    if (scene < 0) showPool((step + 1) % poolSteps.length);
     else if (scene < 4) showScene(scene + 1, false);
     else showScene(done ? 0 : 4, true);
   }
@@ -190,18 +196,20 @@ export function mount(el: HTMLElement) {
 
   canvas.onpointerdown = e => {
     if (scene >= 0 || step !== 3 || drag !== -1) return;
-    const r = canvas.getBoundingClientRect(), { left, top, unit } = poolRect(s);
-    const dx = e.clientX - r.left - left - unit * (pool.partnerX + 0.5);
-    const dy = e.clientY - r.top - top - unit * (MID_Y + 0.5);
+    const [x, y] = stagePoint(s, e);
+    const { left, top, unit } = poolRect(s);
+    const dx = x - left - unit * (pool.partnerX + 0.5);
+    const dy = y - top - unit * (MID_Y + 0.5);
     if (Math.abs(dx) > Math.max(25, 7 * unit) || Math.abs(dy) > 10 * unit) return;
     approaching = false;
     drag = e.pointerId;
-    offset = e.clientX - unit * pool.partnerX;
+    offset = x - unit * pool.partnerX;
     canvas.setPointerCapture(drag);
   };
   canvas.onpointermove = e => {
     if (drag !== e.pointerId || scene >= 0 || step !== 3) return;
-    const x = Math.round((e.clientX - offset) / poolRect(s).unit);
+    const [pointerX] = stagePoint(s, e);
+    const x = Math.round((pointerX - offset) / poolRect(s).unit);
     if (x !== pool.partnerX) distance.set(Math.min(FAR, Math.max(NEAR, x)));
   };
   canvas.onlostpointercapture = () => { drag = -1; };
@@ -219,23 +227,54 @@ export function mount(el: HTMLElement) {
     return step < 2 ? 250 : 65;
   }
 
-  function advance(dt: number) {
-    // The solo examples run in time lapse. Sample in model time even if a
-    // frame spans more than one interval. Keep the last trace when settled.
+  function integrate(target: number) {
+    // Sampling by model time also preserves the trace on a jump into a drag.
     const interval = sampleInterval();
-    time += dt * 2;
-    if (ticks >= limit) return;
-    credit += dt * (step < 2 ? 7200 : step === 2 ? 2200 : pool.consuming ? 1500 : 3600);
-    while (ticks < limit && credit >= 1) {
-      const n = Math.min(Math.floor(credit), interval - ticks % interval, limit - ticks);
+    while (ticks < target) {
+      const n = Math.min(target - ticks, interval - ticks % interval);
       pool.advance(n);
       ticks += n;
-      credit -= n;
       if (ticks % interval !== 0) continue;
       if (samples === history.length) history.copyWithin(0, 1);
       else samples++;
       history[samples - 1] = rate();
     }
+  }
+
+  function replayPool(target: number) {
+    if (step === 3) {
+      // Move one cell per sample. Neither moving the sink nor switching it
+      // off replaces the field that has already built up around the source.
+      const interval = sampleInterval();
+      const near = (FAR - NEAR) * interval;
+      while (ticks < Math.min(near, target)) {
+        const i = Math.floor(ticks / interval) + 1;
+        distance.set(FAR - i);
+        integrate(Math.min(target, i * interval));
+      }
+      const stop = near + 8000;
+      for (const at of [stop, stop + 36000]) {
+        if (ticks > at || target <= at) continue;
+        integrate(at);
+        pool.consuming = at !== stop;
+        changed();
+        controls();
+      }
+    }
+    integrate(target);
+    time = target / (step < 2 ? 3600 : 1000);
+    done = step !== 3 && ticks >= limit;
+    dirty = false;
+    describeWater();
+  }
+
+  function advance(dt: number) {
+    time += dt * 2;
+    if (ticks >= limit) return;
+    credit += dt * (step < 2 ? 7200 : step === 2 ? 2200 : pool.consuming ? 1500 : 3600);
+    const n = Math.floor(credit);
+    credit -= n;
+    integrate(Math.min(ticks + n, limit));
     if (ticks >= limit) {
       describeWater();
       credit = 0;
@@ -244,6 +283,33 @@ export function mount(el: HTMLElement) {
   }
 
   showPool(0);
+  guide(el, (part, tick, previous) => {
+    if (previous < 0) {
+      play.set(false);
+      automatic = approaching = false;
+      drag = -1;
+      if (part <= 3) {
+        showPool(part, true);
+        // A viewer who takes over can stop uptake without pressing Play first.
+        if (part === 3 && !still) play.set(true);
+      } else if (step !== 3 || pool.partnerX !== NEAR || !pool.consuming) {
+        // Seeking straight into the hypothesis still leaves a working Back button.
+        showPool(3, true);
+        distance.set(NEAR);
+        pool.settle();
+        history.fill(rate());
+      }
+    }
+    if (part <= 3) {
+      replayPool(tick);
+    } else {
+      scene = part - 4;
+      elapsed = sceneTime[scene] * tick / 100;
+      done = elapsed === sceneTime[scene];
+      if (previous < 0 || done) controls();
+    }
+    draw();
+  });
   play.animate(host, dt => {
     if (dirty && still) {
       pool.settle();

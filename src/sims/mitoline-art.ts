@@ -99,9 +99,10 @@ export function closeUp(s: Stage, pair: Runs[], step: number, t: number, total: 
   const { ctx: c, w } = s;
   const both = step !== 2;
   const child = pair[both ? 0 : 1].trace[0];
-  const r = Math.min(76, w * 0.183);
-  const mom = { x: w * 0.75, y: 155, r }, dad = { x: w * 0.25, y: 155, r };
-  const baby = { x: w / 2, y: 364, r: Math.min(82, w * 0.24) };
+  const short = s.h < 500;
+  const r = Math.min(short ? 54 : 76, w * 0.183), y = short ? 127 : 155;
+  const mom = { x: w * 0.75, y, r }, dad = { x: w * 0.25, y, r };
+  const baby = { x: w / 2, y: short ? 256 : 364, r: Math.min(short ? 59 : 82, w * 0.24) };
   legend(c, [
     { color: C.selfish, label: tr("自私的", "Selfish") },
     { color: C.ok, shape: "line", label: tr("普通的", "Ordinary") },
@@ -124,7 +125,7 @@ export function closeUp(s: Stage, pair: Runs[], step: number, t: number, total: 
     c.beginPath(); c.moveTo(baby.x, baby.y - baby.r + 5); c.lineTo(baby.x, baby.y + baby.r - 5); c.stroke();
     c.setLineDash([]);
   }
-  label(c, tr("孩子", "Child"), w / 2, 473, title);
+  label(c, tr("孩子", "Child"), w / 2, s.h - 29, title);
   if (!step) return;
   child.forEach((copy, k) => {
     const start = copy.red ? 0.48 : (k % 5) * 0.05 + (!both && k >= 5 ? 0.34 : 0);
@@ -154,12 +155,13 @@ export function table(s: Stage, arms: Experiment[], step: number, t: number, mov
   ];
   if (step > 3) key.push({ color: C.ink, shape: "line", label: tr("当母亲的相对机会", "Chance as mother") });
   legend(c, key, 12, 19, w - 20);
-  rule(c, 12, 254, w - 12);
+  const short = s.h < 500;
+  rule(c, 12, short ? 188 : 254, w - 12);
   const peak = Math.max(...arms[0].hist, ...arms[1].hist, arms[0].tail, arms[1].tail);
   arms.forEach((arm, index) => {
-    const top = 48 + index * 222;
+    const top = short ? 37 + index * 163 : 48 + index * 222;
     const pitch = (w - 22) / 10, r = Math.min(21, pitch * 0.421);
-    const parent = (i: number) => ({ x: 11 + pitch * (i + 0.5), y: top + 51, r });
+    const parent = (i: number) => ({ x: 11 + pitch * (i + 0.5), y: top + (short ? 36 : 51), r });
     const heading = !index ? tr("甲 · 每家一颗", "A · One in each cell")
       : tr(`乙 · 分给 ${arm.families} 家`, `B · In ${arm.families} ${arm.families === 1 ? "cell" : "cells"}`);
     label(c, heading, 12, top + 5, { size: 14, weight: 600 });
@@ -193,7 +195,7 @@ export function table(s: Stage, arms: Experiment[], step: number, t: number, mov
     }
     if (step <= 4) {
       const n = arm.cells[0];
-      const zoom = { x: 60, y: top + 143, r: 40 };
+      const zoom = short ? { x: 52, y: top + 104, r: 32 } : { x: 60, y: top + 143, r: 40 };
       const src = parent(0);
       strand(c, { ...src, r: r + 11 }, zoom, C.inkSoft, 1);
       specimen(c, zoom, n);
@@ -201,31 +203,31 @@ export function table(s: Stage, arms: Experiment[], step: number, t: number, mov
         : tr(`传出红点的机会 ${(100 * redChance(n)).toFixed(1)}%`, `Red per copy · ${(100 * redChance(n)).toFixed(1)}%`);
       const second = step === 3 ? (index ? tr("其余九家都是绿的。", "Nine cells have none.") : tr("每颗红的都有九个对手。", "Nine green rivals each."))
         : index ? tr("当母亲的机会只剩一成。", "Odds vs all-green · 1 to 10") : tr("当母亲的机会家家相同。", "Equal odds for all ten.");
-      label(c, first, 116, top + 130, { size: 13, weight: 600 });
-      label(c, second, 116, top + 157);
+      label(c, first, zoom.x + zoom.r + 16, zoom.y - 13, { size: 13, weight: 600 });
+      label(c, second, zoom.x + zoom.r + 16, zoom.y + 14);
     } else if (step === 7) {
-      histogram(s, arm, top + 93, peak, moves.length ? 1 : t);
+      histogram(s, arm, top + (short ? 64 : 93), peak, moves.length ? 1 : t);
     } else {
       const mom = parent(arm.trace[0][0].parent);
       outline(c, mom);
       if (step === 5) {
-        const child = { x: w / 2, y: top + 144, r: 36 };
+        const child = { x: w / 2, y: top + (short ? 100 : 144), r: short ? 29 : 36 };
         strand(c, { ...mom, r: r + 10 }, child, C.ink, 2.5, ease(t * 3));
         vessel(c, child);
         arm.trace[0].forEach((copy, k) => {
           const p = ease((t - 0.2 - k * 0.045) / 0.39);
           if (p > 0) transfer(c, copy, mom, child, k, p);
         });
-        label(c, tr("第一个孩子", "First child"), w / 2, top + 195, center);
+        label(c, tr("第一个孩子", "First child"), w / 2, top + (short ? 142 : 195), center);
       } else {
         for (let i = 9; i >= 0; i--) {
           const from = parent(arm.trace[i][0].parent);
-          const child = { ...parent(i), y: top + 148 };
+          const child = { ...parent(i), y: top + (short ? 102 : 148) };
           const p = i ? ease(2.8 * t - 1.1 - i * 0.075) : 1;
           if (!i) {
             const pull = ease(2 * t);
             child.x = lerp(w / 2, child.x, pull);
-            child.r = lerp(36, child.r, pull);
+            child.r = lerp(short ? 29 : 36, child.r, pull);
           }
           strand(c, { ...from, r: r + 10 }, child, i ? wash(C.membrane, 0.42) : C.ink, i ? 1.2 : 2.5, p);
           c.globalAlpha = p;
@@ -234,7 +236,7 @@ export function table(s: Stage, arms: Experiment[], step: number, t: number, mov
           c.globalAlpha = 1;
         }
         const n = arm.trace.filter(row => row[0].parent === 0).length;
-        label(c, tr(`第一家这次当了 ${n} 回母亲`, `Children of the first cell · ${n}`), w / 2, top + 189, center);
+        label(c, tr(`第一家这次当了 ${n} 回母亲`, `Children of the first cell · ${n}`), w / 2, top + (short ? 138 : 189), center);
       }
     }
   });
@@ -244,13 +246,13 @@ function histogram(s: Stage, arm: Experiment, y: number, peak: number, t: number
   const { ctx: c, w } = s;
   const dx = (w - 52) / 41;
   const x = (n: number) => 18 + dx * n;
-  const base = y + 66;
+  const base = y + (s.h < 500 ? 44 : 66);
   rule(c, 12, base, w - 15);
   c.fillStyle = C.membrane;
   for (let i = 0; i <= 41; i++) {
     const count = i !== 41 ? arm.hist[i] : arm.tail;
     if (!count) continue;
-    const height = 62 * count / peak * ease(t);
+    const height = (base - y - 4) * count / peak * ease(t);
     c.fillRect(x(i) - dx * 0.4, base - height, dx * 0.8, height);
   }
   for (const n of [10, arm.expected * 100]) {
@@ -271,6 +273,7 @@ export const ROW_HEIGHT = 40;
 export function distribution(s: Stage, pair: Runs[], many: boolean, previous: number[][], t: number, focus: number) {
   const { ctx: c, w } = s;
   const mid = w / 2, gap = 31, width = mid - gap - 40;
+  const height = (s.h - ROW_TOP - 11) / 11;
   label(c, many ? tr("红点/局", "Red/run") : tr("红点/家", "Red/cell"), mid, 28, center);
   pair.forEach((arm, side) => {
     const sign = side ? 1 : -1;
@@ -284,20 +287,20 @@ export function distribution(s: Stage, pair: Runs[], many: boolean, previous: nu
     label(c, result, x, 36, { align, color: C.selfish, weight: 600 });
     const base = mid + sign * gap;
     for (let i = 0; i <= 10; i++) {
-      const y = ROW_TOP + (i + 0.5) * ROW_HEIGHT;
+      const y = ROW_TOP + (i + 0.5) * height;
       if (!side) {
-        rule(c, 12, y - 20, w - 12);
+        rule(c, 12, y - height / 2, w - 12);
         if (many) {
           label(c, i ? `${(i - 1) * CELLS + 1}–${i * CELLS}` : "0", mid, y, { ...center, size: 11 });
         } else {
-          small(c, { x: mid + 8, y, r: 15 }, i);
+          small(c, { x: mid + 8, y, r: Math.min(15, height * 0.4) }, i);
           label(c, String(i), mid - 17, y, { ...center, weight: 600 });
         }
       }
       if (focus === side * 11 + i) {
         c.fillStyle = C.water;
-        c.fillRect(base, y - 18, sign * (width + 30), 36);
-        rule(c, base, y + 17, base + sign * (width + 30), C.ink, 2);
+        c.fillRect(base, y - height / 2 + 2, sign * (width + 30), height - 4);
+        rule(c, base, y + height / 2 - 3, base + sign * (width + 30), C.ink, 2);
       }
       const count = lerp(previous[side][i], data[i], ease(t));
       if (!count && !data[i]) continue;
@@ -317,7 +320,7 @@ export function distribution(s: Stage, pair: Runs[], many: boolean, previous: nu
 export function descendants(s: Stage, arm: Runs, id: number, t: number) {
   const { ctx: c, w } = s;
   const children = arm.trace.map((copies, i) => ({ copies, i })).filter(child => child.copies.some(copy => copy.parent === id));
-  const parent = { x: w / 2, y: 110, r: 60 };
+  const parent = { x: w / 2, y: s.h < 500 ? 90 : 110, r: s.h < 500 ? 45 : 60 };
   const mode = arm.mode === "both" ? tr("双亲各半", "Half from each") : tr("只从母亲传", "Mother only");
   label(c, tr(`${mode} · 第 ${id + 1} 家`, `${mode} · Cell ${id + 1}`), w / 2, 22, title);
   specimen(c, parent, arm.cells[id]);
@@ -339,7 +342,7 @@ export function descendants(s: Stage, arm: Runs, id: number, t: number) {
     const row = Math.floor(j / cols);
     const inRow = Math.min(cols, children.length - row * cols);
     const x = w / 2 + (j % cols - (inRow - 1) / 2) * pitch;
-    const y = 314 + (row - (rows - 1) / 2) * 228 / rows;
+    const y = (s.h < 500 ? 230 : 314) + (row - (rows - 1) / 2) * 228 / rows;
     return { x, y, r };
   });
   for (const child of positions) strand(c, parent, child, C.inkSoft, 1.5, ease(2 * t));
@@ -358,5 +361,5 @@ export function descendants(s: Stage, arm: Runs, id: number, t: number) {
     label(c, tr(`孩子 ${i + 1}`, `Child ${i + 1}`), x, y + r + 17, { ...center, size: cols > 4 ? 11 : 12 });
     c.globalAlpha = 1;
   });
-  label(c, tr("黑弧圈出从这一家复制的那一份。", "Black arcs mark copies from this cell."), w / 2, 473, center);
+  label(c, tr("黑弧圈出从这一家复制的那一份。", "Black arcs mark copies from this cell."), w / 2, s.h - 29, center);
 }

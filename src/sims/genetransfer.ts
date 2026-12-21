@@ -2,7 +2,7 @@
 import { stepPlayer } from "./step-player";
 import { guidedExample } from "./guided-example";
 import { proteinSurface } from "./protein-surface";
-import { C, NARROW, PEN, arrow, circle, easeInOut as ease, label, legend, reducedMotion, stage } from "./lib";
+import { C, NARROW, PEN, arrow, circle, easeInOut as ease, guide, label, legend, reducedMotion, stage } from "./lib";
 import { bloom, grain, plate } from "./illustration";
 import { tr } from "../i18n";
 import { mito } from "./symbiosis-art";
@@ -62,7 +62,7 @@ export function mount(el: HTMLElement): void {
   const ribosome = proteinSurface(65, 47, [[23,20,20,13], [40,15,19,12], [34,36,25,8]]);
   const still = reducedMotion();
   let example: number | null = 0, progress = 1;
-  const guide = guidedExample(host, [
+  const walkthrough = guidedExample(host, [
     tr("左边的线粒体破了，漏出几截 DNA，右边的线粒体还留着同一份基因。", "One mitochondrion spills DNA while its neighbour still holds a copy of the same gene."),
     tr("修补染色体时缝进去的碎片，大多像这个灰点一样，留在核里却派不上用场。", "Most scraps stitched into a chromosome during a repair sit there unused, like this grey dot."),
     tr("绿点是个完整的基因，碰巧接在一个能让它开工的开关旁边。", "The green dot is a whole gene that happens to land beside a switch that can turn it on."),
@@ -81,8 +81,9 @@ export function mount(el: HTMLElement): void {
       draw();
     }
   });
-  const play = stepPlayer(guide.extra, false, onPlay);
-  const { out } = guide;
+  const play = stepPlayer(walkthrough.extra, false, onPlay);
+  const { out } = walkthrough;
+  walkthrough.extra.querySelector<HTMLButtonElement>(".btn-play")!.dataset.action = "run";
 
   let ring: { id: number; fade: number }[] = [];
   let rows: Bead[][] = [];
@@ -117,22 +118,22 @@ export function mount(el: HTMLElement): void {
   };
   const living = () => START_GENES - moved;
 
-  function breakOne() {
+  function breakOne(random: () => number) {
     if (living() <= KEEP) return;
-    const m = Math.floor(Math.random() * MITOS.length);
+    const m = Math.floor(random() * MITOS.length);
     broke.push({ mito: m, t: 0 });
     const present = ring.filter((g) => g.fade === 0);
-    const start = Math.floor(Math.random() * present.length);
-    const n = 1 + Math.floor(Math.random() * 3);
+    const start = Math.floor(random() * present.length);
+    const n = 1 + Math.floor(random() * 3);
     const ids = Array.from({ length: n }, (_, i) => present[(start + i) % present.length].id);
-    flights.push({ ids, from: m, row: Math.floor(Math.random() * ROWS), t: 0 });
+    flights.push({ ids, from: m, row: Math.floor(random() * ROWS), t: 0 });
   }
 
-  function land(f: Flight) {
+  function land(f: Flight, random: () => number) {
     const rowBeads = rows[f.row];
     for (const id of f.ids) {
       const stillThere = ring.some((g) => g.id === id && g.fade === 0);
-      const works = stillThere && living() > KEEP && Math.random() < WORKS && !working.includes(id);
+      const works = stillThere && living() > KEEP && random() < WORKS && !working.includes(id);
       rowBeads.push({ id: works ? id : -1, works, born: clock });
       if (works) {
         moved++;
@@ -143,15 +144,17 @@ export function mount(el: HTMLElement): void {
     }
   }
 
-  function step(dt: number) {
+  function step(random: () => number) {
+    const dt = 1 / 60;
+    clock += dt;
     acc += dt;
     while (acc > EVERY) {
       acc -= EVERY;
-      breakOne();
+      breakOne(random);
     }
     for (const f of flights) {
       f.t += dt / FLIGHT;
-      if (f.t >= 1) land(f);
+      if (f.t >= 1) land(f, random);
     }
     flights = flights.filter((f) => f.t < 1);
     for (const g of ring) if (g.fade > 0) g.fade += dt / 1.6;
@@ -159,8 +162,8 @@ export function mount(el: HTMLElement): void {
     for (const b of broke) b.t += dt;
     broke = broke.filter((b) => b.t < 0.7);
     // Proteins of moved genes are made outside and shipped into the mitochondria.
-    if (living() > KEEP && working.length && Math.random() < dt * Math.min(6, 1 + working.length * 0.3))
-      ships.push({ id: working[Math.floor(Math.random() * working.length)], to: Math.floor(Math.random() * MITOS.length), t: 0 });
+    if (living() > KEEP && working.length && random() < dt * Math.min(6, 1 + working.length * 0.3))
+      ships.push({ id: working[Math.floor(random() * working.length)], to: Math.floor(random() * MITOS.length), t: 0 });
     for (const sh of ships) {
       sh.t += dt / SHIP;
       if (sh.t < 1) continue;
@@ -415,12 +418,22 @@ export function mount(el: HTMLElement): void {
     elapsed += dt * 4;
     while (elapsed >= 1 / 60 && !finished) {
       elapsed -= 1 / 60;
-      clock += 1 / 60;
-      step(1 / 60);
+      step(Math.random);
     }
     draw();
   }, () => example !== null && progress < 1);
-  guide.start();
+  if (el.dataset.lectureStep === undefined) walkthrough.start();
+  guide(el, (part, tick, previous, random) => {
+    // Select the real step once, so Back still works after a hand-off.
+    if (previous < 0) walkthrough.go(part);
+    if (example === null) {
+      for (let i = Math.max(0, previous); i < tick && !finished; i++) step(random);
+      // Stop on the overlap: the counts sum to more than the original 60.
+      const playing = tick > 0 && tick !== 600 && !finished;
+      if (play.isPlaying() !== playing) play.set(playing);
+    } else progress = tick / 100;
+    draw();
+  }, Array(8).fill(1729));
 }
 
 const GENE_COLOURS = [C.ok, C.membrane, C.energy];

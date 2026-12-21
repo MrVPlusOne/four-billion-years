@@ -4,7 +4,7 @@
 // parasite such a chloroplast is still there, no longer green.
 
 import { animateStep } from "./step-player";
-import { C, NARROW, easeInOut as ease, label, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText } from "./lib";
+import { C, NARROW, easeInOut as ease, guide, label, mix, readout, reducedMotion, row, segmented, stage, stepDots, stepText } from "./lib";
 import { bloom, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 import { blobPath, capsulePath, lerp } from "./cell-kit";
@@ -46,9 +46,9 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.58, 430, () => draw(), 1.17);
-  const ctl = row(host);
+  const ctl = row(host, "controls experiment-controls");
   // The reveal compares the parasite with the nested alga from the first figure.
-  const reveal = data.compare === "parasite";
+  const reveal = data.mode === "parasite";
   const first = reveal ? 1 : 0;
   let target = reveal ? 2 : 0;
   let p = target;
@@ -57,7 +57,7 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     { label: tr("合并套合并", "Nested"), value: 1 },
     { label: tr("疟原虫", "Parasite"), value: 2 },
   ];
-  segmented(ctl, "", choices.slice(first, first + 2), target, v => {
+  const mode = segmented(ctl, "", choices.slice(first, first + 2), target, v => {
     target = v;
     if (reducedMotion()) p = v;
     draw();
@@ -169,6 +169,11 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     label(ctx, source, lineX, h - 20, { align: "center", halo: false, size: narrow ? 12 : 13 });
   }
 
+  guide(el, (part, tick, previous) => {
+    if (previous < 0) mode.set(part);
+    p = tick / 100;
+    draw();
+  });
   animateStep(ctl, () => p !== target, dt => {
     p += Math.sign(target - p) * Math.min(Math.abs(target - p), dt / 0.8);
     draw();

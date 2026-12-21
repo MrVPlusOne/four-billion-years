@@ -1,6 +1,6 @@
 // Mothers pass their mitochondria to daughters and sons. A spouse's line
 // joins the family tree, but the two colours never merge in a child.
-import { C, NARROW, PEN, animate, easeInOut, label, legend, mix, readout, reducedMotion, row, segmented, stage, wash } from "./lib";
+import { C, NARROW, PEN, animate, easeInOut, guide, label, legend, mix, readout, reducedMotion, row, segmented, stage, wash } from "./lib";
 import { bloom, fill, grain, hatch, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -36,7 +36,7 @@ export function mount(el: HTMLElement): void {
   let focus = "all", trace = 1;
   let description = "";
   const people = new Map([C.energy, C.ok, C.machine, C.dead].map(c => [c, marks(c)]));
-  segmented(row(host), tr("追溯母系", "Trace"), [
+  const family = segmented(row(host, "controls experiment-controls"), tr("追溯母系", "Trace"), [
     { label: tr("全家", "All"), value: "all" },
     { label: tr("菲利普", "Philip"), value: "philip" },
     { label: tr("查尔斯", "Charles"), value: "charles" },
@@ -137,6 +137,11 @@ export function mount(el: HTMLElement): void {
       : tr("沿着金线走，维多利亚女王的线粒体传到了两支后代。", "Queen Victoria’s mitochondrial line reaches both Philip and all five of the Tsarina’s children.");
     if (text !== description) out.textContent = description = text;
   }
+  guide(el, (part, tick, previous) => {
+    if (previous < 0) family.set(["all", "philip", "charles"][part]);
+    trace = tick / 100;
+    draw();
+  });
   animate(host, dt => {
     if (trace >= 1) return;
     trace = Math.min(1, trace + dt / (focus === "philip" ? 1.75 : 0.55));

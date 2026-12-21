@@ -147,7 +147,7 @@ ${sim("mitoline", "The ten-cell example uses mothers only, with no new mutations
 <p>Remember the cyanobacteria from episode 3, the ones that filled the air with oxygen? Over a billion years ago, a eukaryotic cell that already had mitochondria swallowed one of them, and again didn't digest it. Its descendants are chloroplasts: they have their own ring of DNA, their own bacterial-style ribosomes, two membranes, and they multiply by splitting in two. The green of every leaf you see is the colour of that cyanobacterium's descendants.</p>
 <p>And this road was travelled more than once. In a single-celled creature called Paulinella, another cyanobacterium moved in only about a hundred million years ago; its genes are still moving into the nucleus, more than a billion years behind the chloroplast.</p>
 <p>More often, mergers happened inside mergers: a cell swallowed an entire alga, kept its chloroplast and threw away the rest. Many of the algae floating in the sea came about this way. Their chloroplasts are wrapped in three or four membranes, and counting them off is like counting the growth rings left by one merger after another.</p>
-${sim("nesting", "Count the membranes around the chloroplast from the inside out. Which layers come from the second merger?")}
+${sim("nesting", "Count the membranes around the chloroplast from the inside out. Which layers come from the second merger?", { mode: "alga" })}
 ${bet(
   "apicoplast",
   `The malaria parasite is a single-celled creature that lives inside human red blood cells and causes malaria. It never sees the light of day. Does it have a chloroplast?`,
@@ -157,7 +157,7 @@ ${bet(
     { label: "Yes, but it isn't green any more", reply: "You called it." },
   ],
   `<p>Yes, but it isn't green any more. The malaria parasite carries a small compartment with its own ring of DNA, wrapped in four membranes. This remnant of a chloroplast is called the apicoplast. The parasite's ancestors were relatives of photosynthetic algae that later took up a parasitic life. The chloroplast stopped photosynthesizing, but it still makes several raw materials the parasite needs, and the parasite can't live without it.</p>
-${sim("nesting", "Compare the apicoplast with the chloroplast in the second merger. The green is gone, but all four membranes remain.", { compare: "parasite" })}
+${sim("nesting", "Compare the apicoplast with the chloroplast in the second merger. The green is gone, but all four membranes remain.", { mode: "parasite" })}
 <p>That history became a weak spot. The apicoplast also has bacterial-style ribosomes, which is why an antibiotic meant for bacteria, doxycycline, is used to prevent malaria: what it jams is the machinery of the bacterial descendant inside the parasite.</p>`,
 )}
 <p>One merger has even been caught in the act. In 2005, Japanese researchers found a single-celled creature in beach sand and named it Hatena, Japanese for "how strange". Inside it lives a green alga. When it divides, only one daughter gets the alga; the other is colourless, grows a mouth, and has to go out and catch one of its own. It hasn't yet learnt to pass its guest on, as if it had stopped halfway through a merger.</p>

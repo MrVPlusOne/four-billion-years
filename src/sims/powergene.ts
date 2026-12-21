@@ -4,7 +4,7 @@
 // mitochondria fills its inside with small batteries, each looked after by a
 // ring of 37 genes, and keeps a single big genome in the nucleus.
 
-import { C, NARROW, PEN, label, legend, readout, row, slider, stage } from "./lib";
+import { C, NARROW, PEN, guide, label, legend, readout, row, slider, stage } from "./lib";
 import { plate } from "./illustration";
 import { tr } from "../i18n";
 import { blobPath, ring } from "./cell-kit";
@@ -30,10 +30,10 @@ export function mount(el: HTMLElement): void {
   el.prepend(host);
   const s = stage(host, 0.6, 440, draw, 1.19);
   const loop = plate(12, 12, c => ring(c, 6, 6, 3.6, C.membrane));
-  const ctl = row(host);
+  const ctl = row(host, "controls experiment-controls");
   const initial = 0.5;
   let d = toD(initial);
-  slider(ctl, {
+  const diameter = slider(ctl, {
     label: tr("细胞的直径", "Cell diameter"),
     min: 0,
     max: 1,
@@ -131,6 +131,7 @@ export function mount(el: HTMLElement): void {
   }
 
   draw();
+  guide(el, (_, tick) => diameter.set(tick / 100));
 }
 
 function toD(v: number): number {
