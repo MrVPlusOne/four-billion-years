@@ -1,385 +1,334 @@
-// A nerve impulse built up one step at a time on a short stretch of bare
-// membrane, seen side on: outside above, the inside of the fibre below.
-// Each patch of membrane has a sodium channel and a potassium channel. The
-// graph underneath shows the voltage inside the fibre at every point along
-// it, lined up with the patches above. Five staged steps (rest, the first
-// patch opens, the current spreads, the next patch opens while the first
-// closes, why the wave cannot go back), then the whole wave, slowly.
-
-import { C, animate, arrow, button, circle, easeInOut, label, legend, mix, readout, reducedMotion, row, stage, stepDots, stepText, markRestart } from "./lib";
-import { fill, line, plate } from "./illustration";
+// First follow two neighbouring patches in slow motion. Then look through
+// seven windows on a continuous fibre and choose where to stimulate it.
+import { C, animate, arrow, button, easeInOut, label, legend, markRestart, mix, playButton, reducedMotion, slider, stepDots, stepText } from "./lib";
+import { dot, fill, line, plate } from "./illustration";
+import { channel, clock, compact, gates, history, instrument, ion, K, RIM } from "./cable-art";
+import { DT, LAST, record, WIDTH, type Pulse } from "./cable-model";
 import { tr } from "../i18n";
 
-const N = 7;
-const REST = -70;
-const THRESHOLD = -55;
-const PEAK = 40;
-const LOW = -80;
-/** Seconds each staged step takes to move into place. */
-const STEP_S = 2.4;
-/** Seconds between neighbouring patches opening in the last, continuous step. */
-const WAVE_D = 1.6;
-const WAVE_LOOP = (N + 2.5) * WAVE_D;
-const NA = C.energy;
-const K = mix(C.membrane, C.proton, 0.48);
-const NA_EDGE = mix(C.energy, C.ink, 0.44);
+const REST = -70, THRESHOLD = -55, PEAK = 40;
+const rest = { v: REST, na: 0, plug: 0, k: 0, naIn: 0, kOut: 0 };
+const open = { ...rest, v: PEAK, na: 1, naIn: 1 };
+const shut = { ...rest, v: -80, plug: 1, k: 1, naIn: 1, kOut: 1 };
+const rising = { ...rest, v: THRESHOLD };
+const poses = [[], [open], [open, rising], [shut, open], [{ ...shut, v: -74, k: 0.3 }, open, rising]];
 
-interface Patch {
-  /** Voltage inside, in mV. */
-  v: number;
-  /** How far the sodium channel is open, 0 to 1. */
-  na: number;
-  /** How far the sodium channel's own plug has swung in. */
-  plug: number;
-  k: number;
-  /** How far the sodium that entered here has got (0 outside, 1 inside). */
-  naIn: number;
-  /** How far the potassium that left here has got (0 inside, 1 outside). */
-  kOut: number;
-}
-
-interface Push {
-  from: number;
-  to: number;
-  /** Shown stopped by a plugged channel. */
-  blocked?: boolean;
-}
-
-interface Step {
-  title: string;
-  text: string;
-  patches: Partial<Patch>[];
-  pushes: Push[];
-}
-
-const rest = (): Patch => ({ v: REST, na: 0, plug: 0, k: 0, naIn: 0, kOut: 0 });
-
-export function mount(el: HTMLElement): void {
-  const host = document.createElement("div");
-  el.prepend(host);
-  const s = stage(host, 0.52, 440, () => draw(), 1.08);
-  const ctl = row(host);
+export function mount(el: HTMLElement) {
+  const { host, out, s, ctl, targets } = instrument(el, 428, () => { layout(); draw(); });
   const still = reducedMotion();
-  const back = button(ctl, tr("上一步", "Back"), () => show(step - 1, true));
-  const next = button(ctl, "", () => show(step === STEPS.length - 1 ? 0 : step + 1), "btn-primary");
-  const out = readout(host);
-  out.setAttribute("aria-live", "polite");
-
-  const opened = { v: PEAK, na: 1, naIn: 1 };
-  const STEPS: Step[] = [
-    {
-      title: tr("歇着", "At rest"),
-      text: tr("膜外挤着钠离子，纤维里面多是钾离子，这是细胞一直用泵搬出来的。歇着的时候，总有少量钾离子往外漏，带走一点正电，所以膜里面比外面低：下面的曲线处处都在 −70 毫伏。",
-        "Sodium crowds outside the membrane and potassium fills the fibre, an arrangement the cell keeps up with pumps. At rest a little potassium always leaks out, taking positive charge with it, so the inside sits below the outside: the curve below is at −70 millivolts all along."),
-      patches: [],
-      pushes: [],
-    },
-    {
-      title: tr("第 1 块开门", "Patch 1 opens"),
-      text: tr("信号来到第 1 块。它的钠通道打开，外面的钠离子顺着落差冲进来，带进正电。这一块里面一下子翻成正的，大约 +40 毫伏。离子只是穿过了膜。",
-        "The signal reaches patch 1. Its sodium channels open, and sodium rushes in down the slope, bringing positive charge. Inside, this patch flips to positive, about +40 millivolts. The ions have only crossed the membrane."),
-      patches: [opened],
-      pushes: [],
-    },
-    {
-      title: tr("正电推向隔壁", "The charge spreads next door"),
-      text: tr("冲进来的正电荷在纤维里面推着旁边的正电荷，形成一小股只走一小段的电流。它把第 2 块里面的电压抬高，越过门槛（大约 −55 毫伏）。到了门槛，钠通道就会打开。",
-        "Inside the fibre, the new positive charge pushes on the charges beside it: a small current that only goes a short way. It raises the voltage inside patch 2 past the threshold, about −55 millivolts, the level at which sodium channels open."),
-      patches: [opened, { v: THRESHOLD }],
-      pushes: [{ from: 0, to: 1 }],
-    },
-    {
-      title: tr("第 2 块开门，第 1 块落回", "Patch 2 opens, patch 1 falls back"),
-      text: tr("第 2 块的钠通道打开，它也翻成正的。同时第 1 块的钠通道已经把自己堵住，钾通道打开，钾离子往外流，带走正电，电压落回来，还比 −70 略低一点。",
-        "Patch 2's sodium channels open and it flips too. Meanwhile patch 1's sodium channels have plugged themselves, its potassium channels open, and potassium flows out with its positive charge, pulling the voltage back down, a little below −70."),
-      patches: [{ v: LOW, na: 0, plug: 1, k: 1, naIn: 1, kOut: 1 }, opened],
-      pushes: [],
-    },
-    {
-      title: tr("为什么不往回走", "Why it never goes back"),
-      text: tr("第 2 块的电流同样往两边推。往前，第 3 块越过门槛，接着开门；往回，第 1 块的钠通道还堵着，推不开，要在低电压下歇上一小会儿，才能重新待命。所以波只往前走。",
-        "Patch 2's current pushes both ways too. Ahead, patch 3 passes the threshold and opens next. Behind, patch 1's sodium channels are still plugged and cannot reopen until they have rested a moment at low voltage. So the wave only moves forward."),
-      patches: [{ v: -74, na: 0, plug: 1, k: 0.3, naIn: 1, kOut: 1 }, opened, { v: THRESHOLD }],
-      pushes: [{ from: 1, to: 2 }, { from: 1, to: 0, blocked: true }],
-    },
-    {
-      title: tr("一块接一块", "Patch after patch"),
-      text: tr("就这样一块接一块，翻转的小波沿着纤维往前跑，像一根点着的引线。身后的膜一块块落回 −70，钠通道重新待命。看每个离子走了多远。",
-        "Patch after patch, the little wave of flipping runs along the fibre like a lit fuse. Behind it each patch settles back to −70 and its sodium channels are ready again. Watch how far each ion travels."),
-      patches: [],
-      pushes: [],
-    },
+  const titles = [
+    tr("歇着", "At rest"), tr("第 1 块开门", "Patch 1 opens"), tr("电流推向隔壁", "A local current"),
+    tr("第 2 块接上了", "Patch 2 fires"), tr("刚走过的地方", "Just behind the wave"),
+    tr("从中间开始", "Start in the middle"), tr("两边都能走", "Both ways"),
+    tr("两头一起刺激", "From both ends"), tr("相遇的一刻", "When they meet"), tr("还能往哪儿走？", "Where next?"),
   ];
-  const WAVE = STEPS.length - 1;
+  const notes = [
+    tr("钾离子从膜里往外漏，带走正电，曲线上的七处都停在约 −70 毫伏。", "Potassium leaking out carries positive charge away, leaving all seven patches near −70 mV."),
+    tr("第 1 块的钠通道打开，钠离子带着正电涌进来，膜里面一下翻到约 +40 毫伏。", "Sodium channels open in patch 1 and positive sodium ions rush in, driving the voltage up to about +40 mV."),
+    tr("正电荷在纤维里推着邻近的电荷，一小股电流把第 2 块推到开门的门槛附近。", "The incoming charge pushes on nearby charges, raising patch 2 close to the threshold for opening its channels."),
+    tr("第 2 块也开了门，第 1 块的钠通道却已堵上，钾离子往外流，电压落了回来。", "Patch 2 fires as the sodium channels in patch 1 plug themselves and potassium flows out, pulling the voltage down."),
+    tr("电流往两边推，第 1 块的钠通道还没恢复，只有第 3 块能接着放电。", "Current spreads both ways, but the sodium channels in patch 1 haven’t recovered, so only patch 3 can fire next."),
+    tr("换一根歇好的纤维，从外面刺激第 4 块，电流往两边推，下面逐行记下电压。", "A pulse at patch 4 of a rested fibre sends current both ways as the chart records voltage row by row."),
+    tr("左右两边的钠通道都能开，两道波越跑越远，身后留下一串暂时堵住的门。", "Channels open on both sides and two waves spread apart, leaving a trail of plugged sodium channels."),
+    tr("这次同时刺激两头，两道波中间只剩第 4 块还没放电，接下来呢？", "With both ends stimulated and only patch 4 left to fire, what happens when the waves meet?"),
+    tr("两边的电流一起推高第 4 块的电压，中间最后这一块也放电了。", "Current from both sides lifts the voltage in patch 4 and the last patch fires."),
+    tr("电流还在往外推，可两侧的钠通道没恢复，钾还在外流，两道波就停在了这里。", "Current still flows outwards, but the sodium channels on both sides are still plugged and potassium is leaving, so both waves die here."),
+  ];
+  const free = notes.length;
+  let step = 0, progress = 1, hold = 0, paused = false;
+  let pulses: Pulse[] = [], delay = 4;
+  let trial = record(null, [{ site: 3, start: 0 }], 9);
+  let paintHistory = history(trial);
+  let tick = 0, from = 0, goal = 0, elapsed = 0;
 
-  const channelStamp = (edge: string) => plate(12, 12, c => {
-    fill(c, "M1 2h4v8h-4z", C.machine);
-    fill(c, "M7 2h4v8h-4z", C.machine);
-    line(c, "M1 2h4v8h-4z", edge, 1.2);
-    line(c, "M7 2h4v8h-4z", edge, 1.2);
+  const play = playButton(ctl, false, on => {
+    paused = !on;
+    if (!on) return;
+    if (step < free && progress === 1) show(step + 1);
+    else if (step === free && tick === trial.end) rewind(0);
   });
-  const key = [
-    { color: NA, label: tr("钠离子", "Sodium") },
-    { color: K, label: tr("钾离子", "Potassium"), shape: "square" as const },
-    { color: NA, label: tr("钠通道", "Sodium channel"), stamp: channelStamp(NA_EDGE) },
-    { color: K, label: tr("钾通道", "Potassium channel"), stamp: channelStamp(K) },
-  ];
+  const back = button(ctl, "", () => {
+    play.set(false);
+    if (step < free) show(step - 1, true);
+    else {
+      const removed = pulses.pop()!;
+      run(removed.start, false);
+    }
+  });
+  const next = button(ctl, "", () => {
+    play.set(false);
+    if (step < free) show(step + 1);
+    else {
+      if (tick === trial.end) rewind(0);
+      tick = Math.min(trial.end, tick + Math.round(0.5 / DT));
+      draw();
+    }
+  }, "btn-primary");
+  const reset = button(ctl, tr("↺ 从头看", "↺ Start over"), () => { play.set(false); show(0); });
+  markRestart(reset, true);
+  const interval = slider(ctl, {
+    label: tr("两下相隔", "Interval"), min: 0, max: 20, step: 0.5, value: delay,
+    fmt: v => tr(`${v} 毫秒`, `${v} ms`), onInput: v => { delay = v; },
+  });
+  interval.input.style.cssText = "height:40px;width:140px";
+  interval.input.onchange = () => {
+    if (pulses.length === 2) {
+      pulses[1].start = delay;
+      run(delay);
+    }
+  };
+  const taps = targets(7, i => {
+    if (step === 4) { play.set(false); show(5); return; }
+    if (pulses.length === 2) pulses = [];
+    const start = pulses.length ? delay : 0;
+    pulses.push({ site: i, start });
+    run(start);
+  });
+  taps.buttons.forEach((b, i) => b.setAttribute("aria-label", tr(`刺激第 ${i + 1} 块`, `Stimulate patch ${i + 1}`)));
+  compact(host);
+  const playKey = ctl.querySelector<HTMLButtonElement>(".btn-play")!;
 
-  let step = 0;
-  let progress = 1;
-  let wave = still ? 3.4 * WAVE_D : 0;
-  let last = "";
+  function rewind(ms: number) {
+    tick = Math.round(ms / DT);
+    elapsed = 0;
+  }
 
-  function show(i: number, jump = false) {
-    step = i;
-    progress = still || jump || i === 0 ? 1 : 0;
-    if (i === WAVE && !still) wave = 0;
-    back.disabled = i === 0;
-    next.textContent = i === WAVE ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next step");
-    markRestart(next, i === WAVE);
+  function run(ms: number, start = true) {
+    play.set(false);
+    trial = record(null, pulses, ms + 12);
+    paintHistory = history(trial);
+    rewind(ms);
+    if (start && still) tick = trial.end;
+    back.disabled = next.disabled = !pulses.length;
+    playKey.disabled = !pulses.length;
+    if (start && !still) play.set(true);
     draw();
   }
 
-  /** Every patch's state now: staged steps ease from the previous step's pose. */
-  function patches(): Patch[] {
-    if (step === WAVE) return Array.from({ length: N }, (_, i) => waveAt(wave - i * WAVE_D));
-    const p = easeInOut(progress);
-    const before = step ? STEPS[step - 1].patches : [];
-    return Array.from({ length: N }, (_, i) => {
-      const a = { ...rest(), ...before[i] };
-      const b = { ...rest(), ...STEPS[step].patches[i] };
-      const r = {} as Patch;
-      for (const k of Object.keys(a) as (keyof Patch)[]) r[k] = a[k] + (b[k] - a[k]) * p;
-      return r;
-    });
+  function show(i: number, jump = false) {
+    const previous = step;
+    step = i;
+    paused = false;
+    hold = 0;
+    progress = jump || i === 0 || still ? 1 : 0;
+    reset.style.display = i === free ? "" : "none";
+    interval.input.parentElement!.style.display = i === free ? "" : "none";
+    back.disabled = i === 0;
+    back.textContent = i === free ? tr("撤回", "Undo") : tr("上一步", "Back");
+    next.textContent = i === free ? tr("走半毫秒", "+0.5 ms") : i === 4 ? tr("刺激中间", "Try the middle")
+      : i === 6 ? tr("刺激两头", "Try both ends") : i === 9 ? tr("自己试", "Try it") : tr("下一步", "Next step");
+    next.disabled = false;
+    playKey.disabled = false;
+    layout();
+    if (i === free) {
+      pulses = [];
+      return run(0, false);
+    }
+    if (i >= 5) {
+      const middle = i < 7;
+      if (i === 5 || i === 7 || jump) {
+        pulses = middle ? [{ site: 3, start: 0 }] : [{ site: 0, start: 0 }, { site: 6, start: 0 }];
+        trial = record(null, pulses, 9);
+        paintHistory = history(trial);
+      }
+      const center = trial.sites[3];
+      from = previous === i - 1 && i !== 5 && i !== 7 ? goal : 0;
+      goal = i === 5 ? center.crossings[0] : i === 6 ? trial.sites[1].peak
+        : i === 7 ? center.crossings[0] - 25 : i === 8 ? center.peak : center.peak + 60;
+      tick = progress ? goal : from;
+    }
+    draw();
   }
+
+  function layout() {
+    const pitch = (s.w - 12) / 7;
+    taps.place(109, 6 + pitch / 2, pitch, step === free, 74);
+    if (step === 4) {
+      const center = taps.buttons[3];
+      center.hidden = false;
+      center.style.top = "72px";
+      center.style.height = (s.h * 0.4 - 52) + "px";
+    }
+  }
+
+  const stamp = (edge: string) => plate(12, 12, c => {
+    const d = "M1 2h4v8h-4zM7 2h4v8h-4z";
+    fill(c, d, C.machine);
+    line(c, d, edge, 1.2);
+  });
+  const key = [
+    { color: C.energy, label: tr("钠离子", "Sodium") },
+    { color: K, label: tr("钾离子", "Potassium"), shape: "square" as const },
+    { color: C.energy, label: tr("钠通道", "Sodium channel"), stamp: stamp(RIM) },
+    { color: K, label: tr("钾通道", "Potassium channel"), stamp: stamp(K) },
+  ];
+  const patches = Array.from({ length: 7 }, () => ({ ...rest }));
+  const fields = Object.keys(rest) as (keyof typeof rest)[];
+  const water = mix(C.paper, C.energy, 0.06);
+  let last = "";
 
   function draw() {
     const { ctx, w, h } = s;
+    const live = step >= 5;
+    const pitch = (w - 12) / 7;
+    const x0 = 6 + pitch / 2;
+    const X = (i: number) => x0 + i * pitch;
+    const M = live ? 128 : h * 0.4;
+    const bottom = live ? 202 : h * 0.625;
+    const q = easeInOut(progress);
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
     ctx.lineJoin = ctx.lineCap = "round";
-    const x0 = 22;
-    const pitch = (w - 2 * x0) / N;
-    const X = (i: number) => x0 + (i + 0.5) * pitch;
-    const st = patches();
-
-    label(ctx, STEPS[step].title, 13, 18, { weight: 600, size: 14 });
-    stepDots(ctx, step + 1, STEPS.length, w - 50, 18);
-    const keyH = legend(ctx, key, 14, 42, w - 28);
-    const top = 30 + keyH;
-    const M = top + Math.max(62, (h - top) * 0.22);
-    const bottom = M + Math.max(68, (h - top) * 0.26);
-
-    // Outside: tissue fluid. Inside: the fibre.
+    const title = step !== free ? titles[step] : pulses.length === 0 ? tr("点一块膜", "Tap a patch")
+      : pulses.length === 1 ? tr(`刺激第 ${pulses[0].site + 1} 块`, `Patch ${pulses[0].site + 1}`)
+      : tr(`第 ${pulses[0].site + 1} 块 → 第 ${pulses[1].site + 1} 块`, `Patch ${pulses[0].site + 1} → patch ${pulses[1].site + 1}`);
+    label(ctx, title, 12, 17, { size: 14, weight: 600 });
+    if (step === free) label(ctx, clock(tick), w - 12, 17, { align: "right", weight: 600 });
+    else stepDots(ctx, step + 1, free, w - 70, 17);
+    legend(ctx, key, 12, 40, w - 24, 11);
+    const top = live ? 72 : 76;
     ctx.fillStyle = C.water;
     ctx.fillRect(0, top, w, M - top);
-    ctx.fillStyle = mix(C.paper, C.energy, 0.07);
+    ctx.fillStyle = water;
     ctx.fillRect(0, M, w, bottom - M);
-    label(ctx, tr("膜外", "Outside"), 12, top + 21, { size: 11, color: C.muted, halo: false });
-    label(ctx, tr("纤维里面", "Inside the fibre"), 12, bottom - 10, { size: 11, color: C.muted, halo: false });
-    for (let i = 0; i < N; i++) label(ctx, String(i + 1), X(i), top + 11, { size: 11, weight: 600, align: "center", color: C.inkSoft, halo: false });
-
-    // Resident ions, fixed in place: sodium crowds outside, potassium inside.
-    for (let i = 0; i < N; i++) {
-      for (const [dx, dy] of [[-0.36, 22], [0.05, 34], [0.33, 20]]) {
-        naDot(ctx, X(i) + dx * pitch, M - dy);
-      }
-      for (const [dx, dy] of [[-0.3, 40], [0.12, 52], [0.4, 44]]) kSquare(ctx, X(i) + dx * pitch, M + dy);
-    }
-
-    // The membrane, a two-sided sheet, broken only at the channels.
+    if (!live) label(ctx, tr("膜外", "Outside"), 10, M - 54, { size: 11, halo: false });
+    label(ctx, tr("纤维里面", "Inside the fibre"), 10, bottom - 9, { size: 11, halo: false });
     for (const side of [-1, 1]) {
-      ctx.strokeStyle = C.membrane;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(0, M + side * 6);
-      ctx.lineTo(w, M + side * 6);
-      ctx.stroke();
+      ctx.fillStyle = C.membrane;
+      ctx.fillRect(0, M + side * 6 - 1.5, w, 3);
     }
-    for (let i = 0; i < N; i++) {
-      const p = st[i];
-      channel(ctx, X(i) - pitch * 0.2, M, p.na, NA_EDGE, p.plug);
-      channel(ctx, X(i) + pitch * 0.2, M, p.k, K, 0);
-      // Which side is positive at this patch.
-      const flip = Math.max(0, Math.min(1, (p.v + 10) / 30));
-      const sign = (y: number, plus: boolean) => label(ctx, plus ? "+" : "−", X(i), y, { size: 13, weight: 700, align: "center", color: C.inkSoft, halo: false });
-      ctx.globalAlpha = Math.abs(flip - 0.5) * 2;
-      sign(M - 14, flip < 0.5);
-      sign(M + 15, flip >= 0.5);
-      ctx.globalAlpha = 1;
-    }
-
-    // The ions that cross: three sodium in at each opened patch, two potassium out.
-    for (let i = 0; i < N; i++) {
-      const p = st[i];
-      const nx = X(i) - pitch * 0.2;
-      const kx = X(i) + pitch * 0.2;
-      for (let j = 0; j < 3; j++) {
-        const q = Math.max(0, Math.min(1, p.naIn * 1.6 - j * 0.3));
-        if (!q) continue;
-        const [x, y] = cross(nx + (j - 1) * 7, M - 20 - 7 * j, nx, nx + (j - 1) * 7, M + 18 + 6 * j, q);
-        naDot(ctx, x, y);
+    for (let i = 0; i < 7; i++) {
+      const x = X(i), d = pitch * 0.22, p = patches[i];
+      const active = live && pulses.some(a => a.site === i && tick * DT >= a.start && tick * DT < a.start + 0.4);
+      if (step === free || active || step === 4 && i === 3) {
+        dot(ctx, x, top + 11, 10, active ? C.ink : C.card);
+        ctx.strokeStyle = C.inkSoft;
+        ctx.lineWidth = 1;
+        ctx.stroke();
       }
-      for (let j = 0; j < 2; j++) {
-        const q = Math.max(0, Math.min(1, p.kOut * 1.5 - j * 0.35));
-        if (!q) continue;
-        const [x, y] = cross(kx + (j - 0.5) * 8, M + 22 + 8 * j, kx, kx + (j - 0.5) * 8, M - 18 - 8 * j, q);
-        kSquare(ctx, x, y);
+      label(ctx, String(i + 1), x, top + 11, { size: 12, weight: 600, align: "center", color: active ? C.paper : C.ink, halo: false });
+      ion(ctx, x + 0.29 * pitch, M - 22, true);
+      ion(ctx, x - 0.04 * pitch, M - 28, true);
+      ion(ctx, x - 0.32 * pitch, M + 46, false);
+      ion(ctx, x + 0.14 * pitch, M + 52, false);
+      if (live) {
+        p.v = trial.value(i, tick);
+        gates(ctx, trial, tick, i, x, M, d);
+      } else {
+        const a = (step && poses[step - 1][i]) || rest, b = poses[step][i] || rest;
+        for (const k of fields) p[k] = a[k] + (b[k] - a[k]) * q;
+        channel(ctx, x - d, M, p.na, RIM, p.plug);
+        channel(ctx, x + d, M, p.k, K);
+        if (p.naIn) ion(ctx, x - d, M - 25 + p.naIn * 47, true);
+        if (p.kOut) ion(ctx, x + d, M + 24 - p.kOut * 42, false);
       }
+      const sign = (y: number, plus: boolean) => label(ctx, plus ? "+" : "−", x, y, { size: 13, weight: 700, align: "center", halo: false });
+      sign(M - 14, p.v < 0);
+      sign(M + 14, p.v >= 0);
     }
-
-    // Short local currents inside the fibre.
-    const pushes = step === WAVE ? wavePushes() : STEPS[step].pushes.map(u => ({ ...u, k: easeInOut(progress) }));
-    for (const u of pushes) {
-      if (u.k <= 0) continue;
-      const y = M + 30;
-      const xa = X(u.from) + Math.sign(u.to - u.from) * 8;
-      const xb = xa + (X(u.to) - xa) * (u.blocked ? 0.55 : 0.85) * u.k;
-      ctx.globalAlpha = Math.min(1, u.k * 2);
-      arrow(ctx, xa, y, xb, y, C.proton, 2);
-      if (u.blocked && u.k > 0.9) {
-        label(ctx, tr("堵着", "Plugged"), X(u.to), M + 46, { size: 11, weight: 600, align: "center", color: C.ink });
-      }
-      ctx.globalAlpha = 1;
+    for (let i = 0; i < 6; i++) {
+      const dv = patches[i].v - patches[i + 1].v;
+      const push = live ? Math.min(1, Math.abs(dv) / 35) : (step === 2 && !i || step === 4 && i < 2) ? q : 0;
+      if (push < 0.15) continue;
+      const mid = X(i + 0.5), dx = Math.sign(dv) * pitch * 0.34 * push;
+      arrow(ctx, mid - dx, M + 33, mid + dx, M + 33, C.proton, 1.9);
     }
+    if (step === 4) label(ctx, tr("堵着", "Plugged"), X(0), M + 65, { align: "center", size: 11, weight: 600 });
 
-    // Voltage inside, at every point along the fibre.
-    const gTop = bottom + 30;
-    const gBottom = h - 14;
-    const V = (v: number) => gBottom - (v - (LOW - 5)) / (PEAK + 5 - (LOW - 5)) * (gBottom - gTop);
-    label(ctx, tr("膜里面的电压（毫伏），沿着纤维", "Voltage inside (mV), along the fibre"), 13, bottom + 15, { weight: 600 });
-    for (const v of [PEAK, 0, REST]) {
+    const base = live ? bottom + (h - bottom) * 0.46 : h - 14;
+    const V = (v: number) => base - (v + 85) / 130 * (base - bottom - 33);
+    label(ctx, tr("沿纤维各处的电压（毫伏）", "Voltage along the fibre (mV)"), 12, bottom + 13, { weight: 600 });
+    for (const v of [40, 0, live ? -65 : REST]) {
       ctx.fillStyle = C.line;
-      ctx.fillRect(x0, V(v), w - 2 * x0, 1);
-      label(ctx, v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0", x0 - 4, V(v), { size: 10, align: "right" });
+      ctx.fillRect(x0, V(v), pitch * 6, 1);
+      label(ctx, v < 0 ? `−${-v}` : String(v), x0 - 4, V(v), { size: 11, align: "right" });
     }
-    ctx.save();
-    ctx.strokeStyle = C.muted;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath();
-    ctx.moveTo(x0, V(THRESHOLD));
-    ctx.lineTo(w - x0, V(THRESHOLD));
-    ctx.stroke();
-    ctx.restore();
-    // Above its dashed line, clear of the resting line just below it.
-    label(ctx, tr("门槛 −55", "Threshold −55"), w - x0, V(THRESHOLD) - 8, { size: 11, align: "right", color: C.inkSoft });
-    // Faint guides tie each patch to its point on the curve.
-    ctx.fillStyle = mix(C.line, C.paper, 0.3);
-    for (let i = 0; i < N; i++) ctx.fillRect(X(i), bottom + 22, 1, gBottom - bottom - 22);
+    for (let i = 0; i < 7; i++) ctx.fillRect(X(i), bottom + 27, 0.8, base - bottom - 27);
+    if (!live && step >= 2) {
+      ctx.strokeStyle = C.muted;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x0, V(THRESHOLD));
+      ctx.lineTo(X(6), V(THRESHOLD));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      label(ctx, tr("门槛约 −55", "Threshold ≈ −55"), X(6), V(THRESHOLD) - 10, { align: "right", size: 11 });
+    }
     ctx.strokeStyle = C.proton;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    for (let x = x0; x <= w - x0; x += 2) {
-      const f = Math.max(0, Math.min(N - 1, (x - x0) / pitch - 0.5));
-      const i = Math.min(N - 2, Math.floor(f));
-      const t = f - i;
-      const v = st[i].v + (st[i + 1].v - st[i].v) * (1 - Math.cos(t * Math.PI)) / 2;
-      if (x === x0) ctx.moveTo(x, V(v));
-      else ctx.lineTo(x, V(v));
+    for (let j = 0; j <= LAST; j++) {
+      const f = j / LAST * 6;
+      const i = Math.min(5, Math.floor(f));
+      const v = live ? trial.voltage[tick * WIDTH + j]
+        : patches[i].v + (patches[i + 1].v - patches[i].v) * (1 - Math.cos((f - i) * Math.PI)) / 2;
+      ctx.lineTo(X(f), V(v));
     }
     ctx.stroke();
-    for (let i = 0; i < N; i++) {
-      ctx.fillStyle = C.proton;
-      circle(ctx, X(i), V(st[i].v), 3);
-      ctx.fill();
+    patches.forEach((p, i) => dot(ctx, X(i), V(p.v), 3, C.proton));
+    if (live) {
+      const y = base + 32;
+      label(ctx, tr("时间往下（毫秒）", "Time ↓ (ms)"), 12, base + 12, { weight: 600 });
+      label(ctx, tr("◇ 刺激", "◇ Pulse"), w / 2, base + 12, { align: "center" });
+      label(ctx, tr("● 升过 0 毫伏", "● Crossed 0 mV"), w - 12, base + 12, { align: "right" });
+      const depth = h - y - 14;
+      paintHistory(ctx, tick, x0, y, pitch * 6, depth);
+      for (const pulse of pulses) {
+        const start = Math.round(pulse.start / DT);
+        if (tick < start) continue;
+        ctx.save();
+        ctx.translate(X(pulse.site), y + depth * start / trial.end);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = C.paper;
+        ctx.fillRect(-3, -3, 6, 6);
+        ctx.strokeStyle = C.ink;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-3, -3, 6, 6);
+        ctx.restore();
+      }
     }
-
-    const text = `${stepText(step + 1, STEPS.length)} · ${STEPS[step].text}`;
+    const text = step < free ? `${stepText(step + 1, free)} · ${notes[step]}` : freeNote();
     if (text !== last) out.textContent = last = text;
   }
 
-  function wavePushes(): (Push & { k: number })[] {
-    const list: (Push & { k: number })[] = [];
-    for (let i = 0; i < N - 1; i++) {
-      const tau = wave - i * WAVE_D;
-      if (tau > 0 && tau < 1.3) list.push({ from: i, to: i + 1, k: Math.min(1, tau / 0.6) * (tau > 1.0 ? (1.3 - tau) / 0.3 : 1) });
+  function freeNote() {
+    if (!pulses.length) return tr("点一块膜打第一下，再点一块打第二下，试试让两道波在第 5 块相遇。", "Tap one patch, then another. Can you make the waves meet at patch 5?");
+    if (pulses.length === 1) return tr("再点一块膜，可以选同一块，拖动滑杆就能改两下的间隔。", "Tap again, even on the same patch. The slider sets the time between pulses.");
+    if (tick < trial.end) return tr("看黑点怎样排成行，哪一块能再放一次电？", "Follow the black dots. Which patches will fire twice?");
+    const twice = trial.sites.filter(s => s.crossings.length > 1).length;
+    if (!twice) {
+      const a = pulses[0].site, b = pulses[1].site;
+      const hit = (i: number) => trial.sites[i].crossings[0];
+      // Two approaching fronts leave a local maximum in the arrival times.
+      for (let i = Math.min(a, b) + 1; i < Math.max(a, b); i++) {
+        if (hit(i) > hit(i - 1) && hit(i) > hit(i + 1)) {
+          return tr(`两排黑点在第 ${i + 1} 块附近合到了一起，改改间隔，看相遇的地方往哪边挪。`,
+            `The rows of dots meet near patch ${i + 1}. Change the interval and see which way the meeting point moves.`);
+        }
+      }
+      return tr("没有一处放了两次电，试试把两下的间隔拉长。", "No patch fired twice. Try leaving more time between pulses.");
     }
-    return list;
+    return tr(`七处里有 ${twice} 处两次升过零，调调间隔再看，或点一块膜重新试。`,
+      `${twice} of 7 patches crossed zero twice. Vary the interval or tap to start a new pair.`);
   }
 
-  animate(host, (dt) => {
-    if (step === WAVE) {
-      if (still) return;
-      wave = (wave + dt) % WAVE_LOOP;
+  animate(host, dt => {
+    if (step === free) {
+      if (!play.isPlaying()) return;
+      // Reduced motion advances between the same stops as the step key.
+      const stride = still ? Math.round(0.5 / DT) : 1;
+      elapsed += dt * (still ? 2 : 3 / DT);
+      if (elapsed < 1) return;
+      tick = Math.min(trial.end, tick + stride * Math.floor(elapsed));
+      elapsed %= 1;
+      if (tick === trial.end) play.set(false);
       draw();
-      return;
-    }
-    if (progress >= 1) return;
-    progress = Math.min(1, progress + dt / STEP_S);
-    draw();
+    } else if (progress < 1 && !paused) {
+      progress = Math.min(1, progress + dt / (step < 5 ? 1.25 : 1.65));
+      if (step >= 5) tick = Math.round(from + (goal - from) * progress);
+      draw();
+    } else if (play.isPlaying() && (hold += dt) > 2.6) show(step + 1);
   });
   show(0);
-}
-
-/** One patch's state at tau seconds after its sodium channels open, in the continuous wave. */
-function waveAt(tau: number): Patch {
-  const r = rest();
-  const ramp = (a: number, b: number) => Math.max(0, Math.min(1, (tau - a) / (b - a)));
-  const smooth = (x: number) => x * x * (3 - 2 * x);
-  if (tau < -0.9) return r;
-  if (tau < 0) r.v = REST + (THRESHOLD - REST) * smooth(ramp(-0.9, 0));
-  else if (tau < 0.35) r.v = THRESHOLD + (PEAK - THRESHOLD) * smooth(ramp(0, 0.35));
-  else if (tau < 1.2) r.v = PEAK + (LOW - PEAK) * smooth(ramp(0.35, 1.2));
-  else r.v = LOW + (REST - LOW) * smooth(ramp(1.2, 2.8));
-  r.na = ramp(0, 0.1) * (1 - ramp(0.4, 0.55));
-  r.plug = ramp(0.4, 0.55) * (1 - ramp(2.2, 2.8));
-  r.k = ramp(0.35, 0.6) * (1 - ramp(1.4, 2));
-  r.naIn = ramp(0, 0.45);
-  r.kOut = ramp(0.45, 1.3);
-  return r;
-}
-
-/** A point on the path from one side of the membrane, through a pore at px, to the other. */
-function cross(x1: number, y1: number, px: number, x2: number, y2: number, q: number): [number, number] {
-  const mid = (y1 + y2) / 2;
-  if (q < 0.5) {
-    const k = q * 2;
-    return [x1 + (px - x1) * k, y1 + (mid - y1) * k];
-  }
-  const k = (q - 0.5) * 2;
-  return [px + (x2 - px) * k, mid + (y2 - mid) * k];
-}
-
-/** A channel: two protein halves that part when it opens; a sodium channel can plug its own inner mouth. */
-function channel(ctx: CanvasRenderingContext2D, x: number, y: number, open: number, edge: string, plug: number): void {
-  const g = 1.2 + open * 3.2;
-  ctx.fillStyle = C.paper;
-  ctx.fillRect(x - g - 5, y - 8, 2 * g + 10, 16);
-  for (const side of [-1, 1]) {
-    const lx = side < 0 ? x - g - 5 : x + g;
-    ctx.beginPath();
-    ctx.roundRect(lx, y - 10, 5, 20, 2);
-    ctx.fillStyle = C.machine;
-    ctx.fill();
-    ctx.strokeStyle = edge;
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-  }
-  if (plug <= 0) return;
-  // The plug swings up from inside into the open mouth.
-  const py = y + 10 + (1 - plug) * 7;
-  ctx.strokeStyle = C.inkSoft;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(x + g + 2, y + 9);
-  ctx.lineTo(x, py);
-  ctx.stroke();
-  ctx.fillStyle = C.ink;
-  circle(ctx, x, py, 3.2);
-  ctx.fill();
-}
-
-function naDot(ctx: CanvasRenderingContext2D, x: number, y: number): void {
-  circle(ctx, x, y, 3);
-  ctx.fillStyle = NA;
-  ctx.fill();
-  ctx.lineWidth = 0.9;
-  ctx.strokeStyle = NA_EDGE;
-  ctx.stroke();
-}
-
-function kSquare(ctx: CanvasRenderingContext2D, x: number, y: number): void {
-  ctx.fillStyle = K;
-  ctx.fillRect(x - 2.6, y - 2.6, 5.2, 5.2);
 }
