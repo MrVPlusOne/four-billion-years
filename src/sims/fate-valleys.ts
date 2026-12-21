@@ -1,185 +1,168 @@
-import { bloom, disc, dot, fill, grain, hatch, line } from "./illustration";
 import { tr } from "../i18n";
-import { animate, button, C, easeInOut, label, mix, readout, reducedMotion, row, stage, wash } from "./lib";
+import { landscape } from "./fate-valleys-art";
+import { DEMO, EARLY, END, LAST, PUSH, SPACING, trace } from "./fate-valleys-model";
+import { animate, betAnswered, button, markRestart, playButton, readout, reducedMotion, row, slider, stage, stepText } from "./lib";
 
-// Waddington's landscape. A horizontal section dips at both stable states.
-// The centre ridge emerges as the two valley floors separate.
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.59, 440, landscape, 1.13);
-  const ctl = row(host);
   const out = readout(host);
-  const terrain = document.createElement("canvas");
-  let side = -1, depth = 1, destination = 1, bump = 0, queued = 0;
-  let lastMessage = "";
-  let message = tr("细胞已定型。试试右边的信号。", "The cell has specialised. Try the right cue.");
-  const atFork = tr("已回到岔口。给一个信号。", "Back at the fork. Choose a cue.");
-  button(ctl, tr("回到岔口", "Back to fork"), () => {
-    destination = bump = queued = 0;
-    if (reducedMotion()) depth = 0;
-    message = depth ? tr("沿途退回更早的状态。", "Returning to an earlier state.") : atFork;
-    draw();
+  out.setAttribute("aria-live", "polite");
+  const s = stage(host, 0.78, 480, repaint, 1.31);
+  s.canvas.setAttribute("aria-label", tr(
+    "同一个细胞的两次推演都从左沟出发。下图的虚线跟着虚圈，实线跟着实心球，圆点标出各自受推的时刻。",
+    "Two runs of the same cell start on the left. The dashed line tracks the ring, the solid line the ball. Circles mark the pushes.",
+  ));
+  const answered = betAnswered("after-pulse", repaint);
+  let draw = landscape(s, answered());
+  const control = trace(EARLY), trial = trace(DEMO);
+  const still = reducedMotion();
+  const stops = [0, 110, 510, 598, 770, END];
+  const speed = [0, 115, 192, 91, 119, 285];
+  const notes = [
+    tr("同一个细胞的故事演两遍，虚圈和实心球都从左沟底出发。", "The ring and the ball show two runs of the same cell, both starting in the left valley."),
+    tr("先把虚圈往右推，手一松，它就往回滑。", "Push the ring to the right and watch it slip back as you let go."),
+    tr("山脊降下去，两条沟合成一条，两个球都滑向中间。", "The ridge sinks, leaving a single valley that draws both balls to the middle."),
+    tr("趁山脊还没升起来，给实心球同样的一推。", "Give the ball the very same push while the ridge is down."),
+    tr("盯住两球之间的空隙，山脊又从这里冒出来了。", "Watch the gap between them as the ridge rises again."),
+    tr("虚圈滑回左沟，实心球却滑进了右沟。", "The ring slides back to the left, but the ball rolls to the right."),
+  ];
+  let step = 0, now = 0, hold = 0, cue = DEMO;
+  let free = false, single = false, preview = false;
+
+  const ctl = row(host);
+  const play = playButton(ctl, false, running => {
+    if (!running) return;
+    preview = false;
+    hold = 0;
+    if (now === END) now = step = 0;
+    if (free && still) now = cue + PUSH / 2;
+    if (!free && now === stops[step]) advance();
+    else update();
   });
-  function choose(v: number) {
-    if (depth === 0) {
-      side = v;
-      destination = 1;
-      queued = 0;
-      if (reducedMotion()) depth = 1;
-      message = tr("岔口的小差别决定了接下来走哪条沟。", "A small push at the fork chooses the valley.");
-    } else if (!destination) {
-      queued = v;
-      message = v < 0 ? tr("到岔口后向左。", "Left cue waiting at the fork.") : tr("到岔口后向右。", "Right cue waiting at the fork.");
-    } else if (v === side) {
-      bump = 0;
-      message = tr("信号和现在的方向一致，仍在这条沟里。", "This cue favours the same valley.");
-    } else {
-      bump = reducedMotion() ? 0 : 1;
-      message = tr("推不出这条沟，细胞又滑了回来。", "The nudge can’t clear the ridge. The cell rolls back.");
+  const back = button(ctl, "", () => {
+    if (free) {
+      range.set(1 + DEMO / SPACING);
+      free = false;
+      preview = false;
+      step = 0;
+    } else step--;
+    rest();
+  });
+  const next = button(ctl, "", () => {
+    if (now !== stops[step]) return rest();
+    if (now === END) {
+      free = true;
+      update();
+      timing.focus();
+      return;
     }
-    draw();
+    if (play.isPlaying()) advance();
+    else play.set(true);
+    single = true;
+    if (still) rest();
+  }, "btn-primary");
+  const strip = row(host);
+  const earlier = button(strip, tr("早一格", "Earlier"), () => shift(-1));
+  const range = slider(strip, {
+    label: "", min: 1, max: 1 + LAST / SPACING, step: 1, value: 1 + DEMO / SPACING,
+    fmt: String, onInput: v => {
+      if (play.isPlaying()) play.set(false);
+      cue = (v - 1) * SPACING;
+      trace(cue, trial);
+      now = cue + PUSH / 2;
+      preview = true;
+      earlier.disabled = cue === 0;
+      later.disabled = cue === LAST;
+      const text = challenge();
+      if (out.textContent !== text) out.textContent = text;
+    },
+  });
+  const timing = range.input;
+  timing.setAttribute("aria-label", tr("推实心球的时刻", "When to push the ball"));
+  timing.addEventListener("change", replay);
+  const later = button(strip, tr("晚一格", "Later"), () => shift(1));
+
+  for (const b of host.querySelectorAll("button")) b.style.minHeight = "40px";
+  ctl.style.gap = strip.style.gap = "8px";
+  timing.style.cssText = "flex:1;min-width:0;width:0;height:40px";
+  timing.parentElement!.style.cssText = "flex:1;min-width:0";
+  timing.nextElementSibling!.setAttribute("style", "min-width:2ch");
+  update();
+
+  function render() {
+    draw(Math.floor(now), control, trial, cue, free);
   }
-  button(ctl, tr("左信号", "Left cue"), () => choose(-1));
-  button(ctl, tr("右信号", "Right cue"), () => choose(1));
-  const spread = (d: number) => 0.265 * (1 - Math.cos(Math.PI * d)) / 2;
-  const floor = (d: number) => 56 + d * (s.h - 173);
-  const ball = disc(C.energy);
-  // Project a cross-section of the same surface the marker travels on.
-  function section(d: number) {
-    const path = new Path2D();
-    for (let i = -80; i <= 80; i++) {
-      const x = i * (0.29 + d * 0.17) / 80;
-      const offset = (Math.abs(x) - spread(d)) / (0.088 + d * 0.03);
-      const rise = (13 + d * 51) * (1 - Math.exp(-offset * offset));
-      path.lineTo(s.w * (0.5 + x), floor(d) - rise);
+  function repaint() {
+    draw = landscape(s, answered());
+    render();
+  }
+  function update() {
+    back.disabled = !free && step === 0;
+    back.textContent = free ? tr("↺ 从头看", "↺ Start over") : tr("上一步", "Back");
+    markRestart(back, free);
+    next.style.display = free ? "none" : "";
+    next.textContent = now === END ? tr("自己试", "Try it") : tr("下一步", "Next");
+    strip.style.display = free ? "flex" : "none";
+    earlier.disabled = cue === 0;
+    later.disabled = cue === LAST;
+    out.textContent = free ? challenge() : stepText(step + 1, stops.length) + " · " + notes[step];
+    render();
+  }
+  function advance() {
+    single = false;
+    hold = 0;
+    step++;
+    if (still) now = stops[step];
+    update();
+  }
+  function rest() {
+    play.set(false);
+    now = stops[step];
+    update();
+  }
+  function shift(by: number) {
+    range.set(Number(timing.value) + by);
+    replay();
+  }
+  function replay() {
+    preview = false;
+    now = still ? END : 0;
+    if (still) update();
+    else play.set(true);
+  }
+  function challenge() {
+    if (now !== END) return tr("虚圈照旧早推，只改推实心球的时刻。", "The ring gets its usual early push. Only the ball’s timing changes.");
+    if (trial[END] < 0) return tr("实心球回了左沟，换个时刻再推一次吧。", "The ball ended up on the left. Try a different time.");
+    if (cue < LAST && trace(cue + SPACING)[END] < 0) {
+      return tr("刚好赶上！再晚一格，实心球就回左沟了。", "Just in time! One tick later and the ball goes back to the left.");
     }
-    return path;
+    return tr("实心球进了右沟，最晚推到第几格还来得及？", "The ball made it across. What’s the latest push that still works?");
   }
 
-  function landscape() {
-    const { w, h, canvas } = s;
-    terrain.width = canvas.width;
-    terrain.height = canvas.height;
-    const ctx = terrain.getContext("2d")!;
-    ctx.scale(canvas.width / w, canvas.height / h);
-    ctx.fillStyle = C.paper;
-    ctx.fillRect(0, 0, w, h);
-    ctx.lineJoin = ctx.lineCap = "round";
-    const slate = mix(C.machine, C.ink, 0.46);
-    // Neutral ink for the land: blue and red are the two fates here, so the hollows stay uncoloured.
-    const earth = mix(C.inkSoft, C.paper, 0.2);
-    const land = section(0);
-    land.lineTo(w * 0.96, floor(1) - 60);
-    land.lineTo(w * 0.96, h - 101);
-    land.lineTo(w * 0.04, h - 101);
-    land.lineTo(w * 0.04, floor(1) - 60);
-    land.closePath();
-    fill(ctx, land, mix(C.paper, earth, 0.1));
-    ctx.save();
-    ctx.clip(land);
-    const run = floor(1) - floor(0);
-    bloom(ctx, 0.34 * w, 45 + run * 0.47, 0.3 * w, run * 0.53, earth, 0.32, 45);
-    bloom(ctx, 0.73 * w, 43 + run * 0.6, 0.24 * w, run * 0.56, earth, 0.36, 23);
-    bloom(ctx, 0.52 * w, 43 + run * 0.52, 0.09 * w, run * 0.44, C.paper, 0.85, 74);
-    // Pigment pools in each hollow. Follow its changing width as the two
-    // channels diverge, leaving the crest between them light.
-    for (const dir of [-1, 1]) {
-      for (let i = 0; i < 7; i++) {
-        const pool = new Path2D();
-        for (let j = 0; j <= 101; j++) {
-          const d = Math.min(j, 101 - j) / 50;
-          const side = j <= 50 ? -1 : 1;
-          const width = (0.028 + 0.074 * d) * (1 - i / 9) * (1 + 0.07 * Math.sin(17 * d + i));
-          const x = 0.5 + dir * spread(d) + width * (side - 0.27);
-          pool.lineTo(w * x, floor(d) - (13 + d * 51) * width * 4);
-        }
-        fill(ctx, pool, wash(earth, 0.15));
-      }
-    }
-    bloom(ctx, 0.12 * w, floor(1) - 65, 0.11 * w, 50, C.paper, 0.5, 92);
-    bloom(ctx, 0.94 * w, floor(1) - 62, 0.09 * w, 70, C.paper, 0.63, 77);
-    for (let j = 1; j < 13; j++) line(ctx, section(j / 13), wash(slate, 0.28), 0.75);
-    // The cut face exposes the depth of the troughs at the near edge.
-    const face = section(1);
-    face.lineTo(w * 0.96, h - 101); face.lineTo(w * 0.04, h - 101);
-    fill(ctx, face, mix(earth, C.paper, 0.31));
-    ctx.save(); ctx.clip(face);
-    bloom(ctx, w * 0.43, h - 142, w * 0.2, 58, slate, 0.65, 54);
-    bloom(ctx, w * 0.66, h - 112, w * 0.48, 21, C.paper, 0.53, 18);
-    ctx.restore();
-    const cuts = new Path2D();
-    for (let x = 0; x < w + 24; x += 3.8) {
-      cuts.moveTo(x, h - 188); cuts.lineTo(x - 23, h - 98);
-    }
-    hatch(ctx, face, cuts, wash(C.ink, 0.35));
-    ctx.restore();
-    grain(ctx, land, 0.55);
-    line(ctx, land, wash(slate, 0.6), 0.95);
-    line(ctx, section(1), slate);
-    for (const dir of [-1, 1]) {
-      const color = dir < 0 ? C.membrane : C.selfish;
-      const x = w * (0.5 + dir * spread(1));
-      ctx.beginPath();
-      for (let j = 0; j <= 90; j++) ctx.lineTo(w * (0.5 + dir * spread(j / 90)), floor(j / 90));
-      ctx.strokeStyle = C.paper; ctx.lineWidth = 6; ctx.stroke();
-      ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
-      drawCell(ctx, x, h - 72, dir, color);
-      label(ctx, dir < 0 ? tr("结缔组织细胞", "Connective tissue cell") : tr("神经细胞", "Nerve cell"), x, h - 32,
-        { align: "center", weight: 600 });
-      label(ctx, dir < 0 ? tr("像“A 多”", "like high A") : tr("像“B 多”", "like high B"), x, h - 15, { align: "center" });
-    }
-    label(ctx, tr("多种可能", "Many fates still open"), w / 2, 17, { align: "center", weight: 600, size: 14 });
-    draw();
-  }
-  function draw() {
-    const { ctx, w, h } = s;
-    ctx.drawImage(terrain, 0, 0, w, h);
-    const d = easeInOut(depth);
-    const sway = Math.sin(Math.PI * easeInOut(bump)) * d;
-    const x = w * (0.5 + side * (spread(d) - sway * 0.08)), y = floor(d) - sway * 18;
-    dot(ctx, x, y - 6, 14, C.paper);
-    ctx.drawImage(ball, x - 13, y - 19, 26, 26);
-    const state = d === 0 ? "" : side < 0 ? tr("左沟 · ", "Left valley · ") : tr("右沟 · ", "Right valley · ");
-    if (lastMessage !== state + message) out.textContent = lastMessage = state + message;
-  }
-  landscape();
   animate(host, dt => {
-    if (depth === destination && !bump) return;
-    depth += Math.sign(destination - depth) * Math.min(Math.abs(destination - depth), dt / 0.8);
-    bump = Math.max(0, bump - dt / 0.7);
-    if (depth === 0) {
-      if (queued) return choose(queued);
-      message = atFork;
+    // Several input events can arrive in one frame. Paint only the latest timing.
+    if (preview) {
+      preview = false;
+      return render();
     }
-    draw();
+    if (!play.isPlaying()) return;
+    if (free && still) {
+      hold += dt;
+      if (hold < 2) return;
+      now = END;
+      update();
+      return play.set(false);
+    }
+    const target = free ? END : stops[step];
+    if (now < target) {
+      // Slow down at each push and when the ridge comes up between the markers.
+      now = Math.min(target, now + dt * (free ? 410 : speed[step]));
+      if (now < target) return render();
+      update();
+    }
+    if (single || now === END) return play.set(false);
+    hold += dt;
+    if (hold > (still ? 3 : 1.6)) advance();
   });
-}
-
-// The same starting cell can end with a spindle body or branching processes.
-function drawCell(ctx: CanvasRenderingContext2D, x: number, y: number, dir: number, color: string) {
-  ctx.save();
-  ctx.translate(x, y);
-  const body = new Path2D(dir < 0
-    ? "M-48 11C-12 5 -23 -12 13 -9Q33 -8 48 -15C14 0 18 13 -8 8Q-28 6 -48 11Z"
-    : "M-14 -3Q-8 -3 -7 -10Q-2 -6 4 -11Q5 -5 14 -4Q10 0 14 5Q6 4 4 11Q-3 7 -9 9Q-7 4 -14 -3Z");
-  if (dir > 0) {
-    const arbor = "M-8 -2Q-19 -1 -27 -9L-40 -11M-21 -5L-25 -16L-32 -20M-25 -16L-21 -21M-30 -9L-36 -5"
-      + "M-6 -5L-11 -15L-9 -22M-10 -13L-16 -16M2 -5Q9 -17 19 -18L24 -22M11 -15L23 -12L29 -15"
-      + "M8 -2Q20 -2 27 -8L39 -10M28 -8L33 -15M20 -3L27 1L39 0M11 3Q18 5 23 13L37 17"
-      + "M23 13L24 20M16 6L28 6L34 10M2 6L-2 16L5 22M-2 16L-8 20M-8 5Q-16 6 -24 13L-38 17"
-      + "M-18 9L-29 7L-36 3M-25 13L-27 20M-12 3L-26 1L-38 -2";
-    line(ctx, arbor, color, 1.25);
-    line(ctx, "M-20 -5L0 1L19 -3M-17 9L1 0L17 7M-9 -13L0 0L-1 13", color, 2.3);
-  }
-  fill(ctx, body, mix(C.paper, color, 0.22));
-  ctx.save(); ctx.clip(body);
-  bloom(ctx, -4, 3, dir < 0 ? 28 : 14, 7, color, 0.47, 69);
-  ctx.restore();
-  grain(ctx, body, 0.48);
-  line(ctx, body, color);
-  if (dir < 0) line(ctx, "M-30 7Q-23 7 -10 0M-18 6Q-5 9 12 4M8 -6Q19 -5 30 -9M10 0L22 -4", color, 0.8);
-  ctx.beginPath(); ctx.ellipse(0, 0, dir < 0 ? 10 : 5, 4.5, -0.18, 0, Math.PI * 2);
-  ctx.fillStyle = color; ctx.fill();
-  ctx.restore();
 }
