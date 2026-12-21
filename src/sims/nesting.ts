@@ -117,13 +117,13 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     const algaX = lerp(cx, pl.x, k1);
     const algaY = lerp(cy, pl.y, k1);
     // Extra membranes 3 and 4 hugging the chloroplast.
-    for (const [i, col] of [[1, C.inkSoft], [2, C.membrane]] as const) {
+    for (const [i, col] of [[1, C.ok], [2, C.membrane]] as const) {
       const extra = i * 6 - 2;
       ctx.save();
       ctx.globalAlpha = Math.max(0, k1 * 1.3 - 0.3);
       capsulePath(ctx, pl.x, pl.y, pl.len + extra * 2 + 6, pl.wid + extra * 2 + 6, -0.25);
       ctx.strokeStyle = col;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = i === 1 ? 3.2 : 1.8;
       ctx.stroke();
       ctx.restore();
     }
@@ -141,7 +141,8 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     }
 
     // The chloroplast: two membranes and stacks of light-catching discs, greying out in the parasite.
-    const edge = k2 > 0 ? mix(C.ok, C.machine, k2) : C.ok;
+    // Reserve green for the membrane inherited from the whole alga.
+    const edge = mix(C.inkSoft, C.machine, k2);
     ctx.save();
     ctx.translate(pl.x, pl.y); ctx.rotate(-0.25);
     capsulePath(ctx, 0, 0, pl.len, pl.wid, 0);
@@ -165,7 +166,7 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     ctx.beginPath(); ctx.moveTo(pl.x, pl.y + pl.wid * 0.5 + k1 * 14); ctx.lineTo(lineX, y - 12); ctx.stroke();
     label(ctx, tr(`${name} · ${count} 层膜`, `${name} · ${count} membranes`), lineX, y, { align: "center", size: 14, weight: 600, halo: C.paper });
     const source = step === 0 ? tr("蓝细菌的内膜和外膜", "Inner and outer cyanobacterial membranes")
-      : tr("从里向外 · 蓝细菌两层、藻类一层、宿主一层", "Inside out · 2 bacterial + 1 algal + 1 host");
+      : tr("从里向外 · 蓝细菌两层、藻膜（绿）、宿主膜", "Inside out · 2 bacterial, alga (green), host");
     label(ctx, source, lineX, h - 20, { align: "center", halo: false, size: narrow ? 12 : 13 });
   }
 
@@ -175,7 +176,7 @@ export function mount(el: HTMLElement, data: DOMStringMap): void {
     draw();
   });
   animateStep(ctl, () => p !== target, dt => {
-    p += Math.sign(target - p) * Math.min(Math.abs(target - p), dt / 0.8);
+    p += Math.sign(target - p) * Math.min(Math.abs(target - p), dt / (reveal ? .8 : 2.4));
     draw();
   });
   draw();

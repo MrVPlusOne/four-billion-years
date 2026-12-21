@@ -147,7 +147,7 @@ export function transfers(before: Uint8Array, after: Uint8Array) {
   return surplus(before, after).map((from, i) => ({ from, to: to[i] }));
 }
 
-export function table(s: Stage, arms: Experiment[], step: number, t: number, moves: ReturnType<typeof transfers>) {
+export function table(s: Stage, arms: Experiment[], step: number, t: number, moves: ReturnType<typeof transfers>, showChance: boolean) {
   const { ctx: c, w } = s;
   const key = [
     { color: C.selfish, label: tr("自私", "Selfish") },
@@ -157,13 +157,15 @@ export function table(s: Stage, arms: Experiment[], step: number, t: number, mov
   legend(c, key, 12, 19, w - 20);
   const short = s.h < 500;
   rule(c, 12, short ? 188 : 254, w - 12);
-  const peak = Math.max(...arms[0].hist, ...arms[1].hist, arms[0].tail, arms[1].tail);
+  // Keep A stationary while the reader redistributes B. The rare tall
+  // spike at zero is capped and labelled with its full count beside it.
+  const peak = TRIALS / 4;
   arms.forEach((arm, index) => {
     const top = short ? 37 + index * 163 : 48 + index * 222;
     const pitch = (w - 22) / 10, r = Math.min(21, pitch * 0.421);
     const parent = (i: number) => ({ x: 11 + pitch * (i + 0.5), y: top + (short ? 36 : 51), r });
-    const heading = !index ? tr("甲 · 每家一颗", "A · One in each cell")
-      : tr(`乙 · 分给 ${arm.families} 家`, `B · In ${arm.families} ${arm.families === 1 ? "cell" : "cells"}`);
+    const heading = !index ? tr("甲 · 每家一颗", "A · One per family")
+      : tr(`乙 · 分给 ${arm.families} 家`, `B · In ${arm.families} ${arm.families === 1 ? "family" : "families"}`);
     label(c, heading, 12, top + 5, { size: 14, weight: 600 });
     const result = step === 6 ? tr(`孩子里有 ${arm.first} 颗红的`, `${arm.first} red in offspring`)
       : step === 7 ? tr(`预计占 ${(arm.expected * 100).toFixed(1)}%`, `Expected ${(arm.expected * 100).toFixed(1)}%`)
@@ -199,9 +201,9 @@ export function table(s: Stage, arms: Experiment[], step: number, t: number, mov
       const src = parent(0);
       strand(c, { ...src, r: r + 11 }, zoom, C.inkSoft, 1);
       specimen(c, zoom, n);
-      const first = step === 3 ? (index ? tr("十颗全挤在这一家。", "All ten in this cell.") : tr("家家都混着一颗红的。", "Every cell has one."))
+      const first = step === 3 || !showChance ? (index ? tr("十颗全挤在这一家。", "All ten in one family.") : tr("家家都混着一颗红的。", "One in each family."))
         : tr(`传出红点的机会 ${(100 * redChance(n)).toFixed(1)}%`, `Red per copy · ${(100 * redChance(n)).toFixed(1)}%`);
-      const second = step === 3 ? (index ? tr("其余九家都是绿的。", "Nine cells have none.") : tr("每颗红的都有九个对手。", "Nine green rivals each."))
+      const second = step === 3 ? (index ? tr("其余九家都是绿的。", "Nine families have none.") : tr("每颗红的都有九个对手。", "Nine green rivals each."))
         : index ? tr("当母亲的机会只剩一成。", "Odds vs all-green · 1 to 10") : tr("当母亲的机会家家相同。", "Equal odds for all ten.");
       label(c, first, zoom.x + zoom.r + 16, zoom.y - 13, { size: 13, weight: 600 });
       label(c, second, zoom.x + zoom.r + 16, zoom.y + 14);
@@ -236,7 +238,7 @@ export function table(s: Stage, arms: Experiment[], step: number, t: number, mov
           c.globalAlpha = 1;
         }
         const n = arm.trace.filter(row => row[0].parent === 0).length;
-        label(c, tr(`第一家这次当了 ${n} 回母亲`, `Children of the first cell · ${n}`), w / 2, top + (short ? 138 : 189), center);
+        label(c, tr(`第一家这次当了 ${n} 回母亲`, `First family · offspring ${n}`), w / 2, top + (short ? 138 : 189), center);
       }
     }
   });
@@ -248,12 +250,16 @@ function histogram(s: Stage, arm: Experiment, y: number, peak: number, t: number
   const x = (n: number) => 18 + dx * n;
   const base = y + (s.h < 500 ? 44 : 66);
   rule(c, 12, base, w - 15);
-  c.fillStyle = C.membrane;
   for (let i = 0; i <= 41; i++) {
     const count = i !== 41 ? arm.hist[i] : arm.tail;
     if (!count) continue;
-    const height = (base - y - 4) * count / peak * ease(t);
+    const height = (base - y - 4) * Math.min(1, count / peak) * ease(t);
+    c.fillStyle = C.membrane;
     c.fillRect(x(i) - dx * 0.4, base - height, dx * 0.8, height);
+    if (count > peak && t === 1) {
+      const tip = x(i);
+      line(c, `M${tip - 5} ${y + 8}l5 -7l5 7`, C.membrane, 2);
+    }
   }
   for (const n of [10, arm.expected * 100]) {
     c.setLineDash(n === 10 ? [3, 3] : []);
@@ -274,7 +280,7 @@ export function distribution(s: Stage, pair: Runs[], many: boolean, previous: nu
   const { ctx: c, w } = s;
   const mid = w / 2, gap = 31, width = mid - gap - 40;
   const height = (s.h - ROW_TOP - 11) / 11;
-  label(c, many ? tr("红点/局", "Red/run") : tr("红点/家", "Red/cell"), mid, 28, center);
+  label(c, many ? tr("红点/局", "Red/run") : tr("红点/家", "Red/family"), mid, 28, center);
   pair.forEach((arm, side) => {
     const sign = side ? 1 : -1;
     const align = side ? "right" : "left";
@@ -322,12 +328,12 @@ export function descendants(s: Stage, arm: Runs, id: number, t: number) {
   const children = arm.trace.map((copies, i) => ({ copies, i })).filter(child => child.copies.some(copy => copy.parent === id));
   const parent = { x: w / 2, y: s.h < 500 ? 90 : 110, r: s.h < 500 ? 45 : 60 };
   const mode = arm.mode === "both" ? tr("双亲各半", "Half from each") : tr("只从母亲传", "Mother only");
-  label(c, tr(`${mode} · 第 ${id + 1} 家`, `${mode} · Cell ${id + 1}`), w / 2, 22, title);
+  label(c, tr(`${mode} · 第 ${id + 1} 家`, `${mode} · Family ${id + 1}`), w / 2, 22, title);
   specimen(c, parent, arm.cells[id]);
   if (!children.length) {
     c.setLineDash([4, 4]);
     rule(c, 15, 220, w - 15, C.muted); c.setLineDash([]);
-    label(c, tr("这一次，36 个孩子都没抽中它。", "None of the 36 children drew this cell."), w / 2, 220, { align: "center", weight: 600 });
+    label(c, tr("这一次，36 个孩子都没抽中它。", "None of the 36 children drew this family."), w / 2, 220, { align: "center", weight: 600 });
     for (let i = 0; i < CELLS; i++) {
       circle(c, w / 2 + (i % 6 - 2.5) * 36, 269 + Math.floor(i / 6) * 36, 12);
       c.strokeStyle = C.line; c.lineWidth = 1.5; c.stroke();
@@ -361,5 +367,5 @@ export function descendants(s: Stage, arm: Runs, id: number, t: number) {
     label(c, tr(`孩子 ${i + 1}`, `Child ${i + 1}`), x, y + r + 17, { ...center, size: cols > 4 ? 11 : 12 });
     c.globalAlpha = 1;
   });
-  label(c, tr("黑弧圈出从这一家复制的那一份。", "Black arcs mark copies from this cell."), w / 2, s.h - 29, center);
+  label(c, tr("黑弧圈出从这一家复制的那一份。", "Black arcs mark copies from this family."), w / 2, s.h - 29, center);
 }

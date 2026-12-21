@@ -33,11 +33,11 @@ export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
   const s = stage(host, 0.69, 500, draw, 1.39);
-  let focus = "all", trace = 1;
+  let focus = "all", trace = 1, reported = true;
   let description = "";
   const people = new Map([C.energy, C.ok, C.machine, C.dead].map(c => [c, marks(c)]));
   const family = segmented(row(host, "controls experiment-controls"), tr("追溯母系", "Trace"), [
-    { label: tr("全家", "All"), value: "all" },
+    { label: tr("全家", "Whole family"), value: "all" },
     { label: tr("菲利普", "Philip"), value: "philip" },
     { label: tr("查尔斯", "Charles"), value: "charles" },
   ], focus, v => {
@@ -106,7 +106,7 @@ export function mount(el: HTMLElement): void {
     branch(root, 1, [alice, tsarina], gold);
     branch(alice, 2, [alice], gold);
     branch(tsarina, 2, kids, gold);
-    branch(alice, 3, [alice], gold);
+    branch(alice, 3, [alice], family);
     branch(queen, 4, [prince], green);
 
     person(root, 0, true, gold, tr("维多利亚女王", "Queen Victoria"));
@@ -114,31 +114,36 @@ export function mount(el: HTMLElement): void {
     person(alice, 2, true, gold, tr("维多利亚", "Victoria"));
     person(tsarina, 2, true, gold, tr("皇后亚历山德拉", "Alexandra"), -4);
     person(tsar, 2, false, C.machine, tr("尼古拉二世", "Nicholas II"));
-    person(alice, 3, true, gold, tr("爱丽丝", "Alice"));
+    person(alice, 3, true, family, tr("爱丽丝", "Alice"));
     kids.forEach((x, i) => person(x, 3, i < 4, gold, ""));
-    label(ctx, tr("四个女儿和儿子阿列克谢", "4 daughters + Alexei"), kids[2], y(3) + r + 14, { align: "center", size: fs });
-    person(queen, 4, true, green, tr("伊丽莎白", "Elizabeth II"));
-    person(alice, 4, false, gold, tr("菲利普", "Philip"));
+    label(ctx, tr("四个女儿和阿列克谢", "4 daughters + Alexei"), kids[2], y(3) + r + 14, { align: "center", size: fs });
+    person(queen, 4, true, green, tr("伊丽莎白", w < 300 ? "Elizabeth" : "Elizabeth II"));
+    person(alice, 4, false, family, tr("菲利普", "Philip"));
     person(prince, 5, false, green, tr("查尔斯", "Charles"));
 
-    // Distinguish all five children who inherited this DNA from the three tested in 1994.
-    const x = w * 0.715, cy = y(4);
-    ctx.strokeStyle = C.machine; ctx.setLineDash([3, 4]);
-    ctx.beginPath(); ctx.moveTo(alice + r + 6, cy); ctx.lineTo(x, cy); ctx.lineTo(x, y(3) + r + 29); ctx.stroke();
-    ctx.setLineDash([]);
-    const note = focus === "charles" ? tr("父亲带着这份 DNA\n却没传给查尔斯", "Philip carried this DNA\nbut didn’t pass it on")
-      : tr("皇后和三个孩子\n与菲利普的序列吻合", "The Tsarina and three\nchildren matched Philip");
-    ctx.fillStyle = mix(C.paper, focus === "charles" ? royal : family, 0.12);
-    const box = Math.min(w * 0.5, 236);
-    ctx.beginPath(); ctx.roundRect(x - box / 2, cy - 20, box, 46, 6); ctx.fill();
-    note.split("\n").forEach((t, i) => label(ctx, t, x, cy + i * 17 - 6, { size: fs, weight: 600, align: "center", halo: false }));
+    // Pedigree and DNA sequence are different evidence. A reader exploring
+    // the pedigree early should be able to trace it without seeing the result.
+    if (focus === "charles" || reported || !el.closest(".classroom")) {
+      // Distinguish all five children who inherited this DNA from the three tested in 1994.
+      const x = w * 0.715, cy = y(4);
+      ctx.strokeStyle = C.machine; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(alice + r + 6, cy); ctx.lineTo(x, cy); ctx.lineTo(x, y(3) + r + 29); ctx.stroke();
+      ctx.setLineDash([]);
+      const note = focus === "charles" ? tr("父亲带着这份 DNA\n却没传给查尔斯", "Philip carried this DNA\nbut did not pass it on")
+        : tr("皇后和三个女儿\n与菲利普的序列吻合", "Tsarina + 3 daughters\nmatched Philip");
+      ctx.fillStyle = mix(C.paper, focus === "charles" ? royal : family, 0.12);
+      const box = Math.min(w * .55, 236);
+      ctx.beginPath(); ctx.roundRect(x - box / 2, cy - 20, box, 46, 6); ctx.fill();
+      note.split("\n").forEach((t, i) => label(ctx, t, x, cy + i * 17 - 6, { size: fs, weight: 600, align: "center", halo: false }));
+    }
     const text = focus === "charles" ? tr("查尔斯的线粒体来自母亲伊丽莎白二世。", "Charles inherited his mitochondria from Elizabeth II.")
       : focus === "philip" ? tr("菲利普的外婆维多利亚和皇后亚历山德拉是姐妹。", "Philip’s grandmother Victoria and the Tsarina Alexandra were sisters.")
       : tr("沿着金线走，维多利亚女王的线粒体传到了两支后代。", "Queen Victoria’s mitochondrial line reaches both Philip and all five of the Tsarina’s children.");
     if (text !== description) out.textContent = description = text;
   }
   guide(el, (part, tick, previous) => {
-    if (previous < 0) family.set(["all", "philip", "charles"][part]);
+    reported = part === 3;
+    if (previous < 0) family.set(["all", "philip", "charles", "all"][part]);
     trace = tick / 100;
     draw();
   });

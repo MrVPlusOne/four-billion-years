@@ -25,16 +25,19 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, step, p) => {
       return show(1, p < fork ? run(0, 50, en ? .22 : .24, fork) : run(50, 100, fork, .94), p < .19 ? "switch" : "");
     }
     case "charlesline": return p < .06 ? show(1, 100) : show(2, run(0, 100, .06, .31), p < .25 ? "switch" : "");
-    case "match": return p < .055 ? show(2, 100) : show(0, 100, p < .18 ? "switch" : "");
+    case "match": {
+      if (p < .055) return show(2, 100);
+      return show(p < (en ? .41 : .46) ? 0 : 3, 100, p < .18 ? "switch" : "");
+    }
 
     case "pool": return show(0, run(0, 800, .61, 1));
     case "alone": return show(0, run(800, 36000, 0, en ? .32 : .28));
     case "consumer": return p < .09 ? show(0, 36000, "advance") : show(1, run(0, 36000, en ? .32 : .35, en ? .68 : .62));
     case "together": {
-      // The graph changes from uptake to breakdown at the end of the
-      // button name, before either recording describes the new curve.
-      const at = en ? .116 : .106;
-      return p < at ? show(1, 36000, "advance") : show(2, run(0, 9360, at, en ? .7 : .66));
+      // Press in the pause after 放到一起. Allow the new graph to settle
+      // before the lecturer reads 15.8 at 16.13 s in Mandarin.
+      const at = en ? .116 : .074;
+      return p < at ? show(1, 36000, "advance") : show(2, run(0, 9360, at, .7));
     }
     case "near": {
       const start = en ? .17 : .21;
@@ -63,7 +66,12 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, step, p) => {
     case "weakness": return show(2, 200);
     case "later": return next(.06, en ? .29 : .27);
 
-    case "scale": return show(0, 0);
+    case "scale": {
+      // Both designs fit at 6.3 µm. Shrink them only once the speaker
+      // asks what could fit in a cell one micrometre across.
+      const at = en ? .74 : .705;
+      return show(0, run(50, 0, at, .837), p >= at - .025 && p < .86 ? "scale" : "");
+    }
     case "small": return show(0, run(0, 50, .025, en ? .19 : .16), p < .21 ? "scale" : "");
     case "powertry": return show(0, 50);
     case "twenty": return show(0, run(50, 81, .025, en ? .156 : .15), p < .19 ? "scale" : "");
@@ -96,9 +104,10 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, step, p) => {
     case "oneparent": return next(.075, en ? .395 : .42);
     case "ten": return next(en ? .305 : .276, .47);
     case "odds": return next(en ? .182 : .195, en ? .34 : .38);
-    case "advantage": return show(4, 100);
+    // The extra tick reveals the probability after the red copy’s weight.
+    case "advantage": return show(4, p < (en ? .79 : .81) ? 100 : 101);
     case "draw": {
-      if (p < .073) return show(4, 100, "advance");
+      if (p < .073) return show(4, 101, "advance");
       // The mother is chosen before any of her ten copies are drawn.
       const copies = en ? .544 : .626;
       return show(5, p < copies ? run(0, 20, .078, .21) : run(20, 100, copies, en ? .89 : .93));

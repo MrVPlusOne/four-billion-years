@@ -23,3 +23,14 @@
   color: var(--ink);
   background: var(--accent-soft);
 }
+/* These actions name the next experiment. Show them when the teacher
+   reaches for them, keeping the pool still as the label appears. */
+.classroom[data-episode="7"]:not(.exploring) [data-sim="merger"]:is([data-lecture-step="0"], [data-lecture-step="1"], [data-lecture-step="2"]):not([data-gesture="advance"]) [data-action="advance"] {
+  visibility: hidden;
+}
+.classroom[data-episode="7"]:not(.exploring) [data-sim="merger"]:not([data-gesture="challenge"]) [data-action="challenge"] {
+  display: none;
+}
+.classroom[data-episode="7"]:not(.exploring)[data-clip="original"] [data-sim="genetransfer"] .controls > button:first-child {
+  display: inline-flex;
+}

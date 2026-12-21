@@ -93,7 +93,7 @@ function woods(c: Pen, mark: string) {
     oval(c, x, y, 12, 15, i < 5 ? ochre : C.dead);
   }
   note(c, 135, 235, tr("一家人 · 5", "Family · 5"));
-  note(c, 299, 235, tr("随从 · 4", "Staff · 4"));
+  note(c, 299, 235, tr("随从 · 4", "Attendants · 4"));
   if (mark === "nearby") {
     for (const x of [427, 463]) oval(c, x, 182, 12, 15, ochre);
     note(c, 444, 230, "+ 2");
@@ -175,7 +175,7 @@ function liver(c: Pen, mark: string) {
 function genome(c: Pen, mark: string) {
   const equipment = ["turbine", "rotor"].includes(mark);
   const x = equipment ? 111 : 142, y = 150;
-  if (mark === "margulis" || mark === "missing") {
+  if (mark === "margulis" || mark === "confirmed" || mark === "missing") {
     mito(c, 132, y, 211, 105, -.24, 1);
     arrow(c, 250, y, 288, y);
     mito(c, 399, y, 205, 102, -.24);
@@ -185,7 +185,7 @@ function genome(c: Pen, mark: string) {
     } else {
       note(c, 132, 252, tr("细菌", "Bacterium"));
       note(c, 399, 252, tr("线粒体", "Mitochondrion"));
-      note(c, 268, 119, "?", C.ink, 30);
+      if (mark === "margulis") note(c, 268, 119, "?", C.ink, 30);
     }
     return;
   }
@@ -361,7 +361,9 @@ function ancestry(c: Pen, mark: string) {
     mito(c, 230, 131, 84, 44, -.1, 1);
     mito(c, 230, 221, 84, 44, .1);
     line(c, "M136 131H185M136 221H185", blue, 3);
-    note(c, 386, 132, tr("α-变形菌", "Alphaproteobacteria"), ink, 19);
+    note(c, 386, 99, tr("α-变形菌", "Alphaproteobacteria"), ink, 19);
+    note(c, 386, 130, tr("例如立克次体", "e.g. Rickettsia"), ink, 18);
+    note(c, 386, 156, tr("只能在细胞内生活", "lives inside cells"), ink, 17);
     note(c, 378, 222, tr("线粒体", "Mitochondrion"));
     return;
   }
@@ -376,6 +378,15 @@ function ancestry(c: Pen, mark: string) {
 }
 
 function mud(c: Pen, mark: string) {
+  if (mark === "ancestors") {
+    c.save(); c.translate(136, 133);
+    tendrils(c, 47, 1); blobPath(c, 0, 0, 47); hostSurface(c, 0, 0, 47);
+    chromosome(c, 0, 0, 28); c.restore();
+    mito(c, 390, 133, 175, 86, -.18, 1);
+    note(c, 136, 257, tr("古菌", "Archaeon"));
+    note(c, 386, 257, tr("α-变形菌", "Alphaproteobacterium"), ink, 19);
+    return;
+  }
   if (mark === "pools") {
     for (let i = 0; i < 3; i++) {
       const x = 89 + i * 171;
@@ -604,7 +615,38 @@ function chloroplast(c: Pen, x: number, y: number, scale = 1) {
   c.restore();
 }
 
+// Paulinella has a test of overlapping silica plates, an opening with
+// filamentous pseudopodia and, typically, two curved chromatophores.
+function paulinella(c: Pen) {
+  const shell = new Path2D("M126 130C158 88 202 34 312 34C442 33 469 253 306 262Q198 269 126 177Z");
+  washShape(c, shell, C.water, 275, 146, 156, 118);
+  c.save(); c.clip(shell);
+  for (let k = 0; k < 8; k++) {
+    const y = 31 + 31 * k;
+    line(c, `M114 ${y}q146 ${(k - 4) * 7} 340 0`, wash(ink, .65), 1.35);
+    for (let j = 0; j < 8; j++) {
+      const x = 110 + j * 45 + (k % 2) * 21;
+      line(c, `M${x} ${y - 10}q8 20 0 43`, wash(ink, .45), 1.2);
+    }
+  }
+  c.restore();
+  for (let i = -2; i <= 2; i++) {
+    const y = 153 + i * 45;
+    line(c, `M136 155Q82 148 32 ${y}m39 ${(153 - y) * .6}l-24 ${i * 11 - 7}`, ink, 1.4);
+  }
+  oval(c, 130, 153, 10, 27, C.machine);
+  for (const sign of [-1, 1]) {
+    c.save(); c.translate(275, 148); c.scale(1, sign);
+    const organelle = new Path2D("M-80 -16C-49 -87 33 -102 86 -43C107 -20 87 -9 66 -21C10 -51 -13 -46 -56 -6Q-93 17 -80 -16Z");
+    washShape(c, organelle, green, 0, -39, 84, 41);
+    for (let i = 0; i < 4; i++) line(c, `M-67 ${-12 - i * 4}Q5 ${-80 - i * 15} 78 ${-26 - i * 5}`, wash(ink, .7), 1.4);
+    c.restore();
+  }
+  nucleus(c, 291, 147, 23);
+}
+
 function maize(c: Pen, mark: string) {
+  if (mark === "paulinella") return paulinella(c);
   if (mark === "three") {
     for (const [x, layers] of [[132, 4], [389, 3]]) {
       chloroplast(c, x, 142, .81);
@@ -615,8 +657,10 @@ function maize(c: Pen, mark: string) {
     }
     return;
   }
-  const leaf = mark === "leaf" || mark === "green" || mark === "again";
+  const leaf = mark === "leaf" || mark === "lesions" || mark === "green" || mark === "again";
   if (leaf) {
+    c.save();
+    if (mark === "lesions") c.translate(121, 0);
     const shape = new Path2D("M27 276Q37 69 247 26Q239 220 27 276Z");
     washShape(c, shape, green, 130, 157, 114, 123);
     c.save(); c.clip(shape);
@@ -625,13 +669,15 @@ function maize(c: Pen, mark: string) {
       const x = 55 + 20 * i, y = 225 - i * 23;
       line(c, `M${x} ${y}q-12 -34 3 -55M${x} ${y}l49 -17`, wash(ink, .46), 1.3);
     }
-    if (mark === "leaf") {
+    if (mark === "leaf" || mark === "lesions") {
       for (let i = 0; i < 11; i++) {
         c.save(); c.translate(68 + i * 15, 203 - i * 12 - 27 * Math.cos(3 * i)); c.rotate(-.82);
         oval(c, 0, 0, 18, 4, bark); c.restore();
       }
     }
     c.restore();
+    c.restore();
+    if (mark === "lesions") return;
     line(c, "M189 142L314 82M189 162L318 220", ink, 1);
     chloroplast(c, 382, 149, .97);
     if (mark === "again") line(c, ellipse(408, 177, 25, 18), blue, 2);

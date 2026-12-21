@@ -153,10 +153,10 @@ ${bet(
   `The malaria parasite is a single-celled creature that lives inside human red blood cells and causes malaria. It never sees the light of day. Does it have a chloroplast?`,
   [
     { label: "No, what would it want one for?", reply: "Very sensible: a parasite living in blood has no use for photosynthesis. But…" },
-    { label: "Yes, and it still photosynthesizes", reply: "If it did, there would be no light for it in a blood vessel. In fact…" },
+    { label: "Yes, and it still photosynthesises", reply: "If it did, there would be no light for it in a blood vessel. In fact…" },
     { label: "Yes, but it isn't green any more", reply: "You called it." },
   ],
-  `<p>Yes, but it isn't green any more. The malaria parasite carries a small compartment with its own ring of DNA, wrapped in four membranes. This remnant of a chloroplast is called the apicoplast. The parasite's ancestors were relatives of photosynthetic algae that later took up a parasitic life. The chloroplast stopped photosynthesizing, but it still makes several raw materials the parasite needs, and the parasite can't live without it.</p>
+  `<p>Yes, but it isn't green any more. The malaria parasite carries a small compartment with its own ring of DNA, wrapped in four membranes. This remnant of a chloroplast is called the apicoplast. The parasite's ancestors were relatives of photosynthetic algae that later took up a parasitic life. The chloroplast stopped photosynthesising, but it still makes several raw materials the parasite needs, and the parasite can't live without it.</p>
 ${sim("nesting", "Compare the apicoplast with the chloroplast in the second merger. The green is gone, but all four membranes remain.", { mode: "parasite" })}
 <p>That history became a weak spot. The apicoplast also has bacterial-style ribosomes, which is why an antibiotic meant for bacteria, doxycycline, is used to prevent malaria: what it jams is the machinery of the bacterial descendant inside the parasite.</p>`,
 )}

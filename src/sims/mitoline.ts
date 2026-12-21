@@ -16,12 +16,12 @@ export function mount(el: HTMLElement) {
     tr("父亲有一颗自私的红点，母亲只有普通的绿短棒。", "The father has one selfish red dot, the mother only ordinary green rods."),
     tr("父母各传五颗，这一次，父亲那颗红的也给复制过去了。", "With five copies from each parent, the father’s red dot makes it across this time."),
     tr("换成只从母亲那里复制十颗，父亲那颗红的就留在原地。", "Take all ten copies from the mother and the father’s red dot stays behind."),
-    tr("先只从母亲传，甲乙两群各有十家、十颗红点，平均一样健康。", "For the mother-only trial, both groups start with ten cells, ten red dots and the same average health."),
+    tr("先只从母亲传，甲乙两群各有十家、十颗红点，平均一样健康。", "For the mother-only trial, both groups start with ten families, ten red dots and the same average health."),
     tr(`一颗红点被复制的机会是绿棒的 ${1 + EDGE} 倍，可红点越多，这家越难当上母亲。`,
       `A red dot is ${1 + EDGE} times as likely to be copied as a green rod, but cells with more red are less likely to be mothers.`),
     tr("给第一个孩子抽一位母亲，再从她那里抽十次，同一颗也能抽好几回。", "Pick a mother for the first child, then draw ten copies from her, with repeats allowed."),
     tr("其余九个孩子也这么抽，这一代一共有几颗红的？", "Repeat for the other nine children and count the red copies in this generation."),
-    tr(`同一批亲代重抽 ${TRIALS} 次，拖一拖，把乙组的十颗红点分给更多家。`, `Try the same parents ${TRIALS} times and spread B’s ten red dots among more cells.`),
+    tr(`同一批亲代重抽 ${TRIALS} 次，拖一拖，把乙组的十颗红点分给更多家。`, `Try the same parents ${TRIALS} times and spread B’s ten red dots among more families.`),
   ];
   const live = steps.length;
   let step = 0, gen = 0, many = false;
@@ -70,7 +70,7 @@ export function mount(el: HTMLElement) {
     update();
   });
   const spread = slider(extra, {
-    label: tr("乙组有红点的家庭", "Cells with red in B"), min: 1, max: 10, step: 1, value: 1,
+    label: tr("乙组有红点的家庭", "Families with red in B"), min: 1, max: 10, step: 1, value: 1,
     fmt: n => tr(`${n} 家`, String(n)),
     onInput(n) {
       const old = arms[1].cells;
@@ -240,14 +240,21 @@ export function mount(el: HTMLElement) {
     c.lineJoin = c.lineCap = "round";
     c.fillStyle = C.paper;
     c.fillRect(0, 0, w, h);
-    // Only the teacher’s short board uses tighter rows. During exploration
-    // the shared player fits the whole chart, including its 40 px hit rows.
-    const height = el.dataset.lectureStep === undefined ? h : s.canvas.clientHeight || h;
+    // Both non-interactive charts have compact artwork. Use its shorter
+    // aspect ratio on narrow phones. The tappable family rows stay 40 px tall.
+    const compact = w < 340 && (step === 7 || many);
+    const ratio = compact ? `${w} / 360` : "";
+    if (s.canvas.style.aspectRatio !== ratio) {
+      s.canvas.style.aspectRatio = ratio;
+      s.canvas.style.height = (compact ? 360 : h) + "px";
+    }
+    const height = compact ? 360 : el.dataset.lectureStep === undefined ? h : s.canvas.clientHeight || h;
     const frame = height === h ? s : { ...s, h: height };
     c.save();
     c.scale(1, h / height);
     if (step < 3) closeUp(frame, pair, step, t, live);
-    else if (step < live) table(frame, arms, step, t, moves);
+    else if (step < live) table(frame, arms, step, t, moves,
+      el.dataset.lectureStep === undefined || el.dataset.lectureTick === "101");
     else if (id >= 0) descendants(frame, pair[Number(focus >= 11)], id, t);
     else distribution(frame, pair, many, previous, t, focus);
     c.restore();
@@ -321,7 +328,7 @@ export function mount(el: HTMLElement) {
       t = (tick % 100 || 100) / 100;
       const running = tick > 100 && tick < 4000 && (tick !== 2000 || part === 10);
       if (play.isPlaying() !== running) play.set(running);
-    } else t = tick / 100;
+    } else t = Math.min(1, tick / 100);
     draw();
   });
   el.addEventListener("lecture-step", () => {
@@ -341,13 +348,13 @@ function report(pair: Runs[], gen: number, many: boolean, focus: number, id: num
   if (id >= 0) {
     const copies = arm.trace.flat().filter(c => c.parent === id);
     if (!copies.length) return prefix + tr(`这家有 ${arm.cells[id]} 颗红点，这一回没有孩子从它这里复制线粒体。`,
-      `This cell had ${arm.cells[id]} red dots and passed on no copies at all.`);
+      `This family had ${arm.cells[id]} red dots and passed on no copies at all.`);
     const red = copies.filter(c => c.slot < arm.cells[id]).length;
     const changed = copies.filter(c => c.red && c.slot >= arm.cells[id]).length;
     if (changed) return prefix + tr(`传出的拷贝里，${red} 颗抄自红点，还有 ${changed} 颗是绿棒突变成的。`,
       `Of the copies passed on, ${red} came from red dots and ${changed} turned red by mutation.`);
     return prefix + tr(`这家有 ${arm.cells[id]} 颗红的，传出的 ${copies.length} 份里有 ${red} 份抄自红点。`,
-      `This cell has ${arm.cells[id]} red. Of ${copies.length} copies passed on, ${red} came from red dots.`);
+      `This family has ${arm.cells[id]} red. Of ${copies.length} copies passed on, ${red} came from red dots.`);
   }
   if (many && gen > 1) {
     const n = pair[1].hist[0];
@@ -359,8 +366,8 @@ function report(pair: Runs[], gen: number, many: boolean, focus: number, id: num
   if (focus >= 0) {
     const n = arm.bins[focus % 11];
     return prefix + tr(`${focus >= 11 ? "只从母亲传" : "双亲各半"}，有 ${n} 家各带 ${focus % 11} 颗红点，按回车看孩子。`,
-      `${focus >= 11 ? "Mother only" : "Both parents"} · ${n} cells with ${focus % 11} red each. Enter shows offspring.`);
+      `${focus >= 11 ? "Mother only" : "Both parents"} · ${n} families with ${focus % 11} red each. Enter shows offspring.`);
   }
-  return prefix + (gen === 0 ? tr("两边都从同样的 36 家出发，点左边「1」旁的横条，看刚才的父亲还传给了谁。", "Both sides start with the same 36 cells. Tap the left bar beside 1 to trace the father’s other children.")
-    : tr("中间是每家有几颗红点，两侧是这样的家庭各有几家，点横条看孩子。", "The middle shows red dots per cell. The bars count cells. Tap one to trace its offspring."));
+  return prefix + (gen === 0 ? tr("两边都从同样的 36 家出发，点左边「1」旁的横条，看刚才的父亲还传给了谁。", "Both sides start with the same 36 families. Tap the left bar beside 1 to trace the father’s other children.")
+    : tr("中间是每家有几颗红点，两侧是这样的家庭各有几家，点横条看孩子。", "The middle shows red dots per family. The bars count families. Tap one to trace its offspring."));
 }

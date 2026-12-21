@@ -112,7 +112,7 @@ export function waterPainter() {
     c.save();
     c.translate(left, top);
     if (!solo) label(c, tr("古菌", "Archaeon"), x1, -18, { ...centre, size, halo: false });
-    if (step > 0) label(c, tr("吃氢的伙伴", "H₂ consumer"), Math.max(x2, Math.min(157, width - 48)), -18, { ...centre, size, halo: false });
+    if (step > 0) label(c, tr("吃氢的伙伴", "Partner"), Math.max(x2, Math.min(157, width - 48)), -18, { ...centre, size, halo: false });
     c.save();
     c.beginPath(); c.roundRect(0, 0, width, h, 9); c.clip();
     c.fillStyle = C.water; c.fillRect(0, 0, width, h);
