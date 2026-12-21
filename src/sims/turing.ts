@@ -1,281 +1,493 @@
-// Turing patterns from local rules: a two-chemical reaction–diffusion system
-// (the Gray–Scott model) on a grid. The pattern-maker makes more of itself by
-// using up a fuel that spreads faster than it does, so each peak starves its
-// surroundings: local self-enhancement with inhibition at a distance. Start
-// from scattered random bumps; tap or drag to add more.
-
-import { C, mix, animate, button, easeInOut, label, playButton, readout, row, segmented, stage } from "./lib";
-import { example } from "./worked-example";
+// The three rows and the sheet start near the same steady state. Keep the
+// finite-seed experiment separate: its spots need a different reaction.
 import { tr } from "../i18n";
+import {
+  C, animate, arrow, button, label, markRestart, mix, playButton, readout, reducedMotion,
+  row, segmented, stage, stepText, wash, type Stage,
+} from "./lib";
+import { dot, type Pen } from "./illustration";
+import { amplitude, COLS, Field, periods, rows, ROWS, type Reaction } from "./turing-model";
 
-const COLS = 128;
-const UPDATES = 30;
-const STEPS_PER_UPDATE = 9;
+const blue = C.membrane;
+const gold = mix(C.energy, C.ink, 0.36);
+const right = { align: "right", halo: false } as const;
+const heading = { size: 14, weight: 600, halo: false } as const;
 
-interface Preset {
-  f: number;
-  k: number;
-}
-const SPOTS: Preset = { f: 0.0367, k: 0.0649 };
-const STRIPES: Preset = { f: 0.029, k: 0.057 };
-
-export function mount(el: HTMLElement): void {
-  example(el, 240, [
-    tr("蓝线是这一排格子里激活者的浓度，有几个地方碰巧高一点。",
-      "The blue line shows the activator along one row, with a few bumps just by chance."),
-    tr("激活者用原料造出更多的自己，越多造得越快，左边先冒出一个峰。",
-      "The activator uses up material to make more of itself, so a small lead on the left grows into a peak."),
-    tr("原料扩散得更快，从两旁涌来补缺，两旁的原料也跟着少了。",
-      "The supply diffuses faster, draining both flanks as it rushes in to feed the peak."),
-    tr("原料不够，激活者造得赶不上消耗，蓝峰旁边的两个小包就瘪了。",
-      "With too little material to replace lost activator, the two bumps beside the peak fade."),
-    tr("远一点原料还够，第二个峰隔着一段空隙长了起来。",
-      "Farther away there’s still enough for a second peak, leaving a gap between the two."),
-    tr("现在让两者扩散得一样快，补给跟不上，连最先冒头的峰也撑不住。",
-      "At equal diffusion rates in this model, the supply can’t keep up and even the first peak dies away."),
-  ], rowOfCells, { label: tr("铺成一片 · 2×", "Grow a pattern · 2×"), mount: field });
-}
-
-// A schematic cross-section. The broad dip in available substrate is the
-// inhibition in this model. It is not a second, secreted inhibitor.
-function rowOfCells(ctx: CanvasRenderingContext2D, t: number) {
-  const centre = { align: "center", weight: 600 } as const;
-  const onset = easeInOut(t), drain = easeInOut(t - 1), fade = easeInOut(t - 2);
-  const far = easeInOut(t - 3), equal = easeInOut(t - 4);
-  const bump = (x: number, at: number, width: number) => Math.exp(-(((x - at) / width) ** 2));
-  const blue = C.membrane, gold = mix(C.energy, C.ink, 0.32);
-  label(ctx, tr("激活者", "Activator"), 17, 21, { color: blue, weight: 600 });
-  label(ctx, t > 4 ? tr("原料扩散 1×", "Supply spreads at 1×") : tr("原料扩散 2×", "Supply spreads at 2×"), 322, 21, { align: "right", weight: 600 });
-  label(ctx, tr("还剩多少原料？", "Material left"), 17, 152, { color: gold, weight: 600 });
-  function level(x: number) {
-    const edges = bump(x, 62, 9) + bump(x, 145, 10);
-    const a = 0.035 + (0.13 + 0.81 * onset) * bump(x, 103, 14)
-      + 0.12 * edges * (1 - fade) + (0.1 + 0.8 * far) * bump(x, 241, 14);
-    const used = onset * 0.82 * bump(x, 103, 16 + 52 * drain) + far * 0.76 * bump(x, 241, 47);
-    return [a * (1 - equal), 1 - used * (1 - equal)];
-  }
-  for (const i of [0, 1]) {
-    const y = i ? 220 : 113, ink = i ? gold : blue;
-    ctx.fillStyle = C.line; ctx.fillRect(16, y, 308, 1);
-    ctx.beginPath();
-    for (let x = 16; x <= 324; x++) ctx.lineTo(x, y - (i ? 48 : 70) * level(x)[i]);
-    ctx.strokeStyle = ink; ctx.lineWidth = 2.3; ctx.stroke();
-    ctx.lineTo(324, y); ctx.lineTo(16, y); ctx.closePath();
-    ctx.fillStyle = mix(C.paper, ink, 0.17); ctx.fill();
-  }
-  for (let j = 0; j < 22; j++) {
-    const x = 23 + j * 14;
-    ctx.fillStyle = mix(C.water, blue, level(x)[0]);
-    ctx.beginPath(); ctx.roundRect(x - 6, 116, 12, 16, 4); ctx.fill();
-    ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 0.7; ctx.stroke();
-  }
-  if (t >= 2 && t <= 3) {
-    label(ctx, "→", 59, 193, centre);
-    label(ctx, "←", 148, 193, centre);
-  }
-  if (t === 4) label(ctx, tr("← 间距 →", "← gap →"), 172, 75, centre);
-}
-
-function field(el: HTMLElement) {
+export function mount(el: HTMLElement) {
+  const notes = [
+    tr("三排激活者的浓度起伏一样小，峰与峰分别隔了 4、12 和 48 格。",
+      "All three rows start with equally small ripples in activator, spaced 4, 12 or 48 cells apart."),
+    tr("放大中间一排看，峰顶的激活者多一点，就能用原料造出更多的自己。",
+      "In the middle row, a little extra activator at a peak uses up material to make more of itself."),
+    tr("原料扩散得快，两座峰都从中间那片地方抽走原料来补缺。",
+      "Fast diffusion lets both peaks draw on the same supply between them."),
+    tr("三排一起从头跑，激活者往两旁一散，挤得最密的峰就平了。",
+      "Back at the start, the tightest ripples quickly flatten as the activator spreads out."),
+    tr("峰太宽，原料来不及补到中间，三排里只有隔 12 格的起伏越来越大。",
+      "Supply can’t keep up at the centre of a broad peak, so only the 12-cell ripples grow here."),
+    tr("从同一起点再来，让两种分子扩散得一样快，三排起伏都弱了下去。",
+      "Start again with equal diffusion rates. Now the ripples fade in all three rows."),
+  ];
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.6, 440, () => draw(), 1.0);
+  const s = stage(host, 0.53, 395, draw, 0.92);
+  s.canvas.setAttribute("aria-label", tr("对比三种间距下激活者的起伏，放大中间一排看原料怎么补过来。",
+    "Three spacings of activator peaks, with a close-up of how material moves towards each peak."));
   const ctl = row(host);
-  const play = playButton(ctl, true);
   ctl.style.columnGap = "8px";
-  let preset = SPOTS;
-  let fastFuel = true;
-  segmented(ctl, "", [
-    { label: tr("斑点", "spots"), value: SPOTS },
-    { label: tr("条纹", "stripes"), value: STRIPES },
-  ], preset, (v) => {
-    preset = v;
-    speed.set(true);
+  const still = reducedMotion();
+  const stops = [0, 90, 300, 200, 1200, 1200];
+  const last = stops.length - 1;
+  let fields: Field[];
+  let step = 0, tick = 0, elapsed = 0, wait = 0, from = 0;
+  let continuous = false;
+  let live: HTMLElement | undefined;
+  const play = playButton(ctl, false, running => {
+    if (!running) return;
+    continuous = true;
+    if (step === last && tick === stops[step]) start(0);
+    if (tick === stops[step]) start(step + 1);
   });
-  const extra = row(host);
-  extra.style.columnGap = "8px";
-  button(extra, tr("↺ 重撒", "↺ Reseed"), () => { seed(); draw(); });
-  button(extra, tr("加一点", "Add spot"), () => { bump(COLS / 2, Math.floor(rows / 2), 2); draw(); });
-  const speed = segmented(extra, tr("原料扩散", "Supply"), [
-    { label: "2×", value: true },
-    { label: "1×", value: false },
-  ], fastFuel, (v) => {
-    fastFuel = v;
-    play.set(true);
-    seed();
-    draw();
-  });
-
-  const out = readout(host);
-
-  const rows = Math.round(COLS * 0.6);
-  const N = COLS * rows;
-  let A = new Float32Array(N);
-  let B = new Float32Array(N);
-  let A2 = new Float32Array(N);
-  let B2 = new Float32Array(N);
-  let steps = 0;
-  const off = document.createElement("canvas");
-  // Interpolate concentration before applying the ink scale. This keeps
-  // contours sharp without increasing the cost of the reaction model.
-  const zoom = 2;
-  off.width = COLS * zoom;
-  off.height = rows * zoom;
-  const octx = off.getContext("2d")!;
-  const img = octx.createImageData(off.width, off.height);
-
-  function bump(cx: number, cy: number, r: number) {
-    for (let y = -r; y <= r; y++)
-      for (let x = -r; x <= r; x++) {
-        if (x * x + y * y > r * r) continue;
-        const i = ((cy + y + rows) % rows) * COLS + ((cx + x + COLS) % COLS);
-        B[i] = 1;
-        A[i] = 0.5;
-      }
-  }
-  function seed() {
-    A.fill(1);
-    B.fill(0);
-    for (let k = 0; k < 40; k++) bump(Math.floor(Math.random() * COLS), Math.floor(Math.random() * rows), 2);
-    steps = 0;
-  }
-
-  function step() {
-    const { f, k } = preset;
-    const dA = fastFuel ? 1 : 0.5;
-    const dB = 0.5;
-    for (let y = 0; y < rows; y++) {
-      const ym = ((y + rows - 1) % rows) * COLS;
-      const yp = ((y + 1) % rows) * COLS;
-      const y0 = y * COLS;
-      for (let x = 0; x < COLS; x++) {
-        const xm = (x + COLS - 1) % COLS;
-        const xp = (x + 1) % COLS;
-        const i = y0 + x;
-        const la = 0.2 * (A[y0 + xm] + A[y0 + xp] + A[ym + x] + A[yp + x]) + 0.05 * (A[ym + xm] + A[ym + xp] + A[yp + xm] + A[yp + xp]) - A[i];
-        const lb = 0.2 * (B[y0 + xm] + B[y0 + xp] + B[ym + x] + B[yp + x]) + 0.05 * (B[ym + xm] + B[ym + xp] + B[yp + xm] + B[yp + xp]) - B[i];
-        const abb = A[i] * B[i] * B[i];
-        A2[i] = A[i] + dA * la - abb + f * (1 - A[i]);
-        B2[i] = B[i] + dB * lb + abb - (k + f) * B[i];
-      }
+  const next = button(ctl, "", () => {
+    if (step === last && tick === stops[step]) {
+      play.set(false);
+      start(0);
+      return;
     }
-    [A, A2] = [A2, A];
-    [B, B2] = [B2, B];
-    steps++;
+    play.set(true);
+    continuous = false;
+  }, "btn-primary");
+  const explore = button(ctl, tr("铺成一片", "Try a sheet"), () => {
+    play.set(false);
+    host.style.display = "none";
+    if (!live) live = sheet(el, () => {
+      live!.style.display = "none";
+      host.style.display = "";
+      start(0);
+      next.focus({ preventScroll: true });
+    });
+    live.style.display = "";
+    live.querySelector("button")!.focus({ preventScroll: true });
+  });
+  for (const b of ctl.querySelectorAll("button")) b.style.minHeight = "40px";
+  const out = readout(host);
+  out.setAttribute("aria-live", "polite");
+
+  function start(index: number) {
+    step = index;
+    if (!step || step === 3 || step === last) {
+      fields = rows();
+      tick = 0;
+    }
+    from = tick;
+    elapsed = wait = 0;
+    out.textContent = stepText(step + 1, notes.length) + " · " + notes[step];
+    next.textContent = tr("下一步", "Next");
+    markRestart(next, false);
+    explore.style.display = "none";
+    draw();
   }
 
-  // Two steep changes in tone bring out the contours of a dividing spot.
-  // Keep the scale monotone and use this same table for the key and field.
-  const colours = new Uint8Array(256 * 3);
-  const key = s.ctx.createLinearGradient(0, 0, 72, 0);
-  const light = mix(C.paper, C.water, 0.4);
-  const mid = mix(C.membrane, C.water, 0.2);
-  const dark = mix(C.ink, C.membrane, 0.33);
-  for (let i = 0; i < 256; i++) {
-    const v = i / 255;
-    const t = v * 0.62 + 0.22 * easeInOut((v - 0.23) / 0.15) + 0.16 * easeInOut((v - 0.61) / 0.15);
-    const ink = t < 0.5 ? mix(light, mid, 2 * t) : mix(mid, dark, 2 * t - 1);
-    key.addColorStop(i / 255, ink);
-    // Read back the same ink in the canvas's canonical hex form.
-    s.ctx.fillStyle = ink;
-    const hex = s.ctx.fillStyle;
-    for (let c = 0; c < 3; c++) colours[3 * i + c] = parseInt(hex.slice(1 + 2 * c, 3 + 2 * c), 16);
-  }
-  let last = "";
-  const scale = () => Math.max((s.w - 24) / COLS, (s.h - 54) / rows);
   function draw() {
     const { ctx, w, h } = s;
-    const d = img.data;
-    let peak = 0;
-    function pigment(i: number, v: number) {
-      const k = Math.round(Math.min(1, Math.max(0, (v - 0.048) * 3.65)) * 255) * 3;
-      d[i] = colours[k];
-      d[i + 1] = colours[k + 1];
-      d[i + 2] = colours[k + 2];
-      d[i + 3] = 255;
-    }
-    for (let i = 0; i < N; i++) {
-      const x = i % COLS;
-      const j = x === COLS - 1 ? i - x : i + 1;
-      const a = B[i];
-      const b = B[j];
-      const c = B[(i + COLS) % N];
-      const e = B[(j + COLS) % N];
-      peak = Math.max(peak, a);
-      const pos = (i * 4 - x * 2) * 4;
-      pigment(pos, a);
-      pigment(pos + 4, (a + b) * 0.5);
-      pigment(pos + COLS * 8, (a + c) * 0.5);
-      pigment(pos + COLS * 8 + 4, (a + b + c + e) * 0.25);
-    }
-    octx.putImageData(img, 0, 0);
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
-    label(ctx, tr("激活者浓度", "Activator"), 12, 21, { size: 14, weight: 600 });
-    label(ctx, tr("低", "Low"), w - 129, 21, { align: "right" });
-    ctx.save();
-    ctx.translate(w - 123, 15);
-    ctx.fillStyle = key;
-    ctx.fillRect(0, 0, 72, 11);
-    ctx.strokeStyle = C.inkSoft;
-    ctx.lineWidth = 0.75;
-    ctx.strokeRect(0, 0, 72, 11);
-    for (let i = 0; i <= 5; i++) {
-      ctx.fillStyle = C.inkSoft;
-      ctx.fillRect(14.4 * i - 0.5, 11, 1, 3);
-    }
-    ctx.restore();
-    label(ctx, tr("高", "High"), w - 12, 21, { align: "right" });
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(12, 42, w - 24, h - 54, 6);
-    ctx.clip();
-    const k = scale();
-    ctx.drawImage(off, (w - COLS * k) / 2, (h + 30 - rows * k) / 2, COLS * k, rows * k);
-    ctx.restore();
-    ctx.strokeStyle = C.ink + "38";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    const state = steps < 100 ? tr("零星的随机起伏", "Scattered random bumps")
-      : peak < 0.01 ? tr("起伏消失了，按 2× 再试一次。", "The bumps have faded. Try 2× again.")
-      : !fastFuel ? tr("扩散一样快，起伏逐渐消失", "Equal diffusion rates let the bumps fade")
-      : tr("每个格子只和周围八个格子打交道", "Each square interacts only with its eight neighbours");
-    const count = Math.floor(steps / 100) * 100;
-    const text = count ? tr(`约 ${count} 步 · ${state}`, `About ${count} steps · ${state}`) : state;
-    if (text !== last) out.textContent = last = text;
+    ctx.lineJoin = "round";
+    const zoom = step === 1 || step === 2;
+    label(ctx, zoom ? tr("放大看 · 隔 12 格", "Detail · 12 cells") : tr("激活者的起伏", "Activator ripples"), 12, 20, heading);
+    const d = step === last ? 1 : 16;
+    label(ctx, tr(`原料扩散 ${d}×`, `Supply diffusion ${d}×`), w - 12, 20, right);
+    if (zoom) detail(s, fields[1], step === 2);
+    else compare(s, fields);
   }
 
-  function paint(e: PointerEvent) {
-    const r = s.canvas.getBoundingClientRect();
-    const k = scale();
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
-    if (x < 12 || x > s.w - 12 || y < 42 || y > s.h - 12) return;
-    bump(Math.floor((x - s.w / 2) / k + COLS / 2), Math.floor((y - (s.h + 30) / 2) / k + rows / 2), 2);
-    if (!play.isPlaying()) draw();
-  }
-  s.canvas.style.touchAction = "pan-y pinch-zoom";
-  s.canvas.addEventListener("pointerup", e => { if (e.pointerType === "touch") paint(e); });
-  s.canvas.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "touch") return;
-    s.canvas.setPointerCapture(e.pointerId);
-    paint(e);
-  });
-  s.canvas.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "touch" && s.canvas.hasPointerCapture(e.pointerId)) paint(e);
-  });
-
-  seed();
-  let carry = 0;
-  animate(host, (dt) => {
+  start(0);
+  animate(host, dt => {
     if (!play.isPlaying()) return;
-    carry += dt * UPDATES;
-    if (carry < 1) return;
-    const n = Math.floor(carry);
-    carry -= n;
-    for (let k = 0; k < STEPS_PER_UPDATE * n; k++) step();
+    if (tick === stops[step]) {
+      wait += dt;
+      if (wait > 2.6) start(step + 1);
+      return;
+    }
+    elapsed += dt;
+    const fraction = still ? 1 : Math.min(1, elapsed / (step === last ? 2.7 : 1.4));
+    const target = from + Math.round((stops[step] - from) * fraction);
+    while (tick < target) {
+      for (const f of fields) f.advance(step === last ? 1 : 16);
+      tick++;
+    }
+    draw();
+    if (tick === stops[step]) {
+      if (step === last) {
+        next.textContent = tr("从头看", "Start over");
+        markRestart(next, true);
+        explore.style.display = "";
+      }
+      if (!continuous || step === last) play.set(false);
+    }
+  });
+}
+
+// A single vertical scale across all rows, zooming out together once the
+// middle wave outgrows the frame. Dashed lines mark the initial amplitude.
+function compare({ ctx, w, h }: Stage, fields: Field[]) {
+  const band = (h - 46) / 3;
+  let range = 0.007;
+  for (const f of fields) for (let i = 0; i < COLS; i++) range = Math.max(range, Math.abs(f.u[i] - 1));
+  const scale = band * 0.29 / range;
+  for (let j = 0; j < fields.length; j++) {
+    const y = 40 + band * j;
+    const f = fields[j];
+    let hi = f.u[0], lo = hi;
+    for (let i = 0; i < COLS; i++) {
+      hi = Math.max(hi, f.u[i]);
+      lo = Math.min(lo, f.u[i]);
+    }
+    const ratio = (hi - lo) / (2 * amplitude);
+    const amount = ratio < 0.01
+      ? tr("起伏不到原来的 1%", "Under 1% of initial size")
+      : tr(`起伏为原来的 ${ratio.toFixed(2)} 倍`, `Ripple size  ${ratio.toFixed(2)}× initial`);
+    label(ctx, tr(`隔 ${periods[j]} 格`, `${periods[j]} cells apart`), 12, y + 9, { weight: 600 });
+    label(ctx, amount, w - 12, y + 9, right);
+    const mid = y + band * 0.63;
+    ctx.strokeStyle = C.dead;
+    ctx.setLineDash([3, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (const sign of [-1, 1]) {
+      const at = mid + sign * amplitude * scale;
+      ctx.moveTo(12, at); ctx.lineTo(w - 12, at);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    trace(ctx, f.u, 0, COLS, w, mid, scale, 1, blue);
+  }
+}
+
+function detail({ ctx, w, h }: Stage, f: Field, flow: boolean) {
+  const height = (h - 44) / 2;
+  for (const supply of [false, true]) {
+    const start = 40 + (supply ? height : 0);
+    const mid = start + height * 0.59;
+    const ink = supply ? gold : blue;
+    label(ctx, supply ? tr("剩下的原料", "Supply left") : tr("激活者", "Activator"), 12, start + 11, { color: ink, weight: 600 });
+    const data = supply ? f.v : f.u;
+    const scale = height * (supply ? 66 : 24);
+    const base = supply ? 0.9 : 1;
+    trace(ctx, data, 6, 24, w, mid, scale, base, ink);
+    for (const i of [12, 24]) {
+      const x = 12 + (w - 24) * (i - 6) / 24;
+      const y = mid - (data[i] - base) * scale;
+      dot(ctx, x, y, 3.5, ink);
+      if (supply && flow) {
+        for (const side of [-1, 1]) arrow(ctx, x + side * (w - 24) / 6, mid + 7, x + side * 10, y - 4, ink, 2);
+      } else if (!supply && !flow) arrow(ctx, x, mid + 14, x, y + 6, ink);
+    }
+  }
+}
+
+function trace(ctx: Pen, data: Float64Array, start: number, length: number, w: number,
+               mid: number, scale: number, base: number, ink: string) {
+  ctx.fillStyle = C.line;
+  ctx.fillRect(12, mid, w - 24, 1);
+  ctx.beginPath();
+  for (let i = 0; i <= length; i++) {
+    const j = start + (i === COLS ? 0 : i);
+    ctx.lineTo(12 + i * (w - 24) / length, mid - scale * (data[j] - base));
+  }
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.lineTo(w - 12, mid); ctx.lineTo(12, mid);
+  ctx.fillStyle = wash(ink, 0.16);
+  ctx.fill();
+}
+
+function sheet(el: HTMLElement, back: () => void) {
+  const host = document.createElement("div");
+  el.prepend(host);
+  const s = stage(host, 0.82, 610, draw, 1.02);
+  const { ctx, canvas } = s;
+  const ctl = row(host), choices = row(host);
+  ctl.style.columnGap = choices.style.columnGap = "6px";
+  const out = readout(host);
+  out.setAttribute("aria-live", "polite");
+  const single = new Field(COLS, ROWS);
+  const tiles = Array.from({ length: 4 }, () => new Field(COLS / 2, ROWS / 2));
+  const noise = new Float64Array(COLS * ROWS);
+  let mode: Reaction = "weak";
+  let rate = 16, flat = false, tiled = false, ticks = 0, carry = 0;
+  let slice = ROWS / 2, cursor = COLS / 2, keyed = false;
+  let first = -1, second = -1, lastNote = "";
+  const play = playButton(ctl);
+  button(ctl, tr("重撒", "Reseed"), () => {
+    randomize();
+    tiled = mode === "weak";
+    flat = false;
+    configure();
+    restart(true);
+  });
+  const change = button(ctl, "", () => {
+    mode = mode === "weak" ? "spots" : "weak";
+    tiled = flat = false;
+    rate = mode === "weak" ? 16 : 2;
+    configure();
+    restart(mode !== "weak");
+  });
+  const review = button(ctl, tr("回看", "Steps"), () => { play.set(false); back(); });
+  markRestart(review, true);
+  const off = document.createElement("canvas");
+  off.width = COLS * 2; off.height = ROWS * 2;
+  const brush = off.getContext("2d")!;
+  const pixels = brush.createImageData(off.width, off.height);
+  const ink = new Uint8ClampedArray(256 * 4);
+  const dark = mix(C.ink, blue, 0.4);
+  for (let i = 0; i < 256; i++) {
+    ctx.fillStyle = i < 128 ? mix(C.water, blue, i / 128) : mix(blue, dark, (i - 128) / 127);
+    const hex = ctx.fillStyle;
+    for (let c = 0; c < 3; c++) ink[i * 4 + c] = parseInt(hex.slice(1 + c * 2, 3 + c * 2), 16);
+    ink[i * 4 + 3] = 255;
+  }
+  const key = ctx.createLinearGradient(97, 0, 181, 0);
+  key.addColorStop(0, C.water);
+  key.addColorStop(0.5, blue);
+  key.addColorStop(1, dark);
+  const palette = new Uint32Array(ink.buffer);
+  const paint = new Uint32Array(pixels.data.buffer);
+
+  function configure() {
+    choices.textContent = "";
+    const weak = mode === "weak";
+    change.textContent = weak ? tr("大团种子", "Big seeds") : tr("微小起伏", "Tiny ripples");
+    const fast = weak ? 16 : 2;
+    const rates = [{ label: `${fast}×`, value: fast }, { label: "1×", value: 1 }];
+    segmented(choices, tr("原料扩散", "Supply"), rates, rate, v => {
+      rate = v;
+      restart(true);
+    });
+    if (weak) {
+      const flatten = button(choices, tr("全抹平", "Flat"), () => {
+        flat = !flat;
+        flatten.classList.toggle("on", flat);
+        flatten.setAttribute("aria-pressed", String(flat));
+        restart(true);
+      });
+      flatten.classList.toggle("on", flat);
+      flatten.setAttribute("aria-pressed", String(flat));
+      const tilesText = () => tiled ? tr("看整片", "1 sheet") : tr("看四块", "4 tiles");
+      const toggle = button(choices, tilesText(), () => {
+        tiled = !tiled;
+        toggle.textContent = tilesText();
+        restart(true);
+      });
+    } else {
+      segmented<Reaction>(choices, "", [
+        { label: tr("斑点", "Spots"), value: "spots" },
+        { label: tr("条纹", "Stripes"), value: "stripes" },
+      ], mode, v => { mode = v; restart(true); });
+    }
+    for (const b of host.querySelectorAll("button")) {
+      b.style.minHeight = b.style.minWidth = "40px";
+      b.style.paddingInline = "9px";
+    }
+  }
+
+  function randomize() {
+    for (let i = 0; i < noise.length; i++) noise[i] = 2 * Math.random() - 1;
+  }
+
+  function restart(run: boolean) {
+    carry = ticks = 0;
+    keyed = false;
+    if (mode !== "weak") {
+      single.u.fill(0); single.v.fill(1);
+      for (let i = 0; i < 16; i += 2) {
+        single.seed(Math.floor((noise[i] + 1) * COLS / 2), Math.floor((noise[i + 1] + 1) * ROWS / 2));
+      }
+    } else if (tiled) {
+      tiles.forEach((f, j) => f.start(i => flat ? 0 : noise[i + j * f.u.length]));
+    } else single.start(i => flat ? 0 : noise[i]);
+    canvas.setAttribute("aria-label", mode !== "weak"
+      ? tr("另一种反应。方向键移动，回车加一团种子。", "A different reaction. Move with arrows and press Enter to plant a seed.")
+      : tiled ? tr("四块分别演化的组织。", "Four independent patches.")
+      : tr("左右键移动，回车标两点猜间距，上下键移动横线看激活者浓度。", "Move left or right and press Enter twice to mark a spacing. Up and down move the line sampling the activator."));
+    canvas.tabIndex = tiled ? -1 : 0;
+    canvas.style.touchAction = tiled ? "pan-y pinch-zoom" : "pinch-zoom";
+    play.set(run && !reducedMotion());
+    draw();
+  }
+
+  function pigment(value: number) {
+    const tone = mode === "weak" ? (value - 0.86) * 1.45 : (value - 0.048) * 3.65;
+    return palette[Math.max(0, Math.min(255, Math.round(255 * tone)))];
+  }
+
+  // Interpolate before mapping concentration to ink, including at the seam.
+  function patch(f: Field, x: number, y: number, width: number, height: number) {
+    const { u, width: w, height: h } = f;
+    const stride = off.width;
+    for (let j = 0; j < h; j++) {
+      const below = j === h - 1 ? w * (1 - h) : w;
+      for (let k = 0; k < w; k++) {
+        const i = j * w + k, r = k === w - 1 ? i + 1 - w : i + 1;
+        const a = u[i], b = u[r], c = u[i + below], d = u[r + below];
+        const pos = 2 * (j * stride + k);
+        paint[pos] = pigment(a);
+        paint[pos + 1] = pigment((a + b) / 2);
+        paint[pos + stride] = pigment((a + c) / 2);
+        paint[pos + stride + 1] = pigment((a + b + c + d) / 4);
+      }
+    }
+    brush.putImageData(pixels, 0, 0, 0, 0, 2 * w, 2 * h);
+    ctx.drawImage(off, 0, 0, 2 * w, 2 * h, x, y, width, height);
+    ctx.strokeStyle = C.inkSoft;
+    ctx.lineWidth = 0.8;
+    ctx.strokeRect(x, y, width, height);
+  }
+
+  const top = 39;
+  const width = () => s.w - 24;
+  const height = () => Math.min(s.h - 139, width() * ROWS / COLS);
+  const xPos = (x: number) => 12 + (x + 0.25) * width() / COLS;
+
+  function draw() {
+    const { w, h } = s;
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, w, h);
+    const weak = mode === "weak";
+    const step = Math.floor(ticks / 50) * 50;
+    label(ctx, !weak ? tr("另一种反应 · 大团种子", "New reaction · big seeds")
+      : flat ? tr("完全均匀", "Perfectly even") : tiled ? tr("四份随机起伏", "Four random starts")
+      : tr("微小的随机起伏", "Tiny random ripples"), 12, 19, heading);
+    label(ctx, tr(`${step} 步`, `${step} steps`), w - 12, 19, right);
+    if (tiled) {
+      const tw = (width() - 8) / 2, th = Math.min((h - top - 44) / 2, tw * ROWS / COLS);
+      tiles.forEach((f, i) => patch(f, 12 + i % 2 * (tw + 8), h / 2 - th - 4 + Math.floor(i / 2) * (th + 8), tw, th));
+    } else {
+      patch(single, 12, top, width(), height());
+      profile();
+    }
+    label(ctx, tr("激活者  少", "Activator  low"), 12, h - 17, { color: C.inkSoft });
+    ctx.fillStyle = key;
+    ctx.fillRect(97, h - 22, 84, 10);
+    label(ctx, tr("多", "high"), 187, h - 17);
+    if (second >= 0 && !tiled && weak) {
+      const gap = Math.abs(first - second);
+      label(ctx, tr(`猜 ${gap} 格`, `Guess: ${gap}`), w - 12, h - 17, right);
+    }
+    const note = !weak ? tr("这次换了反应，起初就放进大团激活者，点一下还能再加一团。",
+        "Different chemistry, with large clumps of activator from the start. Tap to add one.")
+      : flat ? tr("起点完全均匀，没有一点高低，扩散也无从补起。", "With no differences to begin with, there’s nothing to spread.")
+      : tiled ? tr("四小块各自起步，比较花纹的间距和走向。", "Compare the spacing and direction of the patterns in four independent patches.")
+      : !ticks ? tr("点两处猜猜峰与峰隔几格，再按播放。", "Mark two points to guess the spacing between peaks, then press Play.")
+      : rate === 1 ? tr("还是刚才那片起伏，两种分子现在扩散得一样快。", "Same initial ripples, now with equal diffusion rates.")
+      : tr("上下拖动横线，看看这一排的蓝峰隔多远。", "Slide the line up or down to see how far apart the peaks are along it.");
+    if (lastNote !== note) out.textContent = lastNote = note;
+  }
+
+  function profile() {
+    const y = top + height() * (slice + 0.25) / ROWS;
+    const start = slice * COLS;
+    const weak = mode === "weak";
+    let peak = 0;
+    for (let i = 0; i < COLS; i++) peak = Math.max(peak, Math.abs(single.u[start + i] - (weak ? 1 : 0)));
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(12, y - 1.5, width(), 3);
+    ctx.fillStyle = C.ink;
+    ctx.fillRect(12, y - 0.5, width(), 1);
+    for (const x of [12, s.w - 12]) {
+      dot(ctx, x, y, 5, C.paper); dot(ctx, x, y, 3.4, C.ink);
+    }
+    const base = top + height() + 18;
+    label(ctx, tr("横线上激活者的起伏", "Along the line"), 12, base, { weight: 600 });
+    if (weak) peak = Math.max(peak, 0.005);
+    const range = peak.toFixed(3);
+    label(ctx, weak ? tr(`纵轴 ±${range}`, `Scale ±${range}`) : tr(`峰高 ${range}`, `Peak ${range}`), s.w - 12, base, right);
+    const mid = (base + s.h - 23) / 2;
+    const span = mid - base - 13;
+    if (weak) {
+      ctx.fillStyle = C.line;
+      for (let i = 0; i < COLS; i += 4) {
+        ctx.fillRect(xPos(i), mid - (i % 12 ? 2 : 5), 1, i % 12 ? 4 : 10);
+      }
+    }
+    trace(ctx, single.u, start, COLS, s.w, weak ? mid : mid + span, (weak ? span : 2 * span) / Math.max(peak, 0.005), weak ? 1 : 0, blue);
+    if (weak && first !== -1) {
+      for (const point of [first, second]) {
+        if (point < 0) continue;
+        const x = xPos(point);
+        ctx.fillStyle = C.ink;
+        ctx.fillRect(x - 0.6, top + 4, 1.2, height() - 4);
+        ctx.fillRect(x - 0.6, base + 11, 1.2, 2 * span + 4);
+        dot(ctx, x, y, 6, C.ink); dot(ctx, x, y, 4.5, C.energy);
+      }
+    }
+    if (keyed) {
+      dot(ctx, xPos(cursor), y, 7, C.ink);
+      dot(ctx, xPos(cursor), y, 5, C.paper);
+    }
+  }
+
+  function mark(x: number) {
+    if (mode !== "weak") single.seed(x, slice);
+    else if (first < 0 || second >= 0) { first = x; second = -1; }
+    else if (x !== first) second = x;
+    draw();
+  }
+
+  let origin = 0, dragged = false;
+  function point(e: PointerEvent) {
+    const box = canvas.getBoundingClientRect();
+    cursor = Math.min(COLS - 1, Math.max(0, Math.floor((e.clientX - box.left - 12) / width() * COLS)));
+    slice = Math.min(ROWS - 1, Math.max(0, Math.floor((e.clientY - box.top - top) / height() * ROWS)));
+  }
+  canvas.addEventListener("pointerdown", e => {
+    const y = e.clientY - canvas.getBoundingClientRect().top;
+    if (tiled || y < top - 8 || y > top + height() + 8) return;
+    canvas.setPointerCapture(e.pointerId);
+    keyed = dragged = false;
+    origin = e.clientY;
+    point(e);
+    if (mode !== "weak") mark(cursor);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!canvas.hasPointerCapture(e.pointerId)) return;
+    if (Math.abs(e.clientY - origin) > 4) dragged = true;
+    point(e);
+    if (mode !== "weak") mark(cursor);
+    else if (dragged) draw();
+  });
+  canvas.addEventListener("pointerup", e => {
+    if (!canvas.hasPointerCapture(e.pointerId) || dragged || mode !== "weak") return;
+    mark(cursor);
+  });
+  canvas.addEventListener("keydown", e => {
+    if (tiled) return;
+    if (e.key === "ArrowUp") slice = Math.max(0, slice - 1);
+    else if (e.key === "ArrowDown") slice = Math.min(ROWS - 1, slice + 1);
+    else if (e.key === "ArrowLeft") cursor = Math.max(0, cursor - 1);
+    else if (e.key === "ArrowRight") cursor = Math.min(COLS - 1, cursor + 1);
+    else if (e.key === "Enter" || e.key === " ") mark(cursor);
+    else return;
+    keyed = true;
+    e.preventDefault();
     draw();
   });
-  draw();
+  randomize();
+  configure();
+  restart(false);
+  animate(host, dt => {
+    if (!play.isPlaying()) return;
+    carry += dt * (mode === "weak" ? 480 : 245);
+    const n = Math.floor(carry);
+    carry -= n;
+    for (let i = 0; i < n; i++) {
+      if (mode !== "weak") single.advanceSeeds(mode === "spots", rate === 2);
+      else if (tiled) for (const f of tiles) f.advance(rate);
+      else single.advance(rate);
+    }
+    ticks += n;
+    draw();
+  });
   return host;
 }

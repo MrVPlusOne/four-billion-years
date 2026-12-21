@@ -1,170 +1,294 @@
-// A growing angelfish, two ways. Top: the young fish's stripes treated as a
-// drawing and scaled up with the body. Bottom: the stripes computed live by a
-// one-dimensional activator–inhibitor model (Gierer–Meinhardt) on a body that
-// grows by adding cells; when the gaps get too wide, new stripes appear in
-// them, as Kondo and Asai saw in real fish.
-
-import { C, animate, button, label, mix, playButton, readout, row, stage } from "./lib";
+// The fish, the two unrolled strips and the time plot all sample the same
+// field. Moving the freeze point only changes which past frame is copied.
+import { C, animate, arrow, button, label, markRestart, mix, playButton, readout, reducedMotion, row, stage, stepText } from "./lib";
 import { tr } from "../i18n";
 import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "./illustration";
+import { duration, H, lengthAt, margin, midline, Skin, threshold, W } from "./angelfish-model";
 
-const START = 32;
-const END = 128;
-const DU = 1;
-const DV = 20;
-const DECAY = 1.5;
-const SIGMA = 0.1;
-const DT = 0.01;
-const STEPS_PER_SECOND = 16000;
-/** Model time between added cells. */
-const GROW_EVERY = 20;
-const STRIPE = 1.4;
+const span = W - 2 * margin;
+const tint = (u: number) => Math.max(0, Math.min(1, 0.5 + (u - threshold) / 0.15));
 
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const s = stage(host, 0.69, 490, () => draw(), 1.12);
-  const ctl = row(host);
-  const play = playButton(ctl, false, (running) => { if (running && u.length === END) reset(); });
-  button(ctl, tr("↺ 回到小鱼", "↺ Small fish"), () => {
-    reset();
-    play.set(false);
-    draw();
-  });
-  const out = readout(host);
-
-  let u: number[] = [];
-  let v: number[] = [];
-  let young: number[] = [];
-  let clock = 0;
-  let carry = 0;
-  let un: number[] = [];
-  let vn: number[] = [];
-  let last = "";
-
-  function relax(steps: number) {
-    for (let k = 0; k < steps; k++) {
-      const n = u.length;
-
-      for (let i = 0; i < n; i++) {
-        const ul = u[i ? i - 1 : 1];
-        const ur = u[i < n - 1 ? i + 1 : n - 2];
-        const vl = v[i ? i - 1 : 1];
-        const vr = v[i < n - 1 ? i + 1 : n - 2];
-        un[i] = u[i] + DT * (DU * (ul + ur - 2 * u[i]) + (u[i] * u[i]) / v[i] - u[i] + SIGMA);
-        vn[i] = v[i] + DT * (DV * (vl + vr - 2 * v[i]) + DECAY * (u[i] * u[i] - v[i]));
-      }
-      [u, un] = [un, u];
-      [v, vn] = [vn, v];
-    }
-  }
-  function reset() {
-    // Excite three interior peaks so both fish start with three visible
-    // stripes. New cells still enter at random positions as the fish grows.
-    u = Array.from({ length: START }, (_, i) => 1 - 0.06 * Math.cos(6 * Math.PI * i / (START - 1)));
-    v = Array.from({ length: START }, () => 1);
-    un.length = vn.length = START;
-    relax(12000);
-    young = u.slice();
-    clock = carry = 0;
-  }
-  // Keep paint attached to the fish. Only the tail angle, size and white
-  // ribbons move. Both fish use these same three small printing plates.
-  const tail = plate(72, 120, c => fin(c, caudal));
-  const base = plate(300, 164, flank);
+  const s = stage(host, 0.88, 565, resize, 1.43);
+  const { canvas, ctx } = s;
+  // Only the history strip takes vertical drags. The fish above it can
+  // still be scrolled past with the same thumb.
+  const scrub = document.createElement("div");
+  scrub.style.position = "relative";
+  scrub.style.touchAction = "pinch-zoom";
+  canvas.after(scrub);
+  const base = plate(300, 164, c => { fin(c, caudal); flank(c); });
   const overlay = plate(300, 164, detail);
+  const active = mask(), copy = mask();
+  const history = document.createElement("canvas");
+  history.width = 8 * span;
+  history.height = duration + 1;
+  const plot = history.getContext("2d")!;
+  const scan = plot.createImageData(history.width, 1);
+  const frames = new Float32Array((duration + 1) * W * H);
+  const starts: { x: number; frame: number }[] = [];
+  const notes = [
+    tr("小鱼有三道白纹，先盯住相邻两道之间的蓝色空隙。",
+      "Find the three white bands and watch the blue gap between two of them."),
+    tr("鱼皮拉开了，两道白纹之间的空隙也跟着变宽。",
+      "As the skin stretches, the gap between the white bands widens."),
+    tr("看鱼背上新冒出的半截白纹，底下的鱼腹还蓝着。",
+      "White streaks appear near the back while the belly below is still blue."),
+    tr("沿白线往回找，圈里的线头是新纹插入的地方，分叉才会连着旧线。",
+      "The circles mark where new stripes start, while a fork would lead back to an old stripe."),
+  ];
+  let skin: Skin;
+  let step = 0, frozen = 0, partial = 0, carry = 0, hold = 0;
+  let continuous = false;
+  const still = reducedMotion();
+  const ctl = row(host);
+  ctl.style.columnGap = "6px";
+  const play = playButton(ctl, false, running => {
+    if (!running) return;
+    if (skin.frame === duration) reset();
+    continuous = true;
+    hold = 0;
+  });
+  const next = button(ctl, "", () => {
+    if (skin.frame === duration) {
+      play.set(false);
+      reset();
+    } else {
+      play.set(true);
+      continuous = false;
+    }
+  }, "btn-primary");
+  const freeze = button(ctl, "", () => freezeAt(step === 3 ? partial : skin.frame));
+  for (const b of ctl.querySelectorAll("button")) {
+    b.style.minHeight = "40px";
+    b.style.paddingInline = "9px";
+  }
+  const out = readout(host);
+  out.setAttribute("aria-live", "polite");
+  canvas.tabIndex = 0;
+  canvas.setAttribute("aria-label", tr("对比鱼身上的花纹和停笔的副本，下方逐行记录鱼身中部的花纹。用上下键选停笔时刻。",
+    "Fish, live skin and a frozen copy. Each row below records the middle of the fish. Use up and down to choose when to freeze."));
+
+  function reset() {
+    skin = new Skin();
+    step = partial = carry = hold = 0;
+    starts.length = 0;
+    plot.clearRect(0, 0, history.width, history.height);
+    record();
+    freezeAt(0);
+    narrate();
+  }
+
+  function narrate() {
+    out.textContent = stepText(step + 1, notes.length) + " · " + notes[step];
+    next.textContent = step === 3 ? tr("从头看", "Start over") : tr("下一步", "Next");
+    markRestart(next, step === 3);
+    freeze.textContent = step === 3 ? tr("留半截", "Half stripe") : tr("此刻停笔", "Freeze now");
+  }
+
+  function freezeAt(frame: number) {
+    frozen = Math.max(0, Math.min(skin.frame, Math.round(frame)));
+    copy.update(frames, frozen * W * H);
+    const size = lengthAt(frozen).toFixed(2);
+    freeze.setAttribute("aria-description", tr(`副本在体长 ${size} 倍时停笔`, `Copy frozen at ${size} times the initial length`));
+    draw();
+  }
+
+  // Record one real midline, centred and scaled to its length at this time.
+  // A detached start crosses threshold with no white neighbour in the last
+  // scan. A widening edge or a branch connected to a stripe doesn't qualify.
+  function record() {
+    const { u, frame } = skin;
+    const offset = frame * W * H;
+    frames.set(u, offset);
+    const row = midline * W;
+    const zoom = lengthAt(frame);
+    if (frame) {
+      for (let x = margin; x < W - margin; x++) {
+        const i = row + x, prev = offset - W * H + i;
+        if (u[i] < threshold || u[i] < u[i - 1] || u[i] < u[i + 1]) continue;
+        if (Math.max(frames[prev - 1], frames[prev], frames[prev + 1]) >= threshold) continue;
+        starts.push({ frame, x: 0.5 + ((x - margin + 0.5) / span - 0.5) * zoom / 2 });
+      }
+    }
+    const pixels = scan.data;
+    for (let j = 0; j < history.width; j++) {
+      const part = 0.5 + ((j + 0.5) / history.width - 0.5) * 2 / zoom;
+      const pos = j * 4;
+      if (part < 0 || part > 1) { pixels[pos + 3] = 0; continue; }
+      const x = margin - 0.5 + part * span;
+      const k = Math.floor(x);
+      const value = tint(u[row + k] + (x - k) * (u[row + k + 1] - u[row + k]));
+      for (let c = 0; c < 3; c++) pixels[pos + c] = darkInk[c] + (lightInk[c] - darkInk[c]) * value;
+      pixels[pos + 3] = 255;
+    }
+    plot.putImageData(scan, 0, frame);
+  }
+
+  function advance() {
+    skin.advance();
+    record();
+    // The middle stop waits for a band to reach partway down the flank.
+    // None of the observations below feed back into either reaction.
+    if (skin.frame === duration) step = 3;
+    else if (step === 0 && lengthAt(skin.frame) >= 1.4) step = 1;
+    else if (step === 1 && skin.bands(14) > 3) { step = 2; partial = skin.frame; }
+    else return false;
+    narrate();
+    if (step === 3 || !continuous) play.set(false);
+    else hold = 1.6;
+    carry = 0;
+    return true;
+  }
+
+  const tank = () => Math.round(s.h * 0.43);
+  const band = () => Math.round(s.h * 0.145);
+  const top = () => tank() + 2 * band() + 30;
+
+  function resize() {
+    const height = s.h - top() + 15;
+    scrub.style.height = `${height}px`;
+    scrub.style.marginTop = `-${height}px`;
+    draw();
+  }
 
   function draw() {
-    const { ctx, w, h } = s;
+    const { w, h } = s;
+    const t = tank();
+    const zoom = lengthAt(skin.frame);
+    const height = band();
+    const end = h - 13, start = top(), width = w - 62;
+    const right = { align: "right", halo: false } as const;
+    active.update(skin.u, 0);
     ctx.fillStyle = C.water;
-    ctx.fillRect(0, 0, w, h);
-    const half = h / 2;
-    const length = Math.min(END, u.length + clock / GROW_EVERY);
-    const L = Math.min(w * 0.73, (half - 43) / 0.63) * length / END;
-    const youngCount = stripes(young);
-    const liveCount = stripes(u);
-    for (const lane of [0, 1]) {
-      const y = lane * half;
-      label(ctx, lane ? tr("边长边形成", "New pattern as it grows") : tr("原图放大", "Scaled drawing"), 14, y + 20, { weight: 600, size: 14, halo: false });
-      const count = lane ? liveCount : youngCount;
-      label(ctx, tr(`${count} 条`, `${count} stripes`), w - 14, y + 20, { align: "right", weight: 600, size: 14, halo: false });
-      fish(ctx, w / 2, y + half / 2 + 16, L, lane ? u : young);
-    }
-    ctx.fillStyle = C.machine;
-    ctx.fillRect(14, half, w - 28, 1);
-    const scale = (length / START).toFixed(1);
-    const text = tr(`体长 ×${scale} · 原图 ${youngCount} 条，实时形成的花纹 ${liveCount} 条。`, `Length ×${scale} · Drawing ${youngCount} stripes · Growing pattern ${liveCount}.`);
-    const tip = u.length === 2 * START && !play.isPlaying()
-      ? tr("正好两倍长了。按播放继续。", "Twice as long. Press Play to continue.") : "";
-    if (text + " " + tip !== last) out.textContent = last = text + " " + tip;
-  }
-
-  function fish(ctx: CanvasRenderingContext2D, x: number, y: number, L: number, pattern: number[]) {
+    ctx.fillRect(0, 0, w, t);
+    label(ctx, tr("神仙鱼", "Angelfish"), 12, 17, { weight: 600, size: 14, halo: false });
+    label(ctx, tr(`体长 ${zoom.toFixed(2)} 倍`, `Length ${zoom.toFixed(2)}×`), w - 12, 17, { ...right, weight: 600, size: 14 });
+    const scale = Math.min((w - 16) / 300, (t - 27) / 164) * zoom / 2;
     ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(L / 250, L / 250);
+    ctx.translate(w / 2, (t + 24) / 2);
+    ctx.scale(scale, scale);
     ctx.translate(-150, -82);
-    const phase = (u.length - START + clock / GROW_EVERY) * 1.1;
-    const width = 72 * (0.91 + 0.09 * Math.cos(phase));
-    ctx.drawImage(tail, 72 - width, 0, width, 120);
     ctx.drawImage(base, 0, 0, 300, 164);
     ctx.save();
     ctx.clip(body);
-    // Map a whole above-threshold run to one ribbon. The two lanes use the
-    // same map, including fractional crossings between neighbouring samples.
-    ctx.fillStyle = C.paper;
-    let from = 0;
-    for (let i = 0; i <= pattern.length; i++) {
-      const prev = i > 0 && pattern[i - 1] > STRIPE;
-      const next = i < pattern.length && pattern[i] > STRIPE;
-      if (prev === next) continue;
-      const k = i === 0 || i === pattern.length ? i : i - 0.5 + (STRIPE - pattern[i - 1]) / (pattern[i] - pattern[i - 1]);
-      // End the pattern at the gill. Even a new stripe at the rightmost
-      // cell must be visible instead of vanishing into the eye or mouth.
-      const at = 84 + 133 * k / pattern.length;
-      if (next) { from = at; continue; }
-      ctx.beginPath();
-      ctx.moveTo(from, 21);
-      ctx.bezierCurveTo(from - 20, 56, from - 22, 102, from + 4, 146);
-      ctx.lineTo(at + 4, 146);
-      ctx.bezierCurveTo(at - 22, 102, at - 20, 56, at, 21);
-      ctx.fill();
-    }
+    ctx.drawImage(active.image, 78, 25, 144, 112);
     ctx.restore();
     ctx.drawImage(overlay, 0, 0, 300, 164);
     ctx.restore();
+
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, t, w, h - t);
+    const len = (w - 28) * zoom / 2, left = (w - len) / 2;
+    const size = lengthAt(frozen).toFixed(2);
+    label(ctx, tr("鱼皮上的花纹", "Live skin"), 12, t + 14, { weight: 600 });
+    label(ctx, tr("尾 → 头", "Tail → head"), w - 12, t + 14, right);
+    label(ctx, tr(`副本 · ${size} 倍时停笔`, `Copy frozen at ${size}×`), 12, t + height + 14, { weight: 600 });
+    label(ctx, tr("只拉伸", "Stretch only"), w - 12, t + height + 14, right);
+    for (const i of [0, 1]) {
+      const y = t + 26 + i * height;
+      ctx.fillStyle = midnight;
+      ctx.fillRect(left, y, len, height - 29);
+      ctx.drawImage(i ? copy.image : active.image, left, y, len, height - 29);
+      if (!i) {
+        const m = y + (height - 29) / 2;
+        arrow(ctx, left - 10, m, left + 4, m, C.energy, 2);
+        arrow(ctx, left + len + 10, m, left + len - 4, m, C.energy, 2);
+      }
+    }
+    label(ctx, tr("每次取中间一排 ↓", "Middle row over time ↓"), 12, start - 15, { weight: 600 });
+    label(ctx, tr("拖动选停笔时刻", "Drag to freeze"), w - 12, start - 15, right);
+    label(ctx, tr("1 倍", "1×"), 10, start + 5, { size: 11 });
+    label(ctx, tr("2 倍", "2×"), 10, end - 5, { size: 11 });
+    ctx.fillStyle = C.water;
+    ctx.fillRect(34, start, width, end - start);
+    ctx.drawImage(history, 34, start, width, end - start);
+    for (const p of starts) {
+      const x = 34 + width * p.x, y = start + (end - start) * p.frame / duration;
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, 2 * Math.PI);
+      ctx.strokeStyle = C.energy;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    const at = start + (end - start) * frozen / duration;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(34, at); ctx.lineTo(w - 20, at);
+    ctx.strokeStyle = C.energy; ctx.lineWidth = 2; ctx.stroke();
+    ctx.setLineDash([]);
+    dot(ctx, w - 17, at, 6, C.ink);
+    dot(ctx, w - 17, at, 4.5, C.energy);
   }
 
+  function seek(e: PointerEvent) {
+    const y = e.clientY - canvas.getBoundingClientRect().top;
+    freezeAt(duration * (y - top()) / (s.h - 13 - top()));
+  }
+  scrub.addEventListener("pointerdown", e => {
+    scrub.setPointerCapture(e.pointerId);
+    seek(e);
+  });
+  scrub.addEventListener("pointermove", e => { if (scrub.hasPointerCapture(e.pointerId)) seek(e); });
+  canvas.addEventListener("keydown", e => {
+    if (e.key === "ArrowUp") freezeAt(frozen - 4);
+    else if (e.key === "ArrowDown") freezeAt(frozen + 4);
+    else if (e.key === "Home") freezeAt(0);
+    else if (e.key === "End") freezeAt(skin.frame);
+    else return;
+    e.preventDefault();
+  });
+
   reset();
-  animate(host, (dt) => {
+  resize();
+  animate(host, dt => {
     if (!play.isPlaying()) return;
-    carry += dt * STEPS_PER_SECOND;
-    const steps = Math.floor(carry);
-    carry -= steps;
-    relax(steps);
-    clock += steps * DT;
-    if (clock >= GROW_EVERY) {
-      clock -= GROW_EVERY;
-      const i = 1 + Math.floor(Math.random() * (u.length - 2));
-      u.splice(i, 0, u[i]);
-      v.splice(i, 0, v[i]);
-      if (u.length === 2 * START || u.length >= END) { clock = 0; play.set(false); }
+    if (hold > 0) { hold -= dt; return; }
+    if (still) {
+      const limit = performance.now() + 5;
+      while (performance.now() < limit) {
+        if (advance()) { draw(); return; }
+      }
+      return;
+    }
+    carry += dt * 36;
+    if (carry < 1) return;
+    while (carry >= 1) {
+      carry--;
+      if (advance()) break;
     }
     draw();
   });
-  draw();
 }
 
-/** Number of stripes: runs of cells above the stripe threshold. */
-function stripes(p: number[]): number {
-  let n = 0;
-  let on = false;
-  for (const x of p) {
-    const now = x > STRIPE;
-    if (now && !on) n++;
-    on = now;
+// Interpolate the signed activity first, then sharpen its white contour.
+function mask() {
+  const image = document.createElement("canvas");
+  image.width = span * 3;
+  image.height = H * 2;
+  const ctx = image.getContext("2d")!;
+  const pixels = ctx.createImageData(image.width, image.height);
+  const d = pixels.data;
+  for (let i = 0; i < d.length; i += 4) d.set(lightInk, i);
+  function update(data: Float32Array, offset: number) {
+    let pos = 3;
+    for (let j = 0; j < image.height; j++) {
+      const y = j * (H - 1) / (image.height - 1);
+      const k = Math.floor(y);
+      const row = offset + k * W, below = k === H - 1 ? row : row + W;
+      for (let i = 0; i < image.width; i++) {
+        const x = margin - 0.5 + (i + 0.5) / 3;
+        const p = Math.floor(x);
+        const a = data[row + p] + (x - p) * (data[row + p + 1] - data[row + p]);
+        const b = data[below + p] + (x - p) * (data[below + p + 1] - data[below + p]);
+        d[pos] = 255 * tint(a + (y - k) * (b - a));
+        pos += 4;
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
   }
-  return n;
+  return { image, update };
 }
 
 const body = new Path2D(
@@ -185,6 +309,8 @@ const pectoral = new Path2D(
 );
 const blue = C.membrane;
 const midnight = mix(blue, C.ink, 0.57);
+const darkInk = midnight.match(/[0-9]+/g)!.map(Number);
+const lightInk = [1, 3, 5].map(i => parseInt(C.paper.slice(i, i + 2), 16));
 const cool = mix(blue, C.water, 0.52);
 const ochre = mix(C.energy, C.ink, 0.23);
 

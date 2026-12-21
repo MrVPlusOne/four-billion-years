@@ -76,7 +76,7 @@ ${bet(
       html: `
 <p>Stretch the French flag and its far end is out of reach. Yet a zebra has stripes from neck to rump. Does each stripe need its own source? Who spaced out the sources?</p>
 <p>In 1952 the British mathematician Alan Turing showed how a pattern could emerge from a seemingly even sheet. Here’s one way to do it with two diffusing molecules, an activator and the material it consumes.</p>
-${sim("turing", "Start with a row, then fill a sheet. Darker means more activator. Tap to add some. Let the supply spread as fast as the activator (1×), then choose stripes to restore twice the rate (2×).")}
+${sim("turing", "At 16× the supply has 16 times the diffusion coefficient of the activator. On the sheet, darker blue means more activator.")}
 <p>How far apart are the dark bands? A local boost makes it harder for another peak to grow nearby. The reach of that inhibition depends on how fast both molecules spread and react. In an embryo the spacing can be a fraction of a millimetre.</p>
 <p>How can that cover a whole sheet? The flag had one source at one end. With a Turing pattern, every patch can start at once, each affecting only its neighbours. No molecule has to cross the sheet.</p>
 ${bridge(`<p>Stand in line with your hand on the next person's shoulder. The line can cross a field. Nobody needs an arm that long.</p>
@@ -90,8 +90,8 @@ ${bet(
     { label: "New stripes appear between them, keeping the spacing", reply: "You called it." },
   ],
   `<p>New stripes appeared between the old ones, keeping the spacing roughly constant. In 1995 Shigeru Kondo and Rihito Asai watched angelfish grow. Sometimes a stripe forked and the two branches slowly drew apart.</p>
-${sim("angelfish", "Schematic. Press Play and watch one gap. The fish pauses at twice its starting length. Above, the original drawing stretches. Below, a local boost and wider suppression keep shaping the stripes as the fish grows.")}
-<p>Even on the bottom fish the stripes get pulled apart at first. But the skin is still drawing. Once the gap is wide enough, neither stripe can suppress a new one in the middle.</p>
+${sim("angelfish", "Freeze a copy and let it stretch. The two signals in this model spread more slowly along the back, but what carries signals in real angelfish is still unknown.")}
+<p>At first the white stripes on the fish do get pulled apart. But the skin is still drawing. Once the gap is wide enough, neither stripe can suppress a new one in the middle.</p>
 <p>The rule needn't rely on two diffusing molecules. In another species, the zebrafish, pigment cells signal by touching, sometimes reaching further with long, thin arms. That is probably how fish manage wider spacing: angelfish stripes sit about half a centimetre apart, far wider than molecules wandering through tissue could set on their own, but cells passing the message on can reach further. It is still short next to the fish: each stripe only has to reach the next.</p>`,
 )}
 <p>A Turing pattern may have spaced out your fingers too. As your hand grows, why doesn't a new finger appear between your index and middle fingers? <strong>The difference is when the drawing stops.</strong></p>
@@ -190,7 +190,7 @@ ${bet(
     { kind: "hypothesis", text: "That \"the switch for a light-sensing organ is older than all eyes\" is inferred from Pax6 playing a part in eye development across many animals. Others argue that different animals each recruited the same old switch for their eyes." },
     { kind: "simplified", text: "\"The common ancestor of flies and humans already had Hox genes\" is a simplification: that ancestor probably had a smaller set, which was then duplicated, gained and lost separately in different lineages." },
     { kind: "estimate", text: "The human body has about 3.0×10¹³ cells (not counting the bacteria living in it), most of them red blood cells. The 45 doublings are just arithmetic, ignoring cell death and replacement." },
-    { kind: "simplified", text: "All the models on this page are illustrations: the flag model, the two- and one-dimensional Turing models (using the classic Gray–Scott and Gierer–Meinhardt equations), the Hox diagram and the finger animation, with settings chosen to make the effects easy to see." },
+    { kind: "simplified", text: "The flag, Hox and finger diagrams are simplified. We use the Schnakenberg model for tiny ripples, Gray–Scott for large seeds and a FitzHugh–Nagumo type model for growing skin. The settings make the changes easy to see." },
   ],
   sources: [
     "Spemann H, Mangold H (1924). Über Induktion von Embryonalanlagen durch Implantation artfremder Organisatoren. <i>Archiv für mikroskopische Anatomie und Entwicklungsmechanik</i> 100:599–638. (The organizer experiment)",
