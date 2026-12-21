@@ -7,7 +7,7 @@
 // hundred at once to show how often each happens.
 
 import { stepPlayer } from "./step-player";
-import { C, FONT, NARROW, button, circle, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
+import { C, FONT, NARROW, button, circle, easeInOut, guide, label, mix, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
 import { bloom, disc, grain, line, plate } from "./illustration";
 import { tr } from "../i18n";
 
@@ -109,7 +109,7 @@ export function mount(el: HTMLElement): void {
     ctx.fillRect(0, 0, w, h);
     ctx.lineJoin = ctx.lineCap = "round";
     const page = Math.min(STEPS - 1, Math.floor(phase));
-    const t = still ? 1 : phase - page;
+    const t = still && !el.dataset.lectureStep ? 1 : phase - page;
     label(ctx, titles[page], 13, 20, { weight: 600, size: 14 });
     stepDots(ctx, page + 1, STEPS, w - 44, 20);
     const detail = page === STEPS - 1 ? drawBatch(ctx, w, h, t) : drawGene(ctx, w, h, page, t);
@@ -303,7 +303,7 @@ export function mount(el: HTMLElement): void {
     let shown = 0;
     let good = 0;
     batch.forEach((b, i) => {
-      const k = still ? 1 : easeInOut((t - (i / BATCH) * 0.5) / 0.12);
+      const k = easeInOut((t - (i / BATCH) * 0.5) / 0.12);
       if (k <= 0) return;
       shown++;
       if (b.ok) good++;
@@ -349,10 +349,30 @@ export function mount(el: HTMLElement): void {
     }
     draw();
   }, () => phase < stopAt);
+  next.dataset.action = "advance";
   draw();
+  // The two worked joins and the two batches consume one stream, in order.
+  guide(el, (_, at, previous, random) => {
+    if (previous < 0) {
+      play.set(false);
+      first = example(false, random);
+      second = example(true, random);
+      batch = sample(random);
+    }
+    if (previous < 5000 && at >= 5000) batch = sample(random);
+    const page = Math.min(4, Math.floor(at / 1000));
+    phase = stopAt = page + Math.min(SETTLE, (at % 1000) / 1000);
+    draw();
+  }, [1755]);
 }
 
-function newBuild(): Build {
+function newBuild(random: () => number): Build {
+  const rand = (n: number) => Math.floor(random() * n);
+  const randLetters = () => {
+    let s = "";
+    for (let i = rand(5); i > 0; i--) s += LETTERS[rand(4)];
+    return s;
+  };
   const add: [string, string] = [randLetters(), randLetters()];
   const cut: [number, number] = [rand(4), rand(4)];
   const net = add[0].length + add[1].length - cut[0] - cut[1];
@@ -360,15 +380,15 @@ function newBuild(): Build {
 }
 
 /** A worked example with the wanted outcome, both kinds of edit and a net change that is not zero. */
-function example(ok: boolean): Build {
+function example(ok: boolean, random = Math.random): Build {
   for (;;) {
-    const b = newBuild();
+    const b = newBuild(random);
     if (b.ok === ok && b.net !== 0 && b.cut[0] + b.cut[1] > 0 && b.add[0].length + b.add[1].length > 1) return b;
   }
 }
 
-function sample(): Build[] {
-  return Array.from({ length: BATCH }, newBuild);
+function sample(random = Math.random): Build[] {
+  return Array.from({ length: BATCH }, () => newBuild(random));
 }
 
 /** A gene piece as a washed bar; with a letter width, ruled into letters and notched at its groups of three. */
@@ -494,16 +514,6 @@ function fitted(ctx: CanvasRenderingContext2D, text: string, x: number, y: numbe
   ctx.font = `600 ${size}px ${FONT}`;
   while (size > 10 && ctx.measureText(text).width > maxW) ctx.font = `600 ${--size}px ${FONT}`;
   label(ctx, text, x, y, { align: "center", size, weight: 600, color });
-}
-
-function rand(n: number): number {
-  return Math.floor(Math.random() * n);
-}
-
-function randLetters(): string {
-  let s = "";
-  for (let i = rand(5); i > 0; i--) s += LETTERS[rand(4)];
-  return s;
 }
 
 function signed(n: number): string {

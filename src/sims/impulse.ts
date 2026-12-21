@@ -1,7 +1,7 @@
 // Pause the same cable model at the events in the bet, then let the reader
 // choose the electrodes and the interval between pulses.
 import { stepPlayer } from "./step-player";
-import { C, arrow, button, label, legend, markRestart, mix, reducedMotion, slider, stepText } from "./lib";
+import { C, arrow, button, guide, label, legend, markRestart, mix, reducedMotion, slider, stepText } from "./lib";
 import { dot, fill, line, plate } from "./illustration";
 import { clock, compact, gates, history, instrument, ion, K, RIM } from "./cable-art";
 import { DT, LAST, record, SPAN, WIDTH, type Pulse } from "./cable-model";
@@ -75,12 +75,14 @@ export function mount(el: HTMLElement) {
     fmt: v => tr(`${v} 毫秒`, `${v} ms`), onInput: v => { delay = v; },
   });
   interval.input.style.cssText = "height:40px;width:140px;max-width:32vw";
-  interval.input.onchange = () => {
-    if (pulses.length === 2) {
-      pulses[1].start = delay;
-      run(delay);
-    }
-  };
+  // WebKit can send input and pointerup for a tap on the track without
+  // sending change. Recompute once on release or a keyboard change.
+  function applyInterval() {
+    if (pulses.length !== 2 || pulses[1].start === delay) return;
+    pulses[1].start = delay;
+    run(delay);
+  }
+  interval.input.onchange = interval.input.onpointerup = applyInterval;
   function stimulate(i: number) {
     if (pulses.length === 2) pulses = [];
     const start = pulses.length ? delay : 0;
@@ -89,6 +91,8 @@ export function mount(el: HTMLElement) {
   }
   const taps = targets(7, stimulate);
   taps.buttons.forEach((b, i) => b.setAttribute("aria-label", tr(`刺激第 ${i + 1} 块`, `Stimulate patch ${i + 1}`)));
+  next.dataset.action = "advance";
+  for (const [i, b] of taps.buttons.entries()) b.dataset.patch = String(i + 1);
   compact(host);
   const playKey = ctl.querySelector<HTMLButtonElement>(".btn-play")!;
 
@@ -114,6 +118,7 @@ export function mount(el: HTMLElement) {
 
   function show(i: number, jump = false) {
     step = i;
+    next.classList.toggle("half-step", i === free);
     reset.style.display = i >= free - 1 ? "" : "none";
     playKey.disabled = false;
     back.disabled = i === 0;
@@ -333,4 +338,35 @@ export function mount(el: HTMLElement) {
     }
   }, () => step < free && progress < 1 && !paused);
   show(0);
+
+  // One continuous plate. Each stop reuses the same numerical recording as
+  // the step button. The second stimulus is timed from the first one.
+  const trials: [number[], number][] = [
+    [[], 4], [[0], 4], [[0, 6], 4], [[0, 6], 2.5],
+    [[3], 2.5], [[3, 3], 2.5], [[3, 3], 16],
+  ];
+  guide(el, (part, at, previous) => {
+    if (previous < 0) {
+      play.set(false);
+      show(Math.min(part, free), true);
+      if (part >= free) {
+        const [sites, ms] = trials[part - free];
+        interval.set(ms);
+        pulses = sites.map((site, i) => ({ site, start: i ? ms : 0 }));
+        run(pulses.length === 2 ? ms : 0, false);
+      }
+    }
+    if (part < free) {
+      const prior = steps[part - 1];
+      const start = prior && prior.view === view ? prior.tick : 0;
+      tick = Math.round(start + (steps[part].tick - start) * at / 1000);
+    } else {
+      // Dragging previews the new interval. Recompute only on release.
+      const [sites, ms] = trials[part - free];
+      const start = sites.length === 2 ? Math.round(ms / DT) : 0;
+      tick = Math.round(start + (view.trial.end - start) * Math.min(1, at / 1000));
+      if (at > 1000) interval.set((at - 1000) / 2);
+    }
+    draw();
+  });
 }

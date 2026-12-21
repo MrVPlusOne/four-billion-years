@@ -23,6 +23,8 @@ async function check(still) {
   page.on("pageerror", e => errors.push(e.message));
   const start = Date.now();
   await page.clock.install({ time: start });
+  // This check exercises the reading view in both normal and narrated builds.
+  await page.addInitScript(() => localStorage.setItem("bio.beta.lecture.mode", "read"));
   await page.goto(site + "#/ep/11");
   const bet = page.locator('[data-bet="midfibre"]');
   const figure = bet.locator('[data-sim="impulse"]');

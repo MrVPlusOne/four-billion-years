@@ -168,7 +168,7 @@ export function drawing(s: Stage) {
       line(c, drop, blue, 1);
       c.restore();
     }
-    label(c, fire > 0.5 ? tr("放电，流口水", "Fires · salivation") : tr("没放电", "Quiet"), cx, 150, mid);
+    label(c, fire > 0.5 ? tr("放电，流口水", w < 350 ? "Salivates" : "Fires · salivation") : tr("没放电", "Quiet"), cx, w < 350 ? 144 : 150, mid);
     const sum = trial.received * charge;
     const scale = (w - 32) / (2 * CEILING);
     label(c, tr(`收到 ${strength(sum)}`, `Input ${strength(sum)}`), 16, 156, { weight: 600 });
@@ -271,8 +271,8 @@ export function drawing(s: Stage) {
         if (time > 1.32) label(c, tr("钙", "Ca"), second - 16, membrane + 24, { weight: 600, size: 11, align: "right", halo: false });
         c.globalAlpha = 1;
       }
-      label(c, tr("第一种门", "First kind"), first, 337, center);
-      label(c, tr("第二种门", "Second kind"), second, 337, center);
+      label(c, tr("第一种门", width < 170 ? "First" : "First kind"), first, 337, center);
+      label(c, tr("第二种门", width < 170 ? "Second" : "Second kind"), second, 337, center);
 
       function send(px: number) {
         c.globalAlpha = fade;

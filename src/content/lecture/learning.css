@@ -1,0 +1,77 @@
+/* Only the teacher's action belongs above a narrated plate. The full
+   controls return as soon as the reader takes over. */
+.classroom:not(.exploring) [data-sim="germinal"] .controls button.btn.btn-restart,
+.classroom:not(.exploring) [data-sim="germinal"]:not([data-gesture="rounds"]) .controls [data-action="rounds"],
+.classroom:not(.exploring) [data-sim="impulse"] .controls [data-action="advance"].half-step,
+.classroom:not(.exploring) [data-sim="spike"] .controls [data-action="advance"].jump-step {
+  display: none;
+}
+.classroom:not(.exploring) [data-sim="germinal"][data-gesture="rounds"] [data-action="rounds"],
+.classroom:not(.exploring) [data-sim="germinal"][data-gesture="detail"] [data-action="detail"],
+.classroom:not(.exploring) [data-sim="germinal"][data-gesture="mask"] [data-action="mask"],
+.classroom:not(.exploring) [data-sim="germinal"][data-gesture="off"] .segmented button:first-child,
+.classroom:not(.exploring) [data-sim="germinal"][data-gesture="normal"] .segmented button:nth-child(2),
+.classroom:not(.exploring) [data-sim="germinal"][data-gesture="high"] .segmented button:last-child,
+.classroom:not(.exploring) [data-sim="spike"][data-gesture="presets"] [data-mask]:not([data-mask="0"]),
+.classroom:not(.exploring) [data-sim="spike"][data-gesture="apart"] [data-mask="18"],
+.classroom:not(.exploring) [data-sim="spike"][data-gesture="together"] [data-mask="12"],
+.classroom:not(.exploring) [data-sim="spike"][data-gesture="intact"] [data-mask="0"],
+.classroom:not(.exploring) [data-sim="hebb"][data-gesture="tests"] [data-action^="test-"],
+.classroom:not(.exploring) [data-sim="hebb"][data-gesture="test-a"] [data-action="test-a"],
+.classroom:not(.exploring) [data-sim="hebb"][data-gesture="test-b"] [data-action="test-b"],
+.classroom:not(.exploring) [data-sim="hebb"][data-gesture="edit"] [data-action="edit"],
+.classroom:not(.exploring) [data-sim="hebb"][data-gesture="pick"] [data-beat="4"],
+.classroom:not(.exploring) [data-sim="hebb"][data-gesture="drop"] [data-beat="2"] {
+  box-shadow: 0 0 0 2px var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.classroom:not(.exploring) [data-gesture="first"] [data-pair="1"],
+.classroom:not(.exploring) [data-gesture="four"] [data-pair="4"],
+.classroom:not(.exploring) [data-gesture="pairs"] [data-pair],
+.classroom:not(.exploring) [data-gesture="family"] [data-family="D"],
+.classroom:not(.exploring) [data-gesture="one"] [data-patch="1"],
+.classroom:not(.exploring) [data-gesture="seven"] [data-patch="7"],
+.classroom:not(.exploring) [data-gesture="fourth"] [data-patch="4"],
+.classroom:not(.exploring) [data-gesture="patches"] [data-patch],
+.classroom:not(.exploring) [data-gesture="wraps"] [data-wrap],
+.classroom:not(.exploring) [data-gesture="gap"] [data-gap="3"],
+.classroom:not(.exploring) [data-gesture="meals"] .meals {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.classroom:not(.exploring) [data-sim="hebb"] .meals {
+  order: -2;
+  gap: 4px;
+  margin: 2px 0;
+}
+.classroom:not(.exploring) [data-sim="hebb"] .meals button {
+  flex-direction: column;
+  opacity: 1;
+}
+.classroom:not(.exploring) [data-sim="hebb"] .meals svg { height: 20px; }
+
+/* Give the two time plots and their numbered targets the same transform.
+   On short screens this keeps the whole teaching scene within the player's
+   fitting range. The shared exploration layout takes over after a tap. */
+@media (max-height: 640px) {
+  .classroom[data-episode="11"]:not(.exploring) .experiment-plate {
+    position: relative;
+    left: 50%;
+    width: 120%;
+    transform: translateX(-50%) scale(.82);
+    transform-origin: center top;
+    margin-bottom: -78px;
+  }
+  .classroom[data-episode="11"]:not(.exploring) .controls button {
+    min-height: 29px !important;
+    padding-block: 3px !important;
+  }
+  .classroom[data-episode="11"]:not(.exploring) [data-sim="hebb"] .sim-canvas {
+    height: auto !important;
+    width: auto;
+    max-height: 330px;
+    max-width: 100%;
+    align-self: center;
+  }
+}

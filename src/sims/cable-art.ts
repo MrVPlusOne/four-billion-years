@@ -131,7 +131,7 @@ export function instrument(el: HTMLElement, height: number, redraw: () => void) 
   const out = readout(host);
   out.style.margin = "0 0 8px";
   out.setAttribute("aria-live", "polite");
-  const panel = row(host, "");
+  const panel = row(host, "experiment-plate");
   panel.style.position = "relative";
   // The membrane and labels occupy fixed rows. Keep room for the plots even
   // at the smallest stage width, inside a phone-sized bet.

@@ -1,5 +1,5 @@
 import { stepPlayer } from "./step-player";
-import { button, markRestart, NARROW, readout, reducedMotion, row, stage, stepText } from "./lib";
+import { button, guide as teach, markRestart, NARROW, readout, reducedMotion, row, stage, stepText } from "./lib";
 import { BELLS, encounter, START, type Bell, type Trial } from "./hebb-model";
 import { CALCIUM, CLEAR, drawing, INSERT, name, SIGNAL, strength, type Frame } from "./hebb-art";
 import { tr } from "../i18n";
@@ -56,9 +56,16 @@ export function mount(el: HTMLElement) {
   const draw = drawing(s);
   const steps = walkthrough();
   const still = reducedMotion();
-  const grid = row(host, "");
+  const grid = row(host, "controls experiment-controls meals");
   grid.style.cssText = "gap:5px;margin-top:6px";
-  const pads = BELLS.map((_, i) => button(grid, "", () => moveMeal(i)));
+  // Keep the tapped bowl in the button while its click bubbles up to the
+  // lecture board. Replacing it would turn the same tap into a resume.
+  const pads = BELLS.map((bell, i) => {
+    const ident = bell === 0 ? tr("● 甲", "● A") : tr("■ 乙", "■ B");
+    const key = button(grid, `<span style="display:block;white-space:nowrap;font-size:13px">${i + 1} · ${ident}</span>${bowl}${empty}`, () => moveMeal(i));
+    key.dataset.beat = String(i + 1);
+    return key;
+  });
   const ctl = row(host);
   ctl.style.gap = "6px";
 
@@ -88,6 +95,11 @@ export function mount(el: HTMLElement) {
     key.style.cssText = "min-height:40px;min-width:40px;padding:5px 8px";
   }
 
+  next.dataset.action = "advance";
+  a.dataset.action = "test-a";
+  b.dataset.action = "test-b";
+  edit.dataset.action = "edit";
+
   function layout() {
     grid.style.gridTemplateColumns = `repeat(${s.w < NARROW ? 4 : 8}, 1fr)`;
   }
@@ -111,9 +123,10 @@ export function mount(el: HTMLElement) {
     if (mode !== "edit" && mode !== "train") return;
     pads.forEach((key, i) => {
       const active = mode === "train" ? i === index : i === picked;
-      const ident = BELLS[i] === 0 ? tr("● 甲", "● A") : tr("■ 乙", "■ B");
       const state = meals[i] ? tr("有食物", "food") : tr("空盘", "empty");
-      key.innerHTML = `<span style="display:block;white-space:nowrap;font-size:13px">${i + 1} · ${ident}</span>${meals[i] ? bowl : empty}`;
+      const [full, vacant] = key.querySelectorAll("svg");
+      full.style.display = meals[i] ? "" : "none";
+      vacant.style.display = meals[i] ? "none" : "";
       key.style.padding = "3px 0 0";
       key.style.lineHeight = "1.25";
       key.setAttribute("aria-label", tr(`第 ${i + 1} 拍，${name(BELLS[i])}，${state}`, `Beat ${i + 1}, ${name(BELLS[i])}, ${state}`));
@@ -238,6 +251,42 @@ export function mount(el: HTMLElement) {
       `Both bells rang four times, but only ${who} rang with every meal and now triggers salivation on its own.`);
   }
 
+  // Each run starts with the reader's editable schedule. Replaying the
+  // taps also restores a lifted bowl and both independent test outcomes.
+  const moves = [[], [3, 1], [0, 2, 4, 5, 7, 6]];
+  function position(part: number, at: number, previous: number) {
+    if (previous < 0) {
+      play.set(false);
+      meals = BELLS.map(b => b === 0);
+      if (part < steps.length) guide(part);
+      else {
+        if (part === 9) { meals[3] = false; meals[1] = true; }
+        arrange();
+      }
+    }
+    if (part < steps.length) {
+      const { start } = steps[part];
+      time = start + (end - start) * at / 1000;
+    } else {
+      const taps = moves[part - steps.length];
+      for (let i = 0; i < taps.length; i++) {
+        if (previous < i + 1 && at >= i + 1) moveMeal(taps[i]);
+      }
+      const beat = Math.floor(at / 1000);
+      for (let j = 1; j <= beat; j++) {
+        if (previous >= j * 1000) continue;
+        if (j <= 9) advance();
+        else {
+          // In the last run the teacher tries B before A.
+          const first = part === 9 ? 1 : 0;
+          test(j === 10 ? first : first === 1 ? 0 : 1);
+        }
+      }
+      time = end * Math.min(1, (at % 1000) / 900);
+    }
+    draw(frame, time);
+  }
+
   play.animate(s.canvas, dt => {
     if (paused) return;
     if (time < end) {
@@ -259,4 +308,5 @@ export function mount(el: HTMLElement) {
   }, () => !paused && time < end);
   layout();
   guide(0);
+  teach(el, position);
 }

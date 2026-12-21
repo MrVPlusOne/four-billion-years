@@ -1,6 +1,6 @@
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
-import { button, C, markRestart, readout, reducedMotion, row, segmented, stage, stepText } from "./lib";
+import { button, C, guide, markRestart, readout, reducedMotion, row, segmented, stage, stagePoint, stepText } from "./lib";
 import { batch, NORMAL, PAIRS, ROUNDS, type RecordPoint } from "./germinal-kit";
 import { closeUp, EXAMPLE, STEPS } from "./germinal-art";
 import { drawResults, family, layout, names, pickBand, score, type View } from "./germinal-plot";
@@ -8,9 +8,15 @@ import { drawResults, family, layout, names, pickBand, score, type View } from "
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
-  const targets = row(host, "");
+  // Keep the caption above the plate on phones. The usual ordering rule
+  // only applies when the canvas and caption share a parent.
+  const out = readout(host);
+  out.style.cssText = "margin:0 0 8px;line-height:24px";
+  out.setAttribute("aria-live", "polite");
+  const panel = row(host, "experiment-plate");
+  const targets = row(panel, "");
   targets.style.position = "relative";
-  const s = stage(host, 0.88, 476, () => { positionTargets(); draw(); }, 1.44);
+  const s = stage(panel, 0.88, 476, () => { positionTargets(); draw(); }, 1.44);
   const example = closeUp(s);
   const still = reducedMotion();
   const v: View = { round: 0, pair: 0, row: 0, focus: -1, single: false, show: true };
@@ -89,11 +95,6 @@ export function mount(el: HTMLElement): void {
       b.style.fontSize = "13px";
     }
   }
-  const out = readout(host);
-  // The phone readout remembers whole-pixel heights as the narration grows.
-  out.style.lineHeight = "24px";
-  out.setAttribute("aria-live", "polite");
-
   // Native buttons overlay the column and family marks, so the same choices
   // are reachable by touch, Tab and Enter, including very narrow bands.
   function target(name: string, action: () => void) {
@@ -114,7 +115,8 @@ export function mount(el: HTMLElement): void {
   const rows = names().map((name, i) => target(name, () => { v.row = i; refresh(); }));
   s.canvas.addEventListener("click", e => {
     if (guided() || v.single) return;
-    const f = pickBand(s, groups[v.pair], v.round, e.offsetX, e.offsetY);
+    const [x, y] = stagePoint(s, e);
+    const f = pickBand(s, groups[v.pair], v.round, x, y);
     if (f >= 0) focus(f);
   });
 
@@ -239,8 +241,43 @@ export function mount(el: HTMLElement): void {
     draw();
   }
 
+  next.dataset.action = "advance";
+  mask.dataset.action = "mask";
+  detail.dataset.action = "detail";
+  ctl.querySelector<HTMLElement>(".btn-play")!.dataset.action = "rounds";
+  columns.forEach((b, i) => b.dataset.pair = String(i + 1));
+  families[3].dataset.family = "D";
+  options.classList.add("experiment-controls");
   positionTargets();
   refresh();
+  // The first six positions are the magnified sisters. In the overview,
+  // tick 1 hides the score and ticks 2–49 reproduce the 48 draws.
+  guide(el, (part, at, prior) => {
+    if (prior < 0) {
+      play.set(false);
+      stepping = false;
+      elapsed = 0;
+      step = Math.min(part, STEPS);
+      seed = EXAMPLE;
+      rate = part === 7 ? 0 : part === 8 ? .3 : NORMAL;
+      rates.set(rate);
+      previous = undefined;
+      groups = batch(seed);
+      v.round = 0;
+    }
+    progress = guided() ? at / 1000 : 1;
+    const round = guided() ? 0 : Math.max(0, Math.min(ROUNDS, at - 1));
+    while (v.round < round) {
+      for (const pair of groups) for (const m of pair) m.advance(rate);
+      v.round++;
+    }
+    v.show = part !== STEPS || at === 0 || at >= 51;
+    v.pair = part === STEPS && (at === 50 || at === 51) ? 3 : 0;
+    v.focus = part === STEPS && at === 53 ? 3 : -1;
+    v.single = part === STEPS && at === 54;
+    v.row = 0;
+    refresh();
+  });
   play.animate(host, dt => {
     if (!play.isPlaying() && !stepping) return;
     if (progress < 1) {

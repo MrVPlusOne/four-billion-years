@@ -1,7 +1,7 @@
 // A matched pair of fibres. The two electrodes, the heat records and the
 // enlarged gate all read from the same samples, even when playback is paused.
 import { stepPlayer } from "./step-player";
-import { C, arrow, button, label, legend, markRestart, mix, reducedMotion, row, stepText } from "./lib";
+import { C, arrow, button, guide, label, legend, markRestart, mix, reducedMotion, row, stepText } from "./lib";
 import { bloom, dot, fill, grain, hatch, line, plate, type Pen } from "./illustration";
 import { clock, compact, gates, history, instrument, ion, K, RIM, tint } from "./cable-art";
 import { DT, LAST, record, SPAN, WIDTH, type Trial } from "./cable-model";
@@ -94,6 +94,11 @@ export function mount(el: HTMLElement) {
     b.setAttribute("aria-label", tr(`放大第 ${i + 1} 个缺口`, `Inspect gap ${i + 1}`));
     b.onpointerdown = () => inspect(i + 1);
   });
+  next.dataset.action = "advance";
+  options.classList.add("experiment-controls");
+  for (const p of presets) p.b.dataset.mask = String(p.bits);
+  gaps.buttons.forEach((b, i) => b.dataset.gap = String(i + 1));
+  strips.buttons.forEach((b, i) => b.dataset.wrap = String(i + 1));
   compact(host);
 
   function geometry() {
@@ -105,6 +110,7 @@ export function mount(el: HTMLElement) {
 
   function layout() {
     const { x, pitch, second, select } = geometry();
+    next.classList.toggle("jump-step", step === race);
     const choose = step === race && lanes !== "bare";
     strips.place(second, x + pitch / 2, pitch, free);
     gaps.place(select, x + pitch, pitch, choose);
@@ -240,13 +246,15 @@ export function mount(el: HTMLElement) {
     { color: C.ink, label: tr("升过零", "0 mV ↑") },
   ];
 
+  const compactKey = key.map((k, i) => ({ ...k, label: ["Na⁺", "K⁺", k.label][i] }));
+
   function draw() {
     const { ctx, w, h } = s;
     const { first, second, plot, x, pitch, select } = geometry();
     ctx.lineJoin = ctx.lineCap = "round";
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
-    legend(ctx, key, 10, 14, w - 80, 11);
+    legend(ctx, w < 315 ? compactKey : key, 10, 14, w - 80, 11);
     label(ctx, clock(tick), w - 10, 14, { align: "right", size: 12, weight: 600 });
     const onlyBare = step < 3;
     const bareTime = onlyBare || step === race && lanes !== "wrapped" ? tick : 0;
@@ -358,6 +366,30 @@ export function mount(el: HTMLElement) {
     } else if (step < race && play.isPlaying() && play.read(dt)) teach(step + 1);
   }, () => moving);
   teach(0);
+  guide(el, (part, at, previous) => {
+    if (previous < 0) {
+      play.set(false);
+      lanes = "both";
+      step = Math.min(part, race);
+      changeMask(part === 7 ? 18 : part === 8 || part === 9 ? 12 : 0);
+    }
+    free = part > race || part === race && at === 1000;
+    focus = 1;
+    if (step < race) {
+      const start = step === 2 || step === 5 ? stops[step - 1] : 0;
+      goal = stops[step];
+      tick = Math.round(start + (goal - start) * at / 1000);
+    } else {
+      tick = Math.round(trial.end * at / 1000);
+      if (at === 1000) focus = blocked() > 0 ? blocked() : 6;
+      if (part === 9) {
+        focus = 3;
+        tick = trial.sites[focus].peak;
+      }
+    }
+    layout();
+    draw();
+  });
 }
 
 /** The blue membrane continues under every layer. Sparse gates stay at the

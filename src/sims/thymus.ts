@@ -1,6 +1,6 @@
 import { animateStep } from "./step-player";
 import { tr } from "../i18n";
-import { arrow, button, C, circle, easeInOut, label, mix, readout, reducedMotion, row, stage, stepDots, markRestart } from "./lib";
+import { arrow, button, C, circle, easeInOut, guide, label, mix, readout, reducedMotion, row, stage, stepDots, markRestart } from "./lib";
 import { bloom, dot, fill, grain, line, plate } from "./illustration";
 import { membrane, vesicle, volume } from "./cell-illustration";
 
@@ -194,7 +194,13 @@ export function mount(el: HTMLElement): void {
       label(c, fate, cx, 201 * k, centre);
     }
   }
+  next.dataset.action = "advance";
   go(0);
+  guide(el, (i, at, previous) => {
+    if (previous < 0) go(i);
+    time = STEP_S * at / 1000;
+    draw();
+  });
   animateStep(ctl, () => time < STEP_S, dt => {
     time = Math.min(STEP_S, time + dt);
     draw();
