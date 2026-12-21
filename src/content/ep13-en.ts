@@ -88,7 +88,7 @@ ${story(
 <p>In 2007 a company that makes yoghurt cultures confirmed it. When their bacteria were attacked by a virus, the survivors had gained a new spacer in that string of repeats, copied straight from the virus. The next time the same virus came along, they recognized it. It is a most-wanted list written into DNA, and passed on to their offspring.</p>`,
 )}
 <p>The list is only a memory; the work is done by a pair of scissors such as Cas9. It carries a short guide RNA copied from the list and bumps around the cell at random. How does it recognise the stretch to cut, and why does it spare the bacterium's own copy of the list? Pairing follows episode 4's rule: A pairs with T, G with C.</p>
-${sim("crispr", "A schematic animation. Real guides must find their one target among millions to billions of letters; in a bacterium a single Cas9 takes a few hours to find it.")}
+${sim("crispr", "The final search stops at the first hit, before any cut. All 30 sites are equally likely on every try, and the count doesn’t measure time in a cell.")}
 <p>In 2012 ${paper("Jennifer Doudna and Emmanuelle Charpentier showed", "10.1126/science.1225829", "Jinek et al., Science 2012")} that a different guide could send the scissors looking for a different stretch of DNA. In 2020 the two of them shared the Nobel Prize for it.</p>
 <p>But cutting is only half the story. The cell has to mend the broken DNA itself, and how it mends decides what you end up with.</p>
 ${sim("dna-repair", "A schematic: fifteen letters of a gene. Real templates are often much longer, and the change can be a single letter or a whole stretch.")}
