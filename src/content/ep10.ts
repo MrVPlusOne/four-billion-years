@@ -86,9 +86,9 @@ ${sim("capillaries", "把血管横着切开看。每秒流过的血一样多，�
 <p>这正是想要的。血在毛细血管里要待一两秒，足够氧气从血里渗出去：从毛细血管到旁边的细胞只有几十微米，第二集算过，扩散走这点路只要几十毫秒。</p>`,
 )}
 <p>这就是整套设计的分工：<strong>远距离靠泵和管道把东西运过去，又快又费力；最后零点几毫米交给扩散，又慢又免费。</strong>心脏和血管不是取代了扩散，而是把每一个细胞都带到了离扩散够得着的地方。</p>
-<p>可是，几十亿根毛细血管是按什么图纸铺的？上一集说过，身体没有图纸。先找一个离血管太远的细胞，看看它是怎么等到氧气的。</p>
-${sim("vessels", "先跟着一根新芽走，留意血什么时候才能流过来。再看整张网怎样分枝，远景省略了回流的路。")}
-<p>注意这张网有多“省”：它照顾到了几乎每一个细胞，可血管本身只占了一小部分地方。你身体里的血只占体重的百分之七左右。</p>
+<p>可是，几十亿根毛细血管是按什么图纸铺的？上一集说过，身体没有图纸。盯住圈里的细胞，看看血管两头的压力差怎样影响它的氧气供应。</p>
+${sim("vessels", "液柱越高，压力越大，红点只标流向，蓝色越深，氧气越多。图里加快了长芽的过程，管径固定，各段按血流量补氧，没算血沿途丢掉的氧。")}
+<p>夹子离得那么远，圈里的细胞却跟着缺氧了。它和旁边的血管还是一样近，可血流一停，送来的氧气就少了。</p>
 ${story(
   "肿瘤也会喊",
   `<p>1971 年，美国外科医生福克曼提出：肿瘤长到零点几毫米，就会像第二集那团没有血管的细胞一样，中间开始饿死。它要长大，就得学会“喊”，把血管招过来。后来发现，许多肿瘤确实大量放出 VEGF。今天，一些抗癌药就是靠挡住这个信号起作用的。第十二集会回来讲这种身体里的叛徒。</p>`,
@@ -170,7 +170,7 @@ ${bet(
     { kind: "debated", text: "代谢率跟体重的四分之三次方成正比，是一个粗略的经验规律。不同的动物群和体重范围给出的指数在三分之二到四分之三之间，而且曲线并不是一条直线。“四分之三来自分叉管网”的理论有支持者，也有很多批评。" },
     { kind: "estimate", text: "一生约十亿次心跳是数量级上的规律（平均约 7×10⁸，散布很大），人是明显的例外。页面里的心率、寿命用的是常见的经验公式（心率约 241×体重^-0.25 次/分，寿命约 11.8×体重^0.2 年，体重按公斤），单个物种会差很多。" },
     { kind: "estimate", text: "肺泡约 4.8 亿个（不同人 2.7 亿到 7.9 亿），肺泡表面积各家测出 50 到 130 多平方米不等。主动脉血流约每秒 30 厘米、毛细血管约每秒 0.3 毫米，都是教科书里静息时的典型值。" },
-    { kind: "simplified", text: "血管生长的局部规则（缺氧的细胞放 VEGF、芽朝着信号长）是主流解释的骨架；真实的血管还会修剪、合并，并按血流的冲刷调整粗细。页面里的模型借用了画树和叶脉常用的“空间占领”算法。" },
+    { kind: "simplified", text: "图里把组织画成薄片。缺氧的细胞放出 VEGF，新芽跟着信号在细胞之间找路，碰上别的血管就接在一起。真实的血管还会修剪、合并，粗细也会随血流改变。" },
     { kind: "hypothesis", text: "血糖和胰岛素一到两个半小时一次的起伏，一个主流的模型解释是回路里的延迟（胰岛素对肝脏放糖的作用要等 30 到 45 分钟）。页面里的回路是示意，参数为了好看而选，不能用来判断任何人的血糖。" },
     { kind: "mainstream", text: "冷地方的动物个头更大（伯格曼法则）、耳朵和尾巴更短（艾伦法则）是常见的趋势，有很多例外，原因也不只是散热。" },
   ],
@@ -187,7 +187,7 @@ ${bet(
     "Hall JE, Hall ME (2020). <i>Guyton and Hall Textbook of Medical Physiology</i>, 14th ed. Elsevier.（血流速度和总截面、稳态）",
     "Murray CD (1926). The physiological principle of minimum work: I. The vascular system and the cost of blood volume. <i>PNAS</i> 12:207–214.（分叉血管的粗细）",
     "Carmeliet P, Jain RK (2011). Molecular mechanisms and clinical applications of angiogenesis. <i>Nature</i> 473:298–307.（缺氧、VEGF 和血管生长）",
-    "Runions A, Lane B, Prusinkiewicz P (2007). Modeling trees with a space colonization algorithm. <i>Eurographics Workshop on Natural Phenomena</i>.（页面里血管模型的算法）",
+    "Secomb TW et al. (2013). Angiogenesis: An Adaptive Dynamic Biological Patterning Problem. <i>PLoS Computational Biology</i> 9:e1002983. doi:10.1371/journal.pcbi.1002983.（微血管生长与供氧）",
     "Folkman J (1971). Tumor angiogenesis: therapeutic implications. <i>New England Journal of Medicine</i> 285:1182–1186.（肿瘤会招来血管）",
     "Wasserman DH (2009). Four grams of glucose. <i>American Journal of Physiology: Endocrinology and Metabolism</i> 296:E11–E21.（血里只有 4 克糖）",
     "Bliss M (1982). <i>The Discovery of Insulin</i>. University of Chicago Press.（班廷、贝斯特、科利普和伦纳德·汤普森）",
