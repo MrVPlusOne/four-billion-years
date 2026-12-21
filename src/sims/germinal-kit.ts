@@ -1,90 +1,121 @@
-// The germinal-centre model behind the "germinal" figure, kept free of
-// drawing so it can be tested on its own. An antibody tip and the patch of the
-// invader it grabs are each a row of bumps; a position fits when the two
-// heights add up to FULL. Each round every cell divides in two, each daughter
-// may mutate its tip, and only CAP of them win a place, drawn with weights
-// that grow by a factor of GRIP per fitting position.
-
+// The ten teeth are a toy matching problem, not a scale of binding affinities.
+// A lineage label never enters the match or the draw.
 export const LEN = 10;
 export const FULL = 3;
-/** How much tighter the grip gets with each extra fitting position. */
-export const GRIP = Math.E;
+export const SIZE = 32;
+export const PAIRS = 6;
+export const ROUNDS = 48;
+export const NORMAL = 0.04;
 
 export interface Cell {
-  tip: number[];
-  /** Which founder the cell descends from (its colour). */
+  tip: Uint8Array;
   line: number;
   fits: number;
 }
 
-export function randomLock(): number[] {
-  return Array.from({ length: LEN }, () => Math.floor(Math.random() * (FULL + 1)));
+export interface RecordPoint {
+  counts: number[];
+  sums: number[];
+  mean: number;
+  best: number;
 }
 
-export function countFits(tip: number[], lock: number[]): number {
-  let n = 0;
-  for (let i = 0; i < LEN; i++) if (tip[i] + lock[i] === FULL) n++;
-  return n;
+// Independent streams for the six pairs. Within a pair, both runs consume
+// exactly one draw per tooth and one per daughter, even at zero mutation.
+function random(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    x ^= x + Math.imul(x ^ (x >>> 7), 61 | x);
+    return (((x ^ (x >>> 14)) >>> 0) + 0.5) / 4294967296;
+  };
 }
 
-/** Founders that barely grip: exactly `fits` positions fit. */
-export function founders(lock: number[], lines: number, copies: number, fits = 3): Cell[] {
-  const cells: Cell[] = [];
-  for (let l = 0; l < lines; l++) {
-    const order = shuffle([...Array(LEN).keys()]);
-    const tip = lock.map((a) => FULL - a);
-    for (const i of order.slice(fits)) tip[i] = wrong(lock[i]);
-    for (let c = 0; c < copies; c++) cells.push({ tip: [...tip], line: l, fits });
+function emptyCell(): Cell {
+  return { tip: new Uint8Array(LEN), line: 0, fits: 0 };
+}
+
+function copy(to: Cell, from: Cell) {
+  to.tip.set(from.tip);
+  to.line = from.line;
+  to.fits = from.fits;
+}
+
+// This relative amount is both what the close-up shows and the weight
+// used to draw the next place, before any winner has been chosen.
+export const amount = (fits: number) => Math.exp(0.4 * fits);
+
+export class Centre {
+  readonly cells = Array.from({ length: SIZE }, emptyCell);
+  readonly daughters = Array.from({ length: SIZE * 2 }, () => ({
+    ...emptyCell(), key: 0, won: false,
+  }));
+  readonly history: RecordPoint[] = [];
+  private order = this.daughters.slice();
+  private draw: () => number;
+  best = this.cells[0];
+
+  constructor(readonly lock: Uint8Array, founders: Cell[], seed: number, private competition: boolean) {
+    this.draw = random(seed);
+    this.cells.forEach((cell, i) => copy(cell, founders[Math.floor(i / 8)]));
+    this.record();
   }
-  return cells;
-}
 
-/**
- * One round: every cell divides into two daughters that each mutate each
- * position with probability `mu`; then `cap` daughters win, sampled without
- * replacement with weight GRIP^fits. Returns all daughters with a flag for
- * whether each won, and whether each mutated.
- */
-export function round(cells: Cell[], lock: number[], mu: number, cap: number) {
-  const kids: { cell: Cell; parent: number; mutated: boolean; won: boolean }[] = [];
-  cells.forEach((p, pi) => {
-    for (let k = 0; k < 2; k++) {
-      const tip = [...p.tip];
-      let mutated = false;
-      for (let i = 0; i < LEN; i++) {
-        if (Math.random() < mu) {
-          tip[i] = other(tip[i]);
-          mutated = true;
-        }
+  advance(rate: number) {
+    this.daughters.forEach((child, i) => {
+      const parent = this.cells[i >> 1];
+      child.line = parent.line;
+      child.fits = 0;
+      child.won = false;
+      for (let j = 0; j < LEN; j++) {
+        // Integer part chooses one of the three other shapes. Fractional
+        // part decides whether to change, with the same proposal at any rate.
+        const u = this.draw() * FULL;
+        const delta = u % 1 < rate ? 1 + Math.floor(u) : 0;
+        child.tip[j] = (parent.tip[j] + delta) % (FULL + 1);
+        if (child.tip[j] + this.lock[j] === FULL) child.fits++;
       }
-      kids.push({ cell: { tip, line: p.line, fits: countFits(tip, lock) }, parent: pi, mutated, won: false });
-    }
-  });
-  // Weighted sampling without replacement (Efraimidis–Spirakis keys).
-  const keyed = kids.map((k, i) => ({ i, key: Math.log(Math.random()) / GRIP ** k.cell.fits }));
-  keyed.sort((a, b) => b.key - a.key);
-  for (const { i } of keyed.slice(0, cap)) kids[i].won = true;
-  return kids;
-}
-
-export function meanGrip(cells: Cell[]): number {
-  return cells.reduce((s, c) => s + GRIP ** c.fits, 0) / Math.max(1, cells.length);
-}
-
-function wrong(a: number): number {
-  const options = [0, 1, 2, 3].filter((b) => b + a !== FULL);
-  return options[Math.floor(Math.random() * options.length)];
-}
-
-function other(b: number): number {
-  const options = [0, 1, 2, 3].filter((x) => x !== b);
-  return options[Math.floor(Math.random() * options.length)];
-}
-
-function shuffle<T>(a: T[]): T[] {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+      // Exponential race: each remaining cell's chance of the next place
+      // is its share of the remaining weight. No cell can win twice.
+      const weight = this.competition ? amount(child.fits) : 1;
+      child.key = -Math.log(this.draw()) / weight;
+    });
+    this.order.sort((a, b) => a.key - b.key);
+    this.cells.forEach((cell, i) => {
+      this.order[i].won = true;
+      copy(cell, this.order[i]);
+    });
+    this.record();
   }
-  return a;
+
+  private record() {
+    const counts = [0, 0, 0, 0], sums = [0, 0, 0, 0];
+    this.best = this.cells[0];
+    for (const cell of this.cells) {
+      counts[cell.line]++;
+      sums[cell.line] += cell.fits;
+      if (cell.fits > this.best.fits) this.best = cell;
+    }
+    this.history.push({ counts, sums, mean: sums.reduce((a, b) => a + b) / SIZE, best: this.best.fits });
+  }
+}
+
+/** Same lock and four founders for all six repeats. After the twins diverge,
+ * draws stay paired by daughter slot, not necessarily by family. */
+export function batch(seed: number) {
+  const rng = random(seed);
+  const lock = Uint8Array.from({ length: LEN }, () => Math.floor(rng() * (FULL + 1)));
+  const founders = Array.from({ length: 4 }, (_, line) => {
+    const tip = lock.map(h => FULL - h);
+    const indices = Array.from(tip.keys());
+    while (indices.length > 3) {
+      const i = indices.splice(Math.floor(rng() * indices.length), 1)[0];
+      tip[i] = (tip[i] + 1 + Math.floor(rng() * FULL)) % (FULL + 1);
+    }
+    return { tip, line, fits: 3 };
+  });
+  return Array.from({ length: PAIRS }, () => {
+    const stream = Math.floor(rng() * 4294967296);
+    return [new Centre(lock, founders, stream, true), new Centre(lock, founders, stream, false)];
+  });
 }
