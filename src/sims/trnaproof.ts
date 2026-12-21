@@ -1,276 +1,282 @@
 import { tr } from "../i18n";
-import { animate, arrow, button, C, easeInOut, label, mix, playButton, readout, reducedMotion, row, stepText, markRestart } from "./lib";
+import { animate, button, C, easeInOut, markRestart, NARROW, playButton, readout, reducedMotion, row, segmented, slider, stepText } from "./lib";
 import { molecularFigure } from "./molecular-drawing-kit";
-import { bloom, disc, fill, grain, hatch, line, plate } from "./illustration";
+import { proofArt } from "./trnaproof-art";
+import { batchSize, bill, exchange, expected, occupied, outcome, Sample, type Outcome } from "./trnaproof-model";
 
-type Figure = ReturnType<typeof molecularFigure>;
-const hinge = 146, seat = 125, reach = 87, swing = 0.86;
-const enum Beat { Start, Forward, Back, Retry, Wait, Reject, Reset, Join, Result }
-const arm = new Path2D("M0 -8 Q0 -29 -12 -35 L-23 -41 Q-31 -46 -22 -52 L0 -69 L0 -77");
-const loops = new Path2D("M-15 -38 C-33 -37 -28 -19 -14 -26 L-6 -30 M-22 -52 C-39 -67 -16 -77 -12 -60");
+const enum Beat { Start, Wait, Escort, Spend, Drop, Second, SpendAgain, Join, Lab }
+type Mode = "wait" | "keep" | "check";
 
-// Follow one near-match through two versions of the same delivery. Both tips
-// swing about the same codon. Only the energy-consuming step closes behind it.
 export function mount(el: HTMLElement) {
-  const f = molecularFigure(el, 358, tr(
-    "同一个错配的搬运工，上图能退回再就位，下图花掉 GTP 后若脱落，就得从初选重来。最后对比两条蛋白链。",
-    "Above, a near-match can swing back and try again. Below, if it falls off after GTP is spent, it must start over. The last step compares the chains.",
+  const f = molecularFigure(el, 356, tr(
+    "圈出一个读字口，跟着错配的方块，看它脱落或接上链。", "Follow the square at the circled slot as its carrier falls away or adds it to the chain.",
   ));
-  const { ctx } = f;
-  ctx.canvas.style.background = C.paper;
+  const { canvas } = f.ctx;
+  canvas.style.background = C.paper;
+  const { mark, title, heading, chamber, wait } = proofArt(f);
   const steps = [
-    [tr("错配混过了初选", "A near-match slips through"), tr("同一个错配", "Same near-match"),
-      tr("盯住方块，看这个错配的搬运工能不能把货送上链。", "Follow the square. Will this near-match get its cargo onto the chain?")],
-    [tr("往前迈一步", "Swings into place"), tr("先关门，再就位", "Door shuts first"),
-      tr("下图里，护送的蛋白质拆开 GTP，变形松手，金门关上后搬运工才往前迈。", "Below, the escort splits GTP and changes shape, letting go as the gold door shuts behind the carrier.")],
-    [tr("还能退回去", "Can swing back"), tr("退路封住了", "No way back"),
-      tr("上面的搬运工又退回原位，下面的回不了头。", "The top carrier swings back. The one below can’t retrace its step.")],
-    [tr("又挤进来了", "Back in again"), tr("门外的进不来", "Outsiders blocked"),
-      tr("上面的错配能再试一次，下面门外的错配却挤不进来。", "The top carrier gets back in. Below, the door keeps other carriers out.")],
-    [tr("再等，还是 90 对、10 错", "Still 90 right, 10 wrong"), tr("门内就是这 100 个", "Only those 100 inside"),
-      tr("上面一旦达到平衡，比例就只看谁贴得牢，再等也没用。", "Above, how tightly each kind sticks sets the balance. Waiting longer won’t change it.")],
-    [tr("错配还在", "Still in place"), tr("复查时脱落了", "Falls off at the second check"),
-      tr("下面只复查门内的 100 个。这个错配带着货掉了，GTP 白花了。", "Only those 100 get a second check. This carrier falls off, wasting the GTP.")],
-    [tr("随时能再试", "Free to try again"), tr("得从初选重来", "Back to the first check"),
-      tr("护送的蛋白质得换上新的 GTP 才能再带它进来，搬运工只好从初选重来。", "The escort needs fresh GTP to bring the carrier back, so the carrier must start at the first check again.")],
-    [tr("错的氨基酸接上了", "Wrong amino acid added"), tr("链上没添这一颗", "Chain unchanged"),
-      tr("同一颗错的氨基酸，上面接进了蛋白链，下面没接上。", "The wrong amino acid joins the top chain. The lower chain stays as it was.")],
-    [tr("每 10 个错 1 个", "1 in 10 wrong"), tr("约每 80 个错 1 个", "About 1 in 80 wrong"),
-      tr("10 个错配只留下 1 个。另有 9 个正配也被退回，再过门还得花一个 GTP。", "Only 1 of the 10 near-matches got through. The 9 good matches sent back also need another GTP to try again.")],
+    tr("圈里这个搬运工只差一个字母，带着方块，居然也站稳了。", "The circled carrier is one letter off, yet it holds on with its square cargo."),
+    tr("有人掉下来，就有人补上，等久了，错配的比例还是在一成上下浮动。", "Every vacancy fills again, so the share of near-matches keeps bobbing around 10%."),
+    tr("回到刚才那个错配，这回护送它的蛋白质手里握着一份 GTP。", "Back to that first near-match, this time with an escort protein holding a GTP."),
+    tr("护送蛋白拆开 GTP，变了形，松开了手。", "The escort splits its GTP, changes shape and lets go."),
+    tr("方块还没接上，搬运工就掉了，再来得从初选开始，那份 GTP 白花了。", "The carrier falls away, wasting the GTP, and must start over at the first check."),
+    tr("另一个错配也过了初选，护送蛋白又带来一份 GTP。", "Another near-match slips past the first check with a fresh GTP on its escort."),
+    tr("第二份 GTP 也花掉了，这回是接上快，还是脱落快？", "With a second GTP spent, will the square join before its carrier drops out?"),
+    tr("方块抢先接上了，两趟一共花了两份 GTP，还接错了一颗。", "The square wins the race, so two GTP bought just one addition, and it was wrong."),
   ];
-  let step: Beat = Beat.Start, elapsed = 0, progress = 1;
-  let stepping = false;
-  const controls = row(f.host);
-  const play = playButton(controls, false, on => {
-    stepping = false;
-    if (on && progress === 1) go(step === Beat.Result ? Beat.Start : step + 1);
+
+  let step: Beat = Beat.Start, progress = 1, elapsed = 0, manual = false;
+  // Choose a near-match to magnify, then let even that slot turn over freely.
+  let initial = occupied();
+  while (!initial.includes(true)) initial = occupied();
+  const focus = initial.indexOf(true);
+  const firstExchange = exchange(initial);
+  let before = initial, slots = firstExchange;
+  let mode: Mode = "keep", speed = 0;
+  let sample = new Sample(), target = batchSize, ticks = 0;
+  const rate = () => mode === "check" ? 9 ** speed : null;
+  const guide = row(f.host);
+  const play = playButton(guide, false, on => {
+    manual = false;
+    if (on && progress === 1) go(step + 1);
   });
-  const back = button(controls, tr("上一步", "Back"), () => { play.set(false); go(step - 1); });
-  const next = button(controls, "", () => {
-    play.set(false);
-    stepping = true;
-    go(step === Beat.Result ? Beat.Start : step + 1);
+  const back = button(guide, tr("上一步", "Back"), () => { play.set(false); go(step - 1); });
+  const next = button(guide, "", () => { play.set(false); go(step + 1); }, "btn-primary");
+  const again = button(guide, tr("再等", "Wait again"), anotherTick);
+
+  const options = row(f.host);
+  const modes = segmented<Mode>(options, "", [
+    { label: tr("只等", "Wait"), value: "wait" },
+    { label: tr("付费不许退", "Pay only"), value: "keep" },
+    { label: tr("付费可以退", "Pay + check"), value: "check" },
+  ], mode, changeMode);
+  const restart = button(options, tr("↺ 从头看", "↺ Restart"), () => {
+    go(Beat.Start);
+    speedBar.set(0);
   });
+  markRestart(restart, true);
+  const actions = row(f.host);
+  const more = button(actions, tr("再等一轮", "Wait another round"), anotherTick);
+  const draws = [
+    button(actions, tr("一趟", "1 try"), () => draw(1)),
+    button(actions, tr("200 趟", "200"), () => draw(batchSize)),
+    button(actions, tr("100 批", "100×200"), () => draw(batchSize * 100)),
+  ];
+  draws[1].setAttribute("aria-label", tr("一批 200 趟", "One batch of 200 attempts"));
+  draws[2].setAttribute("aria-label", tr("看 100 批，每批 200 趟", "100 batches of 200 attempts"));
+  const speedName = (v: number) => v < 0 ? tr("慢", "Slow") : v > 0 ? tr("快", "Fast") : tr("题中", "Bet");
+  const speedBar = slider(actions, {
+    label: tr("接链", "Join"), min: -1, max: 1, step: 1, value: 0, fmt: speedName,
+    onInput: v => {
+      speed = v;
+      speedBar.input.setAttribute("aria-valuetext", speedName(v));
+      if (step === Beat.Lab) replay();
+    },
+  });
+  const speedLabel = speedBar.input.parentElement!;
+  speedBar.input.setAttribute("aria-valuetext", speedName(0));
+  speedBar.input.style.cssText = "width: 62px; height: 40px; margin: 0";
+  speedLabel.style.gap = "4px";
+  speedLabel.querySelector<HTMLElement>(".slider-value")!.style.minWidth = "32px";
+  for (const group of [guide, options, actions]) group.style.gap = "5px";
+  for (const b of f.host.querySelectorAll("button")) {
+    b.style.minHeight = "40px";
+    b.style.padding = "5px 6px";
+    b.style.minWidth = "40px";
+  }
+
   const out = readout(f.host);
   out.setAttribute("aria-live", "polite");
+  if (innerWidth < NARROW) f.host.prepend(out);
 
   function go(to: Beat) {
-    // Revisiting a still should never look like the GTP reaction running backwards.
-    progress = to > step && !reducedMotion() ? 0 : 1;
+    const free = to === Beat.Lab;
+    progress = to > step && !free && !reducedMotion() ? 0 : 1;
+    manual = !play.isPlaying();
     step = to;
     elapsed = 0;
+    guide.style.display = free ? "none" : "";
+    actions.style.display = options.style.display = free ? "" : "none";
+    if (free) {
+      play.set(false);
+      mode = "keep";
+      draw(batchSize);
+      modes.set(mode);
+      return;
+    }
+    if (step === Beat.Start) {
+      before = initial;
+      slots = firstExchange;
+    }
     back.disabled = step === Beat.Start;
-    next.textContent = step === Beat.Result ? tr("↺ 重来", "↺ Restart") : tr("下一步", "Next");
-    markRestart(next, step === Beat.Result);
-    out.textContent = `${stepText(step + 1, steps.length)} · ${steps[step][2]}`;
+    next.textContent = step === Beat.Start ? tr("再等", "Wait") : step === Beat.Join ? tr("试一批", "Try a batch") : tr("下一步", "Next");
+    again.style.display = step === Beat.Wait ? "" : "none";
+    out.textContent = `${stepText(step + 1, steps.length)} · ${steps[step]}`;
+    if (step <= Beat.Wait) describeWait();
+    else canvas.setAttribute("aria-label", steps[step]);
     f.redraw();
   }
 
-  const right = disc(C.ok), gtp = disc(C.energy);
-  // The reading slot stays neutral: what the ribosome's core is made of is the act 5 bet.
-  const base = plate(136, 22, c => {
-    const slot = new Path2D();
-    slot.roundRect(1, 4, 134, 15, 7.5);
-    fill(c, slot, mix(C.inkSoft, C.paper, 0.8));
-    line(c, slot, mix(C.inkSoft, C.paper, 0.25), 1.1);
-  });
-  const wrongMark = plate(22, 22, c => {
-    const square = new Path2D();
-    square.roundRect(1, 1, 20, 20, 3);
-    fill(c, square, C.selfish);
-    line(c, square, mix(C.selfish, C.ink, 0.65), 1.4);
-    hatch(c, square, new Path2D("M-1 11L10 0M-1 16L15 0M-1 21L20 0M4 22L23 3M9 22L23 8M14 22L23 13"), C.paper + "ad");
-  });
-  const chamber = plate(320, 127, c => {
-    const area = new Path2D();
-    area.roundRect(0, 0, 320, 127, 12);
-    c.clip(area);
-    bloom(c, 151, 81, 121, 57, C.machine, 0.12, 26);
-    bloom(c, 93, 63, 78, 54, C.membrane, 0.08, 44);
-    grain(c, area, 0.08);
-  });
-  const barrier = plate(10, 64, c => {
-    const door = new Path2D();
-    door.roundRect(0.6, 0, 8.8, 64, 3);
-    fill(c, door, C.energy);
-    line(c, door, mix(C.energy, C.ink, 0.41), 1.15);
-    const cuts = new Path2D();
-    for (let y = 6; y < 72; y += 5) { cuts.moveTo(1.8, y); cuts.lineTo(8.2, y - 4); }
-    hatch(c, door, cuts, C.inkSoft);
-  });
-  function bead(x: number, y: number, wrong: boolean, r = 8) {
-    ctx.drawImage(wrong ? wrongMark : right, x - r, y - r, 2 * r, 2 * r);
+  function anotherTick() {
+    play.set(false);
+    before = slots;
+    slots = exchange(before);
+    progress = reducedMotion() ? 1 : 0;
+    manual = true;
+    elapsed = 0;
+    describeWait();
+    f.redraw();
   }
 
-  function carrier(x: number, y: number, angle: number, loose = 0) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.lineJoin = ctx.lineCap = "round";
-    ctx.lineWidth = 3.5;
-    ctx.strokeStyle = C.inkSoft;
-    ctx.stroke(loops);
-    ctx.lineWidth = 11;
-    ctx.stroke(arm);
-    ctx.strokeStyle = C.water;
-    ctx.lineWidth = 7;
-    ctx.stroke(arm);
-    ctx.strokeStyle = C.inkSoft;
-    ctx.lineCap = "butt";
-    ctx.lineWidth = 5;
-    ctx.setLineDash([1.25, 3.25]);
-    ctx.stroke(arm);
-    ctx.setLineDash([]);
-    ctx.rotate(-angle + loose);
-    f.box(-16, -12, 32, 13, C.inkSoft, 6);
-    for (const i of [-1, 0, 1]) f.box(10 * i - 3, -6, 6, i ? 9 : 5, i ? C.water : C.selfish, 2);
-    ctx.restore();
-    bead(x + reach * Math.sin(angle), y - reach * Math.cos(angle), true, 10);
+  function changeMode(value: Mode) {
+    mode = value;
+    for (const b of modes.buttons) b.setAttribute("aria-pressed", String(b.classList.contains("on")));
+    more.style.display = mode === "wait" ? "" : "none";
+    for (const b of draws) b.style.display = mode === "wait" ? "none" : "";
+    speedLabel.style.display = mode === "check" ? "" : "none";
+    progress = 1;
+    replay();
   }
 
-  function delivery(paid: boolean) {
-    const t = easeInOut(progress);
-    // GTP commits the lower carrier before it swings. Keep the closed
-    // barrier behind it throughout the swing, like a ratchet.
-    const lockTime = 0.35;
-    let pos = step === Beat.Start ? 0 : 1;
-    if (step === Beat.Forward) pos = paid ? easeInOut((progress - lockTime) / (1 - lockTime)) : easeInOut(progress * 1.4);
-    if (!paid && step === Beat.Back) pos = 1 - t;
-    if (!paid && step === Beat.Retry) pos = t;
-    const fall = paid && step >= Beat.Reject ? (step === Beat.Reject ? t : 1) : 0;
-    const bond = !paid && step === Beat.Join ? t : 0;
-    const shut = !paid || step === Beat.Start ? 0 : step === Beat.Forward ? easeInOut(progress / lockTime) : 1;
-    const angle = (2 * pos - 1) * swing + fall;
-    ctx.drawImage(chamber, 10, 27, 320, 127);
-    // The reading slot stays put until rejection breaks the pairing.
-    ctx.drawImage(base, hinge - 88, 134, 176, 22);
-    f.box(59, 129, 174, 8, C.inkSoft);
-    for (let i = -8; i <= 8; i++) f.box(hinge + 10 * i - 4, 130, 8, 6, Math.abs(i) <= 1 ? C.card : C.dead, 2);
-    if (!paid || step < Beat.Reject) arc(f, paid, step === Beat.Back && !paid);
-    if (shut > 0) {
-      const door = 55 + 78 * pos;
-      ctx.drawImage(barrier, 0, 0, 20, 128 * shut, door - 5, 38, 10, 64 * shut);
-      f.dot(door, 38 + 64 * shut, 6, C.energy);
-      f.dot(door, 38 + 64 * shut, 2.5, C.inkSoft);
-      ctx.drawImage(gtp, door - 8, 30, 16, 16);
+  function replay() {
+    if (mode !== "wait") sample.replay(rate());
+    describe();
+    f.redraw();
+  }
+
+  function draw(n: number) {
+    sample = new Sample();
+    target = n;
+    ticks = 0;
+    sample.add(reducedMotion() ? n : Math.min(n, batchSize), rate());
+    describe();
+    f.redraw();
+  }
+
+  function describeWait() {
+    const n = (step === Beat.Start ? initial : slots).filter(Boolean).length;
+    canvas.setAttribute("aria-label", tr(`100 个读字口里有 ${n} 个错配，没有花 GTP。`, `${n} ${n === 1 ? "near-match" : "near-matches"} in 100 occupied slots. No GTP spent.`));
+  }
+
+  function describe() {
+    if (mode === "wait") {
+      out.textContent = tr("两种搬运工补位的机会相同，正配停留的时间平均是错配的九倍。", "Either kind is equally likely to fill a vacancy, but matches stay nine times as long on average.");
+      describeWait();
+      return;
     }
-    if (paid && step === Beat.Retry) {
-      const bump = Math.sin(Math.PI * t);
-      ctx.save();
-      ctx.globalAlpha = t;
-      ctx.translate(36 + 20 * bump, 113);
-      ctx.scale(0.78, 0.78);
-      carrier(0, 0, 1.02, 0.42);
-      ctx.restore();
-      arrow(ctx, 102, 78, 122, 78);
-      f.line([[122, 72], [122, 84]], C.inkSoft);
-    }
-    if (paid && step >= Beat.Reset) {
-      // Dissociation ends the attempt. Cut to a fresh encounter outside the
-      // slot rather than sweeping the rejected carrier back through the door.
-      const retry = step === Beat.Reset ? progress : 1;
-      ctx.globalAlpha = 1 - easeInOut(2 * retry);
-      if (ctx.globalAlpha) carrier(hinge + 72, seat - 25, angle, 1);
-      ctx.globalAlpha = easeInOut(2 * retry - 1);
-      carrier(91, 104, -0.77);
-      arrow(ctx, 94, 113, 126, 123);
-      f.text(tr("初选", "First check"), 277, 128, 13);
-      f.line([[238, 128], [220, 120], [168, 120]], C.inkSoft, 1.3);
-      ctx.globalAlpha = 1;
+    const c = sample.counts, b = bill(c);
+    if (sample.trials.length < target) {
+      out.textContent = tr("每批各有 100 个正配和 100 个错配，下面的账一批批往上加。", "Each batch has 100 matches and 100 near-matches. The totals include every batch so far.");
+    } else if (b.cost === null) {
+      out.textContent = b.spent
+        ? tr("花了 GTP 又退回了，一个也没接上，先不算每颗的开销和接错比例。", "GTP spent, then a drop. With no additions there’s no cost per addition or error rate yet.")
+        : tr("没过初选，连 GTP 都省了，一个也没接上，两个比值都算不了。", "Nothing passed the first check. No GTP spent and no additions to divide by.");
+    } else if (target === 1) {
+      out.textContent = c.wrong ? tr("这趟错配带来的方块接上了。", "This time a near-match got its square onto the chain.")
+        : tr("这趟接上的是正配带来的氨基酸。", "A match delivered the right amino acid this time.");
+    } else if (mode === "keep") {
+      out.textContent = tr("花了 GTP 的都接上了，选“付费可以退”，让同一批搬运工再试一次。", "Every carrier that cost a GTP got through. Try “Pay + check” with the same carriers.");
     } else {
-      if (fall > 0) arrow(ctx, 167, 119, 189, 103);
-      carrier(hinge + 72 * fall * fall, seat - 25 * fall, angle, fall);
+      const good = sample.matchesPastFirst - c.right, near = c.returned - good;
+      out.textContent = tr(
+        `这次退回了 ${good} 个正配和 ${near} 个错配，拖动接链速度，看同一批里谁能留下来。`,
+        `The second check turned away ${good} ${good === 1 ? "match" : "matches"} and ${near} ${near === 1 ? "near-match" : "near-matches"}. Change the joining speed to replay the same attempts.`,
+      );
     }
-    // The peptide end comes to the amino acid, which is still on its carrier.
-    const end = 247 - 16 * bond;
-    const chain = [[end, 68], [265 - 10 * bond, 59], [282 - 6 * bond, 69], [301, 66], [315, 50]];
-    f.line(chain, C.ok, 3);
-    if (bond > 0) {
-      f.line([[end, 68], [end - 18 * bond, 68]], C.ok, 4);
-      bead(212, 68, true, 10);
-      ctx.beginPath();
-      ctx.arc(212, 68, 16 + 5 * (1 - bond), 0, Math.PI * 2);
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = C.selfish;
-      ctx.stroke();
-    }
-    for (const [x, y] of chain) bead(x, y, false);
-    if (step === Beat.Start) {
-      f.text(tr("搬运工", "Carrier"), 43, 104, 13);
-      f.line([[69, 104], [87, 104], [103, 112]], C.inkSoft, 1.3);
-      f.text(tr("蛋白链", "Protein chain"), 279, 36, 13);
-      f.text(tr("读字口", "Reading slot"), 281, 133, 13);
-    } else if (paid && step !== Beat.Retry && step < Beat.Reset && pos === 1) {
-      f.text(step >= Beat.Reject ? tr("GTP 白花了", "GTP wasted") : tr("单向门", "One-way door"), 65, 97, 13);
-      f.line([[110, 97], [124, 97]], C.inkSoft, 1.3);
-    } else if (!paid && step === Beat.Wait) {
-      f.dot(64, 91, 20, C.line);
-      f.dot(64, 91, 18, C.paper);
-      f.line([[56, 91], [64, 91], [64 + 15 * Math.sin(t * 2 * Math.PI), 91 - 15 * Math.cos(t * 2 * Math.PI)]], C.inkSoft);
-    }
+    const error = percent(b.error), cost = perJoin(b.cost);
+    canvas.setAttribute("aria-label", tr(
+      `尝试 ${b.attempts} 趟，初选没过 ${c.miss}，接对 ${c.right}，接错 ${c.wrong}，付费后退回 ${c.returned}，花掉 ${b.spent} 份 GTP。接错占比 ${error}，每颗花费 ${cost}。`,
+      `${b.attempts} ${b.attempts === 1 ? "attempt" : "attempts"}, ${c.miss} failed the first check, ${c.right} right, ${c.wrong} wrong, ${c.returned} dropped after payment. ${b.spent} GTP spent. Error rate ${error}, GTP per addition ${cost}.`,
+    ));
   }
 
-  // These are the deliveries from one batch, not two different protein lengths.
-  // Spread both samples across the same four rows.
-  const chains = [100, 82].map(count => Array.from({ length: count }, (_, i) => {
-    const cols = Math.ceil(count / 4);
-    const line = Math.floor(i / cols), col = i % cols;
-    const x = 26 + (line % 2 ? cols - 1 - col : col) * 288 / (cols - 1);
-    return [x, 44 + 21 * line + 4 * Math.sin(x / 22 + line * 0.8)];
-  }));
-  const errors = [3, 16, 22, 35, 44, 57, 62, 78, 84, 93];
-  function protein(paid: boolean) {
-    const chain = chains[paid ? 1 : 0];
-    f.line(chain, C.ok, 2.5);
-    chain.forEach(([x, y], i) => bead(x, y, paid ? i === 36 : errors.includes(i), 5));
-    f.text(paid ? tr("接上 81 对、1 错 · 18 个退回重来", "81 right, 1 wrong joined · 18 sent back")
-      : tr("接上 100 个，90 对、10 错", "100 joined · 90 right, 10 wrong"), 170, 137, 14);
+  function worked() {
+    const second = step >= Beat.Second, spending = step === Beat.Spend || step === Beat.SpendAgain;
+    const paid = second ? step >= Beat.SpendAgain : step >= Beat.Spend;
+    const spent = Number(second) + Number(paid);
+    heading(second ? tr("第二趟 · 错配", "Second near-match") : tr("第一趟 · 错配", "First near-match"), spent);
+    const t = easeInOut(progress), joined = step === Beat.Join, dropped = step === Beat.Drop;
+    const open = spending ? t : paid ? null : 0;
+    const swing = joined ? easeInOut(progress * 1.55) : 0;
+    const bond = joined ? easeInOut(2.5 * progress - 1.5) : 0;
+    chamber(true, swing, dropped ? t : 0, bond, open, paid ? 1 : t);
+    f.line([[12, 207], [328, 207]], C.line, 1);
+    title(tr("挑出两个过了初选的错配", "Two examples past the first check"), 12, 227);
+    for (let i = 0; i <= Number(second); i++) {
+      const y = 259 + 36 * i;
+      const done = i === 0 ? step >= Beat.Drop : joined;
+      mark("wrong", 22, y, 8);
+      f.text(i ? tr("第二趟", "Try 2") : tr("第一趟", "Try 1"), 41, y, 13, "left");
+      f.text(i < spent ? tr("花了 1 份 GTP", "1 GTP spent") : tr("还没花", "Unspent"), 144, y, 13);
+      if (done) mark(i ? "wrong" : "returned", 225, y, 8);
+      title(!done ? tr("还没接", "Pending") : i ? tr("接错", "Wrong") : tr("退回", "Dropped"), 323, y, "right", 13);
+    }
+    f.text(step === Beat.Join ? tr("两趟只接上了一颗", "Two tries, just one addition") : tr("只算挑选这一步花的 GTP", "Only GTP spent on selection counts"), 170, 334, 13);
+  }
+
+  const outcomes: [Outcome, string, number][] = [
+    ["right", tr("接对", "Right"), 15], ["wrong", tr("接错", "Wrong"), 94],
+    ["miss", tr("初选没过", "Failed first"), 173], ["returned", tr("退回", "Dropped"), 258],
+  ];
+
+  function board() {
+    const c = sample.counts, observed = bill(c), average = bill(expected(rate()));
+    const n = observed.attempts;
+    heading(n === 1 ? tr("尝试 1 趟", "1 attempt") : tr(`尝试 ${n} 趟`, `${n} attempts`), observed.spent);
+    if (target === 1) {
+      const trial = sample.trials[0], result = outcome(trial, rate());
+      const added = result === "right" || result === "wrong";
+      chamber(trial.near, Number(added), Number(!added), Number(added), null);
+    } else {
+      const many = target > batchSize;
+      f.text(many ? tr("图里是第一批 · 下方算全部", "First batch shown · totals below") : tr("一格一趟 · 正配和错配各 100 趟", "One try per slot · 100 of each kind"), 170, 50, 13);
+      for (let i = 0; i < batchSize; i++) {
+        mark(outcome(sample.trials[i], rate()), 22 + i % 20 * 15.55, 71 + Math.floor(i / 20) * 14.2, 5.9);
+      }
+    }
+    for (const [key, name, x] of outcomes) {
+      mark(key, x, 222, 6);
+      f.text(name, x + 10, 222, 12.5, "left");
+      title(String(c[key]), x + 24, 244, "center", 15);
+    }
+    f.line([[12, 260], [328, 260]], C.line, 1);
+    f.text(tr("接上的有多少错", "Wrong among added"), 140, 277, 12.5);
+    f.text(tr("每颗花几份 GTP", "GTP per addition"), 270, 277, 12.5);
+    title(target > batchSize ? tr("累计", "Total") : tr("这次", "This run"), 12, 303, "left", 13);
+    title(percent(observed.error), 140, 303, "center", 17);
+    title(perJoin(observed.cost), 270, 303, "center", 17);
+    f.text(tr("长期平均", "Long run"), 12, 333, 13, "left");
+    f.text(percent(average.error), 140, 333, 14);
+    f.text(perJoin(average.cost), 270, 333, 14);
   }
 
   f.drawWith(() => {
-    for (const paid of [false, true]) {
-      ctx.save();
-      if (paid) ctx.translate(0, 164);
-      if (paid) ctx.drawImage(gtp, 10, 6, 16, 16);
-      label(ctx, paid ? tr("花 GTP", "With GTP") : tr("不花 GTP", "No GTP"), paid ? 32 : 12, 14, { size: 14, weight: 600, halo: false });
-      label(ctx, steps[step][paid ? 1 : 0], 328, 14, { size: 13, weight: 600, align: "right", halo: false });
-      if (step === Beat.Result) {
-        ctx.globalAlpha = easeInOut(progress);
-        protein(paid);
-      } else delivery(paid);
-      ctx.restore();
-    }
-    f.line([[12, 160], [328, 160]], C.line, 1.2);
-    f.line([[12, 325], [328, 325]], C.line, 1.2);
-    bead(25, 342, false, 7);
-    f.text(tr("对的氨基酸", "Right amino acid"), 39, 342, 13, "left");
-    bead(181, 342, true, 7);
-    f.text(tr("错的氨基酸", "Wrong amino acid"), 195, 342, 13, "left");
+    if (step === Beat.Start) wait(initial, initial, focus, 1);
+    else if (step === Beat.Wait || (step === Beat.Lab && mode === "wait")) wait(before, slots, focus, progress);
+    else if (step === Beat.Lab) board();
+    else worked();
   });
   go(Beat.Start);
   animate(f.host, dt => {
-    if (!play.isPlaying() && !(stepping && progress < 1)) return;
+    if (step === Beat.Lab && mode !== "wait" && sample.trials.length < target) {
+      ticks += dt * 60;
+      const n = Math.min(Math.floor(ticks) * batchSize, target - sample.trials.length);
+      if (!n) return;
+      ticks -= n / batchSize;
+      sample.add(n, rate());
+      if (sample.trials.length === target) describe();
+      f.redraw();
+      return;
+    }
+    if (!play.isPlaying() && !(manual && progress < 1)) return;
     elapsed += dt;
     if (progress < 1) {
       progress = Math.min(1, elapsed / 0.8);
       f.redraw();
     }
-    if (!play.isPlaying()) return;
-    if (step === Beat.Result && progress === 1) play.set(false);
-    else if (elapsed >= 3.6) go(step + 1);
+    if (play.isPlaying() && elapsed >= 3.8) go(step + 1);
   });
 }
 
-function arc(f: Figure, paid: boolean, backwards: boolean) {
-  const { ctx } = f;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(hinge, seat, reach, -Math.PI / 2 - swing, -Math.PI / 2 + swing);
-  ctx.strokeStyle = C.machine;
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([3, 4]);
-  ctx.stroke();
-  ctx.restore();
-  if (!paid) arrow(ctx, 118, 43, 102, 50, C.inkSoft, backwards ? 2.5 : 1.5);
-  arrow(ctx, 174, 43, 190, 50, C.inkSoft, paid ? 2.5 : 1.5);
-}
+const percent = (r: number | null) => r === null ? "–" : `${(100 * r).toFixed(2)}%`;
+const perJoin = (r: number | null) => r === null ? "–" : r.toFixed(2);
