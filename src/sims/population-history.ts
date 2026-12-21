@@ -2,6 +2,13 @@
 import { C, PEN, Rect, circle, label, lineChart, wash } from "./lib";
 import { tr } from "../i18n";
 
+/** Don't round a surviving minority out of existence, at either end of the scale. */
+export function populationShare(share: number, size: number): string {
+  const percent = Math.round(100 * share);
+  if ((percent === 0 && share > 0) || (percent === 100 && share < 1)) return `${Math.round(share * size)} / ${size}`;
+  return `${percent}%`;
+}
+
 export function populationHistory(
   ctx: CanvasRenderingContext2D,
   r: Rect,

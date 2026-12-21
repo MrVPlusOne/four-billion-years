@@ -111,20 +111,9 @@ export function mount(el: HTMLElement): void {
     const jx = narrow ? w / 2 : w * 0.8;
     const jy = narrow ? h * 0.759 : by;
     const R = narrow ? h * 0.135 : Math.min(w * 0.132, h * 0.25);
-    const joint = legs[5][1];
+    const joint = legs[5][0]; // Where the hind leg meets the body, before the knee.
     const px = X(joint[0]);
     const py = Y(joint[1]);
-    ctx.strokeStyle = C.machine;
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath();
-    ctx.moveTo(px, py);
-    if (narrow) {
-      ctx.lineTo(jx + R + 41, py + 11);
-      ctx.lineTo(jx + R * 0.79, jy - R * 0.65);
-    } else ctx.lineTo(jx - R * 0.72, jy + R * 0.72);
-    ctx.stroke();
-    ctx.setLineDash([]);
     ctx.lineCap = ctx.lineJoin = "round";
     const path = (pts: Point[]) => {
       ctx.beginPath();
@@ -185,7 +174,21 @@ export function mount(el: HTMLElement): void {
       ctx.fillStyle = C.ink;
       ctx.fill();
     }
+    ctx.strokeStyle = C.machine;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(px + 8, py);
+    if (narrow) {
+      ctx.lineTo(jx + R + 41, py + 11);
+      ctx.lineTo(jx + R * 0.79, jy - R * 0.65);
+    } else ctx.lineTo(jx - R * 0.72, jy + R * 0.72);
+    ctx.stroke();
+    ctx.setLineDash([]);
     circle(ctx, px, py, 8);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = C.paper;
+    ctx.stroke();
     ctx.lineWidth = 2;
     ctx.strokeStyle = C.ink;
     ctx.stroke();
@@ -218,7 +221,7 @@ export function mount(el: HTMLElement): void {
     ctx.strokeStyle = C.membrane;
     ctx.stroke();
     ctx.restore();
-    label(ctx, tr("腿关节切面", "Leg joint"), jx, jy - R - 20, { align: "center", size: 14, weight: 600 });
+    label(ctx, tr("后足根部切面", "Hind leg base"), jx, jy - R - 20, { align: "center", size: 14, weight: 600 });
     label(ctx, tr(`空气管占 ${pct}%`, `Tubes ${pct}%`), jx, jy + R + 21, { align: "center", size: 14, weight: 600 });
     // The specimen stays magnified to fit. Show its changing length on
     // one fixed ruler, separate from the enlarged view of the leg joint.

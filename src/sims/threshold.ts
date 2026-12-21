@@ -3,7 +3,7 @@
 
 import { C, FONT, animate, button, label, mix, playButton, readout, row, slider, stage, wash } from "./lib";
 import { bloom, grain, plate } from "./illustration";
-import { populationHistory } from "./population-history";
+import { populationHistory, populationShare } from "./population-history";
 import { tr } from "../i18n";
 
 const N = 300;
@@ -166,10 +166,10 @@ export function mount(el: HTMLElement): void {
       if (blocks > 1) label(ctx, `${first + 1}–${end}`, x + dx * (end - first), top + panel - 10, { align: "right", size: 11, halo: false });
     }
     populationHistory(ctx, { x: 46, y: h - 82, w: w - 64, h: 54 }, history, gen, tr("和原版一字不差", "Exact matches"), C.membrane);
-    const share = Math.round(history[history.length - 1] * 100);
+    const share = populationShare(history[history.length - 1], N);
     out.innerHTML = tr(
-      `第 <b>${gen}</b> 代 · 原版占 <b>${share}%</b> · 每抄一份平均错 <b>${(mu * L).toFixed(2)}</b> 个字母。`,
-      `Generation <b>${gen}</b> · <b>${share}%</b> exact matches · <b>${(mu * L).toFixed(2)}</b> errors per copy on average`,
+      `第 <b>${gen}</b> 代 · 原版占 <b>${share}</b> · 每抄一份平均错 <b>${(mu * L).toFixed(2)}</b> 个字母。`,
+      `Generation <b>${gen}</b> · <b>${share}</b> exact matches · <b>${(mu * L).toFixed(2)}</b> errors per copy on average`,
     );
   }
 

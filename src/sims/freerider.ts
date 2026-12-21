@@ -6,7 +6,7 @@
 // daughter flying to burst another bubble.
 
 import { C, NARROW, animate, button, easeInOut, label, legend, mix, playButton, readout, row, segmented, stage } from "./lib";
-import { populationHistory } from "./population-history";
+import { populationHistory, populationShare } from "./population-history";
 import { vesicleRim } from "./molecular-art";
 import { disc, plate } from "./illustration";
 import { pondWater } from "./pond-art";
@@ -138,12 +138,13 @@ export function mount(el: HTMLElement, opts: DOMStringMap): void {
     const rateBox = narrow ? { x: W / 2 + 31, y: H - 95, w: W / 2 - 47, h: 64 } : { ...shareBox, y: H / 2 + 42 };
     populationHistory(ctx, shareBox, shareHist, w.generation, tr("帮手占比", "Helper share"), GREEN);
     populationHistory(ctx, rateBox, rateHist, w.generation, tr("平均复制速度", "Mean speed"), C.machine, 4);
-    const pct = Math.round(f * 100);
+    const size = w.bags ? w.cells.reduce((n, bag) => n + bag.members.length, 0) : w.soup.length;
+    const share = populationShare(f, size);
     const rate = meanRate(w).toFixed(2);
     const summary =
       tr(
-        `第 <b>${w.generation}</b> 代 · 帮手占 <b>${pct}%</b> · 平均复制速度 <b>${rate}</b> 倍`,
-        `Generation <b>${w.generation}</b> · helpers <b>${pct}%</b> · average copying speed <b>${rate}×</b>`,
+        `第 <b>${w.generation}</b> 代 · 帮手占 <b>${share}</b> · 平均复制速度 <b>${rate}</b> 倍`,
+        `Generation <b>${w.generation}</b> · helpers <b>${share}</b> · average copying speed <b>${rate}×</b>`,
       ) +
       (w.bags
         ? tr(

@@ -91,7 +91,8 @@ export function mount(el: HTMLElement): void {
         }
         const k = at - pos;
         const copy: Seg = { kind: "te", len: TE_LEN, active: j.active, born: clock };
-        const parts: Seg[] = k === 0 ? [copy, g] : [{ ...g, len: k }, copy, { ...g, len: g.len - k }];
+        // An interrupted copy still counts towards the length, but neither fragment can jump.
+        const parts: Seg[] = k === 0 ? [copy, g] : [{ ...g, len: k, active: false }, copy, { ...g, len: g.len - k, active: false }];
         segs.splice(i, 1, ...parts);
         return;
       }

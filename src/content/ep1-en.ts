@@ -135,7 +135,7 @@ ${bet(
   ],
   `<p>The virus lost most of its punch. When the average rose from 1.5 to 6.9 mistakes per copy, the same amount of viral RNA was only about one eighteenth as infectious. At nearly ten times the usual number of mistakes, less than 1% of the original infectivity remained.</p>
 <p>How can a few slips make such a difference? Each replicator in this pond is a string of 20 letters drawn from RNA’s alphabet, A, U, G and C. An exact match to the original at the top copies five times as fast as any other string. One wrong letter costs it the whole advantage. Press Play and slowly drag “Error per letter” to the right.</p>
-${sim("threshold", "Each generation of 300 is drawn from the last, weighted by copying speed. Each row shows one sample, with mistakes boxed.")}
+${sim("threshold", "Each generation of 300 is drawn from the last, weighted by copying speed. Each row shows one sample. A box marks a difference from the original, including any inherited from earlier generations.")}
 <p>At first you just see fewer exact matches. Around 8% per letter, you’ll often be down to almost none within a few dozen generations. What good is speed if hardly any of the new copies match the original? This is the error threshold the German chemist Manfred Eigen worked out in 1971.</p>
 <p>Slide “Error per letter” back to zero, then raise “Letters” from 20 to 40. Try increasing the error rate again. The threshold roughly halves. As a rule of thumb, <strong>a copy can afford only about one wrong letter. The longer the message, the more accurately it has to be copied.</strong> Leap too often and you can lose the hill you’re standing on.</p>
 <p><strong>Viruses living on the edge.</strong> Many RNA viruses, including flu and HIV, get roughly one letter wrong in ten thousand to a hundred thousand. With messages about ten thousand letters long, that can mean a whole mistake per copy. They change fast enough to keep flu vaccine makers busy every year. It also takes very little to tip them over the edge. The molecule in the dish was an antiviral drug. An ${paper("oral treatment for COVID-19", "10.1038/s41594-021-00651-0", "Kabinger et al., Nat Struct Mol Biol 2021")} approved in the UK in late 2021 works on the same principle.</p>
@@ -193,8 +193,8 @@ ${bet(
   ],
   `<p>Nearly half, about 45%. The part that actually codes for proteins is only about 1.5%.</p>
 <figure class="genome">
-  <div class="genome-bar"><span style="flex:45" class="g-te">left by transposons · about 45%</span><span style="flex:53.5" class="g-other">everything else (switches, introns, parts of unclear function…)</span><span style="flex:1.5" class="g-cds"></span></div>
-  <figcaption>What human DNA is made of, in rough proportions. The thin dark strip on the far right is the part that codes for proteins, about 1.5%.</figcaption>
+  <div class="genome-bar"><span style="width:45%;color:var(--ink)" class="g-te">About 45%</span><span style="width:53.5%" class="g-other">Other DNA</span><span style="width:1.5%;min-width:0" class="g-cds"></span></div>
+  <figcaption>Gold marks DNA left by transposons. The thin strip on the right codes for proteins (about 1.5%). These shares are approximate. Transposons can also leave traces in switches and introns.</figcaption>
 </figure>
 <p>The vast majority of these are dead: they have collected so many copying mistakes that they can no longer jump, and only their remains are left. But once, round after round, they copied themselves through our ancestors' DNA.</p>
 <p>How did they pile up so much? Let a single transposon loose in a short stretch of DNA and watch.</p>
