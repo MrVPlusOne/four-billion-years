@@ -133,7 +133,9 @@ export function mount(el: HTMLElement): void {
     label(ctx, tr("果蝇 · 俯视", "Fruit fly · top view"), 12, 19, header);
     if (!flyOnly) comparison(ctx, w, h, narrow);
     const text = {
-      normal: flyOnly ? tr("关掉第三节的 Ubx，看看翅膀后面那对金色的小平衡棒会怎样。", "Watch the gold halteres behind the wings as you switch off Ubx in the third segment.") : tr("染色体上的颜色和果蝇从头到尾的颜色，顺序一样吗？", "Do the colours along the chromosome follow the same order as on the fly, from head to tail?"),
+      normal: el.closest('[data-clip="antennae"]') ? tr("选头上开触角足基因，看看触角的位置。", "Choose Antennapedia in head and watch the antennae.")
+        : el.closest('[data-clip="lumbar"]') ? tr("关掉腰部开关，再选正常，看看最后一对肋骨在哪里。", "Choose Lower back off, then Normal. Watch the last pair of ribs.")
+        : flyOnly ? tr("关掉第三节的 Ubx，看看翅膀后面那对金色的小平衡棒会怎样。", "Watch the gold halteres behind the wings as you switch off Ubx in the third segment.") : tr("染色体上的颜色和果蝇从头到尾的颜色，顺序一样吗？", "Do the colours along the chromosome follow the same order as on the fly, from head to tail?"),
       ubx: tr("<i>Ubx</i> 坏了，第三节也像第二节一样长出了翅膀。", "With <i>Ubx</i> broken, the third segment grows wings just like the second."),
       antp: tr("触角足基因在头上打开，原该长触角的地方长出了腿。", "With <i>Antennapedia</i> on in the head, legs grow where the antennae should be."),
       hox10: tr("关掉小鼠腰部的这组开关，腰上也长出了肋骨。", "Turn off this group of switches and the mouse grows ribs in its lower back, too."),

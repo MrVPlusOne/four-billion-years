@@ -291,6 +291,7 @@ export function mount(el: HTMLElement): void {
       : step === 3 ? tr("看框里的细胞，柱子越过下面的门槛就从红变白，再过上面那道就变蓝。", "Watch the boxed cell turn from red to white past the lower line and blue past the upper one.")
       : dose !== 1 ? tr("黑线是原来蓝色的大致边界。", "The black mark is the old blue boundary.")
       : len > 1 ? tr("胚胎变长，扩散的距离没变。", "A longer embryo, the same diffusion length.")
+      : el.closest('[data-clip="stretch"]') ? tr("保持源不变，把胚胎长度拖到三倍。", "Leave the source alone and drag Embryo length to three.")
       : unlocked() ? tr("试试调大源放出的量。", "Try turning up the source.")
       : tr("押完下一题就能调源放出的量。", "Try the next bet to unlock the source.");
     const text = stepText(step, 4) + " · " + note;

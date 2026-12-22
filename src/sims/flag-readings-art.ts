@@ -106,7 +106,7 @@ export function drawExample(s: Stage, batch: FlagBatch, cells: HTMLCanvasElement
   if (n > 1) decision(3 * w / 4, mean, false);
 }
 
-export function drawRows(s: Stage, batch: FlagBatch, avg: Float64Array, window: number, dose: number, since: number, target: number) {
+export function drawRows(s: Stage, batch: FlagBatch, avg: Float64Array, window: number, dose: number, since: number, target: number, showCounts: boolean) {
   const { ctx: c, w, h } = s;
   ground(s, dose, since);
   const end = w - 115, bottom = h * 0.296;
@@ -184,6 +184,7 @@ export function drawRows(s: Stage, batch: FlagBatch, avg: Float64Array, window: 
     c.setLineDash([]);
     stroke(c, edge - 4, top - 7, edge, top - 2, C.ink, 1.7);
     stroke(c, edge + 4, top - 7, edge, top - 2, C.ink, 1.7);
+    if (!showCounts) return;
     const { min, max, mean } = blueCounts(data);
     const span = min === max ? String(min) : `${min}–${max}`;
     label(c, tr(`每排 ${span} 个蓝格`, `${span} blue per row`), cx, h - 42, centre);

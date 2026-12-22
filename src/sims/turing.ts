@@ -247,7 +247,7 @@ function sheet(el: HTMLElement, back: () => void) {
   let mode: Reaction = "weak";
   let rate = 16, flat = false, tiled = false, ticks = 0, carry = 0;
   let slice = ROWS / 2, cursor = COLS / 2, keyed = false;
-  let first = -1, second = -1, lastNote = "";
+  let first = -1, second = -1, measured = false, lastNote = "";
   const play = playButton(ctl);
   const reseed = button(ctl, tr("重撒", "Reseed"), () => {
     randomize();
@@ -413,7 +413,8 @@ function sheet(el: HTMLElement, back: () => void) {
     label(ctx, tr("多", "high"), 159, h - 17);
     if (second >= 0 && !tiled && weak) {
       const gap = Math.abs(first - second);
-      label(ctx, tr(`猜 ${gap} 格`, `Guess: ${gap}`), w - 12, h - 17, right);
+      const text = measured ? tr(`相隔 ${gap} 格`, `Gap: ${gap}`) : tr(`猜 ${gap} 格`, `Guess: ${gap}`);
+      label(ctx, text, w - 12, h - 17, right);
     }
     const note = !weak ? tr("这次换了反应，起初就放进大团激活者，点一下还能再加一团。",
         "Different chemistry, with large clumps of activator from the start. Tap to add one.")
@@ -447,9 +448,11 @@ function sheet(el: HTMLElement, back: () => void) {
     const mid = (base + s.h - 23) / 2;
     const span = mid - base - 13;
     if (weak) {
-      ctx.fillStyle = C.line;
+      // Keep the ruler below the deepest trough, above the colour key.
+      ctx.fillStyle = C.inkSoft;
       for (let i = 0; i < COLS; i += 4) {
-        ctx.fillRect(xPos(i), mid - (i % 12 ? 2 : 5), 1, i % 12 ? 4 : 10);
+        const length = i % 12 ? 4 : 9;
+        ctx.fillRect(xPos(i) - 0.75, s.h - 25 - length, 1.5, length);
       }
     }
     trace(ctx, single.u, start, COLS, s.w, weak ? mid : mid + span, (weak ? span : 2 * span) / Math.max(peak, 0.005), weak ? 1 : 0, blue);
@@ -472,7 +475,10 @@ function sheet(el: HTMLElement, back: () => void) {
   function mark(x: number) {
     if (mode !== "weak") single.seed(x, slice);
     else if (first < 0 || second >= 0) { first = x; second = -1; }
-    else if (x !== first) second = x;
+    else if (x !== first) {
+      second = x;
+      measured = ticks > 0;
+    }
     draw();
   }
 
@@ -541,6 +547,7 @@ function sheet(el: HTMLElement, back: () => void) {
     if (part === 6) {
       first = at >= 1 ? 14 : -1;
       second = at >= 2405 ? 29 : at >= 2404 ? -1 : at >= 2 ? 26 : -1;
+      measured = at >= 2405;
       slice = ROWS / 2 - Math.max(0, at - 2405);
     }
     const running = part !== 6 || (at > 2 && at <= 2402);

@@ -141,7 +141,8 @@ export function mountReadings(el: HTMLElement, cells: HTMLCanvasElement[]) {
       : since < window ? tr("拖一拖滑块，看看平均里还剩几次旧读数，蓝边离虚线还有多远？", "Drag the slider. How many old readings still count, and how far is blue from the dashed line?")
       : tr("旧读数都换掉了，分子也得花时间扩散，蓝边跟上了吗？", "The old readings are gone, but diffusion takes time too. Has blue caught up?");
     if (last !== sentence) out.textContent = last = sentence;
-    drawRows(s, batch, avg, window, dose, since, target);
+    const comparing = el.dataset.lectureStep === "0" && el.dataset.lectureTick === String(HISTORY);
+    drawRows(s, batch, avg, window, dose, since, target, !comparing);
     if (!play.isPlaying()) describeRows(avg);
   }
 
@@ -201,7 +202,7 @@ export function mountReadings(el: HTMLElement, cells: HTMLCanvasElement[]) {
     }
     changed = part ? HISTORY : -1;
     dose = part ? 2 : 1;
-    const at = part === 0 ? tick : HISTORY + (part === 1 ? tick : CHECKPOINT + (part === 3 ? tick : 0));
+    const at = part === 0 ? Math.min(tick, HISTORY) : HISTORY + (part === 1 ? tick : CHECKPOINT + (part === 3 ? tick : 0));
     while (batch.step < at) batch.advance(batch.step < HISTORY ? 1 : dose);
     const count = part === 2 ? HISTORY - tick : part === 3 ? 8 : HISTORY;
     const running = part === 3 && tick < 270;

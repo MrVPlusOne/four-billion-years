@@ -452,6 +452,16 @@ async function checkDemos(page, script, times, lesson, lang) {
       assert.equal(await room.getAttribute("data-focus"), focus);
     }
   }
+  if (lesson.number === 9 && lang === "zh") {
+    // Keep the animal's name out of both the board and captions until the spoken answer.
+    await select("patch");
+    for (const [fraction, revealed] of [[.5, false], [.575, true], [.5, false]]) {
+      await at("patch", fraction);
+      for (const selector of [".scene h2", ".spoken"]) {
+        assert.equal((await page.locator(selector).textContent()).includes("蝾螈"), revealed);
+      }
+    }
+  }
   if (lesson.number === 12) {
     await select("safeguards");
     const room = page.locator(".classroom");

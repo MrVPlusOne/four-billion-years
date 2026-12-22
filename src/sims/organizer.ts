@@ -60,7 +60,8 @@ export function mount(el: HTMLElement): void {
     ctx.fillStyle = C.water;
     ctx.fillRect(0, 0, w, h);
     ctx.lineJoin = ctx.lineCap = "round";
-    label(ctx, titles[step], w / 2, 19, { size: 14, weight: 600, align: "center", halo: false });
+    const title = position === 4 ? tr("表面细胞的命运", "Fates of the surface cells") : titles[step];
+    label(ctx, title, w / 2, 19, { size: 14, weight: 600, align: "center", halo: false });
     stepDots(ctx, step + 1, titles.length, w / 2, 37);
     const line = [
       belly ? tr("这回取浅色胚胎腹侧的一小块。", "This time the pale patch comes from the belly.") : tr("取浅色胚胎的背唇，看看它会让邻居变成什么。", "Take the pale lip. Watch what happens to its neighbours."),
@@ -257,7 +258,9 @@ export function mount(el: HTMLElement): void {
     const { w, h } = s;
     const cx = w / 2, r = h * 0.093;
     const bind = easeInOut(position - 2);
-    const fate = easeInOut(position - 3);
+    // The ends become skin first. Let the middle change while its
+    // weaker signal is being explained, then name its fate.
+    const fate = easeInOut((position - 3.43) / 0.57);
     const pitch = Math.min((w - 24) / 11, h * 0.112);
     const surface = h * 0.81;
     const graft = h * 0.45;
@@ -285,7 +288,7 @@ export function mount(el: HTMLElement): void {
       const d = pitch * 0.8;
       ctx.drawImage(paleCell, cx + i * d * 0.83 - d / 2, graft - d / 2 + Math.cos(i * 1.7) * d * 0.1, d, d);
     }
-    label(ctx, belly ? tr("腹侧", "Belly") : tr("组织者", "Organizer"), cx, graft, { align: "center", weight: 600 });
+    label(ctx, belly ? tr("腹侧", "Belly") : tr("组织者", el.closest(".classroom") ? "Organiser" : "Organizer"), cx, graft, { align: "center", weight: 600 });
     const dot = (x: number, y: number) => {
       ctx.fillStyle = C.machine;
       circle(ctx, x, y, 4.5);
@@ -303,7 +306,7 @@ export function mount(el: HTMLElement): void {
     };
     dot(21, base);
     label(ctx, tr("BMP", "BMP"), 32, base, { halo: false });
-    if (!belly) {
+    if (!belly && bind > 0) {
       protein(w - 103, base - 3);
       label(ctx, tr("挡住 BMP", "BMP blocker"), w - 89, base, { halo: false });
     }
@@ -333,8 +336,8 @@ export function mount(el: HTMLElement): void {
         ctx.restore();
       }
     }
-    if (fate > 0.5 && !belly) {
-      label(ctx, tr("神经组织", "Nerve tissue"), cx, h - 16, { ...opts, weight: 600 });
+    if (position >= 3.12 && !belly) {
+      if (position >= 4) label(ctx, tr("神经组织", "Nerve tissue"), cx, h - 16, { ...opts, weight: 600 });
       for (const sign of [-1, 1]) label(ctx, tr("皮肤", "Skin"), cx + sign * pitch * 4, h - 16, opts);
     } else label(ctx, fate > 0.5 ? tr("皮肤", "Skin") : tr("腹侧表面的细胞", "Surface cells on the belly"), cx, h - 16, opts);
     ctx.restore();

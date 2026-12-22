@@ -11,10 +11,39 @@
 .classroom[data-episode="9"]:not(.exploring) .sim .controls .slider input { max-height: 24px; }
 .classroom[data-episode="9"]:not(.exploring) .sim .experiment-result {
   display: block;
+  order: 1;
+  min-height: 1.5em;
+  line-height: 1.5;
   margin: 1px 0;
   font-size: 13px;
 }
-.classroom[data-episode="9"]:not(.exploring) .sim .experiment-result[hidden],
+.classroom[data-episode="9"]:not(.exploring) .sim .experiment-result[hidden] {
+  visibility: hidden;
+}
+.classroom[data-episode="9"]:not(.exploring):is(
+  [data-clip="lip"], [data-clip="belly"], [data-clip="signal"], [data-clip="catch"], [data-clip="fates"],
+  [data-clip="web"], [data-clip="shrink"], [data-clip="pieces"], [data-clip="clear"]
+) .segmented,
+.classroom[data-episode="9"]:not(.exploring):is([data-clip="thresholds"], [data-clip="source"], [data-clip="sixth"], [data-clip="colours"]) .controls:has(> .slider) {
+  display: none;
+}
+/* Keep the first sheet focused on marking a gap and playing the pattern. */
+.classroom[data-episode="9"]:not(.exploring):is([data-clip="sheet"], [data-clip="guess"], [data-clip="grow"], [data-clip="measure"], [data-clip="slice"]) :is([data-action="flat"], [data-action="tiles"]),
+.classroom[data-episode="9"]:not(.exploring)[data-model="turing"]:not([data-clip="tiles"], [data-clip="seeds"]) [data-action="reseed"],
+.classroom[data-episode="9"]:not(.exploring)[data-model="turing"]:not([data-clip="seeds"]) [data-action="reaction"] {
+  display: none;
+}
+@media (max-width: 360px) {
+  .classroom[data-episode="9"].exploring [data-sim="turing"] .controls:has(> [data-action="reseed"]) > button {
+    padding-inline: 4px !important;
+    font-size: 14px;
+  }
+}
+/* Changing Next step to Restart must not move the graph as cell six turns blue. */
+.classroom[data-episode="9"]:not(.exploring):is([data-clip="sixth"], [data-clip="colours"]) [data-action="advance"].btn-restart {
+  display: inline-flex;
+  visibility: hidden;
+}
 .classroom[data-episode="9"]:not(.exploring):not([data-clip="catchup"]) [data-sim="flag"] [data-action="running"],
 .classroom[data-episode="9"]:not(.exploring) [data-sim="flag"] [data-action="advance"]:not(.btn-primary) {
   display: none;

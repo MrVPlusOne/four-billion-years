@@ -33,7 +33,7 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
     case "catch":
       return step(0.05, en ? 0.405 : 0.49, 200, 300);
     case "fates":
-      return step(0.06, 0.66, 300, 400);
+      return step(en ? 0.09 : 0.06, 0.64, 300, 400);
     case "control":
       return show(0, 400);
     case "swap":
@@ -72,10 +72,11 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
     case "rows":
       return p < 0.07 ? show(0, 5, "advance") : show(0, 160);
     case "straight":
-      return show(0, 160);
+      // Reveal the tallies without advancing the 160-reading sample.
+      return show(0, 161);
     case "change":
-      if (p < 0.08) return show(0, 160, "double");
-      return show(1, run(0, 100, 0.09, 0.98));
+      if (p < 0.08) return show(0, 161, "double");
+      return show(1, run(0, 100, en ? 0.92 : 0.945, 0.998));
     case "lag":
     case "window":
       return show(1, 100);
@@ -164,10 +165,11 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
     case "repeat":
       return identity(1, 0.08, en ? 0.935 : 0.92);
     case "antennae":
+    case "lumbar":
+      return show(0, 100);
     case "order":
     case "match":
     case "spine":
-    case "lumbar":
       return show(0);
     case "legs":
       return identity(2, 0.062, en ? 0.395 : 0.415);
