@@ -380,8 +380,10 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
       return play(index, true);
     }
     const next = list[index + 1];
-    if (!next.act || next.act === list[index].act) return play(index + 1);
-    cue(index + 1, REST / Number(speed.value), true);
+    if (next.act && next.act !== list[index].act) return cue(index + 1, REST / Number(speed.value), true);
+    // A lesson can ask for a short breath between clips.
+    if (lesson.gap) return cue(index + 1, 1000 * lesson.gap / Number(speed.value), false);
+    play(index + 1);
   }
   const visit = (at: number) => cue(at, VISIT, true);
   function togglePlay() {

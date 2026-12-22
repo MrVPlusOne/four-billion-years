@@ -11,6 +11,8 @@ export interface Lesson {
   demonstrate(figure: HTMLElement, id: string, step: number, progress: number): void;
   /** Hand-overs, keyed by the clip whose last words invite the viewer to try. */
   turns?: Record<string, Turn>;
+  /** Seconds of silence between one clip and the next, at normal speed. None by default. */
+  gap?: number;
 }
 
 /** The lecture stops and gives the figure to the viewer, in the state the

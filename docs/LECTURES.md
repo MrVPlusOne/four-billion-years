@@ -28,7 +28,8 @@ the story while the screen shows the evidence.
 5. End each act on a line that can be followed by silence, and open the next
    with a full sentence. The player rests for two and a half seconds on the
    next act's name. A bare “No.” answering the previous act's last question
-   would hang in the air.
+   would hang in the air. A lesson can also set `gap`, a short silence in
+   seconds between one clip and the next, when its recordings run together.
 
 ## Connect the recording to the figure
 
