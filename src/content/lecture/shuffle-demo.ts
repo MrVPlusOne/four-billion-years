@@ -207,7 +207,10 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, step, p) => {
       return p < undo ? show(51, go(0, 100, en ? .315 : .292, en ? .64 : .583), press(undo, "experiment")) : show(50);
     }
     case "paddle": case "million": return show(0, 100);
-    case "straight": return p < .085 ? show(0, 100, "experiment") : show(1, go(0, 100, .085, .225));
+    case "straight": {
+      const at = en ? .062 : .072;
+      return p < at ? show(0, 100, "experiment") : show(1, go(0, 100, at, en ? .21 : .224));
+    }
     case "bend": return show(1, 100);
     case "loop": return p < .08 ? show(1, 100, "experiment") : show(2, go(0, 100, .08, en ? .57 : .537));
     case "letter": {

@@ -138,10 +138,10 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
       return show(11, run(0, 1200, slow, 0.938), p < slow + 0.15 ? "diffusion" : "");
     }
     case "seeds": {
-      const switchAt = en ? 0.488 : 0.476;
-      if (p < 0.075) return show(11, 1200, "reaction");
-      if (p < switchAt) return show(12, run(0, 2800, 0.24, 0.43));
-      return show(13, run(0, 2800, switchAt, 0.69), p < switchAt + 0.14 ? "pattern" : "");
+      const switchAt = en ? 0.417 : 0.389;
+      if (p < (en ? 0.065 : 0.086)) return show(11, 1200, "reaction");
+      if (p < switchAt) return show(12, run(0, 2800, 0.17, en ? 0.317 : 0.31));
+      return show(13, run(0, 2800, switchAt, 0.66), p < switchAt + 0.11 ? "pattern" : "");
     }
 
     case "fish":

@@ -1,3 +1,4 @@
+import { lang } from "../../i18n";
 import { easeInOut, reducedMotion } from "../../sims/lib";
 
 // A tick is a model coordinate, never a count of browser frames. Adjacent
@@ -26,7 +27,18 @@ export function demonstrate(figure: HTMLElement, id: string, step: number, p: nu
       gesture = "rule";
       break;
     case "hill": tick = run(0, 60); break;
-    case "valley": step = 0; tick = run(60, 150); gesture = "stride"; break;
+    case "valley": {
+      // The landscape first uses Large for generation 85 and Wild jumps
+      // for generation 97. Hold small steps through the explanation.
+      const en = lang() === "en";
+      const large = en ? .685 : .639, wild = en ? .787 : .724;
+      step = 0;
+      tick = p < large ? 60 + Math.floor(25 * p / large)
+        : p < wild ? 85 + Math.floor(12 * (p - large) / (wild - large))
+        : 97 + Math.round(53 * (p - wild) / (1 - wild));
+      if (p >= large && p < wild + .07) gesture = "stride";
+      break;
+    }
     case "blur": tick = 100; break;
     case "pinhole": tick = ramp(.02, .24, 20, 5) * 5; gesture = "diameter"; break;
     case "widen": tick = ramp(.02, .24, 5, 20) * 5; gesture = "diameter"; break;

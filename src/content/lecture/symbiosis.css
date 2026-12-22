@@ -17,6 +17,7 @@
   .classroom[data-episode="7"][data-model="mitoline"]:not(.exploring) .drawing { width: 100%; }
   .classroom[data-episode="7"]:not(.exploring) [data-sim="mitoline"] canvas { height: 360px !important; }
 }
+.classroom[data-episode="7"]:not(.exploring) [data-sim="genetransfer"][data-gesture="back"] .controls > button:first-child,
 .classroom[data-episode="7"]:not(.exploring) .sim[data-gesture="run"] [data-action="run"],
 .classroom[data-episode="7"]:not(.exploring) .sim[data-gesture="return"] [data-action="return"] {
   box-shadow: 0 0 0 2px var(--accent);
@@ -31,6 +32,6 @@
 .classroom[data-episode="7"]:not(.exploring) [data-sim="merger"]:not([data-gesture="challenge"]) [data-action="challenge"] {
   display: none;
 }
-.classroom[data-episode="7"]:not(.exploring)[data-clip="original"] [data-sim="genetransfer"] .controls > button:first-child {
+.classroom[data-episode="7"]:not(.exploring):is([data-clip="original"], [data-clip="many"]) [data-sim="genetransfer"] .controls > button:first-child {
   display: inline-flex;
 }

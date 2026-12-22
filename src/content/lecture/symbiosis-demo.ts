@@ -88,9 +88,15 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, step, p) => {
     case "import": return next(en ? .224 : .216, en ? .45 : .49);
     case "original": return next(.04, en ? .215 : .175);
     case "many": {
-      const at = en ? .075 : .088;
-      if (p < at) return show(6, 100, "advance");
-      const start = en ? .4 : .37;
+      // Back twice from step 7. Hold the square outside the gate, then
+      // retrace the two steps to bring the Many transfers button back.
+      if (p < .026) return show(6, 100, "back");
+      if (p < .068) return show(5, 100, p >= .044 ? "back" : "");
+      const forward = en ? .23 : .192;
+      if (p < forward) return show(4, 100, p >= forward - .02 ? "advance" : "");
+      if (p < forward + .037) return show(5, run(0, 100, forward, forward + .025), p > forward + .02 ? "advance" : "");
+      if (p < forward + .09) return show(6, 100, p > forward + .05 ? "advance" : "");
+      const start = en ? .519 : .506;
       return show(7, run(0, 600, start, 1), press(start, "run") || press(1, "run"));
     }
     case "overlap": return show(7, 600);
@@ -102,7 +108,7 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, step, p) => {
       return show(1, p < .44 ? run(0, 48, .09, .44) : run(48, 100, en ? .47 : .51, en ? .64 : .69));
     }
     case "oneparent": return next(.075, en ? .395 : .42);
-    case "ten": return next(en ? .305 : .276, .47);
+    case "ten": return next(en ? .482 : .48, en ? .57 : .552);
     case "odds": return next(en ? .182 : .195, en ? .34 : .38);
     // The extra tick reveals the probability after the red copy’s weight.
     case "advantage": return show(4, p < (en ? .79 : .81) ? 100 : 101);

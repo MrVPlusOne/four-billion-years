@@ -48,7 +48,7 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, part, progress) => {
       return show(2, p < 66 ? move(201, 203, 58, 65) : move(203, 240, 66, en ? 87 : 80));
     case "meaning": return show(2, move(240, 720, 3, en ? 27 : 25), during(4, "speed"));
     case "edge": {
-      const zoom = en ? 34 : 38;
+      const zoom = en ? 25 : 32.8;
       return p < zoom ? show(2, 720, press(zoom, "zoom")) : show(3, 0);
     }
     case "gain": return next(0, en ? 78 : 72, en ? 90 : 85);

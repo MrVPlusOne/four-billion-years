@@ -41,7 +41,7 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
       return show(3, run(0, 31, en ? .29 : .215, en ? .46 : .38), p < .36 ? "lactose" : "");
     case "menu": return show(3, 31);
     case "return": {
-      const swap = en ? .435 : .38;
+      const swap = en ? .47 : .455;
       if (p < .045) return show(3, 31);
       if (p < swap) return show(4, run(0, 162, .045, swap - .01), p < .17 ? "lactose" : "");
       return show(5, run(0, 165, swap, .93), p < swap + .15 ? "glucose" : "");
@@ -181,7 +181,8 @@ export const beats: Record<string, Beat[]> = {
   helper: [[[39, 44], "帮手让抄写酶站稳", "The helper steadies the enzyme"], [[83, 90], "五道深色波纹", "Five dark waves"]],
   neither: [[[44, 50], "路障回来，几乎不抄", "The blocker is back. Hardly any copying."]],
   menu: [[[55, 44], "能让五道波纹全变深吗？", "Can you turn all five waves dark?"]],
-  return: [[6, "加回乳糖", "Put lactose back"], [[36, 42], "再加葡萄糖", "Add glucose too"], [[64, 70], "两个蛋白质，各听一个信号", "Two proteins, one signal each"]],
+  return: [[5, "加回乳糖", "Put lactose back"], [[21.9, 26.3], "只加乳糖，五道深色波纹", "Lactose alone · five dark waves"],
+    [[42.1, 44.7], "再加葡萄糖", "Add glucose too"], [[67.5, 64.8], "两个蛋白质，各听一个信号", "Two proteins, one signal each"]],
   leak: [[[72, 65], "路障偶尔也会松手", "Sometimes the blocker lets go"]],
   messenger: [[[56, 61], "搬运工还兼着报信", "The carrier doubles as a messenger", "signal"],
     [[84, 84], "接到信号，帮手贴上 DNA", "The signal helps the helper bind", "land"]],
