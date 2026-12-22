@@ -149,6 +149,16 @@ async function exercise(lang, lesson) {
       assert.equal(bounds.length, 2);
       assert(bounds.every(([left, right]) => left >= 0 && right <= viewport.width + .5));
     }
+    if (lesson.number === 14 && id === "parts") {
+      // Keep the synapse in view until the lecturer asks about its proteins.
+      const question = times[id][5][0];
+      assert(await page.locator(".observation .choices").isVisible());
+      assert.equal(await page.locator(".drawing .bet-opt").count(), 0);
+      await page.evaluate(at => { speaker.currentTime = at - .6; }, question);
+      await page.locator(".drawing .bet-opt").first().waitFor();
+      const shown = await page.evaluate(() => speaker.currentTime);
+      assert(shown >= question && shown < question + 1, id);
+    }
     const turn = handovers[id];
     // A hand-over can come in the silence after an invitation inside the clip.
     const cut = turn?.at?.[lang === "en" ? 1 : 0];
@@ -182,6 +192,7 @@ async function exercise(lang, lesson) {
     }
     if (!anchor.startsWith("?")) continue;
     await page.waitForSelector('.classroom[data-state="waiting"]');
+    assert.equal(await page.locator(".scene-label").innerText(), phone ? "轮到你选" : "Your turn to choose");
     assert(await page.locator(".after").isEnabled(), id);
     if (!bets && lesson.number === 1 && !phone) {
       await dismissOver(page, page.locator(".drawing .bet-opt").first(), "waiting");
@@ -191,8 +202,25 @@ async function exercise(lang, lesson) {
     if (!bets && lesson.number === 2) await switchBack(page, lang, "waiting", id);
     const bet = page.locator(`[data-bet="${anchor.slice(1)}"]`);
     assert.equal(await bet.locator(".bet-reveal").getAttribute("hidden"), "", id);
-    await page.locator(bets++ % 2 ? ".drawing .bet-skip" : ".drawing .bet-opt").first().tap();
+    const parts = lesson.number === 14 && id === "parts";
+    const skip = bets++ % 2 === 1 && !parts;
+    const option = parts ? page.locator(`.drawing .bet-opt[data-i="${phone ? 0 : 1}"]`)
+      : page.locator(skip ? ".drawing .bet-skip" : ".drawing .bet-opt").first();
+    const choice = await option.getAttribute("data-i");
+    await option.tap();
     assert.equal(await bet.locator(".bet-reveal").getAttribute("hidden"), null, id);
+    if (skip) {
+      assert.equal(await page.locator(".classroom").getAttribute("data-verdict"), null, id);
+    } else {
+      assert(await page.locator('.classroom[data-state="feedback"] .chosen').isVisible(), id);
+      assert.equal(await bet.locator(".picked").getAttribute("data-i"), choice, id);
+      assert(await page.evaluate(() => speaker.paused), id);
+      if (parts) {
+        assert.equal(await page.locator(".classroom").getAttribute("data-verdict"), phone ? "right" : "wrong");
+        await page.waitForTimeout(700);
+        assert(await page.locator('.classroom[data-state="feedback"] .chosen').isVisible());
+      }
+    }
   }
   await page.waitForSelector('.classroom[data-state="done"]');
   if (lesson.number === 2) await switchBack(page, lang, "done", "ending");
@@ -454,7 +482,12 @@ async function checkJump(page, script, times, lesson, lang) {
   if (lesson.number !== 1) await page.locator(".drawing canvas:visible").first().waitFor();
   await first.click();
   await playing(questions[0][0]);
+  const early = page.locator(".observation .choices");
+  if (await early.isVisible()) await early.tap();
+  assert.equal(await page.locator(".scene-label").innerText(), lang === "zh" ? "老师正在讲题" : "Asking the question");
+  assert.equal(await page.locator(".drawing .chosen").count(), 0);
   await page.locator(".drawing .bet-opt").first().tap();
+  assert.equal(await page.locator(".classroom").getAttribute("data-state"), "feedback");
   assert.equal(await page.locator(".bet-opt.picked").count(), 1);
   await rail.locator("input").focus();
   await page.keyboard.press("End");

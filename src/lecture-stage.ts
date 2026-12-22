@@ -9,7 +9,7 @@ import { lightCup } from "./content/lecture/cup";
 
 // The same live figure moves between the article and the lecture. Its controls,
 // selection, canvas and lazy-load observer all belong to that one DOM node.
-export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, lesson: Lesson, pause: () => void, answer: () => void, refresh: () => void, playhead: () => number, replay: () => void) {
+export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, lesson: Lesson, pause: () => void, answer: (skipped: boolean) => void, refresh: () => void, playhead: () => number, replay: () => void) {
   const board = panel.querySelector<HTMLElement>(".blackboard")!;
   board.innerHTML = `<div class="scene">
     <div class="scene-label"></div><h2></h2>
@@ -158,16 +158,25 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
     </g>`);
   }
 
-  function ask(bet: HTMLElement) {
+  function ask(clip: Clip) {
     const opts = document.createElement("div");
     opts.className = "bet-opts";
     // Forward to the original controls so a guess has exactly the same
     // meaning in both languages, including when storage is disabled.
-    for (const option of bet.querySelectorAll<HTMLButtonElement>(".bet-opt, .bet-skip")) {
+    for (const option of clip.bet!.querySelectorAll<HTMLButtonElement>(".bet-opt, .bet-skip")) {
       const copy = option.cloneNode(true) as HTMLButtonElement;
       copy.hidden = false;
       copy.classList.remove("picked");
-      copy.onclick = () => { option.click(); answer(); };
+      copy.onclick = () => {
+        if (panel.dataset.state === "feedback") return;
+        option.click();
+        const pick = copy.dataset.i;
+        if (pick !== undefined) {
+          copy.classList.add("chosen");
+          panel.dataset.verdict = clip.answer == null ? "open" : Number(pick) === clip.answer ? "right" : "wrong";
+        }
+        answer(pick === undefined);
+      };
       opts.append(copy);
     }
     frame.append(opts);
@@ -204,7 +213,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
       } else if (isEye) {
         if (asset !== "octopus") showEye(0, asset === "layers");
         if (asset === "compare" || asset === "octopus") showEye(1, false);
-      } else if (asset === "bet") ask(clip.bet!);
+      } else if (asset === "bet") ask(clip);
       else if (asset === "genome") borrow(genome);
     }
     panel.dataset.focus = focus;
@@ -221,7 +230,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
     point();
   }
 
-  function show(clip: Clip, seconds: number, state: string) {
+  function show(clip: Clip, seconds: number, state: string, lead?: Clip) {
     if (state === "resting") {
       // Between acts the board holds only the name of the act about to begin.
       if (previous === clip.id + "/resting") return;
@@ -237,16 +246,29 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
       teacher.hidden = example.hidden = true;
       return;
     }
+    // Some questions have their own illustrated setup. Otherwise recreate
+    // the preceding clip's final frame, even when arriving by a seek.
     const idle = state === "idle", done = state === "done";
+    if (lead && !lesson.boards[clip.id].slice(1).some(b => b[4])) {
+      clip = lead;
+      seconds = clip.duration;
+    }
     const [main, ...beats] = lesson.boards[idle ? "opening" : clip.id];
     const p = idle ? 0 : 100 * seconds / clip.duration;
-    const beat = beats.filter(([start]) => (typeof start === "number" ? start : start[lang() === "en" ? 1 : 0]) <= p).pop()!;
+    const beat = clip.bet && !idle && !lead ? beats[beats.length - 1]
+      : beats.filter(([start, , , , change]) => (!lead || !clip.bet || change) &&
+        (typeof start === "number" ? start : start[lang() === "en" ? 1 : 0]) <= p).pop()!;
     const [at, zh, en, focus = "", change] = beat;
     const next = change ?? main;
-    const key = [clip.id, at, state, manual].join("/");
+    const key = [clip.id, at, state, manual, !!lead].join("/");
     if (key === previous) return;
     previous = key;
-    if (active !== clip || !manual && panel.classList.contains("exploring")) board.scrollTop = 0;
+    if (state !== "feedback" && panel.dataset.verdict) {
+      delete panel.dataset.verdict;
+      frame.querySelector(".chosen")?.classList.remove("chosen");
+    }
+    label.setAttribute("aria-live", next === "bet" ? "polite" : "off");
+    if (active !== clip || next === "bet" && picture !== "bet" || !manual && panel.classList.contains("exploring")) board.scrollTop = 0;
     const blind = next.startsWith("@blindspot");
     const trial = blind && clip.id !== "fill";
     const turn = state === "turn";
@@ -258,7 +280,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
       const step = Number(next.split(":")[1]);
       sim?.setAttribute("inert", "");
       const render = () => {
-        const progress = playhead() / clip.duration;
+        const progress = lead ? 1 : playhead() / clip.duration;
         if (sim) {
           const tick = sim.dataset.lectureTick;
           lesson.demonstrate(sim, clip.id, step, progress);
@@ -273,14 +295,14 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
     // trial already is the viewer's own experiment, so its picture stays.
     if (turn && !manual && sim && sim.childElementCount > 1 && !blind) {
       explore();
-      previous = [clip.id, at, state, manual].join("/");
+      previous = [clip.id, at, state, manual, !!lead].join("/");
     }
     panel.classList.toggle("exploring", manual);
-    teacher.hidden = !turn && (!sim || blind);
+    teacher.hidden = !!lead || !turn && (!sim || blind);
     teacher.textContent = turn ? (clip.turn!.result ? tr("▶ 看老师演示", "▶ Watch the demo") : tr("▶ 继续听", "▶ Continue"))
       : manual ? tr("看老师演示", "Watch the demo") : tr("↻ 重看这段演示", "↻ Replay demo");
     label.textContent = idle ? tr("四十亿年 · ", "Four Billion Years · ") + epName(ep.number)
-      : done ? tr(epName(ep.number) + "完", "End of episode " + ep.number) : next === "bet" ? tr("押一个", "Place a bet")
+      : done ? tr(epName(ep.number) + "完", "End of episode " + ep.number) : next === "bet" ? questionLabel(state)
       : blind && (!trial || manual) ? tr("效果示意", "What you might see")
       : trial ? tr("试一试", "Try it") : next === "compare" ? tr("视网膜切面", "Across the retina")
       : next === "human" || next === "layers" ? tr("人眼", "Human eye") : next === "octopus" ? tr("章鱼眼", "Octopus eye")
@@ -289,7 +311,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
       : manual && blind ? (clip.id === "dot" ? tr("红点的位置变白了", "White replaces the dot") : tr("缺口被补上了", "The gap fills in"))
       : manual ? tr("自己动手试一试", "Try it yourself") : tr(zh, en);
     // The closing map is a guided recap with no adjustable experiment.
-    example.hidden = turn && !blind || !sim || (blind && !trial) || sim.dataset.sim === "strand";
+    example.hidden = !!lead || turn && !blind || !sim || (blind && !trial) || sim.dataset.sim === "strand";
     example.textContent = manual ? tr("继续听讲", "Resume lecture")
       : trial ? tr("看效果示意", "Show the effect") : tr("自己试试", "Try it yourself");
     steady(beat);
@@ -300,6 +322,17 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
       title.textContent = "";
       title.append(a);
     }
+  }
+
+  function questionLabel(state: string) {
+    if (state === "feedback") {
+      if (panel.dataset.verdict === "right") return tr("✓ 押中了", "✓ Correct");
+      if (panel.dataset.verdict === "wrong") return tr("× 没押中", "× Not quite");
+      return tr("已记下你的选择", "Choice noted");
+    }
+    if (state === "waiting") return tr("轮到你选", "Your turn to choose");
+    if (state === "paused") return tr("讲题已暂停", "Question paused");
+    return tr("老师正在讲题", "Asking the question");
   }
 
   function follow() {
@@ -323,7 +356,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
   board.onclick = event => {
     if ((event.target as Element).closest("button, a, input, select, label, .sim, .bet-opts")) return;
     // A stray tap beside the figure must not end the viewer's turn.
-    if (!panel.matches('[data-state="waiting"],[data-state="turn"],[data-state="done"]')) panel.querySelector<HTMLButtonElement>(".listen")!.click();
+    if (!panel.matches('[data-state="waiting"],[data-state="feedback"],[data-state="turn"],[data-state="done"]')) panel.querySelector<HTMLButtonElement>(".listen")!.click();
   };
   return {
     show, follow, exploring: () => manual,

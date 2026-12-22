@@ -213,6 +213,62 @@
 .classroom .bet-opt:hover { border-color: var(--accent); }
 .classroom .bet-skip { justify-self: center; font-weight: 400; color: var(--muted); }
 .classroom .bet-skip::after { content: " →"; }
+.classroom .observation .choices { border-color: var(--line); background: var(--paper); }
+.classroom[data-scene="bet"] .scene-label,
+.classroom[data-state="turn"] .turn strong {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 3px 16px;
+  border-radius: 20px;
+  font: 600 16px/24px var(--sans);
+  letter-spacing: .04em;
+  background: #eee6d7;
+  color: #69583d;
+}
+.classroom[data-scene="bet"] .scene-label::before,
+.classroom[data-scene="bet"] .scene-label::after { display: none; }
+.classroom[data-state="turn"] .turn strong {
+  margin: 0;
+  padding: 1px 12px;
+  font-size: 14px;
+  line-height: 22px;
+}
+.classroom[data-state="waiting"] .scene-label,
+.classroom[data-state="turn"] .turn strong,
+.classroom[data-state="feedback"] .scene-label {
+  color: white;
+  background: var(--accent);
+}
+.classroom[data-state="waiting"] .bet-opt {
+  border-color: #bb683e;
+  box-shadow: 0 2px 0 #92401a26;
+}
+.classroom[data-state="waiting"] .bet-opt::before {
+  background: var(--accent);
+  color: white;
+}
+.classroom[data-state="waiting"] .bet-opt:hover { background: var(--accent-soft); }
+.classroom[data-state="feedback"] .bet-opts { pointer-events: none; }
+.classroom[data-state="feedback"] { --result: var(--ink); }
+.classroom[data-verdict="right"] { --result: #216750; }
+.classroom[data-verdict="wrong"] { --result: #9a3824; }
+.classroom[data-state="feedback"] .scene-label,
+.classroom[data-state="feedback"] .bet-opt.chosen::before { color: white; background: var(--result); }
+.classroom[data-state="feedback"] .bet-opt.chosen {
+  border-color: var(--result);
+  box-shadow: inset 0 0 0 1px var(--result);
+  color: var(--result);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .classroom[data-state="waiting"] .scene-label,
+  .classroom[data-state="turn"] .turn strong { animation: your-turn .32s ease-out; }
+  @keyframes your-turn {
+    0% { transform: translateY(4px) scale(.94); }
+    55% { transform: translateY(-2px) scale(1.06); }
+    100% { transform: none; }
+  }
+}
 .classroom .retina svg { display: block; width: 100%; background: none; border: none; border-radius: 0; mix-blend-mode: multiply; }
 .classroom:not([data-scene="layers"]) .retina .r-label, .classroom:not([data-scene="layers"]) .retina .r-light,
 .classroom[data-scene="human"] .retina .r-hot, .classroom[data-scene="human"] .retina rect[stroke-dasharray] { display: none; }
