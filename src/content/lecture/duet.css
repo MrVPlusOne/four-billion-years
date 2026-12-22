@@ -16,7 +16,8 @@
   border-radius: 8px;
   box-shadow: 0 0 0 2px var(--accent);
 }
-.classroom[data-model="clause-five"] .teacher { display: none; }
+/* The fifth line has no demonstration to replay, only the way on after its stop. */
+.classroom[data-model="clause-five"]:not([data-state="turn"]) .teacher { display: none; }
 .classroom[data-model="clause-five"]:not(.exploring) .drawing { padding-inline: 16px; }
 .classroom[data-model="strand"]:not(.exploring) .cmap * { transition: none; animation: none; }
 .classroom[data-model="strand"]:not(.exploring) .cmap-tall { max-height: max(300px, 100vh - 310px); }

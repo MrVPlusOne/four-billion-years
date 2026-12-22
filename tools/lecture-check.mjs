@@ -23,7 +23,7 @@ const lessons = [
   { number: 12, key: "traitors", demos: ["older", "retry", "broken", "lost", "meaning", "firstpair", "trygap", "gap", "equal", "fifth", "whale", "seventh", "family", "spikes", "join", "month", "six", "hazard", "rates", "back", "drag", "early", "blind"] },
   { number: 13, key: "tools", demos: JSON.parse(readFileSync("src/content/lecture/tools.json", "utf8"))
     .filter(row => row[2].startsWith("@")).map(row => row[0]) },
-  { number: 14, key: "duet", demos: ["ribbon", "badges", "dent", "pairing", "twin", "spread", "off", "quick", "second", "blank", "reuse", "choose", "low", "replace", "ancestor", "cut", "borrow", "caller", "pitch", "families", "beat", "rules", "average", "fixed", "ruler", "disc", "sun", "fuel"] },
+  { number: 14, key: "duet", demos: ["ribbon", "badges", "dent", "twice", "sketch", "joined", "twin", "spread", "outcome", "quick", "track", "second", "slow", "blank", "heat", "choose", "low", "replace", "ancestor", "cut", "borrow", "caller", "families", "beat", "rules", "average", "fixed", "kept", "ruler", "disc", "sun", "tenfold", "fuel"] },
 ];
 // Each lesson's hand-overs: where the lecture stops for the listener, and
 // where the lecturer's own run of that experiment reaches its result.
@@ -583,9 +583,10 @@ async function checkDemos(page, script, times, lesson, lang) {
     // Keep each picture with the claim it illustrates, including on a backward seek.
     const room = page.locator(".classroom");
     for (const [id, beats] of [
-      ["leak", [[.42, "leaking"], [.66, "still"], [.9, "pump"]]],
-      ["double", [[.41, "apart"], [.6, "copies"], [.72, "message"], [.6, "copies"]]],
-      ["bead", [[.43, "motor"], [.63, "bead"]]],
+      ["leak", [[.42, "leaking"], [.6, "still"], [.9, "pump"]]],
+      ["double", [[.3, "original"], [.82, "copies"], [.95, "double"], [.82, "copies"]]],
+      ["rulebook", [[.1, "rulebook"], [.3, "keycopy"], [.6, "keystep"], [.9, "keyback"], [.3, "keycopy"]]],
+      ["bead", [[.5, "motor"], [.9, "ship"]]],
     ]) {
       await select(id);
       for (const [fraction, focus] of beats) {
@@ -594,8 +595,6 @@ async function checkDemos(page, script, times, lesson, lang) {
       }
     }
     await select("heat");
-    await at("heat", .28);
-    assert.equal(await room.getAttribute("data-focus"), "stack");
     await at("heat", .52);
     assert(await page.locator('.drawing [data-sim="demon"] canvas:visible').first().isVisible());
     await select("dot");
@@ -936,18 +935,28 @@ async function checkDemos(page, script, times, lesson, lang) {
     }
     if (lesson.number === 14) {
       const invitation = {
-        ribbon: [.65, .71, '[data-action="advance"]'],
-        pairing: [.62, .6, '[data-action="advance"]'],
-        second: [.64, .68, ".segmented button:last-child"],
-        choose: [.04, .04, ".segmented button:last-child"],
-        ancestor: [.66, .61, '[data-action="advance"]'],
-        caller: [.79, .86, '[data-action="pitch"]'],
-        rules: [.04, .04, ".segmented button:nth-child(2)"],
-        ruler: [.66, .58, '[data-action="advance"]'],
+        ribbon: [.85, .85, '[data-action="advance"]'],
+        sketch: [.5, .5, '[data-action="advance"]'],
+        quick: [.76, .75, '[data-action="advance"]'],
+        choose: [.1, .1, ".segmented button:last-child"],
+        ancestor: [.8, .8, '[data-action="advance"]'],
+        caller: [.76, .72, '[data-action="pitch"]'],
+        rules: [.25, .25, ".segmented button:nth-child(2)"],
+        ruler: [.79, .79, '[data-action="advance"]'],
       }[id];
       if (invitation) {
         await at(id, invitation[lang === "en" ? 1 : 0]);
         await checkInvitation(page, 1, invitation[2]);
+      }
+      // A result clip shows each outcome again while it is named, for someone who skipped the run.
+      const outcomes = {
+        twice: [[.1, /改一个字|Edit a symbol/], [.9, /敲个坑|Dent the case/]],
+        outcome: [[.5, /能抄自己|Copies itself/], [.7, /只差一格|One mark off/], [.95, /能抄自己|Copies itself/]],
+        kept: [[.1, /只要合拍|Beat only/], [.45, /接唱·随机|Vary the note/], [.9, /接唱·固定|Same note/]],
+      }[id];
+      for (const [fraction, choice] of outcomes ?? []) {
+        await at(id, fraction);
+        assert.match(await sim.locator(".segmented .on").textContent(), choice, id);
       }
     }
     await at(id, finalFrame);
@@ -1063,7 +1072,7 @@ async function checkDemos(page, script, times, lesson, lang) {
       if (id === "one") assert.match(await canvas.first().getAttribute("aria-label"), /8.*6.*2.*30.*21/);
       if (id === "longest") assert.match(await canvas.first().getAttribute("aria-label"), /46.*23.*23.*157/);
     }
-    if (lesson.number === 14 && ["beat", "average", "fixed"].includes(id)) {
+    if (lesson.number === 14 && ["beat", "average", "fixed", "kept"].includes(id)) {
       const n = id === "average" ? 12 : 0;
       assert.match(await sim.locator(".readout").textContent(), new RegExp(`13[^0-9]+${n} (只|listeners)`));
     }

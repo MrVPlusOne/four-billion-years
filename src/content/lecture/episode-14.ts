@@ -5,8 +5,13 @@ import { duetDemo } from "./duet-demos";
 import rows from "./duet.json";
 import zh from "./duet-timing.json";
 import en from "./duet-en-timing.json";
+import turns from "./duet-turns.json";
 
-const episode = bilingual("duet", rows, zh, en, duetBeats, duetDrawing, duetDemo);
+// Each hand-over's result is a clip of its own. Its first sentence says what
+// was changed and what happened, for someone who skipped the lecturer's run.
+const episode = bilingual("duet", rows, zh, en, duetBeats, duetDrawing, duetDemo, turns);
+// These recordings start and stop close to the words, so leave a breath between clips.
+episode.gap = 0.4;
 
 // These questions have to make sense both above the choices and on a
 // timeline marker, where the choices and the spoken setup are absent.

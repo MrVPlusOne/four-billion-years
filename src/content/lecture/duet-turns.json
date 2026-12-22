@@ -1,0 +1,11 @@
+{
+  "ribbon": {"task": ["按「下一步」追到第三代，数一数三角徽章。再换成「敲个坑」，比一比这三代：哪一种改动传了下去？", "Press Next step until the third generation and count the triangular badges. Then switch to Dent the case and compare. Which change was passed on?"], "result": ["twice"]},
+  "sketch": {"task": ["按「下一步」，一直走到最后。再选「只差一格」从头走：这回左边第四格变成的不是方框。两种走法，最后各有几条蓝的？", "Press Next step all the way to the end. Then choose One mark off and start again: this time the fourth space on the left doesn’t turn into a square. How many blue strips does each version end with?"], "result": ["outcome"]},
+  "quick": {"task": ["按「下一步」，一步步走到头。再按「重来」，选「先来慢的」，再走一遍。哪一步，两条路并成了一条？", "Press Next step and go through to the end. Then press Reset, choose Slow first and go through again. At which step do the two paths merge?"], "result": ["heat"]},
+  "choose": {"task": ["选「高音」或「低音」，只唱给甲听，再按「下一步」。两只鸟哪几个音不一样？按两次「下一步」以后，按钮会换成「用乙补回甲」，点它，看补回了什么。", "Choose High or Low for A alone, then press Next step. Which notes differ between the two birds? After two presses the button becomes Replace A from B. Press it and see what comes back."], "result": ["list"]},
+  "ancestor": {"task": ["按「下一步」，跟着短的那一支往下看。它的下一份，是谁抄出来的？", "Press Next step and follow the short branch. Who makes its next copy?"], "result": ["ears"]},
+  "rules": {"task": ["选「接唱·随机」，池子会回到开头。按「抽一代」，再按「走 12 代」。换成「接唱·固定」再来一遍。哪一种规矩留得住会听的？", "Choose Vary the note and the pond starts again. Press Draw 1 (one generation), then Run 12. Do the same with Same note. Which rule keeps the listeners?"], "result": ["kept"]},
+  "ruler": {"task": ["按「乘以十」，一格一格往后走，看上面那一栏。走到哪一格，要担心的成了头顶的太阳？", "Press × 10, one step at a time, and watch the top panel. At which step does the worry become the Sun overhead?"], "result": ["tenfold"]},
+  "dot": {"task": ["闭上左眼，右眼只盯着黑十字，慢慢靠近屏幕。红点会在某个距离消失。", "Close your left eye, keep your right eye on the black cross and move slowly closer. At some distance the red dot disappears."]},
+  "fifth": {"task": ["格子已经能写了。在第五条里写下你想留到明天的那件事。写的字只存在这个浏览器里，也可以空着。", "The box is ready to type in. Write what you want to keep for tomorrow on the fifth line. It stays in this browser, and you can leave it blank."]}
+}

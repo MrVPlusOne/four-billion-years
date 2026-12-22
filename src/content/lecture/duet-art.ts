@@ -1,9 +1,10 @@
 import { tr } from "../../i18n";
-import { arrow, C, mix, wash } from "../../sims/lib";
+import { arrow, C, label, mix, wash } from "../../sims/lib";
 import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "../../sims/illustration";
 import { bead, protein, vesicleRim } from "../../sims/molecular-art";
 import { bilayer, pumpBody } from "../../sims/crista";
 import { songbird } from "../../sims/songbird";
+import { BACK, COPY, STEP, marks as soupMarks } from "../../sims/byte-soup";
 import { ellipse, note, washShape } from "./plate";
 
 const ink = mix(C.ink, C.membrane, 0.16),
@@ -297,7 +298,7 @@ function drawers(c: Pen, m: string) {
       shape(c, "M-64-58H49L64-43V59H-64Z", "#f4ebca");
       line(c, "M49-58v15h15", ochre);
       for (let j = 0; j < 5; j++)
-        note(c, 0, -36 + j * 19, ["GATCATT", "ACTAGCT", "TTGACTG", "CCAAGTG", "ACTGTAT"][j], j === 2 && m === "page" ? rust : ink, 16);
+        note(c, 0, -36 + j * 19, ["GATCATT", "ACTAGCT", "TTGACTG", "CCAAGTG", "ACTGTAT"][j], ink, 16);
       c.restore();
     } else {
       line(c, "M104 10V142", ochre, 5);
@@ -385,7 +386,7 @@ function switches(c: Pen, m: string) {
       const xx = i ? x : x + dx,
         yy = 86 + 49 * Math.floor(j / 4);
       part(c, xx, yy, 39);
-      if (!i && (!fresh || (m === "new" && j > 4))) line(c, ellipse(xx, yy, 18), blue, 2);
+      if (!i && (!fresh || (m === "new" && j > 4))) line(c, ellipse(xx, yy, 21), rust, 2.6);
     }
     if (i && m !== "relief") {
       line(c, "M208 125Q276 125 373 195M354 196H392", blue, 3);
@@ -470,6 +471,7 @@ function reading(c: Pen, m: string) {
       arrow(c, 85, 135, 171, 135, green, 2.5);
       note(c, 260, 276, tr("核糖体从外面送来", "Ribosomes supplied from outside"), ink, 18);
     }
+    if (m === "egg") note(c, 260, 276, tr("卵子", "Egg cell"), ink, 18);
     return;
   }
   const top = new Path2D(),
@@ -575,8 +577,9 @@ function letters(c: Pen, m: string) {
   if (m === "pencil") return pen(c, 208, 169);
   if (m === "flick") circle(c, 199, 177, 26);
   arrow(c, 232, 146, 278, 141, slate);
-  note(c, 332, 140, "A", ink, 84);
-  note(c, 329, 218, "× 100", blue);
+  if (m === "hundred") line(c, "M287 205Q356 148 343 96C362 150 351 236 421 196M300 181L391 129", ink, 4);
+  else note(c, 332, 140, "A", ink, 84);
+  note(c, 329, m === "hundred" ? 246 : 218, "× 100", blue);
 }
 function duet(c: Pen, m: string) {
   const pause = m === "rehearsal" || m === "entrance" || m === "wait";
@@ -594,7 +597,7 @@ function duet(c: Pen, m: string) {
   const low = m === "testlow" || m === "list";
   const pitch = low ? -1 : raised ? 1 : 0;
   music(c, 48, 93, [0, 1, -1, pitch], blue, 42, 17);
-  const known = m !== "practice" && m !== "higher";
+  const known = m !== "practice" && m !== "higher" && m !== "numbers";
   const start = pause ? (m === "wait" ? 206 : 163) : 133;
   if (known) music(c, start, 198, [pitch, 1, 0, -1, 0], green, 31, 16);
   else note(c, 194, 192, "?", rust, 39);
@@ -602,11 +605,11 @@ function duet(c: Pen, m: string) {
     circle(c, 133, 214, 13);
     line(c, ellipse(133, 198, 7, 5), rust);
   }
-  if (m === "settings" || m === "learnt") {
+  if (m === "settings" || m === "learnt" || m === "numbers") {
     for (const i of [0, 1, 2, 3]) {
       const y = 90 + i * 17;
       line(c, `M233 ${y}h91`, ink, 2);
-      oval(c, m === "settings" ? 276 : [253, 306, 263, 294][i], y, 6, 6, brass);
+      oval(c, m === "learnt" ? [253, 306, 263, 294][i] : 276, y, 6, 6, brass);
     }
   } else if (m === "answer" || m === "list") {
     arrow(c, 174, 120, 135, 158, rust, 2.5);
@@ -615,7 +618,73 @@ function duet(c: Pen, m: string) {
     if (m === "wait") arrow(c, 177, 250, 208, 250, rust, 2.6);
   }
 }
+// The joined pair, its two pointers and the key, drawn like the figure that
+// follows so the rule is on the board before anything runs.
+function soupRules(c: Pen, m: string) {
+  const key = m !== "legend";
+  const pitch = key ? 34 : 42, y = key ? 66 : 150, x0 = 260 - 5 * pitch;
+  const glyph = (g: number, x: number, gy: number, scale: number) => {
+    c.save();
+    c.translate(x, gy);
+    c.scale(scale, scale);
+    line(c, soupMarks[g], [COPY, STEP, BACK].includes(g) ? blue : slate, 2.2 / scale);
+    c.restore();
+  };
+  [[5, COPY, STEP, 2, 4], [4, 2, 4, 5, 2]].forEach((strip, k) => {
+    const x = x0 + k * 5 * pitch;
+    shape(c, `M${x} ${y - pitch * 0.62}h${5 * pitch}v${pitch * 1.24}h${-5 * pitch}Z`, ivory);
+    strip.forEach((g, i) => glyph(g, x + (i + 0.5) * pitch, y, pitch / 21));
+    const tip = y - pitch * 0.72, px = x + pitch / 2;
+    arrow(c, px, tip - 17, px, tip, ochre, 2);
+    note(c, px, tip - 28, k ? tr("写", "write") : tr("读", "read"), ochre, key ? 16 : 19);
+  });
+  const base = y + pitch * 0.86;
+  arrow(c, x0, base, x0 + 10 * pitch, base, slate, 1.6);
+  dot(c, x0 + pitch / 2, base, 4, ink);
+  if (!key) return note(c, x0 + pitch / 2 + 74, base + 21, tr("电脑走到的那一格", "the computer’s place"), ink, 16);
+  const rows: [number[], string, string, string][] = [
+    [[COPY], "keycopy", tr("抄", "copy"), tr("从读箭头抄到写箭头", "from read to write")],
+    [[STEP], "keystep", tr("走", "step"), tr("两个箭头各右移一格", "both pointers move right")],
+    [[BACK], "keyback", tr("回", "back"), tr("回到头一格，从头再来", "return to the first space")],
+    [[2, 4, 5], "", tr("跳过", "skip"), tr("别的记号都不算指令", "every other mark")],
+  ];
+  rows.forEach(([glyphs, name, word, what], j) => {
+    const ry = 140 + j * 36;
+    if (m === name) {
+      const row = new Path2D();
+      row.roundRect(74, ry - 16, 372, 32, 8);
+      fill(c, row, wash(brass, 0.34));
+    }
+    glyphs.forEach((g, i) => glyph(g, 98 + i * 21, ry, glyphs.length > 1 ? 1.05 : 1.5));
+    const x = glyphs.length > 1 ? 162 : 124;
+    label(c, word, x, ry, { size: 19, weight: 600, halo: false, color: ink });
+    label(c, what, x + (glyphs.length > 1 ? 50 : 60) + (word.length > 2 ? 14 : 0), ry, { size: 16, halo: false, color: ink });
+  });
+}
+
+// One traced pot: the first strip that copied itself, its copies, and the
+// altered version whose copies later outnumber them.
+function lineage(c: Pen, overtaken: boolean) {
+  const strip = (x: number, y: number, hue: string) => {
+    shape(c, `M${x - 38} ${y - 11}h76v22h-76Z`, ivory);
+    for (let i = 0; i < 10; i++) {
+      const h = 7 + 5 * Math.sin(i * (hue === green ? 2.1 : 3.3));
+      line(c, `M${x - 31.5 + i * 7} ${y - h / 2}v${h}`, hue, 2.2);
+    }
+  };
+  const altered = overtaken ? green : blue;
+  const rows: [number, number, string, number][] = [[130, 138, blue, 260], [260, 138, blue, 260], [390, 138, altered, 260]];
+  if (overtaken) rows.push([78, 222, blue, 130], [169, 222, green, 390], [260, 222, green, 390], [351, 222, green, 390], [442, 222, green, 390]);
+  for (const [x, y, , from] of rows) line(c, `M${from} ${y - 69}L${x} ${y - 11}`, slate, 1.5);
+  strip(260, 58, blue);
+  for (const [x, y, hue] of rows) strip(x, y, hue);
+  note(c, 399, 58, tr("头一段会抄自己的", "First self-copier"), blue, 16);
+  if (overtaken) note(c, 430, 108, tr("改过的版本", "Altered version"), green, 16);
+}
+
 function code(c: Pen, m: string) {
+  if (["legend", "rulebook", "keycopy", "keystep", "keyback"].includes(m)) return soupRules(c, m);
+  if (m === "traced" || m === "overtaken") return lineage(c, m === "overtaken");
   const random = brushRandom(1948);
   const n = m === "ray" ? 80 : 64;
   const pair = m === "stir" || m === "split";
@@ -759,10 +828,10 @@ function cabin(c: Pen, m: string) {
       cog(c, 333, 216, 20);
       if (m === "repair") line(c, "M289 62l36 20 12-23-35-19Z", blue, 2.7);
     }
-  } else if (m === "circle" || m === "network" || m === "forest") {
+  } else if (m === "plain" || m === "circle" || m === "network" || m === "forest") {
     monitor(c, 124, 121, 0.65, true);
     if (m === "circle") circle(c, 124, 126, 95, blue);
-    else {
+    else if (m !== "plain") {
       plant(c, 302, 63, 0.94);
       for (const y of [110, 152]) line(c, `M200 ${y}h105`, ink, 2);
       line(c, ellipse(262, 143, 248, 123), blue, 2.2);
@@ -776,6 +845,10 @@ function cabin(c: Pen, m: string) {
     line(c, "M243 208Q292 260 370 190", ink, 4);
     shape(c, "M338 72H415V206H338ZM359 64H394V72H359Z", slate);
     for (let i = 0; i < 4; i++) fill(c, `M347 ${85 + i * 29}h58v21h-58Z`, brass);
+  } else if (m === "spare") {
+    monitor(c, 140, 132, 0.93, true);
+    monitor(c, 375, 132, 0.93, true);
+    note(c, 258, 59, "?", rust, 39);
   } else if (m === "yesterday" || m === "ears") {
     c.drawImage(bird, 35, 72, 182, 152);
     if (m === "ears") {
@@ -1026,14 +1099,18 @@ function strait(c: Pen, m: string) {
   for (const x of [94, 406]) {
     const d = new Path2D(`M${x - 88} 225q37-57 92-41t91 43q-78 24-183-2Z`);
     washShape(c, d, green, x, 216, 81, 37);
-    tower(c, x, 194, x === 406 && (m === "broken" || m === "decisions"));
+    tower(c, x, 194, x === 406 && (m === "broken" || m === "decisions" || m === "noboat"));
     c.drawImage(bird, x - 74, 156, 56, 47);
   }
-  if (m === "boat" || m === "newisland") {
+  if (m === "boat" || m === "newisland" || m === "noboat") {
     shape(c, "M180 221H337L311 250H209Z", ochre);
     c.drawImage(bird, 208, 171, 58, 49);
     cog(c, 286, 199, 16);
-    if (m === "newisland") arrow(c, 240, 266, 374, 266, green, 2.4);
+    if (m !== "boat") {
+      washShape(c, new Path2D("M214 286q24-17 50-14t43 15q-44 9-93-1Z"), green, 260, 281, 46, 9);
+      note(c, 366, 280, tr("新岛", "New island"), green, 17);
+      arrow(c, 260, 252, 260, 268, green, 2.4);
+    }
   } else if (m === "screw" || m === "three") {
     circle(c, 403, 57, 22);
     cog(c, 267, 114, 34);
@@ -1156,6 +1233,7 @@ function metronome(c: Pen, m: string) {
   shape(c, `M-10 ${y - 10}h20v20h-20Z`, slate);
   c.restore();
   oval(c, 259, 168, 8, 8, brass);
+  watch(c, 376, 52, 25, 0.8);
   arrow(c, 78, 215, 443, 215, ochre, 2.7);
   if (m === "late" || m === "roundtrip") arrow(c, 443, 239, 78, 239, blue, 2.7);
   if (m === "proxy") c.drawImage(bird, 122, 122, 70, 59);
@@ -1192,13 +1270,23 @@ function reserves(c: Pen, m: string) {
   else {
     for (let i = 0; i < 5; i++) {
       const x = 245 + i * 49,
-        w = m === "winter" ? 16 : 20 - 3.4 * i;
+        w = m === "winter" || m === "ration" ? 16 : 20 - 3.4 * i;
       line(c, `M${x} 147v-58`, slate);
       oval(c, x, 133, w, w, blue);
     }
   }
 }
 function paper(c: Pen, m: string) {
+  if (m === "shed" || m === "colder") {
+    const cold = m === "colder";
+    watch(c, 137, 153, 78, cold ? 2.4 : 0.52);
+    shape(c, "M300 121H432V229H300Z", cold ? blue : slate);
+    line(c, "M318 153h96M318 175h96M318 197h58", ink, 2);
+    for (let j = 0; j < (cold ? 1 : 3); j++) line(c, `M${334 + j * 32} 108q13-6 0-15t0-18`, rust, 2);
+    note(c, 452, 96, "z", ink, 24);
+    note(c, 470, 73, "z", ink, 18);
+    return;
+  }
   if (m === "sleep" || m === "four") {
     watch(c, 161, 153, 91, 0.52);
     if (m === "four") pen(c, 293, 201);

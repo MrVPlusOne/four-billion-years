@@ -20,7 +20,7 @@ export function mount(el: HTMLElement): void {
   const empty = new Path2D();
   empty.roundRect(213, 51, 110, 29, 5);
   const slot = new Path2D("M217 185V117Q217 111 225 111H309Q318 111 318 119V185Z");
-  let position = 0, dent = false, last = "";
+  let position = 0, dent = false, untouched = false, last = "";
   const n = 5;
   const sequence = cellSequence(f.host, [tr("改一个字", "Edit a symbol"), tr("敲个坑", "Dent the case")], n, (p, d) => {
     position = p;
@@ -33,7 +33,9 @@ export function mount(el: HTMLElement): void {
     const step = Math.ceil(position);
     const built = easeInOut(position);
     const copied = easeInOut(position - 1);
-    const parent = dent ? dented : plain, child = dent ? plain : changed;
+    // A lecture can show the ribbon before either change is made.
+    const edited = !dent && !(untouched && el.dataset.lectureStep !== undefined);
+    const parent = dent ? dented : plain, child = edited ? changed : plain;
     c.lineJoin = c.lineCap = "round";
     c.fillStyle = C.paper;
     c.fillRect(0, 0, 340, 338);
@@ -45,8 +47,9 @@ export function mount(el: HTMLElement): void {
     if (built < 1) line(c, slot, C.machine, 1);
     c.restore();
 
-    strip(c, 73, 65, !dent);
+    strip(c, 73, 65, edited);
     c.drawImage(parent, 13, 98, 120, 98);
+    label(c, tr("↑ 徽章", "↑ badge"), 51, 198, { ...centre, weight: 400, size: 11, color: C.inkSoft });
     arrow(c, 73, 84, 73, 102, blue);
     if (step === 1 && !copied) label(c, "?", 267, 66, { ...centre, size: 18, color: C.selfish });
     if (step > 0) {
@@ -67,7 +70,7 @@ export function mount(el: HTMLElement): void {
     if (step > 1) {
       label(c, tr("照抄", "Copy"), 170, 49, { ...centre, color: blue });
       arrow(c, 133, 65, 205, 65, blue);
-      strip(c, 73 + 194 * copied, 65, !dent);
+      strip(c, 73 + 194 * copied, 65, edited);
       if (copied === 1) arrow(c, 267, 84, 267, 102, blue);
     }
     line(c, "M15 207H325", C.line, 1);
@@ -88,17 +91,19 @@ export function mount(el: HTMLElement): void {
       c.translate(x, 247);
       c.scale(0.55, 0.55);
       c.globalAlpha = paper;
-      strip(c, 0, 0, !dent);
+      strip(c, 0, 0, edited);
       c.restore();
     }
     stepDots(c, step + 1, n, 170, 323, blue);
-    const key = step + "/" + dent;
+    const key = step + "/" + dent + edited;
     if (last === key) return;
     last = key;
     const words = [
       dent
         ? tr("左上角的外壳敲凹了，纸带上指定圆徽章的字还在。", "The case has a dent at top left. The ribbon still calls for a round badge.")
-        : tr("纸带中间的圆改成了三角。原来这台的徽章还没变。", "Change the circle on the ribbon to a triangle. The original machine still wears its round badge."),
+        : edited
+          ? tr("纸带中间的圆改成了三角。原来这台的徽章还没变。", "The circle on the ribbon is now a triangle. The original machine still wears its round badge.")
+          : tr("纸带中间的记号是圆，这台机器戴的也是圆徽章。", "The middle mark on the ribbon is a circle, and this machine wears a round badge."),
       dent
         ? tr("按纸带造出的新机器没有坑。它还缺什么，才能再造一台？", "The new machine has no dent. What does it still need to build another one?")
         : tr("新机器装上了三角徽章。可它自己要再造一台，照什么造？", "The new machine has a triangular badge. What can it read to build the next one?"),
@@ -110,7 +115,10 @@ export function mount(el: HTMLElement): void {
     ];
     out.textContent = stepText(step + 1, n) + " · " + words[step];
   });
-  guide(el, (mode, tick) => sequence.seek(tick / 100, mode === 1));
+  guide(el, (mode, tick) => {
+    untouched = mode === 2;
+    sequence.seek(tick / 100, mode === 1);
+  });
 }
 
 function badge(c: Pen, x: number, y: number, r: number, edited: boolean) {

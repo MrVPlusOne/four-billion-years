@@ -125,7 +125,7 @@ ${bet(
     { label: "几乎锅锅都有", reply: "这么多字搅这么多轮，确实给了巧合很多机会。可刚凑成的一段也可能转眼就被改坏。" },
   ],
   `<p>四百锅左右。作者看到，锅里常常有一阵子看不出什么名堂，忽然，全锅的面貌都变了。</p>
-${sim("byte-soup", "试试只差一个字，几轮以后差多远。这里只画三十二段，每段几个符号，格子排在哪儿都一样。用来讲道理，不重演论文里的那一千锅。")}
+${sim("byte-soup", "试试只差一个记号，几轮以后差多远。三角是抄一格，圆圈让读、写两个箭头各走一格，方框回到开头，别的记号都跳过。这里只画三十二段，每段五格，指令也只画三种，格子排在哪儿都一样。用来讲道理，不重演论文里的那一千锅。")}
 <p>第一集的池子里，你按“抄一次”，是池子替那个圆点抄。这个实验里，电脑只管把字读下去。拿什么去改写另一段、改成什么样，得看刚捞到的那些字。</p>
 <p>一旦有一段能把另一段改写成自己的样子，下一轮就多了一份能做同样事情的家伙。偶尔改过的版本也会传下去。有的版本碰上好几种搭档都能抄，有的挑得很。地方有限，几轮下来，家谱就有大有小。</p>
 <p>别拿四成去押另一个星球。连“抄一个字”这条现成指令，都是人给这口锅备下的。地球上的第一锅汤，连拿什么当字，至今都没定论。</p>`,
@@ -456,7 +456,7 @@ ${sim("strand", "从第一份拷贝，到正在读这行字的你。")}`,
     "Von Neumann J (1951). The general and logical theory of automata. In Jeffress LA (ed.), <i>Cerebral Mechanisms in Behavior</i>, 1–41. Wiley.（<a href=\"https://www.cs.jhu.edu/~basu/Papers/VonNeumann1951.pdf\">1948 年的演讲，说明书的两种用法</a>）",
     "Watson JD & Crick FHC (1953). Molecular structure of nucleic acids. <i>Nature</i> 171:737–738.（<a href=\"https://doi.org/10.1038/171737a0\">双螺旋模型</a>）",
     "Gaut NJ et al. (2026). A chemically defined synthetic cell capable of growth and replication. <i>bioRxiv</i>, preprint.（<a href=\"https://doi.org/10.64898/2026.07.01.735724\">仍需外界补充的核糖体</a>）",
-    "Agüera y Arcas B et al. (2024). Computational life: How well-formed, self-replicating programs emerge from simple interaction. <i>arXiv</i> 2406.19108, Fig. 5.（<a href=\"https://arxiv.org/html/2406.19108v2#S2.F5\">随机程序的试验</a>）",
+    "Agüera y Arcas B et al. (2024). Computational life: How well-formed, self-replicating programs emerge from simple interaction. <i>arXiv</i> 2406.19108, Figs 1–3 & 5.（<a href=\"https://arxiv.org/html/2406.19108v2#S2.F5\">随机程序的试验</a>）",
     "Bennett CH (1982). The thermodynamics of computation. <i>International Journal of Theoretical Physics</i> 21:905–940.（<a href=\"https://doi.org/10.1007/BF02084158\">小妖的账</a>）",
     "Bérut A et al. (2012). Experimental verification of Landauer’s principle linking information and thermodynamics. <i>Nature</i> 483:187–189.（<a href=\"https://doi.org/10.1038/nature10872\">一颗小珠子的实验</a>）",
     "Kempes CP et al. (2017). The thermodynamic efficiency of computations made in cells across the range of life. <i>arXiv</i> 1706.05043.（<a href=\"https://arxiv.org/abs/1706.05043\">核糖体的能耗估算</a>）",

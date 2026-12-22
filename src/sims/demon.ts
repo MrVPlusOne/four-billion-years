@@ -197,7 +197,7 @@ export function mount(el: HTMLElement): void {
     const words = { align: "center", size: s.w < NARROW ? 11 : 12, color: C.inkSoft } as const;
     label(ctx, tr("起点", "Start"), x0, captionY, words);
     label(ctx, tr("记下", "Record"), mid, captionY, words);
-    label(ctx, tr("归零", "Reset"), x1, captionY, words);
+    label(ctx, tr("归零", "Wipe"), x1, captionY, words);
     function bit(x: number, py: number, value: number, active: boolean) {
       dot(ctx, x, py, r, active ? C.ink : C.card);
       ctx.lineWidth = 1.4;
