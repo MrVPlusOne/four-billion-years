@@ -1,6 +1,9 @@
 {
+  "weightry": {"task": ["选「加上吸入的氧」。看下面两条：二氧化碳和水加起来有多重？", "Choose Include oxygen. Look at the two bars below. How much do the carbon dioxide and water weigh together?"], "result": ["oxygenmass", 4.46, 5.07]},
   "handoff": {"task": ["按「↺ 重来」，再一下一下按「下一步」。留意中间有一刻，泵的两头都是关着的。", "Press ↺ Restart, then One step, one press at a time. Watch for the moment when both ends of the pump are closed."]},
   "poison": {"task": ["在「打开质子旁路」和「卡住链末端」之间切换几次。两种情形里造 ATP 都会降，耗氧那条线各往哪边走？", "Switch between Open bypass and Block chain a few times. ATP output drops in both. Which way does O₂ use go each time?"], "at": [14.14, 11.18]},
   "challenge": {"task": ["别解锁涡轮，只拖「旁路」滑块，让耗氧速度稳在虚线上。再看下面那条线：造 ATP 的速度回来了吗？", "Keep the turbine locked. Drag only the Bypass slider until O₂ use settles on the dashed line. Then check the lower plot: has ATP output come back?"], "result": ["match", 4.14, 4.3]},
-  "onebeam": {"task": ["先点「只照第一处」，再点「只照第二处」，最后点「两处都照」。盯住中间的四个位置：接力什么时候停下，什么时候能一直传？", "Choose First only, then Second only, then Both. Watch the four places in the middle: when does the relay stall, and when does it keep going?"], "at": [5.85, 1.25], "result": ["otherbeam", 12.38, 13.09]}
+  "labeltry": {"task": ["改选「二氧化碳里的氧」。看叶子右边：刚放出来的氧气还带星号吗？", "Choose Oxygen in CO₂. Look to the right of the leaf. Any stars on the oxygen it gives off?"], "result": ["contrast", 3.8, 3.11]},
+  "onebeam": {"task": ["先点「只照第一处」，再点「只照第二处」，最后点「两处都照」。盯住中间的四个位置：接力什么时候停下，什么时候能一直传？", "Choose First only, then Second only, then Both. Watch the four places in the middle: when does the relay stall, and when does it keep going?"], "at": [5.85, 1.25], "result": ["otherbeam", 12.38, 13.09]},
+  "flashtry": {"task": ["刚才是第一闪。接着按「闪一下」，看底下的记录。第几闪放出氧气？", "That was flash one. Keep pressing Flash and watch the strip below. Which flash releases oxygen?"], "result": ["four", 5.88, 7.18]}
 }

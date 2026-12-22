@@ -191,4 +191,11 @@ export const boards: Record<string, Board> = {
     [67, "还没有细胞，谁来砌墙？", "Before cells, who could build the walls?", "lock"]],
   finale: ["@nerve:2", [0, "记住那条绕远的神经", "Remember the long way round", "loop"], [22, "会复制，会抄错，地方有限", "Copies, mistakes, limited space", "inherit", "selection"],
     [53, "只能从眼前这一步改起", "Each step starts from what’s there", "hole", "human"], [81, "下一集 · 沸腾的汤", "Next · A Boiling Soup", "", "sea"]],
+  // Each invitation keeps the picture of the clip before it.
+  clocktry: ["@growth:0", [0, "自己试试：把时间往右拖", "Your turn: drag the time"]],
+  pooltry: ["@pool:0", [0, "自己试试：永不出错", "Your turn: perfect copies"]],
+  jumptry: ["@landscape:0", [0, "自己试试：大步和乱跳", "Your turn: large steps and wild jumps"]],
+  lenstry: ["@eye:2", [0, "自己试试：调晶状体", "Your turn: set the lens"]],
+  errortry: ["@threshold:0", [0, "自己试试：调高抄错率", "Your turn: raise the error rate"]],
+  bursttry: ["@jumping:0", [0, "自己试试：再跑几轮", "Your turn: run it again"]],
 };

@@ -23,7 +23,7 @@ const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
     case "carbon":
       if (p < .74) return show(0, run(0, 54, english ? .4 : .45, .74));
       return show(0, run(54, 100, .74, .99));
-    case "weigh": return show(0, 100);
+    case "weigh": case "weightry": return show(0, 100);
     case "oxygenmass": return show(p < .06 ? 0 : 1, 100, p < .23 ? "switch" : "");
     case "net": return show(p < (english ? .57 : .53) ? 1 : 0, 100, p > .5 && p < .7 ? "switch" : "");
     case "cell": return show(0, 0);
@@ -72,6 +72,7 @@ const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
     case "isotope":
       if (p < (english ? .55 : .57)) return show(2, 0);
       return show(0, run(0, 100, english ? .65 : .69, .86), p < .78 ? "switch" : "");
+    case "labeltry": return show(0, 100);
     case "contrast": {
       const swap = english ? .5 : .47;
       if (p < .05) return show(0, 100);
@@ -100,6 +101,7 @@ const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
     case "zoom":
       if (p < .15) return show(1, 1000, "zoom");
       return show(2, run(0, 100, english ? .52 : .48, .84), p > .43 && p < .57 ? "advance" : "");
+    case "flashtry": return show(2, 100);
     case "four":
       if (p < .35) return show(2, p < .1 ? run(100, 200, .01, .09) : run(200, 300, .11, .21), p < .2 ? "advance" : "");
       return show(2, run(300, 400, .43, .55), p > .36 && p < .44 ? "advance" : "");

@@ -86,7 +86,7 @@ export const demonstrateLetters: Lesson["demonstrate"] = (el, id, step, progress
       const start = en ? 23 : 22;
       return p < start ? show(0, 900, press(start)) : show(1, 1, during(en ? 44 : 37, en ? 55 : 49) ? "switch" : "");
     }
-    case "paid": return show(1, 1);
+    case "paid": case "paytry": return show(1, 1);
     case "reject": return show(p < 7 ? 1 : 2, 1, during(7, 22) ? "switch" : "");
     case "fractions": case "twice": return show(2, 1);
     case "many": return p < 7 ? show(2, 1, "many") : show(3, 1 + 99 * run(7, 36), p < 19 ? "many" : "");

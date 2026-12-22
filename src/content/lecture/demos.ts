@@ -11,6 +11,13 @@ export function demonstrate(figure: HTMLElement, id: string, step: number, p: nu
   let tick = 0;
   let gesture = "";
   switch (id) {
+    // Each invitation holds the frame the clip before it ends on.
+    case "clocktry": tick = 72; break;
+    case "pooltry": tick = 1800; break;
+    case "jumptry": step = 0; tick = 150; break;
+    case "lenstry": tick = 100; break;
+    case "errortry": tick = 80; break;
+    case "bursttry": step = 1; tick = 390; break;
     case "clock":
       tick = ramp(.34, .66, 0, 72);
       if (p > .27 && p < .7) gesture = "time";

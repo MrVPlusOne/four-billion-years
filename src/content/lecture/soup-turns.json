@@ -1,7 +1,10 @@
 {
+  "specktry": {"task": ["选「如果能看见水分子」，再按「▶ 播放」。金色小颗粒拐弯的时候，旁边发生了什么？", "Choose If you could see the water molecules, then press ▶ Play. What happens around the gold speck as it turns?"], "result": ["water", 1.96, 3.0]},
   "ruler": {"task": ["把「走多远」滑块从 20 微米一路拖到最右边的 1 米。每过一小格，看下面的时间怎样跳。", "Drag the Distance slider from 20 µm all the way right to 1 m. Watch how the time below jumps at each step."], "result": ["millimeter", 11.77, 11.61]},
+  "fueltry": {"task": ["把 ATP 调到「很少」，再按「▶ 播放」。看它的脚：是迈步慢了，还是迈步前等得久了？", "Set ATP to Scarce and press ▶ Play. Watch the foot. Does the step take longer, or the wait before it?"], "result": ["scarce", 5.3, 4.77]},
   "thick": {"task": ["拖动「厚度」滑块，把薄片慢慢加厚。铺到多厚，灰格才会回来？它最先出现在哪里？", "Drag the Thickness slider to make the sheet thicker. How thick before the grey comes back, and where does it show first?"], "at": [4.78, 3.1], "result": ["thick", 6.57, 5.9]},
   "vessel": {"task": ["从左边的蓝圈拖出一条血管，让尽量多的灰格变蓝。想重画就点「擦掉」。看「缺氧面积」能降到多少。", "Drag from the blue ring on the left to draw a vessel that turns as much grey as possible blue. Press Erase to redraw. How low can Low oxygen go?"], "result": ["routes", 9.83, 11.66]},
+  "heal": {"task": ["点一下小泡的边缘，再按「▶ 播放」，盯住那一处。缺口后来怎样了？", "Tap the rim of the bubble, then press ▶ Play and keep your eye on that spot. What happens to the gap?"], "at": [3.55, 1.45]},
   "shared": {"task": ["按「换一批」，再按「▶ 播放」，等这一批跑完。「全池」和「泡内」两排的差别，还在不在？", "Press New set, then ▶ Play, and let the ponds run. Does the contrast between the Shared and Local rows still hold?"]},
   "outside": {"task": ["按「换一批」重抽，再在「外侧多」「两侧一样多」「内侧多」之间切换。每次看「64 台平均」往哪边偏。", "Press New set, then switch between More outside, Equal sides and More inside. Which way does Mean of 64 lean?"]}
 }

@@ -101,4 +101,10 @@ export const topics: Record<string, [string, string]> = {
   commons: ["个体得失与整池的速度", "Individual rewards and the whole pond"],
   rooms: ["把汤分成小房间会怎样？", "What if the soup had rooms?"],
   finale: ["回看那条神经，走向下一集", "Back to the nerve, and on to the next episode"],
+  clocktry: ["自己试试：把时间往右拖", "Your turn: drag the time"],
+  pooltry: ["自己试试：永不出错", "Your turn: perfect copies"],
+  jumptry: ["自己试试：大步和乱跳", "Your turn: large steps and wild jumps"],
+  lenstry: ["自己试试：调晶状体", "Your turn: set the lens"],
+  errortry: ["自己试试：调高抄错率", "Your turn: raise the error rate"],
+  bursttry: ["自己试试：再跑几轮", "Your turn: run it again"],
 };

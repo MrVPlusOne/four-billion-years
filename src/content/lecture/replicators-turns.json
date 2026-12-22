@@ -1,0 +1,8 @@
+{
+  "clocktry": {"task": ["把「时间」滑块往右拖。过多少小时，这些细菌加起来会比地球还重？", "Drag the Time slider to the right. How many hours before the bacteria outweigh the Earth?"], "result": ["earth", 5.11, 6.95]},
+  "pooltry": {"task": ["选「永不出错」，再按「▶ 播放」。看几秒：池子的颜色还会变吗？", "Choose Never wrong, then press ▶ Play. Watch the pond for a few seconds. Does it still change color?"], "result": ["perfect", 7.77, 10.0]},
+  "jumptry": {"task": ["选「大步」，点「↺ 从左边开始」，再按「▶ 播放」。过几秒换成「乱跳」，看右边的数字怎么变。", "Choose Large, press ↺ Start on left, then ▶ Play. After a few seconds switch to Wild jumps. Watch the right-hand count."]},
+  "lenstry": {"task": ["往右拖「晶状体聚光」滑块。调到多少，右边那两条鱼看得最清楚？", "Drag the Lens power slider. At what setting do the two fish on the right look clearest?"], "result": ["focus", 1.73, 1.16]},
+  "errortry": {"task": ["按「▶ 播放」，慢慢调高「每字抄错率」。看下面的曲线：跟原版一模一样的还占多少？", "Press ▶ Play and slowly raise Error per letter. Watch the graph below. What fraction still match the original?"], "result": ["fade", 3.97, 4.69]},
+  "bursttry": {"task": ["按「↺ 重来」，再按「▶ 播放」。多试几次，比一比底下的百分数。", "Press ↺ Restart, then ▶ Play. Try a few runs and compare the percentages at the bottom."]}
+}

@@ -636,6 +636,21 @@ async function checkDemos(page, script, times, lesson, lang) {
     const finalFrame = lesson.number === 7 && id === "count" ? .64 : .94;
     const error = sim.locator("input").first();
     await at(id, .03);
+    if (lesson.number === 1 && id === "valley") {
+      // Seeking straight to the invitation must retain both the generation
+      // and the population reached by the two changes of stride.
+      const [large, wild] = lang === "en" ? [.685, .787] : [.639, .724];
+      for (const [fraction, tick] of [[large + .001, 85], [wild + .001, 97], [.999, 150]]) {
+        await at(id, fraction);
+        assert.equal(await sim.getAttribute("data-lecture-tick"), String(tick));
+      }
+      const result = await sim.locator(".readout").textContent();
+      assert.match(result, /150.*15.*45/);
+      await select("jumptry");
+      await at("jumptry", .5);
+      assert.equal(await sim.locator(".readout").textContent(), result);
+      await select(id);
+    }
     if (lesson.number === 1 && id === "fade") {
       assert(await error.isVisible());
       assert.equal(await error.inputValue(), "0.01");
@@ -904,14 +919,14 @@ async function checkDemos(page, script, times, lesson, lang) {
     }
     if (lesson.number === 13) {
       const invitation = {
-        rewind: [.07, ".slider input"],
+        days: [.76, ".slider input"],
         late: [.72, '[data-action="back"]'],
-        trysearch: [.1, ".segmented button:last-child"],
-        one: [.05, '[data-action="review"]'],
+        trysearch: [.6, ".segmented button:last-child"],
+        longest: [.92, ".slider input"],
         compare: [.7, '[data-action="back"]'],
-        mean: [.08, 'input[type="range"]'],
-        again: [.38, '[data-action="resample"]'],
-        fan: [.56, ".segmented button:last-child"],
+        mean: [.56, 'input[type="range"]'],
+        again: [.9, '[data-action="resample"]'],
+        fan: [.88, ".segmented button:last-child"],
         week: [.55, '[data-action="back"]'],
       }[id];
       if (invitation) {

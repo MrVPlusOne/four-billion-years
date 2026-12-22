@@ -21,6 +21,7 @@ const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
   };
   switch (id) {
     case "speck": return show(0, run(0, 330));
+    case "specktry": return show(0, 330);
     case "water": return show(0, run(330, 670), p < .28 ? "switch" : "");
     case "balance": return show(0, run(670, 995));
     case "einstein": return show(0, run(1000, 1370), p > .41 ? "distance" : "");
@@ -34,6 +35,7 @@ const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
 
     case "track": return show(0, run(0, 340));
     case "fuel": return show(0, run(340, 675));
+    case "fueltry": return show(0, 675);
     case "scarce": return show(0, run(675, 1090), p < .32 ? "switch" : "");
     case "restore": return show(0, run(1090, 1440), p < .32 ? "switch" : "");
 
@@ -55,12 +57,15 @@ const demonstrate: Lesson["demonstrate"] = (el, id, _, p) => {
     case "drops": return show(0, run(0, 1950));
     case "chains": return p < .42 ? show(0, 1950, "switch") : show(1, ramp(.42, .95, 0, 1360), p < .54 ? "switch" : "");
     case "layers": return p < .12 ? show(1, 1360, "vesicle") : show(2, ramp(.12, .7, 0, 95));
-    case "heal":
-      // Hold the opening long enough to locate it, then let thermal motion
-      // close it before the explanation reaches the words “seal itself”.
-      if (p < .2) return show(2, ramp(0, .2, 95, 130));
-      if (p < .39) return show(2, ramp(.2, .39, 131, 140));
-      return show(2, p < .66 ? ramp(.39, .66, 140, 385) : ramp(.66, 1, 385, 440));
+    case "heal": {
+      // Poke only after the invitation to tap the rim. Hold the opening long
+      // enough to locate it, then let thermal motion close it before the
+      // explanation reaches the words “seal itself”.
+      const [poke, crowd, close] = en ? [.2, .39, .66] : [.29, .485, .68];
+      if (p < poke) return show(2, ramp(0, poke, 95, 130));
+      if (p < crowd) return show(2, ramp(poke, crowd, 131, 140));
+      return show(2, p < close ? ramp(crowd, close, 140, 385) : ramp(close, 1, 385, 440));
+    }
     case "hot": return show(2, p < .3 ? ramp(.04, .3, 440, 520) : ramp(.3, 1, 520, 1480), "scale");
     case "cold":
       if (p < .18) return show(2, 1480 + ramp(.01, .18, 0, 38), "scale");
