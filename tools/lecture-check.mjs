@@ -484,7 +484,7 @@ async function checkJump(page, script, times, lesson, lang) {
   await playing(questions[0][0]);
   const early = page.locator(".observation .choices");
   if (await early.isVisible()) await early.tap();
-  assert.equal(await page.locator(".scene-label").innerText(), lang === "zh" ? "老师正在讲题" : "Asking the question");
+  assert.equal(await page.locator(".scene-label").innerText(), lang === "zh" ? "正在讲解" : "Asking the question");
   assert.equal(await page.locator(".drawing .chosen").count(), 0);
   await page.locator(".drawing .bet-opt").first().tap();
   assert.equal(await page.locator(".classroom").getAttribute("data-state"), "feedback");

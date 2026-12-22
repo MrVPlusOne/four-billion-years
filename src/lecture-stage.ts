@@ -332,7 +332,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
     }
     if (state === "waiting") return tr("轮到你选", "Your turn to choose");
     if (state === "paused") return tr("讲题已暂停", "Question paused");
-    return tr("老师正在讲题", "Asking the question");
+    return tr("正在讲解", "Asking the question");
   }
 
   function follow() {
