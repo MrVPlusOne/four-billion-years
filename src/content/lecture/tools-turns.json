@@ -1,0 +1,9 @@
+{
+  "days": {"task": ["拖动「天数」到第 2 天，再到第 5 天。数数波浪线，看看细胞核。", "Drag Day to 2, then 5. Count the wavy lines and check the nucleus."], "result": ["alarmbell"]},
+  "trysearch": {"task": ["试「假如从不重复」和「可重复」。数空圈。", "Try What if no repeats, then Can repeat. Count the empty circles."], "result": ["one"]},
+  "longest": {"task": ["拖动「回看哪一场」，按「播放」。第几脚找到了？", "Move the Search slider and press Play. Which try finds the target?"]},
+  "mean": {"task": ["「平均胎儿型」往左拖。哪排过线多？", "Drag Mean fetal % left. Which row leads?"], "result": ["again"]},
+  "again": {"task": ["按「换一批」。平均数不变，哪一排的过线数变了？", "Press Resample. With the same mean, which count changes?"]},
+  "fan": {"task": ["点甲或乙，按「下一步」。还挨着空地吗？", "Tap A or B, then Next. Still room to grow?"], "result": ["flip"]},
+  "scenes": {"task": ["每个场面先选「会怎样」，再选「为什么」。看看理由对不对。", "Pick what happens, then choose why. Check your reasoning in each scene."]}
+}

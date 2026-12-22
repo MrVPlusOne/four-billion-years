@@ -167,10 +167,10 @@ export function mount(el: HTMLElement): void {
       l: hit, from: hitPaired, to: 0,
     },
     {
-      title: tr("细菌自己的名单", "The bacterium's own list"),
+      title: tr("细菌自己的档案", "The bacterium’s own file"),
       say: tr(
-        "这是细菌自己 DNA 里的名单。这段间隔和刚才的目标一字不差，向导每个字母都配得上；可它旁边接的是重复序列，没有 GG，Cas9 根本不掰开，也就不会剪。",
-        "This is the list in the bacterium's own DNA. The spacer has the same letters as the target, so every letter would pair. But a repeat sits beside it, not GG, so Cas9 never opens it and never cuts.",
+        "这是细菌自己 DNA 里的档案。这段间隔和刚才的目标一字不差，向导每个字母都配得上；可它旁边接的是重复序列，没有 GG，Cas9 根本不掰开，也就不会剪。",
+        "This is the file in the bacterium’s own DNA. The spacer has the same letters as the target, so every letter would pair. But a repeat sits beside it, not GG, so Cas9 never opens it and never cuts.",
       ),
       l: landing(LIST), from: 0, to: 0,
     },

@@ -15,6 +15,7 @@
 .classroom .scenes .sc-brief { display: inline; }
 .classroom .scenes :is(.sc-intro, .sc-full) { display: none; }
 
+.classroom[data-episode="13"]:not(.exploring) .sim[data-gesture="compare"] [data-action="compare"],
 .classroom[data-episode="13"]:not(.exploring) .sim[data-gesture="back"] [data-action="back"],
 .classroom[data-episode="13"]:not(.exploring) .sim[data-gesture="unique"] .segmented button:last-child,
 .classroom[data-episode="13"]:not(.exploring) .sim[data-gesture="choose"] .segmented,
@@ -33,6 +34,28 @@
   padding-block: 3px !important;
 }
 .classroom:not(.exploring) [data-sim="megaplate"] .controls input { height: 24px !important; }
-.classroom:not(.exploring) [data-sim="megaplate"] .sim-canvas ~ div:has(.readout) { display: none; }
+/* Keep the paper's comparison separate from the frame selector. */
+.classroom:not(.exploring) [data-sim="megaplate"] .controls > .btn-restart,
+.classroom:not(.exploring):not([data-clip="lineage"]) .dish-comparisons,
+.classroom:not(.exploring)[data-clip="lineage"] [data-sim="megaplate"]:not([data-gesture="compare"]) .experiment-controls { display: none; }
+.classroom:not(.exploring) [data-sim="mrna"] .controls [data-action="advance"].btn-restart {
+  display: inline-flex;
+  visibility: hidden;
+}
 .classroom[data-episode="13"]:not(.exploring) .sim:not([data-gesture="back"]) [data-action="back"],
 .classroom[data-episode="13"]:not(.exploring) .sim .experiment-controls > button.btn:not([data-action]) { display: none; }
+
+/* Leave a full-size reset target beside the long English choices. The
+   original button text is still its accessible name. */
+@media (max-width: 359px) {
+  [data-sim="fetal-haemoglobin"]:lang(en) .controls .btn {
+    padding-inline: 4px !important;
+  }
+  :is([data-sim="crispr"], [data-sim="fetal-haemoglobin"]):lang(en) .controls .btn-restart {
+    font-size: 0;
+  }
+  :is([data-sim="crispr"], [data-sim="fetal-haemoglobin"]):lang(en) .controls .btn-restart::before {
+    content: "↺";
+    font-size: 18px;
+  }
+}

@@ -400,6 +400,7 @@ export function mount(el: HTMLElement): void {
     const { ctx: c, w, h } = s;
     const L = layout();
     const { d, M, B, top } = L;
+    const small = w < 360;
     c.fillStyle = C.paper;
     c.fillRect(0, 0, w, h);
     c.lineCap = c.lineJoin = "round";
@@ -451,11 +452,13 @@ export function mount(el: HTMLElement): void {
       c.globalAlpha = 1;
     }
     if (g > 0.3) tag(c, tr("肠壁", "Gut wall"), 16, L.lumen + 12, { size: 11, weight: 600, color: C.inkSoft });
-    if (g > 0.3) tag(c, tr("血 →", "Blood →"), 16, B - 11, { size: 12, weight: 600, color: C.inkSoft, halo: C.water });
+    if (g > 0.3 && (!small || g < 4.1)) tag(c, tr("血 →", "Blood →"), 16, B - 11, { size: 12, weight: 600, color: C.inkSoft, halo: C.water });
 
     if (target > 0.01) {
       tag(c, tr("胰腺或大脑的细胞", "Pancreas or brain cell"), 0.56 * w + 9, top + 15, { size: 11, weight: 600, color: C.inkSoft, halo: false, alpha: target });
-      tag(c, tr("受体", "Receptor"), L.Rx - 1.15 * d - 5, M + 1.3 * d, { align: "right", alpha: target, halo: C.water });
+      const offset = 1.15 * d + 5, rightSide = small && g > 4.1;
+      tag(c, tr("受体", "Receptor"), L.Rx + (rightSide ? offset : -offset), M + 1.3 * d,
+        { align: rightSide ? "left" : "right", size: small ? 11 : 12, alpha: target, halo: C.water });
     }
     const on = at(TRACKS.on);
     if (on > 0.01) {
@@ -521,16 +524,19 @@ export function mount(el: HTMLElement): void {
       tag(c, tr("油性尾巴", "Oily tail"), p.x - 3 * d + 0.9 * d, p.y + 1.6 * d + (g > 5.3 ? -0.2 * d : 0), { size: 11, weight: 600, alpha: Math.min(1, (tail - 0.5) * 4, (6.08 - g) / 0.08), halo: C.water });
     }
     const tooBig = at(TRACKS.tooBig);
-    if (tooBig > 0.01) tag(c, tr("太大，滤不过去", "Too big to filter"), L.alb[0].x - L.ax - 4, B - L.ay * 0.6, { align: "right", weight: 600, alpha: tooBig, halo: C.water });
+    if (tooBig > 0.01) tag(c, tr("太大，滤不过去", "Too big to filter"), small ? 14 : L.alb[0].x - L.ax - 4, small ? B + 21 : B - L.ay * 0.6,
+      { align: small ? "left" : "right", weight: 600, alpha: tooBig, halo: C.water });
 
     // Below the blood: a clock for the body's signal, a week for the drug.
     const clock = at(TRACKS.clock);
-    if (clock > 0.01) drawClock(c, 26, B + 30, clock, Math.max(0, Math.min(1, (g - 2.1) / 0.8)));
+    if (clock > 0.01) drawClock(c, 26, B + 30, small, clock, Math.max(0, Math.min(1, (g - 2.1) / 0.8)));
     const week = at(TRACKS.week);
     if (week > 0.01) drawWeek(c, 16, B + 24, week, Math.max(0, Math.min(1, (g - 6.08) / 0.88)));
 
     c.globalAlpha = 1;
-    tag(c, STEPS[step].title, 13, 18, { weight: 600, size: 15, halo: false });
+    const heading = STEPS[step].title;
+    const size = Math.min(15, 15 * (w - 110) / textWidth(c, heading, 15));
+    tag(c, heading, 13, 18, { weight: 600, size, halo: false });
     stepDots(c, step + 1, STEPS.length, w - 13 - 3 * 12, 18);
 
     const text = `${stepText(step + 1, STEPS.length)} · ${STEPS[step].say}`;
@@ -679,7 +685,7 @@ function blades(c: CanvasRenderingContext2D, x: number, y: number, len: number, 
 }
 
 /** A small clock whose hand sweeps once as `run` goes from 0 to 1, with the half-life beside it. */
-function drawClock(c: CanvasRenderingContext2D, x: number, y: number, alpha: number, run: number) {
+function drawClock(c: CanvasRenderingContext2D, x: number, y: number, small: boolean, alpha: number, run: number) {
   const before = c.globalAlpha;
   c.globalAlpha = alpha;
   const R = 13;
@@ -707,7 +713,7 @@ function drawClock(c: CanvasRenderingContext2D, x: number, y: number, alpha: num
   c.lineWidth = 2;
   c.stroke();
   c.globalAlpha = before;
-  tag(c, tr("约 2 分钟少一半", "About 2 min: half gone"), x + R + 8, y, { size: 14, weight: 600, alpha, halo: false });
+  tag(c, tr("约 2 分钟少一半", small ? "2 min · half left" : "About 2 min: half gone"), x + R + 8, y, { size: 14, weight: 600, alpha, halo: false });
 }
 
 /** Seven days, filling one by one as `run` goes from 0 to 1. */

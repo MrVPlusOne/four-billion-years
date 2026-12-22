@@ -7,6 +7,7 @@ import {
   C, button, css, easeInOut, guide, label, markRestart, mix,
   readout, reducedMotion, row, segmented, slider, stage, stagePoint, wash,
 } from "./lib";
+import { dishPrint } from "./megaplate-print";
 import { frames, LAST, PICK } from "./megaplate-contours";
 
 type Fan = 0 | 1;
@@ -49,6 +50,8 @@ export function mount(el: HTMLElement): void {
     stepping = true;
     advance();
   }, "btn-primary");
+  const seeComparison = button(ctl, tr("看对照", "Compare"), () => compare.set(true));
+  seeComparison.dataset.action = "compare";
   const titles = [
     tr("从两头看整幅图", "The whole dish"),
     tr("挑一片扇面", "Choose a fan"),
@@ -135,10 +138,27 @@ export function mount(el: HTMLElement): void {
     update();
     draw();
   });
-  const findings = evidence(host);
+  // The last two views are separate observations. The marks A and B
+  // belong only to the seven drawings, never to these comparisons.
+  const comparisons = row(host, "controls dish-comparisons");
+  let contrast: boolean | null = null;
+  const compare = segmented<boolean | null>(comparisons, "", [
+    { value: null, label: tr("甲和乙", "A and B") },
+    { value: true, label: tr("有台阶", "Steps") },
+    { value: false, label: tr("没台阶", "No steps") },
+  ], null, value => {
+    contrast = value;
+    update();
+    draw();
+  });
+  const finding = readout(host);
+  finding.textContent = tr(
+    "研究者另做了测量。有些留在后面的细菌，比先前经过同一处的还耐药。图里的甲、乙不对应这些样本。",
+    "Separate tests found higher resistance in some bacteria left behind than in those that had passed the same spot earlier. A and B mark places, not measured samples.",
+  );
   host.querySelectorAll<HTMLElement>("button").forEach(b => b.style.minHeight = "40px");
   s.canvas.addEventListener("click", e => {
-    if (position < PICK) return;
+    if (position < PICK || contrast !== null) return;
     const { x, y, scale } = layout().zoom;
     const [px, py] = stagePoint(s, e);
     const u = (px - x) / scale + detail.x;
@@ -150,7 +170,6 @@ export function mount(el: HTMLElement): void {
   function restart() {
     alone = stepping = false;
     selected = null;
-    findings.showFirst();
     pick.buttons.forEach(b => b.classList.remove("on"));
     stop(0);
   }
@@ -163,6 +182,7 @@ export function mount(el: HTMLElement): void {
   }
 
   function stop(at: number) {
+    if (contrast !== null) compare.set(null);
     position = goal = at;
     stepping = false;
     if (at === LAST || (at === PICK && selected === null)) play.set(false);
@@ -178,13 +198,23 @@ export function mount(el: HTMLElement): void {
     next.textContent = end ? tr("↺ 从头看", "↺ Start over") : tr("下一步", "Next");
     markRestart(next, end);
     if (pending === undefined) cancel();
-    choices.style.display = position < PICK ? "none" : "";
+    choices.style.display = position < PICK || contrast !== null ? "none" : "";
     pick.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === selected)));
     solo.disabled = selected === null;
     solo.textContent = alone ? tr("看两片", "Show both") : tr("只看这一片", "Just this fan");
-    findings.panel.hidden = !end;
+    seeComparison.style.display = end && contrast === null ? "" : "none";
+    comparisons.style.display = end && contrast !== null ? "" : "none";
+    finding.hidden = !end || contrast !== null;
+    if (end && contrast !== null) {
+      const caption = contrast
+        ? tr("另一组对照：有台阶，浅色到了中间。", "Separate comparison. With steps, growth reached the centre.")
+        : tr("另一组对照：没台阶，浅色停在两头。", "Separate comparison. Without steps, growth stopped at the ends.");
+      out.textContent = caption;
+      s.canvas.setAttribute("aria-label", caption);
+      return;
+    }
     const say = [
-      tr("照片里，浅色的菌落从两头往里铺，图里用灰色标出空地。", "In the photos, pale patches spread in from both ends. Grey marks open space here."),
+      tr("照片里，浅色的菌落从两头往里铺，图里用深色标出空地。", "In the photos, pale patches spread in from both ends. Dark areas mark open space."),
       selected === null
         ? tr("两片扇面还没碰上，挑一片，猜猜它能一直挨着空地吗？", "Pick a fan before they touch. Will yours stay on the open edge?")
         : tr("看你选的这片，粗线描出它和空地交界的地方。", "The thick line marks where your fan meets open space."),
@@ -220,6 +250,19 @@ export function mount(el: HTMLElement): void {
     c.fillStyle = C.paper;
     c.fillRect(0, 0, w, h);
     c.lineJoin = c.lineCap = "round";
+    if (position === LAST && contrast !== null) {
+      const scale = (w - 12) / 520;
+      const y = (h - 290 * scale) / 2;
+      label(c, tr("另一组对照 · 示意", "Separate comparison · schematic"), w / 2, y - 15, { align: "center", weight: 600 });
+      c.save();
+      c.translate(6, y);
+      c.scale(scale, scale);
+      dishPrint(c, contrast ? "steps" : "plain");
+      c.restore();
+      const result = contrast ? tr("浅色到了中间", "Growth reached the centre") : tr("浅色停在两头", "Growth stopped at the ends");
+      label(c, result, w / 2, h - y + 15, { align: "center", weight: 600, size: 14 });
+      return;
+    }
     label(c, tr("据论文示意", "Schematic"), whole.x, 16, { weight: 600, size: 14 });
     if (frame.index) {
       const key = label(c, tr("上一刻的边", "Earlier edge"), whole.x + width, 16, { align: "right" });
@@ -254,8 +297,15 @@ export function mount(el: HTMLElement): void {
     }
     view(whole.x, whole.y, whole.scale, false);
     view(zoom.x, zoom.y, zoom.scale, true);
+    const focusPanel = el.dataset.lectureStep;
+    if (focusPanel === "9" || focusPanel === "10") {
+      const close = focusPanel === "10", area = close ? zoom : whole;
+      const border = new Path2D();
+      border.roundRect(area.x - 3, area.y - 3, width + 6, area.scale * (close ? detail.h : 300) + 6, 7);
+      line(c, border, accent, 3);
+    }
     label(c, tr("框里放大看", "Close-up"), zoom.x, zoom.y - 14, { weight: 600 });
-    const note = !frame.index ? tr("灰色是空地", "Grey · open space")
+    const note = !frame.index ? tr("深色是空地", "Dark · open space")
       : track === null ? tr("亮边是新添的", "Pale rim · new area")
       : frame.contact < 80 && track === 0 ? tr("甲 · 已经碰不到空地", "A · no open edge")
       : frame.contact === 80 && track === 0 ? tr("甲 · 最后一点", "A · last point")
@@ -278,7 +328,9 @@ export function mount(el: HTMLElement): void {
   solo.dataset.action = "solo";
   // A lecturer's uncommitted preview must not block Play after hand-off.
   el.addEventListener("lecture-step", () => {
-    if (el.dataset.lectureStep === undefined && pending !== undefined) cancel();
+    if (el.dataset.lectureStep !== undefined) return;
+    if (pending !== undefined) cancel();
+    draw();
   });
   guide(el, (view, frame, previous) => {
     if (previous < 0) {
@@ -286,41 +338,17 @@ export function mount(el: HTMLElement): void {
       pending = undefined;
       stepping = false;
       alone = view === 3;
-      pick.set(view === 0 ? null : view === 2 ? 1 : 0);
-      findings.showFirst();
+      pick.set(view === 0 || view >= 9 ? null : view === 2 ? 1 : 0);
+      compare.set(view === 7 ? true : view === 8 ? false : null);
     }
     const progress = frame % 100 / 100;
     position = Math.floor(frame / 100) + easeInOut(progress);
     elapsed = turnSeconds * progress;
     goal = Math.ceil(position);
-    if (view >= 4) preview(view);
+    if (view >= 4 && view <= 6) preview(view);
     update();
     draw();
   });
-}
-
-/** The paper's separate observations, never assigned to the marked regions. */
-function evidence(host: HTMLElement) {
-  const panel = document.createElement("div");
-  host.appendChild(panel);
-  const result = row(panel, "readout");
-  result.textContent = tr(
-    "光看位置猜不出。研究者测过，有些留在后面的细菌，比先前经过同一处的还耐药。图里的甲、乙不对应这些样本。",
-    "No. The team measured higher resistance in some bacteria left behind than in those that had passed the same spot earlier. A and B are illustrative, with no measurements attached.",
-  );
-  const controls = row(panel);
-  const observation = row(panel, "readout");
-  observation.setAttribute("aria-live", "polite");
-  const compare = segmented(controls, tr("浓度的变化", "Drug level"), [
-    { value: true, label: tr("有台阶", "Steps") }, { value: false, label: tr("没台阶", "No steps") },
-  ], true, stairs => {
-    compare.buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(stairs === (i === 0))));
-    observation.textContent = stairs
-      ? tr("论文里还有一组对照。有中间的台阶时，浅色一直延伸到了正中间。", "In a separate comparison, the pale area reached the middle when there were intermediate steps.")
-      : tr("同一组对照里，没有中间的台阶时，浅色停在了边上。", "In that comparison, the pale area stopped at the edge when there were no intermediate steps.");
-  });
-  compare.set(true);
-  return { panel, showFirst: () => compare.set(true) };
 }
 
 // In the drawing the join is the final outline of A. Compare the outside

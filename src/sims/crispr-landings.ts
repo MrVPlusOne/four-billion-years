@@ -113,10 +113,10 @@ export function landingExperiment(el: HTMLElement, leave: (restart: boolean) => 
   });
   markRestart(restart, true);
   for (const r of [ctl, options]) {
-    r.style.gap = "6px";
+    r.style.gap = "4px";
     for (const b of r.querySelectorAll("button")) {
       b.style.minHeight = "40px";
-      b.style.padding = "6px";
+      b.style.padding = "6px 4px";
     }
   }
   pick.input.style.height = "40px";

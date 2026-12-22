@@ -256,7 +256,7 @@ export function mount(el: HTMLElement): void {
     if (p.pins > 0.6) {
       const hx = cx + (D + 3) * k, hy = vy + (HANDLE + 1.4) * k;
       line(c, `M${hx} ${hy}L${cx + 24 * k} ${hy}`, C.inkSoft, 1);
-      label(c, tr("两个脯氨酸", "Two prolines"), cx + 25 * k, hy, { weight: 600, halo });
+      label(c, tr("两颗销子", "Two pins"), cx + 25 * k, hy, { weight: 600, halo });
     }
     c.restore();
 

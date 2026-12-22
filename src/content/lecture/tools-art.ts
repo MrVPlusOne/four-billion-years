@@ -4,6 +4,7 @@ import { bloom, brushRandom, dot, fill, grain, hatch, line, plate, type Pen } fr
 import { helix } from "../../sims/cell-illustration";
 import { cellStamp } from "../../sims/cell-stamp";
 import { protein } from "../../sims/molecular-art";
+import { dishPrint } from "../../sims/megaplate-print";
 import { mito } from "../../sims/cell-kit";
 import { ellipse, note, washShape } from "./plate";
 
@@ -156,6 +157,23 @@ function message(c: Pen, m: string) {
     arrow(c, 328, 121, 347, 121, ink, 2);
     return;
   }
+  if (m === "ready") {
+    disc(c, 96, 133, 60, 60, C.water);
+    line(c, ellipse(96, 133, 54), blue, 2);
+    for (const y of [111, 134, 157]) wave(c, 61, y, 3);
+    note(c, 96, 228, tr("小泡", "Bubble"), slate, 19);
+    wave(c, 192, 138, 6);
+    dot(c, 249, 129, 10, amber);
+    line(c, ellipse(249, 129, 17), ink, 2);
+    note(c, 260, 228, tr("改装的字母", "Modified letter"), slate, 19);
+    shape(c, "M409 191V153Q355 128 383 102Q390 75 423 95Q456 72 466 106Q482 134 434 157V191Z", C.ok);
+    for (const y of [148, 162]) {
+      line(c, `M399 ${y}h47`, ink, 4);
+      dot(c, 446, y, 5, amber);
+    }
+    note(c, 421, 228, tr("两颗销子", "Two pins"), slate, 19);
+    return;
+  }
   if (m === "sequence") {
     for (let j = 0; j < 4; j++) {
       const y = 68 + j * 49;
@@ -224,7 +242,7 @@ function calendar(c: Pen, m: string) {
     study: ["1995", "2005"],
     news: ["2005", "2020"],
     prize: ["2005", "2023"],
-    years: ["RSV", "…"],
+    years: [tr("呼吸道合胞病毒", "RSV"), "…"],
     early: ["2013", "…"],
     rsv: ["2013", "2023"],
     mers: ["2017", "2020"],
@@ -238,7 +256,7 @@ function calendar(c: Pen, m: string) {
     box(c, x, 70, 153, 138, C.paper);
     box(c, x, 70, 153, 35, red);
     for (const k of [23, 127]) line(c, `M${x + k} 55v26`, ink, 6);
-    note(c, x + 76, 152, translate(v), ink, v.length > 7 ? 22 : 26);
+    note(c, x + 76, 152, translate(v), ink, v === "呼吸道合胞病毒" ? 18 : v.length > 7 ? 22 : 26);
   }
   arrow(c, 229, 142, 288, 142, slate, 2);
   if (m === "march") note(c, 260, 245, tr("63 天", "63 days"), red);
@@ -463,36 +481,21 @@ function switches(c: Pen, m: string) {
 }
 
 function dish(c: Pen, m: string) {
-  const frame = new Path2D();
-  frame.roundRect(39, 34, 442, 218, 12);
-  fill(c, frame, mix(grey, ink, 0.67));
-  c.save();
-  c.clip(frame);
-  for (let i = 0; i < 9; i++) {
-    const x = 39 + 49 * i;
-    c.fillStyle = wash(C.water, Math.abs(i - 4) * 0.045);
-    c.fillRect(x, 34, 49, 218);
-    line(c, `M${x} 34v218`, wash(C.paper, 0.42), 1);
-  }
-  const rand = brushRandom(4);
-  for (let i = 0; i < 2; i++) {
-    c.save();
-    if (i) {
-      c.translate(520, 0);
-      c.scale(-1, 1);
+  dishPrint(c, m === "ten" ? "steps" : "opening");
+  if (m === "middle" || m === "bands") {
+    arrow(c, 76, 18, 224, 18, slate, 2);
+    arrow(c, 444, 18, 296, 18, slate, 2);
+    note(c, 260, 270, tr("抗生素浓度向中间升高", "More antibiotic towards the centre"), slate, 19);
+    if (m === "middle") {
+      line(c, "M235 38h50v210h-50Z", C.paper, 3);
+      note(c, 260, 17, "3000×", red, 20);
     }
-    const rim = new Path2D();
-    rim.moveTo(37, 17);
-    for (let j = 0; j <= 24; j++) rim.lineTo(93 + 13 * Math.cos(j * 1.27) + rand() * 23, 27 + j * 10);
-    rim.lineTo(37, 268);
-    fill(c, rim, C.paper);
-    grain(c, rim, 0.84);
-    line(c, rim, ink, 1);
-    c.restore();
   }
-  c.restore();
-  line(c, frame, ink, 2.6);
-  if (m === "middle") line(c, "M235 42h50v202h-50Z", C.paper, 3);
+  if (m === "ten") {
+    line(c, ellipse(260, 144, 36, 64), C.paper, 5);
+    line(c, ellipse(260, 144, 36, 64), red, 2.7);
+    note(c, 260, 271, tr("约十天后 · 示意", "About ten days later · schematic"), slate, 19);
+  }
   if (m === "measure" || m === "lineage") {
     disc(c, 251, 141, 75, 75, C.paper);
     line(c, "M201 144Q211 67 250 102Q290 63 311 137L260 171Q210 196 201 144Z", ink, 2);
@@ -561,7 +564,11 @@ function weight(c: Pen, m: string) {
     note(c, x[i], y[i] - 25, ["100", "83", "94"][i], ink, 25);
     note(c, x[i], 263, [tr("第一针", "Start"), tr("停针", "Stop"), tr("一年后", "A year later")][i], slate, 18);
   }
-  if (m === "reference" || m === "together") {
+  if (m === "coaching") {
+    line(c, "M256 72V171", slate, 1.5);
+    note(c, 256, 51, tr("辅导也停了", "Coaching ended too"), slate, 18);
+  }
+  if (m === "reference" || m === "together" || m === "coaching") {
     line(c, "M82 67H449V107", blue, 2);
     note(c, 391, 90, "−6%", blue);
   } else if (n === 3) note(c, 375, 188, "+11", red);
@@ -607,14 +614,19 @@ function objects(c: Pen) {
 }
 
 function gel(c: Pen, m: string) {
-  bottle(c, 124, 145);
+  if (m === "rinse") {
+    box(c, 68, 137, 110, 57, C.water);
+    line(c, "M75 150h95m-87 29h75", blue);
+    note(c, 124, 165, tr("肥皂", "Soap"), ink, 19);
+    for (const [x, y, r] of [[97, 118, 9], [122, 97, 15], [146, 128, 8]]) disc(c, x, y, r, r, C.water);
+  } else bottle(c, 124, 145);
   for (const [k, x] of [278, 413].entries()) {
     disc(c, x, 143, 48, 48, grey);
     for (let i = 0; i < 14; i++) {
       const a = (Math.PI * i) / 7;
       dot(c, x + 48 * Math.cos(a), 143 + 48 * Math.sin(a), 4, slate);
     }
-    if (m === "soap" && !k) line(c, ellipse(x, 143, 57), blue, 5);
+    if ((m === "soap" || m === "rinse") && !k) line(c, ellipse(x, 143, 57), blue, 5);
     note(c, x, 226, k ? tr("诺如", "Norovirus") : tr("新冠", "COVID"), ink, 19);
   }
 }
@@ -681,5 +693,8 @@ function thread(c: Pen, m: string) {
     else if (i === 7) infant(c, x - 14, y - 31);
     else c.drawImage(green, x - 14, y - 14, 28, 28);
   }
-  if (m === "future") note(c, 270, 72, "?", slate, 45);
+  if (m === "future") {
+    line(c, "M476 85q12-12 15-25", red, 2);
+    note(c, 493, 37, "?", slate, 38);
+  }
 }
