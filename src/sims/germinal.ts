@@ -1,3 +1,4 @@
+import { learningResult } from "./learning-result";
 import { stepPlayer } from "./step-player";
 import { tr } from "../i18n";
 import { button, C, guide, markRestart, readout, reducedMotion, row, segmented, stage, stagePoint, stepText } from "./lib";
@@ -8,6 +9,7 @@ import { drawResults, family, layout, names, pickBand, score, type View } from "
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
+  const report = learningResult(host);
   // Keep the caption above the plate on phones. The usual ordering rule
   // only applies when the canvas and caption share a parent.
   const out = readout(host);
@@ -232,7 +234,22 @@ export function mount(el: HTMLElement): void {
     updatePicture();
   }
 
+  function result() {
+    if (guided()) return stepText(step + 1, STEPS);
+    const name = tr(`第 ${v.pair + 1} 组`, `Pair ${v.pair + 1}`);
+    if (!v.show) return name + tr(" · 猜哪盘更合，再按揭开", " · Guess, then press Show");
+    const [a, b] = groups[v.pair].map(m => m.history[v.round]);
+    const what = v.focus < 0 ? name : tr(`${family(v.focus)}家`, `Family ${family(v.focus)}`);
+    if (v.single) {
+      const point = v.row ? b : a;
+      return tr(`最合 ${point.best} · 平均 ${score(point, -1)}`, `Best ${point.best} · Mean ${score(point, -1)}`);
+    }
+    const top = score(a, v.focus), bottom = score(b, v.focus);
+    return what + tr(` · 竞争 ${top} · 抽签 ${bottom}`, ` · Contest ${top} · Lottery ${bottom}`);
+  }
+
   function updatePicture() {
+    report(result());
     const text = narration();
     if (out.textContent !== text) {
       out.textContent = text;
@@ -246,7 +263,6 @@ export function mount(el: HTMLElement): void {
   detail.dataset.action = "detail";
   ctl.querySelector<HTMLElement>(".btn-play")!.dataset.action = "rounds";
   columns.forEach((b, i) => b.dataset.pair = String(i + 1));
-  families[3].dataset.family = "D";
   options.classList.add("experiment-controls");
   positionTargets();
   refresh();
@@ -272,9 +288,9 @@ export function mount(el: HTMLElement): void {
       v.round++;
     }
     v.show = part !== STEPS || at === 0 || at >= 51;
-    v.pair = part === STEPS && (at === 50 || at === 51) ? 3 : 0;
-    v.focus = part === STEPS && at === 53 ? 3 : -1;
-    v.single = part === STEPS && at === 54;
+    v.pair = part === STEPS && at >= 50 && at <= 52 ? 3 : 0;
+    v.focus = -1;
+    v.single = part === STEPS && at === 52;
     v.row = 0;
     refresh();
   });

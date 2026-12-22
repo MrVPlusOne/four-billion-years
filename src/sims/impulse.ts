@@ -1,7 +1,8 @@
 // Pause the same cable model at the events in the bet, then let the reader
 // choose the electrodes and the interval between pulses.
+import { learningResult } from "./learning-result";
 import { stepPlayer } from "./step-player";
-import { C, arrow, button, guide, label, legend, markRestart, mix, reducedMotion, slider, stepText } from "./lib";
+import { C, arrow, button, guide, label, legend, markRestart, mix, reducedMotion, row, slider, stepText } from "./lib";
 import { dot, fill, line, plate } from "./illustration";
 import { clock, compact, gates, history, instrument, ion, K, RIM } from "./cable-art";
 import { DT, LAST, record, SPAN, WIDTH, type Pulse } from "./cable-model";
@@ -14,6 +15,7 @@ function experiment(pulses: Pulse[], duration: number) {
 
 export function mount(el: HTMLElement) {
   const { host, out, s, ctl, targets } = instrument(el, 458, () => { layout(); draw(); });
+  const report = learningResult(host);
   const still = reducedMotion();
   const middle = experiment([{ site: 3, start: 0 }], 9);
   const ends = experiment([{ site: 0, start: 0 }, { site: 6, start: 0 }], 9);
@@ -47,14 +49,17 @@ export function mount(el: HTMLElement) {
     paused = !on;
     if (!on) return;
     if (step < free && progress === 1) show(step + 1);
-    else if (step === free && tick === view.trial.end) rewind(0);
+    else if (step === free && tick === view.trial.end) {
+      rewind(0);
+      draw();
+    }
   });
   const back = button(ctl, "", () => {
     play.set(false);
     if (step < free || !pulses.length) show(step - 1, true);
     else {
       const removed = pulses.pop()!;
-      run(removed.start, false);
+      run(removed.start, "hold");
     }
   });
   const next = button(ctl, "", () => {
@@ -70,17 +75,38 @@ export function mount(el: HTMLElement) {
   const reset = button(ctl, "", () => { play.set(false); show(0); });
   markRestart(reset, true);
   reset.setAttribute("aria-label", tr("从头看", "Start over"));
-  const interval = slider(ctl, {
+  // The track is for large changes. A finger can set adjacent half-millisecond
+  // values without dragging a thumb by just a few pixels.
+  const timing = row(ctl, "pulse-interval");
+  timing.style.cssText = "display:flex;align-items:center;gap:5px;width:min(100%,460px)";
+  const less = button(timing, "−", () => nudge(-1));
+  const interval = slider(timing, {
     label: tr("两下相隔", "Interval"), min: 0, max: 20, step: 0.5, value: delay,
-    fmt: v => tr(`${v} 毫秒`, `${v} ms`), onInput: v => { delay = v; },
+    fmt: v => tr(`${v} 毫秒`, `${v} ms`),
+    onInput: v => {
+      delay = v;
+      less.disabled = v === 0;
+      more.disabled = v === 20;
+    },
   });
-  interval.input.style.cssText = "height:40px;width:140px;max-width:32vw";
+  const more = button(timing, "+", () => nudge(1));
+  less.setAttribute("aria-label", tr("间隔缩短半毫秒", "Decrease interval by half a millisecond"));
+  more.setAttribute("aria-label", tr("间隔延长半毫秒", "Increase interval by half a millisecond"));
+  interval.input.parentElement!.style.cssText = "flex:1;min-width:0;gap:4px";
+  interval.input.style.cssText = "height:40px;flex:1;min-width:0;width:0;touch-action:pan-y";
+  function nudge(direction: -1 | 1) {
+    interval.input.stepUp(direction);
+    interval.set(Number(interval.input.value));
+    applyInterval();
+  }
+
   // WebKit can send input and pointerup for a tap on the track without
   // sending change. Recompute once on release or a keyboard change.
   function applyInterval() {
     if (pulses.length !== 2 || pulses[1].start === delay) return;
     pulses[1].start = delay;
-    run(delay);
+    // A search needs the whole record on release. Play can still rewind it.
+    run(delay, "complete");
   }
   interval.input.onchange = interval.input.onpointerup = applyInterval;
   function stimulate(i: number) {
@@ -101,18 +127,18 @@ export function mount(el: HTMLElement) {
     elapsed = 0;
   }
 
-  function run(ms: number, start = true) {
+  function run(ms: number, mode: "play" | "hold" | "complete" = "play") {
     play.set(false);
     view = experiment(pulses, ms + 12);
     rewind(ms);
-    if (start && still) tick = view.trial.end;
+    if (mode === "complete" || mode === "play" && still) tick = view.trial.end;
     const ready = pulses.length > 0;
     playKey.style.display = ready ? "" : "none";
-    interval.input.parentElement!.style.display = ready ? "" : "none";
+    timing.style.display = ready ? "flex" : "none";
     back.textContent = ready ? tr("撤回", "Undo") : tr("上一步", "Back");
-    next.textContent = ready ? tr("走半毫秒", "+0.5 ms") : tr("刺激第 4 块", "Stimulate patch 4");
+    next.textContent = ready ? tr("走半毫秒", "Step 0.5 ms") : tr("刺激第 4 块", "Stimulate patch 4");
     play.modelSpeed(still ? 1 : maxSpeed);
-    if (start && !still) play.set(true);
+    if (mode === "play" && !still) play.set(true);
     draw();
   }
 
@@ -125,10 +151,10 @@ export function mount(el: HTMLElement) {
     layout();
     if (i === free) {
       pulses = [];
-      return run(0, false);
+      return run(0, "hold");
     }
     const stop = steps[i];
-    interval.input.parentElement!.style.display = "none";
+    timing.style.display = "none";
     paused = false;
     playKey.style.display = "";
     back.textContent = tr("上一步", "Back");
@@ -162,7 +188,7 @@ export function mount(el: HTMLElement) {
   function layout() {
     const { x0, pitch } = geometry();
     taps.place(114, x0, pitch, step === free, 88);
-    reset.textContent = s.w < 310 ? "↺" : tr("↺ 从头看", "↺ Start over");
+    reset.textContent = s.w < 390 ? "↺" : tr("↺ 从头看", "↺ Start over");
   }
 
   const stamp = (edge: string) => plate(12, 12, c => {
@@ -171,10 +197,10 @@ export function mount(el: HTMLElement) {
     line(c, d, edge, 1.2);
   });
   const key = [
-    { color: C.energy, label: tr("钠离子", "Sodium") },
-    { color: K, label: tr("钾离子", "Potassium"), shape: "square" as const },
-    { color: C.energy, label: tr("钠通道", "Sodium channel"), stamp: stamp(RIM) },
-    { color: K, label: tr("钾通道", "Potassium channel"), stamp: stamp(K) },
+    { color: C.energy, label: tr("钠离子", "Na⁺") },
+    { color: K, label: tr("钾离子", "K⁺"), shape: "square" as const },
+    { color: C.energy, label: tr("钠通道", "Na channel"), stamp: stamp(RIM) },
+    { color: K, label: tr("钾通道", "K channel"), stamp: stamp(K) },
   ];
   const water = mix(C.paper, C.energy, 0.06);
   let last = "";
@@ -291,6 +317,11 @@ export function mount(el: HTMLElement) {
         ctx.restore();
       }
     }
+    if (step < free) report(steps[step].title);
+    else if (pulses.length < 2) report(pulses.length
+      ? tr("再点一个编号，给第二下刺激", "Tap a number for the second pulse")
+      : tr("点编号，给第一下刺激", "Tap a number for the first pulse"));
+    else if (tick < trial.end) report(tr("看第二个菱形后面的黑点", "Watch the dots after pulse two"));
     const text = step < free ? `${stepText(step + 1, free)} · ${steps[step].note}` : freeNote();
     if (text !== last) out.textContent = last = text;
   }
@@ -307,12 +338,15 @@ export function mount(el: HTMLElement) {
       // Two approaching fronts leave a local maximum in the arrival times.
       for (let i = Math.min(a, b) + 1; i < Math.max(a, b); i++) {
         if (hit(i) > hit(i - 1) && hit(i) > hit(i + 1)) {
+          report(tr(`两道波在第 ${i + 1} 块附近相遇`, `Waves meet near patch ${i + 1}`));
           return tr(`两排黑点在第 ${i + 1} 块附近合到了一起，改改间隔，看相遇的地方往哪边挪。`,
             `The rows of dots meet near patch ${i + 1}. Change the interval and see which way the meeting point moves.`);
         }
       }
+      report(tr("只放了一次电，试试拉长间隔", "No second wave. Increase Interval."));
       return tr("没有一处放了两次电，试试把两下的间隔拉长。", "No patch fired twice. Try leaving more time between pulses.");
     }
+    report(tr(`放了两次电的有 ${twice} 处`, `${twice} of 7 patches fired twice`));
     return tr(`七处里有 ${twice} 处两次升过零，调调间隔再看，或点一块膜重新试。`,
       `${twice} of 7 patches crossed zero twice. Vary the interval or tap to start a new pair.`);
   }
@@ -342,8 +376,7 @@ export function mount(el: HTMLElement) {
   // One continuous plate. Each stop reuses the same numerical recording as
   // the step button. The second stimulus is timed from the first one.
   const trials: [number[], number][] = [
-    [[], 4], [[0], 4], [[0, 6], 4], [[0, 6], 2.5],
-    [[3], 2.5], [[3, 3], 2.5], [[3, 3], 16],
+    [[], 4], [[3], 4], [[3, 3], 2.5], [[3, 3], 16],
   ];
   guide(el, (part, at, previous) => {
     if (previous < 0) {
@@ -353,7 +386,7 @@ export function mount(el: HTMLElement) {
         const [sites, ms] = trials[part - free];
         interval.set(ms);
         pulses = sites.map((site, i) => ({ site, start: i ? ms : 0 }));
-        run(pulses.length === 2 ? ms : 0, false);
+        run(pulses.length === 2 ? ms : 0, "hold");
       }
     }
     if (part < free) {

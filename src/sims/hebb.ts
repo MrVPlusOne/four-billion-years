@@ -1,3 +1,4 @@
+import { learningResult } from "./learning-result";
 import { stepPlayer } from "./step-player";
 import { button, guide as teach, markRestart, NARROW, readout, reducedMotion, row, stage, stepText } from "./lib";
 import { BELLS, encounter, START, type Bell, type Trial } from "./hebb-model";
@@ -49,6 +50,7 @@ const empty = `<svg aria-hidden="true" width="26" height="18" viewBox="-15 -10 3
 export function mount(el: HTMLElement) {
   const host = document.createElement("div");
   el.prepend(host);
+  const report = learningResult(host);
   const out = readout(host);
   out.style.margin = "0 0 8px";
   out.setAttribute("aria-live", "polite");
@@ -57,7 +59,7 @@ export function mount(el: HTMLElement) {
   const steps = walkthrough();
   const still = reducedMotion();
   const grid = row(host, "controls experiment-controls meals");
-  grid.style.cssText = "gap:5px;margin-top:6px";
+  grid.style.cssText = "gap:5px;margin-top:4px";
   // Keep the tapped bowl in the button while its click bubbles up to the
   // lecture board. Replacing it would turn the same tap into a resume.
   const pads = BELLS.map((bell, i) => {
@@ -95,6 +97,7 @@ export function mount(el: HTMLElement) {
     key.style.cssText = "min-height:40px;min-width:40px;padding:5px 8px";
   }
 
+  player.dataset.action = "play";
   next.dataset.action = "advance";
   a.dataset.action = "test-a";
   b.dataset.action = "test-b";
@@ -125,8 +128,11 @@ export function mount(el: HTMLElement) {
       const active = mode === "train" ? i === index : i === picked;
       const state = meals[i] ? tr("有食物", "food") : tr("空盘", "empty");
       const [full, vacant] = key.querySelectorAll("svg");
-      full.style.display = meals[i] ? "" : "none";
-      vacant.style.display = meals[i] ? "none" : "";
+      // Inline SVGs reserve a descender below each bowl. Two rows of that
+      // extra space can push the result under the controls on short phones.
+      full.style.margin = vacant.style.margin = "auto";
+      full.style.display = meals[i] ? "block" : "none";
+      vacant.style.display = meals[i] ? "none" : "block";
       key.style.padding = "3px 0 0";
       key.style.lineHeight = "1.25";
       key.setAttribute("aria-label", tr(`第 ${i + 1} 拍，${name(BELLS[i])}，${state}`, `Beat ${i + 1}, ${name(BELLS[i])}, ${state}`));
@@ -147,6 +153,15 @@ export function mount(el: HTMLElement) {
     const weights = stop >= INSERT ? trial.after : trial.before;
     const values = two ? tr(`甲铃 ${strength(weights[0])}，乙铃 ${strength(weights[1])}`, `Bell A ${strength(weights[0])}, bell B ${strength(weights[1])}`)
       : tr(`铃声 ${strength(weights[0])}`, `Bell ${strength(weights[0])}`);
+    if (mode === "edit") report(tr("先点一碗饭，再点空盘", "Tap a bowl, then an empty plate"));
+    else if (mode === "train") {
+      const bell = name(BELLS[index]);
+      report(title + " · " + bell + (trial.food ? tr("配饭", " with food") : tr("单独响", " alone")));
+    } else if (mode === "guide") report(title);
+    else if (trial.received) {
+      const outcome = trial.fires ? tr("流口水了", "Salivates") : tr("没流口水", "No saliva");
+      report(`${title} · ${strength(trial.received)} · ${outcome}`);
+    } else report(values);
     s.canvas.setAttribute("aria-label", tr(`${title}。连接强度：${values}，食物 1.20。放电门槛 1.00。`,
       `${title}. Connection strengths: ${values}, food 1.20. Firing threshold 1.00.`));
     controls();
@@ -180,9 +195,12 @@ export function mount(el: HTMLElement) {
       meals[i] = true;
       picked = -1;
     } else {
+      report(tr("先点一碗饭，再点空盘", "Tap a bowl, then an empty plate"));
       out.textContent = tr("先点一碗食物，再点这只空盘。", "Pick up a meal first, then tap this empty plate.");
       return;
     }
+    report(picked >= 0 ? tr(`拿起了第 ${picked + 1} 拍的饭，点空盘放下`, `Meal ${picked + 1} picked up. Tap a plate.`)
+      : tr("四碗都放好了，可以播放", "Four meals in place. Press Play."));
     out.textContent = picked >= 0
       ? tr(`拿起了第 ${picked + 1} 拍的食物，点空盘放下，或再点原处放回。`,
         `Meal from beat ${picked + 1} in hand. Pick an empty plate or tap the same spot to put it back.`)

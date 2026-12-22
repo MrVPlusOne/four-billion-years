@@ -1,5 +1,6 @@
 // A matched pair of fibres. The two electrodes, the heat records and the
 // enlarged gate all read from the same samples, even when playback is paused.
+import { learningResult } from "./learning-result";
 import { stepPlayer } from "./step-player";
 import { C, arrow, button, guide, label, legend, markRestart, mix, reducedMotion, row, stepText } from "./lib";
 import { bloom, dot, fill, grain, hatch, line, plate, type Pen } from "./illustration";
@@ -34,6 +35,7 @@ function sheath() {
 
 export function mount(el: HTMLElement) {
   const { host, out, s, ctl, targets } = instrument(el, 493, () => { layout(); draw(); });
+  const report = learningResult(host);
   const still = reducedMotion();
   const wrap = sheath();
   const pulse = [{ site: 0, start: 0 }];
@@ -254,8 +256,10 @@ export function mount(el: HTMLElement) {
     ctx.lineJoin = ctx.lineCap = "round";
     ctx.fillStyle = C.paper;
     ctx.fillRect(0, 0, w, h);
-    legend(ctx, w < 315 ? compactKey : key, 10, 14, w - 80, 11);
-    label(ctx, clock(tick), w - 10, 14, { align: "right", size: 12, weight: 600 });
+    const large = w >= 290 && !!el.closest(".classroom");
+    if (large && step === race) label(ctx, tr("时间往下走 ↓", "Time runs down ↓"), 10, 14, { size: 14 });
+    else legend(ctx, w < 315 ? compactKey : key, 10, 14, w - 80, 11);
+    label(ctx, clock(tick), w - 10, 14, { align: "right", size: large && step === race ? 15 : 12, weight: 600 });
     const onlyBare = step < 3;
     const bareTime = onlyBare || step === race && lanes !== "wrapped" ? tick : 0;
     const lowerTime = step >= 4 && lanes !== "bare" ? tick : 0;
@@ -263,13 +267,13 @@ export function mount(el: HTMLElement) {
       const hit = data.sites[6].crossings[0];
       const status = !on ? tr("未刺激", "At rest") : hit <= t ? tr(`电极 · ${clock(hit)}`, `Probe · ${clock(hit)}`)
         : t === data.end ? tr("电极没等到", "No signal") : tr("电极在等", "Probe waiting");
-      label(ctx, wrapped ? tr("下方纤维", "Lower fibre") : tr("裸纤维", "Bare fibre"), 10, y - 28, { weight: 600, size: 13 });
-      label(ctx, status, w - 10, y - 28, { weight: 600, align: "right", size: 12, halo: false });
+      label(ctx, wrapped ? tr("下方纤维", "Lower fibre") : tr("裸纤维", "Bare fibre"), 10, y - 28, { weight: 600, size: large ? 15 : 13 });
+      label(ctx, status, w - 10, y - 28, { weight: 600, align: "right", size: large ? 16 : 12, halo: false });
       fibre(ctx, x, y, pitch, data, t, wrapped, mask, wrap, step === 3);
       const paint = wrapped ? lower : upper;
       const depth = onlyBare ? 2 * plot + 30 : plot;
       paint(ctx, t, x, y + 25, pitch * 6, depth);
-      label(ctx, tr("毫秒", "ms"), x - 5, y + 25 + depth * 0.5 + 14, { align: "right", size: 11 });
+      label(ctx, tr("毫秒", "ms"), x - (large ? 2 : 5), y + 25 + depth * 0.5 + 17, { align: "right", size: large ? 13 : 11 });
     }
     lanePicture(false, first, bare, bareTime, step < 3 || step === race && lanes !== "wrapped");
     if (!onlyBare) lanePicture(true, second, trial, lowerTime, step >= 4 && lanes !== "bare");
@@ -294,28 +298,27 @@ export function mount(el: HTMLElement) {
       }
       label(ctx, tr("刺激处", "Stimulus"), x, y + 23);
       label(ctx, tr("观察处", "Recording site"), x + pitch * 6, y + 23, { align: "right" });
-    } else if (lanes !== "bare") {
+    } else if (step > 3 && lanes !== "bare") {
       for (let i = 1; i <= 6; i++) {
         const use = i === focus;
-        if (step === 3 && i > 1) break;
         const px = x + i * pitch;
         dot(ctx, px, select, 10, use ? C.ink : C.card);
         ctx.strokeStyle = C.inkSoft;
         ctx.lineWidth = 1;
         ctx.stroke();
-        label(ctx, String(i), px, select, { align: "center", color: use ? C.paper : C.ink, weight: 600, halo: false });
+        label(ctx, String(i), px, select, { align: "center", color: use ? C.paper : C.ink, weight: 600, size: large ? 15 : 12, halo: false });
       }
-      label(ctx, tr("缺口", "Gap"), 10, select, { size: 11 });
+      label(ctx, tr("缺口", "Gap"), 10, select, { size: large ? 14 : 11 });
     }
     const bareZoom = onlyBare || lanes === "bare";
     const data = bareZoom ? bare : trial;
     const time = bareZoom ? bareTime : lowerTime;
     const top = select + 25;
     const compare = !bareZoom && mask !== 0;
-    const title = bareZoom ? tr("裸膜", "Bare") : tr(`缺口 ${focus}`, `Gap ${focus}`);
+    const title = bareZoom ? tr("裸膜", "Bare") : step === 3 ? tr("下方纤维", "Lower fibre") : tr(`缺口 ${focus}`, `Gap ${focus}`);
     const value = voltage(data.value(focus, time));
-    label(ctx, title + tr(` · ${value} 毫伏`, ` · ${value} mV`), 10, top, { weight: 600 });
-    if (compare) label(ctx, tr("灰线 · 完好时", "Grey · intact"), w - 10, top, { align: "right", size: 11 });
+    label(ctx, title + tr(` · ${value} 毫伏`, ` · ${value} mV`), 10, top, { weight: 600, size: large ? 16 : 12 });
+    if (compare) label(ctx, tr("灰线 · 完好时", "Grey · intact"), w - 10, top, { align: "right", size: large ? 13 : 11 });
     const cy = (h + top) / 2;
     ctx.fillStyle = C.water;
     ctx.fillRect(9, cy - 28, 76, 28);
@@ -351,6 +354,15 @@ export function mount(el: HTMLElement) {
     dot(ctx, X(time), Y(data.value(focus, time)), 3, C.ink);
     label(ctx, "0", X(0), h - 11, { size: 11 });
     label(ctx, tr("12 毫秒", "12 ms"), X(data.end), h - 11, { align: "right", size: 11 });
+    if (step < race || tick !== trial.end) {
+      report(title + tr(` · ${value} 毫伏`, ` · ${value} mV`));
+    } else if (lanes === "bare") {
+      report(tr("上方电极 · ", "Upper probe · ") + clock(bare.sites[6].crossings[0]));
+    } else {
+      const missed = blocked();
+      report(missed > 0 ? tr(`第 ${missed} 个缺口没放电，电极没等到`, `Gap ${missed} failed. No signal at the probe.`)
+        : tr("下方电极 · ", "Lower probe · ") + clock(trial.sites[6].crossings[0]));
+    }
     const text = narration();
     if (text !== last) out.textContent = last = text;
   }

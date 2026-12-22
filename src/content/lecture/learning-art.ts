@@ -601,16 +601,7 @@ function bundle(c: Pen, m: string) {
   }
 }
 function patch(c: Pen, m: string) {
-  if (m === "budget") {
-    for (const [x, amount] of [[141, .02], [374, .2]]) {
-      oval(c, x, 128, 87, 87, C.water);
-      c.beginPath(); c.moveTo(x, 128); c.arc(x, 128, 86, -Math.PI / 2, -Math.PI / 2 + amount * Math.PI * 2); c.closePath();
-      c.fillStyle = brown; c.fill();
-      note(c, x, 248, amount === .02 ? tr("体重约 2%", "≈ 2% of mass") : tr("静息用能约 20%", "≈ 20% at rest"), ink, 19);
-    }
-    return;
-  }
-  const pumping = m === "pump" || m === "cost";
+  const pumping = m === "pump";
   const opened = ["open", "more", "current", "next", "local"].includes(m);
   const leaking = ["rest", "leak", "resting"].includes(m);
   fill(c, "M27 58H495V142H27Z", wash(blue, .085));
@@ -730,14 +721,14 @@ function wrap(c: Pen, m: string) {
   }
   if (m === "damaged") note(c, 325, 228, tr("绝缘受损", "Damaged myelin"), brown);
   else {
-    line(c, "M114 65L102 125M236 218L146 157", ink, 1.6);
+    line(c, "M114 65L102 125", ink, 1.6);
     note(c, 119, 44, tr("层层细胞膜", "Layers of membrane"), ochre, 18);
-    note(c, 244, 239, tr("缺口", "Gap"), slate, 18);
   }
 }
 function synapse(c: Pen, m: string) {
   const extra = m === "extra" || m === "strong";
-  const incoming = m === "spill" || m === "bind" || m === "strong";
+  const bound = m === "bind" || m === "reinforced" || m === "strong";
+  const incoming = m === "spill" || bound;
   shape(c, "M214 10V41C119 45 72 116 139 134Q255 150 385 134C443 117 411 48 308 41V10", C.water, 264, 79, 155, 68);
   shape(c, "M44 274Q76 183 142 189Q258 176 379 189Q453 195 482 274", flesh, 258, 235, 213, 56);
   line(c, "M78 218Q137 174 381 196L419 211", slate, 2.2);
@@ -749,15 +740,15 @@ function synapse(c: Pen, m: string) {
   }
   for (const x of extra ? [168, 210, 252, 294, 336] : [168, 252, 336]) {
     c.save(); c.translate(x, 188); c.scale(1.52, 1.52);
-    channel(c, 0, 0, m === "strong" || m === "bind" ? 1 : 0, slate);
+    channel(c, 0, 0, bound ? 1 : 0, slate);
     c.restore();
-    if (m === "strong" || m === "bind") signal(c, x, 164, 14);
+    if (bound) signal(c, x, 164, 14);
   }
   // The stronger synapse sees the same five molecules. Two that used to
   // diffuse past unoccupied membrane now have receptors of their own.
-  if (m === "bind") for (const x of [210, 294]) signal(c, x, 154, 14);
+  if (bound && !extra) for (const x of [210, 294]) signal(c, x, 154, 14);
   if (m === "spill") for (let i = 0; i < 5; i++) signal(c, 240 + 17 * Math.sin(i * 3.6) * i, 129 + i * 9, 12);
-  if (incoming) arrow(c, 82, 88, 82, 185, brown, 3);
+  if (incoming) arrow(c, 82, 88, 82, 185, brown, m === "reinforced" ? 11 : 3);
   note(c, 101, 32, tr("发送", "Send"), slate, 18);
   note(c, 271, 249, tr("接收", "Receive"), brown, 18);
 }
@@ -793,40 +784,28 @@ function addresses(c: Pen, m: string) {
     if (m === "network") circleAround(c, 406, 110, 37);
     return;
   }
-  const letters = "ACGT";
-  if (m === "letters" || m === "pairs") {
-    for (let i = 0; i < 4; i++) {
-      const x = 83 + i * 118;
-      oval(c, x, 47, 26, 25, paints[i]);
-      note(c, x, 47, letters[i], ink);
-      if (m !== "pairs") continue;
-      for (let j = 0; j < 4; j++) note(c, x, 108 + j * 43, letters[i] + letters[j], slate);
-    }
-    return;
+  const code = "ACTGATCGTACGTTAGTCA";
+  for (let i = 0; i < code.length; i++) {
+    const x = 53 + i * 23;
+    note(c, x, 39, code[i], mix(ink, paints["ACGT".indexOf(code[i])], .6), 19);
   }
-  const n = m === "eighteen" ? 18 : 19;
-  const total = m === "multiply" || m === "total" || m === "copies";
-  for (let i = 0; i < n; i++) {
-    const x = 51 + i * 23, j = (i * 7 + (i % 3)) % 4;
-    if (i === 18) circleAround(c, x, 53, 17);
-    note(c, x, 53, letters[j], paints[j] === gold ? ochre : mix(ink, paints[j], .61), 18);
-  }
-  line(c, `M40 79v8h${n * 23}v-8`, ink);
-  note(c, 259, 119, tr(n + " 个字母", n + " letters"));
-  if (!total) {
-    note(c, 260, 180, n === 18 ? tr("4¹⁸ ≈ 687 亿", "4¹⁸ ≈ 68.7 billion") : tr("4¹⁹ ≈ 2,749 亿", "4¹⁹ ≈ 275 billion"), slate, 25);
-    note(c, 260, 242, tr("需要 860 亿个地址", "86 billion addresses needed"), brown, 20);
-  } else {
-    note(c, 260, 175, m === "multiply" ? "19 × 10¹⁴" : "19 × 10¹⁴ = 1.9 × 10¹⁵", slate, 24);
-    if (m === "copies") note(c, 260, 234, "1.9 × 10¹⁵ ÷ (3 × 10⁹) ≈ 630,000", brown, 21);
-  }
+  line(c, "M41 58v8h437v-8", ink);
+  note(c, 260, 93, tr("一个地址，19 个字母", "19 letters per address"), ink, 20);
+  if (m === "nineteen") return;
+  note(c, 260, 138, tr("19 个字母 × 100 万亿个突触", "19 letters × 100 trillion synapses"), slate, 21);
+  if (m === "multiply") return;
+  note(c, 260, 174, tr("≈ 2,000 万亿个字母", "Nearly two quadrillion letters"), slate, 22);
+  if (m === "total") return;
+  line(c, "M80 199H440", C.machine, 1.2);
+  note(c, 260, 224, tr("每份基因组有 30 亿个字母", "3 billion letters per genome"), ink, 18);
+  if (m === "copies") note(c, 260, 264, tr("约 60 万份基因组", "About 600,000 genomes"), brown, 23);
 }
 function arbour(c: Pen, m: string) {
   neuron(c, 94, 147, .74, blue);
   for (let i = 0; i < 5; i++) {
     const y = 36 + 55 * i;
     neuron(c, 422, y, .31, green);
-    if (m === "rules" || m === "prune" && i % 2) continue;
+    if (m === "rules") continue;
     const path = `M119 147C250 148 238 ${y} 391 ${y}`;
     stroke(c, path, blue, m === "adjust" && i === 1 ? 8 : 2.4);
     dot(c, 390, y, 4.1, brown);

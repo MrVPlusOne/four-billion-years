@@ -1,7 +1,22 @@
+/* The regular readout continues below the concise live result. */
+.learning-result { display: none; }
+.classroom.exploring .learning-result {
+  display: block;
+  margin-bottom: 6px;
+  font: 600 13px/1.45 var(--sans);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.classroom:not(.exploring)[data-clip="race"] [data-sim="spike"] .experiment-controls {
+  display: none !important;
+}
+
 /* Only the teacher's action belongs above a narrated plate. The full
    controls return as soon as the reader takes over. */
+.classroom:not(.exploring) [data-sim="hebb"]:not([data-gesture="play"]) .controls [data-action="play"],
 .classroom:not(.exploring) [data-sim="germinal"] .controls button.btn.btn-restart,
 .classroom:not(.exploring) [data-sim="germinal"]:not([data-gesture="rounds"]) .controls [data-action="rounds"],
+.classroom:not(.exploring) .pulse-interval button,
 .classroom:not(.exploring) [data-sim="impulse"] .controls [data-action="advance"].half-step,
 .classroom:not(.exploring) [data-sim="spike"] .controls [data-action="advance"].jump-step {
   display: none;
@@ -16,6 +31,7 @@
 .classroom:not(.exploring) [data-sim="spike"][data-gesture="apart"] [data-mask="18"],
 .classroom:not(.exploring) [data-sim="spike"][data-gesture="together"] [data-mask="12"],
 .classroom:not(.exploring) [data-sim="spike"][data-gesture="intact"] [data-mask="0"],
+.classroom:not(.exploring) [data-sim="hebb"][data-gesture="play"] [data-action="play"],
 .classroom:not(.exploring) [data-sim="hebb"][data-gesture="tests"] [data-action^="test-"],
 .classroom:not(.exploring) [data-sim="hebb"][data-gesture="test-a"] [data-action="test-a"],
 .classroom:not(.exploring) [data-sim="hebb"][data-gesture="test-b"] [data-action="test-b"],
@@ -29,11 +45,7 @@
 .classroom:not(.exploring) [data-gesture="first"] [data-pair="1"],
 .classroom:not(.exploring) [data-gesture="four"] [data-pair="4"],
 .classroom:not(.exploring) [data-gesture="pairs"] [data-pair],
-.classroom:not(.exploring) [data-gesture="family"] [data-family="D"],
-.classroom:not(.exploring) [data-gesture="one"] [data-patch="1"],
-.classroom:not(.exploring) [data-gesture="seven"] [data-patch="7"],
 .classroom:not(.exploring) [data-gesture="fourth"] [data-patch="4"],
-.classroom:not(.exploring) [data-gesture="patches"] [data-patch],
 .classroom:not(.exploring) [data-gesture="wraps"] [data-wrap],
 .classroom:not(.exploring) [data-gesture="gap"] [data-gap="3"],
 .classroom:not(.exploring) [data-gesture="meals"] .meals {

@@ -64,7 +64,7 @@ export interface View {
 // The same bounds place the keyboard targets and hit-test the history.
 export function layout(s: Stage) {
   const { w, h } = s;
-  const left = 64, right = w - 14, top = Math.max(161, h * 0.382);
+  const left = w >= 290 ? 73 : 64, right = w - 14, top = Math.max(161, h * 0.382);
   const band = Math.max(40, (h - top) * 0.175);
   const dx = (w - 12) / PAIRS;
   return { left, right, top, band, dx, step: (right - left) / ROUNDS, legend: (w - left - 6) / 4 };
@@ -174,17 +174,23 @@ export function drawResults(s: Stage, v: View, groups: Centre[][], previous?: Re
   const { ctx: c, w } = s;
   const { left, right: end, step, top, band, dx, legend } = layout(s);
   const pair = groups[v.pair], labels = names();
+  // The lecture fits the entire plate in a short viewport. Keep the family
+  // legend (the question asks about A), but use its competing hint for the
+  // selected pair and give the scores, shapes and counts more room.
+  const onBoard = !!s.canvas.closest(".classroom");
+  const large = onBoard && w >= 290;
+  const caption = large ? { ...strong, size: 14 } : strong;
   const round = tr(`第 ${v.round} / ${ROUNDS} 轮`, `Round ${v.round} / ${ROUNDS}`);
   const group = tr(`第 ${v.pair + 1} 组`, `Pair ${v.pair + 1}`);
-  label(c, round, w - 9, 14, right);
+  label(c, round, w - 9, 14, { ...caption, align: "right" });
   if (v.single) {
     const m = pair[v.row], p = m.history[v.round];
-    label(c, group + " · " + labels[v.row], 10, 14, strong);
+    label(c, group + " · " + labels[v.row], 10, 14, caption);
     dish(c, p, w * 0.24, top * 0.57, Math.min(w * 0.2, top * 0.37), true);
     const x = w * 0.715;
     label(c, tr("最合的钥匙", "Best key"), x, top * 0.27, middle);
     lockAndKey(c, w * 0.49, top * 0.44, w * 0.45, m.lock, m.best);
-    label(c, tr(`最合 ${p.best} · 平均 ${p.mean.toFixed(1)}`, `Best ${p.best} · mean ${p.mean.toFixed(1)}`), x, top - 20, middle);
+    label(c, tr(`最合 ${p.best} · 平均 ${p.mean.toFixed(1)}`, `Best ${p.best} · mean ${p.mean.toFixed(1)}`), x, top - 20, { ...caption, align: "center" });
     for (let k = 0; k < 2; k++) {
       const x = w * (0.25 + k * 0.5);
       label(c, labels[k], x, top + 17, middle);
@@ -204,8 +210,8 @@ export function drawResults(s: Stage, v: View, groups: Centre[][], previous?: Re
   for (let k = 0; k < 2; k++) {
     const y = k * top / 2, cy = y + top / 4 + 2;
     const radius = Math.min(dx * 0.414, top * 0.125);
-    label(c, k ? labels[k] : labels[k] + tr(" · 平均吻合处数", " · mean fit"), 9, y + 14, strong);
-    if (k) label(c, tr("点一列看两盘", "Tap a pair"), w - 9, y + 14, right);
+    label(c, k ? labels[k] : labels[k] + tr(" · 平均吻合处数", " · mean fit"), 9, y + 14, caption);
+    if (k) label(c, onBoard ? group : tr("点一列看两盘", "Tap a pair"), w - 9, y + 14, { ...caption, align: "right" });
     for (let j = 0; j < PAIRS; j++) {
       const p = groups[j][k].history[v.round], x = 6 + (j + 0.5) * dx;
       if (j === v.pair) {
@@ -214,21 +220,21 @@ export function drawResults(s: Stage, v: View, groups: Centre[][], previous?: Re
         c.fill();
       }
       dish(c, p, x, cy, radius, j === v.pair);
-      label(c, v.show ? score(p, -1) : "?", x, y + top / 2 - 7, { ...middle, size: 13 });
+      label(c, v.show ? score(p, -1) : "?", x, y + top / 2 - (large ? 9 : 7), { ...middle, size: large ? 17 : 13 });
     }
     const p = pair[k].history[v.round], leftY = top + 40 + band * (k + 0.5);
-    label(c, labels[k], 9, leftY - 8, strong);
+    label(c, labels[k], large ? 4 : 9, leftY - 8, caption);
     const count = p.counts.filter(n => n > 0).length;
     const total = tr(`${count} 家`, `${count} ${count === 1 ? "family" : "families"}`);
-    label(c, v.focus < 0 ? total : `${family(v.focus)} ${p.counts[v.focus]}/32`, 9, leftY + 9, { size: 11, halo: false });
+    label(c, v.focus < 0 ? total : `${family(v.focus)} ${p.counts[v.focus]}/32`, large ? 4 : 9, leftY + 9, { size: large ? 13 : 11, halo: false });
     ribbon(c, pair[k].history, left, top + 43 + band * k, step, band - 6, v.focus);
   }
   line(c, `M10 ${top + 4}H${end}`, C.line, 1);
-  label(c, group, 9, top + 22, strong);
+  label(c, onBoard ? tr("家族", "Family") : group, 9, top + 22, caption);
   for (let f = 0; f < 4; f++) {
     const x = left + legend * (f + 0.5);
     c.drawImage(marks[f], x - 16, top + 15, 14, 14);
-    label(c, family(f), x + 2, top + 22, strong);
+    label(c, family(f), x + 2, top + 22, caption);
     if (v.focus === f) line(c, `M${x - 17} ${top + 34}h34`, rim[f], 2);
   }
   chart(s, v, pair, undefined, top + 55 + 2 * band);

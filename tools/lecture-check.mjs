@@ -428,7 +428,7 @@ async function checkJump(page, script, times, lesson, lang) {
   await playing(questions[0][0]);
   await page.evaluate(() => { speaker.currentTime = speaker.duration - .11; });
   await page.waitForSelector('.classroom[data-state="waiting"]');
-  const target = { 1: "corn", 2: "layers", 3: "match", 4: "challenge", 5: "counts", 6: "restore", 7: "spreadtry", 8: "rescue", 9: "window", 10: "knobs", 11: "interval", 12: "trygap", 13: "mean", 14: "average" }[lesson.number];
+  const target = { 1: "corn", 2: "layers", 3: "match", 4: "challenge", 5: "counts", 6: "restore", 7: "spreadtry", 8: "rescue", 9: "window", 10: "knobs", 11: "again", 12: "trygap", 13: "mean", 14: "average" }[lesson.number];
   const index = script.findIndex(([id]) => id === target);
   const earlier = script.slice(0, index);
   const skipped = earlier.filter(([, a]) => a.startsWith("?")).map(([, a]) => a.slice(1));
@@ -884,8 +884,8 @@ async function checkDemos(page, script, times, lesson, lang) {
       }
     }
     if (lesson.number === 11) {
-      if (id === "interval" || id === "again") {
-        await at(id, id === "again" ? .5 : .57);
+      if (id === "again") {
+        await at(id, .5);
         await checkInvitation(page, 1, ".slider input");
       }
       if (id === "tests") {
@@ -1033,7 +1033,7 @@ async function checkDemos(page, script, times, lesson, lang) {
       if (id === "arearesult") assert.match(await canvas.first().getAttribute("aria-label"), /0\.29.*0\.70/);
     }
     if (lesson.number === 11) {
-      const delay = { interval: "4", fifth: "2.5", again: "2.5", reset: "16" }[id];
+      const delay = { again: "2.5", reset: "16" }[id];
       if (delay) assert.equal(await sim.locator("input:visible").inputValue(), delay, id);
     }
     if (lesson.number === 12) {

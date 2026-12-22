@@ -6,6 +6,7 @@
 // soon hits a stop. One join that slips, one that reads through, then a
 // hundred at once to show how often each happens.
 
+import { learningResult } from "./learning-result";
 import { stepPlayer } from "./step-player";
 import { C, FONT, NARROW, button, circle, easeInOut, guide, label, mix, readout, reducedMotion, row, stage, stepDots, stepText } from "./lib";
 import { bloom, disc, grain, line, plate } from "./illustration";
@@ -42,6 +43,7 @@ interface Build {
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
+  const report = learningResult(host);
   const s = stage(host, 0.5, 430, () => draw(), 0.9);
   const ctl = row(host);
   const still = reducedMotion();
@@ -110,9 +112,10 @@ export function mount(el: HTMLElement): void {
     ctx.lineJoin = ctx.lineCap = "round";
     const page = Math.min(STEPS - 1, Math.floor(phase));
     const t = still && !el.dataset.lectureStep ? 1 : phase - page;
-    label(ctx, titles[page], 13, 20, { weight: 600, size: 14 });
+    label(ctx, phase === 0 ? tr("重链的零件", "Heavy-chain segments") : titles[page], 13, 20, { weight: 600, size: 14 });
     stepDots(ctx, page + 1, STEPS, w - 44, 20);
     const detail = page === STEPS - 1 ? drawBatch(ctx, w, h, t) : drawGene(ctx, w, h, page, t);
+    report(page === STEPS - 1 ? detail : titles[page]);
     const nl = page === STEPS - 1 ? tr("再拼一百个", "Another hundred") : tr("下一步", "Next step");
     if (nl !== nextLabel) next.textContent = nextLabel = nl;
     const text = `${stepText(page + 1, STEPS)} · ${titles[page]} · ${detail}`;
@@ -135,6 +138,7 @@ export function mount(el: HTMLElement): void {
     const span = w - 28 - gap * 3;
     const widths = [span * 0.425, span * 0.275, span * 0.14, span * 0.16];
     const selected = [...b.pick, 0];
+    const choosing = page !== 0 || t > 0;
 
     // The upper strand is the germline map: every V, D and J the cell could use.
     ctx.strokeStyle = C.inkSoft;
@@ -157,17 +161,19 @@ export function mount(el: HTMLElement): void {
       label(ctx, i < 3 ? `${names[i]} ×${COUNTS[i]}` : names[i], from + widths[i] / 2, 44, { align: "center", size: 11, weight: 600 });
       ctx.fillStyle = COLOURS[i];
       for (let j = 0; j < COUNTS[i]; j++) {
-        ctx.globalAlpha = j === selected[i] && drop < 1 ? 1 : 0.43;
+        ctx.globalAlpha = choosing && j === selected[i] && drop < 1 ? 1 : 0.43;
         ctx.fillRect(from + j * pitch, rowY - 9, pitch - 0.85, 18);
       }
       ctx.globalAlpha = 1;
-      if (drop < 1 || page === 0) {
+      if (choosing && i < 3 && (drop < 1 || page === 0)) {
         ctx.strokeStyle = C.ink;
         ctx.lineWidth = 1.5;
         ctx.strokeRect(sources[i] - pitch / 2 - 1, rowY - 12, pitch + 1, 24);
       }
       from += widths[i] + gap;
     }
+
+    if (!choosing) return tr("先看三组零件和右边的底座。", "Find the three groups and the base on the right.");
 
     // Lay the gene out letter by letter: nibbled letters shrink away, the
     // loops close, then the added letters grow in at each joint.

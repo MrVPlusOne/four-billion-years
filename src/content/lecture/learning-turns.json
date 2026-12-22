@@ -1,0 +1,10 @@
+{
+  "hundred": {"task": ["按「再拼一百个」。下面的两个数跟上一批一样吗？", "Press Another hundred. Do the two counts below change?"], "result": ["tally"]},
+  "guess": {"task": ["猜哪盘更合，按「揭开」看两条线。", "Which keys fit better? Press Show."], "result": ["scores"]},
+  "off": {"task": ["出错率选「关掉」。吻合数会提高吗？", "Set Errors to Off. Does fit improve?"], "result": ["fixed"]},
+  "again": {"task": ["拉长「两下相隔」，松手看底下。什么时候会多一轮黑点？", "Increase Interval. When does a second row of dots appear below?"], "result": ["reset"]},
+  "challenge": {"task": ["点金色髓鞘拆装。试「分开两处」和「相邻两处」，下方电极哪次收不到信号？", "Try Apart and Together. When does the lower probe miss the signal?"], "result": ["inspect"]},
+  "inspect": {"task": ["再点「缺口」那排的 3，回到峰顶。橙线赶得上灰线吗？", "Tap Gap 3 again. Does the orange peak reach the grey one?"], "result": ["blocked"]},
+  "tests": {"task": ["按「试甲铃」「试乙铃」。看收到的数，哪只铃能让狗流口水？", "Press Test A and Test B. Which bell alone makes the dog salivate?"], "result": ["trained"]},
+  "meals": {"task": ["挪饭，按「播放」。能只让乙铃管用吗？", "Can B alone work? Play, then test."], "result": ["answerb"]}
+}

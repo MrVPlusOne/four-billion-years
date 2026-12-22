@@ -48,9 +48,10 @@ export function history(trial: Trial) {
       }
     }
     const duration = trial.end * DT;
+    const size = ctx.canvas.closest(".classroom") && duration <= 12 ? 14 : 11;
     for (const value of [0, Math.round(duration / 2), duration]) {
       const text = String(+value.toFixed(1));
-      label(ctx, text, x - 6, y + h * value / duration, { size: 11, align: "right", halo: false });
+      label(ctx, text, x - 6, y + h * value / duration, { size, align: "right", halo: false });
     }
     if (tick < trial.end) {
       ctx.fillStyle = C.inkSoft;

@@ -1,3 +1,4 @@
+import { learningResult } from "./learning-result";
 import { animateStep } from "./step-player";
 import { tr } from "../i18n";
 import { arrow, button, C, circle, easeInOut, guide, label, mix, readout, reducedMotion, row, stage, stepDots, markRestart } from "./lib";
@@ -37,6 +38,7 @@ const STEP_S = 2.2;
 export function mount(el: HTMLElement): void {
   const host = document.createElement("div");
   el.prepend(host);
+  const report = learningResult(host);
   const s = stage(host, 0.69, 404, draw, 1.03);
   const c = s.ctx;
   const still = reducedMotion();
@@ -80,6 +82,13 @@ export function mount(el: HTMLElement): void {
     back.disabled = step === 0;
     next.textContent = step === STEPS.length - 1 ? tr("从头看", "Start over") : tr("下一步 →", "Next →");
     markRestart(next, step === STEPS.length - 1);
+    report([
+      tr("看三颗细胞能不能认出样品", "Which cells recognise the sample?"),
+      tr("认不出托架，活不下来", "No grip on the holder. The cell dies."),
+      tr("抓自己抓得太紧，被淘汰", "Too tight a grip. The cell dies."),
+      tr("认出托架，轻轻一碰，可以离开", "A light touch. The cell can leave."),
+      tr("少了胰岛素样品，中间这颗可能漏过", "Missing sample. The cell can slip out."),
+    ][step]);
     out.textContent = tr(...STEPS[step]);
     s.canvas.setAttribute("aria-label", out.textContent);
     draw();
@@ -191,7 +200,7 @@ export function mount(el: HTMLElement): void {
       const fate = escaped ? tr("可能漏过", "Can slip out") : i === 2 ? tr("能离开", "Can leave") : i === 0 ? tr("活不下来", "Dies") : tr("被淘汰", "Eliminated");
       if (t < 0.72) continue;
       label(c, contact, cx, 183 * k, { ...centre, weight: 600, size: 14 });
-      label(c, fate, cx, 201 * k, centre);
+      if (depart > 0) label(c, fate, cx, 201 * k, centre);
     }
   }
   next.dataset.action = "advance";
