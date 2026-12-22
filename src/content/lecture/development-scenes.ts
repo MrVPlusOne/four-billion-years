@@ -87,7 +87,7 @@ export const beats: Record<string, Beat[]> = {
   sheet: [[13, "蓝色越深，激活者越多", "Darker blue, more activator"], [56, "横线对应下面的曲线", "The curve samples the black line"]],
   guess: [[73, "短刻度隔 4 格，长刻度隔 12 格", "Short ticks every 4, long every 12"]],
   grow: [[21, "先猜 12 格", "A guess of 12 cells"], [71, "横线上长出一座座峰", "Peaks emerge along the line"]],
-  measure: [[[46, 41], "这一对隔了 15 格", "This pair is 15 cells apart"]],
+  measure: [[[39.5, 38.5], "猜的是 12 格，量出来 15 格", "Guessed 12 cells, measured 15"]],
   slice: [[52, "不同的截面，峰的位置也不同", "A different row, different peaks"]],
   flat: [[48, "完全均匀的起点", "A perfectly even start"], [66, "把微小起伏放回来", "Bring back the tiny ripples"]],
   tiles: [[32, "重撒，再看间距", "Reseed and compare the spacing"], [[67, 71], "原料扩散调到一倍", "Set supply diffusion to 1×"]],
