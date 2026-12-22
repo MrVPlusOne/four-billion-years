@@ -3,6 +3,7 @@ import type { Clip } from "./lecture";
 import { epName } from "./book";
 import { PLAN, type Episode } from "./content/types";
 import { figureSelector, type Lesson } from "./content/lecture/lesson";
+import type { Beat } from "./content/lecture/boards";
 import { releaseDemo } from "./content/lecture/demos";
 import { lightCup } from "./content/lecture/cup";
 
@@ -70,6 +71,43 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
   });
   fit.observe(board);
   fit.observe(scene);
+
+  // While one figure stays on the board, every heading takes the height of the
+  // tallest heading shown with it. A heading that wraps on a narrow screen
+  // then neither moves the figure nor changes its scale.
+  const company = new Map<Beat, Set<string>>();
+  let measured: Set<string> | undefined;
+  let width = 0;
+  function steady(beat: Beat) {
+    if (!company.size) {
+      const en = lang() === "en";
+      let figure = "", shown = new Set<string>();
+      for (const [id] of lesson.edition(en).script) {
+        const [main, ...beats] = lesson.boards[id];
+        for (const beat of beats) {
+          const [asset] = (beat[4] ?? main).split(":");
+          if (asset !== figure) shown = new Set();
+          figure = asset;
+          shown.add(beat[en ? 2 : 1]);
+          company.set(beat, shown);
+        }
+      }
+    }
+    const shown = !manual && panel.dataset.scene === "demo" ? company.get(beat) : undefined;
+    if (shown === measured && board.clientWidth === width) return;
+    measured = shown;
+    width = board.clientWidth;
+    title.style.minHeight = "";
+    if (!shown || shown.size < 2) return;
+    const now = title.textContent;
+    let tallest = 0;
+    for (const text of shown) {
+      title.textContent = text;
+      tallest = Math.max(tallest, title.offsetHeight);
+    }
+    title.textContent = now;
+    title.style.minHeight = tallest + "px";
+  }
 
   function borrow(el: HTMLElement) {
     const place = document.createComment("figure");
@@ -202,7 +240,8 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
     const idle = state === "idle", done = state === "done";
     const [main, ...beats] = lesson.boards[idle ? "opening" : clip.id];
     const p = idle ? 0 : 100 * seconds / clip.duration;
-    const [at, zh, en, focus = "", change] = beats.filter(([start]) => (typeof start === "number" ? start : start[lang() === "en" ? 1 : 0]) <= p).pop()!;
+    const beat = beats.filter(([start]) => (typeof start === "number" ? start : start[lang() === "en" ? 1 : 0]) <= p).pop()!;
+    const [at, zh, en, focus = "", change] = beat;
     const next = change ?? main;
     const key = [clip.id, at, state, manual].join("/");
     if (key === previous) return;
@@ -253,6 +292,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
     example.hidden = turn && !blind || !sim || (blind && !trial) || sim.dataset.sim === "strand";
     example.textContent = manual ? tr("继续听讲", "Resume lecture")
       : trial ? tr("看效果示意", "Show the effect") : tr("自己试试", "Try it yourself");
+    steady(beat);
     if (done) {
       const a = document.createElement("a");
       a.href = nextEpisode ? "#/ep/" + nextEpisode.number : "#/";

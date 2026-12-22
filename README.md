@@ -40,8 +40,14 @@ Install with `NODE_ENV=development npm ci --include=dev` (agent shells set
 ### Narration preview
 
 All fourteen episodes offer a guided lecture and a shorter read in both languages. The lecture
-uses the article’s figures, controls and guesses. The recordings are distributed
-separately. In `src/content/lecture/`, pair each script row with its recording.
+uses the article’s figures, controls and guesses.
+
+The recordings are not included in this repository. You need nothing more to
+propose a change to the text, the figures or the code: without the recordings,
+every build shows the reading version. If you would like the audio, open a
+GitHub issue to ask the author.
+
+With the recordings, pair each script row in `src/content/lecture/` with its file.
 
 | Script | Recording |
 | --- | --- |
@@ -73,8 +79,9 @@ live in `episode-<number>.ts` (also `boards.ts` and `demos.ts` for episode 1).
 An `@name:step` cue borrows the article’s own interactive figure. See the
 [lecture guide](docs/LECTURES.md) for planning, timing and playback checks.
 
-Use `VITE_BETA=1 npm run dev` to try it, or `VITE_BETA=1 npm run build` for a
-self-contained preview and `node tools/lecture-check.mjs` to exercise it. A
+With the recordings in place, use `VITE_BETA=1 npm run dev` to try it, or
+`VITE_BETA=1 npm run build` for a self-contained preview and
+`node tools/lecture-check.mjs` to exercise it. A
 hosted preview also needs its own `COURSE_BASE`. Previews use separate browser
 storage and ask search engines not to index them. Normal builds omit the player.
 

@@ -21,8 +21,11 @@ the story while the screen shows the evidence.
    before demonstrating the answer. A blind spot needs the viewer's own eyes.
 4. Write each language for listening. Name an object the listener can find
    before explaining what it does. Keep the board to a picture and a short
-   heading. The opening frame must fit the opening sentence, even if that means
-   holding the previous picture. Use the course's ink and watercolour materials
+   heading. While one figure stays on the board, the heading keeps the height
+   of the longest heading shown with it, so the figure holds still. One English
+   heading over about 30 characters wraps on a phone and costs that figure a
+   line throughout. The opening frame must fit the opening sentence, even if
+   that means holding the previous picture. Use the course's ink and watercolour materials
    for new drawings. Check moving geometry partway through a motion, as when
    light strikes a sheet that is bending into a cup.
 5. End each act on a line that can be followed by silence, and open the next

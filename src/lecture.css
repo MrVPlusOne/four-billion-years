@@ -580,6 +580,9 @@
   font-size: clamp(18px, 2.4vw, 30px);
   line-height: 1.2;
   margin: 5px auto 9px;
+  /* A short heading sits on the last line of the height kept for a longer one. */
+  display: grid;
+  align-content: end;
 }
 .classroom:not(.exploring) .molecular-figure .controls { gap: 4px 6px; margin: 2px auto 5px; }
 .classroom:not(.exploring) .molecular-figure .controls button {
