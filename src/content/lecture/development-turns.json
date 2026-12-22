@@ -1,0 +1,12 @@
+{
+  "control": {"task": ["选「移植腹侧」，看中间这一排细胞：还会分出两种组织吗？再选「移植背唇」比一比。", "Choose Belly graft and watch the row of cells in the middle. Does it still make two kinds of tissue? Switch back to Lip graft to compare."], "result": ["swap", 1.82, 2.08]},
+  "turnup": {"task": ["把「源放出的量」从 1 拖到 2，「胚胎长度」别动。等一等，蓝色铺到了第几格？", "Drag Source output from 1 to 2 and leave Embryo length alone. Give it a moment. How far does blue reach now?"], "result": ["twice", 4.36, 4.36]},
+  "window": {"task": ["把「平均几次」往左拖，直到旧读数全去掉。右边的蓝边，能马上追到虚线吗？", "Drag Readings to the left until the old counts have all dropped out. Does the blue edge on the right catch up to the dashes at once?"], "result": ["shorter", 5.91, 7.27]},
+  "stretch": {"task": ["把「胚胎长度」拖到 3，「源放出的量」别动。蓝色会跟着从八格长到二十四格吗？", "Drag Embryo length to 3 and leave Source output alone. Does blue grow with the row, from eight cells to twenty-four?"], "result": ["reach", 2.04, 3.07]},
+  "guess": {"task": ["在这片蓝色上点两处，猜一猜相邻两座峰隔多远，再按「播放」。花纹长出来以后，你猜的距离合适吗？", "Tap two places on the blue sheet to guess how far apart neighbouring peaks will be, then press Play. Once the pattern appears, how well does your guess fit?"], "result": ["measure", 7.41, 7.64]},
+  "seeds": {"task": ["在画面上点一下，自己添一团。过几秒，它周围的花纹怎么变？", "Tap the picture to add a clump of your own. Over the next few seconds, what happens to the pattern around it?"]},
+  "freeze": {"task": ["在最下面的时间图上，上下拖那条金色虚线，给副本选个停笔的时刻。副本上留下了几道白纹？", "On the bottom chart, drag the gold dashed line up or down to choose when the copy stops drawing. How many white bands does the copy keep?"], "result": ["half", 2.56, 2.51]},
+  "antennae": {"task": ["选「头上开触角足基因」。原来长触角的地方，长出了什么？", "Choose Antennapedia in head. What grows where the antennae were?"], "result": ["legs", 2.1, 2.59]},
+  "lumbar": {"task": ["选「关掉腰部开关」，再选「正常」，来回比一比。肋骨的范围变了吗？", "Choose Lower back off, then Normal, and compare. Do the ribs reach any further?"], "result": ["ribs", 1.87, 2.71]},
+  "duck": {"task": ["选「鸭子」，再切回「人和鸡」。趾头之间还留下了什么？", "Choose Duck, then switch back to Human or chick. What is left between the digits?"], "result": ["gremlin", 1.62, 1.51]}
+}
