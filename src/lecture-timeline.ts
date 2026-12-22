@@ -20,13 +20,14 @@ export function timeline(panel: HTMLElement, clips: Clip[], skipCount: (i: numbe
   const bets = clips.filter(c => c.bet);
   const fraction = (seconds: number) => 100 * seconds / total + "%";
   input.max = String(total);
-  for (const bet of bets) {
-    track.insertAdjacentHTML("beforeend", `<b style="left:${fraction(bet.start)}"></b>`);
-  }
   // A ring marks each place where the lecture hands a figure to the viewer.
+  // Bets are drawn after it: a nearby question stays whole and on top.
   const turns = clips.filter(c => c.turn);
   for (const turn of turns) {
     track.insertAdjacentHTML("beforeend", `<b class="hands" style="left:${fraction(turn.start + turn.cut)}"></b>`);
+  }
+  for (const bet of bets) {
+    track.insertAdjacentHTML("beforeend", `<b style="left:${fraction(bet.start)}"></b>`);
   }
 
   let playing = 0;
