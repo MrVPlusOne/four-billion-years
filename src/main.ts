@@ -82,7 +82,8 @@ async function route(keep?: Place | null, handoff?: import("./lecture").LectureP
   if (import.meta.env.LECTURES && loadLecture) {
     try {
       const [{ lecture }, { default: lesson }] = await Promise.all([import("./lecture"), loadLecture()]);
-      if (now === routing) activeLecture = lecture(app, stopSettling, keep !== undefined, ep, lesson, countMode, handoff);
+      const article = { stopSettling, resume: () => resume(ep), fromReader: keep !== undefined };
+      if (now === routing) activeLecture = lecture(app, article, ep, lesson, countMode, handoff);
     } catch (err) {
       console.error("Could not load narration", err);
     }

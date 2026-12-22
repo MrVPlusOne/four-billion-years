@@ -255,13 +255,20 @@ async function exercise(lang, lesson) {
 async function checkEpisodeMenu(page, lang) {
   // Moving a figure into the lecture can scroll the article behind it.
   // A returning reader's bookmark must survive the delayed scroll save.
-  const bookmark = JSON.stringify({ key: "bet:spiegelman:1", frac: .1 });
+  const bookmark = JSON.stringify({ key: "bet:spiegelman:1", frac: 0 });
   await page.evaluate(saved => {
     localStorage.setItem(courseKey + "place.1", saved);
     window.scrollTo(0, 500);
   }, bookmark);
   await page.waitForTimeout(550);
   assert.equal(await page.evaluate(() => localStorage.getItem(courseKey + "place.1")), bookmark);
+  // Quick read must restore the landmark even if layout shifted behind the choice.
+  await page.locator(".lecture-choice .read").tap();
+  await page.waitForFunction(() =>
+    Math.abs(document.querySelector("[data-bet=spiegelman]").getBoundingClientRect().top - innerHeight * .4) < 2);
+  await page.evaluate(() => localStorage.removeItem(courseKey + "lecture.mode"));
+  await page.reload();
+  await page.locator('.classroom[data-episode="1"] .lecture-choice .listen').waitFor();
   const menu = page.locator("#episodes");
   const open = async number => {
     const button = page.locator(".classroom > header").getByRole("button", {

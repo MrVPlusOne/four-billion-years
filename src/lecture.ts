@@ -58,7 +58,7 @@ export interface LecturePlace {
 }
 
 /** One unlocked media element drives the pictures, captions and question stops. */
-export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: boolean, ep: Episode, lesson: Lesson,
+export function lecture(app: HTMLElement, article: { stopSettling(): void; resume(): void; fromReader: boolean }, ep: Episode, lesson: Lesson,
   onMode: (mode: "listen" | "read") => void, handoff?: LecturePlace) {
   const list = cues(app, lesson, ep.number);
   const total = list[list.length - 1].end;
@@ -315,7 +315,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
       : { id: list[index].id, seconds: state === "waiting" || state === "turn" ? 0 : position() });
   }
   function open() {
-    stopSettling();
+    article.stopSettling();
     document.querySelector(".resume")?.remove();
     document.documentElement.classList.add("presenting");
     header.append(contents, menu, backdrop);
@@ -357,7 +357,11 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     onMode("read");
     if (location.hash.endsWith("/lecture")) history.replaceState(null, "", `#/ep/${ep.number}`);
     if (state !== "idle") list[index].target.scrollIntoView({ block: "center" });
-    else entry.focus({ preventScroll: true });
+    else {
+      // A figure above the bookmark may have loaded behind the opening choice.
+      entry.focus({ preventScroll: true });
+      article.resume();
+    }
   }
   const failed = () => pause(tr("载入失败，点按重试", "Couldn’t load audio. Tap to retry."));
   function play(at = index, resume = false, atSecond = 0) {
@@ -520,7 +524,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   document.addEventListener("visibilitychange", background);
   document.addEventListener("keydown", keyDown);
   paint();
-  if (handoff || location.hash.endsWith("/lecture") || (!fromReader && store.get<string>("lecture.mode", "listen") !== "read")) open();
+  if (handoff || location.hash.endsWith("/lecture") || (!article.fromReader && store.get<string>("lecture.mode", "listen") !== "read")) open();
   else if (!document.hidden) onMode("read");
   if (handoff && state === "idle") store.set(key, { id: list[index].id, seconds: offset });
   else if (handoff) save();
