@@ -4,6 +4,7 @@ import { demonstrateLetters } from "./letters-demo";
 import rows from "./letters.json";
 import zh from "./letters-timing.json";
 import en from "./letters-en-timing.json";
+import turns from "./letters-turns.json";
 import "./letters.css";
 
 const episode = bilingual("letters", rows, zh, en, {
@@ -159,7 +160,7 @@ const episode = bilingual("letters", rows, zh, en, {
     [[18, 15], "荧光素酶需要一个口袋", "Luciferase needs a pocket", "pocket"],
     [[48, 46], "链没接完，开头已经折好", "The first part folds before the end is made", "early"],
     [[86, 85], "下一集 · 蛋白质的折纸术", "Next · Protein Origami", "early"]],
-}, lettersDrawing, demonstrateLetters);
+}, lettersDrawing, demonstrateLetters, turns);
 
 // The timeline is browsable while the bets are still closed.
 episode.topics.insulin = ["一九七八年的另一次尝试", "An earlier experiment in 1978"];

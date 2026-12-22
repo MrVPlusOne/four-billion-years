@@ -6,6 +6,7 @@ import { batteryDrawing } from "./battery-art";
 import rows from "./battery.json";
 import zh from "./battery-timing.json";
 import en from "./battery-en-timing.json";
+import turns from "./battery-turns.json";
 
 // Use the simulation clock while the lecturer changes a setting, then
 // leave enough time to read the result. Each flash or step spans 100 ticks.
@@ -177,7 +178,7 @@ const episode = bilingual("battery", rows, zh, en, {
     [[85, 90], "肌肉用上了 ATP", "ATP powers a step", "step"]],
   ending: [[0, "一口气的终点", "At the end of a breath", "three", "chain"], [28, "再看一眼涡轮", "Look back at the turbine", "blueprint"],
     [[61, 55], "造零件的说明藏在哪里？", "Where are the instructions?", "letters"]],
-}, batteryDrawing, demonstrate);
+}, batteryDrawing, demonstrate, turns);
 
 // A title that works after the reveal may spoil a bet from the scrubber.
 episode.topics.burst = ["关灯之后", "After the lights go out"];

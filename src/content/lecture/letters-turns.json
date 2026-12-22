@@ -1,0 +1,8 @@
+{
+  "guess": {"task": ["看问号上面的字母，点一个字母把这一格填上。再按「换一格」，看上下两个字母怎样配对。", "Check the letter above the gap and pick a letter to fill it. Then press Another. Which letters pair up?"], "result": ["partner", 8.82, 10.97]},
+  "light": {"task": ["来回切换「第一轮」和「第二轮」，再点「只报平均」。只看平均数，还认得出哪种说法对吗？", "Switch between Round 1 and Round 2, then press Mean only. Can you still tell which explanation works?"], "result": ["mean", 8.98, 9.5]},
+  "insert": {"task": ["选「第四格插入 U」，再换回「原来的纸带」。看底下最右边：做句号的那三个字母还在吗？还管用吗？", "Choose Insert U at position 4, then Original strip. At the far right of the bottom strip, are the full stop’s three letters still there? Do they still work?"], "result": ["lost", 3.14, 4.81]},
+  "neighbours": {"task": ["点「第二格」，再点「第一格」。哪一格换了字母，会让这条链在这里就停下来？", "Under Change letter, choose 2nd, then 1st. Which change would stop the chain right here?"], "result": ["first", 5.71, 6.17]},
+  "challenge": {"task": ["只拖「接链」滑块，往右调到「快」，再往左调到「慢」。看「累计」这一行：省了多少，又多接错多少？", "Move only the Join slider: right to Fast, then left to Slow. In the Total row, how much is saved, and how many more mistakes slip through?"], "result": ["slow", 3.4, 3.86]},
+  "before": {"task": ["在「成键前」和「成键后」之间来回切。只盯住左边最下面那一小段连接。", "Switch between Before the bond and After the bond. Watch just the link to the blue tip on the left."], "result": ["after", 1.88, 2.18]}
+}

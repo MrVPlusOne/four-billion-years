@@ -1,0 +1,7 @@
+{
+  "retry": {"task": ["把「检查点 p53」拨到「坏了」，再按「▶ 播放」，先别点「换一生」。第一格四个点的深红细胞，几岁出现？", "Set Checkpoint (p53) to Broken and press ▶ Play. Leave New life alone. At what age does the first cell with four dots appear?"], "result": ["meaning", 5.6, 5.4]},
+  "trygap": {"task": ["点「留个口」，再按「▶ 播放」。下面一行右边的数，比 58 少了吗？想自己摆，先点「↺ 重排」，再在绿格上划。", "Choose Gap and press ▶ Play. Does the bottom row lose fewer than 58? To place your own stripes, press ↺ Reset and draw on green cells."], "result": ["gap", 11.05, 8.56]},
+  "whale": {"task": ["在「别的动物每个细胞的防线」里换个数。要让鲸的红条比人的 25% 还短，最少一共要几道？", "Try the numbers under Locks per cell, other animals. How few locks bring the whale’s bar below the human 25%?"], "result": ["seventh", 8.12, 8.67]},
+  "hazard": {"task": ["在「每月打碎」里选「1/3」，等它走到第 60 个月，再选「1/20」。24 个月右边的柱子，哪一次还有试管？", "Under Broken monthly choose 1/3, wait for Month 60, then choose 1/20. Which rack still has tubes in the bars right of 24 months?"], "result": ["rates", 8.38, 10.02]},
+  "drag": {"task": ["拖动「坏基因发作」滑块，让「红框」后面的数接近 50。要往哪边拖？", "Drag the Strikes at slider until the count in red is close to 50. Which way did you have to drag?"]}
+}

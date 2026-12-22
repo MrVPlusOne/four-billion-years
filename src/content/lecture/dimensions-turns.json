@@ -1,0 +1,10 @@
+{
+  "stretch": {"task": ["拖动「体长」，把甲虫拉长。至少要留下十分之一：拉到多长，粉色就只剩一圈细边？", "Drag Length to make the beetle longer. A tenth of the opening must stay free. How long before the pink is just a thin rim?"], "at": [9.05, 11.34], "result": ["stretch", 15.58, 19.3]},
+  "mass": {"task": ["把「体重」慢慢往右拖，一直拖到 4 吨。只盯着头两行：两个数各往哪边走？", "Slide Mass slowly to the right, all the way to 4 t. Watch just the top two rows. Which way does each one go?"], "at": [8.18, 5.7], "result": ["mass", 15.55, 16.55]},
+  "burn": {"task": ["在「按体重估算」和「照小鼠那样烧」之间切换。留意下面那一行：每平方厘米要散的热差多少？", "Switch between Mass estimate and Burn like a mouse. Keep an eye on the lower row. How much more heat must each square centimetre shed?"], "at": [7.09, 8.84], "result": ["burn", 11.02, 11.55]},
+  "bypass": {"task": ["夹子先别松，按一下「旁路」，把它换到下面。盯住圈子：换完还剩多少颗绿色的？", "Leave the clip in place and press Bypass once to move it below. Watch the circle. How many cells stay green?"], "result": ["lower", 13.38, 15.87]},
+  "test": {"task": ["选「查氧」，点点不同的细胞，读出它离管壁多远、氧气多少。靠得一样近的，氧气也一样多吗？", "Choose Probe and tap different cells to read each one’s distance and oxygen. Does the same distance from a vessel always mean the same oxygen?"]},
+  "knobs": {"task": ["只拖「延迟」，力度不动，再按「吃一顿饭」。金线还能留在绿带里吗？", "Move Delay only, leave Strength alone, then press Eat a meal. Does the gold line stay inside the green band?"], "result": ["delay", 15.4, 20.48]},
+  "types": {"task": ["来回切换「1 型」和「2 型」，每切一次都从同一顿饭开始。只看下面那条蓝线，分得清是哪一种吗？", "Switch between Type 1 and Type 2. Each switch restarts the same meal. Could you tell which is which from the blue line alone?"], "at": [14.61, 11.35], "result": ["second", 13.96, 17.12]},
+  "halve": {"task": ["拖动「气温」，找到金箭头掉头的那一度。再回到 28°C，按「面积减半」：哪边少散的热更多？", "Drag Air temperature to find where the gold arrows turn round. Then return to 28°C and press Halve area. Which ear loses more cooling?"], "result": ["arearesult", 7.24, 6.6]}
+}

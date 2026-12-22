@@ -1,0 +1,7 @@
+{
+  "menu": {"task": ["现在两种糖都没有。只把「乳糖」或「葡萄糖」中的一项拨到「有」，看右下角的五道波纹：加回哪一种，才会全变深？", "Neither sugar is on. Switch just one of them, Lactose or Glucose, to On. Which one turns all five waves at the lower right dark?"], "result": ["return", 12.28, 14]},
+  "back": {"task": ["「抖动」留在「小」，按「推一下 A」。新的底色结束以后，哪条线留在上面？", "Keep Noise on Low and press Pulse A. Once the new shaded strip ends, which line stays on top?"], "result": ["pusha", 4.33, 5.03]},
+  "when": {"task": ["把滑块往「晚一格」那边拖，或一格一格按「晚一格」，每次都会从头跑一遍。最晚推到第几格，实心球还能落进右沟？", "Drag the slider towards Later, or press Later one tick at a time. Each change replays the run. What’s the latest setting that still lands the ball on the right?"], "result": ["edge", 10.94, 13.86]},
+  "restore": {"task": ["先点一只细菌，顺着实圈和虚圈，找出它的两种光各是谁的。再按「还给原主」，看斜带会不会回来。", "First tap a cell: the solid and dashed rings show where its two colours came from. Then press Restore pairs. Does the band come back?"]},
+  "compare": {"task": ["选「抗药性遗传」，再换回「持留菌」。比较同一时刻的两幅图：两段阴影里，绿线往哪边走？", "Choose Inherited resistance, then switch back to Persisters. Compare the two graphs at this same instant: which way does the green line go inside the two shaded intervals?"], "result": ["inherited", 2.08, 2.57]}
+}

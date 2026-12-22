@@ -1,0 +1,13 @@
+{
+  "eight": {"task": ["按「看第一代」，再按「下一代」，自己沿着线数一遍女儿。差距是从哪一排开始拉开的？", "Press First generation, then Next generation, and count the daughters along the branches. In which row does the gap first open up?"]},
+  "coattrial": {"task": ["点「让皮同步缩」，再点「恢复原样」。糖和水都照旧，只改这一件事，最下面的褶子还在吗？", "Press Sync coat, then Undo sync. The sugar and water stay the same. Are the folds along the bottom still there?"], "result": ["sync", 10.17, 11.78]},
+  "pods": {"task": ["把滑块从「鲜豆」拖到「晒干」，点一颗皱的，再点一颗圆的。看下面：精子和卵细胞各给了它哪一份？", "Drag the slider from Fresh to Dry. Tap a wrinkled pea, then a round one. Read below which copy came from the sperm and which from the egg."], "result": ["enough"]},
+  "join": {"task": ["点「再洗一次」，再依次点「交换片段」「形成精子」「结合」。这一个精子拿到的，还是刚才那一套吗？", "Press Shuffle again, then Swap ends, Make sperm and Join egg. Does this new sperm get the very same combination?"], "result": ["again", 16.55, 16.74]},
+  "pondtry": {"task": ["按「播放」。无性池塘最后一个零消失时会停住，记住两边框里的数。再按「播放」接着看：哪条线上去了还能落回来？", "Press Play. It stops when the cloning pond loses its last zero. Note both boxed numbers, press Play again and keep watching. Which line can come back down after rising?"], "result": ["return"]},
+  "key": {"task": ["红钥匙两个齿都是圆的。先用眼睛挑一把锁，再按「下一步」一把一把试：两个齿同时对上的是哪一把？", "The red key has two round teeth. Pick a lock by eye, then press Next to try all three. Which lock takes both teeth at once?"], "result": ["fit", 9.53, 12.46]},
+  "keytry": {"task": ["拖滑块，只把锁往回调，钥匙留在第 6 轮。盯住中间的大数字：配哪一轮的锁，能打开的最多？", "Drag the slider to take just the locks back; the keys stay at round 6. Watch the large number in the middle. Which round’s locks are easiest to open?"], "result": ["past", 15.01, 16.57]},
+  "picklock": {"task": ["点第二把锁，左圆右尖的那一把。下方两条线换成了谁的？中间的大数字也跟着变吗？", "Tap the second lock, round on the left and pointed on the right. Whose history do the two lines below trace now? Does the large number in the middle change?"], "result": ["trace", 6.52, 8.4]},
+  "risktry": {"task": ["把「两份普通 · 疟疾死亡率」滑块先拉到最高，再拉到零，看虚线什么时候动。再按「播放」：实线会紧紧跟上吗？", "Drag the Malaria deaths · two ordinary slider to the top, then down to zero, and watch when the dashed line moves. Then press Play. Does the solid line keep up?"], "result": ["norisk", 1.1, 1.71]},
+  "pegtry": {"task": ["在「基因」这一行依次点「2」「5」「50」，每换一次都重新落一千个人。看下面的柱子：中间变成什么样？两头还剩多少人？", "In the Genes row choose 2, then 5, then 50; each drops a fresh thousand people. Watch the bars below. What happens in the middle? How many reach the two ends?"], "result": ["bell"]},
+  "bend": {"task": ["点「弯起 DNA」：线有没有少掉一段？再选「改一个字母」，看左下方哪一侧添了一块蓝色，再数右边前爪的趾头。", "Press Bend DNA: does any of the strand disappear? Then choose Change one letter. Which side gains a blue patch, and how many toes does the paw have now?"], "result": ["letter"]}
+}

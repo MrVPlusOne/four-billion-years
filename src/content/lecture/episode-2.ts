@@ -6,6 +6,7 @@ import { soupDrawing } from "./soup-art";
 import rows from "./soup.json";
 import zh from "./soup-timing.json";
 import en from "./soup-en-timing.json";
+import turns from "./soup-turns.json";
 
 // Each coordinate belongs to the model: seconds at 30 Hz for a moving
 // particle, hundredths of a millimetre for tissue, hundredths of a teaching
@@ -129,7 +130,7 @@ const episode = bilingual("soup", rows, zh, en, {
   reverse: [[24, "两边一样多", "Equal on both sides"], [65, "也可能原路返回", "A proton can go straight back out"]],
   equal: [[60, "再看 64 台的平均", "Now average all 64"]],
   ending: [[[29, 30], "一天的用量 ≈ 你的体重", "A day’s turnover ≈ your body weight", "day"]],
-}, soupDrawing, demonstrate);
+}, soupDrawing, demonstrate, turns);
 
 // These headings are fine on the board after the answer, but a future
 // chapter must not give away the size or shape while browsing the timeline.

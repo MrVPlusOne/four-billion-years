@@ -1,0 +1,10 @@
+{
+  "charlesline": {"task": ["在「菲利普」和「查尔斯」之间切换几次。右边的男孩阿列克谢，跟谁的情形一样？", "Switch between Philip and Charles a few times. Look at the boy on the right, Alexei. Which man is he like?"], "result": ["match", 1.2, 1.4]},
+  "uptake": {"task": ["点「让伙伴停吃」，曲线会往哪里走？等它走稳，再点「恢复吃氢」，看读数回到多少。", "Press Stop uptake. Which way does the curve go? Let it settle, then press Resume uptake and see where the rate ends up."], "result": ["resume", 9.04, 10.68]},
+  "powertry": {"task": ["把「细胞的直径」拖到 20 微米左右。先比第二行的电池膜面积，再比最底下一行的基因拷贝：哪边更多？", "Drag Cell diameter to about 20 µm. Compare battery area in the second row, then gene copies in the bottom row. Which cell has more?"], "result": ["twenty", 6.68, 8.18]},
+  "original": {"task": ["按几次「上一步」，盯住右下方线粒体里的方块。退到哪一步，它就还收不到外面送来的零件？", "Press Back a few times, watching the square inside the mitochondrion on the right. How far back before it can no longer receive parts from outside?"]},
+  "spreadtry": {"task": ["拖动「乙组有红点的家庭」，把乙组的十颗红点分给更多家。分到几家，下面的红线就越过虚线？", "Drag Families with red in B to share B’s ten red dots among more families. How many before the lower red line crosses the dashed line?"], "result": ["spread", 5.6, 5.74]},
+  "outcome": {"task": ["点「换一批」，再按「播放」，等它走到第 40 代。看上面两角：这次还是局局都一样吗？", "Press New runs, then Play, and wait for generation 40. Check the two top corners. Did every run go the same way again?"], "result": ["fresh", 4.23, 5.71]},
+  "count": {"task": ["切回「一次合并」，再点「合并套合并」。专门跟住第三层膜，绿色的那一层：它原先在哪里？", "Switch back to One merger, then choose Nested. Follow the third membrane, the green one. Where was it before?"], "at": [7.22, 6.64]},
+  "need": {"task": ["在「合并套合并」和「疟原虫」之间来回切换。里面那几摞接收阳光的薄片，还找得到吗？", "Switch back and forth between Nested and Parasite. Can you still find the stacks of light-catching membranes inside?"]}
+}
