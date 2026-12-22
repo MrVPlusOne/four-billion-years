@@ -23,6 +23,11 @@ export function timeline(panel: HTMLElement, clips: Clip[], skipCount: (i: numbe
   for (const bet of bets) {
     track.insertAdjacentHTML("beforeend", `<b style="left:${fraction(bet.start)}"></b>`);
   }
+  // A ring marks each place where the lecture hands a figure to the viewer.
+  const turns = clips.filter(c => c.turn);
+  for (const turn of turns) {
+    track.insertAdjacentHTML("beforeend", `<b class="hands" style="left:${fraction(turn.end)}"></b>`);
+  }
 
   let playing = 0;
   let candidate: number | undefined;
@@ -39,7 +44,8 @@ export function timeline(panel: HTMLElement, clips: Clip[], skipCount: (i: numbe
     const i = locate(seconds);
     const clip = clips[i];
     const count = skipCount(i);
-    const kind = clip.bet ? tr("押注 ", "Bet ") + (bets.indexOf(clip) + 1) + " / " + bets.length : clip.section;
+    const kind = clip.bet ? tr("押注 ", "Bet ") + (bets.indexOf(clip) + 1) + " / " + bets.length
+      : clip.turn ? tr("动手 ", "Your turn ") + (turns.indexOf(clip) + 1) + " / " + turns.length : clip.section;
     heading.textContent = [clock(seconds), kind, clip.chapter].filter(Boolean).join(" · ");
     topic.textContent = clip.topic;
     note.hidden = count === 0;

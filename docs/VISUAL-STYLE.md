@@ -188,6 +188,13 @@ Use these primitives in both kinds of scene. There is no per-episode style switc
   explanation. Use the introduction to orient them. Leave discoveries that
   depend on their own touch in their hands. Free exploration can use fresh
   randomness. A short guided illustration may just need a replay.
+- A lecturer who invites a try waits for it. The lecture stops, says “Your
+  turn” with the task in a sentence, and hands over the figure as it stands.
+  One button lets the lecturer demonstrate. “Skip the demo” goes straight to
+  what that demonstration shows, and stays available while it runs.
+  The timeline stays in view and jumps anywhere. Listeners who would rather
+  not stop can clear one checkbox, on the opening screen or at any stop. See
+  the [authoring rules](LECTURES.md#hand-the-figure-to-the-viewer).
 
 ## Controls and step-throughs
 

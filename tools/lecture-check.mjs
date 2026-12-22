@@ -1,5 +1,5 @@
 // Decode every recording and seek near its end so the browser fires ended.
-// node tools/lecture-check.mjs [hosted course URL]
+// node tools/lecture-check.mjs [hosted course URL or ""] [episode numbers]
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -12,7 +12,9 @@ const lessons = [
   { number: 2, key: "soup", demos: ["water", "circle", "protein", "scarce", "thick", "vessel", "routes", "heal", "weight", "shared", "outside"] },
   { number: 3, key: "battery", demos: ["oxygenmass", "fold", "gates", "pry", "bypass", "block", "poison", "challenge", "match", "heater", "isotope", "contrast", "onebeam", "otherbeam", "four", "crowd", "dark", "miss"] },
   { number: 4, key: "letters", demos: ["guess", "pieces", "light", "cycle", "insert", "neighbours", "equilibrium", "challenge", "fast", "slow", "before"] },
-  { number: 5, key: "origami", demos: ["ruler", "turn", "pocket", "studs", "unwind", "rewind", "clash", "release", "gallery", "bias", "replay", "fresh", "stretch", "lower", "contrast", "stick", "race", "pick", "ends", "dilute", "counts", "mixture", "normal", "source", "hide", "seven", "swing"] },
+  { number: 5, key: "origami", demos: ["ruler", "turn", "pocket", "studs", "unwind", "rewind", "clash", "release", "gallery", "bias", "replay", "fresh", "stretch", "lower", "contrast", "stick", "race", "pick", "ends", "dilute", "counts", "mixture", "normal", "source", "hide", "seven", "swing"],
+    // Each hand-over, with the clip where the lecturer's own run gives its result.
+    turns: { turn: "", unwind: "rewind", gallery: "", bias: "replay", lower: "", pick: "ends", dilute: "counts", normal: "source", hide: "five" } },
   { number: 6, key: "switches", demos: ["menu", "back", "flip", "when", "delay", "edge", "restore", "compare", "inherited"] },
   { number: 7, key: "symbiosis", demos: ["charlesline", "alone", "consumer", "together", "near", "uptake", "off", "resume", "powertry", "twenty", "original", "overlap", "thirteen", "first", "spreadtry", "spread", "generation", "twentygen", "forty", "outcome", "fresh", "count", "need"] },
   { number: 8, key: "shuffle", demos: ["eight", "thousand", "coattrial", "sync", "pods", "crop", "exchange", "join", "again", "rescue", "pondtry", "lost", "fast", "key", "keytry", "past", "picklock", "running", "risktry", "raised", "norisk", "pegtry", "environment", "bend", "letter"] },
@@ -25,7 +27,9 @@ const lessons = [
 ];
 const browser = await chromium.launch();
 try {
+  const only = process.argv.slice(3).map(Number);
   for (const lesson of lessons) {
+    if (only.length && !only.includes(lesson.number)) continue;
     for (const lang of ["zh", "en"]) await exercise(lang, lesson);
   }
 } finally {
@@ -75,7 +79,7 @@ async function exercise(lang, lesson) {
   await page.locator(".speed").selectOption("1.3");
   await page.locator(".captions").tap();
   await page.locator(lesson.number === 2 ? ".restart" : ".listen").tap();
-  let bets = 0;
+  let bets = 0, turns = 0;
   for (const [id, anchor, text, picture = anchor] of script) {
     await page.waitForFunction(id => document.querySelector(".classroom").dataset.clip === id
       && !speaker.paused && speaker.readyState >= 2 && speaker.currentTime > 0, id);
@@ -111,6 +115,23 @@ async function exercise(lang, lesson) {
       assert(bounds.every(([left, right]) => left >= 0 && right <= viewport.width + .5));
     }
     await page.evaluate(() => { speaker.currentTime = speaker.duration - .11; });
+    if (lesson.turns && id in lesson.turns) {
+      // The lecture waits, names the task and leaves the figure and timeline usable.
+      const stopped = `.classroom[data-state="turn"][data-clip="${id}"].exploring`;
+      await page.waitForSelector(stopped);
+      if (!turns++) {
+        await switchBack(page, lang, "turn", id);
+        await page.waitForSelector(stopped);
+      }
+      assert(await page.evaluate(() => speaker.paused), id);
+      assert((await page.locator(".turn p").innerText()).length > 8, id);
+      assert(await page.locator(".drawing .sim").evaluate(el => !el.hasAttribute("inert") && el.dataset.lectureStep === undefined), id);
+      assert(await page.locator(".rail-time").isVisible() && await page.locator(".listen").isHidden(), id);
+      assert(await page.locator(".turn .stops input").isChecked(), id);
+      assert.equal(await page.locator(".skip").isVisible(), !!lesson.turns[id], id);
+      await page.locator(".observation .teacher").tap();
+      continue;
+    }
     if (!anchor.startsWith("?")) continue;
     await page.waitForSelector('.classroom[data-state="waiting"]');
     assert(await page.locator(".after").isDisabled(), id);
@@ -123,6 +144,8 @@ async function exercise(lang, lesson) {
   }
   await page.waitForSelector('.classroom[data-state="done"]');
   if (lesson.number === 2) await switchBack(page, lang, "done", "ending");
+  assert.equal(turns, Object.keys(lesson.turns ?? {}).length);
+  if (lesson.turns) await checkTurns(page, script, times, lesson);
   await checkDemos(page, script, times, lesson, lang);
   await page.locator(".classroom .read").tap();
   assert.equal(await page.locator(".classroom").count(), 0);
@@ -171,12 +194,51 @@ async function switchBack(page, lang, state, id) {
   }
 }
 
+// Leave each hand-over by its shortcut, landing past the lecturer's own run.
+// Then clear the choice to stop. The lecturer carries straight on.
+async function checkTurns(page, script, times, lesson) {
+  const index = id => script.findIndex(row => row[0] === id);
+  const playing = id => page.waitForFunction(id => document.querySelector(".classroom").dataset.clip === id
+    && !speaker.paused && speaker.readyState >= 2 && !speaker.seeking && speaker.currentTime > 0, id);
+  const finish = async id => {
+    const start = script.slice(0, index(id)).reduce((sum, [id]) => sum + times[id][0], 0);
+    await page.locator(".rail-time input").evaluate((el, at) => {
+      el.value = String(at);
+      el.dispatchEvent(new Event("change"));
+    }, start + times[id][0] / 2);
+    await playing(id);
+    await page.evaluate(() => { speaker.currentTime = speaker.duration - .11; });
+  };
+  const stopped = id => page.waitForSelector(`.classroom[data-state="turn"][data-clip="${id}"]`);
+  for (const [id, result] of Object.entries(lesson.turns)) {
+    if (!result) continue;
+    await finish(id);
+    await stopped(id);
+    await page.locator(".skip").tap();
+    await playing(result);
+    assert(await page.locator(".skip").isHidden(), id);
+  }
+  const [id] = Object.keys(lesson.turns);
+  const next = script[index(id) + 1][0];
+  await finish(id);
+  await stopped(id);
+  await page.locator(".turn .stops input").uncheck();
+  assert.equal(await page.locator(".classroom").getAttribute("data-state"), "turn");
+  await page.locator(".observation .teacher").tap();
+  await playing(next);
+  await finish(id);
+  await playing(next);
+  await page.locator(".listen").tap();
+  await page.evaluate(() => localStorage.removeItem("bio.beta.lecture.turns"));
+}
+
 // A preview should identify a destination without crossing a closed question.
 async function checkPreview(page, number) {
   const rail = page.locator(".rail-time");
   const preview = rail.locator(".seek-preview");
-  const markers = await rail.locator("b").all();
+  const markers = await rail.locator("b:not(.hands)").all();
   assert.equal(markers.length, await page.locator(".bet").count());
+  assert.equal(await rail.locator("b.hands").count(), Object.keys(lessons.find(lesson => lesson.number === number).turns ?? {}).length);
   const note = preview.locator("small");
   await page.mouse.move(2, 2);
   for (const [i, marker] of markers.entries()) {
@@ -213,7 +275,7 @@ async function checkJump(page, script, times, lesson, lang) {
   await page.reload();
   await page.locator(".listen").tap();
   const rail = page.locator(".rail-time");
-  const first = rail.locator("b").first();
+  const first = rail.locator("b:not(.hands)").first();
   await first.click();
   const playing = id => page.waitForFunction(id => document.querySelector(".classroom").dataset.clip === id
     && !speaker.paused && speaker.readyState >= 2 && !speaker.seeking && speaker.currentTime > 0, id);

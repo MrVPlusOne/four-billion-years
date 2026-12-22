@@ -63,6 +63,36 @@ Use the article anchor to return to the right passage. A picture such as
   `episode.topics` if it would hint at an answer. See the
   [preview and experiment rules](VISUAL-STYLE.md#interactive-figures-in-a-lecture).
 
+## Hand the figure to the viewer
+
+When the lecturer invites a try, the lecture stops and waits. List each
+hand-over in the lesson's `turns` (see
+[episode 5](../src/content/lecture/episode-5.ts)), keyed by the clip that ends
+with the invitation. Stop only where the viewer can act on what has been
+explained so far: once or twice per figure, never at every demonstration clip.
+Someone who has cleared “Pause when it’s my turn” hears the same recording
+straight through, so every line must also make sense without a stop.
+
+- **Before the stop**, orient: what the picture shows, which control to use
+  and what to watch. The invitation should be the last words of its clip. The
+  figure is handed over exactly as the lecturer left it.
+- **`task`** repeats the invitation on screen for someone who was not
+  listening. Quote each control by its label in that language and end with
+  what to compare or look for.
+- **After the stop** the next spoken line must be true whether the viewer
+  tried, watched or neither. “I’ll turn it too” works. “As you just saw” does not.
+- **`result`** names where the lecturer’s own run of that experiment gives way
+  to what it shows. “Skip the demo” lands there, so the sentence must
+  stand without the run: it should name what was changed and what happened.
+  Give the clip and, when the sentence starts partway through, the seconds
+  into each recording. Put that instant in the silence before the sentence,
+  about a tenth of a second ahead of the first word, and check the picture and
+  caption there. Leave `result` out when the lecture simply moves on. Recheck
+  the seconds after a retake of that clip in either language.
+- Register the hand-overs in [the playback checks](../tools/lecture-check.mjs).
+  They take every stop, both ways out of it, a change of language at the stop
+  and a run with stops switched off.
+
 ## Check what the viewer sees
 
 For each invitation, tap **Try it yourself** just as the lecturer says it.
@@ -87,7 +117,7 @@ or, on a molecular figure, `figure.point(event)`. Test near the edges too.
 | Moment to inspect | Evidence on screen |
 | --- | --- |
 | Before, during and after a change | The baseline, the control in motion and the claimed result. Episode 2's membrane must visibly open **and** close. A repeatable picture alone missed a gap that always stayed open. |
-| At a hand-off | The named control is already reachable. Use it, see the result, then return to the lecturer's original run. Also try replaying the demo. |
+| At a hand-off | The lecture has stopped by itself and says what to try. The named control is already reachable, with the timeline still in view. Use it, see the result, then return to the lecturer's original run. Also try the skip, a stray tap beside the figure and replaying the demo. |
 | After a backward seek or a speed change | Same picture, readings and selected controls at the same recording position. Compare within one browser and viewport. |
 | With questions still closed | Hover, drag and use the keyboard to preview both ends and every question. A confirmed jump lands at the previewed time, even across unanswered bets. Check that earlier bets remain answerable, saved choices survive, and normal playback still pauses for questions. |
 | When changing languages | Preserve the cue and relative position from the start screen, during playback, while paused, at an unanswered question and at the end. Try a reload and a return from the article. |

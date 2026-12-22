@@ -135,7 +135,7 @@
 .classroom .drawing figcaption, .classroom .eye-name, .classroom .blindspot .controls > span,
 .classroom:not(.exploring) .sim .step-playback,
 .classroom:not(.exploring) .sim .readout { display: none; }
-.classroom .observation { display: flex; gap: 5px; justify-content: center; }
+.classroom .observation { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
 .classroom .observation button { border: 1px solid transparent; border-radius: 22px; font: 500 14px/1.25 var(--sans); padding: 7px 13px; min-height: 40px; cursor: pointer; color: var(--accent); background: transparent; }
 .classroom .observation .example { color: var(--ink); background: #e5e9df; }
 .classroom .observation button:hover { border-color: currentColor; }
@@ -313,6 +313,7 @@
 .classroom .line-time i { display: block; height: 100%; background: var(--accent); position: relative; }
 .classroom .line-time i::after { content: ""; position: absolute; right: -5px; top: -4px; background: var(--accent); border-radius: 50%; width: 11px; height: 11px; }
 .classroom .line-time b { position: absolute; top: -2px; height: 7px; width: 7px; transform: translateX(-50%) rotate(45deg); background: var(--accent); }
+.classroom .line-time b.hands { top: -3px; box-sizing: border-box; width: 9px; height: 9px; border: 2px solid var(--accent); border-radius: 50%; background: var(--paper); }
 .classroom .seek-preview::after {
   top: calc(100% + 5px);
   content: "";
@@ -612,4 +613,41 @@
   .classroom:not(.exploring) .molecular-figure .controls { padding: 0 3px; }
   .classroom:not(.exploring) .molecular-figure .controls button { font-size: 12px; padding-inline: 5px !important; }
   .classroom .rosette { display: none; }
+}
+
+/* The viewer's turn. The lecture stopped by itself, so say why and what to
+   try, keep both ways on within reach and leave the timeline in place. */
+.classroom .turn { max-width: 640px; margin: 2px auto 6px; text-align: center; }
+.classroom .turn > div { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 18px; }
+.classroom .turn strong { color: var(--accent); font: 600 14px/1.7 var(--sans); letter-spacing: .09em; }
+.classroom .turn p { margin: 1px 0 0; font: 500 clamp(15px, 1.8vw, 18px)/1.45 var(--sans); text-wrap: balance; }
+.classroom .turn[hidden], .classroom .stops[hidden] { display: none; }
+.classroom[data-state="turn"] :is(.lecture, .spoken) { display: none; }
+.classroom.exploring[data-state="turn"] .elapsed { display: flex; }
+.classroom[data-state="turn"] .observation .teacher { background: var(--ink); color: #fff; padding-inline: 18px; }
+.classroom .observation .skip { border-color: currentColor; }
+.classroom .stops {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font: 13px/1.7 var(--sans);
+  cursor: pointer;
+}
+.classroom .stops input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.classroom .scene .stops { margin-top: 8px; min-height: 36px; font-size: 14px; }
+@media (max-width: 520px) {
+  /* Three choices share one row while the lecturer repeats the experiment. */
+  .classroom.running:not(.exploring) .observation .teacher { font-size: 0; }
+  .classroom.running:not(.exploring) .observation .teacher::before { content: "↻"; font-size: 15px; }
+  .classroom .turn > div { justify-content: space-between; }
+}
+@media (max-width: 359px) {
+  .classroom .observation button { font-size: 13px; padding-inline: 9px; }
+  .classroom[data-state="turn"] .observation .teacher { padding-inline: 12px; }
+}
+@media (max-height: 735px) {
+  .classroom .turn { margin-bottom: 3px; }
+  .classroom .turn p { font-size: 14px; line-height: 1.35; }
 }

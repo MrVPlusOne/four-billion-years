@@ -214,7 +214,34 @@ const lesson = bilingual("origami", rows, zh, en, {
     [[65, 59], "神经细胞忙着传电脉冲", "The nerve cell carries electrical impulses", "nerve"]],
   ending: [[[50, 43], "这一页合着，还是撕掉了？", "A closed page or a missing one?", "choice"],
     [[90, 88], "下一集 · 基因开关", "Next · Gene Switches", "choice"]],
-}, origamiDrawing, demonstrateOrigami);
+}, origamiDrawing, demonstrateOrigami, {
+  // Each result starts in the quiet before a sentence that says what changed
+  // and what happened, for someone who never watched the lecturer do it.
+  turn: { task: ["拖动这条链，换个角度看这三个号码。想回到原来的方向，点「摆正」。",
+    "Drag the protein round and follow the three numbers from another angle. Press Front to bring it back."] },
+  unwind: { task: ["拖动「进度」，从链子散开的地方往后找。松手就跳到那里，再看那三个号码。",
+    "Drag the Seek slider forward from the unfolded chain. Release to go there, then find the three numbers again."],
+    result: ["rewind", 15.45, 17.65] },
+  gallery: { task: ["连续点同一张小图，看链头能换多少个位置。再选另一组，看哪些珠子换了搭档。",
+    "Tap the same little picture several times and watch how far the loose end moves. Then pick another family. Which beads changed partners?"] },
+  bias: { task: ["选「无偏好」，让同一批转法和抽签再走一遍。看图下面的两个数。",
+    "Choose No preference to replay the same turns and draws. Watch both counts below the picture."],
+    result: ["replay", 4.42, 6.1] },
+  lower: { task: ["按「上一步」，再按「下一步」，对照上方的减号和下方的山口。",
+    "Press Back, then Next step. Compare the minus sign above with the mountain pass below."] },
+  pick: { task: ["点第一排的一颗，再点最后一排的一颗，上方会重放它。两条横线，哪条先走完？",
+    "Tap a cell in the first row, then one in the last. It replays at the top. Which bar finishes first?"],
+    result: ["ends", 11, 11.55] },
+  dilute: { task: ["先按「耗时翻倍」，保持这个速度，再按「稀 8%」。盯住「先过线」和「先长纤维」：哪一次改动帮得更多？",
+    "Press Double time. Keep that speed and choose Dilute 8%. Watch Exit first and Fibre first. Which change helps more?"],
+    result: ["counts", 13.55, 14.62] },
+  normal: { task: ["选「只有正常链子」，再换回「已有一摞」。留意图下面两个数的起点。",
+    "Choose Normal copies only, then switch back to With a stack. Compare where the two counts below start."],
+    result: ["source", 11, 10.4] },
+  hide: { task: ["点「揭开 5」，把第一行和第三行对着看。再按「下一步」，换到第七列。",
+    "Press Show 5 and compare rows A and C. Then press Next to try column seven."],
+    result: ["five", 10.4, 10.4] },
+});
 
 // These captions are also browsable before the corresponding bets.
 lesson.topics.sequence = ["试管里的线索", "A clue in the tube"];

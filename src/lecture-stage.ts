@@ -33,7 +33,14 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
   let previous = "";
   let cup: ReturnType<typeof lightCup> | undefined;
   let animation = 0;
-  const size = new ResizeObserver(point);
+  const size = new ResizeObserver(() => {
+    point();
+    // A hand-over waits for a figure that is still mounting.
+    if (panel.dataset.state === "turn" && !manual) {
+      previous = "";
+      refresh();
+    }
+  });
   const scene = board.querySelector<HTMLElement>(".scene")!;
   // Fit the whole narrated scene. In exploration only the picture can
   // shrink: measure the real space left by the full-size controls, including
@@ -188,10 +195,10 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
     if (active !== clip || !manual && panel.classList.contains("exploring")) board.scrollTop = 0;
     const blind = next.startsWith("@blindspot");
     const trial = blind && clip.id !== "fill";
+    const turn = state === "turn";
     if (!manual) paint(clip, next, focus);
     else if (blind) panel.dataset.focus = clip.id === "dot" ? "white" : "blue";
     active = clip;
-    panel.classList.toggle("exploring", manual);
     cancelAnimationFrame(animation);
     if (!manual && (sim || next === "cup")) {
       const step = Number(next.split(":")[1]);
@@ -208,8 +215,15 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
       };
       render();
     }
-    teacher.hidden = !sim || blind;
-    teacher.textContent = manual ? tr("看老师演示", "Watch the demo") : tr("↻ 重看这段演示", "↻ Replay demo");
+    // The viewer picks up from the lecturer's last frame.
+    if (turn && !manual && sim && sim.childElementCount > 1) {
+      explore();
+      previous = [clip.id, at, state, manual].join("/");
+    }
+    panel.classList.toggle("exploring", manual);
+    teacher.hidden = !turn && (!sim || blind);
+    teacher.textContent = turn ? (clip.turn!.result ? tr("▶ 看老师演示", "▶ Watch the demo") : tr("▶ 继续听", "▶ Continue"))
+      : manual ? tr("看老师演示", "Watch the demo") : tr("↻ 重看这段演示", "↻ Replay demo");
     label.textContent = idle ? tr("四十亿年 · ", "Four Billion Years · ") + epName(ep.number)
       : done ? tr(epName(ep.number) + "完", "End of episode " + ep.number) : next === "bet" ? tr("押一个", "Place a bet")
       : blind && (!trial || manual) ? tr("效果示意", "What you might see")
@@ -220,7 +234,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
       : manual && blind ? (clip.id === "dot" ? tr("红点的位置变白了", "White replaces the dot") : tr("缺口被补上了", "The gap fills in"))
       : manual ? tr("自己动手试一试", "Try it yourself") : tr(zh, en);
     // The closing map is a guided recap with no adjustable experiment.
-    example.hidden = !sim || (blind && !trial) || sim.dataset.sim === "strand";
+    example.hidden = turn || !sim || (blind && !trial) || sim.dataset.sim === "strand";
     example.textContent = manual ? tr("继续听讲", "Resume lecture")
       : trial ? tr("看效果示意", "Show the effect") : tr("自己试试", "Try it yourself");
     if (done) {
@@ -237,19 +251,23 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
     manual = false;
     previous = "";
   }
-  teacher.onclick = replay;
-  example.onclick = () => {
-    if (manual) return panel.querySelector<HTMLButtonElement>(".listen")!.click();
-    pause();
+  function explore() {
     manual = true;
     board.scrollTop = 0;
     if (sim && sim.dataset.sim !== "blindspot") releaseDemo(sim);
     pin.hidden = true;
+  }
+  teacher.onclick = replay;
+  example.onclick = () => {
+    if (manual) return panel.querySelector<HTMLButtonElement>(".listen")!.click();
+    pause();
+    explore();
     refresh();
   };
   board.onclick = event => {
-    if ((event.target as Element).closest("button, a, input, select, .sim, .bet-opts")) return;
-    if (!panel.matches('[data-state="waiting"],[data-state="done"]')) panel.querySelector<HTMLButtonElement>(".listen")!.click();
+    if ((event.target as Element).closest("button, a, input, select, label, .sim, .bet-opts")) return;
+    // A stray tap beside the figure must not end the viewer's turn.
+    if (!panel.matches('[data-state="waiting"],[data-state="turn"],[data-state="done"]')) panel.querySelector<HTMLButtonElement>(".listen")!.click();
   };
   return {
     show, follow, exploring: () => manual,

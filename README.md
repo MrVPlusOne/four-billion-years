@@ -66,7 +66,8 @@ anchor, picture, two titles and two scripts, with Mandarin first in each pair.
 
 The `-timing.json` and `-en-timing.json` files give clip lengths in seconds,
 then pairs of seconds and character offsets for caption breaks. Check these
-against the recording after any retake. Picture changes and demonstrations
+against the recording after any retake. Picture changes, demonstrations and
+the places where the lecture stops for the listener to try a figure
 live in `episode-<number>.ts` (also `boards.ts` and `demos.ts` for episode 1).
 An `@name:step` cue borrows the article’s own interactive figure. See the
 [lecture guide](docs/LECTURES.md) for planning, timing and playback checks.

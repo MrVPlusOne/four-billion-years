@@ -8,7 +8,8 @@ import { clock, timeline } from "./lecture-timeline";
 import "./lecture.css";
 
 const files = import.meta.glob<string>("./content/lecture/audio/**/*.mp3", { eager: true, import: "default" });
-type State = "idle" | "playing" | "paused" | "waiting" | "done";
+// "waiting" stops for a bet. "turn" stops to let the viewer try a figure.
+type State = "idle" | "playing" | "paused" | "waiting" | "turn" | "done";
 
 function cues(root: HTMLElement, lesson: Lesson) {
   const paragraphs = [...root.querySelectorAll<HTMLElement>(".act p")];
@@ -35,7 +36,7 @@ function cues(root: HTMLElement, lesson: Lesson) {
     const section = heading?.querySelector(".act-label")?.textContent;
     const chapter = heading?.textContent?.slice(section?.length ?? 0).trim();
     const topic = tr(...lesson.topics[id]);
-    return { id, target, url, bet, start, duration, end, captions, section, chapter, topic };
+    return { id, target, url, bet, start, duration, end, captions, section, chapter, topic, turn: lesson.turns?.[id] };
   });
 }
 
@@ -74,7 +75,9 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     </header>
     <div class="blackboard"></div>
     <footer>
-      <div class="observation"><button class="teacher"></button><button class="example"></button></div>
+      <div class="turn" aria-live="polite" hidden><div><strong>${tr("轮到你了", "Your turn")}</strong></div><p></p></div>
+      <div class="observation"><button class="teacher"></button><button class="example"></button><button class="skip" hidden>${tr("跳过演示 →", "Skip the demo →")}</button></div>
+      <label class="stops" hidden><input type="checkbox">${tr("到动手处停下等我", "Pause when it’s my turn")}</label>
       <div class="spoken"></div>
       <div class="elapsed">
         <div class="rail-time"><div class="line-time"><i></i></div>
@@ -98,10 +101,20 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   const cc = find(".captions"), caption = find(".spoken"), status = find('[role="status"]');
   const speed = find<HTMLSelectElement>(".speed");
   const questions = list.filter(c => c.bet);
-  const scrubber = timeline(panel, list, i => unansweredBefore(i).length, (i, seconds) => {
-    skipBefore(i);
-    play(i, false, seconds);
+  // After a hand-over the lecturer runs the same experiment. Each run ends
+  // where its result is stated, so a viewer who has seen enough can go there.
+  const runs = list.flatMap((clip, i) => {
+    if (!clip.turn?.result) return [];
+    const [id, zh = 0, en = 0] = clip.turn.result;
+    const to = list.findIndex(c => c.id === id);
+    if (to <= i) throw new Error(`Missing lecture result for ${clip.id}`);
+    return [{ from: clip.end, to, offset: lang() === "en" ? en : zh }];
   });
+  const task = find<HTMLElement>(".turn"), skip = find(".skip"), stops = find<HTMLElement>(".stops");
+  const stopping = stops.querySelector("input")!;
+  stopping.checked = store.get("lecture.turns", true);
+  stopping.onchange = () => store.set("lecture.turns", stopping.checked);
+  const scrubber = timeline(panel, list, i => unansweredBefore(i).length, (i, seconds) => jump(i, seconds));
   const entry = document.createElement("button");
   entry.className = "open-lecture";
   // Move the reader's wired menu between headers. Keep a single popover,
@@ -123,7 +136,8 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
       if (!(e.target as Element).closest(".contents, #episodes")) menu.hidden = true;
     });
   }
-  const stage = blackboard(app, panel, ep, lesson, () => pause(), () => play(index + 1), present, position, () => play(index));
+  const stage = blackboard(app, panel, ep, lesson, () => pause(), () => play(index + 1), present, position,
+    () => play(state === "turn" ? index + 1 : index));
   const reader = find(".read");
   const choices = document.createElement("div");
   choices.className = "lecture-choice";
@@ -160,7 +174,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     for (const q of unansweredBefore(at)) q.bet!.querySelector<HTMLButtonElement>(".bet-skip")!.click();
   }
   function position() {
-    if (state === "done" || state === "waiting") return list[index].duration;
+    if (state === "done" || state === "waiting" || state === "turn") return list[index].duration;
     return Math.min(list[index].duration, offset || audio.currentTime || 0);
   }
   function present() {
@@ -174,6 +188,23 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     panel.dataset.state = state;
     panel.dataset.clip = clip.id;
     stage.show(clip, seconds, state);
+    const turn = state === "turn";
+    task.hidden = !turn;
+    if (turn) task.querySelector("p")!.textContent = tr(...clip.turn!.task);
+    const now = clip.start + seconds;
+    const run = state === "idle" || state === "done" ? undefined
+      : runs.find(r => now >= r.from && now < list[r.to].start + r.offset);
+    skip.hidden = !run;
+    skip.onclick = () => run && jump(run.to, run.offset);
+    panel.classList.toggle("running", !!run);
+    // Offer the choice before the lecture starts and at each stop.
+    stops.hidden = !list.some(c => c.turn) || !(turn || state === "idle");
+    if (turn) task.firstElementChild!.append(stops);
+    else if (state === "idle") hint.after(stops);
+  }
+  function jump(to: number, seconds: number) {
+    skipBefore(to);
+    play(to, false, seconds);
   }
   function paint(message = "") {
     const idle = state === "idle", done = state === "done", waiting = state === "waiting";
@@ -198,7 +229,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   function save() {
     if (state === "idle") return;
     store.set(key, state === "done" ? { id: list[0].id, seconds: 0 }
-      : { id: list[index].id, seconds: state === "waiting" ? 0 : position() });
+      : { id: list[index].id, seconds: state === "waiting" || state === "turn" ? 0 : position() });
   }
   function open() {
     stopSettling();
@@ -257,6 +288,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     if (state === "playing") return pause();
     store.set("lecture.mode", "listen");
     if (state === "done") return play(0);
+    if (state === "turn") return play(index + 1);
     if (state === "idle") skipBefore(index);
     play(index, state !== "waiting");
   }
@@ -278,6 +310,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   audio.onended = () => {
     if (state !== "playing" || !audio.ended) return;
     if (list[index].bet) state = "waiting";
+    else if (list[index].turn && stopping.checked) state = "turn";
     else if (index + 1 < list.length) return play(index + 1);
     else {
       state = "done";
@@ -285,6 +318,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     }
     save();
     paint();
+    if (state === "turn") find(".teacher").focus({ preventScroll: true });
   };
   audio.ontimeupdate = () => {
     present();
