@@ -173,6 +173,7 @@ function enzyme(c: Pen, mark: string) {
     line(c, `M${x} ${y}L${u} ${v}`, ink, 7);
     oil(c, u, v, 19);
   }
+  if (mark === "structure") return;
   if (mark === "sequence") note(c, 260, 32, tr("顺序 → 折法", "Sequence → fold"));
   else rna(c, cut, 70);
 }
@@ -462,8 +463,8 @@ function pass(c: Pen, mark: string) {
   line(c, profile(height), low ? blue : ink, 4);
   arrow(c, 35, 237, 35, 29, ink, 2);
   note(c, 87, 26, tr("能量", "Energy"), ink, 18);
-  note(c, 84, 267, tr("原料", "Reactant"), ink, 19);
-  note(c, 431, 267, tr("产物", "Product"), ink, 19);
+  note(c, 106, 267, tr("原料", "Starting material"), ink, 19);
+  note(c, 431, 267, tr("产物", "Products"), ink, 19);
   oil(c, 76, 169, 29);
   oil(c, 448, 207, 29);
   if (mark === "ridge") {
@@ -498,9 +499,10 @@ function ring(c: Pen, mark: string) {
     }
     c.restore();
   };
-  if (mark === "half") {
-    for (let i = 0; i < 10; i++) molecule(40 + (i % 5) * 99, 89 + Math.floor(i / 5) * 112, 0.27, i >= 5);
-    note(c, 260, 266, tr("一半", "Half"), ink);
+  if (mark === "batch" || mark === "half") {
+    const half = mark === "half";
+    for (let i = 0; i < 10; i++) molecule(40 + (i % 5) * 99, 89 + Math.floor(i / 5) * 112, 0.27, half && i >= 5);
+    if (half) note(c, 260, 266, tr("一半", "Half"), ink);
     return;
   }
   molecule(177, 151, 1.09, mark === "split");
@@ -733,8 +735,17 @@ function papers(c: Pen, mark: string) {
     return;
   }
   const variants = ["MAFTKLSV", "MVFTKLSA", "MAFSRLSV", "MVFSRLSA", "MAFTKLSV", "MVFTKISA"];
-  const aligned = ["columns", "linked"].includes(mark);
+  const aligned = ["columns", "linked", "structure"].includes(mark);
   for (const side of [0, 1]) {
+    if (!side && mark === "structure") {
+      c.save();
+      c.translate(8, 64);
+      c.scale(0.5, 0.5);
+      enzyme(c, "structure");
+      c.restore();
+      note(c, 137, 278, tr("实测结构示意", "Measured fold (sketch)"), ink, 18);
+      continue;
+    }
     const x = side ? 382 : 137;
     c.save();
     c.translate(x, 146);
@@ -751,7 +762,7 @@ function papers(c: Pen, mark: string) {
           const px = -83 + 23.6 * k,
             py = -80 + j * 28;
           const letter = side ? seq[k] : variants[0][k];
-          if (mark === "linked" && (k === 1 || k === 7)) fill(c, ellipse(px, py, 11, 13), wash(blue, 0.19));
+          if ((mark === "linked" || mark === "structure") && (k === 1 || k === 7)) fill(c, ellipse(px, py, 11, 13), wash(blue, 0.19));
           note(c, px, py, letter, letter !== variants[0][k] ? red : ink, 18);
         }
       }

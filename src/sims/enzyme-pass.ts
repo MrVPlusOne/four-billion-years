@@ -71,7 +71,8 @@ export function mount(el: HTMLElement): void {
 
   f.drawWith(() => {
     ctx.lineCap = ctx.lineJoin = "round";
-    label(ctx, steps[step][0], 14, 16, { size: 15, weight: 600, halo: false });
+    const title = step === 1 && progress < 0.5 ? tr("水中，没有酶", "In water, without the enzyme") : steps[step][0];
+    label(ctx, title, 14, 16, { size: 15, weight: 600, halo: false });
     if (step) stepDots(ctx, step, last, 300, 16);
     draw(step || 3, progress);
   });
@@ -325,7 +326,7 @@ function energyPass(f: Figure) {
     ctx.lineWidth = 2; ctx.strokeStyle = C.inkSoft;
     ctx.setLineDash([4, 5]); ctx.stroke(high); ctx.setLineDash([]);
     f.dot(26, 340, 3.5, C.inkSoft); f.dot(314, 351, 3.5, C.inkSoft);
-    label(ctx, tr("原料", "Ingredient"), 15, 362);
+    label(ctx, tr("原料", "Starting material"), 15, 362);
     label(ctx, tr("产物", "Products"), 325, 367, { align: "right" });
     const x = 26 + 288 * position, y = height(position, lowering ? 308 : 264);
     circle(ctx, x, y, 6.5);

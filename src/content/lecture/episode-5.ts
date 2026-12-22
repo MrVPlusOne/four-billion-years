@@ -14,7 +14,7 @@ const lesson = bilingual("origami", rows, zh, en, {
     [31, "一根 RNA，断成两截", "One RNA strand, two pieces", "snip"],
     [[44, 51], "拆开以后，再数一遍", "Unfold it and count again", "open"],
     [[61, 67], "124 个氨基酸，顺序没变", "124 amino acids in the same order", "count"],
-    [[84, 89], "这次还能剪吗？", "Can it still cut?", "uncut"]],
+    [[84, 90], "这次还能剪吗？", "It can’t make a single cut", "uncut"]],
   return: [[0, "把试剂洗掉", "Wash away the chemicals", "tube", "scissors"],
     [[50, 52], "试管里没有样板", "No folded pattern in the tube", "tube", "scissors"],
     [[77, 74], "剪刀还能用吗？", "Will the scissors work again?"]],
@@ -28,7 +28,7 @@ const lesson = bilingual("origami", rows, zh, en, {
   pocket: [[[32, 34], "三根侧链伸向哪里？", "Where do the three side chains reach?"],
     [[64, 68], "一个小口袋", "A small pocket"], [[93, 92], "活性位点", "The active site"]],
   studs: [[[24, 22], "看尺子上方的弧线", "Follow the arcs above the ruler"],
-    [[72, 63], "硫和硫之间的短桥", "A short bridge between sulphur atoms"], [[90, 87], "四对按扣", "Four fastenings"]],
+    [[72, 63], "硫和硫之间的短桥", "A short bridge between sulphur atoms"], [[90, 87], "四对按扣", "Four press studs"]],
   pairs: [[[36, 40], "第一个扣眼有几个搭档？", "How many possible partners?", "seven"],
     [57, "扣好一对，剩六个", "One pair fastened, six ends left", "six"],
     [71, "再固定一个", "Pick another loose end", "five"],
@@ -103,14 +103,18 @@ const lesson = bilingual("origami", rows, zh, en, {
   ring: [[[27, 21], "摘掉一份二氧化碳", "Remove carbon dioxide", "split"],
     [[56, 51], "认准环和右边那一小团", "Find the ring and the group on its right", "ring"],
     [[87, 82], "酶做一轮，只要几十毫秒", "Tens of milliseconds for one turnover", "split"]],
-  standin: [[0, "把酶拿开", "Take the enzyme away", "ring"], [[39, 34], "1995 · 结构相似的替身", "1995 · A similar stand-in", "standin"],
-    [[68, 72], "等到一半发生反应", "Wait for half to react", "half"]],
+  standin: [[0, "把酶拿开", "Take the enzyme away", "ring"],
+    [10, "1995 年的实验", "The experiment in 1995", "ring"],
+    [[34, 33], "结构相似的替身", "A similar stand-in", "standin"],
+    [[63, 52], "它也会放出二氧化碳", "It too releases carbon dioxide", "split"],
+    [[72, 67], "这次看一大批分子", "Start with a whole batch", "batch"],
+    [[86, 84], "等到一半发生反应", "Wait for half to react", "half"]],
   years: [[0, "1995 年估算 · 约 7,800 万年", "1995 estimate · About 78 million years", "years"],
     [[42, 33], "从高温下的反应推回室温", "Extrapolate from heat to room temperature", "heat"],
     [[84, 76], "当年估计的加速倍数", "The original estimate of the speed-up", "factor"]],
   revised: [[0, "2009 年，重新测量", "A new measurement in 2009", "revised"],
     [[62, 78], "约 650 万年", "About 6.5 million years", "shorter"]],
-  mountain: [[0, "原料在左，产物在右", "Reactant on the left, product on the right", "mountain"],
+  mountain: [[0, "原料在左，产物在右", "Starting material on the left, products on the right", "mountain"],
     [[29, 31], "山口就是半断不断的姿势", "At the pass, a bond is partly broken", "ridge"],
     [[58, 61], "侧链摆在哪里才有用？", "Where should the side chains sit?", "cut", "scissors"]],
   stretch: [[[29, 28], "看山脚的金色圆点", "Find the gold dot at the foot of the hill"],
@@ -139,7 +143,7 @@ const lesson = bilingual("origami", rows, zh, en, {
     [[74, 76], "谷氨酸换成缬氨酸", "Glutamate gives way to valine", "valine"]],
   loaded: [[[30, 29], "左边的金色突起，右边的小窝", "Gold patch on the left, pocket on the right"], [[75, 72], "位置没对上", "Out of line"]],
   ordinary: [[[34, 37], "小窝露出来了", "The pocket opens"], [[56, 49], "带电的谷氨酸贴不牢", "Charged glutamate won’t stick"]],
-  stick: [[0, "换镰变型", "Try sickle"], [[29, 28], "金色突起嵌进了小窝", "The gold patch fits the pocket"]],
+  stick: [[0, "换镰变型", "Try sickle"], [[29, 35], "金色突起嵌进了小窝", "The gold patch fits the pocket"]],
   fibre: [[[19, 18], "头一段得等一阵", "A wait for the first short stretch"], [[46, 43], "右下 · 分子排成纤维", "Lower right · Molecules form a fibre"],
     [[68, 69], "左下 · 圆饼被撑弯", "Lower left · The disc bends"]],
   oxygen: [[[46, 48], "反复变形，细胞膜会受伤", "Repeated bending can damage the membrane"]],
@@ -147,8 +151,8 @@ const lesson = bilingual("origami", rows, zh, en, {
   double: [[0, "先过线", "Exit first"], [[28, 34], "只把通过时间翻倍", "Double the crossing time alone"],
     [[79, 81], "这次先长纤维", "This time, fibre first"]],
   crowd: [[[25, 26], "从左往右，逐行看", "Read each row from left to right"],
-    [[62, 67], "圆饼先过线，镰刀先长纤维", "Discs exit first. Sickles form fibres first."],
-    [[87, 89], "25 颗先过线，23 颗先长纤维", "25 exit first, 23 form fibres first"]],
+    [[62, 63], "圆饼先过线，镰刀先长纤维", "Discs exit first. Sickles form fibres first."],
+    [87, "25 颗先过线，23 颗先长纤维", "25 exit first, 23 form fibres first"]],
   pick: [[[36, 31], "看上方的编号和两只钟", "Check the cell number and both clocks"]],
   ends: [[0, "左上角 · 第 1 颗", "Top left · Cell 1"], [[26, 24], "右下角 · 第 48 颗", "Bottom right · Cell 48"],
     [[58, 59], "越浓，越容易遇到邻居", "A closer crowd brings more encounters"]],
@@ -203,7 +207,8 @@ const lesson = bilingual("origami", rows, zh, en, {
   swing: [[[11, 12], "先把 2 和 7 拉近", "Bring 2 and 7 together"], [[45, 47], "再找两对", "Look for two more pairs"],
     [[71, 73], "三对一起，选择更少", "Three pairs leave fewer choices"]],
   evidence: [[0, "一起变，只是线索", "A shared change is a clue", "linked"], [[28, 30], "也可能继承自同一个祖先", "A pattern inherited from one ancestor", "tree"]],
-  prediction: [[0, "AlphaFold 还从实测结构中学习", "AlphaFold also learns from measured structures", "linked", "papers"],
+  prediction: [[0, "AlphaFold 会读亲戚之间的线索", "AlphaFold uses clues from relatives", "linked", "papers"],
+    [[27, 20], "还从实测结构中学习", "It also learns from measured structures", "structure", "papers"],
     [[46, 42], "2024 · 诺贝尔化学奖", "2024 · Nobel Prize in Chemistry", "pit"],
     [[76, 67], "知道谷底，走的是哪条路？", "We know the valley floor. Which route?", "paths"]],
   scissors: [[0, "回到那把分子剪刀", "Back to the molecular scissors", "cut"],
@@ -245,9 +250,11 @@ const lesson = bilingual("origami", rows, zh, en, {
 
 // These captions are also browsable before the corresponding bets.
 lesson.topics.sequence = ["试管里的线索", "A clue in the tube"];
+lesson.topics.loaded = ["看两个相邻的分子", "Two neighbouring molecules"];
+lesson.topics.ordinary = ["先看普通型", "First, the ordinary form"];
 lesson.topics.stick = ["换回镰变型", "Try sickle"];
 lesson.topics.fibre = ["等候的那段时间", "The waiting time"];
-lesson.topics.oxygen = ["再装上氧", "Picking up oxygen again"];
+lesson.topics.oxygen = ["再看一次红细胞", "Another look at the red cell"];
 lesson.topics.dilute = ["同一批细胞的对照", "Comparing the same cells"];
 lesson.topics.pain = ["一阵剧痛从哪里来？", "Where does the pain begin?"];
 lesson.topics.shape = ["两种折法相遇", "When two folds meet"];

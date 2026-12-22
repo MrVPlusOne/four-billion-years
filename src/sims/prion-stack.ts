@@ -144,7 +144,11 @@ export function mount(el: HTMLElement) {
     if (time < 1) join(0, 0, -1, (time - 0.07) / 0.9, true);
     else chain(left, top + 15, 1);
     if (time >= 1 && time <= 3) {
-      const side = easeInOut((time - 1.18) / 0.7) - easeInOut((time - 2.06) / 0.4);
+      // The side contact breaks before this step pauses. Keep the green
+      // copy in view across the gap, then let it drift out on the next step.
+      const side = easeInOut((time - 1.12) / 0.5)
+        - 0.65 * easeInOut((time - 1.68) / 0.28)
+        - 0.35 * easeInOut((time - 2.06) / 0.4);
       chain(126 - 57 * side, 8, 0, 1, Math.min(1, side * 3));
     }
     if (time >= 2 && time < 3) {

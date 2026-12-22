@@ -13,7 +13,11 @@
 .classroom[data-episode="5"]:not(.exploring) [data-sim="folding-chain"] .controls:has([data-action="group"]) > div,
 .classroom[data-episode="5"]:not(.exploring) .fold-batch [data-action="advance"],
 .classroom[data-episode="5"]:not(.exploring) .sim .experiment-controls > button[data-action="folds"],
-.classroom[data-episode="5"]:not(.exploring):not([data-clip="fresh"],[data-clip="replay"]) .sim [data-action="fresh"],
+.classroom[data-episode="5"]:not(.exploring)[data-clip="overlay"] .sim[data-lecture-step="6"] [data-action="advance"],
+.classroom[data-episode="5"]:not(.exploring)[data-clip="gallery"] .sim [data-action="advance"],
+.classroom[data-episode="5"]:not(.exploring):not([data-clip="fresh"]) .sim [data-action="fresh"],
+.classroom[data-episode="5"]:not(.exploring):is([data-clip="crowd"],[data-clip="pick"],[data-clip="ends"]) .cell-batch :is([data-action="time"],[data-action="dilute"]),
+.classroom[data-episode="5"]:not(.exploring) [data-sim="fold-relatives"][data-lecture-step="0"] [data-action="cover"],
 .classroom[data-episode="5"]:not(.exploring) .cell-batch [data-action="advance"],
 .classroom[data-episode="5"]:not(.exploring):not([data-clip="mixture"],[data-clip="closeup"]) .cell-batch [data-action="zoom"],
 .classroom[data-episode="5"]:not(.exploring):not([data-clip="normal"],[data-clip="source"]) [data-sim="prion-stack"] .experiment-controls {

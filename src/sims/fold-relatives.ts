@@ -93,9 +93,9 @@ export function mount(el: HTMLElement): void {
     line(c, p, C.inkSoft);
   }
 
-  function highlighted(n: number) {
+  function highlighted(n: number, all = step === last) {
     if (n === 2 || n === (step === 1 ? 5 : 7)) return focus;
-    if (step !== last) return;
+    if (!all) return;
     if (n === 1 || n === 8) return outer;
     if (n === 3 || n === 6) return inner;
   }
@@ -138,7 +138,7 @@ export function mount(el: HTMLElement): void {
     }
     for (let n = 1; n <= 8; n++) {
       const x = 32 + (n - 0.5) * dx;
-      const active = highlighted(n);
+      const active = highlighted(n, step === last || el.dataset.lectureStep === "5");
       if (active) {
         ctx.fillStyle = active.wash; ctx.beginPath();
         ctx.roundRect(x - dx * 0.43, 29, dx * 0.86, h - 32, 8); ctx.fill();
@@ -245,7 +245,8 @@ export function mount(el: HTMLElement): void {
   draw();
   guide(el, (i, tick) => {
     play.set(false);
-    step = i;
+    // The extra lecture view names the table columns with the arms still open.
+    step = i === 5 ? 3 : i;
     hidden = tick === 300;
     pose = hidden ? 0 : tick / 100;
     draw();

@@ -78,10 +78,10 @@ export const demonstrateOrigami: Lesson["demonstrate"] = (el, id, step, progress
       return p < change ? show(10, 1024) : show(11, motion(change, at(22, 26), 0, 1024), p < change + 9 ? "select" : "");
     }
     case "fresh": {
-      const change = at(51, 55);
+      const change = at(51, 47), end = at(65, 58);
       if (p < 5) return show(11, 1024, "fresh");
       if (p < change) return show(12, motion(5, 21, 0, 1024));
-      return show(13, motion(change, 65, 0, 1024), p < 65 ? "select" : "");
+      return show(13, motion(change, end, 0, 1024), p < end ? "select" : "");
     }
 
     // Two separate excursions in water. The dot peaks at ticks 25 and 75.
@@ -98,12 +98,12 @@ export const demonstrateOrigami: Lesson["demonstrate"] = (el, id, step, progress
       if (p < start) return show(0, 100, press(start));
       return show(1, motion(start, 40, 0, 40) + motion(56, 94, 0, 60));
     }
-    case "stick": return advance(at(9, 12), at(37, 39));
+    case "stick": return advance(at(9, 12), at(37, 41));
     case "fibre": return p < 5 ? show(2, 100, "advance") : show(3, motion(at(39, 36), 69));
     case "oxygen": return advance(at(9, 14), at(25, 35));
     case "race": return advance(at(40, 44), 97);
     case "double": return advance(at(33, 40), at(79, 76));
-    case "crowd": return advance(at(10, 7), 31);
+    case "crowd": return advance(at(10, 15), at(31, 26));
     case "pick": return show(7);
     case "ends": {
       const last = at(31, 30);
@@ -158,7 +158,8 @@ export const demonstrateOrigami: Lesson["demonstrate"] = (el, id, step, progress
     case "swing": {
       const second = at(68, 71);
       if (p < 10) return show(2, 0, press(10));
-      if (p < second) return show(3, motion(10, 22), press(second));
+      // Highlight the two additional pairs in the table before folding them.
+      if (p < second) return show(p < at(51, 58) ? 3 : 5, motion(10, 22), press(second));
       return show(4, motion(second, 86, 100, 200));
     }
   }
