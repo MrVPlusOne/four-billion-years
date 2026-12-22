@@ -41,10 +41,17 @@
 .classroom[data-episode="8"]:not(.exploring) .sim[data-sim="twofold"] .controls [data-action="advance"].btn-restart {
   display: inline-flex;
 }
-.classroom[data-episode="8"]:not(.exploring) [data-sim="redqueen"] .slider-label {
+.classroom[data-episode="8"] [data-sim="redqueen"] .slider {
+  padding-inline: 4px !important;
+}
+.classroom[data-episode="8"] [data-sim="redqueen"] .slider :is(.slider-label, .slider-value) {
   display: inline;
+  flex: none;
+  min-width: 0;
+  font-size: 13px;
   white-space: nowrap;
 }
+.classroom[data-episode="8"] [data-sim="redqueen"] .slider input { flex: 1; }
 /* Only the one-gene example adds a second thousand or clears the board. */
 .classroom[data-episode="8"]:not(.exploring) [data-sim="galton"]:not([data-lecture-step="1"]) .controls:has(> [data-action="many"]) {
   display: none;

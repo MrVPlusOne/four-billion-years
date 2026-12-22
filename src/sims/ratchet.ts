@@ -158,7 +158,7 @@ function population(el: HTMLElement) {
       if (k) ctx.setLineDash([5, 3]);
       ctx.beginPath(); ctx.moveTo(ox + 14, oy + 21); ctx.lineTo(ox + 27, oy + 21); ctx.stroke();
       ctx.setLineDash([]);
-      label(ctx, k ? tr("有性池塘", "Sexual pond") : tr("无性池塘", "Asexual pond"), ox + 32, oy + 21, { weight: 600, size: 13, halo: false });
+      label(ctx, k ? tr("有性池塘", "Sexual pond") : tr("无性池塘", "Cloning pond"), ox + 32, oy + 21, { weight: 600, size: 13, halo: false });
       // Keep the cleanest at top left without sorting the model's own genomes.
       const strips = p.genomes.map(damagePositions).sort((a, b) => a.length - b.length);
       const zeros = strips.filter(m => !m.length).length;
@@ -227,10 +227,10 @@ function population(el: HTMLElement) {
       "64 per pond, same average new damage. Step one generation at a time. Each box picks a new minimum." + (narrow ? " Only the 12 cleanest are shown." : ""),
     ) : lost ? tr(
       `第 ${a.generation} 代，咔哒！无性池塘里最后的 <b>0</b> 消失了。按播放继续。`,
-      `Click! The asexual pond lost its last <b>0</b> in generation ${a.generation}. Press Play to continue.`,
+      `Click! The cloning pond lost its last <b>0</b> in generation ${a.generation}. Press Play to continue.`,
     ) : tr(
       `第 <b>${a.generation}</b> 代 · 损伤最少的个体：无性池塘 <b style="color:${ASEX}">${a.best}</b> 处，有性池塘 <b style="color:${SEX}">${b.best}</b> 处 · 棘轮响了 <b>${a.clicks}</b> 下`,
-      `Generation <b>${a.generation}</b> · Fewest marks · asexual <b style="color:${ASEX}">${a.best}</b> · sexual <b style="color:${SEX}">${b.best}</b> · Ratchet clicks <b>${a.clicks}</b>`,
+      `Generation <b>${a.generation}</b> · Fewest marks · cloning <b style="color:${ASEX}">${a.best}</b> · sexual <b style="color:${SEX}">${b.best}</b> · Ratchet clicks <b>${a.clicks}</b>`,
     ), a.generation > 0 && !lost);
   }
 

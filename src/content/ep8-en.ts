@@ -87,9 +87,9 @@ ${bet(
 ${sim("ratchet", "Follow just the two strands that take part in the swap. A red cross marks damage.", { mode: "sperm" })}
 <p>Now switch from one person to two ponds. We’ll use just one strip per individual. Its number counts the marks.</p>
 ${sim("ratchet", "See how a child inherits a strip, then run both ponds. In each generation the box picks out one of the cleanest strips.", { mode: "ponds" })}
-<p>The picture pauses when the asexual pond loses its last “0”. Press Play again. Each click takes the red line up a step it can never come back down. The blue line can come back down.</p>
+<p>The picture pauses when the cloning pond loses its last “0”. Press Play again. Each click takes the red line up a step it can never come back down. The blue line can come back down.</p>
 <p>In episode 7, the many mitochondria in a cell could compete by copying faster, and passing them down one line helped keep the contest in the family. When chromosomes separate to make sperm or eggs, each copy of a nuclear gene normally has a fifty-fifty chance of getting through, so the two sets can mix and shuffle without that race.</p>
-<p>The DNA inside mitochondria behaves much like the DNA in the asexual pond, and this may be one reason their genes moved one after another into the nucleus. In the mitochondrion, a perfectly good gene can be stuck travelling with the mistakes elsewhere on the same DNA. In the nucleus, shuffling can part them.</p>`,
+<p>The DNA inside mitochondria behaves much like the DNA in the cloning pond, and this may be one reason their genes moved one after another into the nucleus. In the mitochondrion, a perfectly good gene can be stuck travelling with the mistakes elsewhere on the same DNA. In the nucleus, shuffling can part them.</p>`,
 )}
 <p>What if the trouble comes from outside? A tiny worm can either fertilise itself or mate with another worm. Like a pea fertilising itself, it still draws twice, once for sperm and once for egg. Even on its own it isn’t making a clone.</p>
 ${bet(
@@ -97,8 +97,8 @@ ${bet(
   "In 2011 researchers followed two kinds of worm population. One could only self-fertilise, the other could mate. How did they fare against the same harmful bacterium as it evolved alongside them?",
   [
     { label: "The two kinds of worm did about the same", reply: "If shuffling were no use, that's what you would expect. But…" },
-    { label: "The self-fertilizers did a little worse", reply: "Right direction. In fact it was a lot more than a little…" },
-    { label: "The self-fertilizers all died out", reply: "You called it." },
+    { label: "The self-fertilisers did a little worse", reply: "Right direction. In fact it was a lot more than a little…" },
+    { label: "The self-fertilisers all died out", reply: "You called it." },
   ],
   `<p>Every population restricted to self-fertilisation died out. ${paper("In this experiment", "10.1126/science.1206360", "Morran et al., Science 2011")} it took just twenty generations or less. Every population that could mate survived. When the bacterium was not allowed to evolve, not one self-fertilising population died out. What killed them wasn't the bacterium itself, but an enemy that kept changing to follow them.</p>
 <p>When a worm fertilises itself, egg and sperm can draw the same version of a gene, leaving just that one version to draw next time. After many generations the cards still get shuffled, but there are far fewer possible hands than if another worm brought in fresh cards.</p>

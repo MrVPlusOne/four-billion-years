@@ -9,6 +9,8 @@ import "./shuffle.css";
 export const demonstrate: Lesson["demonstrate"] = (el, id, step, p) => {
   const en = lang() === "en", still = reducedMotion();
   const pile = 2 + 11 * 60;
+  // At frame 70 the embryo has shrunk but no folds are visible yet.
+  const beforeFolds = 70;
   const show = (part: number, tick = 0, gesture = "") => setDemo(el, part, Math.round(tick), gesture);
   const go = (a: number, b: number, start: number, end: number) => {
     const u = Math.min(1, Math.max(0, (p - start) / (end - start)));
@@ -24,7 +26,12 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, step, p) => {
     : show(0, go(100, 200, again, again + .15));
 
   switch (id) {
-    case "count": return show(0);
+    case "count": {
+      const bar = en ? .204 : .182, trees = en ? .482 : .3956;
+      const mothers = en ? .629 : .4936, offspring = en ? .755 : .6938;
+      if (p >= bar && p < trees) return show(0, 1);
+      return show(0, p >= mothers && p < offspring ? 2 : 0);
+    }
     case "twins": return p < (en ? .118 : .139) ? show(0, 0, "advance") : show(1);
     case "eight": {
       const again = en ? .478 : .418;
@@ -40,9 +47,9 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, step, p) => {
     case "dry": {
       if (p < (en ? .104 : .078)) return show(2, 120, "advance");
       const at = .38;
-      return show(3, go(0, 120, at, en ? .81 : .77), p >= at - .04 && p < .82 ? "scale" : "");
+      return show(3, go(0, beforeFolds, at, en ? .74 : .70), p >= at - .04 && p < .75 ? "scale" : "");
     }
-    case "coattrial": return show(3, 120);
+    case "coattrial": return show(3, go(beforeFolds, 120, 0, en ? .09 : .145), p < .15 ? "scale" : "");
     case "sync": {
       const undo = en ? .496 : .434;
       if (p < .11) return show(3, 120, "experiment");

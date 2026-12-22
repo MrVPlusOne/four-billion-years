@@ -40,6 +40,7 @@ function draw(c: Pen, name: string, mark: string) {
     case "mitochondria": return transfer(c, mark);
     case "worm": return worms(c, mark);
     case "snail": {
+      if (mark === "generation") return generationTime(c);
       if (mark === "match") {
         const art = specimens(c);
         art.key(275, 73, 0, 4); art.lock(260, 216, 0, 4);
@@ -183,7 +184,6 @@ function copies(c: Pen, mark: string) {
     }
     return;
   }
-  const blood = ["trade", "commoner", "quarter", "odds"].includes(mark);
   if (mark === "trade" || mark === "commoner") {
     for (const [i, x] of [134, 385].entries()) {
       if (i && mark === "trade") break;
@@ -193,20 +193,64 @@ function copies(c: Pen, mark: string) {
     }
     return;
   }
-  const compact = blood ? 22 : 46;
-  for (let j = 0; j < 2; j++) {
-    copy(c, 212 + j * 178, 48, Boolean(j), blood);
-    copy(c, 77, 124 + j * 95, Boolean(j), blood);
-    for (let k = 0; k < 2; k++) {
-      const x = 212 + k * 178, y = 124 + j * 95;
-      if ((mark === "neighbours" || mark === "quarter") && j && k) continue;
-      copy(c, x - compact, y, Boolean(k), blood); copy(c, x + compact, y, Boolean(j), blood);
-      if (j && k) line(c, ellipse(x, y, compact + (blood ? 32 : 48), 37), red, 2.6);
+  if (mark === "quarter" || mark === "twohalves" || mark === "odds") {
+    // Follow just the outcome in the story. Each parent contributes once.
+    for (const side of [-1, 1]) {
+      const x = 260 + side * 150;
+      note(c, x, 32, tr("携带者", "Carrier"));
+      oval(c, x, 85, 76, 34, C.water);
+      copy(c, x + 28 * side, 85, false, true);
+      copy(c, x - 28 * side, 85, true, true);
+      if (mark === "quarter") continue;
+      arrow(c, x - side * 28, 127, 260 + side * 40, 184, ink, 2);
+      note(c, x, 166, "½", C.ink, 28);
     }
+    if (mark === "quarter") {
+      note(c, 260, 210, tr("孩子会拿到哪两份？", "Which two copies reach the child?"));
+    } else {
+      oval(c, 260, 219, 72, 32, C.water);
+      for (const side of [-1, 1]) copy(c, 260 + side * 27, 219, true, true);
+      note(c, 260, 274, mark === "odds" ? "½ × ½ = ¼" : tr("两份镰状拷贝", "Two sickle copies"));
+    }
+    return;
   }
-  line(c, "M128 24V263M34 82H481M128 171H481M301 82V263", ink, 1.3);
-  if (mark === "odds") note(c, 389, 276, "1 / 4");
-  if (mark === "pairpeas") note(c, 388, 276, tr("皱豆", "Wrinkled"));
+
+  // Use the same pair as the drying experiment: sperm contributes the
+  // working copy in the first pea, and both copies are broken in the next.
+  const centres = mark === "pairpeas" ? [140, 380] : [260];
+  for (const [i, x] of centres.entries()) {
+    const wrinkled = i === 1;
+    for (const side of [-1, 1]) {
+      const px = x + 57 * side;
+      note(c, px, 34, side < 0 ? tr("精子", "Sperm") : tr("卵细胞", "Egg"));
+      copy(c, px, 73, wrinkled || side > 0);
+      arrow(c, px, 95, x + 26 * side, 133, ink, 2);
+    }
+    pea(c, x, 201, 64, wrinkled);
+    copy(c, x, 187, wrinkled); copy(c, x, 211, true);
+    if (mark !== "neighbours") note(c, x, 282, wrinkled ? tr("皱粒", "Wrinkled") : tr("圆粒", "Round"));
+  }
+}
+
+// One generation on each side of the comparison, at very different rates.
+function generationTime(c: Pen) {
+  const rod = (x: number, y: number) => {
+    const wall = new Path2D();
+    wall.roundRect(x - 33, y - 16, 66, 32, 16);
+    washShape(c, wall, green, x, y, 33, 16);
+    line(c, `M${x - 20} ${y}q9 -15 16 -1t15 -2t9 4`, ink, 1.6);
+  };
+  rod(76, 92); rod(212, 62); rod(212, 122);
+  for (const side of [-1, 1]) arrow(c, 116, 92, 166, 92 + 26 * side, ink, 2);
+  note(c, 144, 196, tr("有些细菌", "Some bacteria"));
+  note(c, 144, 235, tr("约 20 分钟", "About 20 minutes"));
+  for (const [x, r] of [[342, 18], [419, 12]]) {
+    oval(c, x, 155 - r * 5, r, r * 1.13, gold);
+    const torso = new Path2D(`M${x - r * 1.43} 153q0 ${-r * 3.5} ${r * 1.43} ${-r * 3.5}t${r * 1.43} ${r * 3.5}Z`);
+    washShape(c, torso, blue, x, 153 - r * 1.75, r * 1.43, r * 1.75);
+  }
+  note(c, 379, 196, tr("人", "Humans"));
+  note(c, 379, 235, tr("约 20 至 30 年", "About 20–30 years"));
 }
 
 function insertion(c: Pen, mark: string) {

@@ -205,7 +205,11 @@ function cohort(el: HTMLElement) {
     ctx.strokeStyle = C.machine; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
     ctx.beginPath(); ctx.moveTo(chart.x, ey); ctx.lineTo(chart.x + chart.w, ey); ctx.stroke(); ctx.setLineDash([]);
     label(ctx, tr("实线 · 这一群", "Solid · sample"), chart.x, chart.y - 21, { size: 12, weight: 600, halo: false });
-    label(ctx, tr(`虚线 · 平衡 ${Math.round(eq * 100)}%`, `Balance ${Math.round(eq * 100)}%`), chart.x + chart.w, chart.y - 21, { align: "right", halo: false });
+    // The first cohort is still counting survivors. Introduce the figure
+    // for equilibrium with the comparison across generations.
+    const balance = el.dataset.lectureStep === "1" && !gen ? tr("虚线 · 平衡", "Balance")
+      : tr(`虚线 · 平衡 ${Math.round(eq * 100)}%`, `Balance ${Math.round(eq * 100)}%`);
+    label(ctx, balance, chart.x + chart.w, chart.y - 21, { align: "right", halo: false });
     const q = share(kids);
     circle(ctx, chart.x + chart.w * (hist.length - 1) / xmax, chart.y + chart.h * (1 - q / yMax), 4);
     ctx.fillStyle = C.membrane; ctx.fill();

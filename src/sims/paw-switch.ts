@@ -17,7 +17,12 @@ export function mount(el: HTMLElement) {
   const ctrls = row(host);
   const still = reducedMotion();
   let loop = 1, bent = true, altered = false, change = 0;
+  // During the question show the observed paw beside an unsolved drawing.
+  // Start the straightening demonstration from that same shallow arc.
+  const openArc = .45;
+  let observing = false;
   const bend = button(ctrls, "", () => {
+    observing = false;
     bent = !bent;
     update();
   });
@@ -26,6 +31,7 @@ export function mount(el: HTMLElement) {
     { value: false, label: tr("原来的开关", "Usual switch") },
     { value: true, label: tr("改一个字母", "Change one letter") },
   ], altered, value => {
+    observing = false;
     altered = value;
     update();
   });
@@ -62,24 +68,27 @@ export function mount(el: HTMLElement) {
     ctx.strokeStyle = C.inkSoft; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(42, namesY + 10); ctx.lineTo(left - 11, y - 20);
     ctx.moveTo(270, namesY + 10); ctx.lineTo(right + 12, y - 24); ctx.stroke();
+    if (observing) label(ctx, "?", 170, y - 6, { ...centre, size: 24 });
     line(ctx, "M14 202H326", C.line, 1);
 
-    // The straightened drawing tests contact, not the anatomy of a paw
-    // without Shh. Show a toe outcome only once the proteins meet.
-    const contact = bent && loop === 1;
-    const message = !contact
-      ? tr("拉直只是为了看距离。开关够不着入口，Shh 就打不开。弯回来再看趾头。", "Straightening shows the distance. The switch can’t reach the entrance, so Shh stays off. Bend it back to see the toes.")
-      : altered
-        ? tr("拇指侧也打开了 Shh，这只前爪多长了一趾。", "Shh turns on at the thumb side too. This paw grows an extra toe.")
-        : tr("Shh 只在小指侧打开。", "Shh is on only at the little finger side.");
+    // The lower picture begins with the observed pattern. Once the
+    // experiment starts, only show its outcome when the proteins meet.
+    const showPaw = observing || (bent && loop === 1);
+    const message = observing
+      ? tr("小指侧打开了 Shh。隔着这么长的 DNA，开关怎么起作用？", "Shh is on at the little finger side. How does the switch act across so much DNA?")
+      : !showPaw
+        ? tr("拉直只是为了看距离。开关够不着入口，Shh 就打不开。弯回来再看趾头。", "Straightening shows the distance. The switch can’t reach the entrance, so Shh stays off. Bend it back to see the toes.")
+        : altered
+          ? tr("拇指侧也打开了 Shh，这只前爪多长了一趾。", "Shh turns on at the thumb side too. This paw grows an extra toe.")
+          : tr("Shh 只在小指侧打开。", "Shh is on only at the little finger side.");
     if (message !== description) out.textContent = description = message;
     ctx.save();
-    ctx.translate(84 * (1 - k), 0);
-    label(ctx, tr("发育中的前爪", "Growing paw"), 86, 222, centre);
+    ctx.translate(84 * (1 - easeInOut(loop / openArc)), 0);
+    label(ctx, observing ? tr("观察到的小桨", "Observed paddle") : tr("发育中的前爪", "Growing paw"), 86, 222, centre);
     ctx.drawImage(bud, 19, 239, 134, 130);
     label(ctx, tr("拇指侧", "Thumb side"), 44, 385, { ...centre, size: 11.5 });
     label(ctx, tr("小指侧", "Little finger side"), 133, 385, { ...centre, size: 11.5 });
-    if (!contact) {
+    if (!showPaw) {
       label(ctx, tr("Shh 关闭", "Shh off"), 86, 296, { ...centre, halo: C.paper });
       ctx.restore();
       return;
@@ -113,12 +122,14 @@ export function mount(el: HTMLElement) {
       choices.set(part === 3);
     }
     const t = tick / 100;
-    loop = part === 1 ? 1 - t : part === 2 ? t : 1;
+    observing = part === 0;
+    loop = part === 1 ? openArc * (1 - t) : part === 2 ? t : 1;
+    if (observing) loop = openArc;
     change = part === 3 ? t : part === 4 ? 1 - t : 0;
     f.redraw();
   });
   animate(host, dt => {
-    if (loop === Number(bent) && change === Number(altered)) return;
+    if (observing || (loop === Number(bent) && change === Number(altered))) return;
     const advance = (v: number, on: boolean) => Math.max(0, Math.min(1, v + (on ? 1 : -1) * dt / 0.8));
     loop = advance(loop, bent);
     change = advance(change, altered);

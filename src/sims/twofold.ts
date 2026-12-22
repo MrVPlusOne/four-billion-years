@@ -95,9 +95,24 @@ export function mount(el: HTMLElement) {
     ctx.strokeRect(14, h - 37, w - 28, 26);
     ctx.beginPath(); ctx.moveTo(14 + split, h - 37); ctx.lineTo(14 + split, h - 11); ctx.stroke();
     ctx.restore();
+    // The lower bar describes ten generations. The branches above follow
+    // only one mother on either side for the first three generations.
+    if (el.dataset.lectureTick === "1") {
+      ctx.strokeStyle = C.ink; ctx.lineWidth = PEN.emphasis;
+      ctx.strokeRect(14, h - 37, split, 26);
+    }
+    if (el.dataset.lectureTick === "2") {
+      ctx.strokeStyle = C.ink; ctx.lineWidth = PEN.emphasis;
+      for (const x of [left, right]) {
+        ctx.beginPath(); ctx.arc(x, y(0), r + 4, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
     label(ctx, tr("克隆 · 1,024", "Clones · 1,024"), 14 + split / 2, h - 24, { ...heading, size: 13 });
     label(ctx, tr("其余 · 998", "Others · 998"), (w + split) / 2, h - 24, { ...heading, size: 13 });
   }
   show(0);
   guide(el, g => show(g));
+  el.addEventListener("lecture-step", () => {
+    if (el.dataset.lectureStep === undefined) draw();
+  });
 }

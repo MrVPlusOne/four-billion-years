@@ -53,7 +53,9 @@ export function mount(el: HTMLElement) {
       update();
     },
   }).input;
-  // Put the track directly under the time axis. The lock row shows its value.
+  // The article puts the track under the time axis. The lecture moves
+  // it above the picture, so it also needs its own up-to-date round.
+  const lockRound = track.querySelector<HTMLElement>(".slider-value")!;
   seek.setAttribute("aria-label", tr("只换锁的轮次，钥匙留在今天", "Change the round for locks, keeping today’s keys"));
   seek.style.cssText = "width:100%;min-width:0;height:40px;margin:0";
   track.style.cssText = "margin:0 auto;max-width:476px;width:100%";
@@ -166,7 +168,8 @@ export function mount(el: HTMLElement) {
     seek.max = String(today);
     seek.value = String(past);
     seek.disabled = !today;
-    seek.setAttribute("aria-valuetext", roundName(past));
+    lockRound.textContent = roundName(past);
+    seek.setAttribute("aria-valuetext", lockRound.textContent);
     toggles.forEach((b, i) => {
       const on = rules[options[i][0]];
       b.classList.toggle("on", on);
