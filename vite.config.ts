@@ -1,6 +1,6 @@
 import { createServer, defineConfig, type Plugin, type ViteDevServer } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
-import { createWriteStream, readFileSync } from "node:fs";
+import { createWriteStream, existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 
@@ -20,10 +20,17 @@ const BASE = process.env.COURSE_BASE ?? "/fourbillion/";
 // tools/compat-check.mjs fails the build on anything that can't be.
 const TARGET = ["chrome78", "safari14", "firefox78", "edge79"];
 
+// The preview has its own storage and indexing policy. The public site
+// can ship the same lectures without inheriting either preview setting.
+const lectures = (process.env.VITE_LECTURES === "1" || process.env.VITE_BETA === "1")
+  && existsSync(resolve("src/content/lecture/audio"));
+const define = { "import.meta.env.LECTURES": lectures };
+
 export default defineConfig(({ mode }) =>
   mode === "web"
     ? {
         base: BASE,
+        define,
         publicDir: "web-public",
         plugins: [prerenderHome(), entryHead()],
         build: {
@@ -34,6 +41,7 @@ export default defineConfig(({ mode }) =>
       }
     : {
         base: "./",
+        define,
         publicDir: false,
         plugins: [offlineRecordings(), viteSingleFile()],
         build: { outDir: "dist", target: TARGET, assetsInlineLimit: 100_000_000 },
@@ -51,7 +59,7 @@ function offlineRecordings(): Plugin {
     enforce: "pre",
     load(id) {
       const clip = id.match(/\/src\/content\/lecture\/audio\/(.+\.mp3)$/);
-      if (!clip || this.environment.config.env.VITE_BETA !== "1") return;
+      if (!clip || !lectures) return;
       const key = "recording-" + encodeURIComponent(clip[1]);
       clips.set(key, id);
       return `export default document.getElementById("${key}").textContent`;

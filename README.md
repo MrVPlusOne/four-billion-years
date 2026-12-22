@@ -79,11 +79,17 @@ live in `episode-<number>.ts` (also `boards.ts` and `demos.ts` for episode 1).
 An `@name:step` cue borrows the article’s own interactive figure. See the
 [lecture guide](docs/LECTURES.md) for planning, timing and playback checks.
 
-With the recordings in place, use `VITE_BETA=1 npm run dev` to try it, or
-`VITE_BETA=1 npm run build` for a self-contained preview and
-`node tools/lecture-check.mjs` to exercise it. A
-hosted preview also needs its own `COURSE_BASE`. Previews use separate browser
-storage and ask search engines not to index them. Normal builds omit the player.
+With the recordings in place, use `VITE_LECTURES=1 npm run build:web` for
+the hosted course with lectures. This keeps the site's existing reader
+progress, answers and search indexing. With neither flag set, or
+when the audio directory is absent, the course opens for reading only.
+
+For an isolated preview, use `VITE_BETA=1 npm run dev` or
+`VITE_BETA=1 npm run build` followed by `node tools/lecture-check.mjs`.
+A hosted preview also needs its own `COURSE_BASE`. The preview flag enables
+lectures, separates browser storage and asks search engines to skip the site.
+Use `VITE_BETA=0 node tools/lecture-check.mjs <site-url>` to exercise a
+hosted lecture build with the public site's storage keys.
 
 ## Hosting
 

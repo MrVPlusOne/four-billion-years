@@ -30,7 +30,7 @@ const doneSet = () => new Set(store.get<number[]>("done", []));
 
 const app = document.getElementById("app")!;
 
-const lectures = import.meta.env.VITE_BETA === "1"
+const lectures = import.meta.env.LECTURES
   ? import.meta.glob<{ default: import("./content/lecture/lesson").Lesson }>("./content/lecture/episode-*.ts")
   : {};
 
@@ -79,7 +79,7 @@ async function route(keep?: Place | null, handoff?: import("./lecture").LectureP
   else if (keep === undefined) resume(ep);
   count(n);
   const loadLecture = lectures[`./content/lecture/episode-${n}.ts`];
-  if (import.meta.env.VITE_BETA === "1" && loadLecture) {
+  if (import.meta.env.LECTURES && loadLecture) {
     try {
       const [{ lecture }, { default: lesson }] = await Promise.all([import("./lecture"), loadLecture()]);
       if (now === routing) activeLecture = lecture(app, stopSettling, keep !== undefined, ep, lesson, countMode, handoff);
@@ -633,8 +633,9 @@ function wireProgress(ep: Episode): void {
     if (!save) return;
     clearTimeout(saveTimer);
     saveTimer = window.setTimeout(() => {
-      // The top of the page is where every visit starts, so it never replaces a bookmark.
-      if (!bar.isConnected || scrollY < 200) return;
+      // Opening a lecture moves figures out of the hidden article. WebKit
+      // can scroll that page, but the reader hasn't changed their place.
+      if (!bar.isConnected || scrollY < 200 || document.documentElement.classList.contains("presenting")) return;
       const place = readingPlace();
       if (place) store.set(bookmark(ep.number), place);
     }, 400);

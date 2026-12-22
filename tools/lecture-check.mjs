@@ -1,5 +1,6 @@
 // Decode every recording and seek near its end so the browser fires ended.
 // node tools/lecture-check.mjs [hosted course URL or ""] [episode numbers]
+// Set VITE_BETA=0 to check the public site's storage and isolation from the preview.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -58,7 +59,9 @@ async function exercise(lang, lesson) {
     if (!e.message.includes("ResizeObserver loop")) errors.push(e.name);
   });
   page.on("console", m => { if (m.type() === "error") errors.push(m.type()); });
-  await page.addInitScript(lang => {
+  await page.addInitScript(({ lang, preview }) => {
+    window.courseKey = preview ? "bio.beta." : "bio.";
+    window.otherKey = preview ? "bio." : "bio.beta.";
     const Audio = window.Audio;
     // Record each silence between acts: what the room shows and how long it lasts.
     window.rests = [];
@@ -83,9 +86,9 @@ async function exercise(lang, lesson) {
         line: room.querySelector(".spoken").textContent, tried: room.querySelector(".example").hidden,
       });
     }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-scene"] });
-    localStorage.setItem("bio.beta.lang", lang);
-    localStorage.setItem("bio.bets.1", '{"octopus":1}');
-  }, lang);
+    localStorage.setItem(courseKey + "lang", lang);
+    localStorage.setItem(otherKey + "bets.1", '{"octopus":1}');
+  }, { lang, preview: process.env.VITE_BETA !== "0" });
   await page.goto(site + (lang === "en" && !site.startsWith("file:") ? "en/" : "") + "#/ep/" + lesson.number);
   await page.waitForSelector(".classroom .listen");
   assert.equal(await page.evaluate(() => document.documentElement.lang.slice(0, 2)), lang);
@@ -93,7 +96,7 @@ async function exercise(lang, lesson) {
   if (lesson.number === 1) await checkEpisodeMenu(page, lang);
   if (lesson.number === 2) {
     await page.evaluate(en => {
-      localStorage.setItem("bio.beta.lecture.soup" + (en ? ".en" : ""), JSON.stringify({ id: "speck", seconds: 3 }));
+      localStorage.setItem(courseKey + "lecture.soup" + (en ? ".en" : ""), JSON.stringify({ id: "speck", seconds: 3 }));
     }, lang === "en");
     await page.reload();
     await page.waitForSelector('.classroom[data-clip="speck"][data-state="idle"]');
@@ -239,7 +242,7 @@ async function exercise(lang, lesson) {
   await page.locator(".classroom .read").tap();
   assert.equal(await page.locator(".classroom").count(), 0);
   assert(await page.locator(".episode").isVisible());
-  assert.equal(await page.evaluate(() => localStorage.getItem("bio.bets.1")), '{"octopus":1}');
+  assert.equal(await page.evaluate(() => localStorage.getItem(otherKey + "bets.1")), '{"octopus":1}');
   assert.equal(bets, await page.locator(".bet").count());
   await checkJump(page, script, times, lesson, lang);
   assert.deepEqual(errors, []);
@@ -250,6 +253,15 @@ async function exercise(lang, lesson) {
 // Enter a different episode without choosing a mode, then switch back while
 // the second episode is playing. Neither transition should visit the home page.
 async function checkEpisodeMenu(page, lang) {
+  // Moving a figure into the lecture can scroll the article behind it.
+  // A returning reader's bookmark must survive the delayed scroll save.
+  const bookmark = JSON.stringify({ key: "bet:spiegelman:1", frac: .1 });
+  await page.evaluate(saved => {
+    localStorage.setItem(courseKey + "place.1", saved);
+    window.scrollTo(0, 500);
+  }, bookmark);
+  await page.waitForTimeout(550);
+  assert.equal(await page.evaluate(() => localStorage.getItem(courseKey + "place.1")), bookmark);
   const menu = page.locator("#episodes");
   const open = async number => {
     const button = page.locator(".classroom > header").getByRole("button", {
@@ -339,7 +351,7 @@ async function checkTurns(page, script, times, handovers, lang) {
     await playing(next);
   }
   await page.locator(".listen").tap();
-  await page.evaluate(() => localStorage.removeItem("bio.beta.lecture.turns"));
+  await page.evaluate(() => localStorage.removeItem(courseKey + "lecture.turns"));
 }
 
 // Next never waits for a bet. The act buttons and the act list show an act's
@@ -439,10 +451,10 @@ async function checkPreview(page, number) {
 async function checkJump(page, script, times, lesson, lang) {
   const questions = script.filter(([, anchor]) => anchor.startsWith("?"));
   await page.evaluate(({ number, key, lang }) => {
-    localStorage.removeItem("bio.beta.bets." + number);
-    localStorage.removeItem("bio.beta.skipped." + number);
-    localStorage.removeItem("bio.beta.lecture." + key + (lang === "en" ? ".en" : ""));
-    localStorage.removeItem("bio.beta.lecture.mode");
+    localStorage.removeItem(courseKey + "bets." + number);
+    localStorage.removeItem(courseKey + "skipped." + number);
+    localStorage.removeItem(courseKey + "lecture." + key + (lang === "en" ? ".en" : ""));
+    localStorage.removeItem(courseKey + "lecture.mode");
   }, { number: lesson.number, key: lesson.key, lang });
   await page.reload();
   await page.locator(".listen").tap();
@@ -476,7 +488,7 @@ async function checkJump(page, script, times, lesson, lang) {
   await playing(target);
   const actual = await page.evaluate(() => speaker.currentTime);
   assert(Math.abs(actual - offset) < duration(script) / r.width + 1, target);
-  assert.deepEqual(await page.evaluate(n => JSON.parse(localStorage.getItem("bio.beta.skipped." + n)), lesson.number), skipped);
+  assert.deepEqual(await page.evaluate(n => JSON.parse(localStorage.getItem(courseKey + "skipped." + n)), lesson.number), skipped);
   assert.equal(await page.locator(".bet.revealed").count(), skipped.length);
   assert.equal(await page.locator(".bet-opt.picked").count(), 0);
   if (lesson.number !== 1) await page.locator(".drawing canvas:visible").first().waitFor();

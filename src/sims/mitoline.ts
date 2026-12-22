@@ -274,7 +274,7 @@ export function mount(el: HTMLElement) {
   update(false);
 
   // Handing back the chart changes its height without changing its width.
-  if (import.meta.env.VITE_BETA === "1") new ResizeObserver(draw).observe(s.canvas);
+  if (import.meta.env.LECTURES) new ResizeObserver(draw).observe(s.canvas);
 
   // The slider's three legs are the histogram, the outward sweep and the
   // return. Derive both ends of each move even when the reader skips frames.

@@ -73,7 +73,7 @@ export function animate(el: HTMLElement, frame: (dt: number) => void): void {
   const tick = (t: number) => {
     const dt = last ? Math.min(0.05, (t - last) / 1000) : 1 / 60;
     last = t;
-    if (import.meta.env.VITE_BETA !== "1" || !el.closest("[data-lecture-step]")) frame(dt);
+    if (!import.meta.env.LECTURES || !el.closest("[data-lecture-step]")) frame(dt);
     raf = visible ? requestAnimationFrame(tick) : 0;
   };
   const update = () => {
@@ -712,7 +712,7 @@ function round2(x: number): string {
  * mount or a backward seek replays the same draws from the start. A reader
  * exploring on their own uses the ordinary controls and simulation clock. */
 export function guide(el: HTMLElement, show: (step: number, tick: number, previous: number, random: () => number) => void, seeds: number[] = []) {
-  if (import.meta.env.VITE_BETA !== "1") return;
+  if (!import.meta.env.LECTURES) return;
   let step = -1, tick = -1;
   let random: () => number;
   const sync = () => {

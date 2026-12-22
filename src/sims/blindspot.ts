@@ -61,7 +61,7 @@ export function mount(el: HTMLElement): void {
       <path transform="translate(${narrow ? 34 : 68} ${y})" d="M-${arm} 0H${arm} M0 -${arm}V${arm}"
         stroke="${C.ink}" stroke-width="${narrow ? 7 : 5}" stroke-linecap="round"/>
       ${target}
-      ${import.meta.env.VITE_BETA === "1" ? `<g fill="none" class="blindspot-marks" display="none" stroke-width="4" stroke="${C.selfish}">
+      ${import.meta.env.LECTURES ? `<g fill="none" class="blindspot-marks" display="none" stroke-width="4" stroke="${C.selfish}">
         <circle class="cross" cx="${narrow ? 34 : 68}" cy="${y}" r="${narrow ? 32 : 31}"/>
         <circle class="spot" cx="${narrow ? 610 : 520}" cy="${y}" r="${narrow ? 39 : 31}"/>
         <circle class="gap" cx="${narrow ? 610 : 520}" cy="${vertical ? 210 : 90}" r="32"/>
