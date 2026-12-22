@@ -659,3 +659,16 @@
   .classroom .turn { margin-bottom: 3px; }
   .classroom .turn p { font-size: 14px; line-height: 1.35; }
 }
+
+/* Between acts the lecture rests on the next act's name. The line fills
+   while the silence lasts, so the stop reads as deliberate. */
+.classroom[data-scene="act"] .scene-label { display: block; }
+.classroom[data-scene="act"] h2 { font-size: clamp(30px, 5vw, 52px); margin-top: 14px; }
+.classroom[data-scene="act"] h2::after { content: ""; display: block; width: 72px; height: 2px; margin: 26px auto 0; background: var(--line); }
+@media (prefers-reduced-motion: no-preference) {
+  .classroom[data-scene="act"] h2::after {
+    background: linear-gradient(var(--accent), var(--accent)) left / 0 100% no-repeat var(--line);
+    animation: act-rest var(--rest, 2.5s) linear forwards;
+  }
+  @keyframes act-rest { to { background-size: 100% 100%; } }
+}

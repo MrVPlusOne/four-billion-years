@@ -55,12 +55,27 @@ async function exercise(lang, lesson) {
   page.on("console", m => { if (m.type() === "error") errors.push(m.type()); });
   await page.addInitScript(lang => {
     const Audio = window.Audio;
+    // Record each silence between acts: what the room shows and how long it lasts.
+    window.rests = [];
     window.Audio = class extends Audio {
       constructor() {
         super();
         window.speaker = this;
+        this.addEventListener("playing", () => {
+          const rest = rests[rests.length - 1];
+          if (rest && !rest.waited) rest.waited = performance.now() - rest.at;
+        });
       }
     };
+    new MutationObserver(records => {
+      const room = records.map(r => r.target).find(el => el.matches('.classroom[data-scene="act"]'));
+      if (!room || rests[rests.length - 1]?.clip === room.dataset.clip) return;
+      rests.push({
+        clip: room.dataset.clip, at: performance.now(), state: room.dataset.state, speaking: !speaker.paused,
+        act: room.querySelector(".scene-label").textContent, name: room.querySelector(".scene h2").textContent,
+        line: room.querySelector(".spoken").textContent, tried: room.querySelector(".example").hidden,
+      });
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-scene"] });
     localStorage.setItem("bio.beta.lang", lang);
     localStorage.setItem("bio.bets.1", '{"octopus":1}');
   }, lang);
@@ -163,6 +178,13 @@ async function exercise(lang, lesson) {
   if (lesson.number === 2) await switchBack(page, lang, "done", "ending");
   if (lesson.number === 11) assert.equal(nerveClips, 14);
   assert.equal(turns, Object.keys(lesson.turns ?? {}).length);
+  // Every act after the first opens with its name, in silence, for 2.5 s at normal speed.
+  const rests = await page.evaluate(() => rests);
+  assert.equal(rests.length, await page.locator(".act").count() - 1);
+  for (const rest of rests) {
+    assert(rest.act && rest.name && !rest.line && rest.tried && rest.state === "playing" && !rest.speaking, rest.clip);
+    assert(rest.waited > 2500 / 1.3 - 150 && rest.waited < 2500 / 1.3 + 1500, `${rest.clip} waited ${rest.waited}`);
+  }
   if (lesson.turns) await checkTurns(page, script, times, lesson);
   await checkDemos(page, script, times, lesson, lang);
   await page.locator(".classroom .read").tap();

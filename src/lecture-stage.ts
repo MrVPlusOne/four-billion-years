@@ -184,6 +184,21 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
   }
 
   function show(clip: Clip, seconds: number, state: string) {
+    if (state === "resting") {
+      // Between acts the board holds only the name of the act about to begin.
+      if (previous === clip.id + "/resting") return;
+      previous = clip.id + "/resting";
+      release();
+      active = clip;
+      mark = "";
+      panel.dataset.scene = "act";
+      panel.dataset.model = panel.dataset.focus = "";
+      panel.classList.remove("exploring");
+      label.textContent = clip.section ?? "";
+      title.textContent = clip.chapter ?? "";
+      teacher.hidden = example.hidden = true;
+      return;
+    }
     const idle = state === "idle", done = state === "done";
     const [main, ...beats] = lesson.boards[idle ? "opening" : clip.id];
     const p = idle ? 0 : 100 * seconds / clip.duration;

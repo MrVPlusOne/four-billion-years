@@ -32,11 +32,12 @@ function cues(root: HTMLElement, lesson: Lesson) {
     const cuts = [[0, 0], ...breaks as number[][]];
     const captions = cuts.map(([at, offset], i) => ({ at, line: text.slice(offset, cuts[i + 1]?.[1]).trim() }));
     const bet = question ? target.closest<HTMLElement>(".bet") : null;
-    const heading = target.closest(".act")?.querySelector("h2");
+    const act = target.closest<HTMLElement>(".act");
+    const heading = act?.querySelector("h2");
     const section = heading?.querySelector(".act-label")?.textContent;
     const chapter = heading?.textContent?.slice(section?.length ?? 0).trim();
     const topic = tr(...lesson.topics[id]);
-    return { id, target, url, bet, start, duration, end, captions, section, chapter, topic, turn: lesson.turns?.[id] };
+    return { id, target, url, bet, start, duration, end, captions, act: heading ? act : null, section, chapter, topic, turn: lesson.turns?.[id] };
   });
 }
 
@@ -64,6 +65,9 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   if (handoff && list[index].id === handoff.id) offset = handoff.fraction * list[index].duration;
   let request = 0;
   let lastSaved = 0;
+  // Seconds of silence before a new act, at normal speed, and its running timer.
+  const REST = 2.5;
+  let rest = 0;
   const panel = document.createElement("section");
   panel.className = "classroom";
   panel.dataset.episode = String(ep.number);
@@ -145,8 +149,8 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
       if (!(e.target as Element).closest(".contents, #episodes")) menu.hidden = true;
     });
   }
-  const stage = blackboard(app, panel, ep, lesson, () => pause(), () => play(index + 1), present, position,
-    () => play(state === "turn" ? index + 1 : index));
+  const stage = blackboard(app, panel, ep, lesson, () => pause(), proceed, present, position,
+    () => state === "turn" ? proceed() : play(index));
   const reader = find(".read");
   const choices = document.createElement("div");
   choices.className = "lecture-choice";
@@ -192,11 +196,11 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     const seconds = position();
     scrubber.update(clip.start + seconds);
     const sub = clip.captions.filter(c => c.at <= seconds).pop()!;
-    const captioned = cc.getAttribute("aria-pressed") === "true" && (state === "playing" || state === "paused");
+    const captioned = cc.getAttribute("aria-pressed") === "true" && (state === "playing" || state === "paused") && !rest;
     caption.textContent = captioned && !stage.exploring() ? sub.line : "";
     panel.dataset.state = state;
     panel.dataset.clip = clip.id;
-    stage.show(clip, seconds, state);
+    stage.show(clip, seconds, rest ? "resting" : state);
     const turn = state === "turn";
     task.hidden = !turn;
     if (turn) task.querySelector("p")!.textContent = tr(...clip.turn!.task);
@@ -229,6 +233,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
       contents.before(reader);
     }
     status.textContent = message || (idle ? tr("AI 合成讲解", "AI narration") + " · " + runtime
+      : rest ? tr("换幕，稍停片刻", "A pause between acts")
       : waiting ? tr("选一个或跳过", "Choose or skip") : done ? tr("本集讲完了", "End of episode") : "");
     restart.hidden = !idle || !started;
     previous.disabled = index === 0;
@@ -253,6 +258,8 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   }
   function pause(message = "") {
     if (state !== "playing") return;
+    clearTimeout(rest);
+    rest = 0;
     request++;
     audio.pause();
     state = "paused";
@@ -275,6 +282,8 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   }
   const failed = () => pause(tr("载入失败，点按重试", "Couldn’t load audio. Tap to retry."));
   function play(at = index, resume = false, atSecond = 0) {
+    clearTimeout(rest);
+    rest = 0;
     const token = ++request;
     if (!resume || !audio.getAttribute("src") || audio.error || audio.ended) {
       if (!resume) offset = atSecond;
@@ -293,11 +302,28 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     paint();
     save();
   }
+  // Move on from the end of a clip. A new act first shows its name in silence.
+  function proceed() {
+    const next = list[index + 1];
+    if (!next.act || next.act === list[index].act) return play(index + 1);
+    clearTimeout(rest);
+    request++;
+    index++;
+    offset = 0;
+    audio.src = next.url;
+    state = "playing";
+    const wait = 1000 * REST / Number(speed.value);
+    panel.style.setProperty("--rest", wait + "ms");
+    rest = window.setTimeout(() => play(index, true), wait);
+    stage.follow();
+    paint();
+    save();
+  }
   function togglePlay() {
     if (state === "playing") return pause();
     store.set("lecture.mode", "listen");
     if (state === "done") return play(0);
-    if (state === "turn") return play(index + 1);
+    if (state === "turn") return proceed();
     if (state === "idle") skipBefore(index);
     play(index, state !== "waiting");
   }
@@ -305,7 +331,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   toggle.onclick = togglePlay;
   reader.onclick = read;
   previous.onclick = () => play(index - 1);
-  next.onclick = () => play(index + 1);
+  next.onclick = () => play(rest ? index : index + 1);
   restart.onclick = () => { store.set("lecture.mode", "listen"); play(0); };
   // A tap may be blocked by the browser or fail to load the recording.
   audio.onplaying = () => {
@@ -320,7 +346,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     if (state !== "playing" || !audio.ended) return;
     if (list[index].bet) state = "waiting";
     else if (list[index].turn && stopping.checked) state = "turn";
-    else if (index + 1 < list.length) return play(index + 1);
+    else if (index + 1 < list.length) return proceed();
     else {
       state = "done";
       store.set("done", [...new Set([...store.get<number[]>("done", []), ep.number])]);
@@ -336,7 +362,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
       lastSaved = performance.now();
     }
   };
-  audio.onpause = () => { if (audio.paused && !audio.ended) pause(); };
+  audio.onpause = () => { if (audio.paused && !audio.ended && !rest) pause(); };
   audio.onerror = failed;
   const leave = () => pause();
   const background = () => {

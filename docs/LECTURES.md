@@ -25,6 +25,10 @@ the story while the screen shows the evidence.
    holding the previous picture. Use the course's ink and watercolour materials
    for new drawings. Check moving geometry partway through a motion, as when
    light strikes a sheet that is bending into a cup.
+5. End each act on a line that can be followed by silence, and open the next
+   with a full sentence. The player rests for two and a half seconds on the
+   next act's name. A bare “No.” answering the previous act's last question
+   would hang in the air.
 
 ## Connect the recording to the figure
 
@@ -120,6 +124,7 @@ or, on a molecular figure, `figure.point(event)`. Test near the edges too.
 | At a hand-off | The lecture has stopped by itself and says what to try. The named control is already reachable, with the timeline still in view. Use it, see the result, then return to the lecturer's original run. Also try the skip, a stray tap beside the figure and replaying the demo. |
 | After a backward seek or a speed change | Same picture, readings and selected controls at the same recording position. Compare within one browser and viewport. |
 | With questions still closed | Hover, drag and use the keyboard to preview both ends and every question. A confirmed jump lands at the previewed time, even across unanswered bets. Check that earlier bets remain answerable, saved choices survive, and normal playback still pauses for questions. |
+| Between acts | The next act's label and name, alone on the board, in silence. Pause still shows, a line fills during the wait and no caption appears. Pausing, Next, Back, a seek and a change of language during the rest all leave the lecture at the first word of the act. |
 | When changing languages | Preserve the cue and relative position from the start screen, during playback, while paused, at an unanswered question and at the end. Try a reload and a return from the article. |
 
 Check both languages with captions at 390 × 844, 390 × 664 (browser bars
