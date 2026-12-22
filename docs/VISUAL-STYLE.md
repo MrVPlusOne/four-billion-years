@@ -208,6 +208,13 @@ the listener straight to the previewed position. Only then mark earlier
 unanswered bets as skipped. Listeners can return and answer them. Normal
 playback still pauses for each bet.
 
+**Let a listener move by act.** Beside Back and Next, a lecture has a button
+at each end of the timeline for the previous and the next act. On a wide
+screen the acts are also listed beside the board, like the article's list,
+with the place reached. A jump to an act shows its label and name before the
+voice starts. Navigation never waits for a bet or a hand-over. Request a
+recording only when the listener has stopped pressing.
+
 Check that someone can find a specific explanation by hovering on a desktop,
 dragging on a phone or using the keyboard, before committing to the jump. Keep
 the preview on screen at both ends. In an interactive figure, a labelled picture

@@ -57,10 +57,12 @@ async function exercise(lang, lesson) {
     const Audio = window.Audio;
     // Record each silence between acts: what the room shows and how long it lasts.
     window.rests = [];
+    window.loads = [];
     window.Audio = class extends Audio {
       constructor() {
         super();
         window.speaker = this;
+        this.addEventListener("loadeddata", () => loads.push(document.querySelector(".classroom").dataset.clip));
         this.addEventListener("playing", () => {
           const rest = rests[rests.length - 1];
           if (rest && !rest.waited) rest.waited = performance.now() - rest.at;
@@ -162,7 +164,7 @@ async function exercise(lang, lesson) {
     }
     if (!anchor.startsWith("?")) continue;
     await page.waitForSelector('.classroom[data-state="waiting"]');
-    assert(await page.locator(".after").isDisabled(), id);
+    assert(await page.locator(".after").isEnabled(), id);
     if (!bets && lesson.number === 1 && !phone) {
       await dismissOver(page, page.locator(".drawing .bet-opt").first(), "waiting");
       assert.equal(await page.locator(".bet.revealed").count(), 0);
@@ -186,6 +188,7 @@ async function exercise(lang, lesson) {
     assert(rest.waited > 2500 / 1.3 - 150 && rest.waited < 2500 / 1.3 + 1500, `${rest.clip} waited ${rest.waited}`);
   }
   if (lesson.turns) await checkTurns(page, script, times, lesson);
+  await checkNavigation(page, script, times);
   await checkDemos(page, script, times, lesson, lang);
   await page.locator(".classroom .read").tap();
   assert.equal(await page.locator(".classroom").count(), 0);
@@ -289,6 +292,68 @@ async function checkTurns(page, script, times, lesson) {
   await playing(next);
   await page.locator(".listen").tap();
   await page.evaluate(() => localStorage.removeItem("bio.beta.lecture.turns"));
+}
+
+// Next never waits for a bet. The act buttons and the act list show an act's
+// name before it starts, and a run of quick taps loads one recording.
+async function checkNavigation(page, script, times) {
+  const ids = script.map(row => row[0]);
+  const playing = id => page.waitForFunction(id => document.querySelector(".classroom").dataset.clip === id
+    && !speaker.paused && speaker.readyState >= 2 && !speaker.seeking && speaker.currentTime > 0, id);
+  const seek = async (id, fraction = .3) => {
+    const start = ids.slice(0, ids.indexOf(id)).reduce((sum, id) => sum + times[id][0], 0);
+    await page.locator(".rail-time input").evaluate((el, at) => {
+      el.value = String(at);
+      el.dispatchEvent(new Event("change"));
+    }, start + times[id][0] * fraction);
+    await playing(id);
+  };
+  const shown = () => page.evaluate(() => {
+    const room = document.querySelector(".classroom");
+    return { clip: room.dataset.clip, act: room.querySelector(".scene-label").textContent, loads };
+  });
+  const names = await page.locator(".act h2 .act-label").allTextContents();
+  const question = script.find(([, anchor]) => anchor.startsWith("?"))[0];
+  await seek(question);
+  await page.locator(".after").tap();
+  await playing(ids[ids.indexOf(question) + 1]);
+
+  await seek(ids[0]);
+  assert(await page.locator(".act-back").isDisabled());
+  await page.locator(".act-on").tap();
+  await page.waitForSelector('.classroom[data-scene="act"]');
+  const second = await shown();
+  assert.equal(second.act, names[1]);
+  await playing(second.clip);
+  // Inside an act, the first press returns to its start.
+  await seek(ids[ids.indexOf(second.clip) + 1]);
+  await page.locator(".act-back").tap();
+  await playing(second.clip);
+  await page.evaluate(() => { loads.length = 0; });
+  for (let i = 0; i < 3; i++) await page.locator(".act-on").tap();
+  await page.waitForFunction(() => !speaker.paused && speaker.currentTime > 0 && document.querySelector(".classroom").dataset.scene !== "act");
+  const fifth = await shown();
+  assert.equal(fifth.act, names[4]);
+  assert.deepEqual(fifth.loads, [fifth.clip]);
+  await page.evaluate(() => { loads.length = 0; });
+  for (let i = 0; i < 4; i++) await page.locator(".after").tap();
+  const reached = ids[ids.indexOf(fifth.clip) + 4];
+  await playing(reached);
+  assert.deepEqual((await shown()).loads, [reached]);
+
+  const list = page.locator(".classroom > .rail");
+  assert.equal(await list.isVisible(), page.viewportSize().width >= 1060);
+  if (await list.isVisible()) {
+    assert.deepEqual(await list.locator("span").allTextContents(), names);
+    assert.equal(await list.locator("[aria-current] span").textContent(), fifth.act);
+    await list.locator("a").last().click();
+    await page.waitForSelector('.classroom[data-scene="act"]');
+    assert.equal((await shown()).act, names[names.length - 1]);
+    assert.equal(await list.locator("[aria-current] span").textContent(), names[names.length - 1]);
+    await page.waitForFunction(() => !speaker.paused && speaker.currentTime > 0);
+    assert(await page.locator(".act-on").isDisabled());
+  }
+  await page.locator(".listen").tap();
 }
 
 // A preview should identify a destination without crossing a closed question.

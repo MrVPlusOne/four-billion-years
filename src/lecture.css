@@ -672,3 +672,54 @@
   }
   @keyframes act-rest { to { background-size: 100% 100%; } }
 }
+
+/* A whole act at a time, from either end of the timeline. */
+.classroom .elapsed button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 17px;
+  background: none;
+  color: var(--ink);
+  font: 500 13px/1 var(--sans);
+  cursor: pointer;
+}
+.classroom .elapsed button:hover:not(:disabled) { color: var(--accent); }
+.classroom .elapsed svg { fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.classroom .act-on svg { transform: scaleX(-1); }
+.classroom .elapsed button span { display: none; }
+@media (min-width: 700px) {
+  .classroom .elapsed button span { display: inline; }
+}
+@media (max-width: 520px) {
+  .classroom .elapsed { gap: 6px; }
+}
+/* The article's act list, beside the board on a wide screen. Each name
+   appears on hover, so the list stays clear of wide pictures. */
+.classroom .rail { position: absolute; z-index: 1; top: 92px; left: max(16px, 50% - 632px); overflow: visible; max-height: none; margin: 0; transform: none; }
+.classroom .rail a { min-height: 36px; }
+.classroom .rail em { display: none; }
+.classroom .rail a:hover em, .classroom .rail a:focus-visible em {
+  display: block;
+  position: absolute;
+  left: calc(100% - 2px);
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 15px/1.4 var(--serif);
+  white-space: nowrap;
+  box-shadow: 0 4px 18px #18332e29;
+}
+.classroom[data-state="idle"] .rail { display: none; }
+@media (max-height: 619px) {
+  .classroom .rail { display: none; }
+}
+@media (min-width: 1060px) and (min-height: 620px) {
+  .classroom .blackboard { padding-inline: 104px; }
+}

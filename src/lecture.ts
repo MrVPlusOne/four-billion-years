@@ -65,9 +65,13 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   if (handoff && list[index].id === handoff.id) offset = handoff.fraction * list[index].duration;
   let request = 0;
   let lastSaved = 0;
-  // Seconds of silence before a new act, at normal speed, and its running timer.
-  const REST = 2.5;
-  let rest = 0;
+  // A start that waits: the silence before a new act (2.5 s at normal speed),
+  // an act's name after a jump to it, or the beat after Back or Next, so that
+  // quick taps load only the clip they end on. `rest` shows the act's name.
+  const REST = 2500, VISIT = 1200, TAP = 300;
+  let pending = 0;
+  let rest = false;
+  let unlocked = false;
   const panel = document.createElement("section");
   panel.className = "classroom";
   panel.dataset.episode = String(ep.number);
@@ -84,10 +88,12 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
       <label class="stops" hidden><input type="checkbox">${tr("到动手处停下等我", "Pause when it’s my turn")}</label>
       <div class="spoken"></div>
       <div class="elapsed">
+        <button class="act-back" title="${tr("上一幕", "Previous act")}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3.5 2.5v11"/><path d="M13 2.5 6 8l7 5.5z"/></svg><span>${tr("上一幕", "Previous act")}</span></button>
         <div class="rail-time"><div class="line-time"><i></i></div>
           <input type="range" min="0" step="0.1" aria-label="${tr("讲解进度，方向键预览，回车跳转", "Lecture position. Preview with arrows, Enter to jump.")}">
           <div class="seek-preview" hidden><span></span><strong></strong><small></small></div>
         </div>
+        <button class="act-on" title="${tr("下一幕", "Next act")}"><span>${tr("下一幕", "Next act")}</span><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3.5 2.5v11"/><path d="M13 2.5 6 8l7 5.5z"/></svg></button>
         <time></time>
       </div>
       <div class="lecture">
@@ -105,6 +111,23 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   const cc = find(".captions"), caption = find(".spoken"), status = find('[role="status"]');
   const speed = find<HTMLSelectElement>(".speed");
   const questions = list.filter(c => c.bet);
+  // Each act by its first clip. On a wide screen they are listed beside the
+  // board, as beside the article, with the place the lecture has reached.
+  const acts = list.flatMap((clip, i) => clip.act && clip.act !== list[i - 1]?.act ? [i] : []);
+  const actBack = find(".act-back"), actOn = find(".act-on");
+  const rail = document.createElement("nav");
+  rail.className = "tb-acts rail";
+  rail.setAttribute("aria-label", tr("本集各幕", "Acts"));
+  for (const i of acts) {
+    const a = document.createElement("a");
+    a.href = "#";
+    a.innerHTML = "<span></span><em></em>";
+    a.firstElementChild!.textContent = list[i].section ?? "";
+    a.lastElementChild!.textContent = list[i].chapter ?? "";
+    a.onclick = e => { e.preventDefault(); visit(i); };
+    rail.append(a);
+  }
+  panel.append(rail);
   // After a hand-over the lecturer runs the same experiment. Each run ends
   // where its result is stated, so a viewer who has seen enough can go there.
   const runs = list.flatMap((clip, i) => {
@@ -236,8 +259,16 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
       : rest ? tr("换幕，稍停片刻", "A pause between acts")
       : waiting ? tr("选一个或跳过", "Choose or skip") : done ? tr("本集讲完了", "End of episode") : "");
     restart.hidden = !idle || !started;
-    previous.disabled = index === 0;
-    next.disabled = done || !!list[index].bet || index === list.length - 1;
+    // Back, Next and the act buttons never wait for a bet or a hand-over.
+    previous.disabled = actBack.disabled = index === 0;
+    next.disabled = done || index === list.length - 1;
+    actOn.disabled = done || !acts.some(i => i > index);
+    const here = acts.filter(i => i <= index).length - 1;
+    [...rail.children].forEach((a, i) => {
+      a.classList.toggle("past", i < here);
+      if (i === here && !idle) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    });
     present();
   }
   function save() {
@@ -258,8 +289,9 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   }
   function pause(message = "") {
     if (state !== "playing") return;
-    clearTimeout(rest);
-    rest = 0;
+    clearTimeout(pending);
+    pending = 0;
+    rest = false;
     request++;
     audio.pause();
     state = "paused";
@@ -282,8 +314,9 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   }
   const failed = () => pause(tr("载入失败，点按重试", "Couldn’t load audio. Tap to retry."));
   function play(at = index, resume = false, atSecond = 0) {
-    clearTimeout(rest);
-    rest = 0;
+    clearTimeout(pending);
+    pending = 0;
+    rest = false;
     const token = ++request;
     if (!resume || !audio.getAttribute("src") || audio.error || audio.ended) {
       if (!resume) offset = atSecond;
@@ -302,23 +335,33 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     paint();
     save();
   }
-  // Move on from the end of a clip. A new act first shows its name in silence.
-  function proceed() {
-    const next = list[index + 1];
-    if (!next.act || next.act === list[index].act) return play(index + 1);
-    clearTimeout(rest);
+  // Go to the start of a clip and begin after a wait, with the act's name on
+  // the board when `card` is set. The recording is requested only when the
+  // wait ends, so a run of taps fetches one clip.
+  function cue(at: number, wait: number, card: boolean) {
+    skipBefore(at);
+    // A browser may refuse a first play that does not come straight from a tap.
+    if (!unlocked) return play(at);
+    clearTimeout(pending);
     request++;
-    index++;
+    index = at;
     offset = 0;
-    audio.src = next.url;
+    audio.src = list[at].url;
     state = "playing";
-    const wait = 1000 * REST / Number(speed.value);
+    rest = card;
     panel.style.setProperty("--rest", wait + "ms");
-    rest = window.setTimeout(() => play(index, true), wait);
+    pending = window.setTimeout(() => play(index, true), wait);
     stage.follow();
     paint();
     save();
   }
+  // Move on from the end of a clip. A new act first shows its name in silence.
+  function proceed() {
+    const next = list[index + 1];
+    if (!next.act || next.act === list[index].act) return play(index + 1);
+    cue(index + 1, REST / Number(speed.value), true);
+  }
+  const visit = (at: number) => cue(at, VISIT, true);
   function togglePlay() {
     if (state === "playing") return pause();
     store.set("lecture.mode", "listen");
@@ -330,11 +373,19 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   entry.onclick = () => { open(); togglePlay(); };
   toggle.onclick = togglePlay;
   reader.onclick = read;
-  previous.onclick = () => play(index - 1);
-  next.onclick = () => play(rest ? index : index + 1);
+  previous.onclick = () => cue(index - 1, TAP, false);
+  // While an act's name is showing, Next starts that act.
+  next.onclick = () => rest ? play(index, true) : cue(index + 1, TAP, false);
+  // Like a music player: back to the start of this act, or from there to the act before.
+  actBack.onclick = () => {
+    const at = acts.filter(i => i <= index).pop() ?? 0;
+    visit(index > at || (!rest && position() > 3) ? at : acts[acts.indexOf(at) - 1] ?? 0);
+  };
+  actOn.onclick = () => visit(acts.find(i => i > index)!);
   restart.onclick = () => { store.set("lecture.mode", "listen"); play(0); };
   // A tap may be blocked by the browser or fail to load the recording.
   audio.onplaying = () => {
+    unlocked = true;
     if (state === "playing" && !audio.paused && panel.isConnected) onMode("listen");
   };
   audio.onloadedmetadata = () => {
@@ -362,7 +413,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
       lastSaved = performance.now();
     }
   };
-  audio.onpause = () => { if (audio.paused && !audio.ended && !rest) pause(); };
+  audio.onpause = () => { if (audio.paused && !audio.ended && !pending) pause(); };
   audio.onerror = failed;
   const leave = () => pause();
   const background = () => {
