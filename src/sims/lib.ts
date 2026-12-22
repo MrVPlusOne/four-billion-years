@@ -506,6 +506,9 @@ export interface LabelOpts {
 export function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, o: LabelOpts = {}): number {
   ctx.save();
   ctx.font = `${o.weight ?? 400} ${o.size ?? 12}px ${FONT}`;
+  // CJK fonts can give a curly apostrophe an entire character cell. Keep
+  // the surrounding label metrics and use the narrow glyph for English.
+  if (lang() === "en" && text.includes("’")) text = text.replace(/’/g, "'");
   ctx.textAlign = o.align ?? "left";
   ctx.textBaseline = o.baseline ?? "middle";
   if (o.halo !== false) {
