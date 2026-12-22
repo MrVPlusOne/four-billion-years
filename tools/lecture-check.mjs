@@ -135,6 +135,10 @@ async function exercise(lang, lesson) {
     if (!anchor.startsWith("?")) continue;
     await page.waitForSelector('.classroom[data-state="waiting"]');
     assert(await page.locator(".after").isDisabled(), id);
+    if (!bets && lesson.number === 1 && !phone) {
+      await dismissOver(page, page.locator(".drawing .bet-opt").first(), "waiting");
+      assert.equal(await page.locator(".bet.revealed").count(), 0);
+    }
     if (!bets) await checkPreview(page, lesson.number);
     if (!bets && lesson.number === 2) await switchBack(page, lang, "waiting", id);
     const bet = page.locator(`[data-bet="${anchor.slice(1)}"]`);
@@ -180,10 +184,29 @@ async function checkEpisodeMenu(page, lang) {
   await page.keyboard.press("Escape");
   await menu.waitFor({ state: "hidden" });
   assert(await page.locator('.classroom[data-state="paused"]').isVisible());
+  if (lang === "en") await dismissOver(page, page.locator(".classroom .listen"), "paused");
   await open(2);
   await menu.locator('a[href="#/ep/1"]').tap();
   await page.locator('.classroom[data-episode="1"] .lecture-choice .listen').waitFor();
   assert.equal(await menu.count(), 1);
+}
+
+// A desktop drawer leaves the controls visible on the left. Dismissing it
+// must not also continue the lecture or answer a question.
+async function dismissOver(page, control, state) {
+  const menu = page.locator("#episodes");
+  for (const pointer of ["mouse", "touch"]) {
+    await page.locator(".classroom .contents").click();
+    await menu.waitFor({ state: "visible" });
+    const box = await control.boundingBox();
+    const x = box.x + box.width / 4, y = box.y + box.height / 2;
+    assert(x < (await menu.boundingBox()).x);
+    if (pointer === "touch") await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+    await menu.waitFor({ state: "hidden" });
+    assert.equal(await page.locator(".classroom").getAttribute("data-state"), state);
+    assert(await page.evaluate(() => speaker.paused));
+  }
 }
 
 async function switchBack(page, lang, state, id) {

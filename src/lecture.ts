@@ -122,6 +122,15 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   const header = find<HTMLElement>("header");
   const contents = app.querySelector<HTMLButtonElement>(".masthead .contents")!;
   const menu = app.querySelector<HTMLElement>("#episodes")!;
+  // A light-dismiss click also activates whatever was under the pointer.
+  // Give it a neutral target outside the drawer, including over bets.
+  const backdrop = document.createElement("div");
+  backdrop.className = "menu-backdrop";
+  // WebKit can retarget the synthetic click after it dismisses a popover.
+  backdrop.addEventListener("touchstart", e => {
+    e.preventDefault();
+    contents.click();
+  }, { passive: false });
   contents.before(entry);
   contents.addEventListener("click", () => {
     if (!panel.isConnected) return;
@@ -235,7 +244,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     stopSettling();
     document.querySelector(".resume")?.remove();
     document.documentElement.classList.add("presenting");
-    header.append(contents, menu);
+    header.append(contents, menu, backdrop);
     app.append(panel);
     // With storage disabled a language switch keeps the place but loses skips.
     if (state !== "idle") skipBefore(index);

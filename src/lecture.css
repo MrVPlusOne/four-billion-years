@@ -72,6 +72,10 @@
   line-height: 1.2;
   overflow: hidden;
 }
+.classroom .course-home span:lang(zh) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 .classroom .contents {
   flex: none;
   justify-content: center;
@@ -80,7 +84,11 @@
   font: 500 14px/1.4 var(--sans);
 }
 .classroom .contents:focus-visible { outline-offset: -2px; }
-.classroom #episodes { z-index: 1; }
+.classroom .menu-backdrop { position: fixed; inset: 0; z-index: 2; }
+.classroom .contents, .classroom #episodes { z-index: 3; }
+/* Keep the legacy hidden selector separate from the newer popover syntax. */
+.classroom #episodes[hidden] + .menu-backdrop { display: none; }
+.classroom #episodes[popover]:not(:popover-open) + .menu-backdrop { display: none; }
 @media (min-width: 561px) {
   .classroom #episodes { right: max(18px, 50% - 540px); }
 }
