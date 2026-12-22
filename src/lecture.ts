@@ -229,7 +229,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     if (turn) task.querySelector("p")!.textContent = tr(...clip.turn!.task);
     const now = clip.start + seconds;
     const run = state === "idle" || state === "done" ? undefined
-      : runs.find(r => now >= r.from && now < list[r.to].start + r.offset);
+      : runs.find(r => now >= r.from && now < list[r.to].start + r.offset - .3);
     skip.hidden = !run;
     skip.onclick = () => run && jump(run.to, run.offset);
     panel.classList.toggle("running", !!run);
