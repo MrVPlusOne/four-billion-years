@@ -60,6 +60,7 @@ async function exercise(lang, lesson) {
   await page.waitForSelector(".classroom .listen");
   assert.equal(await page.evaluate(() => document.documentElement.lang.slice(0, 2)), lang);
   assert.equal(await page.evaluate(() => speaker.getAttribute("src")), null);
+  if (lesson.number === 1) await checkEpisodeMenu(page, lang);
   if (lesson.number === 2) {
     await page.evaluate(en => {
       localStorage.setItem("bio.beta.lecture.soup" + (en ? ".en" : ""), JSON.stringify({ id: "speck", seconds: 3 }));
@@ -130,6 +131,34 @@ async function exercise(lang, lesson) {
   assert.deepEqual(errors, []);
   console.log(`${lesson.number} ${lang}: ${script.length} clips and ${bets} bets passed.`);
   await page.close();
+}
+
+// Enter a different episode without choosing a mode, then switch back while
+// the second episode is playing. Neither transition should visit the home page.
+async function checkEpisodeMenu(page, lang) {
+  const menu = page.locator("#episodes");
+  const open = async number => {
+    const button = page.locator(".classroom > header").getByRole("button", {
+      name: lang === "zh" ? "课程目录" : "Episodes", exact: true,
+    });
+    await button.tap();
+    await menu.waitFor({ state: "visible" });
+    assert.equal(await menu.locator("[aria-current]").getAttribute("href"), "#/ep/" + number);
+  };
+  await open(1);
+  assert.equal(await page.evaluate(() => speaker.getAttribute("src")), null);
+  await menu.locator('a[href="#/ep/2"]').tap();
+  await page.locator('.classroom[data-episode="2"] .lecture-choice .listen').tap();
+  await page.waitForFunction(() => !speaker.paused && speaker.currentTime > 0);
+  await open(2);
+  assert(await page.evaluate(() => speaker.paused));
+  await page.keyboard.press("Escape");
+  await menu.waitFor({ state: "hidden" });
+  assert(await page.locator('.classroom[data-state="paused"]').isVisible());
+  await open(2);
+  await menu.locator('a[href="#/ep/1"]').tap();
+  await page.locator('.classroom[data-episode="1"] .lecture-choice .listen').waitFor();
+  assert.equal(await menu.count(), 1);
 }
 
 async function switchBack(page, lang, state, id) {

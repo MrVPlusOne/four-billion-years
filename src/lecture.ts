@@ -68,7 +68,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   panel.dataset.episode = String(ep.number);
   panel.setAttribute("aria-label", epName(ep.number) + tr(" · 听讲解", " · Lecture"));
   panel.innerHTML = `<header>
-      <a href="#/" class="course-home">${rosette}${tr(epName(ep.number), String(ep.number)) + " · " + ep.title}</a>
+      <a href="#/" class="course-home">${rosette}<span>${tr(epName(ep.number), String(ep.number)) + " · " + ep.title}</span></a>
       ${langSwitch("lecture-lang")}
       <button class="read">${tr("读精简版", "Quick read")}</button>
     </header>
@@ -104,7 +104,25 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   });
   const entry = document.createElement("button");
   entry.className = "open-lecture";
-  app.querySelector(".masthead .contents")!.before(entry);
+  // Move the reader's wired menu between headers. Keep a single popover,
+  // including its current episode, progress marks and older-browser fallback.
+  const header = find<HTMLElement>("header");
+  const contents = app.querySelector<HTMLButtonElement>(".masthead .contents")!;
+  const menu = app.querySelector<HTMLElement>("#episodes")!;
+  contents.before(entry);
+  contents.addEventListener("click", () => {
+    if (!panel.isConnected) return;
+    pause();
+    menu.style.setProperty("--bar", header.getBoundingClientRect().bottom + "px");
+  });
+  menu.addEventListener("click", e => {
+    if (panel.isConnected && (e.target as Element).closest("[aria-current]")) e.preventDefault();
+  });
+  if (!("popover" in HTMLElement.prototype)) {
+    panel.addEventListener("click", e => {
+      if (!(e.target as Element).closest(".contents, #episodes")) menu.hidden = true;
+    });
+  }
   const stage = blackboard(app, panel, ep, lesson, () => pause(), () => play(index + 1), present, position, () => play(index));
   const reader = find(".read");
   const choices = document.createElement("div");
@@ -168,7 +186,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
       choices.append(toggle, reader);
     } else if (toggle.parentElement === choices) {
       previous.after(toggle);
-      find("header").append(reader);
+      contents.before(reader);
     }
     status.textContent = message || (idle ? tr("AI 合成讲解", "AI narration") + " · " + runtime
       : waiting ? tr("选一个或跳过", "Choose or skip") : done ? tr("本集讲完了", "End of episode") : "");
@@ -186,6 +204,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     stopSettling();
     document.querySelector(".resume")?.remove();
     document.documentElement.classList.add("presenting");
+    header.append(contents, menu);
     app.append(panel);
     // With storage disabled a language switch keeps the place but loses skips.
     if (state !== "idle") skipBefore(index);
@@ -204,6 +223,8 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     pause();
     scrubber.clear();
     stage.clear();
+    menu.style.removeProperty("--bar");
+    entry.after(contents, menu);
     panel.remove();
     document.documentElement.classList.remove("presenting");
     store.set("lecture.mode", "read");
@@ -280,7 +301,13 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     else if (!panel.isConnected) onMode("read");
   };
   const keyDown = (e: KeyboardEvent) => {
-    if (e.key === "Escape" && panel.isConnected) read();
+    if (e.key !== "Escape" || !panel.isConnected) return;
+    // Escape dismisses an open drawer before it can leave the lecture.
+    if (!menu.getClientRects().length) return read();
+    if (!("popover" in HTMLElement.prototype)) {
+      menu.hidden = true;
+      contents.focus();
+    }
   };
   window.addEventListener("pagehide", leave);
   document.addEventListener("visibilitychange", background);
