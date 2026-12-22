@@ -86,7 +86,7 @@ export function timeline(panel: HTMLElement, clips: Clip[], skipCount: (i: numbe
   function commit(seconds: number) {
     const i = locate(seconds);
     clear();
-    jump(i, Math.max(0, Math.min(seconds - clips[i].start, clips[i].duration - .1)));
+    jump(i, seconds - clips[i].start);
   }
 
   // Follow the painted track exactly, including both ends. Native range

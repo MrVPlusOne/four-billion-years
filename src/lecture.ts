@@ -333,8 +333,10 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     rest = false;
     const token = ++request;
     if (!resume || !audio.getAttribute("src") || audio.error || audio.ended) {
-      if (!resume) offset = atSecond;
       index = at;
+      // Seeking into the last few MP3 frames can fail to decode. Leave enough
+      // to play through the end so bets and invitations still get their stop.
+      offset = Math.max(0, Math.min(resume ? offset : atSecond, list[index].duration - .5));
       audio.src = list[index].url;
     }
     applySpeed();

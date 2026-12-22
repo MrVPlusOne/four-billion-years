@@ -287,9 +287,7 @@ async function checkTurns(page, script, times, handovers, lang) {
     await page.locator(".rail-time input").evaluate((el, at) => {
       el.value = String(at);
       el.dispatchEvent(new Event("change"));
-    }, start + (cut(id) ? Math.max(.1, cut(id) - 1) : times[id][0] / 2));
-    await playing(id);
-    if (!cut(id)) await page.evaluate(() => { speaker.currentTime = speaker.duration - .11; });
+    }, start + (cut(id) ? Math.max(.1, cut(id) - 1) : times[id][0] - .2));
   };
   const stopped = id => page.waitForSelector(`.classroom[data-state="turn"][data-clip="${id}"]`);
   for (const [id, turn] of Object.entries(handovers)) {
@@ -426,13 +424,18 @@ async function checkJump(page, script, times, lesson, lang) {
   const playing = id => page.waitForFunction(id => document.querySelector(".classroom").dataset.clip === id
     && !speaker.paused && speaker.readyState >= 2 && !speaker.seeking && speaker.currentTime > 0, id);
   await playing(questions[0][0]);
-  await page.evaluate(() => { speaker.currentTime = speaker.duration - .11; });
+  const duration = rows => rows.reduce((sum, [id]) => sum + times[id][0], 0);
+  const nearEnd = id => rail.locator("input").evaluate((input, at) => {
+    input.value = String(at);
+    input.dispatchEvent(new Event("change"));
+  }, duration(script.slice(0, script.findIndex(row => row[0] === id) + 1)) - .2);
+  await nearEnd(questions[0][0]);
   await page.waitForSelector('.classroom[data-state="waiting"]');
+  assert.equal(await page.locator(".bet.revealed").count(), 0);
   const target = { 1: "corn", 2: "layers", 3: "match", 4: "challenge", 5: "counts", 6: "restore", 7: "spreadtry", 8: "rescue", 9: "window", 10: "knobs", 11: "again", 12: "trygap", 13: "mean", 14: "average" }[lesson.number];
   const index = script.findIndex(([id]) => id === target);
   const earlier = script.slice(0, index);
   const skipped = earlier.filter(([, a]) => a.startsWith("?")).map(([, a]) => a.slice(1));
-  const duration = rows => rows.reduce((sum, [id]) => sum + times[id][0], 0);
   const offset = times[target][0] / 2;
   const r = await rail.boundingBox();
   const x = r.x + r.width * (duration(earlier) + offset) / duration(script);
@@ -460,6 +463,11 @@ async function checkJump(page, script, times, lesson, lang) {
   await playing(script[script.length - 1][0]);
   assert.equal(await page.locator(".bet.revealed").count(), questions.length);
   assert.equal(await page.locator(".bet-opt.picked").count(), 1);
+  if (lesson.number === 11) {
+    // At 35:09.9 the Mandarin MP3 used to raise a decode error on a fresh seek.
+    await nearEnd("blocked");
+    await playing("repair");
+  }
 }
 
 // A locator click would scroll a hidden target into view. Tap its actual
