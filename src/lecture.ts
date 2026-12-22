@@ -37,7 +37,10 @@ function cues(root: HTMLElement, lesson: Lesson) {
     const section = heading?.querySelector(".act-label")?.textContent;
     const chapter = heading?.textContent?.slice(section?.length ?? 0).trim();
     const topic = tr(...lesson.topics[id]);
-    return { id, target, url, bet, start, duration, end, captions, act: heading ? act : null, section, chapter, topic, turn: lesson.turns?.[id] };
+    const turn = lesson.turns?.[id];
+    // Where a hand-over stops this clip: partway through when `at` says so.
+    const cut = turn?.at?.[english ? 1 : 0] ?? duration;
+    return { id, target, url, bet, start, duration, end, captions, act: heading ? act : null, section, chapter, topic, turn, cut };
   });
 }
 
@@ -63,6 +66,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   let offset = saved?.id === list[index].id ? saved.seconds : 0;
   let state: State = handoff?.state ?? "idle";
   if (handoff && list[index].id === handoff.id) offset = handoff.fraction * list[index].duration;
+  if (state === "turn") offset = list[index].cut;
   let request = 0;
   let lastSaved = 0;
   // A start that waits: the silence before a new act (2.5 s at normal speed),
@@ -72,6 +76,9 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   let pending = 0;
   let rest = false;
   let unlocked = false;
+  // A stop partway through a clip: its timer, and the clip whose stop is behind us.
+  let halt = 0;
+  let taken = -1;
   const panel = document.createElement("section");
   panel.className = "classroom";
   panel.dataset.episode = String(ep.number);
@@ -134,8 +141,9 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     if (!clip.turn?.result) return [];
     const [id, zh = 0, en = 0] = clip.turn.result;
     const to = list.findIndex(c => c.id === id);
-    if (to <= i) throw new Error(`Missing lecture result for ${clip.id}`);
-    return [{ from: clip.end, to, offset: lang() === "en" ? en : zh }];
+    const offset = Number(lang() === "en" ? en : zh);
+    if (to < i || to === i && offset <= clip.cut) throw new Error(`Missing lecture result for ${clip.id}`);
+    return [{ from: clip.start + clip.cut, to, offset }];
   });
   const task = find<HTMLElement>(".turn"), skip = find(".skip"), stops = find<HTMLElement>(".stops");
   const stopping = stops.querySelector("input")!;
@@ -210,7 +218,8 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     for (const q of unansweredBefore(at)) q.bet!.querySelector<HTMLButtonElement>(".bet-skip")!.click();
   }
   function position() {
-    if (state === "done" || state === "waiting" || state === "turn") return list[index].duration;
+    if (state === "turn") return list[index].cut;
+    if (state === "done" || state === "waiting") return list[index].duration;
     return Math.min(list[index].duration, offset || audio.currentTime || 0);
   }
   function present() {
@@ -226,7 +235,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     stage.show(clip, seconds, rest ? "resting" : state);
     const turn = state === "turn";
     task.hidden = !turn;
-    if (turn) task.querySelector("p")!.textContent = tr(...clip.turn!.task);
+    if (turn) task.querySelector("p")!.textContent = clip.turn!.task[lang() === "en" ? 1 : 0];
     const now = clip.start + seconds;
     const run = state === "idle" || state === "done" ? undefined
       : runs.find(r => now >= r.from && now < list[r.to].start + r.offset - .3);
@@ -289,6 +298,8 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   }
   function pause(message = "") {
     if (state !== "playing") return;
+    clearTimeout(halt);
+    halt = 0;
     clearTimeout(pending);
     pending = 0;
     rest = false;
@@ -314,6 +325,9 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   }
   const failed = () => pause(tr("载入失败，点按重试", "Couldn’t load audio. Tap to retry."));
   function play(at = index, resume = false, atSecond = 0) {
+    clearTimeout(halt);
+    halt = 0;
+    if (!resume) taken = -1;
     clearTimeout(pending);
     pending = 0;
     rest = false;
@@ -343,6 +357,9 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     // A browser may refuse a first play that does not come straight from a tap.
     if (!unlocked) return play(at);
     clearTimeout(pending);
+    clearTimeout(halt);
+    halt = 0;
+    taken = -1;
     request++;
     index = at;
     offset = 0;
@@ -357,6 +374,11 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   }
   // Move on from the end of a clip. A new act first shows its name in silence.
   function proceed() {
+    // After a stop partway through a clip, the same recording carries on.
+    if (state === "turn" && list[index].cut < list[index].duration) {
+      taken = index;
+      return play(index, true);
+    }
     const next = list[index + 1];
     if (!next.act || next.act === list[index].act) return play(index + 1);
     cue(index + 1, REST / Number(speed.value), true);
@@ -396,7 +418,7 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
   audio.onended = () => {
     if (state !== "playing" || !audio.ended) return;
     if (list[index].bet) state = "waiting";
-    else if (list[index].turn && stopping.checked) state = "turn";
+    else if (list[index].turn && stopping.checked && taken !== index) state = "turn";
     else if (index + 1 < list.length) return proceed();
     else {
       state = "done";
@@ -406,7 +428,28 @@ export function lecture(app: HTMLElement, stopSettling: () => void, fromReader: 
     paint();
     if (state === "turn") find(".teacher").focus({ preventScroll: true });
   };
+  // Stop in the silence after an invitation that does not end its clip.
+  function hand() {
+    halt = 0;
+    if (state !== "playing" || audio.paused) return;
+    // A timer can fire early at other playback speeds. Wait out the rest.
+    const left = (list[index].cut - audio.currentTime) / audio.playbackRate;
+    if (left > .02) return void (halt = window.setTimeout(hand, 1000 * left));
+    taken = index;
+    audio.pause();
+    state = "turn";
+    save();
+    paint();
+    find(".teacher").focus({ preventScroll: true });
+  }
   audio.ontimeupdate = () => {
+    const clip = list[index];
+    const left = (clip.cut - audio.currentTime) / audio.playbackRate;
+    if (state === "playing" && clip.turn && clip.cut < clip.duration && stopping.checked && taken !== index && !halt && !audio.seeking) {
+      // Only a playhead that reaches the stop takes it. One that starts beyond has passed it.
+      if (left <= 0) taken = index;
+      else if (left < 1) halt = window.setTimeout(hand, 1000 * left);
+    }
     present();
     if (state === "playing" && performance.now() - lastSaved >= 2000) {
       save();

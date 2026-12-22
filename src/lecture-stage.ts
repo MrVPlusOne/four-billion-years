@@ -230,8 +230,9 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
       };
       render();
     }
-    // The viewer picks up from the lecturer's last frame.
-    if (turn && !manual && sim && sim.childElementCount > 1) {
+    // The viewer picks up from the lecturer's last frame. The blind-spot
+    // trial already is the viewer's own experiment, so its picture stays.
+    if (turn && !manual && sim && sim.childElementCount > 1 && !blind) {
       explore();
       previous = [clip.id, at, state, manual].join("/");
     }
@@ -249,7 +250,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
       : manual && blind ? (clip.id === "dot" ? tr("红点的位置变白了", "White replaces the dot") : tr("缺口被补上了", "The gap fills in"))
       : manual ? tr("自己动手试一试", "Try it yourself") : tr(zh, en);
     // The closing map is a guided recap with no adjustable experiment.
-    example.hidden = turn || !sim || (blind && !trial) || sim.dataset.sim === "strand";
+    example.hidden = turn && !blind || !sim || (blind && !trial) || sim.dataset.sim === "strand";
     example.textContent = manual ? tr("继续听讲", "Resume lecture")
       : trial ? tr("看效果示意", "Show the effect") : tr("自己试试", "Try it yourself");
     if (done) {

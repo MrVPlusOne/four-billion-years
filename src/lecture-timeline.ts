@@ -26,7 +26,7 @@ export function timeline(panel: HTMLElement, clips: Clip[], skipCount: (i: numbe
   // A ring marks each place where the lecture hands a figure to the viewer.
   const turns = clips.filter(c => c.turn);
   for (const turn of turns) {
-    track.insertAdjacentHTML("beforeend", `<b class="hands" style="left:${fraction(turn.end)}"></b>`);
+    track.insertAdjacentHTML("beforeend", `<b class="hands" style="left:${fraction(turn.start + turn.cut)}"></b>`);
   }
 
   let playing = 0;

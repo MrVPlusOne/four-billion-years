@@ -13,15 +13,20 @@ export interface Lesson {
   turns?: Record<string, Turn>;
 }
 
-/** The lecture stops when the clip ends and gives the figure to the viewer,
- * in the state the lecturer left it. */
+/** The lecture stops and gives the figure to the viewer, in the state the
+ * lecturer left it. Kept in `<key>-turns.json`, which the playback check reads too. */
 export interface Turn {
   /** What to try and what to watch for, Mandarin then English. */
-  task: [string, string];
+  task: string[];
   /** Where the lecturer's own run of the same experiment reaches its result:
-   * a later clip, and the seconds into its Mandarin and English recordings
-   * where that sentence starts. Leave it out when the lecture moves straight on. */
-  result?: [id: string, mandarin?: number, english?: number];
+   * a clip, then the seconds into its Mandarin and English recordings where
+   * that sentence starts (none when it opens the clip). Leave `result` out
+   * when the lecture moves straight on. */
+  result?: (string | number)[];
+  /** Seconds into the Mandarin and English recordings at which to stop, for a
+   * clip whose invitation is followed by more speech. Without it the lecture
+   * stops when the clip ends. */
+  at?: number[];
 }
 
 // A lesson can use the same widget in two modes, even in one answer.

@@ -70,9 +70,9 @@ Use the article anchor to return to the right passage. A picture such as
 ## Hand the figure to the viewer
 
 When the lecturer invites a try, the lecture stops and waits. List each
-hand-over in the lesson's `turns` (see
-[episode 5](../src/content/lecture/episode-5.ts)), keyed by the clip that ends
-with the invitation. Stop only where the viewer can act on what has been
+hand-over in the lesson's `<key>-turns.json` (see
+[episode 5](../src/content/lecture/origami-turns.json)), keyed by the clip
+that ends with the invitation. Stop only where the viewer can act on what has been
 explained so far: once or twice per figure, never at every demonstration clip.
 Someone who has cleared “Pause when it’s my turn” hears the same recording
 straight through, so every line must also make sense without a stop.
@@ -93,9 +93,14 @@ straight through, so every line must also make sense without a stop.
   about a tenth of a second ahead of the first word, and check the picture and
   caption there. Leave `result` out when the lecture simply moves on. Recheck
   the seconds after a retake of that clip in either language.
-- Register the hand-overs in [the playback checks](../tools/lecture-check.mjs).
-  They take every stop, both ways out of it, a change of language at the stop
-  and a run with stops switched off.
+- **`at`** is for a recording in which more speech follows the invitation,
+  such as the lecturer's own attempt. Give the seconds, in each language, of
+  the silence after the invitation. The lecture stops there and carries on
+  with the same clip. A new script should end the clip with the invitation
+  instead.
+- [The playback checks](../tools/lecture-check.mjs) read the same file. They
+  take every stop, both ways out of it, a change of language at the stop and
+  a run with stops switched off.
 
 ## Check what the viewer sees
 
