@@ -71,7 +71,7 @@ export const demonstrate: Lesson["demonstrate"] = (el, id, part, progress) => {
       return p < near ? show(7, 20, during(far, "far")) : show(4, 20, during(near, "near"));
     }
     case "trygap": {
-      const play = en ? 7 : 14, reset = en ? 30 : 28;
+      const play = en ? 12 : 14, reset = en ? 30 : 28;
       return show(4, 20, p < play ? "gap" : p < play + 8 ? "play" : during(reset, "reset"));
     }
     case "gap": {

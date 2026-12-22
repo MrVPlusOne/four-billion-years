@@ -50,6 +50,7 @@ export const beats: Record<string, Beat[]> = {
   lifetime: [[[57, 44], "留意一闪而过的叉号", "Look for flashes of little crosses"]],
   older: [[[18, 11], "60 岁，16% 的格子带点", "Age 60 · 16% have dots"], [[51, 44], "90 岁，54% 的格子带点", "Age 90 · 54% have dots"],
     [[94, 82], "没有一个集齐四点", "No cell reached four dots"]],
+  retry: [[0, "重过同一生，只改检查点", "Change only the checkpoint"]],
   broken: [[[62, 61], "左起第四格，向下第六排", "Fourth from the left, sixth row down"],
     [[85, 81], "第一次，24 岁", "First seen at age 24"]],
   lost: [[[16, 19], "两格都消失了", "Both have gone"], [[64, 66], "又出现了深红色", "Dark red appears again"],

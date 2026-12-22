@@ -10,6 +10,15 @@
   line-height: 1.25;
 }
 .classroom[data-episode="12"]:not(.exploring) .sim .controls { gap: 3px 7px; }
+/* The extra New life button needs more room than the grid on a short laptop. */
+@media (min-width: 700px) {
+  .classroom:not(.exploring):lang(en) [data-sim="tissue"] .controls:has([data-action="new-life"]) {
+    width: max-content;
+    max-width: calc(100vw - 48px);
+    margin-inline: 0;
+    align-self: center;
+  }
+}
 .classroom[data-episode="12"]:not(.exploring) .paired-sheets > button {
   min-height: 30px !important;
   padding-block: 0 !important;
