@@ -33,6 +33,10 @@ the story while the screen shows the evidence.
    next act's name. A bare “No.” answering the previous act's last question
    would hang in the air. A lesson can also set `gap`, a short silence in
    seconds between one clip and the next, when its recordings run together.
+6. Before recording, compare each script's length with its article and count
+   how often each points back to earlier episodes. A shorter script has
+   probably lost some of the sentences that connect one idea to the next.
+   Check what the listener needs to recall and why it matters here.
 
 ## Connect the recording to the figure
 
@@ -60,6 +64,10 @@ Use the article anchor to return to the right passage. A picture such as
   model, including the middle of a slider movement. A slow frame, a seek, or
   returning from exploration should give the same result. Free exploration
   can use fresh randomness.
+- If a clip takes its title from its closing question, give it a separate
+  heading at time zero for the opening sentence. Otherwise the player shows
+  the question while the lecturer is still finishing the previous point.
+  Bring up the question when the lecturer asks it.
 - When the voice asks a question, keep the result out of the heading and
   picture until the answer. When the voice answers, retire the question.
   Let a calculation build term by term. Introduce a switch when its experiment
@@ -146,3 +154,8 @@ Run [the playback checks](../tools/lecture-check.mjs) with staged recordings.
 They decode the clips and jump near their ends. Also play through narration
 and transitions at normal speed. Have a second reader review both editions
 end to end, including the science and any important steps the lecture skipped.
+
+Before release, ask someone new to the subject to go through the finished
+lecture in order, following the words and the screen together. Leave the
+article closed. Ask them to mark the moments they lose the thread and say
+what they needed to hear or see to follow the next step.
