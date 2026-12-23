@@ -68,24 +68,26 @@ const roads = [
   crossing(5, 8, [219, 296], [238, 236], [217, 198]),
 ];
 
-const nightBlue = "#081629", slate = "#547183", mist = "#8dc0c3";
+// A mild evening: indigo overhead, the last rose of the sunset behind the hill, lamplight on wood.
+const nightBlue = "#2b2c55", slate = "#8a7f9c", mist = "#e6b9a4", ink = "#232143", glow = "#ffe2bd";
+/** A round-headed tree, its leaves in dabs, with the evening on one side. */
 function pine(c: Pen, x: number, y: number, h: number, rand: () => number) {
+  const autumn = h < 150 && rand() < .3, leaf = autumn ? "#8f4a4e" : "#3d5a6b", lit = autumn ? "#ec8a55" : "#7fa38c";
   c.save();
   c.translate(x, y);
   c.scale(h / 100, h / 100);
-  c.rotate((rand() - .5) * .25);
-  fill(c, "M-2 1Q-3 -53 0 -100L3 1", soot);
-  for (let i = 0; i < 13; i++) {
-    const a = .11 + i * .067, v = a * 92 - 106;
-    for (const side of [-1, 1]) {
-      const w = side * (3 + a * 24) * (.52 + .5 * rand());
-      const bough = new Path2D();
-      bough.moveTo(0, v);
-      bough.quadraticCurveTo(w * .47, v + 12, w, v + 14);
-      for (let j = 0; j < 9; j++) bough.lineTo(w * (1 - j / 9), v + 18 - j * 1.35 + rand() * 6);
-      fill(c, bough, soot);
-      if (side < 0 && i % 2) line(c, `M0 ${v}q${w * .47} 11 ${w} 14`, wash(mist, .19), .84);
-    }
+  c.rotate((rand() - .5) * .12);
+  fill(c, "M-4 2Q-2 -22 -3 -44H3Q2 -20 5 2Z", ink);
+  line(c, "M0 -30Q-9 -42 -13 -50M1 -34Q9 -44 13 -54", ink, 2.4);
+  const dabs = Array.from({ length: 46 }, () => {
+    const a = rand() * tau, r = Math.sqrt(rand());
+    return [r * 27 * Math.cos(a), -66 + r * 33 * Math.sin(a), 5 + rand() * 6] as const;
+  }).sort((p, q) => p[1] - q[1]);
+  for (const [u, w, r] of dabs) dot(c, u, w + 3, r + 1.6, mix(leaf, ink, .55));
+  for (const [u, w, r] of dabs) {
+    const k = clamp(.5 - u / 60 - (w + 66) / 80);
+    dot(c, u, w, r, mix(leaf, lit, k * .75));
+    line(c, `M${u - r * .6} ${w - r * .3}q${r * .5} ${-r * .6} ${r * 1.1} ${-r * .3}`, wash(glow, .1 + .3 * k), .9);
   }
   c.restore();
 }
@@ -94,12 +96,14 @@ function slope(c: Pen) {
   const rand = brushRandom(813);
   c.fillStyle = nightBlue;
   c.fillRect(0, -160, TW, 1360);
-  wet(c, 303, 191, 411, 466, "#40869b", .98);
-  wet(c, 135, 190, 186, 248, mist, .82);
-  for (let i = 0; i < 96; i++) bloom(c, 540 * rand(), rand() * 575 - 100, rand() * 142, rand() * 83, i % 3 ? dusk : mist, .14, 164 + i);
-  wet(c, 109, 129, 90, 90, ice, .57);
-  dot(c, 109, 129, 22, "#e0e6d9");
-  for (let i = 0; i < 370; i++) dot(c, rand() * 540, rand() * 374 - 138, .25 + rand() ** 5 * 1.2, wash(ice, rand() * .66));
+  wet(c, 270, -60, 560, 330, "#33407f", .95);
+  wet(c, 285, 300, 620, 330, "#c9647a", .8);
+  wet(c, 270, 350, 520, 210, "#ffa45f", .72);
+  for (let i = 0; i < 96; i++) bloom(c, 540 * rand(), rand() * 575 - 100, rand() * 142, rand() * 83, i % 3 ? "#5b4a86" : mist, .1, 164 + i);
+  wet(c, 109, 129, 150, 150, honey, .5);
+  wet(c, 109, 129, 84, 84, glow, .7);
+  dot(c, 109, 129, 27, "#fff0cf");
+  for (let i = 0; i < 370; i++) dot(c, rand() * 540, rand() * 374 - 138, .25 + rand() ** 5 * 1.2, wash(glow, rand() * .66));
   // Broken ridges loom through the wet sky on either side of the hill.
   for (let j = 0; j < 4; j++) {
     const face = new Path2D();
@@ -107,10 +111,9 @@ function slope(c: Pen) {
     for (let x = 0; x < 548; x += 5) {
       const y = 230 + 62 * j - Math.abs(x - 254) * .39 + 56 * Math.sin(.025 * x + 2 * j) + 10 * rand() + 13 * Math.cos(x * .085 + j);
       face.lineTo(x, y);
-      if (rand() < .4) faded(c, .12, () => pine(c, x, y, rand() * 37 + 8, rand));
     }
     face.lineTo(TW, 916);
-    fill(c, face, wash(j % 2 ? nightBlue : dusk, .4 + j * .117));
+    fill(c, face, wash(j % 2 ? "#4c3f74" : "#6a4c7e", .4 + j * .117));
     wet(c, j % 2 ? 449 : 119, 273 + 67 * j, 259, 58, mist, .31);
   }
   for (let i = village.length - 1; i >= 0; i--) {
@@ -118,23 +121,23 @@ function slope(c: Pen) {
     c.save();
     c.translate(x, y);
     c.scale(s, Math.abs(s));
-    wet(c, 38, -13, 181, 155, "#73a9aa", .38);
+    wet(c, 38, -13, 181, 155, "#e09a7c", .38);
     const cliff = new Path2D("M-59 9Q-29 -8 17 -4L149 -7L184 32L244 202Q118 169 59 185L-24 141L-40 57Z");
     fill(c, cliff, nightBlue);
     c.save();
     c.clip(cliff);
     for (let j = 0; j < 80; j++) {
       const u = rand() * 235 - 55, v = rand() * 145;
-      bloom(c, u, v, 12 + rand() * 41, 13 + rand() * 49, j % 3 ? soot : slate, .16, 782 + j);
+      bloom(c, u, v, 12 + rand() * 41, 13 + rand() * 49, j % 3 ? ink : slate, .16, 782 + j);
       fill(c, `M${u} ${v}l${rand() * 31} -3l-14 ${9 + rand() * 38}Z`, wash(slate, .16 * rand()));
     }
     for (let j = 0; j < 5; j++) for (let k = -3; k < 8; k++) {
       const u = k * 22 + j % 2 * 11, v = 8 + j * 8;
-      fill(c, `M${u} ${v}l20 -1l-1 7h-20Z`, wash(j % 2 ? slate : soot, .05 + .37 * rand()));
+      fill(c, `M${u} ${v}l20 -1l-1 7h-20Z`, wash(j % 2 ? slate : ink, .05 + .37 * rand()));
       line(c, `M${u} ${v}l18 -1`, wash(mist, .21 * rand()), 1.2);
     }
     c.restore();
-    fill(c, "M-60 9Q-37 -14 42 -14L143 -13L180 3Q92 13 -60 9", "#274052");
+    fill(c, "M-60 9Q-37 -14 42 -14L143 -13L180 3Q92 13 -60 9", "#5c4f70");
     line(c, "M-55 9L35 11L148 6", wash(mist, .52), 1.4);
     for (let j = 0; j < 6; j++) pine(c, 118 + rand() * 54, rand() * 12, rand() * 118 + 53, rand);
     if (i === 8) pine(c, -49, -2, 93, rand);
@@ -145,7 +148,7 @@ function slope(c: Pen) {
   [425, 637, 168], [505, 553, 136], [329, 377, 63], [28, 392, 74], [14, 460, 152], [212, 246, 61], [489, 375, 113]])
     pine(c, x, y, h, rand);
   // A ravine runs down to the water beneath the two nearest houses.
-  wet(c, 332, 766, 154, 374, "#306977", .49);
+  wet(c, 332, 766, 154, 374, "#7c6a9c", .49);
   for (let i = 0; i < 48; i++) {
     const u = rand() * 108;
     line(c, `M${300 + u} 662q${rand() * 20} 25 ${rand() * 34} 157`, wash(mist, rand() * .13), rand() * 1.46);
@@ -153,14 +156,14 @@ function slope(c: Pen) {
   fill(c, "M297 810L305 705L333 693L323 662L400 635L477 602L543 561V812Z", nightBlue);
   for (let i = 0; i < 124; i++) {
     const x = 330 + rand() * 204, y = rand() * 108 + 698 - (x - 340) * .27;
-    fill(c, `M${x} ${y}l${31 * rand()} -9l-17 ${32 + rand() * 72}Z`, wash(i % 2 ? slate : soot, .4 * rand()));
+    fill(c, `M${x} ${y}l${31 * rand()} -9l-17 ${32 + rand() * 72}Z`, wash(i % 2 ? slate : ink, .4 * rand()));
   }
   for (const [x, y, h] of [[371, 746, 96], [329, 764, 106], [456, 806, 166], [399, 771, 63], [421, 813, 112]]) pine(c, x, y, h, rand);
   wet(c, 240, 804, 147, 51, slate, .62);
-  fill(c, "M0 824Q173 794 541 808V1200H0Z", "#0c2133");
+  fill(c, "M0 824Q173 794 541 808V1200H0Z", "#2a3560");
   for (let i = 0; i < 647; i++) {
     const u = rand() * 584 - 35, v = 817 + 385 * rand();
-    line(c, `M${u} ${v}l${4 + rand() * 58} -1`, wash(i % 2 ? slate : soot, rand() * .47), rand() * 2.2);
+    line(c, `M${u} ${v}l${4 + rand() * 58} -1`, wash(i % 2 ? slate : ink, rand() * .47), rand() * 2.2);
   }
   for (const [x, y, h] of [[528, 764, 298], [472, 753, 182], [512, 850, 191], [30, 1010, 181], [4, 984, 213], [465, 1211, 184], [535, 1145, 273]]) pine(c, x, y, h, rand);
 }
@@ -171,30 +174,30 @@ function bridge(c: Pen) {
   wet(c, 277, 735, 41, 117, slate, .48);
   for (let j = 0; j < 11; j++) {
     const v = 659 + j * 13, u = 268 - 1.6 * j;
-    fill(c, `M${u} ${v}h43l-7 11h-39Z`, wash(soot, .39));
+    fill(c, `M${u} ${v}h43l-7 11h-39Z`, wash(ink, .39));
     line(c, `M${u} ${v}h29`, wash(mist, .22), 1.3);
-    line(c, `M${u + 11 + j % 2 * 12} ${v}v10`, wash(soot, .66), 1.7);
+    line(c, `M${u + 11 + j % 2 * 12} ${v}v10`, wash(ink, .66), 1.7);
   }
-  fill(c, "M232 819L252 775L266 766L273 743L284 739L280 709L301 712L311 671L345 693L326 815Z", wash(soot, .74));
+  fill(c, "M232 819L252 775L266 766L273 743L284 739L280 709L301 712L311 671L345 693L326 815Z", wash(ink, .74));
   for (let j = 0; j < 37; j++) {
     const x = 276 + 39 * Math.sin(132 * j), y = 775 + 34 * Math.sin(83 * j);
-    fill(c, `M${x} ${y}l17 -7L${x + 9} 813Z`, wash(j % 3 ? slate : soot, .13));
+    fill(c, `M${x} ${y}l17 -7L${x + 9} 813Z`, wash(j % 3 ? slate : ink, .13));
   }
 
   const arch = new Path2D("M184 709Q223 667 275 680L280 771L264 759C260 675 193 692 197 757L176 762Z");
-  fill(c, arch, "#132333");
+  fill(c, arch, "#4a4263");
   c.save();
   c.clip(arch);
   wet(c, 220, 684, 85, 47, slate, .86);
   const rand = brushRandom(970);
   for (let j = 0; j < 5; j++) for (let i = 0; i < 8; i++) {
     const x = 175 + i * 14 + j % 2 * 7, y = 681 + j * 8;
-    fill(c, `M${x} ${y}l13 -1v7h-13Z`, wash(soot, rand() * .65));
+    fill(c, `M${x} ${y}l13 -1v7h-13Z`, wash(ink, rand() * .65));
   }
   grain(c, arch, .38);
   c.restore();
-  fill(c, "M193 729C210 658 269 691 272 770L260 768C260 703 222 680 193 729Z", soot);
-  line(c, "M195 752C193 683 264 676 267 757", soot, 6.4);
+  fill(c, "M193 729C210 658 269 691 272 770L260 768C260 703 222 680 193 729Z", ink);
+  line(c, "M195 752C193 683 264 676 267 757", ink, 6.4);
   for (let i = 0; i < 17; i++) {
     const a = .21 + i * .165, x = 230 + 37 * Math.cos(a), y = 745 - 50 * Math.sin(a);
     line(c, `M${x} ${y}l${7 * Math.cos(a)} ${-11 * Math.sin(a)}`, wash(mist, .45), 1.24);
@@ -202,10 +205,10 @@ function bridge(c: Pen) {
   line(c, "M192 752C192 681 266 673 269 757", slate, 1.5);
   for (let i = 0; i <= 8; i++) {
     const t = i / 8, x = 189 + 80 * t, y = 708 - 58 * t + 30 * t * t;
-    line(c, `M${x} ${y}v-14`, soot, 3.7);
+    line(c, `M${x} ${y}v-14`, ink, 3.7);
     dot(c, x, y - 15, 2.17, slate);
   }
-  line(c, "M184 697Q222 665 271 665M184 712Q222 679 271 680", soot, 5);
+  line(c, "M184 697Q222 665 271 665M184 712Q222 679 271 680", ink, 5);
   line(c, "M184 695Q222 663 271 663M184 710Q222 677 271 678", mist, 1.27);
   line(c, "M189 709Q223 681 268 681", slate, 2.3);
 }
@@ -220,43 +223,43 @@ function stairs(c: Pen, road: typeof roads[number]) {
     const bridge = Math.abs(x - u) > 40 && n < 10;
     if (bridge) {
       const path = `M${x} ${y}L${u} ${v}`;
-      line(c, path, soot, 15 * scale);
+      line(c, path, ink, 15 * scale);
       line(c, path, slate, 6 * scale);
-      line(c, path, ice, .92 * scale);
-      for (let k = 0; k <= 6; k++) line(c, `M${lerp(x, u, k / 6)} ${lerp(y, v, k / 6)}v${k % 3 ? -12 * scale : -18 * scale}`, soot, 2 * scale);
-      line(c, `M${x} ${y - 12 * scale}L${u} ${v - 12 * scale}`, soot, 2 * scale);
-      fill(c, `M${x} ${y + 4}L${u} ${v + 4}v24Q${(x + u) / 2} ${(y + v) / 2 - 14} ${x} ${y + 28}Z`, soot);
+      line(c, path, glow, .92 * scale);
+      for (let k = 0; k <= 6; k++) line(c, `M${lerp(x, u, k / 6)} ${lerp(y, v, k / 6)}v${k % 3 ? -12 * scale : -18 * scale}`, ink, 2 * scale);
+      line(c, `M${x} ${y - 12 * scale}L${u} ${v - 12 * scale}`, ink, 2 * scale);
+      fill(c, `M${x} ${y + 4}L${u} ${v + 4}v24Q${(x + u) / 2} ${(y + v) / 2 - 14} ${x} ${y + 28}Z`, ink);
       continue;
     }
     const bank = 18 * scale;
-    fill(c, `M${x - bank} ${y}L${u - bank} ${v}h${2 * bank}l${x - u + 8} ${y - v}l-4 24l${-2 * bank} -6Z`, "#142333");
+    fill(c, `M${x - bank} ${y}L${u - bank} ${v}h${2 * bank}l${x - u + 8} ${y - v}l-4 24l${-2 * bank} -6Z`, "#37325a");
     for (let i = n - 1; i >= 0; i--) {
       const a = lerp(x, u, i / n), b = lerp(y, v, i / n);
       const half = scale * (14 + rand() * 3) + Math.abs(u - x) / n * .52;
-      fill(c, `M${a - half} ${b}h${half * 2}v${9 * scale}h${-half * 2}Z`, "#102235");
-      fill(c, `M${a + half} ${b}l7 3v10l-7 -4Z`, wash(soot, .65));
+      fill(c, `M${a - half} ${b}h${half * 2}v${9 * scale}h${-half * 2}Z`, "#403a63");
+      fill(c, `M${a + half} ${b}l7 3v10l-7 -4Z`, wash(ink, .65));
       line(c, `M${a - half} ${b}l${2 * half} -.64`, wash(mist, (front ? .48 : .13) + .33 * rand()), (front ? 2.46 : 1.84) * scale);
-      line(c, `M${a - half} ${b + 1}l${half * .6} -1`, wash(ice, .35), .79 * scale);
+      line(c, `M${a - half} ${b + 1}l${half * .6} -1`, wash(glow, .35), .79 * scale);
     }
   }
 }
 
 function cottage(c: Pen, i: number) {
   const rand = brushRandom(517 + i * 462);
-  fill(c, "M-31 0V-76L95 -75L130 -53V-6L107 1Z", "#182b38");
-  fill(c, "M107 0V-65L130 -53V-6Z", soot);
+  fill(c, "M-31 0V-76L95 -75L130 -53V-6L107 1Z", "#6d4749");
+  fill(c, "M107 0V-65L130 -53V-6Z", ink);
   for (let j = 0; j < 17; j++) {
-    line(c, `M${-30 + 8 * j} -61v60`, wash(soot, .6), 1.7 + 1.6 * rand());
+    line(c, `M${-30 + 8 * j} -61v60`, wash(ink, .6), 1.7 + 1.6 * rand());
     line(c, `M${-28 + 8 * j} -61v60`, wash(mist, .1 * rand()), 1);
   }
-  fill(c, "M-17 0V-53H17V0M25 -12V-51H97V-12Z", soot);
-  for (const y of [0, -6, -56, -65]) line(c, `M-37 ${y}h151`, soot, 5);
+  fill(c, "M-17 0V-53H17V0M25 -12V-51H97V-12Z", ink);
+  for (const y of [0, -6, -56, -65]) line(c, `M-37 ${y}h151`, ink, 5);
   for (const x of [-26, -16, 16, 23, 99, 105]) {
-    line(c, `M${x} 0v-66`, soot, 5);
+    line(c, `M${x} 0v-66`, ink, 5);
     line(c, `M${x - 2} 0v-66`, wash("#d29054", .38), .92);
   }
   if (i === 1 || i === 4 || i === 6) {
-    fill(c, "M77 -73L80 -130L94 -129L98 -72Z", soot);
+    fill(c, "M77 -73L80 -130L94 -129L98 -72Z", ink);
     line(c, "M79 -121L79 -130L94 -130", mist, 1.28);
     line(c, "M83 -126L83 -94", slate, 1.2);
   }
@@ -267,34 +270,34 @@ function cottage(c: Pen, i: number) {
   // Eaves curl up at the four corners. The tile ribs turn into fine
   // horizontal cuts as the roof goes into shadow under the ridge.
   const roof = new Path2D("M-56 -73Q-27 -67 3 -113L74 -115Q109 -69 149 -73Q134 -52 100 -55H-24Q-47 -57 -56 -73");
-  fill(c, roof, soot);
+  fill(c, roof, ink);
   c.save();
   c.clip(roof);
-  wet(c, 20, -123, 140, 71, ["#633d41", "#517489", "#566060", "#473950"][i % 4], .97);
+  wet(c, 20, -123, 140, 71, ["#a8606a", "#5d86a0", "#8d8560", "#86699a"][i % 4], .97);
   for (let j = -16; j <= 16; j++) {
     const x = 39 + j * 2.68, u = 39 + j * 7.35;
-    line(c, `M${x} -118Q${(u + 2 * x) / 3} -79 ${u} -66`, wash(soot, .6), 3.1);
+    line(c, `M${x} -118Q${(u + 2 * x) / 3} -79 ${u} -66`, wash(ink, .6), 3.1);
     line(c, `M${x + 1} -117Q${1 + (u + 2 * x) / 3} -79 ${u + 1} -67`, wash(mist, .23 + rand() * .38), .78);
   }
-  for (let j = 0; j < 9; j++) line(c, `M-60 ${-111 + j * 5}q99 11 209 0`, wash(soot, .45), .8);
+  for (let j = 0; j < 9; j++) line(c, `M-60 ${-111 + j * 5}q99 11 209 0`, wash(ink, .45), .8);
   grain(c, roof, .35);
   c.restore();
-  line(c, "M-56 -73Q-27 -67 3 -113L74 -115Q109 -69 149 -73", wash(ice, .5), 1.46);
-  fill(c, "M-58 -76Q-27 -58 23 -65Q112 -57 152 -76Q124 -52 80 -58L-21 -59Q-56 -64 -58 -76M-7 -121Q12 -111 84 -120L75 -110L4 -109Z", soot);
+  line(c, "M-56 -73Q-27 -67 3 -113L74 -115Q109 -69 149 -73", wash(glow, .5), 1.46);
+  fill(c, "M-58 -76Q-27 -58 23 -65Q112 -57 152 -76Q124 -52 80 -58L-21 -59Q-56 -64 -58 -76M-7 -121Q12 -111 84 -120L75 -110L4 -109Z", ink);
   line(c, "M-6 -120Q18 -110 84 -119M-57 -76Q-28 -58 23 -65Q115 -57 151 -76", mist, 1.21);
   line(c, "M-34 -58L115 -58", wash(honey, .41), 1);
   for (let j = -5; j <= 21; j++) {
-    dot(c, j * 5, -61, 1.95, soot);
+    dot(c, j * 5, -61, 1.95, ink);
     dot(c, j * 5, -60.5, .52, slate);
   }
   if (i === 8 || i === 2 || i === 7) {
-    fill(c, "M-14 -112L-3 -128Q29 -125 71 -130L81 -114Z", soot);
+    fill(c, "M-14 -112L-3 -128Q29 -125 71 -130L81 -114Z", ink);
     line(c, "M-17 -135Q31 -122 86 -135Q69 -116 0 -126Z", slate, 1.18);
-    fill(c, "M-19 -136Q27 -123 89 -136L76 -123H-7Z", soot);
-    for (let j = 0; j < 9; j++) dot(c, j * 7 + 4, -119, 1.4, wash(ice, .43));
+    fill(c, "M-19 -136Q27 -123 89 -136L76 -123H-7Z", ink);
+    for (let j = 0; j < 9; j++) dot(c, j * 7 + 4, -119, 1.4, wash(glow, .43));
   }
   if (i === 8 || i === 3) {
-    fill(c, "M4 -89L39 -123L76 -89Q33 -91 4 -89", soot);
+    fill(c, "M4 -89L39 -123L76 -89Q33 -91 4 -89", ink);
     line(c, "M0 -89Q23 -93 39 -121Q53 -101 79 -88", mist, 1.93);
     line(c, "M17 -94Q28 -99 39 -114L55 -94H17", slate, 1.4);
   }
@@ -303,14 +306,14 @@ function cottage(c: Pen, i: number) {
     c.save();
     c.translate(side < 0 ? -26 : 104, -57);
     c.scale(side, 1);
-    fill(c, "M-5 -5H19Q4 -4 3 13L0 10L-10 0Z", soot);
+    fill(c, "M-5 -5H19Q4 -4 3 13L0 10L-10 0Z", ink);
     line(c, "M1 18Q-1 0 15 0", wash(mist, .39), .96);
     c.restore();
   }
   // Threshold and a narrow landing in front of the lattice.
-  fill(c, "M-35 0L107 -1L120 7H-40Z", "#233343");
+  fill(c, "M-35 0L107 -1L120 7H-40Z", "#7c5a58");
   line(c, "M-38 6L113 6", slate, 1.9);
-  line(c, "M-37 10L110 10", soot, 4);
+  line(c, "M-37 10L110 10", ink, 4);
 }
 
 function landscape() {
@@ -357,8 +360,8 @@ function lanternLight(c: Pen, x: number, y: number, r: number, red: boolean) {
 }
 
 function hearth(c: Pen, red: number, panes: number[], open: number, children: number, burning: number) {
-  const warm = mix("#ffb02e", "#fc3423", red), hot = mix(paper, "#ff7441", red);
-  const shadow = mix(rust, "#bd141c", red), level = panes.reduce((a, b) => a + b) / panes.length;
+  const warm = mix("#ffb02e", "#ff4f35", red), hot = mix(paper, "#ff7441", red);
+  const shadow = mix(rust, "#c4303a", red), level = panes.reduce((a, b) => a + b) / panes.length;
   wet(c, 55, -34, 150, 127, shadow, .74 * level);
   wet(c, 61, -40, 97, 85, warm, .51 * level);
   wet(c, 52, 8, 99, 27, warm, .58 * level);
@@ -368,7 +371,7 @@ function hearth(c: Pen, red: number, panes: number[], open: number, children: nu
       c.fillStyle = warm;
       c.fillRect(u, -48, 15.7, 33);
       wet(c, u + 6, -32, 13, 25, hot, .99);
-      line(c, `M${u} -41h15M${u} -21h15M${u + 7} -48v7`, wash(soot, .63), 1.05);
+      line(c, `M${u} -41h15M${u} -21h15M${u + 7} -48v7`, wash(ink, .63), 1.05);
       wet(c, u + 9, -26, 29, 30, warm, .37);
     });
   }
@@ -385,51 +388,146 @@ function hearth(c: Pen, red: number, panes: number[], open: number, children: nu
     wet(c, 0, 0, 48, 32, hot, .55);
     line(c, "M-12 -51H12V-1", warm, 1.1);
   });
-  if (children > 0) {
-    for (let i = 0; i < 2; i++) {
-      const k = progress(children, .36 * i, .61 + .36 * i), ink = mix(honey, vermilion, red);
-      faded(c, k * burning, () => {
-        const x = 35 + 17 * i;
-        line(c, `M${x} -47v10`, ink, .89);
-        wet(c, x, -29, 21, 30, ink, .5);
-        lanternLight(c, x, -31, 7 * k, red > .5);
-        wet(c, x, -31, 6, 9, mix(paper, "#ff8a66", red), .88);
-      });
-    }
+  // The line of the house: a mother, her daughter and her daughter's daughter come out onto the
+  // step, and each lights her lamp from the one before.
+  for (let i = 0; i < 3 && children > 0; i++) {
+    // They come out of the lit doorway and go back in through it.
+    const k = progress(children, .27 * i, .27 * i + .4) * progress(burning, .23 * i, .54 + .23 * i);
+    const x = lerp(-1, [31, 56, 76][i], k), homeward = burning < 1 ? -1 : 1;
+    if (k) faded(c, clamp(k * 7), () => {
+      c.scale(homeward, 1);
+      woman(c, x * homeward, 3 * clamp(k * 5), [.9, .8, .56][i], i, progress(children, .27 * i + .25, .27 * i + .46), red > .5);
+    });
   }
 }
 
-function traveller(c: Pen, x: number, y: number, s: number, stride: number, extinguish: number, turn: number) {
+const skin = "#f3b98f", hair = "#4b2f35";
+/** The head everyone in the village shares: seen from the side, looking to the right. */
+function face(c: Pen, x: number, y: number, bun: boolean) {
+  c.save();
+  c.translate(x, y);
+  if (bun) {
+    dot(c, -7.4, -5.6, 3.7, hair);
+    line(c, "M-10 -8.5L-4.5 -3", "#ffd275", .9);
+  }
+  dot(c, 0, 0, 8, skin);
+  fill(c, "M7 -2.2Q10 .4 7.4 1.8Z", skin);
+  wet(c, 3.6, 2.6, 6, 5, "#f0705a", .5);
+  fill(c, bun ? "M6.6 -4.8C4 -12 -9.6 -11.4 -9.4 .6C-9.4 5 -7.2 7.6 -4.6 7.6C-6 2.4 -3 -2.6 6.6 -4.8" : "M8.4 -4.6C6 -12.4 -9 -11.6 -9.2 -.4C-9.2 3.4 -7.8 5.4 -5.8 5.6C-5.2 1 -4 -1.6 -1 -3.4Q4 -3 8.4 -4.6", hair);
+  line(c, "M-5 -8.2Q0 -10.6 4.6 -8.2", wash("#c98463", .6), .9);
+  dot(c, -3.1, 1.5, 1.7, "#e29f78");
+  line(c, "M3.3 -.6Q4.4 -1.7 5.5 -.6", hair, .95);
+  line(c, "M3.4 4Q5 5.2 6.5 3.6", "#a8483f", .85);
+  c.restore();
+}
+
+/** A leg from the hip, bent at the knee as walking bends it, down to its shoe. */
+function leg(c: Pen, phase: number, cloth: string) {
+  const hip = .46 * Math.sin(phase), knee = .12 + .75 * Math.max(0, Math.cos(phase)) ** 2;
+  const kx = 9.4 * Math.sin(hip), ky = -19 + 9.4 * Math.cos(hip);
+  const x = kx + 8.6 * Math.sin(hip - knee), y = ky + 8.6 * Math.cos(hip - knee);
+  line(c, `M0 -20L${kx} ${ky}L${x} ${y}`, cloth, 6.4);
+  c.save();
+  c.translate(x, y);
+  c.rotate(-.5 * Math.max(0, hip - knee + .3));
+  fill(c, "M-3.3 -1.6H2.6Q7 -.6 6.8 2.2H-3.3Z", "#8a4f3a");
+  c.restore();
+}
+
+const coats = ["#3f8f98", "#d08a3e", "#7f9a58", "#5f7fc0", "#b0638a", "#c9694a", "#4f9a7c", "#8d74b8"];
+/** A son on his way to a new family: a padded coat, a scarf, a bundle on his back and a paper lantern. */
+function traveller(c: Pen, x: number, y: number, s: number, stride: number, extinguish: number, turn: number, who: number) {
+  const coat = coats[who % coats.length], bob = 2 * Math.abs(Math.cos(stride));
   c.save();
   c.translate(x, y);
   c.scale(s, Math.abs(s));
-  wet(c, 0, 1, 36, 8, soot, .85);
-  wet(c, -2, -25, 34, 37, "#b66053", .52 * (1 - turn));
-  const step = Math.sin(stride);
-  for (const leg of [-1, 1]) {
-    const u = step * leg * 9, v = -Math.max(0, leg * Math.cos(stride)) * 5;
-    line(c, `M0 -16Q${u * .58 + 6} -12 ${u} ${v - 2}h5`, soot, 4.1);
-  }
-  c.translate(0, -1.45 * step * step);
-  fill(c, `M-6 -33C-12 -39 -7 -52 1 -52Q10 -52 11 -40L6 -34L14 -26L10 -22L6 -25Q7 -17 10 -10Q1 -5 ${-17 + step * 2} -10Q-10 -28 -6 -33`, soot);
-  fill(c, "M-8 -40Q-7 -51 4 -50Q-1 -51 -8 -40M-12 -12Q-6 -32 3 -33Q-3 -28 -12 -12", "#294457");
-  const reach = 23 - 9 * turn;
-  line(c, `M-5 -32L4 -27L${reach} -32`, soot, 5.2);
-  line(c, "M-8 -45Q-4 -59 6 -49L11 -41M-10 -29L-16 -11", slate, 1.26);
-  const swing = 2.2 * Math.cos(stride * .53);
-  // Once out, the lantern still hangs from his stick, cold paper on a wire.
+  wet(c, 1, 1, 30, 7, ink, .7);
+  wet(c, 4, -27, 62, 76, honey, .34);
+  c.translate(0, -bob);
+  c.rotate(.035 * Math.sin(2 * stride));
+  leg(c, stride + Math.PI, "#5f5a8c");
+  // The bundle, tied over his shoulder.
+  fill(c, "M-5 -40C-15 -42 -19 -33 -16 -27C-13 -21 -6 -21 -4 -26Z", "#e7b660");
+  line(c, "M-14 -38Q-8 -32 -15 -26M-8 -40Q-12 -31 -7 -23", wash("#a8603a", .7), 1);
+  fill(c, "M-9 -41l-4 -4l5 1l3 -4l0 6Z", "#e7b660");
+  leg(c, stride, "#7d77ad");
+  const body = new Path2D("M-6.5 -37Q0 -40 6 -37Q9.6 -28 8.6 -17.6Q0 -14.6 -8.4 -17.6Q-9.6 -28 -6.5 -37");
+  fill(c, body, coat);
+  c.save();
+  c.clip(body);
+  wet(c, 9, -27, 17, 28, glow, .5);
+  wet(c, -9, -24, 12, 30, ink, .4);
+  for (const v of [-32, -27, -22]) line(c, `M-10 ${v}Q0 ${v + 2.4} 10 ${v}`, wash(ink, .26), .8);
+  c.restore();
+  line(c, "M-8.4 -17.8Q0 -14.8 8.6 -17.8", wash(glow, .8), 1.5);
+  face(c, 1.4, -45.4, false);
+  // The scarf's end blows out behind him.
+  const blow = 1.6 * Math.sin(stride * .7);
+  fill(c, `M-5 -39Q-12 -40 -18 ${-37 + blow}L-17 ${-33 + blow}Q-11 -36 -4 -35Z`, "#f3e3bf");
+  line(c, "M-5.4 -37.4Q1 -34.6 7 -37.6", "#fff1d2", 4.2);
+  line(c, "M-5 -36Q1 -33.4 6.6 -36.2", wash("#c98a5a", .5), .8);
+  const reach = 20 - 5 * turn, swing = 1.8 * Math.cos(stride * .53);
+  // Once out, the lantern still hangs from his hand, its red paper without a light.
+  c.save();
+  c.translate(reach + swing, -14.6);
   faded(c, extinguish, () => {
-    line(c, `M${reach} -32l${swing} 7`, slate, 1);
-    fill(c, `M${reach + swing - 4} -25h8q5 8 0 16h-8q-5 -8 0 -16`, "#1d2f40");
-    line(c, `M${reach + swing - 4} -25h8q5 8 0 16h-8q-5 -8 0 -16`, slate, .9);
-  });
-  faded(c, 1 - extinguish, () => {
-    line(c, `M8 -43L6 -34L9 -28L${reach} -32`, vermilion, 1.22);
-    line(c, `M${reach} -32l${swing} 7`, soot, 1.27);
-    wet(c, 16, -4, 39, 12, vermilion, .57);
-    lanternLight(c, reach + swing, -17, 9.6 * (1 - .83 * extinguish), true);
+    fill(c, "M-4 -8.6H4C9.6 -8 9.6 8 4 8.6H-4C-9.6 8 -9.6 -8 -4 -8.6", "#c47d70");
+    line(c, "M-7.6 -3.6Q0 -2 7.6 -3.6M-7.8 2.2Q0 4 7.8 2.2", wash("#6e3a44", .7), .8);
+    line(c, "M-4.4 -9H4.4M-4.4 9H4.4", "#7a4a4a", 1.8);
   });
   c.restore();
+  faded(c, 1 - extinguish, () => {
+    wet(c, 16, -4, 39, 12, vermilion, .5);
+    lanternLight(c, reach + swing, -14.6, 9.2 * (1 - .4 * extinguish), true);
+  });
+  line(c, `M${reach} -28.6L${reach + swing} -24`, "#7a4a4a", 1.1);
+  line(c, `M1 -33.4Q7 -27 ${reach - 2} -29`, mix(coat, ink, .18), 5.6);
+  line(c, `M1 -34.6Q7 -28.6 ${reach - 3} -30.4`, wash(glow, .42), 1.1);
+  dot(c, reach, -29, 2.6, skin);
+  c.restore();
+}
+
+/** A mother or a daughter, seen from the side, looking to the right, with a small lamp once it is lit. */
+function woman(c: Pen, x: number, y: number, size: number, who: number, lamp: number, red: boolean, wave = 0) {
+  const cloth = ["#d8685c", "#5d9a8c", "#e2a247"][who], trim = ["#a8483f", "#39695f", "#a8683a"][who];
+  c.save();
+  c.translate(x, y);
+  c.scale(size, size);
+  wet(c, 0, 0, 24, 6, ink, .6);
+  fill(c, "M-4 -3H4.6Q7 -1.6 6.6 .6H-4Z", "#8a4f3a");
+  const dress = new Path2D("M-5.6 -36Q0 -39 5.6 -36L8.8 -4Q0 -.6 -9.4 -4Z");
+  fill(c, dress, cloth);
+  c.save();
+  c.clip(dress);
+  wet(c, 9, -22, 15, 38, glow, .45);
+  c.restore();
+  fill(c, "M1 -31L6.4 -31L7.8 -8Q3.6 -6 0 -7Z", "#ffe2b0");
+  line(c, "M-5.4 -26Q0 -24 6.8 -26", trim, 1.4);
+  face(c, .6, -43.6, true);
+  if (wave) {
+    line(c, `M3 -33Q11 -33 ${13 + wave} -41`, cloth, 4.6);
+    dot(c, 13.4 + wave * 1.4, -43.4, 2.5, skin);
+  } else {
+    faded(c, lamp, () => {
+      wet(c, 15, -20, 30, 34, red ? vermilion : honey, .5);
+      lanternLight(c, 15, -17.5, 5.6, red);
+    });
+    line(c, "M15 -28V-23", trim, 1);
+    line(c, "M1.6 -33Q7 -27 13 -28.4", cloth, 4.6);
+    dot(c, 15, -28.4, 2.4, skin);
+  }
+  c.restore();
+}
+
+/** Smoke of an evening meal, from the chimneys. */
+function supper(c: Pen, t: number) {
+  for (const i of [1, 4, 6]) {
+    const { x, y, s } = village[i];
+    for (let j = 0; j < 7; j++) {
+      const k = (t * .13 + j / 7 + i * .21) % 1;
+      wet(c, x + 87 * s + (7 * Math.sin(3 * k + t * .5 + i) + 16 * k) * Math.abs(s), y - (128 + 74 * k) * Math.abs(s), (12 + 30 * k) * Math.abs(s), (10 + 20 * k) * Math.abs(s), glow, .34 * Math.sin(Math.PI * k));
+    }
+  }
 }
 
 // Air hangs low across the gorge. On the second crossing the reflections
@@ -445,7 +543,7 @@ function nightAir(c: Pen, t: number, light: number, red: number, fever: number) 
     grain(p, new Path2D("M0 0H275V71H0Z"), .11);
   }));
   for (const [x, y] of [[-143, 327], [203, 278], [-55, 536], [291, 665], [69, 802], [-101, 945]]) {
-    faded(c, .35, () => c.drawImage(veil, x + 34 * Math.sin(t * .33 + x), y - 52, 477, 115));
+    faded(c, .2, () => c.drawImage(veil, x + 34 * Math.sin(t * .33 + x), y - 52, 477, 115));
   }
   wet(c, 287, 357, 477, 605, "#ad2020", .41 * fever);
   for (const [x, a, color] of [[92, light, vermilion], [337, 1, mix(honey, vermilion, red)]] as const) {
@@ -465,18 +563,18 @@ function families(c: Pen, t: number, m: Moments) {
   const ruin = m("spread", "毁了", "ruins that"), ends = m("spread", "它自己也就", "it ends there"), end = m.end("spread"), breath = m("breath");
   // By the last word of the first half every house has caught it.
   const caught = only - .38, wave = (k: number) => lerp(into, caught, k);
-  const evening = progress(t, only - .27, only + .2);
-  const morning = progress(t, only + .2, only + .6);
+  // Then the evening begins again: the red drains away from every house but the first.
+  const again = progress(t, only - .3, only + .2);
   const second = t > only + .2;
   const intro = progress(t, start - .15, pass);
-  // The frame climbs with the first son to the whole hill. The second time it follows him
-  // across, comes back to the house he left, and rises over the hill that stayed golden.
+  // The frame climbs with the first son to the whole hill. The second time it comes down to him
+  // on the bridge, goes back to the house he left, and rises over the hill that stayed golden.
   type View = [number, number, number];
   const toward = (from: View, to: View, k: number) => from.map((v, i) => lerp(v, to[i], k)) as View;
   const door: View = [208, 630, 1.22], hill: View = [250, 408, 1];
   let view: View = door;
   if (second) {
-    view = toward(view, [250, 648, 1.4], progress(t, only + .3, stays - .1));
+    view = toward(hill, [250, 648, 1.4], progress(t, only + .2, lerp(only, stays, .72)));
     view = toward(view, [124, 722, 2.08], progress(t, stays + .25, daughter + .25));
     view = toward(view, hill, progress(t, ends - .1, breath + .3));
   } else {
@@ -494,7 +592,7 @@ function families(c: Pen, t: number, m: Moments) {
   // windows have changed. The intervals get shorter with every crossing.
   const times = [
     second ? [only + .28, stays + .4] : [pass, into],
-    [wave(.06), wave(.33)], [wave(.08), wave(.36)],
+    [wave(.02), wave(.33)], [wave(.13), wave(.36)],
     [wave(.38), wave(.64)], [wave(.38), wave(.65)], [wave(.41), wave(.65)], [wave(.41), wave(.68)],
     [wave(.72), wave(.96)],
   ];
@@ -503,21 +601,26 @@ function families(c: Pen, t: number, m: Moments) {
   roads.forEach(({ from, to }, i) => {
     if (second && i) return;
     const [a, b] = times[i];
-    if (!second) red[to] = progress(t, b, b + (i ? .17 : .39));
+    if (!second) red[to] = progress(t, b, b + (i ? .17 : .39)) * (1 - again);
     doors[from] = Math.max(doors[from], progress(t, a - .18, a + .13) * (1 - progress(t, a + .24, a + .47)));
     doors[to] = Math.max(doors[to], progress(t, b - (i ? .12 : .39), b - .015) * (1 - progress(t, b + .24, b + .55)));
   });
-  // Behind the red windows a daughter's lamp takes its light from her mother's, then hers.
-  const born = second ? progress(t, stays + .5, ruin - .1) : 0, gone = second ? progress(t, ruin + .1, ends + .1) : 0;
+  // On the step of the red house a daughter's lamp takes its light from her mother's, then hers.
+  const born = second ? progress(t, stays + .5, ruin - .1) : 0, gone = second ? clamp((t - ruin + .65) / 1.6) : 0;
   const spared = second ? progress(t, stays + .5, stays + 1.3) : 0;
-  const fever = second ? 0 : progress(t, wave(.7), caught + .15);
+  const fever = second ? 0 : progress(t, wave(.7), caught + .15) * (1 - again);
+  supper(c, t);
   nightAir(c, t, second ? 1 - progress(t, ruin, ends + .5) : 1, red[1], fever);
-  const sick = second ? 0 : progress(t, caught + .1, only + .03);
+  const sick = second ? 0 : .5 * progress(t, caught + .1, only - .2) * (1 - again);
 
+  const greeting = doors[1];
+  if (second) {
+    doors[0] = Math.max(doors[0], progress(born, 0, .1) * (1 - progress(gone, .9, 1)));
+    doors[1] = Math.max(doors[1], progress(spared, 0, .1) * (1 - progress(spared, .8, 1)));
+  }
   village.forEach(({ x, y, s }, i) => {
     const levels = [0, 1, 2, 3].map(j => {
-      if (!i && second) return (1 - (j < 2 ? .8 : 0) * progress(born, 0, .3)) * (1 - progress(t, ruin + .1 + j * .3, ruin + .4 + j * .3));
-      if (i === 1 && j < 2) return .06 + .94 * red[i] + .31 * spared;
+      if (!i && second) return (1 - progress(t, ruin + .1 + j * .3, ruin + .4 + j * .3));
       return .98 + .02 * Math.sin(t * 3 + j + 5 * i);
     });
     c.save();
@@ -525,6 +628,11 @@ function families(c: Pen, t: number, m: Moments) {
     c.scale(s, Math.abs(s));
     if (i) wet(c, 40, -45, 200, 169, vermilion, .28 * red[i] * (1 - sick));
     hearth(c, red[i], levels.map(level => level * (1 - sick * .82)), doors[i], i === 1 ? spared : i ? 0 : born, 1 - (i ? 0 : gone));
+    if (i === 1) faded(c, greeting, () => {
+      // Someone comes out to meet him, glad to see him.
+      c.scale(-1, 1);
+      woman(c, -lerp(3, 26, greeting), 3, .9, 0, 0, false, .1 + 2.4 * Math.sin(9 * t));
+    });
     c.restore();
   });
   roads.forEach((road, i) => {
@@ -540,12 +648,10 @@ function families(c: Pen, t: number, m: Moments) {
     const out = second ? progress(k, .4, .58) : progress(t, b + (i ? -.04 : .05), b + (i ? .09 : .27));
     faded(c, progress(t, a - .015, a + (i ? .077 : .15)) * (1 - progress(stepIn, .35, 1)), () => {
       const size = s * (1 + .2 * Math.sin(p * Math.PI)) * (1 - .27 * stepIn);
-      traveller(c, x - (9 - 12 * stepIn) * turn * side, y - 6 * stepIn, side * size, p * (road.length / 13), out, turn);
+      traveller(c, x - (9 - 12 * stepIn) * turn * side, y - 6 * stepIn, side * size, p * (road.length / 9), out, turn, i);
     });
   });
   c.restore();
-  c.fillStyle = wash(soot, second ? 1 - morning : evening);
-  c.fillRect(0, 0, TW, TH);
   wet(c, 250, 423, 480, 575, honey, dawn * .93);
   wet(c, 250, 423, 180, 180, paper, dawn);
 }
