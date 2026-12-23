@@ -11,6 +11,6 @@ export default defineConfig({
   server: { fs: { allow: [resolve(import.meta.dirname, "..")] } },
   build: {
     outDir: resolve(import.meta.dirname, "dist"), emptyOutDir: true, target: "esnext", assetsInlineLimit: 0,
-    rollupOptions: { input: ["index.html", "thumbnails.html"].map(page => resolve(import.meta.dirname, page)) },
+    rollupOptions: { input: ["index.html", "thumbnails.html", "shorts.html"].map(page => resolve(import.meta.dirname, page)) },
   },
 });

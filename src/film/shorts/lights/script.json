@@ -1,0 +1,11 @@
+[
+  {"id": "on", "en": "You never switched these on.", "after": 0.6},
+  {"id": "battery", "en": "They're batteries, called mitochondria. A single cell can hold hundreds, and every breath you take keeps them charged.", "after": 0.7},
+  {"id": "mother", "en": "New ones only come from old ones. So yours came already lit, from your mother. Hers, from hers.", "after": 6},
+  {"id": "back", "en": "As far as anyone knows, all the way back, nobody ever let them go out.", "after": 1},
+  {"id": "father", "en": "Your father had them too. His got as far as the egg. And the egg destroyed them.", "after": 0.9},
+  {"id": "cheat", "en": "Why? The best guess is cheats. Now and then, one stops working and just copies itself.", "after": 0.6},
+  {"id": "spread", "en": "If fathers passed theirs on too, every son could carry it into a new family, like a disease. From mothers only, it stays in one line, mother to daughter. And if it ruins that line, it ends there.", "after": 1},
+  {"id": "breath", "en": "You just took a breath. It went to the ones she gave you.", "after": 1.5},
+  {"id": "series", "kind": "card", "seconds": 4}
+]

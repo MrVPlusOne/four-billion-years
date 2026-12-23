@@ -5,9 +5,9 @@ import { loadEpisode } from "../load";
 import { setLang } from "../i18n";
 import { BET_ORDER } from "../content/bet-order";
 import type { Lesson } from "../content/lecture/lesson";
-import type { Film, Moment, Moments } from "./film";
+import type { Film } from "./film";
 import { stage, type Beat } from "./stage";
-import { when, type Timeline } from "./timeline";
+import { clock, type Timeline } from "./timeline";
 
 const lessons = import.meta.glob<{ default: Lesson }>("../content/lecture/episode-*.ts");
 const films = import.meta.glob<{ default: Film }>("./*/film.ts");
@@ -34,15 +34,7 @@ async function load(timeline: Timeline) {
   root.dataset.episode = String(ep.number);
   root.innerHTML = `<div class="world"></div><h1 class="title"></h1>`;
 
-  const cue = (id: string) => {
-    const found = timeline.cues.find(c => c.id === id);
-    if (!found) throw new Error(`No cue called ${id}`);
-    return found;
-  };
-  const moments: Moments = Object.assign(
-    (id: string, zh?: string, english?: string) => zh === undefined ? cue(id).start : when(cue(id), en ? english! : zh),
-    { end: (id: string) => cue(id).voice?.[1] ?? cue(id).end });
-  const second = (at: Moment) => typeof at === "string" ? moments(at) : typeof at === "function" ? at(moments) : moments(...at);
+  const { moments, second } = clock(timeline);
   const cueAt = (t: number) => timeline.cues.filter(c => c.start <= t + .001).pop()!;
 
   const { default: film } = await films[`./${lesson.key}/film.ts`]();

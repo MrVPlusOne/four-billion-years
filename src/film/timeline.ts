@@ -1,5 +1,9 @@
+import type { Moment, Moments } from "./film";
+
 /** What film/build.py writes: when each line is spoken, on the film's one clock. */
 export interface Timeline {
+  /** The folder its script lies in. */
+  film: string;
   episode: number;
   lang: "zh" | "en";
   seconds: number;
@@ -50,4 +54,18 @@ export function spokenAt(cue: Cue, offset: number): number {
   // A sentence after a rest begins when it is spoken, not when the one before it ends.
   if (b === offset && s[i + 1]?.[0] === offset && s[i + 1][1] - tb > .7) return s[i + 1][1];
   return ta + (tb - ta) * Math.max(0, Math.min(1, (offset - a) / Math.max(1, b - a)));
+}
+
+/** The film's clock, asked by what is being said. */
+export function clock(timeline: Timeline) {
+  const cue = (id: string) => {
+    const found = timeline.cues.find(c => c.id === id);
+    if (!found) throw new Error(`No cue called ${id}`);
+    return found;
+  };
+  const moments: Moments = Object.assign(
+    (id: string, zh?: string, english?: string) => zh === undefined ? cue(id).start : when(cue(id), timeline.lang === "en" ? english! : zh),
+    { end: (id: string) => cue(id).voice?.[1] ?? cue(id).end });
+  const second = (at: Moment) => typeof at === "string" ? moments(at) : typeof at === "function" ? at(moments) : moments(...at);
+  return { moments, second };
 }

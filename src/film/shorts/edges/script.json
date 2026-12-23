@@ -1,0 +1,11 @@
+[
+  {"id": "tear", "en": "This can't stand having an edge. Watch.", "after": 0.5},
+  {"id": "heal", "en": "I tore a hole, and nobody's mending it. The gold is oil. It hides from the water until none of it is showing.", "after": 0.7},
+  {"id": "look", "en": "But it still has one more edge. You're looking straight at it.", "after": 5.5},
+  {"id": "inside", "en": "No edges left. And now, there's an inside.", "after": 0.8},
+  {"id": "outside", "en": "Out here, green makes something that helps everyone copy. Red takes it, makes nothing, and copies even faster. So green gets crowded out.", "after": 1},
+  {"id": "home", "en": "In here, the help stays home. A cheat can still get in. But then it only ruins its own bubble. The ones full of helpers fill up faster, and split, and split again.", "after": 0.8},
+  {"id": "wins", "en": "Same molecules. One wall, and helping wins.", "after": 1.2},
+  {"id": "you", "en": "Four billion years later, you're thirty trillion of them.", "after": 1.1},
+  {"id": "series", "kind": "card", "seconds": 4}
+]

@@ -262,14 +262,15 @@ def build(script: Path, lang: str, wavs: Path, out: Path, episode: int, pace: Pa
         i = int(at * RATE)
         voice[i:i + len(speech)] += speech[:len(voice) - i]
     sf.write(out / "voice.wav", voice, RATE, subtype="PCM_24")
-    timeline = {"episode": episode, "lang": lang, "seconds": round(now, 4), "cues": cues}
+    timeline = {"film": script.parent.name, "episode": episode, "lang": lang, "seconds": round(now, 4), "cues": cues}
     (out / "timeline.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=1))
     print(f"{out.name}: {now / 60:.1f} minutes, {len(cues)} cues" + (f", {len(missing)} still to record" if missing else ""))
     return timeline
 
 
 if __name__ == "__main__":
-    EPISODES = {"replicators": 1, "soup": 2, "battery": 3}
+    EPISODES = {"shorts/edges": 2, "shorts/lights": 3, "replicators": 1, "soup": 2, "battery": 3}
     name, lang, recordings, builds = sys.argv[1:]
     build(Path(__file__).parents[1] / f"src/film/{name}/script.json", lang, Path(recordings) / f"{name}-{lang}",
-          Path(builds) / f"{name}-{lang}", EPISODES[name], Pace(), os.environ.get("FFMPEG", "ffmpeg"))
+          Path(builds) / f"{name}-{lang}", EPISODES[name],
+          Pace(pause=.85) if name.startswith("shorts/") else Pace(), os.environ.get("FFMPEG", "ffmpeg"))

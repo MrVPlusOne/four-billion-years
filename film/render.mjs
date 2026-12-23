@@ -1,5 +1,6 @@
 // Photograph a film one frame at a time with many browsers at once, encoding as they go.
 //   node film/render.mjs <build dir> <out dir> [--fps 30] [--scale 4] [--jobs 40] [--from s] [--to s]
+//   node film/render.mjs <build dir> <out dir> --tall ...              (a Short, 540 × 960 units)
 //   node film/render.mjs <build dir> <out dir> --stills 12.5,40,61   (JPEG stills, no video)
 // The build directory holds the timeline.json written by film/build.py. Run
 // `npx vite build -c film/vite.config.ts` first. FFMPEG names the encoder.
@@ -18,6 +19,7 @@ const fps = Number(flag("fps", 30)), scale = Number(flag("scale", 4)), jobs = Nu
 const crf = flag("crf", "15"), preset = flag("preset", "medium");
 const timeline = JSON.parse(readFileSync(join(build, "timeline.json"), "utf8"));
 const stills = flag("stills");
+const tall = flags.includes("--tall"), [width, height] = tall ? [540, 960] : [960, 540];
 mkdirSync(out, { recursive: true });
 
 const dist = resolve(import.meta.dirname, "dist");
@@ -29,11 +31,11 @@ const server = createServer((req, res) => {
   res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream", "cache-control": "max-age=9999" });
   res.end(readFileSync(file));
 }).listen(0);
-const url = `http://localhost:${server.address().port}/?lang=${timeline.lang}`;
+const url = `http://localhost:${server.address().port}/${tall ? "shorts.html" : ""}?lang=${timeline.lang}`;
 
 async function camera() {
   const browser = await chromium.launch({ args: ["--font-render-hinting=none", "--disable-lcd-text", "--force-color-profile=srgb"] });
-  const page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: scale });
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
   page.on("pageerror", e => console.error("page error", e.message));
   page.on("console", m => m.type() === "error" && console.error("page:", m.text()));
   await page.goto(url);
@@ -41,7 +43,7 @@ async function camera() {
   await page.evaluate(async t => { window.reel = await window.film.load(t); }, timeline);
   const cdp = await page.context().newCDPSession(page);
   // A session photographs at the density it set itself, whatever the page reports.
-  await cdp.send("Emulation.setDeviceMetricsOverride", { width: 960, height: 540, deviceScaleFactor: scale, mobile: false });
+  await cdp.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile: false });
   return {
     async shoot(t, format = "png") {
       await page.evaluate(t => window.reel.frame(t), t);

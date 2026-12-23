@@ -108,6 +108,13 @@ frames a second, painted frame by frame from `src/film/`. Each film is a folder 
 with six, Apple's decoder garbled the 4K pictures while others played them well, so
 check a finished film with the decoder its viewers will use.
 
+`src/film/shorts/` holds one-minute upright films for YouTube Shorts, each leading to
+an episode. They are built the same way, as the film `shorts/<name>`:
+
+    python film/build.py shorts/edges en <recordings> <builds>
+    python film/shorts_music.py <builds>/shorts/edges-en     music and sounds
+    node film/render.mjs <builds>/shorts/edges-en <out> --tall
+
 ## Hosting
 
 `npm run build:web` builds the hosted site into `dist-web/`: a Chinese entry at the base

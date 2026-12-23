@@ -9,7 +9,7 @@ const art = import.meta.glob<string>(["./plates/*.webp", "!./plates/paper.webp",
 });
 export const plate = (name: string) => art[`./plates/${name}.webp`];
 
-const specimens = [
+export const specimens = [
   ["iris", "虹膜", "Iris"],
   ["pollen", "花粉粒", "Pollen grains"],
   ["blood", "红细胞", "Red blood cells"],
