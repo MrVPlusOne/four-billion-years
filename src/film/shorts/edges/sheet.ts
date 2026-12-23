@@ -15,23 +15,23 @@ const power = (x: number, y: number) => (x ** 32 + y ** 32) ** (1 / 32);
 
 function motion(time: number, m: Moments) {
   const t = Math.min(time, m("inside") - .5);
-  const gold = m("heal", "", "The gold"), hide = m("heal", "", "It hides");
-  const until = m("heal", "", "until none"), snap = m("heal", "", "showing") + .08;
+  const gold = m("heal", "金色的", "The gold"), hide = m("heal", "它躲着水", "It hides");
+  const until = m("heal", "一直躲到", "until none"), snap = m("heal", "看不见", "showing") + .08;
   const pull = m.end("look"), silence = (t - pull) / (m("inside") - .5 - pull);
   // First the gold rim comes in along the frame's own edge while she points at it,
   // then the whole rectangle is held at arm's length.
-  const back = ramp(t, m("look", "", "You're looking") + .1, pull - .15), away = ramp(silence, .266, .42);
+  const back = ramp(t, m("look", "就在你眼前", "You're looking") + .1, pull - .15), away = ramp(silence, .266, .42);
   const pause = silence - .09;
   const fold = ramp(pause, .35, .84);
   const shut = ramp(pause, .784, .85);
   const clear = ramp(silence, .936, 1);
-  const mend = ramp(t, m("heal", "", "a hole"), gold + .35);
+  const mend = ramp(t, m("heal", "口子", "a hole"), gold + .35);
   const opening = 1 - .27 * mend - .396 * ramp(t, hide, until + .13)
     - .094 * ramp(t, until, snap - .12) - .24 * ramp(t, snap - .21, snap);
   const push = ramp(t, gold - .3, hide + .35) * (1 - ramp(t, snap, m("look") + .9));
   const age = t - snap;
-  const watch = m("tear", "", "Watch");
-  const pluck = ramp(t, watch, watch + .43) * (1 - ramp(t, watch + .43, m("heal", "", "a hole")));
+  const watch = m("tear", "你看", "Watch");
+  const pluck = ramp(t, watch, watch + .43) * (1 - ramp(t, watch + .43, m("heal", "口子", "a hole")));
   const swell = (1 - back) * (1 - clamp(opening));
   const close = 1 + (.34 + .32 * ramp(t, hide, until)) * push + .073 * swell * sin(t * 1.54) + .035 * sin(1.45 * t);
   const near = lerp(close, .714, back) - .041 * ramp(silence, .09, .325);

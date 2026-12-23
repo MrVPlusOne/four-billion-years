@@ -9,9 +9,9 @@ const { sin, cos, PI } = Math;
 const move = (t: number, a: number, b: number) => .5 - .5 * cos(PI * clamp((t - a) / (b - a)));
 
 export function cell(c: Pen, t: number, m: Moments) {
-  const start = m("on"), name = m("battery", "", "mitochondria");
-  const inhale = m("battery", "", "every breath"), charged = m.end("battery");
-  const divide = m("mother"), old = m("mother", "", "old ones"), away = m("mother", "", "So yours came");
+  const start = m("on"), name = m("battery", "线粒体", "mitochondria");
+  const inhale = m("battery", "你每吸一口气", "every breath"), charged = m.end("battery");
+  const divide = m("mother"), old = m("mother", "旧的", "old ones"), away = m("mother", "所以", "So yours came");
   const dive = move(t, m.end("on"), name + .12), drift = move(t, start - .65, m("battery"));
   const closer = move(t, name, divide);
   const zoom = 1.08 + .34 * drift + 5.53 * dive + .29 * closer;
@@ -19,7 +19,7 @@ export function cell(c: Pen, t: number, m: Moments) {
   const y = 500 - 49 * drift - 64 * dive + 10 * cos(t * .97);
   const angle = lerp(-.44 + .08 * sin(t * 1.34), -.36 + .11 * closer, dive);
   const wave = front(t, inhale, charged);
-  const dim = move(t, m("battery", "", "hold hundreds"), inhale - .15);
+  const dim = move(t, m("battery", "几百个", "hold hundreds"), inhale - .15);
   const low = .85 - .4 * dim;
   const split = lerp(divide, old, .91);
   const pinch = move(t, divide, split), separate = move(t, split, away - .12);
@@ -78,9 +78,9 @@ export function cell(c: Pen, t: number, m: Moments) {
 }
 
 export function breath(c: Pen, t: number, m: Moments) {
-  const start = m("breath"), end = m("series"), inhale = m("breath", "", "breath");
-  const wave = front(t, inhale, m("breath", "", "she gave you") + .48);
-  const back = move(t, m("breath", "", "the ones"), end);
+  const start = m("breath"), end = m("series"), inhale = m("breath", "一口气", "breath");
+  const wave = front(t, inhale, m("breath", "妈妈给你", "she gave you") + .48);
+  const back = move(t, m("breath", "正送往", "the ones"), end);
   const zoom = 1.05 + .048 * sin((t - start) * 1.28) * (1 - back) - .56 * back;
   const x = 263 - 13 * back, y = 434 - 14 * back;
   dark(c);

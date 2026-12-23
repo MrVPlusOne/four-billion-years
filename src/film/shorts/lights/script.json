@@ -1,11 +1,11 @@
 [
-  {"id": "on", "en": "You never switched these on.", "after": 0.6},
-  {"id": "battery", "en": "They're batteries, called mitochondria. A single cell can hold hundreds, and every breath you take keeps them charged.", "after": 0.7},
-  {"id": "mother", "en": "New ones only come from old ones. So yours came already lit, from your mother. Hers, from hers.", "after": 6},
-  {"id": "back", "en": "As far as anyone knows, all the way back, nobody ever let them go out.", "after": 1},
-  {"id": "father", "en": "Your father had them too. His got as far as the egg. And the egg destroyed them.", "after": 0.9},
-  {"id": "cheat", "en": "Why? The best guess is cheats. Now and then, one stops working and just copies itself.", "after": 0.6},
-  {"id": "spread", "en": "If fathers passed theirs on too, every son could carry it into a new family, like a disease. From mothers only, it stays in one line, mother to daughter. And if it ruins that line, it ends there.", "after": 1},
-  {"id": "breath", "en": "You just took a breath. It went to the ones she gave you.", "after": 1.5},
+  {"id": "on", "zh": "你身体里有这么多盏灯，没有一盏是你点亮的。", "en": "You never switched these on.", "after": 0.6},
+  {"id": "battery", "zh": "它们是电池，叫线粒体。一个细胞里，常常有几百个。你每吸一口气，都在给它们充电。", "en": "They're batteries, called mitochondria. A single cell can hold hundreds, and every breath you take keeps them charged.", "after": 0.7},
+  {"id": "mother", "zh": "新的线粒体，都是旧的分裂出来的。所以，它们从一开始就亮着，是妈妈给你的。妈妈的，是外婆给的。", "en": "New ones only come from old ones. So yours came already lit, from your mother. Hers, from hers.", "after": 6},
+  {"id": "back", "zh": "一直往回找，据我们所知，没有哪一代让它们灭过。", "en": "As far as anyone knows, all the way back, nobody ever let them go out.", "after": 1},
+  {"id": "father", "zh": "你爸爸也有。他的，也跟着精子进了卵子。可是，卵子把它们清掉了。", "en": "Your father had them too. His got as far as the egg. And the egg destroyed them.", "after": 0.9},
+  {"id": "cheat", "zh": "为什么？眼下最说得通的猜想，是防着有的线粒体作弊。偶尔，就有那么一个，不工作了，只顾着复制自己。", "en": "Why? The best guess is cheats. Now and then, one stops working and just copies itself.", "after": 0.6},
+  {"id": "spread", "zh": "要是爸爸也能传，它就能跟着每个儿子，传到别人家的孩子身上，像传染病一样，一家传一家。可要是只有妈妈能传，儿子身上的，到他那里就停了。女儿能往下传，可传来传去，都还是这一支。毁了这一支，它自己也就断了。", "en": "If fathers passed theirs on too, every son could carry it into a new family, like a disease. From mothers only, it stays in one line, mother to daughter. And if it ruins that line, it ends there.", "after": 1},
+  {"id": "breath", "zh": "你刚刚吸了一口气。里面的氧，正送往妈妈给你的那些灯。", "en": "You just took a breath. It went to the ones she gave you.", "after": 1.5},
   {"id": "series", "kind": "card", "seconds": 4}
 ]

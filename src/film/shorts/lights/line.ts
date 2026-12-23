@@ -34,10 +34,10 @@ function travel(t: number) {
 
 /** Follow one continuous light from the child back to the first sea floor. */
 export function ancestors(c: Pen, t: number, m: Moments) {
-  const start = m("mother", "", "So yours came"), lit = m("mother", "", "already lit");
-  const from = m("mother", "", "from your mother"), hers = m("mother", "", "Hers,");
-  const older = m("mother", "", "hers."), silence = m.end("mother"), back = m("back");
-  const nobody = m("back", "", "nobody ever let them go out");
+  const start = m("mother", "所以", "So yours came"), lit = m("mother", "从一开始", "already lit");
+  const from = m("mother", "是妈妈", "from your mother"), hers = m("mother", "妈妈的，", "Hers,");
+  const older = m("mother", "外婆", "hers."), silence = m.end("mother"), back = m("back");
+  const nobody = m("back", "没有哪一代", "nobody ever let them go out");
   const lift = rise(t, start, lit + .37);
   const turn = rise(t, from, silence);
   const settle = lerp(nobody, m.end("back"), .71);

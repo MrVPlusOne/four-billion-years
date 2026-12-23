@@ -460,9 +460,9 @@ function nightAir(c: Pen, t: number, light: number, red: number, fever: number) 
 }
 
 function families(c: Pen, t: number, m: Moments) {
-  const start = m("spread"), pass = m("spread", "", "passed theirs on"), into = m("spread", "", "into a new") - .05;
-  const only = m("spread", "", "From mothers only"), stays = m("spread", "", "it stays"), daughter = m("spread", "", "mother to daughter");
-  const ruin = m("spread", "", "ruins that"), ends = m("spread", "", "it ends there"), end = m.end("spread"), breath = m("breath");
+  const start = m("spread"), pass = m("spread", "也能传", "passed theirs on"), into = m("spread", "传到别人家", "into a new") - .05;
+  const only = m("spread", "可要是", "From mothers only"), stays = m("spread", "女儿能", "it stays"), daughter = m("spread", "传来传去", "mother to daughter");
+  const ruin = m("spread", "毁了", "ruins that"), ends = m("spread", "它自己也就", "it ends there"), end = m.end("spread"), breath = m("breath");
   // By the last word of the first half every house has caught it.
   const caught = only - .38, wave = (k: number) => lerp(into, caught, k);
   const evening = progress(t, only - .27, only + .2);
@@ -862,8 +862,8 @@ function fold(c: Pen, x: number, y: number, width: number, angle: number, k: num
 }
 
 function arrival(c: Pen, t: number, m: Moments, x: number, y: number) {
-  const touch = m("father", "", "the egg."), inside = m("father", "", "And the egg");
-  const wrap = m("father", "", "the egg destroyed them"), end = m.end("father") + .57;
+  const touch = m("father", "卵子。", "the egg."), inside = m("father", "可是", "And the egg");
+  const wrap = m("father", "把它们", "the egg destroyed them"), end = m.end("father") + .57;
   const entry = progress(t, touch, inside + .57), join = progress(t, inside, end);
   c.drawImage(pearl(false), lerp(10, 5, join) - 13, -80, 26, 26);
   c.save();
@@ -996,11 +996,11 @@ function copies(c: Pen, phase: number, x: number, y: number, tilt: number) {
 }
 
 function inside(c: Pen, t: number, m: Moments) {
-  const start = m("father"), swim = m("father", "", "His got"), touch = m("father", "", "the egg.");
-  const enter = m("father", "", "And the egg"), out = m.end("father");
-  const why = m("cheat"), guess = m("cheat", "", "cheats.");
-  const one = m("cheat", "", "one stops working"), dark = m("cheat", "", "stops working");
-  const copy = m("cheat", "", "copies itself"), spread = m("spread");
+  const start = m("father"), swim = m("father", "他的", "His got"), touch = m("father", "卵子。", "the egg.");
+  const enter = m("father", "可是", "And the egg"), out = m.end("father");
+  const why = m("cheat"), guess = m("cheat", "作弊", "cheats.");
+  const one = m("cheat", "就有那么一个", "one stops working"), dark = m("cheat", "不工作", "stops working");
+  const copy = m("cheat", "复制自己", "copies itself"), spread = m("spread");
   const follow = progress(t, start + .82, swim + 1.11), reach = progress(t, swim + .21, touch);
   const sink = progress(t, touch - .32, enter + .66), join = progress(t, enter + .18, out + .37);
   const detail = progress(t, why - .13, guess + .7);

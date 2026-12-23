@@ -8,7 +8,23 @@ interface Caption { from: number; to: number; lines: string[]; y: number }
 
 /** Longest line, in letters, that fits beside YouTube's buttons. */
 const LINE = 24;
+/** The same in Chinese characters. */
+const ZH_LINE = 12;
 const Y = 684;
+
+/** Chinese subtitles: a clause at a time on one line, with no comma or full stop at its end. */
+function clauses(text: string): [offset: number, words: string][] {
+  const out: [number, string][] = [];
+  let open = false;
+  for (const { 0: clause, index } of text.matchAll(/[^，。？！]+[，。？！]/g)) {
+    const last = out.at(-1);
+    // A word or two before a comma would only flash by.
+    if (open && last && last[1].length <= 5 && (last[1] + clause).length <= ZH_LINE + 1) last[1] += clause;
+    else out.push([index, clause]);
+    open = clause.endsWith("，");
+  }
+  return out.map(([at, words]) => [at, words.replace(/[，。]$/, "")]);
+}
 
 /** Break a sentence into pieces of at most two short lines, at commas where it can. */
 function pieces(text: string): [offset: number, words: string][] {
@@ -39,18 +55,19 @@ function lines(words: string): string[] {
 
 /** Captions for a timeline. `heights` moves a line's words out of the way of its picture. */
 export function captions(timeline: Timeline, heights: Record<string, number> = {}) {
+  const zh = timeline.lang === "zh";
   const all: Caption[] = timeline.cues.filter(cue => cue.voice).flatMap(cue => {
-    const parts = pieces(cue.text!), end = cue.voice![1];
+    const parts = (zh ? clauses : pieces)(cue.text!), end = cue.voice![1];
     return parts.map(([at, words], i) => ({
       from: spokenAt(cue, at) - .06,
       to: Math.min(i + 1 < parts.length ? spokenAt(cue, parts[i + 1][0]) - .06 : end + .5, spokenAt(cue, at + words.length) + .7),
-      lines: lines(words), y: heights[cue.id] ?? Y,
+      lines: zh ? [words] : lines(words), y: heights[cue.id] ?? Y,
     }));
   });
   return (c: Pen, t: number) => {
     const now = all.find(p => p.from <= t && t < p.to);
     if (!now) return;
     faded(c, ease(t, now.from, .1) * clamp((now.to - t) / .12), () =>
-      tallWords(c, now.lines, now.y - (now.lines.length - 1) * 20, { size: 35, x: 246, ink: "#fffaf0", edge: wash("#040c17", .72) }));
+      tallWords(c, now.lines, now.y - (now.lines.length - 1) * 20, { size: zh ? 37 : 35, plain: zh, x: 246, ink: "#fffaf0", edge: wash("#040c17", .72) }));
   };
 }

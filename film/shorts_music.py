@@ -22,10 +22,11 @@ class Clock:
 
     def __init__(self, timeline: dict):
         self.cues = {c["id"]: c for c in timeline["cues"]}
+        self.english = timeline["lang"] == "en"
 
-    def __call__(self, cue: str, phrase: str = "") -> float:
-        """The second a line begins, or reaches a phrase."""
-        c = self.cues[cue]
+    def __call__(self, cue: str, zh: str = "", english: str = "") -> float:
+        """The second a line begins, or reaches a phrase of the language spoken."""
+        c, phrase = self.cues[cue], english if self.english else zh
         return float(np.interp(c["text"].index(phrase), *zip(*c["spoken"]))) if phrase else c["start"]
 
     def end(self, cue: str) -> float:
@@ -105,7 +106,7 @@ def edges(m: Clock, bed: np.ndarray, front: np.ndarray, _air: np.ndarray) -> Non
     add(front, 0, low(26, 4.5), 1.5)
     add(bed, 0, swell([38, 57, 62, 64], m("look") + 3, 1))
     # The rim bristles, then finds its place.
-    healed = m("heal", "showing") + .06
+    healed = m("heal", "看不见", "showing") + .06
     for i in range(46):
         at = .1 + rng.beta(1.6, 1.1) * (healed - .3)
         add(front, at, piano(rng.choice([62, 69, 74, 76, 81]), rng.uniform(.06, .16), .9), .8, rng.uniform(.2, .8))
@@ -124,24 +125,24 @@ def edges(m: Clock, bed: np.ndarray, front: np.ndarray, _air: np.ndarray) -> Non
     add(front, shut, low_pass(snap(41), 900), .9)
     add(front, shut + .02, piano(38, .5, 6), .5)
     add(front, shut + .05, piano(50, .5, 6), .9)
-    inside = m("inside", "an inside")
+    inside = m("inside", "里面", "an inside")
     for i, note in enumerate([62, 69, 78]):
         add(front, inside + .14 * i, piano(note, .3), .8, .4 + .1 * i)
     # Open water: the help rings brightly, the takers beat underneath until nothing else is left.
-    red, lost = m("outside", "Red takes it"), m.end("outside")
+    red, lost = m("outside", "红的", "Red takes it"), m.end("outside")
     add(bed, m("outside"), swell([38, 50, 57, 62], red - m("outside") + 3, 5))
-    for at in np.arange(m("outside", "green makes"), lost - .6, .34):
+    for at in np.arange(m("outside", "绿的会", "green makes"), lost - .6, .34):
         fade = np.clip((lost - .6 - at) / (lost - red), 0, 1) ** 1.6
         add(front, at + rng.normal(0, .03), bell(rng.choice([74, 78, 81, 86]), 1.2), .22 * fade, rng.uniform(.2, .8))
     for i, at in enumerate(np.arange(red, lost, .42)):
         add(front, at, low(27 + (i % 2), .8), .5 + .07 * i)
     add(bed, red, swell([27, 39, 46, 51, 54, 57], lost - red + 1.2, 6), 1.8)
     # Behind walls the ringing stays, and doubles with every division.
-    home, faster = m("home"), m("home", "The ones full of helpers")
+    home, faster = m("home"), m("home", "帮手多的", "The ones full of helpers")
     add(bed, home, swell([31, 55, 59, 62, 66], faster - home + 3, 7))
-    cheat = m("home", "it only ruins")
+    cheat = m("home", "拖垮的", "it only ruins")
     add(front, cheat, low(27, 2), 1.)
-    beats = [m("home", "and split, and split"), m("home", "and split again")]
+    beats = [m("home", "一个分成", "and split, and split"), m("home", "两个分成", "and split again")]
     last = m.end("wins")
     beats += list(np.geomspace(.62, 4.2, 9) - .62 + beats[-1] + .8)
     for i, at in enumerate(beats):
@@ -162,16 +163,16 @@ def lights(m: Clock, bed: np.ndarray, front: np.ndarray, air: np.ndarray) -> Non
     add(bed, 0, swell([41, 60, 65, 67], m("mother") + 2, 1))
     for i in range(9):
         add(front, .05 + i * .24, piano([77, 72, 84, 79, 81, 89, 77, 84, 91][i], .16), .6, rng.uniform(.2, .8))
-    drawn = m("battery", "every breath")
+    drawn = m("battery", "你每吸一口气", "every breath")
     add(front, drawn - .2, air, .5)
     for i, note in enumerate([53, 60, 65, 69, 72, 77]):
         add(front, drawn + .5 + .13 * i, piano(note, .34), .7, .3 + .08 * i)
-    pinch = m("mother", "from old ones")
+    pinch = m("mother", "旧的", "from old ones")
     add(front, pinch, piano(65, .4), .8, .4)
     add(front, pinch + .5, piano(69, .4), .8, .6)
     # Back through the night: one line that climbs down through the years, and the fullest music of the piece.
     away, there = m.end("mother") - .8, m("back")
-    add(bed, m("mother", "So yours"), swell([34, 53, 58, 62, 65], away - m("mother", "So yours") + 3, 2), 1.3)
+    add(bed, m("mother", "所以", "So yours"), swell([34, 53, 58, 62, 65], away - m("mother", "所以", "So yours") + 3, 2), 1.3)
     span = there - away
     for i, chord in enumerate([[29, 53, 57, 60, 65], [36, 52, 55, 60, 67], [38, 53, 57, 62, 69], [34, 53, 58, 62, 70]]):
         add(front, away + span * i / 4, swell(chord, span / 4 + 2.6, 10 + i), 2.1)
@@ -181,12 +182,12 @@ def lights(m: Clock, bed: np.ndarray, front: np.ndarray, air: np.ndarray) -> Non
         at = away + .15 + (span - .3) * i / len(tune) + rng.normal(0, .022)
         add(front, at, low_pass(piano(note, .36 - .009 * i), 2400), 1.15, .4 + .012 * i)
         add(front, at + .03, low_pass(piano(note - 12, .2), 1500), .5, .5)
-    rest = m("back", "nobody ever")
+    rest = m("back", "没有哪一代", "nobody ever")
     add(bed, there, swell([29, 53, 60, 65, 69], m("father") - there + 1.5, 15), 1.3)
     for i, note in enumerate([65, 72, 77, 81]):
         add(front, rest + .3 * i, piano(note, .36), .8)
     # His lamps go out, one soft falling note each, and the ground darkens under them.
-    out, done = m("father", "And the egg"), m.end("father") + .7
+    out, done = m("father", "可是", "And the egg"), m.end("father") + .7
     add(bed, m("father"), swell([38, 53, 57, 62], out - m("father") + 1.2, 16), 1.1)
     add(bed, out - .3, swell([34, 46, 53, 58, 61], done - out + 1.6, 21), 1.4)
     snuff = noise(.5, 300, 1500, 23) * np.exp(-np.arange(int(.5 * RATE)) / RATE * 16)
@@ -194,15 +195,15 @@ def lights(m: Clock, bed: np.ndarray, front: np.ndarray, air: np.ndarray) -> Non
         add(front, out + (done - out) * i / 6.4, snuff, .16, .3 + .06 * i)
         add(front, out + (done - out) * i / 6.4, bell(note, 2), .3 - .015 * i, .3 + .06 * i)
     # The cheat: a note a little sour, copied faster and faster.
-    turn, spread = m("cheat", "one stops working"), m("spread")
+    turn, spread = m("cheat", "就有那么一个", "one stops working"), m("spread")
     add(bed, m("cheat"), swell([34, 46, 53], turn - m("cheat") + 1.5, 24), .9)
     for at in turn + (spread - turn) * (1 - (1 - np.linspace(0, .97, 12)) ** 1.6):
         add(front, at, low(33.35, .9), .42)
     add(bed, turn, swell([37, 49, 56, 57], spread - turn + 2, 17), 1.7)
     # The village: a red lantern is carried to one door, then two, then four; every house it reaches answers lower.
-    into, only, end = m("spread", "into a new") - .05, m("spread", "From mothers only"), m.end("spread")
+    into, only, end = m("spread", "传到别人家", "into a new") - .05, m("spread", "可要是", "From mothers only"), m.end("spread")
     caught = only - .38
-    for at in np.arange(m("spread", "passed theirs on"), into - .1, .21):
+    for at in np.arange(m("spread", "也能传", "passed theirs on"), into - .1, .21):
         add(front, at, piano(49, .12, .5), .5, .4)
     add(bed, m("spread"), swell([37, 49, 56, 57, 63], only - m("spread") + .1, 18, .4), 1.6)
     for i, k in enumerate([0, .33, .36, .64, .65, .66, .68, .96]):
@@ -211,7 +212,7 @@ def lights(m: Clock, bed: np.ndarray, front: np.ndarray, air: np.ndarray) -> Non
         add(front, at, piano([61, 60, 57, 56, 55, 54, 51, 49][i], .4, 1.6), .7, .25 + .07 * i)
     # From mothers only: the lantern dies on the bridge. Lamps pass from mother to daughter behind the red windows,
     # and when those go dark the rest of the hill is still gold.
-    stays, daughter, ruin, ends = m("spread", "it stays"), m("spread", "mother to daughter"), m("spread", "ruins that"), m("spread", "it ends there")
+    stays, daughter, ruin, ends = m("spread", "女儿能", "it stays"), m("spread", "传来传去", "mother to daughter"), m("spread", "毁了", "ruins that"), m("spread", "它自己也就", "it ends there")
     for at in np.arange(only + .3, stays + .4, .21):
         add(front, at, piano(49, .12, .5), .5, .4)
     add(front, (only + stays) / 2 + .3, snuff, .2)
@@ -225,7 +226,7 @@ def lights(m: Clock, bed: np.ndarray, front: np.ndarray, air: np.ndarray) -> Non
         add(front, ends + .35 + .24 * i, piano(note, .34), .85, .4 + .06 * i)
     add(front, m("breath") - 1., low_pass(air, 2900) * np.minimum(1, np.arange(len(air)) / (.35 * RATE)), .36)
     for i, note in enumerate([53, 60, 65, 69, 72, 77, 81]):
-        add(front, m("breath", "a breath") + .4 + .14 * i, piano(note, .33), .8, .3 + .06 * i)
+        add(front, m("breath", "一口气", "a breath") + .4 + .14 * i, piano(note, .33), .8, .3 + .06 * i)
     add(bed, m("breath"), swell([29, 53, 57, 60, 65, 72], m("series") - m("breath") + 2.5, 20), 1.6)
     closing(m("series"), 3, front)
 

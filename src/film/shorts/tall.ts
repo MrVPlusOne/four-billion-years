@@ -21,9 +21,9 @@ export function tallGround(name: "paper" | "water" | "deep" | "night" = "paper")
   }));
 }
 
-/** Large words in the course's book face, one string to a line, with an edge that holds them off the picture. */
-export function tallWords(c: Pen, lines: string[], y: number, o: { size?: number; ink?: string; edge?: string; x?: number; align?: CanvasTextAlign; leading?: number } = {}) {
-  const face = getComputedStyle(document.documentElement).getPropertyValue("--serif");
+/** Large words in the course's book face (or its plain one), one string to a line, with an edge that holds them off the picture. */
+export function tallWords(c: Pen, lines: string[], y: number, o: { size?: number; ink?: string; edge?: string; x?: number; align?: CanvasTextAlign; leading?: number; plain?: boolean } = {}) {
+  const face = getComputedStyle(document.documentElement).getPropertyValue(o.plain ? "--sans" : "--serif");
   const size = o.size ?? 46;
   c.save();
   c.font = `700 ${size}px ${face}`;

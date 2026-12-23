@@ -10,7 +10,21 @@ export interface TallShot {
   fade?: number;
 }
 
+/** A still for the places that ask for one: a moment of the film with a few large words on it. */
+export interface Cover {
+  at: Moment;
+  /** The height in the frame that stays in the middle, however the still is cut. */
+  middle: number;
+  /** Its words in two halves, set as one line when `row` is true. */
+  zh: [string, string];
+  row?: boolean;
+  /** Baseline of the first line, and the size of the letters. */
+  y: number;
+  size: number;
+}
+
 export interface Short {
+  covers?: Cover[];
   shots: TallShot[];
   /** Heights of a line's captions, where the usual one would cover the picture. */
   captions?: Record<string, number>;

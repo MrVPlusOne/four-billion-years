@@ -1,11 +1,11 @@
 [
-  {"id": "tear", "en": "This can't stand having an edge. Watch.", "after": 0.5},
-  {"id": "heal", "en": "I tore a hole, and nobody's mending it. The gold is oil. It hides from the water until none of it is showing.", "after": 0.7},
-  {"id": "look", "en": "But it still has one more edge. You're looking straight at it.", "after": 5.5},
-  {"id": "inside", "en": "No edges left. And now, there's an inside.", "after": 0.8},
-  {"id": "outside", "en": "Out here, green makes something that helps everyone copy. Red takes it, makes nothing, and copies even faster. So green gets crowded out.", "after": 1},
-  {"id": "home", "en": "In here, the help stays home. A cheat can still get in. But then it only ruins its own bubble. The ones full of helpers fill up faster, and split, and split again.", "after": 0.8},
-  {"id": "wins", "en": "Same molecules. One wall, and helping wins.", "after": 1.2},
-  {"id": "you", "en": "Four billion years later, you're thirty trillion of them.", "after": 1.1},
+  {"id": "tear", "zh": "这东西，最怕有边缘。你看。", "en": "This can't stand having an edge. Watch.", "after": 0.5},
+  {"id": "heal", "zh": "我撕了个口子，没有人帮它补。金色的是油，它躲着水，一直躲到完全看不见。", "en": "I tore a hole, and nobody's mending it. The gold is oil. It hides from the water until none of it is showing.", "after": 0.7},
+  {"id": "look", "zh": "可整张膜的外面，还有一道边缘。就在你眼前。", "en": "But it still has one more edge. You're looking straight at it.", "after": 5.5},
+  {"id": "inside", "zh": "现在，边缘全都没有了。可是，有了“里面”。", "en": "No edges left. And now, there's an inside.", "after": 0.8},
+  {"id": "outside", "zh": "在外面，绿的会做出一种好东西，谁用上了，都能更快地复制自己。红的只拿不做，反倒复制得更快。绿的，就被挤没了。", "en": "Out here, green makes something that helps everyone copy. Red takes it, makes nothing, and copies even faster. So green gets crowded out.", "after": 1},
+  {"id": "home", "zh": "在里面，好处就留在自己家里。红的也能混进来，可它拖垮的，只是它待的那个泡泡。帮手多的泡泡，很快就装满了，一个分成两个，两个分成四个。", "en": "In here, the help stays home. A cheat can still get in. But then it only ruins its own bubble. The ones full of helpers fill up faster, and split, and split again.", "after": 0.8},
+  {"id": "wins", "zh": "分子还是那些分子。多了一道墙，帮忙的就赢了。", "en": "Same molecules. One wall, and helping wins.", "after": 1.2},
+  {"id": "you", "zh": "四十亿年后，你，就是三十万亿个这样的泡泡。", "en": "Four billion years later, you're thirty trillion of them.", "after": 1.1},
   {"id": "series", "kind": "card", "seconds": 4}
 ]

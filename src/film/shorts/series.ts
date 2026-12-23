@@ -1,7 +1,7 @@
 // The last seconds of every Short: the whole course on one sheet, this Short's episode lit.
 import { plate, specimens } from "../../book";
 import { PLAN } from "../../content/types";
-import { lang } from "../../i18n";
+import { lang, tr } from "../../i18n";
 import { bloom, brushRandom, dot, grain, line, plate as sheet, type Pen } from "../../sims/illustration";
 import { cached, ease, faded, lerp, wash } from "../kit";
 import { tallGround, tallWords, TH, TW } from "./tall";
@@ -59,8 +59,8 @@ export function series(c: Pen, t: number, episode: number, emblem: (c: Pen) => v
   for (let i = 0; i < 260; i++) dot(c, TW * rand(), TH * rand(), .3 + rand() ** 6 * 1.6, wash("#bfeaf0", .06 + .4 * rand() ** 3));
   const say = (words: string, y: number, size: number, ink: string) => tallWords(c, [words], y, { size, x: MIDDLE, ink, edge: "transparent" });
   faded(c, ease(t, .25, .5), () => {
-    say("Four Billion Years", 146, 52, "#fff4d8");
-    say("14 episodes", 196, 38, "#ffc86a");
+    say(tr("四十亿年", "Four Billion Years"), 146, lang() === "zh" ? 68 : 52, "#fff4d8");
+    say(tr("14 集", "14 episodes"), 196, 38, "#ffc86a");
   });
   const lit = episode - 1, order = PLAN.map((_, i) => i).filter(i => i !== lit);
   for (const i of order) {
@@ -79,7 +79,7 @@ export function series(c: Pen, t: number, episode: number, emblem: (c: Pen) => v
   emblem(c);
   c.restore();
   faded(c, ease(t, .7, .5), () => {
-    say(`Episode ${episode}`, 684, 26, "#d9e4e0");
+    say(tr(`第 ${episode} 集`, `Episode ${episode}`), 684, 26, "#d9e4e0");
     say(PLAN[lit].title[lang()], 726, 40, "#ffd275");
   });
 }

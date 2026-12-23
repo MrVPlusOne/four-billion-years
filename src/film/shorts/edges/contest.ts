@@ -46,11 +46,11 @@ function scene(c: Pen, t: number, m: Moments) {
   const release = m("inside") + .5, held = release - 1;
   const age = t - release;
   const free = span(age, 0, .58);
-  const out = span(t, m("outside"), m("outside", "", "makes") + .06);
-  const back = span(t, m.end("outside") + .09, m("home", "", "the help"));
-  const warm = span(t, m("inside", "", "an inside"), m("outside") - .37);
+  const out = span(t, m("outside"), m("outside", "会做出", "makes") + .06);
+  const back = span(t, m.end("outside") + .09, m("home", "好处", "the help"));
+  const warm = span(t, m("inside", "里面", "an inside"), m("outside") - .37);
   c.drawImage(screen(c, "deep", water), 0, 0, TW, TH);
-  const night = span(t, m("outside", "", "crowded out") + .49, m.end("outside") + .28);
+  const night = span(t, m("outside", "被挤没了", "crowded out") + .49, m.end("outside") + .28);
   faded(c, night * (1 - back), () => {
     c.fillStyle = "#030b17";
     c.fillRect(0, 0, TW, TH);
@@ -331,9 +331,9 @@ function scatter() {
 const soup = scatter();
 
 function openWater(c: Pen, t: number, m: Moments, night: number) {
-  const make = m("outside", "", "makes something"), copy = m("outside", "", "copy.");
-  const red = m("outside", "", "Red takes"), takes = m("outside", "", "takes it");
-  const fast = m("outside", "", "copies even"), crowd = m("outside", "", "crowded out");
+  const make = m("outside", "会做出", "makes something"), copy = m("outside", "复制自己。", "copy.");
+  const red = m("outside", "红的", "Red takes"), takes = m("outside", "只拿", "takes it");
+  const fast = m("outside", "反倒", "copies even"), crowd = m("outside", "被挤没了", "crowded out");
   const rand = brushRandom(882);
   const hero = 0, friend = 1, twin = 2, cheat = 6, child = 7;
   const greens = [hero, friend, twin, 3, 4, 5];
@@ -743,18 +743,18 @@ function contents(c: Pen, t: number, start: Spot[], seed: number, split: number,
 }
 
 function family(c: Pen, t: number, m: Moments) {
-  const help = m("home", "", "the help"), cheat = m("home", "", "A cheat");
-  const bad = m("home", "", "But then"), good = m("home", "", "The ones full");
-  const grow = m("home", "", "fill up"), first = m("home", "", "split,");
-  const again = m("home", "", "split again"), win = m("wins", "", "helping wins");
-  const now = m("you"), human = m("you", "", "you're");
+  const help = m("home", "好处", "the help"), cheat = m("home", "红的", "A cheat");
+  const bad = m("home", "可它", "But then"), good = m("home", "帮手多的", "The ones full");
+  const grow = m("home", "装满", "fill up"), first = m("home", "一个分成", "split,");
+  const again = m("home", "两个分成", "split again"), win = m("wins", "帮忙的", "helping wins");
+  const now = m("you"), human = m("you", "你，", "you're");
   const compare = span(t, cheat, bad), ruin = (t - bad - .22) / (good - bad - .36);
   const fillUp = span(t, grow, first), rise = span(t, good, grow + .32);
   const four = m.end("home") + .3;
   const divide = span(t, first, again), twice = span(t, again, four);
   const mass = span(t, four, win + .78);
   const origin: Spot = [257 - 90 * compare + 38 * rise + 45 * twice, 395 - 90 * compare + 62 * rise + 53 * twice];
-  const change = span(t, now, m("you", "", "years later") + .32);
+  const change = span(t, now, m("you", "年后", "years later") + .32);
   faded(c, 1 - change, () => {
     const far: Spot[] = [[18, 101], [462, 145], [37, 752], [422, 887], [481, 650], [195, 786], [12, 468]];
     far.forEach(([x, y], i) => {
@@ -769,7 +769,7 @@ function family(c: Pen, t: number, m: Moments) {
       c.save();
       c.translate(...origin);
       c.scale(radius / 100, radius / 100);
-      takeUpLipids(c, span(t, m("home", "", "helpers fill"), first + .15));
+      takeUpLipids(c, span(t, m("home", "很快", "helpers fill"), first + .15));
       c.restore();
       full(c, t, origin, radius, divide, PI / 2, copy, 1, bounce);
       return;
@@ -791,9 +791,9 @@ function family(c: Pen, t: number, m: Moments) {
     descendants(c, t, clock, mass, span(t, win, now));
   });
   if (t >= now) {
-    const reveal = span(t, human, m("you", "", "of them") + .4);
+    const reveal = span(t, human, m("you", "这样的泡泡", "of them") + .4);
     const r = 39 * Math.exp(-3.13 * span(t, now + .3, m.end("you") - .29));
-    palm(c, reveal, span(t, m("you", "", "trillion"), m("series")), r, change);
+    palm(c, reveal, span(t, m("you", "三十万亿", "trillion"), m("series")), r, change);
   }
 }
 

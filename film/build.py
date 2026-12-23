@@ -273,4 +273,4 @@ if __name__ == "__main__":
     name, lang, recordings, builds = sys.argv[1:]
     build(Path(__file__).parents[1] / f"src/film/{name}/script.json", lang, Path(recordings) / f"{name}-{lang}",
           Path(builds) / f"{name}-{lang}", EPISODES[name],
-          Pace(pause=.85) if name.startswith("shorts/") else Pace(), os.environ.get("FFMPEG", "ffmpeg"))
+          Pace(pause=.85 if lang == "en" else .7) if name.startswith("shorts/") else Pace(), os.environ.get("FFMPEG", "ffmpeg"))

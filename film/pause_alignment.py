@@ -19,7 +19,7 @@ Span = tuple[int, int, float, float]
 def weight(words: str, en: bool) -> float:
     """Rough speaking time of some words, in syllables."""
     if not en:
-        return len(re.sub(r"[，。？！、 ]", "", words))
+        return len(re.sub(r"[，。？！、“” ]", "", words))
     return sum(max(1, len(re.findall("[aeiouy]+", w.lower().rstrip("e")))) + .28 for w in words.split())
 
 
