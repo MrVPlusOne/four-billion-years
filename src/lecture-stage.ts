@@ -367,7 +367,7 @@ export function blackboard(app: HTMLElement, panel: HTMLElement, ep: Episode, le
 
 // Positions use each canvas's drawing coordinates. The mobile layout of the
 // last experiment places its two plots below the pond instead of beside it.
-function highlight(mark: string, w: number, h: number, tick: number) {
+export function highlight(mark: string, w: number, h: number, tick: number) {
   const narrow = w < 520;
   const square = (x: number, y: number, r: number) => [x - r, y - r, 2 * r, 2 * r];
   switch (mark) {

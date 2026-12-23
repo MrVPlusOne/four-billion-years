@@ -1,6 +1,6 @@
 // Shared ink and watercolour. Draw rich surfaces once in object coordinates,
 // then move them with the simulation. A brush never consumes model randomness.
-import { C, PEN, circle, mix } from "./lib";
+import { C, PEN, circle, density, mix } from "./lib";
 
 export type Pen = CanvasRenderingContext2D;
 
@@ -24,10 +24,11 @@ export function dot(c: Pen, x: number, y: number, r: number, ink: string) {
 /** Make marks once, on the object. A moving specimen carries its own texture. */
 export function plate(w: number, h: number, paint: (c: Pen) => void) {
   const tile = document.createElement("canvas");
-  tile.width = w * 2;
-  tile.height = h * 2;
+  const k = density();
+  tile.width = w * k;
+  tile.height = h * k;
   const c = tile.getContext("2d")!;
-  c.scale(2, 2);
+  c.scale(k, k);
   c.lineJoin = c.lineCap = "round";
   paint(c);
   return tile;

@@ -1,0 +1,44 @@
+/* A film frame is 960 × 540 units, photographed at four pixels to the unit. */
+html { --serif: "Noto Serif SC", "Noto Serif CJK SC", serif; --sans: "Noto Sans SC", "Noto Sans CJK SC", sans-serif; --roman: "Source Serif 4", serif; --figure-font: "Noto Sans SC", "Noto Sans CJK SC"; }
+html[data-lang="en"] { --serif: "Source Serif 4", serif; --sans: "Inter", sans-serif; --figure-font: "Inter"; }
+html, body { margin: 0; overflow: hidden; background: var(--paper); }
+/* The picture at a second must not depend on how the page got there. */
+#film *, #film *::before, #film *::after { transition: none !important; animation: none !important; }
+.wings { position: absolute; left: 0; top: 700px; width: 720px; visibility: hidden; }
+#film { position: relative; width: 960px; height: 540px; overflow: hidden; color: var(--ink); font: 16px/1.5 var(--sans); }
+#film, .take { background: linear-gradient(#faf7f0f4, #faf7f0f4), url("../plates/paper.webp"); }
+.world { position: absolute; inset: 0; }
+.take { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 74px 48px 34px; }
+.take.full { padding: 0; }
+.take.full > canvas { width: 960px; height: 540px; display: block; }
+/* A question's picture slides aside. Its paper has no edge. */
+.world::after { content: ""; position: absolute; left: 100%; top: -40px; width: 480px; height: 620px; background: inherit; }
+.title { position: absolute; z-index: 5; left: 48px; right: 48px; top: 24px; margin: 0; text-align: center; font: 650 28px/1.3 var(--serif); letter-spacing: .01em;
+  text-shadow: 0 0 5px #faf7f0, 0 0 5px #faf7f0, 0 0 9px #faf7f0, 0 0 9px #faf7f0, 0 0 14px #faf7f0; }
+.title:not(:empty)::before { content: ""; position: absolute; z-index: -1; inset: -24px -48px -34px; background: linear-gradient(#faf7f0f0 62%, #faf7f000); }
+.sketches { position: relative; width: 760px; }
+.sketches > * { display: block; width: 100%; mix-blend-mode: multiply; }
+.sketches > :nth-child(2) { position: absolute; inset: 0; }
+.eyes { display: flex; gap: 28px; width: 100%; justify-content: center; }
+.eyes figure, .eyes .retina { margin: 0; flex: 0 1 620px; }
+.eyes svg { display: block; width: 100%; background: none; border: 0; mix-blend-mode: multiply; }
+.eyes strong { display: block; text-align: center; font-size: 18px; }
+.eyes figcaption { display: none; }
+.eyes:not(.layers) .r-label, .eyes:not(.layers) .r-light, .eyes.human .r-hot, .eyes.human rect[stroke-dasharray] { display: none; }
+.pointer { stroke: var(--accent); }
+.mark { position: absolute; border: 2.5px solid var(--accent); border-radius: 16px; box-shadow: 0 0 0 2px #fff9; pointer-events: none; }
+.take > .sim { width: 100%; margin: 0; padding: 0; position: relative; }
+.take .sim > div { position: relative; }
+.take .sim :is(figcaption, .readout, .step-playback, .experiment-note, .controls) { display: none; }
+.question { position: absolute; z-index: 6; right: 40px; top: 0; bottom: 0; width: 424px; display: flex; flex-direction: column; justify-content: center; padding-bottom: 14px; }
+.question::before { content: ""; position: absolute; z-index: -1; inset: 0 -40px 0 -70px; background: linear-gradient(90deg, #faf7f000, #faf7f0f2 90px); }
+.question h2 { margin: 0 0 20px; font: 650 30px/1.34 var(--serif); text-wrap: balance; }
+html[data-lang="zh"] .question :is(h2, span) { word-break: keep-all; overflow-wrap: anywhere; }
+.question ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+.question li { display: flex; align-items: center; gap: 16px; padding: 13px 18px; border-radius: 9px; font-weight: 500; font-size: 24px; line-height: 1.3;
+  background: color-mix(in srgb, #216750 calc(100% * var(--lit)), #fffdf8); color: color-mix(in srgb, white calc(100% * var(--lit)), var(--ink));
+  border: 1.2px solid color-mix(in srgb, #216750 calc(100% * var(--lit)), #cdbfa8); }
+html[data-lang="zh"] .question li { font-size: 28px; }
+.question b { font: 650 23px/1 var(--roman); color: color-mix(in srgb, white calc(100% * var(--lit)), var(--accent)); }
+.wait { display: block; height: 5px; margin-top: 20px; border-radius: 2px; background: var(--line); }
+.wait > i { display: block; height: 100%; border-radius: 2px; background: var(--accent); transform-origin: left; }

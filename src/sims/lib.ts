@@ -8,6 +8,9 @@ import { lang, tr } from "../i18n";
 /** Below this width (CSS pixels, roughly a phone held upright) figures switch to a taller shape. */
 export const NARROW = 520;
 
+/** Canvas pixels per CSS pixel, at most. A film page asks for more than a reader's screen can use. */
+export const density = () => Number(document.documentElement.dataset.density) || 2;
+
 export interface Stage {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
@@ -40,7 +43,7 @@ export function stage(parent: HTMLElement, aspect: number, maxH = 520, onResize?
     const h = narrow ? Math.round(w * narrowAspect) : Math.min(maxH, Math.round(w * aspect));
     if (w === s.w && h === s.h) return;
     // Sharp on high-density screens, but capped: a 3× phone canvas costs more than it shows.
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(density(), window.devicePixelRatio || 1);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     canvas.style.height = `${h}px`;

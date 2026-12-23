@@ -1,0 +1,91 @@
+// What every thumbnail shares: the huge words, the dark that things come out of, and the paper's tooth.
+import { bloom, grain, type Pen } from "../sims/illustration";
+import { C, H, W, ground, mix, wash } from "./kit";
+
+export type Tongue = "zh" | "en";
+
+export const night = mix(mix(C.ink, C.membrane, .16), "#000000", .42);
+export const flame = mix(mix(C.selfish, "#ff4a1c", .72), C.paper, .06);
+export const sun = mix(mix(C.energy, "#ffc21f", .6), C.paper, .1);
+
+// ---------- words ----------
+
+/** A line of the question: its words, their size, and which letters (from, and how many) stand out in what ink. An aside follows in small type. */
+export type Row = [text: string, size: number, from?: number, ink?: string, count?: number, aside?: string];
+
+/** Paper-white words stacked down the left side, each with a dark edge that holds it off the picture. */
+export function words(c: Pen, x: number, rows: Row[]) {
+  const face = getComputedStyle(document.documentElement).getPropertyValue("--serif");
+  const tall = (size: number) => size + 7;
+  let y = (H - rows.reduce((s, r) => s + tall(r[1]), 0)) / 2;
+  c.save();
+  c.lineJoin = "round";
+  c.textBaseline = "alphabetic";
+  const placed = rows.map(([text, size, from = 99, ink = C.paper, count = 99, aside = ""]) => {
+    y += tall(size);
+    return { text, size, from, ink, count, aside, base: y - size * .14 };
+  });
+  for (const pass of ["edge", "ink"] as const) for (const r of placed) {
+    c.font = `900 ${r.size}px ${face}`;
+    if (pass === "edge") {
+      c.strokeStyle = night;
+      c.lineWidth = r.size * .28;
+      c.strokeText(r.text, x, r.base);
+      const end = x + c.measureText(r.text).width + 18;
+      c.font = `900 42px ${face}`;
+      c.strokeText(r.aside, end, r.base);
+      continue;
+    }
+    let at = x;
+    [...r.text].forEach((letter, i) => {
+      const ink = i >= r.from && i < r.from + r.count ? r.ink : C.paper;
+      c.fillStyle = c.strokeStyle = ink;
+      c.lineWidth = r.size * .018;
+      c.fillText(letter, at, r.base);
+      c.strokeText(letter, at, r.base);
+      at += c.measureText(letter).width;
+    });
+    c.font = `900 42px ${face}`;
+    c.fillStyle = C.paper;
+    c.fillText(r.aside, at + 18, r.base);
+  }
+  c.restore();
+}
+
+// ---------- the dark they come out of ----------
+
+const whole = () => { const p = new Path2D(); p.rect(0, 0, W, H); return p; };
+
+/** Night water, or a dark room: `glow` is the colour that gathers round (x, y). */
+export function dark(c: Pen, glow: string, x: number, y: number) {
+  c.drawImage(ground("night"), 0, 0, W, H);
+  c.fillStyle = wash(night, .72);
+  c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 6; i++) bloom(c, x, y, 420 - 40 * i, 330 - 30 * i, glow, .09, 11 + i);
+  grain(c, whole(), .1);
+}
+
+/** The tooth of the paper, only where this plate has been painted. */
+export function tooth(c: Pen, strength: number) {
+  c.save();
+  c.globalCompositeOperation = "source-atop";
+  grain(c, whole(), strength);
+  c.restore();
+}
+
+/** Paint out of focus. Only for things no edge of which has to be followed. */
+export function soft(c: Pen, by: number, paint: () => void) {
+  c.save();
+  c.filter = `blur(${by * c.getTransform().a}px)`;
+  paint();
+  c.restore();
+}
+
+/** Darkness coming in from the left, under the words. */
+export function shadow(c: Pen, from: number, to: number, strength: number) {
+  const g = c.createLinearGradient(from, 0, to, 0);
+  g.addColorStop(0, wash(night, strength));
+  g.addColorStop(1, wash(night, 0));
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, H);
+}

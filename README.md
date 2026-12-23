@@ -91,6 +91,23 @@ lectures, separates browser storage and asks search engines to skip the site.
 Use `VITE_BETA=0 node tools/lecture-check.mjs <site-url>` to exercise a
 hosted lecture build with the public site's storage keys.
 
+## Films
+
+The first three episodes also exist as films for YouTube, in both languages: 4K, 60
+frames a second, painted frame by frame from `src/film/`. Each film is a folder with a
+`script.json` (the spoken lines) and one file per shot. The site does not include them.
+
+    npx vite build -c film/vite.config.ts                    the page that paints the shots
+    python film/build.py <film> zh <recordings> <builds>     clock and voice track
+    python film/music.py <builds>/<film>-zh                  music
+    node film/render.mjs <builds>/<film>-zh <out>            the picture
+    python film/captions.py <builds>/<film>-zh <srt> <chapters>
+    node film/thumbnails.mjs <out>                           thumbnails, from `src/film/thumbs/`
+
+`film/STYLE.md` says how a shot is painted. The encoder keeps to four reference frames:
+with six, Apple's decoder garbled the 4K pictures while others played them well, so
+check a finished film with the decoder its viewers will use.
+
 ## Hosting
 
 `npm run build:web` builds the hosted site into `dist-web/`: a Chinese entry at the base

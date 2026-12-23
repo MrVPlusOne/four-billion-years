@@ -3,3 +3,4 @@ dist/
 shots/
 dist-web/
 src/content/lecture/audio/
+__pycache__/

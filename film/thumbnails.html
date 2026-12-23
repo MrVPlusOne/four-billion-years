@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN" data-density="4">
+  <head>
+    <meta charset="utf-8" />
+    <title>Thumbnails</title>
+    <script>
+      // The kit reads the language's typeface as it loads, so it is set before that.
+      document.documentElement.dataset.lang = new URLSearchParams(location.search).get("lang") ?? "zh";
+    </script>
+  </head>
+  <body>
+    <canvas style="display: block; width: 960px; height: 540px"></canvas>
+    <script type="module" src="../src/film/thumbnails-page.ts"></script>
+  </body>
+</html>

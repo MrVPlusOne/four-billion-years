@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Film</title>
+    <script>
+      // The figures read the language as they load, so it is set before them.
+      document.documentElement.dataset.lang = new URLSearchParams(location.search).get("lang") ?? "zh";
+    </script>
+  </head>
+  <body>
+    <div id="film"></div>
+    <script type="module" src="../src/film/main.ts"></script>
+  </body>
+</html>
