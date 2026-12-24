@@ -8,6 +8,14 @@ export const night = mix(mix(C.ink, C.membrane, .16), "#000000", .42);
 export const flame = mix(mix(C.selfish, "#ff4a1c", .72), C.paper, .06);
 export const sun = mix(mix(C.energy, "#ffc21f", .6), C.paper, .1);
 
+/** What the canvas shows of the drawing. YouTube's covers are 960 × 540; Bilibili's `tall` ones, 960 × 720, see 90 more above and below. */
+export const view = { tall: false, top: 0, height: H };
+export function tallView() {
+  view.tall = true;
+  view.top = -90;
+  view.height = 720;
+}
+
 // ---------- words ----------
 
 /** A line of the question: its words, their size, and which letters (from, and how many) stand out in what ink. An aside follows in small type. */
@@ -54,13 +62,14 @@ export function words(c: Pen, x: number, rows: Row[]) {
 
 // ---------- the dark they come out of ----------
 
-const whole = () => { const p = new Path2D(); p.rect(0, 0, W, H); return p; };
+const whole = () => { const p = new Path2D(); p.rect(0, view.top, W, view.height); return p; };
 
 /** Night water, or a dark room: `glow` is the colour that gathers round (x, y). */
 export function dark(c: Pen, glow: string, x: number, y: number) {
-  c.drawImage(ground("night"), 0, 0, W, H);
+  const wide = view.height * W / H;
+  c.drawImage(ground("night"), (W - wide) / 2, view.top, wide, view.height);
   c.fillStyle = wash(night, .72);
-  c.fillRect(0, 0, W, H);
+  c.fillRect(0, view.top, W, view.height);
   for (let i = 0; i < 6; i++) bloom(c, x, y, 420 - 40 * i, 330 - 30 * i, glow, .09, 11 + i);
   grain(c, whole(), .1);
 }
@@ -87,5 +96,5 @@ export function shadow(c: Pen, from: number, to: number, strength: number) {
   g.addColorStop(0, wash(night, strength));
   g.addColorStop(1, wash(night, 0));
   c.fillStyle = g;
-  c.fillRect(0, 0, W, H);
+  c.fillRect(0, view.top, W, view.height);
 }

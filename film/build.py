@@ -146,7 +146,9 @@ def leave_room(speech, knots, a: int, b: int, script: str, en: bool):
 
 def rest(speech, knots, at: int, seconds: float):
     """Stay silent for a moment longer after the sentence that ends at character `at`."""
-    i = next(i for i, ((k, _), (n, _)) in enumerate(zip(knots, knots[1:])) if k >= at - 1 and knots[i + 1][1] > knots[i][1])
+    i = next((i for i, ((k, _), (n, _)) in enumerate(zip(knots, knots[1:])) if k >= at - 1 and knots[i + 1][1] > knots[i][1]), None)
+    if i is None:  # The line ends here.
+        return np.concatenate([speech, np.zeros(int(seconds * RATE), np.float32)]), knots
     middle = (knots[i][1] + knots[i + 1][1]) / 2
     cut = int(middle * RATE)
     speech = np.concatenate([speech[:cut], np.zeros(int(seconds * RATE), np.float32), speech[cut:]])
@@ -154,7 +156,11 @@ def rest(speech, knots, at: int, seconds: float):
 
 
 def hush_breaths(x: np.ndarray) -> np.ndarray:
-    """Turn down breaths drawn between phrases. They are noise without pitch, quieter than speech, next to a silence."""
+    """Turn down breaths drawn between phrases, and clicks of the mouth.
+
+    A breath is noise without pitch, quieter than speech, next to a silence. A
+    click is over in 40 ms, with a tenth of a second of silence on both sides.
+    """
     n = RATE // 100
     frames = x[:len(x) // n * n].reshape(-1, n)
     level = 20 * np.log10(np.sqrt((frames ** 2).mean(1)) + 1e-7)
@@ -177,6 +183,10 @@ def hush_breaths(x: np.ndarray) -> np.ndarray:
         if j - i >= 13 and (silent[max(0, i - 5):i].any() or silent[j:j + 5].any()):
             gain[i:j] = .13
         i = j
+    edges = np.flatnonzero(np.diff(np.r_[1, silent, 1]))
+    for i, j in edges.reshape(-1, 2):
+        if j - i <= 4 and i >= 10 and silent[i - 10:i].all() and silent[j:j + 10].all() and j + 10 <= len(level):
+            gain[max(0, i - 1):j + 1] = .03
     smooth = np.convolve(np.pad(gain, 2, mode="edge"), np.ones(5) / 5, "valid")
     return (x * np.interp(np.arange(len(x)), np.arange(len(level)) * n + n / 2, smooth)).astype(np.float32)
 
@@ -269,7 +279,9 @@ def build(script: Path, lang: str, wavs: Path, out: Path, episode: int, pace: Pa
 
 
 if __name__ == "__main__":
-    EPISODES = {"shorts/edges": 2, "shorts/lights": 3, "replicators": 1, "soup": 2, "battery": 3}
+    EPISODES = {name: i + 1 for i, name in enumerate(
+        ("replicators", "soup", "battery", "letters", "origami", "switches", "symbiosis", "shuffle", "development",
+         "dimensions", "learning", "traitors", "tools", "duet"))} | {"shorts/edges": 2, "shorts/lights": 3}
     name, lang, recordings, builds = sys.argv[1:]
     build(Path(__file__).parents[1] / f"src/film/{name}/script.json", lang, Path(recordings) / f"{name}-{lang}",
           Path(builds) / f"{name}-{lang}", EPISODES[name],

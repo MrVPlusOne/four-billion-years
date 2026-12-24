@@ -15,18 +15,23 @@ const flag = (name, fallback) => {
   const i = flags.indexOf("--" + name);
   return i < 0 ? fallback : flags[i + 1];
 };
-const fps = Number(flag("fps", 30)), scale = Number(flag("scale", 4)), jobs = Number(flag("jobs", 40));
+const fps = Number(flag("fps", 30)), scale = Number(flag("scale", 4)), jobs = Number(flag("jobs", 25));
 const crf = flag("crf", "15"), preset = flag("preset", "medium");
 const timeline = JSON.parse(readFileSync(join(build, "timeline.json"), "utf8"));
 const stills = flag("stills");
 const tall = flags.includes("--tall"), [width, height] = tall ? [540, 960] : [960, 540];
+// On a machine without the film's fonts, --fonts names the folder that has them.
+const fonts = flag("fonts");
+const faces = [["Noto Sans SC", "NotoSansSC.ttf", "100 900", "normal"], ["Noto Serif SC", "NotoSerifSC.ttf", "200 900", "normal"],
+  ["Inter", "Inter.ttf", "100 900", "normal"], ["Inter", "Inter-Italic.ttf", "100 900", "italic"],
+  ["Source Serif 4", "SourceSerif4.ttf", "200 900", "normal"], ["Source Serif 4", "SourceSerif4-Italic.ttf", "200 900", "italic"]];
 mkdirSync(out, { recursive: true });
 
 const dist = resolve(import.meta.dirname, "dist");
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".png": "image/png" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".png": "image/png", ".ttf": "font/ttf" };
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
-  const file = path.startsWith("/film-data/") ? join(resolve(build), path.slice(11)) : join(dist, path === "/" ? "index.html" : path);
+  const file = path.startsWith("/film-data/") ? join(resolve(build), path.slice(11)) : path.startsWith("/film-fonts/") ? join(resolve(fonts), path.slice(12)) : join(dist, path === "/" ? "index.html" : path);
   if (!existsSync(file)) return void res.writeHead(404).end();
   res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream", "cache-control": "max-age=9999" });
   res.end(readFileSync(file));
@@ -34,12 +39,15 @@ const server = createServer((req, res) => {
 const url = `http://localhost:${server.address().port}/${tall ? "shorts.html" : ""}?lang=${timeline.lang}`;
 
 async function camera() {
-  const browser = await chromium.launch({ args: ["--font-render-hinting=none", "--disable-lcd-text", "--force-color-profile=srgb"] });
+  const browser = await chromium.launch({ executablePath: flag("browser"), args: ["--font-render-hinting=none", "--disable-lcd-text", "--force-color-profile=srgb", ...(flag("args", "").split(" ").filter(Boolean))] });
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
   page.on("pageerror", e => console.error("page error", e.message));
   page.on("console", m => m.type() === "error" && console.error("page:", m.text()));
   await page.goto(url);
   await page.waitForFunction(() => window.film);
+  if (fonts) await page.evaluate(async files => {
+    await Promise.all(files.map(async ([family, file, weight, style]) => document.fonts.add(await new FontFace(family, `url(/film-fonts/${file})`, { weight, style }).load())));
+  }, faces);
   await page.evaluate(async t => { window.reel = await window.film.load(t); }, timeline);
   const cdp = await page.context().newCDPSession(page);
   // A session photographs at the density it set itself, whatever the page reports.
@@ -71,7 +79,7 @@ if (stills) {
 
 const from = Math.round(fps * Number(flag("from", 0))), to = Math.round(fps * Math.min(timeline.seconds, Number(flag("to", 1e9))));
 // Each piece is a closed group of pictures, so the pieces join without re-encoding.
-const size = Math.max(fps, Math.ceil(Math.min(12 * fps, (to - from) / jobs / 3)));
+const size = Math.max(fps, Math.ceil(Math.min(12 * fps, (to - from) / 300)));
 const pieces = [];
 for (let a = from; a < to; a += size) pieces.push([join(out, `piece-${String(pieces.length).padStart(4, "0")}`), a, Math.min(to, a + size)]);
 

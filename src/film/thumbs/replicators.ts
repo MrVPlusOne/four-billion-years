@@ -1,9 +1,9 @@
 // Two independently evolved eyes face each other across the valley.
 import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "../../sims/illustration";
-import { C, H, W, mix, shelve, wash } from "../kit";
+import { C, W, mix, shelve, wash } from "../kit";
 import { drawOctopus, OCTOPUS_EYE } from "../replicators/retina-art";
 import { black, iris, IRIS } from "../replicators/blindspot-art";
-import { dark, flame, night, shadow, sun, tooth, words, type Tongue } from "../thumbnail-kit";
+import { dark, flame, night, shadow, soft, sun, tooth, view, words, type Tongue } from "../thumbnail-kit";
 
 const snow = mix(sun, C.paper, .78), rust = mix(C.proton, C.selfish, .5);
 const slate = mix(C.membrane, C.machine, .4), blue = mix(slate, night, .55);
@@ -13,22 +13,29 @@ export function paint(c: Pen, lang: Tongue) {
   c.save();
   c.lineJoin = c.lineCap = "round";
   sky(c);
+  // Move each climber with its rock so the feet and arms keep their purchase.
+  c.save();
+  if (view.tall) c.transform(1.09, 0, 0, 1.09, -106, -47);
   summit(c);
   bank(c, 740, 424, 255, 47, C.water, .06);
   bank(c, 919, 483, 225, 64, slate, .12);
+  if (view.tall) bank(c, 787, 578, 241, 42, C.water, .08);
   octopus(c);
+  c.restore();
+  c.save();
+  if (view.tall) c.transform(1.17, 0, 0, 1.17, -98, -10);
   c.save();
   c.translate(-80, 26);
   ledge(c);
   c.restore();
   shadow(c, 0, 296, .42);
-  foot(c, 389, 399, true);
-  foot(c, 311, 410, false);
+  boots(c);
   eye(c, 373, 250, 113);
+  c.restore();
   tooth(c, .12);
   if (lang === "zh") {
-    c.translate(0, -134);
-    c.scale(1, .845);
+    c.translate(view.tall ? 7 : 0, view.tall ? -234 : -134);
+    c.scale(view.tall ? 1.18 : 1, view.tall ? 1 : .845);
     words(c, 21, [["进化卡在", 94, 2, sun, 1], ["这儿了", 89]]);
   } else {
     c.translate(0, -156);
@@ -40,22 +47,29 @@ export function paint(c: Pen, lang: Tongue) {
 
 function sky(c: Pen) {
   dark(c, slate, 650, 260);
-  const sunset = c.createRadialGradient(775, 117, 55, 775, 117, 400);
+  const x = view.tall ? 734 : 775, y = view.tall ? 80 : 117;
+  const sunset = c.createRadialGradient(x, y, 55, x, y, view.tall ? 437 : 400);
   sunset.addColorStop(0, snow);
   sunset.addColorStop(.195, sun);
   sunset.addColorStop(.4, mix(C.proton, C.paper, .18));
   sunset.addColorStop(.7, wash(slate, .72));
   sunset.addColorStop(1, wash(night, 0));
   c.fillStyle = sunset;
-  c.fillRect(0, 0, W, H);
+  c.fillRect(0, view.top, W, view.height);
   // Break in the weather just behind the lit shoulder.
-  const dawn = c.createRadialGradient(745, 241, 9, 745, 241, 274);
+  const dawn = c.createRadialGradient(x - 30, y + 124, 9, x - 30, y + 124, 274);
   dawn.addColorStop(0, snow);
   dawn.addColorStop(.25, wash(sun, .7));
   dawn.addColorStop(.6, wash(flame, .21));
   dawn.addColorStop(1, wash(blue, 0));
   c.fillStyle = dawn;
-  c.fillRect(0, 0, W, H);
+  c.fillRect(0, view.top, W, view.height);
+  if (view.tall) {
+    bank(c, 610, -21, 246, 55, blue, .23);
+    bank(c, 628, -8, 185, 18, sun, .23);
+    bank(c, 943, 14, 149, 36, rust, .21);
+    bank(c, 929, 33, 167, 11, snow, .21);
+  }
   bank(c, 631, 87, 245, 61, blue, .22);
   bank(c, 602, 124, 208, 37, mix(rust, C.machine, .36), .3);
   bank(c, 636, 165, 182, 13, snow, .3);
@@ -63,7 +77,8 @@ function sky(c: Pen) {
   bank(c, 695, 233, 255, 31, snow, .31);
   const rng = brushRandom(531);
   c.save();
-  c.translate(771, 120);
+  c.translate(x - 4, y + 3);
+  if (view.tall) c.scale(1.18, 1.18);
   for (let i = 0; i < 60; i++) {
     c.rotate(rng() * 2);
     const end = 125 + rng() ** 2 * 244, w = 1 + rng() ** 3 * 14;
@@ -76,28 +91,33 @@ function sky(c: Pen) {
   c.restore();
   // Pale ranges run back into the light, each one half lost in the next bank of cloud.
   const sand = mix(C.proton, snow, .35);
+  const drop = -view.top;
   crag(c, wash(C.machine, .48), 73,372, 325,216, 503,273, 581,205, 606,229, 617,223,
     647,249, 675,235, 721,266, 752,246, 803,272, 814,482, 267,450);
   bank(c, 655, 261, 214, 22, snow, .31);
-  crag(c, mix(slate, sand, .38), 14,343, 245,232, 473,296, 558,259, 609,295, 666,266, 699,245, 818,376, 800,555, 10,568);
+  crag(c, mix(slate, sand, .38), 14,343, 245,232, 473,296, 558,259, 609,295, 666,266, 699,245, 818,376, 800,555 + drop, 10,568 + drop);
   crag(c, wash(sand, .48), 699,248, 738,302, 715,288, 697,269, 679,275);
   bank(c, 614, 314, 244, 29, snow, .27);
   crag(c, mix(slate, C.machine, .44), -12,276, 180,263, 317,274, 378,304, 495,253,
-    528,268, 589,308, 611,318, 677,381, 759,381, 775,554, -15,562);
+    528,268, 589,308, 611,318, 677,381, 759,381, 775,554 + drop, -15,562 + drop);
   bank(c, 456, 369, 356, 57, C.water, .26);
   crag(c, blue, -10,400, 175,415, 289,360, 427,387, 485,360, 526,387, 575,392, 664,331,
-    708,284, 848,343, 850,556, -11,566);
+    708,284, 848,343, 850,556 + drop, -11,566 + drop);
   bank(c, 508, 420, 202, 29, C.water, .18);
   crag(c, mix(blue, night, .44), -21,470, 192,405, 355,442, 473,474, 549,505,
-    755,394, 733,547, -20,563);
+    755,394, 733,547 + drop, -20,563 + drop);
   // A shaft of light reaches into the gap, silhouetting both cliff faces.
-  const abyss = c.createRadialGradient(477, 366, 18, 500, 398, 245);
+  const abyss = c.createRadialGradient(477, 366, 18, 500, 398, view.tall ? 308 : 245);
   abyss.addColorStop(0, wash(mix(C.water, slate, .33), .7));
   abyss.addColorStop(.49, wash(slate, .58));
   abyss.addColorStop(1, wash(slate, 0));
   c.fillStyle = abyss;
-  c.fillRect(0, 0, W, H);
+  c.fillRect(0, view.top, W, view.height);
   bank(c, 534, 480, 233, 40, C.water, .18);
+  if (view.tall) {
+    bank(c, 425, 554, 227, 47, C.water, .18);
+    bank(c, 493, 602, 196, 36, slate, .29);
+  }
   shadow(c, 70, 388, .75);
 }
 
@@ -153,8 +173,9 @@ function strata(c: Pen, x: number, y: number, w: number, h: number, slope: numbe
 function summit(c: Pen) {
   const amber = mix(C.proton, sun, .42), dusk = mix(slate, C.selfish, .2);
   c.save();
+  const foot = view.tall ? [1006,327, 1010,656, 555,655, 565,613, 586,582] : [981,555];
   const peak = crag(c, blue, 589,560, 650,451, 663,416, 714,343, 725,303, 707,272, 695,233, 669,214,
-    717,199, 786,182, 844,178, 878,196, 927,236, 948,281, 981,302, 981,555);
+    717,199, 786,182, 844,178, 878,196, 927,236, 948,281, 981,302, ...foot);
   c.clip(peak);
   bloom(c, 870, 238, 140, 143, slate, .53, 4);
   // Broad bands of shadow running down the side facing away from the light.
@@ -180,15 +201,26 @@ function summit(c: Pen) {
   crag(c, blue, 779,251, 762,288, 727,342, 739,315);
   crag(c, amber, 769,345, 736,430, 685,473, 707,434);
   strata(c, 664, 176, 169, 264, -.55, C.paper);
+  if (view.tall) {
+    // Lower buttresses recede into the blue, with a last strip of light on the left.
+    crag(c, night, 882,388, 927,456, 912,434, 994,518, 998,606, 898,511, 916,547, 843,483);
+    crag(c, slate, 939,403, 995,462, 997,515, 968,473, 971,494);
+    crag(c, wash(black, .6), 878,405, 844,511, 779,628, 799,549, 705,635, 774,493);
+    crag(c, slate, 793,423, 757,515, 723,546, 733,522, 670,582, 710,514);
+    crag(c, night, 708,462, 670,542, 590,632, 626,574, 551,640, 589,553);
+    crag(c, mix(amber, slate, .38), 676,416, 643,490, 657,480, 618,526, 581,577, 606,495);
+    strata(c, 571, 436, 235, 188, -.69, snow);
+    strata(c, 839, 402, 154, 212, .63, C.water);
+  }
   crag(c, snow, 679,225, 706,205, 759,211, 817,182, 850,184, 860,135, 645,139);
   bloom(c, 779, 199, 129, 24, rust, .56, 19);
   bloom(c, 766, 198, 108, 20, night, .77, 6);
-  const g = c.createLinearGradient(0, 221, 0, 516);
+  const g = c.createLinearGradient(0, 221, 0, view.tall ? 675 : 516);
   g.addColorStop(0, wash(night, 0));
   g.addColorStop(.54, wash(blue, .53));
   g.addColorStop(1, night);
   c.fillStyle = g;
-  c.fillRect(0, 0, W, H);
+  c.fillRect(0, view.top, view.tall ? 1010 : W, view.height);
   grain(c, peak, .23);
   c.restore();
 }
@@ -299,42 +331,98 @@ function veins(c: Pen, seed: number) {
   }
 }
 
-// Both feet are planted, but the rock runs out under the front toes.
-function foot(c: Pen, x: number, y: number, front: boolean) {
+// Side profile, welt and hardware from the 1964 Gerry Mountaineer catalogue.
+// Worn folds and bow from Liesel's Wanderschuhe. Both are public domain.
+// https://commons.wikimedia.org/wiki/File:Gerry_Mountaineer_boot_1964.png
+// https://commons.wikimedia.org/wiki/File:Wanderschuhe.jpg
+function boots(c: Pen) {
+  soft(c, 1.5, () => {
+    bloom(c, 322, 412, 36, 4, black, .92, 2);
+    bloom(c, 383, 408, 37, 4, black, .98, 3);
+  });
+  bloom(c, 301, 413, 16, 2.5, black, .91, 5);
+  bloom(c, 396, 407, 21, 3, black, .91, 6);
+  boot(c, false);
+  boot(c, true);
+}
+
+function boot(c: Pen, front: boolean) {
   c.save();
-  c.translate(x, y);
-  if (!front) c.rotate(-.1);
-  bloom(c, 5, -1, 38, 5, black, .78, 5);
-  const skin = mix(C.proton, C.paper, .54), sole = mix(C.selfish, C.ink, .32);
-  const shape = new Path2D("M3-98C-13-57-9-39-17-25C-24-15-24-1-14 1Q-9 3 3-1Q14-4 28 1Q40 5 47-4L42-13Q15-22 14-36Q13-56 24-98Z");
-  line(c, shape, black, 3.8);
-  fill(c, shape, skin);
+  if (front) c.transform(.094, -.006, 0, .061, 354, 368);
+  else c.transform(.085, -.012, 0, .077, 288, 364);
+  const leather = mix(C.proton, C.ink, .44), seam = mix(rust, black, .68);
+  const honey = mix(C.proton, sun, .55), wool = mix(C.paper, C.machine, .28);
+  const sock = new Path2D("M119 154L139-510H421L408 163Z");
+  line(c, sock, black, 35);
+  fill(c, sock, wool);
   c.save();
-  c.clip(shape);
-  const shade = c.createLinearGradient(-10, -55, 9, -10);
-  shade.addColorStop(0, black);
-  shade.addColorStop(.67, wash(sole, .6));
-  shade.addColorStop(1, wash(sole, 0));
-  c.fillStyle = shade;
-  c.fill(shape);
-  bloom(c, -12, -27, 12, 40, sole, .43, 26);
-  bloom(c, 12, -1, 48, 9, rust, .48, 4);
-  line(c, "M10-40Q11-19 42-12", snow, 4);
-  line(c, "M-10-24Q-8-13-1-20M10-23L18-28M13-22L21-25", wash(sole, .54), 1.1);
-  grain(c, shape, .29);
-  c.restore();
-  for (let i = 0; i < 5; i++) {
-    c.save();
-    c.translate(40 - 2.6 * i, -11 + 2.25 * i);
-    c.scale((front ? 1 : .9) - .09 * i, 1 - .076 * i);
-    if (front) c.rotate(.68);
-    const toe = new Path2D("M1-3Q5-5 10-3C18-3 22 4 17 8Q14 12 6 8L-2 6");
-    line(c, toe, black, 2.6);
-    fill(c, toe, mix(skin, rust, .075 * i));
-    fill(c, "M10-2Q17-2 17 3L11 4Z", wash(snow, .86));
-    line(c, "M4-1Q6 0 5 3M0 6Q12 10 16 7", wash(sole, .71), 1.4);
-    c.restore();
+  c.clip(sock);
+  for (let x = 135; x < 433; x += 32) {
+    line(c, `M${x} 134q-8-53 3-110l-4-400`, wash(blue, .56), 11);
+    line(c, `M${x + 8} 123l4-236`, snow, 6);
   }
+  line(c, "M110-88Q234-55 432-92M99-136Q280-94 434-145", rust, 29);
+  if (front) line(c, "M110-45Q234-15 432-59", rust, 26);
+  const shade = c.createLinearGradient(93, 0, 413, 0);
+  shade.addColorStop(0, wash(night, .8));
+  shade.addColorStop(.7, wash(night, 0));
+  shade.addColorStop(1, wash(sun, .58));
+  c.fillStyle = shade;
+  c.fill(sock);
+  grain(c, sock, .37);
+  c.restore();
+
+  const sole = new Path2D("M16 501Q230 523 413 592Q635 698 929 575L954 596L948 651L916 674L893 673L885 688L858 694L849 675L831 681L825 701L795 706L786 687L770 695L765 710L726 713L718 692L693 698L686 715L647 716L637 702L622 701L612 719L581 718L575 701L552 702L543 713L506 706L502 689L478 683L467 697L423 685L410 666L314 641L235 668L215 663L206 681L173 675L167 655L145 652L135 669L98 661L96 641L75 636L64 648L29 632L6 606Z");
+  line(c, sole, black, 22);
+  fill(c, sole, mix(blue, black, .72));
+  const welt = "M16 525C250 601 271 559 467 633Q678 703 939 608";
+  line(c, welt, leather, 55);
+  line(c, welt, honey, 26);
+  c.setLineDash([19, 10]);
+  line(c, welt, snow, 9);
+  c.setLineDash([]);
+  line(c, "M15 566C283 639 289 594 459 669Q687 750 945 642", wash(C.machine, .75), 8);
+
+  const upper = new Path2D("M23 505Q17 403 43 329L55 290L81 231Q110 181 117 121Q119 94 142 81Q212 34 321 45L436 20L456 107L477 182L498 242Q583 348 727 422L810 457Q945 479 931 580C880 613 683 663 549 639C411 616 345 558 260 548Q119 532 23 505Z");
+  line(c, upper, black, 31);
+  c.save();
+  c.clip(upper);
+  const hide = c.createLinearGradient(240, 567, 455, 75);
+  hide.addColorStop(0, seam);
+  hide.addColorStop(.3, leather);
+  hide.addColorStop(.63, C.proton);
+  hide.addColorStop(1, honey);
+  c.fillStyle = hide;
+  c.fill(upper);
+  bloom(c, 285, 412, 227, 109, C.proton, .48, 13);
+  bloom(c, 823, 507, 102, 39, sun, .51, 14);
+  fill(c, "M23 260Q258 411 267 562L0 518ZM300 51L443 10L534 268L426 325L338 188Z", wash(seam, .62));
+  line(c, "M41 292Q251 402 255 560M307 83Q409 54 466 36M330 317Q426 244 505 232", seam, 13);
+  line(c, "M51 289Q265 404 267 556M343 328Q459 253 513 249", honey, 6);
+  fill(c, "M81 194Q189 254 307 226Q174 281 81 194ZM112 286Q229 337 341 280Q274 363 112 286ZM63 270Q92 331 168 358Q86 352 63 270Z", wash(seam, .72));
+  line(c, "M119 124Q256 172 356 126M118 99Q219 56 339 99", mix(night, seam, .5), 67);
+  line(c, "M118 89Q282 56 392 128M480 211Q606 369 748 428M789 461Q920 473 931 553", snow, 17);
+  line(c, "M137 283Q227 320 291 296M789 538l53-14m-69 43 32-9m30-9 21-8M70 443l24-15M94 463l42-19", wash(snow, .49), 9);
+  if (!front) fill(c, upper, wash(night, .25));
+  grain(c, upper, .48);
+  c.restore();
+
+  // Brass hooks carry one continuous vermilion lace.
+  for (const [x, y] of [[359,171],[372,258],[416,354],[488,394],[555,428],[635,456],[704,473],[792,485]]) {
+    dot(c, x, y, 29, seam);
+    dot(c, x, y, 21, honey);
+    dot(c, x + 4, y - 4, 15, black);
+    dot(c, x - 9, y - 12, 6, snow);
+  }
+  const cross = "M792 484L704 404L703 474L644 366L635 456L590 314L555 428L532 267L488 394L493 232";
+  line(c, cross, seam, 22);
+  line(c, cross, mix(flame, leather, .44), 12);
+  const lace = new Path2D("M791 485Q819 401 703 474L704 404L636 456L644 366L555 428L590 314L488 394L532 267L416 354L493 232Q414 271 372 258L470 187Q407 201 359 171L466 118" +
+    (front ? "Q537 72 587 125Q635 188 466 118Q477 54 548 21M461 119Q604 132 591 239"
+           : "C565 132 600 198 553 188Q505 175 466 118Q514 129 584 59M466 118Q573 171 619 253"));
+  line(c, lace, seam, 34);
+  line(c, lace, front ? flame : mix(rust, flame, .48), 21);
+  line(c, lace, wash(snow, .58), 5);
   c.restore();
 }
 

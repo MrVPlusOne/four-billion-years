@@ -39,6 +39,6 @@ html[data-lang="zh"] .question :is(h2, span) { word-break: keep-all; overflow-wr
   background: color-mix(in srgb, #216750 calc(100% * var(--lit)), #fffdf8); color: color-mix(in srgb, white calc(100% * var(--lit)), var(--ink));
   border: 1.2px solid color-mix(in srgb, #216750 calc(100% * var(--lit)), #cdbfa8); }
 html[data-lang="zh"] .question li { font-size: 28px; }
-.question b { font: 650 23px/1 var(--roman); color: color-mix(in srgb, white calc(100% * var(--lit)), var(--accent)); }
+.question b { font: 650 23px/1 var(--figure-font); color: color-mix(in srgb, white calc(100% * var(--lit)), var(--accent)); }
 .wait { display: block; height: 5px; margin-top: 20px; border-radius: 2px; background: var(--line); }
 .wait > i { display: block; height: 100%; border-radius: 2px; background: var(--accent); transform-origin: left; }

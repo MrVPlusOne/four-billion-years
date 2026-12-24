@@ -1,0 +1,8 @@
+/* Keep the ink dark until the lit paper can carry white lettering. */
+#film .world:has(.dyson-question) ~ .question li {
+  --white: calc(round(down, var(--lit) + .28, 1) * 100%);
+  color: color-mix(in srgb, white var(--white), var(--ink));
+}
+#film .world:has(.dyson-question) ~ .question li b {
+  color: color-mix(in srgb, currentColor min(100%, 300% * var(--lit)), var(--accent));
+}

@@ -245,7 +245,6 @@ export function endCard(c: Pen, t: number, from: number, to: number, next: strin
   if (question) say(c, question, W / 2, 132, { ...words, size: 30, weight: 600, color: mix(C.energy, C.paper, .5), alpha: ease(t, from + 1.1, .9) });
   const alpha = ease(t, from + 1.6, .9);
   say(c, tr("四十亿年 · 一门从第一性原理讲起的生物课", "Four Billion Years · a biology course from first principles"), W / 2, 414, { ...words, size: 23, alpha });
-  say(c, tr("ottercopus.com/fourbillion", "ottercopus.com/fourbillion/en"), W / 2, 449, { ...words, size: 24, weight: 600, color: mix(C.energy, C.paper, .4), alpha });
   c.fillStyle = wash(black, .96 * ease(t, to - 1, .95));
   c.fillRect(0, 0, W, H);
 }

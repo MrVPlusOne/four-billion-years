@@ -1,0 +1,4 @@
+/* These three short sets of choices fit the larger type in both languages. */
+#film .world:has(.duet-question) ~ .question li { font-size: 28px; }
+/* Allow long clauses to wrap before the last character and its punctuation. */
+html[data-lang="zh"] #film .world:has(.duet-question) ~ .question h2 { word-break: normal; line-break: strict; }

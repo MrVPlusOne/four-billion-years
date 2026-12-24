@@ -17,7 +17,7 @@ import soundfile as sf
 from scipy.signal import fftconvolve, lfilter
 
 RATE = 48000
-KEY = {1: 0, 2: -2, 3: 3}
+KEY = dict(enumerate([0, -2, 3, 1, -3, 2, -1, 4, -4, 0, 3, -2, 1, 0], 1))
 """Each episode has the same music in its own key, in semitones."""
 CHORDS = [[38, 57, 61, 64, 66], [35, 57, 62, 64, 66], [31, 55, 59, 62, 66], [33, 57, 59, 64, 69],
           [38, 54, 57, 62, 64], [40, 55, 59, 62, 66], [31, 57, 59, 62, 64], [33, 55, 61, 64, 66]]

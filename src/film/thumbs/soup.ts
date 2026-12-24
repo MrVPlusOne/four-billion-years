@@ -1,7 +1,7 @@
 // A jar caught at the turn of the wrist. The water is still going the other way.
 import { bloom, brushRandom, dot, fill, grain, line, type Pen } from "../../sims/illustration";
 import { C, clamp, faded, mix, shelve, wash } from "../kit";
-import { dark, night, shadow, soft, sun, words, type Tongue } from "../thumbnail-kit";
+import { dark, night, shadow, soft, sun, view, words, type Tongue } from "../thumbnail-kit";
 import { membrane } from "../soup/membrane-bubble";
 
 const ice = "#b1f6ff", jade = "#18cbe5", deep = "#082437", white = "#ffffed";
@@ -13,14 +13,16 @@ export function paint(c: Pen, lang: Tongue) {
   dark(c, C.membrane, 683, 262);
   c.save();
   c.lineJoin = c.lineCap = "round";
-  c.translate(683, 258);
-  c.scale(.973, .973);
+  const scale = view.tall ? 1.135 : .973;
+  c.translate(view.tall ? 689 : 683, 258);
+  c.scale(scale, scale);
   c.rotate(-.49);
   shake(c);
   jar(c);
   c.restore();
   shadow(c, 115, 455, .85);
-  if (lang === "zh") words(c, 26, [["摇一摇，", 108], ["摇出", 115], ["细胞？", 137, 0, sun]]);
+  if (view.tall) words(c, 26, [["摇一摇，", 111], ["摇出", 135], ["细胞？", 155, 0, sun]]);
+  else if (lang === "zh") words(c, 26, [["摇一摇，", 108], ["摇出", 115], ["细胞？", 137, 0, sun]]);
   else words(c, 26, [["SHAKE IT.", 79], ["GET A", 115], ["CELL?", 130, 0, sun]]);
 }
 
@@ -30,20 +32,26 @@ function shake(c: Pen) {
     c.save();
     c.translate(-18 * k, -66 * k);
     c.rotate(-.1 * k);
+    // Carry the trailing arcs past the extra space above the lid and below the base.
+    if (view.tall) c.transform(1.5, 0, 0, 1, 82, 0);
     soft(c, 4, () => {
       line(c, "M-164 -211C-135 -234 84 -238 162 -210", wash(ice, opacity), 20);
       line(c, "M-166 -202Q-139 -181 113 -188", wash(jade, opacity), 3);
     });
-    line(c, "M-166 -219C-158 -226 -112 -233 -39 -232M-161 -199Q-142 -189 -95 -188", wash(ice, opacity), 3.5);
+    line(c, `M-166 -219C-158 -226 -112 -233 ${view.tall ? 80 : -39} -232M-161 -199Q-142 -189 -95 -188`, wash(ice, opacity), 3.5);
     c.restore();
     c.save();
     c.translate(5 * k, 64 * k);
     c.rotate(-.06 * k);
+    if (view.tall) c.transform(1.65, 0, 0, 1, -130, 0);
     soft(c, 5, () => line(c, "M-156 209Q100 240 183 202Q204 194 205 159", wash(jade, opacity), 14));
     line(c, "M-79 224Q122 236 190 206Q201 202 205 190", wash(ice, opacity), 4);
     c.restore();
   }
+  c.save();
+  if (view.tall) c.translate(33, 2);
   fill(c, "M-183 -344Q-197 -287 -161 -227Q-206 -271 -183 -344M-171 -327Q-177 -294 -160 -262Q-185 -286 -171 -327M-233 -166Q-264 -110 -263 -21Q-274 -95 -233 -166", wash(ice, .72));
+  c.restore();
   const rand = brushRandom(57);
   for (const [x, y, angle, ink] of [[-164, -186, 1.08, ice], [-243, -60, 1.25, peach], [-225, 150, 1.04, peach], [175, 192, 1.03, ice]] as const) {
     c.save();

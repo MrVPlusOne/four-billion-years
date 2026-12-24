@@ -132,7 +132,7 @@ function used(c: Pen, t: number, m: Moments, job: number, held: Held) {
 
 /** Not carbon dioxide first. Then where that one's own oxygen came from. */
 function carbon(c: Pen, t: number, m: Moments, job: number, [gx, gy]: Spot) {
-  const no = m("water", "不是二氧化碳", "doesn't turn"), question = m("water", "那二氧化碳", "Then where");
+  const no = m("water", "不是二氧化碳", "doesn't go straight"), question = m("water", "那二氧化碳", "Then where");
   const foods = m("water", "来自食物", "From your food"), wet = m("water", "和身体里的水", "and from water already");
   const here = ease(t, no - .1, .5), asked = ease(t, question - .1, 1.2), crossed = ease(t, no + .45, .4);
   faded(c, here * (1 - ease(t, job - .2, .4)), () => {

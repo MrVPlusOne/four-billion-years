@@ -103,3 +103,5 @@ One file per film in `src/film/thumbs/`, with the words and the dark from `thumb
 - What it shows has to come up within the first two minutes, or be what the whole
   film is about.
 - It never gives the film's answer away.
+- Bilibili also shows a 4:3 cover: `thumbnails.mjs --tall` paints 960 × 720, with 90 more
+  above and below (`view` in the kit). Let the picture go on to those edges.
