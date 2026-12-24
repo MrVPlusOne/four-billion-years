@@ -1,6 +1,7 @@
 import { store } from "./storage";
 import { lang, tr } from "./i18n";
 import { epName, langSwitch, rosette } from "./book";
+import { filmLink } from "./films";
 import type { Episode } from "./content/types";
 import { figureSelector, type Lesson } from "./content/lecture/lesson";
 import { questions } from "./content/lecture/questions";
@@ -202,6 +203,7 @@ export function lecture(app: HTMLElement, article: { stopSettling(): void; resum
   hint.className = "lecture-hint";
   hint.textContent = tr("跟着讲解，一步步看演示", "Listen for a step-by-step guide to the demos.");
   find(".scene").append(choices, hint);
+  hint.insertAdjacentHTML("afterend", filmLink(ep.number));
   const rates = [0.8, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.75, 2];
   const preferred = store.get<number>("lecture.speed", 1);
   for (const rate of rates) speed.add(new Option(rate.toFixed(rate === 1.75 ? 2 : 1) + "×", String(rate)));

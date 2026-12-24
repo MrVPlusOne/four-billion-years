@@ -494,6 +494,7 @@
 .classroom .lecture-choice button { min-height: 48px; padding: 0 23px; font-size: 17px; }
 .classroom .lecture-hint { margin: 12px 12px 0; color: var(--muted); font-size: 15px; text-wrap: balance; }
 .classroom .lecture-choice:empty + .lecture-hint { display: none; }
+.classroom:not([data-state="idle"]) .film-link { display: none; }
 .classroom[data-state="idle"] .lecture { justify-content: center; gap: 14px; }
 .classroom[data-state="idle"] .lecture [role="status"] { position: static; transform: none; }
 .classroom[data-state="idle"] .drawing > img { width: min(93%, 58vh, 550px); }

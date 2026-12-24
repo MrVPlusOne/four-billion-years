@@ -6,6 +6,7 @@ import { arrow, contents, epName, github, langSwitch, plate, rosette } from "./b
 import { COURSE, HOME, REPO } from "./content/home";
 import { courseMap, episodeList } from "./content/map";
 import { BONUS, PLAN } from "./content/types";
+import { filmLink, mobileFilms } from "./films";
 import { lang, tr } from "./i18n";
 import { available } from "./load";
 
@@ -35,8 +36,12 @@ export function homePage(done: Set<number>): string {
         <h1>${tr(COURSE.zh, "Four Billion <br>Years")}</h1>
         <p>${home.pitch}</p>
         <div class="actions">
-          <a class="start" href="#/ep/${next.number}" title="${next.title[l]}">${start}${arrow}</a>
+          <div class="cover-links">
+            <a class="start" href="#/ep/${next.number}" title="${next.title[l]}">${start}${arrow}</a>
+            ${filmLink()}
+          </div>
           <span>${home.meta}</span>
+          ${mobileFilms()}
         </div>
       </div>
       <div class="plate-label">${tr("钵水母", "Jellyfish")}<i lang="la">Scyphozoa</i></div>

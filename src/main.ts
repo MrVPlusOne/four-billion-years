@@ -9,6 +9,7 @@ import { lang, setLang, tr } from "./i18n";
 import { episodeMenu, wireMap } from "./content/map";
 import { BET_ORDER } from "./content/bet-order";
 import { homePage } from "./home-page";
+import { filmLink } from "./films";
 import { available, loadEpisode, loadSim, type Sim } from "./load";
 
 const CAVEAT_LABEL: Record<Caveat["kind"], [string, string]> = {
@@ -317,6 +318,7 @@ function renderEpisode(ep: Episode, markTerms: MarkTerms): void {
       <div class="number">${epName(ep.number)}<span>${clock}${tr(`分 ${sections.length} 段，可以分几次看`, `${sections.length} parts, for several sittings`)}</span></div>
       <h1>${displayTitle(ep)}</h1>
       <div class="ep-sub">${ep.subtitle}</div>
+      ${filmLink(ep.number)}
     </div>
     ${specimen(ep.number)}
   </div>
