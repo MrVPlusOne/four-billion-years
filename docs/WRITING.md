@@ -125,7 +125,9 @@ Each episode is written twice, as two files sharing bet ids, figures and facts:
 
 Markup helpers come from `markup("zh")` / `markup("en")`: `bet`, `sim`, `story` (one
 discovery story per act at most), `bridge` (an everyday analogy and where it breaks;
-rarely), `paper` and `t` (below).
+rarely), `fiction` (an invented scene, boxed so it can't be taken for
+part of the course; never mark invention with a sentence alone), `found` (what an act
+found, for the long bonus episode), `paper` and `t` (below).
 
 ## Hover notes and paper links
 

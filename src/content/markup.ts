@@ -12,8 +12,8 @@ export interface BetOption {
 }
 
 const LABELS = {
-  zh: { bet: "押一个", skip: "不猜了，直接看", bridge: "它像什么，又不像什么", paper: "原论文：" },
-  en: { bet: "Place a bet", skip: "Skip the guess, just show me", bridge: "What it is like, and where the comparison breaks", paper: "Original paper: " },
+  zh: { bet: "押一个", skip: "不猜了，直接看", bridge: "它像什么，又不像什么", paper: "原论文：", fiction: "虚构", found: "这一幕找到的" },
+  en: { bet: "Place a bet", skip: "Skip the guess, just show me", bridge: "What it is like, and where the comparison breaks", paper: "Original paper: ", fiction: "Fiction", found: "What this act found" },
 };
 
 export function markup(lang: Lang) {
@@ -64,6 +64,19 @@ export function markup(lang: Lang) {
     /** A side story, set apart from the main line (a discovery, a real experiment). */
     story(title: string, body: string): string {
       return `<aside class="story"><div class="story-title">${title}</div>${body}</aside>`;
+    },
+
+    /**
+     * An invented scene, in a box of its own so that nobody takes it for part of
+     * the course: `when` it is set, its title and the story.
+     */
+    fiction(when: string, title: string, body: string): string {
+      return `<aside class="fiction"><div class="fiction-title"><span>${L.fiction} · ${when}</span>${title}</div>${body}</aside>`;
+    },
+
+    /** What an act of the long bonus episode found, as the one line to carry on to the next. */
+    found(line: string): string {
+      return `<div class="found"><span>${L.found}</span><p>${line}</p></div>`;
     },
 
     /** An analogy from engineering or everyday life, with where it holds and where it breaks. */

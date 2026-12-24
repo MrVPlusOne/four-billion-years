@@ -672,7 +672,7 @@ async function checkDemos(page, script, times, lesson, lang) {
     await line.waitFor();
     await page.locator(".example").tap();
     await line.fill("Five");
-    assert.match(await page.locator(".drawing [role=status]").innerText(), /保存在这个浏览器|Saved in this browser/);
+    assert.match(await page.locator(".drawing [role=status]").innerText(), /保存在这个浏览器|saved in this browser/);
     await page.locator(".example").tap();
     await select("ending");
     const map = page.locator(".drawing .cmap svg:visible");

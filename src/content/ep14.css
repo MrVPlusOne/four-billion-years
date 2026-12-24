@@ -1,3 +1,44 @@
+/* An invented scene: a night-blue box, unlike the warm one of a true side story. */
+.fiction {
+  margin: 36px 0;
+  padding: 22px 26px 8px;
+  background: #e6eaf1;
+  border: 1px solid #b9c3d6;
+  border-radius: 6px;
+  --prose: 17px/1.9 var(--sans);
+}
+:lang(en) .fiction {
+  --prose: 20px/1.6 var(--serif);
+}
+.fiction-title {
+  margin: 0 0 14px;
+  font: 700 22px/1.45 var(--serif);
+  color: #26375c;
+}
+.fiction-title span {
+  display: block;
+  margin-bottom: 4px;
+  font: 600 14px/1.6 var(--sans);
+  color: #47598a;
+}
+/* The one line an act hands on. */
+.found {
+  margin: 36px 0;
+  padding: 16px 0 18px;
+  border: solid var(--accent);
+  border-width: 1px 0;
+  --prose: 600 20px/1.75 var(--serif);
+}
+:lang(en) .found {
+  --prose: 600 22px/1.5 var(--serif);
+}
+.found span {
+  font: 600 14px/1.6 var(--sans);
+  color: var(--accent);
+}
+.act .found p {
+  margin: 4px 0 0;
+}
 .life-compare {
   width: 100%;
   table-layout: fixed;
@@ -44,6 +85,7 @@
   font: 13px/1.7 var(--sans);
 }
 @media (max-width: 560px) {
+  .fiction { padding: 18px 18px 4px; }
   .life-compare { font-size: 14px; }
   .life-compare th, .life-compare td { padding: 8px 5px; }
 }

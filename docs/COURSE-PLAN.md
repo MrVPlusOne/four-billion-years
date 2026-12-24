@@ -299,5 +299,12 @@ living thing would we need to send into the future?
 10. **When the stars go out.** Follow the energy bill into a cooling universe.
    Can thinking continue indefinitely?
 
-Mark the three future scenes as fiction. Leave the fifth article of a plan for
-the future to the reader. Revisit the blind spot and light up the whole strand.
+The article opens by saying what the ten acts are for: acts 1 to 5 pack what life has
+to take along, acts 6 to 10 test it on the road. Each act asks one question near its
+start and closes on `found()`, the one line it hands on. Side threads that don't serve
+that question stay out.
+
+The three future scenes sit in `fiction()` boxes, and the opening says they will come.
+The ending writes four lines of a plan and leaves the fifth, what it is all for, to the
+reader, with the writing box right where it is asked. Then it returns to the blind spot
+of episode 1 and lights up the whole strand.
