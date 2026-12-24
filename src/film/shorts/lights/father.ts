@@ -44,7 +44,9 @@ function crossing(from: number, to: number, ...steps: Point[]) {
   const lengths = [0];
   for (let i = 1; i < path.length; i++) {
     const [x, y] = path[i], [u, v] = path[i - 1];
-    lengths.push(lengths[i - 1] + Math.hypot(x - u, y - v));
+    // A flight of stairs takes shorter steps, so it counts for more of the way.
+    const far = Math.hypot(x - u, y - v);
+    lengths.push(lengths[i - 1] + far * (1 + .9 * Math.abs(y - v) / far));
   }
   const length = lengths[lengths.length - 1];
   function at(k: number) {
@@ -212,6 +214,20 @@ function bridge(c: Pen) {
   line(c, "M184 695Q222 663 271 663M184 710Q222 677 271 678", mist, 1.27);
   line(c, "M189 709Q223 681 268 681", slate, 2.3);
 }
+
+/** The near side of the bridge, in front of whoever is crossing it. */
+function parapet(c: Pen) {
+  const wall = new Path2D("M181 716Q223 674 277 687L277 679Q223 665 181 707Z");
+  fill(c, wall, "#4a4263");
+  line(c, "M181 707Q223 665 277 679", mist, 1.7);
+  for (let i = 0; i < 9; i++) {
+    const k = (i + .5) / 9, x = lerp(181, 277, k), y = 716 - 84 * k + 55 * k * k;
+    line(c, `M${x} ${y - 7.6}v6`, wash(ink, .5), 1.3);
+  }
+}
+
+/** Everywhere but the side of the bridge under its parapet, which hides who walks behind it. */
+const overBridge = new Path2D("M-600 -200H1200V1200H-600ZM181 712Q223 670 277 683V1000H181Z");
 
 function stairs(c: Pen, road: typeof roads[number]) {
   const scale = Math.abs(village[road.from].s), rand = brushRandom(824 + road.to);
@@ -388,15 +404,22 @@ function hearth(c: Pen, red: number, panes: number[], open: number, children: nu
     wet(c, 0, 0, 48, 32, hot, .55);
     line(c, "M-12 -51H12V-1", warm, 1.1);
   });
-  // The line of the house: a mother, her daughter and her daughter's daughter come out onto the
-  // step, and each lights her lamp from the one before.
-  for (let i = 0; i < 3 && children > 0; i++) {
-    // They come out of the lit doorway and go back in through it.
-    const k = progress(children, .27 * i, .27 * i + .4) * progress(burning, .23 * i, .54 + .23 * i);
-    const x = lerp(-1, [31, 56, 76][i], k), homeward = burning < 1 ? -1 : 1;
-    if (k) faded(c, clamp(k * 7), () => {
-      c.scale(homeward, 1);
-      woman(c, x * homeward, 3 * clamp(k * 5), [.9, .8, .56][i], i, progress(children, .27 * i + .25, .27 * i + .46), red > .5);
+  // The line of the house. The mother comes out first and goes furthest, then turns to her
+  // daughter, who lights her lamp from hers and turns to her own daughter. They go back in the
+  // other way round, so that nobody has to pass anybody.
+  if (children > 0) {
+    const back = 1 - burning;
+    const out = [progress(children, 0, .38), progress(children, .12, .48), progress(children, .36, .64)];
+    const home = [progress(back, .1, .97), progress(back, .07, .72), progress(back, .04, .46)];
+    const look = [
+      1 - 2 * progress(children, .34, .44),
+      1 - 2 * progress(children, .55, .66),
+      1 - 2 * progress(back, 0, .13),
+    ];
+    const lamps = [progress(children, .02, .1), progress(children, .43, .53), progress(children, .68, .78)];
+    [2, 1, 0].forEach(i => {
+      const k = out[i] * (1 - home[i]);
+      if (k) woman(c, lerp(-24, [79, 50, 27][i], k), 3 * clamp(k * 3 - .8), [.9, .8, .56][i], i, look[i], lamps[i], red > .5);
     });
   }
 }
@@ -421,36 +444,55 @@ function face(c: Pen, x: number, y: number, bun: boolean) {
   c.restore();
 }
 
-/** A leg from the hip, bent at the knee as walking bends it, down to its shoe. */
-function leg(c: Pen, phase: number, cloth: string) {
-  const hip = .46 * Math.sin(phase), knee = .12 + .75 * Math.max(0, Math.cos(phase)) ** 2;
-  const kx = 9.4 * Math.sin(hip), ky = -19 + 9.4 * Math.cos(hip);
-  const x = kx + 8.6 * Math.sin(hip - knee), y = ky + 8.6 * Math.cos(hip - knee);
-  line(c, `M0 -20L${kx} ${ky}L${x} ${y}`, cloth, 6.4);
+/**
+ * Where the two feet are after walking `d` of a way `length` long: how far along it, and how high.
+ * A foot stays exactly where it was set down until the body has passed it by `hold`, then swings
+ * over to its next place. Steps longer than twice `hold` make a run. Both feet end side by side.
+ */
+function feet(d: number, length: number, step: number, hold: number) {
+  return [0, 1].map(side => {
+    const from = (2 * Math.floor((d + hold - side * step) / (2 * step)) + side) * step, to = from + 2 * step;
+    const lift = Math.max(0, from + hold), land = Math.min(length, to - hold);
+    const k = clamp((d - lift) / Math.max(.01, land - lift));
+    return { at: lerp(Math.max(0, from), Math.min(length, to), k * k * (3 - 2 * k)), up: Math.sin(Math.PI * k) };
+  });
+}
+
+/** A leg from the hip to a foot set down at (x, y), its knee bent forwards. */
+function leg(c: Pen, x: number, y: number, up: number, cloth: string) {
+  const hip = -20, part = 10.9, dy = y - 2.4 - hip, far = Math.min(2 * part - .1, Math.hypot(x, dy));
+  const bend = Math.sqrt(part ** 2 - far ** 2 / 4), a = Math.atan2(dy, x);
+  const kx = Math.cos(a) * far / 2 + Math.sin(a) * bend, ky = hip + Math.sin(a) * far / 2 - Math.cos(a) * bend;
+  const fx = Math.cos(a) * far, fy = hip + Math.sin(a) * far;
+  line(c, `M0 ${hip}L${kx} ${ky}L${fx} ${fy}`, cloth, 6.4);
   c.save();
-  c.translate(x, y);
-  c.rotate(-.5 * Math.max(0, hip - knee + .3));
-  fill(c, "M-3.3 -1.6H2.6Q7 -.6 6.8 2.2H-3.3Z", "#8a4f3a");
+  c.translate(fx, fy);
+  c.rotate(.5 * up * clamp(.5 - x / 12));
+  fill(c, "M-3.3 -1.6H2.6Q7 -.6 6.8 2.4H-3.3Z", "#8a4f3a");
   c.restore();
 }
 
 const coats = ["#3f8f98", "#d08a3e", "#7f9a58", "#5f7fc0", "#b0638a", "#c9694a", "#4f9a7c", "#8d74b8"];
-/** A son on his way to a new family: a padded coat, a scarf, a bundle on his back and a paper lantern. */
-function traveller(c: Pen, x: number, y: number, s: number, stride: number, extinguish: number, turn: number, who: number) {
-  const coat = coats[who % coats.length], bob = 2 * Math.abs(Math.cos(stride));
+/** A son on his way to a new family: a padded coat, a scarf, a bundle on his back and a paper lantern. `look` goes from 1 to -1 as he turns from right to left, and `side` is how wide he is then. */
+function traveller(c: Pen, x: number, y: number, s: number, look: number, side: number, stride: number, shoes: { x: number; y: number; up: number }[], extinguish: number, turn: number, who: number) {
+  const coat = coats[who % coats.length], bob = 1.7 * Math.cos(stride) ** 2;
   c.save();
   c.translate(x, y);
-  c.scale(s, Math.abs(s));
+  c.scale(s * side, s);
   wet(c, 1, 1, 30, 7, ink, .7);
   wet(c, 4, -27, 62, 76, honey, .34);
+  const [near, far] = shoes;
   c.translate(0, -bob);
-  c.rotate(.035 * Math.sin(2 * stride));
-  leg(c, stride + Math.PI, "#5f5a8c");
-  // The bundle, tied over his shoulder.
+  leg(c, far.x, far.y + bob, far.up, "#5f5a8c");
+  // The bundle, tied over his shoulder. As he turns it goes behind him, and the lantern passes in front.
+  const swung = look / side;
+  c.save();
+  c.scale(swung, 1);
   fill(c, "M-5 -40C-15 -42 -19 -33 -16 -27C-13 -21 -6 -21 -4 -26Z", "#e7b660");
   line(c, "M-14 -38Q-8 -32 -15 -26M-8 -40Q-12 -31 -7 -23", wash("#a8603a", .7), 1);
   fill(c, "M-9 -41l-4 -4l5 1l3 -4l0 6Z", "#e7b660");
-  leg(c, stride, "#7d77ad");
+  c.restore();
+  leg(c, near.x, near.y + bob, near.up, "#7d77ad");
   const body = new Path2D("M-6.5 -37Q0 -40 6 -37Q9.6 -28 8.6 -17.6Q0 -14.6 -8.4 -17.6Q-9.6 -28 -6.5 -37");
   fill(c, body, coat);
   c.save();
@@ -460,61 +502,113 @@ function traveller(c: Pen, x: number, y: number, s: number, stride: number, exti
   for (const v of [-32, -27, -22]) line(c, `M-10 ${v}Q0 ${v + 2.4} 10 ${v}`, wash(ink, .26), .8);
   c.restore();
   line(c, "M-8.4 -17.8Q0 -14.8 8.6 -17.8", wash(glow, .8), 1.5);
-  face(c, 1.4, -45.4, false);
+  if (Math.abs(look) < .8) {
+    c.save();
+    c.scale(1 / side, 1);
+    front(c, 0, -45.4);
+    c.restore();
+  } else face(c, 1.4, -45.4, false);
   // The scarf's end blows out behind him.
   const blow = 1.6 * Math.sin(stride * .7);
-  fill(c, `M-5 -39Q-12 -40 -18 ${-37 + blow}L-17 ${-33 + blow}Q-11 -36 -4 -35Z`, "#f3e3bf");
+  if (swung > .8) fill(c, `M-5 -39Q-12 -40 -18 ${-37 + blow}L-17 ${-33 + blow}Q-11 -36 -4 -35Z`, "#f3e3bf");
   line(c, "M-5.4 -37.4Q1 -34.6 7 -37.6", "#fff1d2", 4.2);
   line(c, "M-5 -36Q1 -33.4 6.6 -36.2", wash("#c98a5a", .5), .8);
-  const reach = 20 - 5 * turn, swing = 1.8 * Math.cos(stride * .53);
+  const reach = swung * (20 - 14 * turn) + .9 * Math.sin(stride), hand = -29 + .8 * Math.sin(stride + .9);
+  // It hangs from his hand and swings a little behind his steps.
+  const swing = (.17 - .1 * turn) * Math.sin(stride - .8);
   // Once out, the lantern still hangs from his hand, its red paper without a light.
   c.save();
-  c.translate(reach + swing, -14.6);
+  c.translate(reach, hand);
+  c.rotate(swing);
+  line(c, "M0 .4V5", "#7a4a4a", 1.1);
+  c.translate(0, 14.4);
   faded(c, extinguish, () => {
     fill(c, "M-4 -8.6H4C9.6 -8 9.6 8 4 8.6H-4C-9.6 8 -9.6 -8 -4 -8.6", "#c47d70");
     line(c, "M-7.6 -3.6Q0 -2 7.6 -3.6M-7.8 2.2Q0 4 7.8 2.2", wash("#6e3a44", .7), .8);
     line(c, "M-4.4 -9H4.4M-4.4 9H4.4", "#7a4a4a", 1.8);
   });
-  c.restore();
   faded(c, 1 - extinguish, () => {
-    wet(c, 16, -4, 39, 12, vermilion, .5);
-    lanternLight(c, reach + swing, -14.6, 9.2 * (1 - .4 * extinguish), true);
+    wet(c, 0, 10, 39, 12, vermilion, .5);
+    lanternLight(c, 0, 0, 9.2 * (1 - .4 * extinguish), true);
   });
-  line(c, `M${reach} -28.6L${reach + swing} -24`, "#7a4a4a", 1.1);
-  line(c, `M1 -33.4Q7 -27 ${reach - 2} -29`, mix(coat, ink, .18), 5.6);
-  line(c, `M1 -34.6Q7 -28.6 ${reach - 3} -30.4`, wash(glow, .42), 1.1);
-  dot(c, reach, -29, 2.6, skin);
+  c.restore();
+  line(c, `M1 -33.4Q7 -27 ${reach - 2} ${hand}`, mix(coat, ink, .18), 5.6);
+  line(c, `M1 -34.6Q7 -28.6 ${reach - 3} ${hand - 1.4}`, wash(glow, .42), 1.1);
+  dot(c, reach, hand, 2.6, skin);
   c.restore();
 }
 
-/** A mother or a daughter, seen from the side, looking to the right, with a small lamp once it is lit. */
-function woman(c: Pen, x: number, y: number, size: number, who: number, lamp: number, red: boolean, wave = 0) {
-  const cloth = ["#d8685c", "#5d9a8c", "#e2a247"][who], trim = ["#a8483f", "#39695f", "#a8683a"][who];
+/** The same head looking at us, as it does half way through a turn. */
+function front(c: Pen, x: number, y: number, bun = false) {
   c.save();
+  c.translate(x, y);
+  if (bun) {
+    dot(c, 0, -9.6, 3.8, hair);
+    line(c, "M-5.4 -11.6L5.4 -9.4", "#ffd275", .9);
+  }
+  dot(c, 0, 0, 8.2, skin);
+  fill(c, "M-9.2 1.6C-10.8 -14.8 10.8 -14.8 9.2 1.6Q7.8 -2.6 3.8 -3.4Q0 -4.2 -3.8 -3.4Q-7.8 -2.6 -9.2 1.6", hair);
+  for (const k of [-1, 1]) {
+    wet(c, 4.6 * k, 3, 3.4, 3, "#f0705a", .5);
+    line(c, `M${3.4 * k - 1.2} -.2Q${3.4 * k} -1.4 ${3.4 * k + 1.2} -.2`, hair, .95);
+  }
+  line(c, "M-1.7 4Q0 5.5 1.7 4", "#a8483f", .85);
+  c.restore();
+}
+
+/**
+ * A mother or a daughter in front of her house, `x` from its door, with a small lamp once it is lit.
+ * `look` turns her: 1 away from the door, -1 towards it, and between them she faces us.
+ */
+function woman(c: Pen, x: number, y: number, size: number, who: number, look: number, lamp: number, red: boolean, wave = 0) {
+  const cloth = ["#d8685c", "#5d9a8c", "#e2a247"][who], trim = ["#a8483f", "#39695f", "#a8683a"][who];
+  const gone = (x + 40) / size, pace = gone * Math.PI / 12.5, turning = Math.abs(look) < .5, side = look < 0 ? -1 : 1;
+  c.save();
+  // She comes out from behind the door post, and goes back behind it.
+  const doorway = new Path2D();
+  doorway.rect(-12, -80, 400, 100);
+  c.clip(doorway);
   c.translate(x, y);
   c.scale(size, size);
   wet(c, 0, 0, 24, 6, ink, .6);
-  fill(c, "M-4 -3H4.6Q7 -1.6 6.6 .6H-4Z", "#8a4f3a");
-  const dress = new Path2D("M-5.6 -36Q0 -39 5.6 -36L8.8 -4Q0 -.6 -9.4 -4Z");
+  // Her shoes show under the hem, and stay where they are set down.
+  for (const { at, up } of feet(gone, 1e4, 12.5, 6.4)) {
+    c.save();
+    c.translate(clamp((at - gone + 8) / 16) * 16 - 8, -2.4 * up);
+    c.scale(turning ? .7 : side, 1);
+    fill(c, "M-3 -4H2.6Q6 -1.6 5.4 .6H-3Z", "#8a4f3a");
+    c.restore();
+  }
+  c.scale(turning ? .96 : side * lerp(.86, 1, clamp(Math.abs(look) * 2 - 1)), 1);
+  c.translate(0, -1.7 * Math.cos(pace) ** 2);
+  c.rotate(.045 * Math.sin(pace) + (turning ? 0 : .03));
+  const hem = 1.3 * Math.sin(pace);
+  const dress = new Path2D(`M-5.6 -36Q0 -39 5.6 -36L${8.8 + hem} -4Q0 -.6 ${-9.4 + hem} -4Z`);
   fill(c, dress, cloth);
   c.save();
   c.clip(dress);
   wet(c, 9, -22, 15, 38, glow, .45);
   c.restore();
-  fill(c, "M1 -31L6.4 -31L7.8 -8Q3.6 -6 0 -7Z", "#ffe2b0");
+  fill(c, turning ? `M-3.4 -32H3.4L${4.6 + hem} -7Q0 -5 ${-4.6 + hem} -7Z` : `M1 -31L6.4 -31L${7.8 + hem} -8Q3.6 -6 ${hem} -7Z`, "#ffe2b0");
   line(c, "M-5.4 -26Q0 -24 6.8 -26", trim, 1.4);
-  face(c, .6, -43.6, true);
+  if (turning) front(c, 0, -43.6, true);
+  else face(c, .6, -43.6, true);
+  const reach = turning ? 15 * look : 15, hand = turning ? -25.5 : -28.4;
   if (wave) {
     line(c, `M3 -33Q11 -33 ${13 + wave} -41`, cloth, 4.6);
     dot(c, 13.4 + wave * 1.4, -43.4, 2.5, skin);
   } else {
+    c.save();
+    c.translate(reach, hand);
+    c.rotate(.12 * Math.sin(pace - .8));
     faded(c, lamp, () => {
-      wet(c, 15, -20, 30, 34, red ? vermilion : honey, .5);
-      lanternLight(c, 15, -17.5, 5.6, red);
+      wet(c, 0, 8.4, 30, 34, red ? vermilion : honey, .5);
+      lanternLight(c, 0, 10.9, 5.6, red);
     });
-    line(c, "M15 -28V-23", trim, 1);
-    line(c, "M1.6 -33Q7 -27 13 -28.4", cloth, 4.6);
-    dot(c, 15, -28.4, 2.4, skin);
+    line(c, "M0 .4V5.4", trim, 1);
+    c.restore();
+    line(c, `M${turning ? 0 : 1.6} -33Q${reach * .5} ${hand + 1.4} ${reach * .87} ${hand}`, cloth, 4.6);
+    dot(c, reach, hand, 2.4, skin);
   }
   c.restore();
 }
@@ -567,6 +661,15 @@ function families(c: Pen, t: number, m: Moments) {
   const again = progress(t, only - .3, only + .2);
   const second = t > only + .2;
   const intro = progress(t, start - .15, pass);
+  // A light may leave only after this house has received one and its
+  // windows have changed. The intervals get shorter with every crossing.
+  const times = [
+    second ? [only + .28, Math.max(stays + .3, only + 2.05)] : [Math.min(pass, start + .65), into - .58],
+    [wave(.03), wave(.33)], [wave(.13), wave(.36)],
+    [wave(.37), wave(.64)], [wave(.45), wave(.65)], [wave(.38), wave(.65)], [wave(.46), wave(.68)],
+    [wave(.72), wave(.96)],
+  ];
+  const met = times[0][1];
   // The frame climbs with the first son to the whole hill. The second time it comes down to him
   // on the bridge, goes back to the house he left, and rises over the hill that stayed golden.
   type View = [number, number, number];
@@ -575,7 +678,7 @@ function families(c: Pen, t: number, m: Moments) {
   let view: View = door;
   if (second) {
     view = toward(hill, [250, 648, 1.4], progress(t, only + .2, lerp(only, stays, .72)));
-    view = toward(view, [124, 722, 2.08], progress(t, stays + .25, daughter + .25));
+    view = toward(view, [124, 722, 2.08], progress(t, Math.max(stays + .25, times[0][1] - .1), daughter + .35));
     view = toward(view, hill, progress(t, ends - .1, breath + .3));
   } else {
     view = toward([208, 630, 1.45], view, intro);
@@ -588,32 +691,30 @@ function families(c: Pen, t: number, m: Moments) {
   c.scale(z, z);
   c.translate(-cx, -cy);
   c.drawImage(landscape(), 0, -160, 540, 1360);
-  // A light may leave only after this house has received one and its
-  // windows have changed. The intervals get shorter with every crossing.
-  const times = [
-    second ? [only + .28, stays + .4] : [pass, into],
-    [wave(.02), wave(.33)], [wave(.13), wave(.36)],
-    [wave(.38), wave(.64)], [wave(.38), wave(.65)], [wave(.41), wave(.65)], [wave(.41), wave(.68)],
-    [wave(.72), wave(.96)],
-  ];
   const red = village.map((_, i) => Number(i === 0));
   const doors = village.map(() => 0);
   roads.forEach(({ from, to }, i) => {
     if (second && i) return;
     const [a, b] = times[i];
-    if (!second) red[to] = progress(t, b, b + (i ? .17 : .39)) * (1 - again);
+    // The windows turn red when he has carried it in.
+    if (!second) red[to] = progress(t, i ? b : into, i ? b + .17 : into + .39) * (1 - again);
     doors[from] = Math.max(doors[from], progress(t, a - .18, a + .13) * (1 - progress(t, a + .24, a + .47)));
-    doors[to] = Math.max(doors[to], progress(t, b - (i ? .12 : .39), b - .015) * (1 - progress(t, b + .24, b + .55)));
+    const open = i ? b - .3 : b - 1.05, shut = i ? b + .15 : b + (second ? 1.1 : .6);
+    doors[to] = Math.max(doors[to], progress(t, open, open + .25) * (1 - progress(t, shut, shut + .25)));
   });
   // On the step of the red house a daughter's lamp takes its light from her mother's, then hers.
-  const born = second ? progress(t, stays + .5, ruin - .1) : 0, gone = second ? clamp((t - ruin + .65) / 1.6) : 0;
-  const spared = second ? progress(t, stays + .5, stays + 1.3) : 0;
+  const born = second ? clamp((t - Math.max(stays + .4, met + .1)) / (ruin - .55 - Math.max(stays + .4, met + .1))) : 0, gone = second ? clamp((t - ruin + .55) / 1.65) : 0;
+  // Meanwhile, out of sight, the other house has brought up its own.
+  const spared = second ? progress(t, daughter + .3, ruin) : 0;
   const fever = second ? 0 : progress(t, wave(.7), caught + .15) * (1 - again);
   supper(c, t);
   nightAir(c, t, second ? 1 - progress(t, ruin, ends + .5) : 1, red[1], fever);
   const sick = second ? 0 : .5 * progress(t, caught + .1, only - .2) * (1 - again);
 
-  const greeting = doors[1];
+  // Someone comes out to meet him, and follows him in. The first time she stays to see the sons off.
+  const leaves = second ? met + .5 : wave(.42);
+  const greeting = progress(t, met - .95, met - .5) * (1 - progress(t, leaves, leaves + .5));
+  if (!second) doors[1] = Math.max(doors[1], progress(t, leaves - .1, leaves + .15) * (1 - progress(t, leaves + .5, leaves + .7)));
   if (second) {
     doors[0] = Math.max(doors[0], progress(born, 0, .1) * (1 - progress(gone, .9, 1)));
     doors[1] = Math.max(doors[1], progress(spared, 0, .1) * (1 - progress(spared, .8, 1)));
@@ -628,28 +729,58 @@ function families(c: Pen, t: number, m: Moments) {
     c.scale(s, Math.abs(s));
     if (i) wet(c, 40, -45, 200, 169, vermilion, .28 * red[i] * (1 - sick));
     hearth(c, red[i], levels.map(level => level * (1 - sick * .82)), doors[i], i === 1 ? spared : i ? 0 : born, 1 - (i ? 0 : gone));
-    if (i === 1) faded(c, greeting, () => {
-      // Someone comes out to meet him, glad to see him.
-      c.scale(-1, 1);
-      woman(c, -lerp(3, 26, greeting), 3, .9, 0, 0, false, .1 + 2.4 * Math.sin(9 * t));
-    });
+    if (i === 1 && greeting) {
+      const look = 1 - 2 * progress(t, met - .5, met - .26);
+      woman(c, lerp(-24, 38, greeting), 3 * clamp(greeting * 3 - .8), .9, 0, look, 0, false, look < -.5 && t < leaves ? .1 + 2.4 * Math.sin(9 * t) : 0);
+    }
     c.restore();
   });
   roads.forEach((road, i) => {
     if (second && i) return;
-    const [a, b] = times[i], k = clamp((t - a) / (b - a));
-    const p = .52 * k + .48 * progress(k, 0, 1), { x, y } = road.at(p);
+    const [a, b] = times[i], k = clamp((t - a) / (b - a)), gait = (k: number) => .7 * k + .3 * progress(k, 0, 1), p = gait(k);
     const s = lerp(Math.abs(village[road.from].s), Math.abs(village[road.to].s), p);
-    const side = village[road.from].x < village[road.to].x ? 1 : -1;
-    const stepIn = progress(t, b + (i ? 0 : .12), b + (i ? .16 : .39));
+    // He stops in front of the door, and then goes in.
+    const entering = (t: number) => i ? progress(t, b - .02, b + .13) : progress(t, b + .05, b + .42), stepIn = entering(t);
     const turn = progress(t, b - (i ? .09 : .21), b + .04);
-    // The first time he is still holding the red lamp as the doorway opens.
+    // The first time he carries the lamp in still burning.
     // The second time it dies in his hand on the bridge, and he goes on without it.
-    const out = second ? progress(k, .4, .58) : progress(t, b + (i ? -.04 : .05), b + (i ? .09 : .27));
-    faded(c, progress(t, a - .015, a + (i ? .077 : .15)) * (1 - progress(stepIn, .35, 1)), () => {
-      const size = s * (1 + .2 * Math.sin(p * Math.PI)) * (1 - .27 * stepIn);
-      traveller(c, x - (9 - 12 * stepIn) * turn * side, y - 6 * stepIn, side * size, p * (road.length / 9), out, turn, i);
+    const out = second ? progress(k, .4, .58) : 0;
+    const size = s * (i ? 1.12 : 1.2) * (1 - .22 * stepIn);
+    const short = 31 * s, way = road.length - short, covered = (t: number) => way * gait(clamp((t - a) / (b - a))) + short * entering(t), d = covered(t);
+    const spot = road.at(d / road.length);
+    const home = village[road.from], there = village[road.to];
+    // On a flight that goes straight up he looks the way his whole journey goes.
+    const facing = (at: number) => {
+      const mid = clamp(at, 9, road.length - 9), lean = road.at((mid + 9) / road.length).x - road.at((mid - 9) / road.length).x;
+      return Math.sign(Math.abs(lean) > 5 ? lean : there.x - home.x);
+    };
+    // The road winds, so the way he leaves one door and the way he enters the other are their own.
+    const left = facing(0), enters = facing(road.length);
+    // Where it doubles back he turns round, and for a moment we see him from the front.
+    const look = [-3, -2, -1, 0, 1, 2, 3].reduce((sum, n) => sum + facing(covered(t + n * .028)), 0) / 7, side = Math.sign(look) * Math.max(.7, Math.abs(look));
+    // He comes out from behind one door post and goes in behind the other.
+    const outOf = 1 - progress(t, a - .2, a + .12), into = progress(t, i ? b + .05 : b + .2, i ? b + .2 : b + .6);
+    const x = spot.x - left * outOf * 24 * s + enters * into * 26 * s, y = spot.y;
+    if (t < a - .2 || into >= 1) return;
+    // Whoever has far to go runs.
+    const pace = way / size / (b - a), step = way / size / Math.max(2, Math.round(way / size / (pace > 80 ? Math.min(44, pace / 4.4) : 17)));
+    const shoes = feet(Math.min(d, way) / size, way / size, step, Math.min(9.6, .58 * step)).map(({ at, up }) => {
+      const foot = road.at((at * size + Math.max(0, d - way)) / road.length);
+      return { x: (foot.x - spot.x) / side / size, y: (foot.y - spot.y) / size - 4.4 * up, up };
     });
+    c.save();
+    const posts = new Path2D();
+    // A door post hides what is beyond it, but what he holds out in front of him or carries on his back
+    // goes behind it, and comes out from there, by and by.
+    const going = t < a + .25, [door, open] = going ? [home, left] : [there, -enters];
+    const reach = 13 + 30 * (going ? progress(t, a, a + .25) : 1 - progress(t, b - .02, b + .16));
+    if (going || t > b - .02) posts.rect(door.x - open * reach * Math.abs(door.s), -200, open * 1800, 1400);
+    else posts.rect(-600, -200, 1800, 1400);
+    c.clip(posts);
+    if (!i) c.clip(overBridge, "evenodd");
+    traveller(c, x, y, size, look, side, Math.PI * Math.min(d, way) / size / step, shoes, out, turn, i);
+    c.restore();
+    if (!i) parapet(c);
   });
   c.restore();
   wet(c, 250, 423, 480, 575, honey, dawn * .93);
@@ -658,7 +789,7 @@ function families(c: Pen, t: number, m: Moments) {
 
 // Opposite walls of the same shell, seen through the tilted cut in the
 // other cell. The lower, translucent lip hides the feet of the near sheets.
-type Flame = "gold" | "cold" | "red";
+export type Flame = "gold" | "cold" | "red";
 const ice = "#bde9ef", moon = "#f2ffff", flame = "#ff8524";
 const shell = new Path2D("M0 -91C36 -91 17 -100 78 -107C147 -116 212 -82 221 -16C233 69 164 110 95 100C24 93 36 91 0 91C-36 91 -17 100 -78 107C-157 120 -216 67 -219 -2C-222 -86 -167 -116 -95 -108C-24 -93 -36 -91 0 -91Z");
 const mouth = new Path2D("M0 -76C36 -76 22 -88 72 -89C138 -96 199 -68 203 -13C205 40 153 59 77 53C24 48 36 50 0 50C-36 50 -22 62 -72 63C-138 70 -199 42 -203 -13C-205 -66 -153 -85 -77 -79Q-24 -74 0 -76Z");
@@ -774,7 +905,7 @@ function lantern(kind: Flame) {
   }));
 }
 
-function lamp(c: Pen, x: number, y: number, width: number, angle: number, kind: Flame, small = 1) {
+export function lamp(c: Pen, x: number, y: number, width: number, angle: number, kind: Flame, small = 1) {
   c.save();
   c.translate(x, y);
   c.rotate(angle);

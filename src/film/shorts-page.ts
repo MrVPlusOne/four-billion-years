@@ -8,7 +8,9 @@ import { captions } from "./shorts/captions";
 import { readySeries } from "./shorts/series";
 import type { Short } from "./shorts/short";
 import { TH, tallWords, TW } from "./shorts/tall";
+import { SHAPES, type Shape } from "./shorts/cover";
 import { clock, type Timeline } from "./timeline";
+import type { Pen } from "../sims/illustration";
 
 const shorts = import.meta.glob<{ default: Short }>("./shorts/*/film.ts");
 
@@ -54,10 +56,10 @@ async function load(timeline: Timeline) {
     covers: short.covers?.length ?? 0,
     /** One of the Short's covers, `tall` times as high as it is wide. */
     cover(i: number, tall: number) {
-      const { at, middle, zh, row, y, size } = short.covers![i], wide = tall < .7;
+      const { at, middle, zh, y, size } = short.covers![i], wide = tall < .7;
       const ink = { ink: "#fff4d8", edge: wash("#040c17", .6) };
       picture(second(at));
-      if (!wide) (row ? [zh.join("")] : zh).forEach((line, n) => tallWords(c, [line], y + n * size * 1.14, { size, x: TW / 2, ...ink }));
+      if (!wide) zh.forEach((line, n) => tallWords(c, [line], y + n * size * 1.14, { size, x: TW / 2, ...ink }));
       const out = document.createElement("canvas"), d = devicePixelRatio, o = out.getContext("2d")!;
       // A wide one shows a square of the picture, with the words beside it.
       const width = wide ? TW / tall : TW, high = TW * (wide ? 1 : tall), left = width - TW;
@@ -78,4 +80,22 @@ async function load(timeline: Timeline) {
   };
 }
 
-(window as unknown as { film: unknown }).film = { load };
+const covers = import.meta.glob<{ paint(c: Pen, shape: Shape): void; ready?(): Promise<void> }>("./shorts/covers/*.ts", { eager: true });
+
+/** Paint a cover in one of its shapes, at four pixels to the unit, as a JPEG address. */
+async function cover(name: string, shape: Shape, tongue: "zh" | "en") {
+  document.documentElement.dataset.density = "4";
+  document.documentElement.dataset.lang = tongue;
+  setLang(tongue);
+  await Promise.all([document.fonts.ready, covers[`./shorts/covers/${name}.ts`].ready?.()]);
+  const canvas = document.createElement("canvas"), [w, h] = SHAPES[shape];
+  canvas.width = 4 * w;
+  canvas.height = 4 * h;
+  const c = canvas.getContext("2d")!;
+  c.scale(4, 4);
+  c.lineCap = c.lineJoin = "round";
+  covers[`./shorts/covers/${name}.ts`].paint(c, shape);
+  return canvas.toDataURL("image/jpeg", .93);
+}
+
+(window as unknown as { film: unknown }).film = { load, cover };

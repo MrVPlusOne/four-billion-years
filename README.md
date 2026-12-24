@@ -115,6 +115,7 @@ an episode. They are built the same way, as the film `shorts/<name>`:
     python film/shorts_music.py <builds>/shorts/edges-en     music and sounds
     node film/render.mjs <builds>/shorts/edges-en <out> --tall
     node film/short-covers.mjs <builds>/shorts/edges-zh <out>      covers in three shapes (Mandarin)
+    node film/painted-covers.mjs <out> family                      a cover painted on its own (src/film/shorts/covers/)
 
 With `zh` for `en` they speak Mandarin. Its script is written for the ear, so its lines run
 differently, and the pictures follow the phrases of the language spoken.

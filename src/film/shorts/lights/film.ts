@@ -14,9 +14,5 @@ const short: Short = {
   ],
   // The thread ends where the words usually stand.
   captions: { mother: 748, back: 748 },
-  covers: [
-    { at: m => m.end("battery"), middle: 440, zh: ["不是你", "点亮的"], row: true, y: 610, size: 72 },
-    { at: ["mother", "妈妈的，", "Hers,"], middle: 524, zh: ["不是你", "点亮的"], row: true, y: 706, size: 72 },
-  ],
 };
 export default short;

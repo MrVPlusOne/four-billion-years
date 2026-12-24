@@ -15,9 +15,7 @@ export interface Cover {
   at: Moment;
   /** The height in the frame that stays in the middle, however the still is cut. */
   middle: number;
-  /** Its words in two halves, set as one line when `row` is true. */
-  zh: [string, string];
-  row?: boolean;
+  zh: string[];
   /** Baseline of the first line, and the size of the letters. */
   y: number;
   size: number;
