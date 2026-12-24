@@ -60,6 +60,27 @@ export function words(c: Pen, x: number, rows: Row[]) {
   c.restore();
 }
 
+/** Quiet words, set like a film poster's: no dark outline, only a soft shadow of `shade` where the picture behind them needs it. (x, y) is the first baseline. */
+export function title(c: Pen, x: number, y: number, rows: Row[], { weight = 700, align = "left" as CanvasTextAlign, shade = "#050a12", lead = 1.22 } = {}) {
+  const face = getComputedStyle(document.documentElement).getPropertyValue("--serif"), density = c.getTransform().a;
+  c.save();
+  for (const pass of ["shade", "ink"] as const) {
+    let base = y;
+    rows.forEach(([text, size, from = 99, ink = C.paper, count = 99], n) => {
+      if (n) base += size * lead;
+      c.font = `${weight} ${size}px ${face}`;
+      let at = x - (align === "center" ? .5 : align === "right" ? 1 : 0) * c.measureText(text).width;
+      c.filter = pass === "shade" ? `blur(${.12 * size * density}px)` : "none";
+      [...text].forEach((letter, i) => {
+        c.fillStyle = pass === "shade" ? wash(shade, .75) : i >= from && i < from + count ? ink : C.paper;
+        c.fillText(letter, at, base);
+        at += c.measureText(letter).width;
+      });
+    });
+  }
+  c.restore();
+}
+
 // ---------- the dark they come out of ----------
 
 const whole = () => { const p = new Path2D(); p.rect(0, view.top, W, view.height); return p; };
