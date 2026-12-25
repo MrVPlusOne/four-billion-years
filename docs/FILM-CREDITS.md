@@ -6,7 +6,7 @@ photograph behind a drawing is named in a comment beside that drawing.
 ## All films
 
 - **Pictures:** drawn in code (TypeScript, Canvas and SVG) and photographed with a browser. No footage,
-  stock video or image generator is used.
+  stock video or image generator is used in the films. Some covers are different: see the end.
 - **People and animals:** drawn after single photographs or old engravings that are CC0 or in the
   public domain. None needs a credit; we give one anyway. Outlines were measured by hand or with
   [OpenCV](https://opencv.org) (Apache 2.0: contours, GrabCut). No pose or segmentation model is used.
@@ -139,6 +139,11 @@ and add it here. Do not use tools whose licence forbids commercial use
 
 ## 封面 · Covers
 
+- Episodes 1 and 2: drawn in code. Episode 3 and the Short 两条边: a frame of a film with a few words.
+- Episodes 4 to 13, the bonus and the Short 不是你点亮的: painted by an image generator (GPT Image, through
+  GitHub Copilot) after ideas and compositions of the films, then checked and corrected by eye (the legs of
+  insects, the necks of lizards). Words and the label 四十亿年 are set in Noto Serif SC and Source Serif 4.
+- The photographs below stand behind earlier covers drawn in code, several of them still in `src/film/thumbs/`.
 - PxHere (CC0): 460611
 - iNaturalist (CC0): 378299452, 490401651, 490587618, 547870516, 685594975
 - Commons: two Tasmanian devils (Vassil), Newborn baby sleeps in a basket (Elizabeth), eye (Mahmoud Hassan

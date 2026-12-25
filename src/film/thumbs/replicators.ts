@@ -8,6 +8,8 @@ import { dark, flame, night, shadow, soft, sun, tooth, view, words, type Tongue 
 const snow = mix(sun, C.paper, .78), rust = mix(C.proton, C.selfish, .5);
 const slate = mix(C.membrane, C.machine, .4), blue = mix(slate, night, .55);
 
+const CLEAR: [number, number] = [-76, 46];
+
 export function paint(c: Pen, lang: Tongue) {
   shelve("thumb-replicators");
   c.save();
@@ -15,6 +17,8 @@ export function paint(c: Pen, lang: Tongue) {
   sky(c);
   // Move each climber with its rock so the feet and arms keep their purchase.
   c.save();
+  // The series label hangs in the upper right corner: keep the octopus clear of it.
+  c.translate(...CLEAR);
   if (view.tall) c.transform(1.09, 0, 0, 1.09, -106, -47);
   summit(c);
   bank(c, 740, 424, 255, 47, C.water, .06);
@@ -47,7 +51,7 @@ export function paint(c: Pen, lang: Tongue) {
 
 function sky(c: Pen) {
   dark(c, slate, 650, 260);
-  const x = view.tall ? 734 : 775, y = view.tall ? 80 : 117;
+  const x = (view.tall ? 734 : 775) + CLEAR[0], y = (view.tall ? 80 : 117) + CLEAR[1];
   const sunset = c.createRadialGradient(x, y, 55, x, y, view.tall ? 437 : 400);
   sunset.addColorStop(0, snow);
   sunset.addColorStop(.195, sun);
