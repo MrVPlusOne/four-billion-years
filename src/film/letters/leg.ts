@@ -175,8 +175,8 @@ function vessel(c: Pen, t: number, m: Moments, go: number) {
     carrier(c, t, { x: lerp(-120, W / 2, ease(t, tight + .1, 1.7)), y: bob(2), turn: sway(2) * (1 - close), free: loose + .1, grip });
     recipe(c, t, W / 2, bob(2), elephant - .1, four + .1, quiet);
     const name = { ...words, size: 28 };
-    say(c, tr("今天的大象", "Elephant today"), W / 2, 262, { ...name, alpha: during(t, elephant - .1, four + .9, .4) });
-    say(c, tr("猛犸", "Mammoth"), W / 2, 262, { ...name, alpha: ease(t, four + 1.2, .4) * quiet });
+    say(c, tr("今天的大象", "Elephant today"), W / 2, 262, { ...name, alpha: during(t, elephant - .1, four + .15, .3) });
+    say(c, tr("猛犸", "Mammoth"), W / 2, 262, { ...name, alpha: ease(t, four + .5, .4) * quiet });
   });
 }
 
