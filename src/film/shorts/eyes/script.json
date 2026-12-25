@@ -1,0 +1,11 @@
+[
+  { "id": "open", "zh": "你的眼睛，五亿年没有停过工。", "en": "Your eyes haven't closed for repairs in five hundred million years.", "after": 0.5 },
+  { "id": "hole", "zh": "可直到今天，里面还留着一个洞。", "en": "And there's still a hole in them.", "after": 0.7 },
+  { "id": "light", "zh": "光照进来，先碰到的是一层电线，也就是神经。感光的细胞，反倒排在后面。", "en": "When light reaches the back of your eye, the first thing it hits is wiring: nerve fibers. The cells that sense the light sit behind them.", "after": 0.6 },
+  { "id": "wires", "zh": "线要通到大脑，就在眼底打个洞，穿了出去。那里没有感光细胞，看不见。缺掉的画面，是另一只眼睛和大脑，悄悄替你补上的。", "en": "To reach the brain, the wires go out through the back of the eye. There are no sensors there, so that spot is blind. What's missing gets filled in, by your other eye and your brain.", "after": 0.8 },
+  { "id": "octopus", "zh": "章鱼就没有这个洞。它的眼睛是另外进化出来的，电线一开始就长在后面。", "en": "An octopus doesn't have that hole. Its eye evolved separately, with the wiring behind the sensors from the start.", "after": 0.8 },
+  { "id": "why", "zh": "那我们的，怎么不改过来？因为一改，就得动整层视网膜。改到中途，很可能看得更差。可不管哪一代，眼睛都得能用。", "en": "So why was ours never fixed? You'd have to turn the whole retina around. Stop halfway, and you might well see worse. And every generation needs eyes that work.", "after": 0.6 },
+  { "id": "fish", "zh": "所以，只能在旧的上面，边用边改。五亿年前，它还长在一条鱼的身上。", "en": "So evolution had to change the eye while it was still in use. Five hundred million years ago, it was looking out of a fish.", "after": 9.5 },
+  { "id": "last", "zh": "没有哪一代，能闭上眼说：等我修好了再看。", "en": "No generation could ever close its eyes and say: I'll look again when they're fixed.", "after": 3.4 },
+  { "id": "series", "kind": "card", "seconds": 5 }
+]

@@ -281,7 +281,7 @@ def build(script: Path, lang: str, wavs: Path, out: Path, episode: int, pace: Pa
 if __name__ == "__main__":
     EPISODES = {name: i + 1 for i, name in enumerate(
         ("replicators", "soup", "battery", "letters", "origami", "switches", "symbiosis", "shuffle", "development",
-         "dimensions", "learning", "traitors", "tools", "duet"))} | {"shorts/edges": 2, "shorts/lights": 3}
+         "dimensions", "learning", "traitors", "tools", "duet"))} | {"shorts/edges": 2, "shorts/lights": 3, "shorts/eyes": 1}
     name, lang, recordings, builds = sys.argv[1:]
     build(Path(__file__).parents[1] / f"src/film/{name}/script.json", lang, Path(recordings) / f"{name}-{lang}",
           Path(builds) / f"{name}-{lang}", EPISODES[name],

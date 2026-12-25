@@ -231,6 +231,101 @@ def lights(m: Clock, bed: np.ndarray, front: np.ndarray, air: np.ndarray) -> Non
     closing(m("series"), 3, front)
 
 
+def eyes(m: Clock, bed: np.ndarray, front: np.ndarray, _air: np.ndarray) -> None:
+    rng = np.random.default_rng(6)
+    add(front, 0, piano(38, .5, 6), 1.)
+    for i, note in enumerate([62, 69, 74]):
+        add(front, .1 + .5 * i, piano(note, .3), .8, .35 + .15 * i)
+    add(bed, 0, swell([38, 57, 62, 65], m("light") + 1, 1))
+    # Down through the pupil: air rushes by, then a wide low room.
+    dive = m("hole") - (1.5 if m.english else .7)
+    add(front, dive + .25, draught(2.2), .8)
+    add(front, dive + 2.3, low(26, 3), .7)
+    add(front, dive + 2.5, piano(50, .4, 5), .7)
+    # Light falls, one note for each thing it meets, and brightens when it arrives.
+    first, reached = m("light", "先碰到", "the first thing"), m("light", "感光", "The cells")
+    add(bed, m("light"), swell([38, 53, 57, 64], m("wires") - m("light") + 2, 2), 1.1)
+    for i, at in enumerate(np.linspace(m("light"), first, 5)):
+        add(front, at, bell([93, 89, 86, 81, 77][i], 1.4), .2, .3 + .1 * i)
+    for i in range(12):
+        add(front, first + (reached - first) * i / 12 + rng.normal(0, .03), piano(rng.choice([57, 60, 62, 65]), .13), .6, rng.uniform(.25, .75))
+    for i, note in enumerate([62, 69, 74, 77, 81]):
+        add(front, reached + .5 + .11 * i, piano(note, .34), .85, .3 + .1 * i)
+    # Signals patter toward the hole, faster, and at its edge there is nothing.
+    out, blind, gap = m("wires"), m("wires", "看不见", "so that spot"), m("wires", "缺掉", "What's missing")
+    add(bed, out, swell([34, 53, 58, 62], blind - out + .6, 3), 1.1)
+    for i, at in enumerate(out + (blind - out) * (np.linspace(0, 1, 34) ** .8)):
+        add(front, at, bell(rng.choice([74, 77, 81, 86, 89]), .7), .14, rng.uniform(.15, .85))
+    add(front, blind - .2, low(26, 2.4), 1.2)
+    # Wet colour runs into the gap.
+    paint, whole = m("wires", "替你", "by your") - 1, m("wires", "替你", "by your") + .7
+    add(bed, gap, swell([41, 57, 60, 65, 69], m("octopus") - gap + 1.6, 4), 1.2)
+    for i, at in enumerate(np.linspace(paint, whole + .3, 9)):
+        n = int(.34 * RATE)
+        k = np.linspace(0, 1, n)
+        add(front, at, noise(.34, 900, 4200, 70 + i)[:n] * np.sin(np.pi * k) ** 1.4, .12, .35 + .04 * i)
+        add(front, at + .05, piano([65, 69, 72, 77, 76, 72, 77, 81, 84][i], .2), .6, .4 + .03 * i)
+    # The octopus: deep water, a few bubbles; then light lands at once.
+    sea, lit = m("octopus"), m("octopus", "它的眼睛", "Its eye") + 1.95
+    add(bed, sea, swell([31, 50, 55, 58], lit - sea + 1, 5), 1.4)
+    for i in range(5):
+        add(front, sea + .2 + .55 * i + rng.uniform(0, .2), drip(rng.uniform(240, 420), 80 + i), .55, rng.uniform(.2, .8))
+    add(front, lit - 1.1, draught(1.1), .5)
+    for i, note in enumerate([55, 62, 67, 71, 74, 79, 83]):
+        add(front, lit + .07 * i, piano(note, .36), .85, .2 + .1 * i)
+    add(bed, lit, swell([31, 55, 59, 62, 67], m("why") - lit + 1.2, 7), 1.4)
+    # Turning the whole layer: it groans, and what such an eye would see is a blur.
+    turn, half, clear = m("why", "因为一改", "You'd have to"), m("why", "改到中途", "Stop halfway"), m("fish")
+    add(bed, m("why"), swell([33, 52, 57, 60], turn - m("why") + 1.2, 8))
+    add(bed, turn, swell([33, 45, 51, 57], half - turn + 1.5, 9), 1.5)
+    add(front, turn, low(27, half - turn), 1.)
+    seen = m("why", "可不管", "And every") - .35
+    add(bed, half, swell([33, 45, 52, 57], seen - half + .8, 10, .5), 1.4)
+    # The glass opens and everything is sharp; an animal swims by, and a smaller one comes in.
+    add(front, seen, piano(38, .5, 5), 1.)
+    add(front, seen + .02, piano(50, .4, 5), .7)
+    add(bed, seen, swell([38, 50, 57, 62, 66], clear - seen + .8, 23, .6), 1.5)
+    for i in range(5):
+        add(front, seen + .9 + .42 * i + rng.uniform(0, .15), drip(rng.uniform(300, 520), 90 + i), .4, rng.uniform(.4, .9))
+    # Clear water, and a small animal in it.
+    old = m("fish", "五亿年前", "Five hundred")
+    add(front, clear + .1, piano(62, .4, 4), .9)
+    for i, note in enumerate([69, 74, 78]):
+        add(front, clear + .35 + .22 * i, piano(note, .3), .8, .4 + .1 * i)
+    add(bed, clear, swell([38, 57, 62, 66], old - clear + 2, 11), 1.2)
+    add(bed, old, swell([35, 54, 59, 62, 66], m.end("fish") - old + 1.4, 12), 1.3)
+    # One pupil inside the other: four dives, the harmony climbing with each, up to today.
+    start, today = m.end("fish") + .12, m.end("fish") + 8.35
+    dives = [start, start + 2.43, start + 4.63, start + 6.78]
+    chords = [[31, 50, 55, 59, 62, 67], [33, 52, 57, 61, 64, 69], [35, 54, 59, 62, 66, 71], [31, 55, 59, 62, 67, 74]]
+    for i, (at, chord) in enumerate(zip(dives, chords)):
+        upto = dives[i + 1] if i < 3 else today
+        add(front, at, swell(chord, upto - at + 2.2, 13 + i), 1.7 + .25 * i)
+        add(front, at + .2, draught(1.35), .8)
+        add(front, at + 1.55, low(chord[0] - 5 if chord[0] > 33 else chord[0], 2.2), 1.2)
+        for j, note in enumerate(chord[2:] + [chord[-1] + 5, chord[-1] + 12]):
+            add(front, at + .25 * j + .1, piano(note + 12 * (j % 2), .32 + .03 * i), .95, .25 + .09 * j)
+    add(front, today - .05, swell([26, 38, 50, 57, 62, 66, 69, 74], m("last") - today + 2.6, 20), 2.3)
+    add(front, today, piano(38, .6, 6), 1.2)
+    for i, note in enumerate([62, 66, 69, 74, 78, 81]):
+        add(front, today + .06 * i, piano(note, .42), .9, .25 + .1 * i)
+    # She shuts her eyes. The sun comes up on her face, and she looks at us.
+    shut, dark = m("last", "能闭上眼", "close its eyes"), m.end("last") + .1
+    add(front, m("last"), swell([57, 62, 69], m("series") - m("last"), 21, 2.), .75)
+    add(front, shut + .5, piano(50, .22, 4), .6)
+    wake = dark + .35
+    add(front, wake, swell([38, 57, 62, 66, 69, 74], m("series") - wake + 1.6, 22), 1.9)
+    for i, note in enumerate([50, 57, 62, 66, 69, 74, 78]):
+        add(front, wake + .12 + .12 * i, piano(note, .4), .95, .25 + .08 * i)
+    # Once more into her eye, and out into the first sea.
+    into = m("series") - .4
+    add(front, into, draught(1.5), .35)
+    add(front, into + 1.4, low(26, 3), .3)
+    for i, note in enumerate([74, 81, 78, 86, 81]):
+        add(front, into + 1.6 + .17 * i, bell(note, 1.6), .2, .3 + .1 * i)
+    closing(into + 1.9, 0, front)
+
+
 def closing(at: float, key: int, front: np.ndarray) -> None:
     """The films' theme in one breath over the sheet of episodes, then only its echo."""
     add(front, at - .3, swell([26 + key, 38 + key, 57 + key, 62 + key, 66 + key], 3.1, 30, 2.3), 1.3)
@@ -268,7 +363,7 @@ def mix(folder: Path) -> None:
     bed, front = np.zeros((len(voice), 2)), np.zeros((len(voice), 2))
     recorded = folder / "breath.wav"
     air = sf.read(recorded)[0] if recorded.exists() else breath()
-    {"edges": edges, "lights": lights}[timeline["film"]](Clock(timeline), bed, front, air)
+    {"edges": edges, "lights": lights, "eyes": eyes}[timeline["film"]](Clock(timeline), bed, front, air)
     bed = bed * .6 + hall(bed) * .8
     front = echo(front, .75, .14)
     front = front * .75 + hall(front) * .55
