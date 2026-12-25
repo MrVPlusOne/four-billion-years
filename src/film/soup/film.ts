@@ -1,6 +1,7 @@
 import { film } from "../film";
+import { paint as jar } from "./jar";
 import { paint as swarm } from "./swarm";
-import { paint as title } from "./title";
+import { INTO, firstSoup, paint as title } from "./title";
 import { paint as brownian } from "./brownian";
 import { paint as crowded } from "./crowded";
 import { paint as diffusion } from "./diffusion";
@@ -17,8 +18,9 @@ import { paint as finale } from "./finale";
 
 export default film({
   shots: [
-    { at: "hook", paint: swarm },
-    { at: "title", paint: title },
+    { at: "jar", paint: jar },
+    { at: "title", paint: title, fade: 0 },
+    { at: m => m("hook") + INTO, paint: swarm, fade: 0 },
     { at: "speck", paint: brownian },
     { at: "crowded", paint: crowded },
     { at: "meter", paint: diffusion },
@@ -27,7 +29,8 @@ export default film({
     { at: "oil", paint: oil },
     { at: "lipid", paint: membrane },
     { at: "meteor", paint: protocell },
-    { at: "bags", paint: bubbles },
+    { at: "bags", paint: firstSoup, fade: 1 },
+    { at: ["bags", "里面的分子", "So back to that soup"], paint: bubbles, fade: 1 },
     { at: "split", paint: pond },
     { at: "door", paint: dam },
     { at: "rotor", paint: rotor },

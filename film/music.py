@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from scipy.signal import fftconvolve, lfilter
+from scipy.signal import butter, fftconvolve, lfilter, sosfilt
 
 RATE = 48000
 KEY = dict(enumerate([0, -2, 3, 1, -3, 2, -1, 4, -4, 0, 3, -2, 1, 0], 1))
@@ -124,6 +124,50 @@ def follow(voice: np.ndarray) -> np.ndarray:
     return np.interp(np.arange(len(voice)), np.arange(len(out)) * hop, out)
 
 
+def water(seconds: float, low_edge: float, high_edge: float, seed: int) -> np.ndarray:
+    """Noise between two pitches, uneven like something wet."""
+    n = int(seconds * RATE)
+    rng = np.random.default_rng(seed)
+    x = sosfilt(butter(2, [low_edge, high_edge], "bandpass", fs=RATE, output="sos"), rng.standard_normal(n))
+    lumps = np.interp(np.arange(n), np.linspace(0, n, max(3, int(seconds * 38))), rng.uniform(.25, 1, max(3, int(seconds * 38))))
+    return x / np.abs(x).max() * lumps
+
+
+def shaken_jar(cue: dict, front: np.ndarray) -> None:
+    """The one line that is heard as well as told: a jar is shaken, and a wall closes in it."""
+    when = lambda phrase: float(np.interp(cue["text"].index(phrase), *zip(*cue["spoken"])))
+    shake, wall = when(*[p for p in ("摇一摇", "Shake it") if p in cue["text"]]), when(*[p for p in ("一堵墙", "A wall") if p in cue["text"]])
+    # Each turn of the wrist throws the water at the glass; what is left gurgles.
+    for i, (at, force) in enumerate(STROKES):
+        n = int(.34 * RATE)
+        k = np.arange(n) / RATE
+        slap = water(.34, 260, 1500, 20 + i) * np.minimum(1, k / .03) * np.exp(-k * 13) + .45 * water(.34, 1800, 6500, 40 + i) * np.minimum(1, k / .05) * np.exp(-k * 17)
+        add(front, shake + at, slap, .5 * force, .4 + .2 * (i % 2))
+        t = np.arange(int(.13 * RATE)) / RATE
+        glug = np.sin(2 * np.pi * np.cumsum((250 + 60 * (i % 3)) * (1 + 5 * t)) / RATE) * np.minimum(1, t / .008) * np.exp(-t * 26)
+        add(front, shake + at + .12, glug, .2 * force, .55)
+    # Under water: the top goes, one low breath.
+    dive = shake + STROKES[-1][0] + .1
+    k = np.linspace(0, 1, int(1.5 * RATE))
+    add(front, dive, water(1.5, 70, 420, 61) * np.sin(np.pi * k) ** 1.5, .55)
+    for i in range(9):
+        t = np.arange(int(.07 * RATE)) / RATE
+        blip = np.sin(2 * np.pi * np.cumsum(520 * 2 ** (i * 5 % 7 / 7) * (1 + 6 * t)) / RATE) * np.minimum(1, t / .004) * np.exp(-t * 55)
+        add(front, dive + .25 + .14 * i, blip, .07, .2 + .6 * (i * 3 % 5) / 4)
+    # Notes gather one by one and the last of them shuts the ring.
+    shut = wall - .62
+    for i, note in enumerate([50, 57, 62, 64, 69, 74, 76]):
+        add(front, shut - 2.2 * (1 - i / 7) ** .8, piano(note, .16 + .03 * i), .8, .3 + .06 * i)
+    add(front, shut, low(38, 3.5), .9)
+    for i, note in enumerate([62, 69, 74, 81]):
+        add(front, shut + .03 * i, piano(note, .42, 6), .9, .35 + .1 * i)
+        add(front, shut + .1 + .09 * i, bell(note + 12), .22, .7 - .13 * i)
+
+
+STROKES = [(.23, .6), (.54, .9), (.8, 1), (1.11, .85), (1.4, .5), (1.7, .25)]
+"""Turns of the wrist after the word, in seconds, and how hard."""
+
+
 def score(timeline: dict, seconds: float) -> tuple[np.ndarray, np.ndarray]:
     """The bed, which sinks under the voice, and the featured moments, which play in silences."""
     rng = np.random.default_rng(31 + timeline["episode"])
@@ -178,10 +222,15 @@ def score(timeline: dict, seconds: float) -> tuple[np.ndarray, np.ndarray]:
         add(front, lead + .2, low(26 + key, 5.5), 1.5)
         theme = np.zeros_like(front[:int(9 * RATE)])
         for at, note in THEME:
+            # A short card has room for the theme's first breath only.
+            if at > end - start:
+                break
             at += .75 + rng.normal(0, .012)
             add(theme, at, piano(note + key, rng.uniform(.5, .66)), 1.05, .5)
             add(theme, at + .02, piano(note - 12 + key, .36), .7, .4)
         for at, note in [(.75, 50), (2.25, 57), (3.4, 62), (4.15, 66)]:
+            if at > end - start:
+                break
             add(theme, at + .75, piano(note + key, .34), .7, .6)
         add(front, start - .4, echo(theme, .75))
         if last:
@@ -193,6 +242,9 @@ def score(timeline: dict, seconds: float) -> tuple[np.ndarray, np.ndarray]:
             add(front, start + 10., strings([26 + key, 38 + key, 57 + key, 61 + key, 66 + key], 6., rng), 1.9)
             add(front, start + 10.1, piano(62 + key, .5), .8)
             add(front, start + 10.1, piano(50 + key, .5), .8)
+    for cue in cues:
+        if cue["id"] == "jar":
+            shaken_jar(cue, front)
     return bed, front
 
 

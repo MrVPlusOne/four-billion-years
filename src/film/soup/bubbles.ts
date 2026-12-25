@@ -26,7 +26,7 @@ const CLOSE_UP = 3.5;
 function mixture(c: Pen, t: number, m: Moments) {
   const { bags, home, kind, births } = soup ??= stir();
   const start = m("bags");
-  const back = m("bags", "再回到那锅汤", "So back to that soup");
+  const back = m("bags", "可能还有过一锅汤", "So back to that soup");
   const green = m("bags", "绿的是帮手", "The green ones are helpers");
   const make = m("bags", "花力气做催化剂", "They spend effort making");
   const share = m("bags", "让身边的分子", "lets everything nearby");
@@ -35,7 +35,7 @@ function mixture(c: Pen, t: number, m: Moments) {
   const take = m("bags", "只拿，不出力", "They take, and");
   const mixed = m("bags", "全混在一起的时候", "When everything's mixed together");
   const wins = m("bags", "红的赢", "red always wins");
-  const split = m("bags", "现在，把它们", "Now split them up");
+  const split = m("bags", "先要有一堵墙", "Now split them up");
   const keep = m("bags", "催化剂只能", "the catalyst stays");
   const ask = m("bags", "这一次", "This time");
   const yes = m("pair");

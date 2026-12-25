@@ -369,26 +369,3 @@ function bead(helper: boolean, i: number, k: number): Spot {
   const s = helper ? k : k * .92 / Math.max(Math.abs(x), Math.abs(y)) ** .8;
   return [x * s, y * s];
 }
-
-/** The catalyst: a gold star with a little light around it. */
-export function star(c: Pen, x: number, y: number, r: number, turn: number, light: number) {
-  const far = 34;
-  if (light > .01) faded(c, light, () => c.drawImage(cached("light", () => plate(100, 100, c => {
-    for (let i = 0; i < 9; i++) bloom(c, 50, 50, 40 - i * 4, 40 - i * 4, mix(C.energy, "#fff0a0", .45), .13, 3 + i * 2);
-  })), x - far, y - far, 2 * far, 2 * far));
-  c.save();
-  c.translate(x, y);
-  c.rotate(turn);
-  c.drawImage(cached("star", () => plate(40, 40, pen => {
-    const p = new Path2D();
-    for (let i = 0; i < 4; i++) {
-      const a = i * Math.PI / 2, b = a + Math.PI / 4, n = a + Math.PI / 2;
-      if (!i) p.moveTo(38, 20);
-      p.quadraticCurveTo(20 + 5 * Math.cos(b), 20 + 5 * Math.sin(b), 20 + 18 * Math.cos(n), 20 + 18 * Math.sin(n));
-    }
-    p.closePath();
-    line(pen, p, mix(C.energy, C.ink, .55), 3.4);
-    fill(pen, p, mix(C.energy, "#ffef9a", .5));
-  })), -r, -r, 2 * r, 2 * r);
-  c.restore();
-}

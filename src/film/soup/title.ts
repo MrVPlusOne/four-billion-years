@@ -1,9 +1,12 @@
-// Dawn at the seaward lip of a volcanic spring.
+// The film's title, written over the bubbles of the shaken jar, and the first soup: dawn at the seaward lip of a volcanic spring.
 import { tr } from "../../i18n";
 import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "../../sims/illustration";
 import type { Moments } from "../film";
 import { C, H, W, cached, camera, clamp, ease, faded, ground, lerp, mix, wash } from "../kit";
 import { titleCard } from "../replicators/origin";
+import { paint as jar } from "./jar";
+import { afloat } from "./jar-wall";
+import { paint as next } from "./swarm";
 
 const sea = 174, sun = 610;
 const night = mix(C.ink, C.membrane, .23), basalt = mix(C.ink, C.machine, .13);
@@ -11,7 +14,41 @@ const flame = mix(C.proton, C.energy, .48), straw = mix(C.energy, C.paper, .68);
 const mist = mix(C.machine, C.water, .73), turquoise = mix(C.reporterA, C.ok, .25);
 
 export function paint(c: Pen, t: number, m: Moments) {
-  const at = m("title"), to = m("speck"), age = t - at;
+  const hook = m("hook"), into = ease(t, hook - .55, INTO + .55);
+  if (into > 0) throughRing(c, t, m, into);
+  else jar(c, t, m);
+  titleCard(c, t, m("title") - .35, m("hook"), tr("四十亿年", "Four Billion Years"), tr("第二集 · 一锅沸腾的汤", "Episode 2 · A Boiling Soup"));
+}
+
+/** How long after the next line begins the camera is through the ring. */
+export const INTO = .9;
+
+/** From the night in the jar into the daylight of the film: the camera falls into the ring, and what the ring holds is the next picture. */
+function throughRing(c: Pen, t: number, m: Moments, into: number) {
+  const { x, y, r } = afloat(t), zoom = 2 ** (3.75 * into), wide = r * zoom;
+  const cx = lerp(x, W / 2, into), cy = lerp(y, H / 2, into);
+  c.save();
+  c.translate(cx, cy);
+  c.scale(zoom, zoom);
+  c.translate(-x, -y);
+  jar(c, t, m);
+  c.restore();
+  // The picture fills the ring from the first moment and grows with it to the full frame.
+  const size = clamp(2.8 * wide / H, .1, 1), centred = clamp(2 * size - 1);
+  faded(c, ease(into, .04, .3), () => {
+    c.beginPath();
+    c.arc(cx, cy, wide, 0, 2 * Math.PI);
+    c.clip();
+    c.translate(lerp(cx, W / 2, centred), lerp(cy, H / 2, centred));
+    c.scale(size, size);
+    c.translate(-W / 2, -H / 2);
+    next(c, Math.max(t, m("hook")), m);
+  });
+}
+
+/** Four billion years ago. The voice says there was a soup, and here it is. */
+export function firstSoup(c: Pen, t: number, m: Moments) {
+  const at = m("bags"), to = m("bags", "里面的分子", "So back to that soup") + 1, age = t - at;
   // The far sea moves much less than the rim. Ease closer as the last large bubble rises.
   const push = ease(t, at - 2, to - at + 4), close = ease(t, to - 2.2, 2.8);
   camera(c, 480 + 6 * push, 270 + 6 * push + 22 * close, 1 + .04 * push + .08 * close, () => {
@@ -35,7 +72,6 @@ export function paint(c: Pen, t: number, m: Moments) {
     vapour(c, age, 832, 374, 193, 5);
     c.drawImage(near(), 0, 364, W, 176);
   });
-  titleCard(c, t, at, to, tr("四十亿年", "Four Billion Years"), tr("第二集 · 一锅沸腾的汤", "Episode 2 · A Boiling Soup"));
 }
 
 function washDown(c: Pen, top: number, bottom: number, stops: [number, string][]) {
