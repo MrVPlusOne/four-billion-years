@@ -188,6 +188,32 @@ def hush_breaths(x: np.ndarray) -> np.ndarray:
         if j - i <= 4 and i >= 10 and silent[i - 10:i].all() and silent[j:j + 10].all() and j + 10 <= len(level):
             gain[max(0, i - 1):j + 1] = .03
     smooth = np.convolve(np.pad(gain, 2, mode="edge"), np.ones(5) / 5, "valid")
+    return hush_clicks((x * np.interp(np.arange(len(x)), np.arange(len(level)) * n + n / 2, smooth)).astype(np.float32))
+
+
+def hush_clicks(x: np.ndarray) -> np.ndarray:
+    """Turn down the short ticks of lips and tongue that lie alone in a pause.
+
+    They are heard above 2 kHz, where the pause around them is quiet: at most
+    50 ms, much softer than speech as a whole, with little for 70 ms before and
+    after. A consonant has its vowel there.
+    """
+    n = RATE // 200
+    sharp = np.diff(x, 2, prepend=[0, 0])
+    level, loud = (20 * np.log10(np.sqrt((s[:len(x) // n * n].reshape(-1, n) ** 2).mean(1)) + 1e-7) for s in (sharp, x))
+    quiet, soft = level < np.percentile(level, 80) - 30, np.percentile(loud, 75) - 12
+    gain = np.ones(len(level))
+    for i, j in np.flatnonzero(np.diff(np.r_[1, quiet, 1])).reshape(-1, 2):
+        before, after = quiet[max(0, i - 14):i], quiet[j:j + 14]
+        alone = len(before) and len(after) and (min(before.mean(), after.mean()) > .6 or before.mean() > .9 and after[:6].all())
+        if alone and j - i <= 10 and loud[i:j].max() < soft:
+            gain[max(0, i - 1):j + 1] = .05
+    # A single tick in the soft start of a breath stands out from both its sides.
+    for i in range(12, len(level) - 12):
+        beside = max(level[i - 2], level[i - 1] - 6, level[i + 2], level[i + 1] - 6)
+        if level[i] > beside + 12 and max(loud[i - 10:i].max(), loud[i + 1:i + 11].max()) < soft - 16 and loud[i] < soft:
+            gain[i - 1:i + 2] = .1
+    smooth = np.convolve(np.pad(gain, 1, mode="edge"), np.ones(3) / 3, "valid")
     return (x * np.interp(np.arange(len(x)), np.arange(len(level)) * n + n / 2, smooth)).astype(np.float32)
 
 

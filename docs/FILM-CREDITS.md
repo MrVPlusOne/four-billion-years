@@ -12,7 +12,7 @@ photograph behind a drawing is named in a comment beside that drawing.
   public domain. None needs a credit; we give one anyway. Outlines were measured by hand or with
   [OpenCV](https://opencv.org) (Apache 2.0: contours, GrabCut). No pose or segmentation model is used.
 - **Movement:** written by hand. Nobody was filmed or traced from film. The mammoth of episode 4 walks like
-  an elephant in photographs from 1887 (named there).
+  an elephant in photographs from 1887 and in one film (named there).
 - **Music and sounds:** synthesized by `film/music.py` and `film/shorts_music.py`. No samples. The breath
   in the Shorts is cut from the narrator's own recording.
 - **Narration:** Gemini text to speech, voice “Leda”.
@@ -48,7 +48,8 @@ and add it here. Do not use tools whose licence forbids commercial use
   at the window and the still mammoth.
   They are in `src/plates/letters`. The mammoth was cut into jointed pieces and is moved by code.
 - Its walk is read off the 24 photographs of a walking elephant in Eadweard Muybridge, Animal Locomotion
-  (1887), plate 733, public domain.
+  (1887), plate 733, public domain. How its body tips, its head nods and its trunk swings was measured on
+  “Elephant marching along” (Wikimedia Commons, CC BY-SA 4.0). No picture of that film is used.
 - The mammoth's hemoglobin: Campbell and others, Nature Genetics 42, 536 (2010). Sequences: GenBank FJ716093
   and FJ716094 (mammoth), FJ716080 and FJ716083 (Asian elephant).
 

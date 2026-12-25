@@ -112,7 +112,7 @@ function tank(c: Pen, t: number, at: At) {
   const fall = ease(t, all - .1, Math.max(1.4, rest - all + .5));
   const open = ease(t, again + .1, .8), grown = clamp((t - again - .75) / Math.max(1.1, two - again - .5));
   const back = ease(t, two, .8), rise = ease(t, up - .15, 1.3);
-  const glow = during(t, was, is, .3) + ease(t, kept, .5), new_ = during(t, is, again, .3) + during(t, partner, end + .6, .4);
+  const glow = during(t, was, is, .3) + during(t, two, lit - .1, .3) + ease(t, kept, .5), new_ = during(t, is, again, .3) + during(t, partner, end + .6, .4);
   // Where the two old sides came from.
   const source = ease(t, kept + .1, .9);
   faded(c, source, () => {

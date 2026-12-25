@@ -1,5 +1,5 @@
 // Why the blood has to let go: down from the lungs into a leg of the mammoth, to one vessel and the muscle beside it.
-// In the cold ordinary hemoglobin keeps its oxygen. The mammoth's, four words different, still gives it up.
+// In the cold hemoglobin keeps its oxygen. With four letters of its recipe changed, the mammoth's still gives it up.
 import { tr } from "../../i18n";
 import { brushRandom, dot, plate, type Pen } from "../../sims/illustration";
 import type { Moments } from "../film";
@@ -119,24 +119,30 @@ function warmth(c: Pen, x: number, reach: number, alpha: number) {
 }
 
 const changed: [elephant: string, mammoth: string, at: number][] = [["AAG", "AAC", 2], ["ACC", "GCC", 0], ["GCC", "TCC", 0], ["GAG", "CAG", 0]];
-/** The four words, each beside the fold it changes. */
-function recipe(c: Pen, t: number, x: number, which: 0 | 1, from: number, hot: number, alpha: number) {
-  changed.forEach((row, i) => {
-    const [a, b] = seats[i], k = ease(t, from + .14 * i, .5) * alpha, p = 21, cx = x + Math.sign(a) * (R + 50), cy = stream + 78 * b;
-    faded(c, k, () => [...row[which]].forEach((base, j) => {
-      const here = j === row[2] ? ease(t, hot + .16 * i, .4) : 0;
-      if (here && which) for (const [w, q] of [[23, .16], [17, .3]]) dot(c, cx + (j - 1) * p, cy, w, wash(C.energy, q * here));
-      letter(c, cx + (j - 1) * p, cy, p, { base, up: true, highlight: 0 });
+/** The four words, each beside the fold it changes. From second `turn` on, one letter after another becomes the mammoth's. */
+function recipe(c: Pen, t: number, x: number, y: number, from: number, turn: number, alpha: number) {
+  changed.forEach(([elephant, mammoths, at], i) => {
+    const [a, b] = seats[i], p = 24, cx = x + Math.sign(a) * (R + 56), cy = y + 78 * b, k = clamp((t - turn - .3 * i) / .5);
+    faded(c, ease(t, from + .12 * i, .5) * alpha, () => [...elephant].forEach((base, j) => {
+      const px = cx + (j - 1) * p;
+      if (j !== at || !k) return letter(c, px, cy, p, { base, up: true, highlight: 0 });
+      for (const [w, q] of [[30, .16], [21, .34]]) dot(c, px, cy, w * (1 + .5 * sin(Math.PI * k)), wash(C.energy, q * k));
+      c.save();
+      c.translate(px, cy);
+      c.scale(Math.max(.02, Math.abs(cos(Math.PI * k))), 1);
+      letter(c, 0, 0, p, { base: (k < .5 ? elephant : mammoths)[j], up: true, highlight: 0 });
+      c.restore();
     }));
   });
 }
 
 function vessel(c: Pen, t: number, m: Moments, go: number) {
   const tight = m("oxygen", "天一冷", "And in the cold"), hold = m("oxygen", "攥得太紧", "hold on too tight");
-  const cold = m("cold"), elephant = m("cold", "跟今天的大象", "Compared with"), four = m("cold", "只差四个词", "just four words"), loose = m("cold", "它也肯松手", "it still lets go");
-  const chill = ease(t, tight - .1, 1.6), zoom = 1.06 - .03 * ease(t, go - .4, 3);
+  const elephant = m("cold", "跟今天的大象", "Compared with"), four = m("cold", "只差四个词", "just four words"), loose = m("cold", "它也肯松手", "it still lets go");
+  const chill = ease(t, tight - .1, 1.6), close = ease(t, elephant - .7, 1.6) * (1 - ease(t, loose - .3, 1.8));
+  const zoom = 1.06 - .03 * ease(t, go - .4, 3) + .42 * close;
   const random = brushRandom(31);
-  camera(c, W / 2, H / 2, zoom, () => {
+  camera(c, W / 2, lerp(H / 2, 196, close), zoom, () => {
     c.drawImage(legWarm, 0, 0, W, H);
     // Without oxygen the muscle rests in the dark.
     faded(c, .72, () => {
@@ -154,9 +160,7 @@ function vessel(c: Pen, t: number, m: Moments, go: number) {
       c.fillStyle = wash("#0a1420", .3);
       c.fillRect(-40, 256, W + 80, H);
     });
-    // Oxygen from the mammoth's blood warms its own side only.
-    const given = ease(t, loose + 1, 2.2);
-    warmth(c, 272, 210 + 190 * given, given);
+    warmth(c, W / 2, 700 * ease(t, loose + .7, 2), 1);
     // Small things carried by, so that the blood is seen to flow.
     for (let i = 0; i < 46; i++) {
       const near = .4 + .6 * random(), x = (1080 * random() + 62 * near * t) % 1080 - 60, y = 74 + 148 * random() + 3 * sin(t + i);
@@ -166,16 +170,13 @@ function vessel(c: Pen, t: number, m: Moments, go: number) {
     // Two that let go as they pass, while it is warm.
     const off = ease(t, tight - .3, 1.5);
     [first, second].forEach((free, i) => carrier(c, t, { x: lerp(-110, [620, 330][i], ease(t, free - [2.3, 2.1][i], 2.5)) + 34 * Math.max(0, t - free) + 900 * off ** 1.6, y: bob(i), turn: sway(i), free, from: [620, 330][i] }));
-    // One that will not, in the cold, and beside it the mammoth's.
-    const pair = ease(t, cold - .5, 1.5), grip = ease(t, hold - .5, .8);
-    carrier(c, t, { x: lerp(lerp(-120, 470, ease(t, tight + .1, 1.7)), 690, pair), y: bob(2), turn: sway(2), free: Infinity, grip });
-    carrier(c, t, { x: lerp(-120, 272, ease(t, cold - .5, 1.7)), y: bob(3), turn: sway(3), free: loose + .1, grip: grip * (1 - ease(t, loose - .1, .3)) });
-    const quiet = 1 - ease(t, loose + 2.4, .8);
-    recipe(c, t, 690, 0, elephant + .3, Infinity, quiet);
-    recipe(c, t, 272, 1, four - .5, four, quiet);
-    const name = { ...words, size: 32 };
-    say(c, tr("大象的", "Elephant"), 690, 262, { ...name, alpha: ease(t, elephant - .1, .5) * quiet });
-    say(c, tr("猛犸的", "Mammoth"), 272, 262, { ...name, alpha: ease(t, cold + .4, .5) * quiet });
+    // One that will not, in the cold, until its recipe is the mammoth's.
+    const grip = ease(t, hold - .5, .8) * (1 - ease(t, loose - .1, .3)), quiet = 1 - ease(t, loose + .2, .8);
+    carrier(c, t, { x: lerp(-120, W / 2, ease(t, tight + .1, 1.7)), y: bob(2), turn: sway(2) * (1 - close), free: loose + .1, grip });
+    recipe(c, t, W / 2, bob(2), elephant - .1, four + .1, quiet);
+    const name = { ...words, size: 28 };
+    say(c, tr("今天的大象", "Elephant today"), W / 2, 262, { ...name, alpha: during(t, elephant - .1, four + .9, .4) });
+    say(c, tr("猛犸", "Mammoth"), W / 2, 262, { ...name, alpha: ease(t, four + 1.2, .4) * quiet });
   });
 }
 

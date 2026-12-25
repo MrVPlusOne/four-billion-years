@@ -1,11 +1,13 @@
 // A painted mammoth on jointed legs. Its gait is a walking elephant's, read off the 24 photographs
 // of one stride in Eadweard Muybridge, Animal Locomotion (1887), plate 733, public domain:
 // https://commons.wikimedia.org/wiki/File:Elephant_walking_(rbm-QP301M8-1887-733).jpg
+// How its body tips, its head nods and its trunk swings was measured on a bull walking past a camera:
+// https://commons.wikimedia.org/wiki/File:Elephant_marching_along.webm
 // The legs turn only at their joints, and a foot on the ground stays where it was put down.
 import { brushRandom, line, type Pen } from "../../sims/illustration";
 import { C, clamp, ease, lerp, mix, wash } from "../kit";
 import type { Point } from "../molecules-art";
-import { body, head, legs } from "./plates";
+import { body, haunch, head, legs, shoulder, trunk, tusk } from "./plates";
 
 const { sin, cos, PI, hypot, atan2 } = Math;
 
@@ -46,7 +48,7 @@ const near: Leg[] = [
 
 // One swing of a forefoot and a hind foot in nine steps: how far forward, how much higher, and the foot's tilt in degrees.
 const swing = {
-  fore: { on: [0, .2, .39, .56, .71, .82, .9, .96, 1], up: [0, 12, 26, 38, 52, 66, 66, 38, 0], tilt: [-44, -76, -84, -79, -72, -60, -42, -14, 12] },
+  fore: { on: [0, .2, .39, .56, .71, .82, .9, .96, 1], up: [0, 12, 26, 38, 52, 66, 66, 38, 0], tilt: [-44, -56, -57, -53, -46, -37, -25, -8, 12] },
   hind: { on: [0, .2, .39, .57, .72, .85, .94, .98, 1], up: [0, 8, 18, 27, 31, 28, 20, 9, 0], tilt: [-48, -53, -45, -33, -22, -11, -2, 7, 12] },
 };
 /** A smooth curve through evenly spaced values. */
@@ -74,7 +76,13 @@ function step(leg: Leg, stride: number, rest: number): { at: Point; tilt: number
 }
 
 /** The body sinks as each pair of legs takes the weight, and rises over it. */
-const heave = (stride: number) => 19 * cos(4 * PI * stride + .5);
+const heave = (stride: number) => 13 * cos(4 * PI * stride + .5);
+/** The front end drops as a forefoot takes the weight, more on the near side, and comes up again. */
+const tip = (stride: number) => -.018 * cos(4 * PI * (stride - .85)) - .011 * cos(2 * PI * (stride - .85));
+/** The mass goes ahead over the standing foot before the next one comes down, and is held back as it does. */
+const surge = (stride: number) => -13 * cos(4 * PI * (stride - .77));
+/** The head keeps steadier than the body. It nods once a stride, a third of a stride after the near forefoot lands. */
+const nod = (stride: number) => -.034 * cos(2 * PI * (stride - 1.16)) - .008 * cos(4 * PI * (stride - .9));
 
 /** Shoulder or hip, elbow or knee, wrist or ankle, and the tilt of the foot. */
 function pose(leg: Leg, stride: number, rest = 0) {
@@ -101,6 +109,33 @@ function limb(c: Pen, leg: Leg, stride: number, rest: number) {
   piece(0, turn);
 }
 
+/** The coat over a near shoulder or haunch goes with the bone below it, and is pushed up while the leg carries. */
+function over(c: Pen, leg: Leg, stride: number, art: HTMLImageElement, [x, y, w, h]: readonly number[], [px, py]: Point, give: number) {
+  const { at } = step(leg, stride, 0), p = ((stride - leg.phase) % 1 + 1) % 1;
+  c.save();
+  c.translate(px, py - (p < STAND ? 19 * sin(PI * p / STAND) : -8 * sin(PI * (p - STAND) / (1 - STAND))));
+  c.rotate(give * (leg.root[0] - at[0]) / (at[1] - leg.root[1]));
+  c.drawImage(art, x - px, y - py, w, h);
+  c.restore();
+}
+
+/** The trunk hangs and swings: each hand's breadth turns a little further than the one above, and later. */
+function hanging(c: Pen, stride: number, clock: number, lift: number) {
+  const n = 54, tall = 540 / n, k = trunk.naturalHeight / 540;
+  c.save();
+  c.translate(508, 420);
+  for (let i = 0; i < n; i++) {
+    const s = Math.max(0, i / n - .05), turn = s ** 1.15 * (.27 * (1 - .5 * lift) * cos(2 * PI * (stride - 1.12) - 1.5 * s) + .11 * sin(.83 * clock - 1.6 * s + 1) + .12 * lift) + .1 * s ** 5 * sin(1.7 * clock);
+    c.save();
+    c.rotate(turn);
+    // Each slice reaches a little under the next.
+    c.drawImage(trunk, 0, i * tall * k, trunk.naturalWidth, Math.min(tall + 2.5, 540 - i * tall) * k, 380 - 508, 0, 300, Math.min(tall + 2.5, 540 - i * tall));
+    c.restore();
+    c.translate(-tall * sin(turn), tall * cos(turn));
+  }
+  c.restore();
+}
+
 // Locks of the long coat along its lower edge. They hang over the tops of the legs and swing with wind and step.
 const locks = (() => {
   const random = brushRandom(733), hem: Point[] = [[640, 520], [700, 610], [770, 700], [850, 742], [1010, 742], [1090, 742], [1200, 782], [1330, 772], [1440, 792], [1540, 782], [1625, 726]];
@@ -115,7 +150,7 @@ const locks = (() => {
 })();
 function coat(c: Pen, t: number, stride: number) {
   for (const h of locks) {
-    const sway = 9 + 7 * sin(1.9 * t + h.own + h.x * .008) + 5 * sin(4 * PI * stride + h.x * .01);
+    const sway = 9 + 7 * sin(1.9 * t + h.own + h.x * .008) + 11 * sin(4 * PI * stride + h.x * .01) * (.4 + h.long / 110);
     const d = `M${h.x} ${h.y}q${4 * h.bend} ${.5 * h.long} ${8 * h.bend + sway * h.long / 90} ${h.long}`;
     line(c, d, "#211d1a", h.wide + 1.4);
     line(c, d, h.ink, h.wide);
@@ -142,16 +177,27 @@ export function mammoth(c: Pen, t: number, { clock = t, lift = 0 } = {}) {
   c.translate(-walked(t), 0);
   for (const leg of [...far, ...near]) limb(c, leg, stride, lift);
   // The body rises over each standing pair and tips a little from end to end. The legs reach up under the coat.
-  c.translate(1500, 700);
-  c.rotate(.0062 * sin(4 * PI * stride + .9));
-  c.translate(-1500, -700 + heave(stride) - 5 * lift * sin(1.7 * clock));
+  // Standing, it leans back a little, and forward again before the first foot lifts.
+  c.translate(1200 + surge(stride) * (1 - lift) + 20 * lift, 620);
+  c.rotate(tip(stride));
+  c.translate(-1200, -620 + heave(stride) - 5 * lift * sin(1.7 * clock));
   c.drawImage(body, 90, 50, 1640, 910);
-  // The heavy head comes after: it dips when the shoulders have already stopped.
+  over(c, near[0], stride, haunch, [1320, 350, 350, 500], [1490, 380], .19);
+  over(c, near[1], stride, shoulder, [800, 290, 320, 520], [960, 330], .24);
   c.save();
   c.translate(790, 350);
-  c.rotate(.026 * sin(4 * PI * stride - .7) + .008 * sin(2 * PI * stride) + .1 * lift);
+  const bow = nod(stride) - tip(stride) + .1 * lift;
+  c.rotate(bow);
   c.translate(-790, -350);
   c.drawImage(head, 90, 50, 770, 910);
+  c.save();
+  // It hangs straight down, whatever the head does.
+  c.translate(508, 440);
+  c.rotate(-.6 * bow);
+  c.translate(-508, -440);
+  hanging(c, stride, clock, lift);
+  c.restore();
+  c.drawImage(tusk, 400, 390, 260, 400);
   c.restore();
   for (const { x, y, long, fade, own } of rime) line(c, `M${x} ${y}q${.5 * long} ${.12 * long} ${long} ${.62 * long}`, wash("#dfe5ea", .62 * fade), 2 + 3.4 * own);
   coat(c, clock, stride);

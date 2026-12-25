@@ -212,7 +212,8 @@ function blood(c: Pen, t: number, m: Moments) {
   const machine = m("sickle", "而眼前这台机器里", "there's one more surprise");
   const stiff = ease(t, hard, 1.12), out = ease(t, string, .7), back = ease(t, machine, 1.55);
   c.drawImage(ground("water"), 0, 0, W, H);
-  faded(c, 1 - out, () => {
+  // Once the vessel below covers it all, this is gone: it must not shine through as that one fades.
+  faded(c, t < tiny + .5 ? 1 - out : 0, () => {
     // The camera follows one disc through the narrow part of the vessel.
     const progress = clamp((t - m("sickle") - .23) / (recipe + .82 - m("sickle")));
     const journey = .8 * progress + .2 * ease(progress, 0, 1);

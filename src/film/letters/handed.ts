@@ -144,6 +144,7 @@ const glow = (c: Pen, x: number, y: number, r: number, k: number) => {
 
 /** A cell with its first few machines. As `open` runs to 1 they make room in the middle, as `store` does they join a crowd. */
 function member(c: Pen, t: number, x: number, y: number, r: number, open = 0, store = 0) {
+  c.imageSmoothingQuality = "high";
   c.drawImage(cell(), x - r * 1.09, y - r * 1.09, 2.18 * r, 2.18 * r);
   for (let i = 0; i < 7; i++) {
     const a = i * 2.4, q = lerp(.68 * Math.sqrt((i + .4) / 7), .8, open);
@@ -155,9 +156,13 @@ function member(c: Pen, t: number, x: number, y: number, r: number, open = 0, st
 const wall = (a: number) => .995 + .027 * sin(3 * a + 1) + .016 * sin(7 * a);
 const step = 1.32, half = .76;
 
+/** Which of its machines are old ones, and wear out. */
+const worn = [1, 4, 5];
+
 /** One division seen whole, from 0 to 1: a cell of radius `r` in the middle of the frame stretches along `axis`, narrows and parts.
+ * As `renew` runs to 1 the old machines go dark and fall apart and new ones are built in their place.
  * Its machines double and half of them go each way. `fine` keeps the lines as thin as they were while we come closer. */
-function parting(c: Pen, t: number, k: number, r: number, axis: number, turn: number, fine: number, first: boolean) {
+function parting(c: Pen, t: number, k: number, r: number, axis: number, turn: number, fine: number, first: boolean, renew = 0) {
   // Cassini's ovals: one round shape while a < 1, two drops touching at a = 1.
   const a = lerp(.05, 1, clamp(k / .7)), b = r * lerp(1, Math.sqrt(PI / 2), a), apart = ease(k, .68, .32);
   const reach = lerp(1.03 * b, step * r, apart) * a, small_ = half * r;
@@ -172,7 +177,7 @@ function parting(c: Pen, t: number, k: number, r: number, axis: number, turn: nu
     shapes.push(d);
   } else for (const s of [0, PI]) {
     // Each drop rounds itself off about its own middle.
-    const d = new Path2D(), x = reach * cos(axis + s), y = reach * sin(axis + s), round = ease(k, .7, .22);
+    const d = new Path2D(), x = reach * cos(axis + s), y = reach * sin(axis + s), round = ease(k, .7, .12);
     for (let i = 0; i < 90; i++) {
       const u = PI / 4 * (i / 45 - 1), q = r * Math.sqrt(PI / 2) * Math.SQRT2 * Math.sqrt(Math.max(0, cos(2 * u)));
       const [px, py] = [q * cos(u) - 1.03 * r * Math.sqrt(PI / 2), q * sin(u)], v = axis + s + Math.atan2(py, px), far = lerp(hypot(px, py), small_ * wall(v), round);
@@ -201,33 +206,50 @@ function parting(c: Pen, t: number, k: number, r: number, axis: number, turn: nu
     const side = (n + i) % 2 ? PI : 0, q = .68 * Math.sqrt((i + .4) / 7), m = ease(k, .12, .52), u = 2.4 * i + turn;
     const x = lerp(r * q * cos(u + 1.2 * n), home * cos(axis + side) + small_ * q * cos(u + spin), m);
     const y = lerp(r * q * sin(u + 1.2 * n), home * sin(axis + side) + small_ * q * sin(u + spin), m);
-    faded(c, n && !first ? ease(k, 0, .25) : 1, () => little(c, x + .012 * r * sin(1.3 * t + i), y + .012 * r * cos(t + 2 * i), lerp(.1, .1 * half, k) * r));
+    const own = !n && worn.includes(i) ? clamp(1.3 * renew - .15 * worn.indexOf(i)) : 0, old = own < .5, px = x + .012 * r * sin(1.3 * t + i), py = y + .012 * r * cos(t + 2 * i), size = lerp(.1, .1 * half, k) * r;
+    if (!own) faded(c, n && !first ? ease(k, 0, .25) : 1, () => little(c, px, py, size));
+    else faded(c, old ? 1 - ease(own, .22, .26) : ease(own, .52, .2), () => {
+      if (old) c.filter = `saturate(${1 - .9 * ease(own, 0, .15)}) brightness(${1 - .5 * ease(own, 0, .2)})`;
+      else glow(c, px, py, 6 * size, .9 * sin(PI * ease(own, .5, .5)));
+      little(c, px, py + (old ? .5 * size * ease(own, .2, .3) : 0), size * (old ? 1 : lerp(.4, 1, ease(own, .52, .3))));
+    });
   }
   c.restore();
 }
 
-/** Which way each cell parts, and how long that takes in shares of the whole. We stay with one of every two. */
-const axes = [0, .9, -.5, 2.2, -1.9, .4, 2.7, -.8], spans = [1.15, .8, .6, .5, .5, .62, .95];
-const spin = .7;
+/** How many times we see every cell divide, and how much its machines have turned about by then each time. */
+const rounds = 4, spin = .7;
+/** The cell we follow in the end: which way its line went each time. */
+const chosen = [0, 1, 1, 0];
+const born = (n: number, round: number) => .5 + .5 * sin(12.9 * n + 4.1 * round);
 
-/** One cell becomes two, and one of those two becomes two, and again, down to the cell that `egg` is about. */
-function generations(c: Pen, t: number, split: number, on: number, egg: number) {
-  const begun = split - .3, all = spans.reduce((a, b) => a + b);
-  let from = begun, n = 0, long = on - .15 - begun;
-  while (n < spans.length && t >= from + long) {
-    from += long;
-    long = (egg - .8 - on + .15) * spans[n++] / all;
+/** One cell becomes two, all of these two, and again. Then we come close to one of them: the cell that `egg` is about. */
+function generations(c: Pen, t: number, split: number, on: number, more: number, egg: number) {
+  // The two of the first division stay a while: their machines wear out and are built anew. Then it goes fast.
+  const begun = split - .3, slow = on - .15 - begun, quick = (egg - 1.9 - more) / (rounds - 1);
+  const n = t < on - .15 ? 0 : Math.min(rounds, 1 + Math.max(0, Math.floor((t - more) / quick))), long = n ? quick : slow;
+  const from = n ? more + (n - 1) * quick : begun, waits = n === 1 && t < more;
+  const all: { x: number; y: number; n: number; line: boolean }[] = [{ x: 480, y: 300, n: 1, line: true }];
+  const axis = (own: number, round: number) => round % 2 * PI / 2 + .1 + .3 * sin(7.3 * own + 2 * round);
+  for (let round = 0; round < n; round++) for (const { x, y, n: own, line } of all.splice(0)) for (const s of [0, 1]) {
+    const a = axis(own, round) + s * PI, far = 150 * half ** round * step;
+    all.push({ x: x + far * cos(a), y: y + far * sin(a), n: 2 * own + s, line: line && chosen[round] === s });
   }
-  // The last of the line is whole again and stays.
-  const k = Math.min(1, (t - from) / long), follow = ease(k, n ? .45 : .72, n ? .55 : .28), axis = axes[n], zoom = lerp(1, 1 / half, follow);
-  const pan = 150 * step * follow, gone = axes.slice(0, n).reduce(([x, y], a) => [x + cos(a), y + sin(a)], [0, 0]).map((v, i) => 150 * step / half * v + pan * zoom * (i ? sin(axis) : cos(axis)));
-  // Specks in the water show that we travel.
+  // Back a little as they fill the frame, and down to one.
+  const r = 150 * half ** n, wide = lerp(1, .84, ease(t, more, 3 * quick)), k = ease(t, egg - 1.9, 1.5), close = 1 / half ** rounds;
+  const zoom = exp(lerp(log(wide), log(close), k)), go = (1 / wide - 1 / zoom) / (1 / wide - 1 / close), it = all.find(q => q.line)!;
   const random = brushRandom(77);
-  for (let i = 0; i < 70; i++) {
-    const near = .25 + .75 * random(), x = ((1100 * random() - near * gone[0]) % 1100 + 1100) % 1100 - 70, y = ((680 * random() - near * gone[1]) % 680 + 680) % 680 - 70;
-    dot(c, x, y, 1 + 2.4 * near, wash("#bfe0dc", .1 + .16 * near));
-  }
-  camera(c, 480 + pan * cos(axis), 300 + pan * sin(axis) - 30 / zoom, zoom, () => parting(c, t, k, 150, axis, (n - spans.length - 1) * spin, 1 / zoom, !n));
+  camera(c, lerp(480, it.x, go), lerp(300, it.y, go) - 30 / zoom, zoom, () => {
+    for (let i = 0; i < 90; i++) dot(c, 1300 * random() - 170 + 5 * sin(.4 * t + i), 760 * random() - 110 + 9 * sin(.3 * t + 2 * i), 1 + 1.7 * random(), wash("#bfe0dc", .1 + .14 * random()));
+    for (const q of all) {
+      c.save();
+      c.translate(q.x - 480, q.y - 300);
+      // They do not all start at the same moment.
+      if (n === rounds) member(c, t, 480, 300, r);
+      else parting(c, t, clamp((t - from - .16 * long * (n && born(q.n, n))) / (n ? .84 * long : long)), r, axis(q.n, n), (n - rounds) * spin, r / 150, !n, waits ? clamp((t - on) / (more - on)) : 0);
+      c.restore();
+    }
+  });
 }
 
 export function handed(c: Pen, t: number, m: Moments) {
@@ -241,9 +263,9 @@ export function handed(c: Pen, t: number, m: Moments) {
   faded(c, down, () => {
     c.drawImage(sea(), 0, 0, W, H);
     glow(c, 480, 60, 330, .13);
-    const still = ease(t, egg - .7, 1.5), pull = ease(t, given - .5, 3), z = exp(lerp(log(24), log(view), pull));
+    const still = ease(t, egg - .7, 1.5), pull = ease(t, given - 1, 2.7), z = exp(lerp(log(24), log(view), pull));
     const wide = lerp(150, 200, still);
-    if (still < 1) faded(c, 1 - ease(still, 0, .25), () => generations(c, t, split, on, egg));
+    if (still < 1) faded(c, 1 - ease(still, 0, .25), () => generations(c, t, split, on, at("一代传一代", "Generation after") - .1, egg));
     const painted = 1 - ease(z, 5, 5), x = lerp(480, 480 + (light[0] - 480) * view, pull), y = lerp(lerp(300, 286, still), 270 + (light[1] - 272) * view, pull);
     faded(c, painted, () => camera(c, light[0] - (x - W / 2) / z, light[1] - (y - H / 2) / z, z, () => c.drawImage(mother, 0, 0, W, H)));
     const r = wide * z / 24;

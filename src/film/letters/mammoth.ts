@@ -11,7 +11,7 @@ import { C, H, W, cached, camera, clamp, during, ease, faded, lerp, mix, say, wa
 import { oxygen } from "../membrane";
 import { chain, dna, ribosome } from "../molecules";
 import type { Point } from "../molecules-art";
-import { dark, drop, summer, winter } from "./plates";
+import { dark, drop, hemoglobin, summer, winter } from "./plates";
 import { handed } from "./handed";
 import { leg } from "./leg";
 import { night } from "./night";
@@ -26,7 +26,7 @@ const depth = W * winter.naturalHeight / winter.naturalWidth;
 const words = { color: C.paper, halo: false, weight: 650 };
 
 export function paint(c: Pen, t: number, m: Moments) {
-  const broken = m("mammoth", "早就碎了", "broken"), lend = m("lend"), red = m("red"), blood = m("red", "是红的", "It's red") + .4;
+  const broken = m("mammoth", "早就碎了", "broken"), lend = m("lend"), red = m("red"), blood = m("red", "是红的", "It's red") + 1.4;
   const why = m("why"), last = m("unbroken");
   const layers: [number, number, () => void][] = [
     [m("mammoth") - 9, 1, () => ground_(c, t, m)],
@@ -35,13 +35,19 @@ export function paint(c: Pen, t: number, m: Moments) {
     [red - 1.6, 1.1, () => reading(c, t, m)],
     [blood - .2, .9, () => vial(c, t, m)],
     [why - .5, 1.3, () => handed(c, t, m)],
-    // It gets dark between the mother and the animal in the ground.
-    [last - 1.5, 1, () => c.drawImage(night(), 0, 0, W, H)],
-    [last - .5, 1.3, () => rising(c, t, m)],
+    // It gets dark around the mother, but for the light she carries.
+    [last - 1.7, .9, () => c.drawImage(night(), 0, 0, W, H)],
+    [last - .7, 1.3, () => rising(c, t, m)],
   ];
   // Each layer covers the one before it. Paint only those still in sight.
   const top = layers.filter(([at, over]) => t >= at + over).length - 1;
   layers.slice(Math.max(0, top)).forEach(([at, over, show]) => faded(c, ease(t, at, over), show));
+  // That light goes on into the frozen ground, where the letters lie.
+  if (t > last - 1.7) upwards(c, t, m, k => faded(c, 1 - ease(k, .3, .35), () => {
+    c.translate(...seed);
+    faded(c, ease(t, last - 1.7, .6), () => warmth(c, 34 + 3 * sin(2 * t), 34 + 3 * sin(2 * t)));
+    dot(c, 0, 0, 3.2, wash(C.card, .9 * ease(t, last - 1.7, .6)));
+  }));
 }
 
 // ---------- In the frozen ground ----------
@@ -211,7 +217,10 @@ function reading(c: Pen, t: number, m: Moments) {
     c.fillRect(ball[0] - r, ball[1] - r, 2 * r, 2 * r);
   });
   // What was still inside the machine comes into sight as the machine goes.
-  faded(c, ease(t, red - 1, .55), () => chain(c, points, 15, { seq: order, t }));
+  const whole = ease(t, red + .25, .9), r = lerp(62, 104, whole);
+  faded(c, ease(t, red - 1, .55) * (1 - ease(whole, .5, .5)), () => chain(c, points, 15, { seq: order, t }));
+  // Four such balls make the painted molecule, the one the vessel will show.
+  faded(c, whole, () => c.drawImage(hemoglobin, ball[0] - r, ball[1] - r, 2 * r, 2 * r));
 }
 
 // ---------- The drop ----------
@@ -233,10 +242,10 @@ function outline(z: number) {
 }
 
 function vial(c: Pen, t: number, m: Moments) {
-  const blood = m("red", "是红的", "It's red") + .2, name = m("red", "血红蛋白", "mammoth hemoglobin");
+  const blood = m("red", "是红的", "It's red") + 1.2, name = m("red", "血红蛋白", "mammoth hemoglobin");
   const give = m("oxygen", "给它氧气", "They gave it"), take = m("oxygen", "它接住了", "and it took"), trip = m("oxygen", "血从肺里", "Blood picks up");
   const loose = m("cold", "它也肯松手", "it still lets go");
-  const enter = loose + 4.8, gone = m("cold", "早就不在了", "is long gone"), blow = m("cold", "它的血", "Its blood");
+  const enter = loose + 4.3, gone = m("cold", "早就不在了", "is long gone"), blow = m("cold", "它的血", "Its blood");
   const grown = ease(t, blood, 1.5), into = ease(t, enter - 1.4, 2.6), back = ease(t, blow - .9, 2.2);
   const inside = into * (1 - back), z = Math.exp(Math.log(7) * inside), bright = ease(t, take + .1, 1.6);
   c.drawImage(dark, 0, 0, W, H);
@@ -262,10 +271,10 @@ function vial(c: Pen, t: number, m: Moments) {
     const open = ease(inside, 0, .34), q = lerp(.76, 1, open), push = 1 + .1 * ease(t, enter + .6, gone - enter);
     c.save();
     c.translate(lerp(belly[0], W / 2, open), lerp(belly[1] - 62, H / 2, open));
-    // We come close to the animal while it stands there. The squall hides the way back.
-    const near = t < gone - .55 ? ease(t, enter + 1.4, 6.6) : 0, zoom = q * lerp(push, 1.7, near);
+    // We come close only while the animal stands, and it stays where it is in the frame. The squall hides the way back.
+    const near = t < gone - .55 ? ease(t, enter + 3.5, 3.4) : 0, zoom = q * lerp(push, 1.34, near);
     c.scale(zoom, zoom);
-    c.translate(-lerp(W / 2, 400, near), -lerp(H / 2, 345, near));
+    c.translate(-lerp(W / 2, 452, near), -lerp(H / 2, 315, near));
     // Its blood still holds what the storm has taken: at the end it walks on in there.
     const again = t > blow + .3;
     storm(c, again ? t - blow - 1.4 : t - enter + 2, again ? 0 : clamp((t - gone + 3.1) / 5), lerp(.46, 1, ease(inside, .1, .8)), again ? ease(t, blow + .7, 1.3) : 1, again);
@@ -340,17 +349,23 @@ function gas(c: Pen, t: number, give: number, take: number) {
 
 // ---------- Up again ----------
 
+/** The light of the mother's painting, where it lies when the ground comes into sight. */
+const seed: Point = [457.5, 903];
+/** From the ground up into the air, by `k` from 0 to 1. */
+function upwards(c: Pen, t: number, m: Moments, paint: (k: number) => void) {
+  const wait = m("unbroken", "等四万年", "forty thousand"), k = ease(t, wait - .6, m("relay") - wait + .4);
+  look(c, 480, lerp(812, 258, k), lerp(1.14, 1.05, k), () => paint(k));
+}
 function rising(c: Pen, t: number, m: Moments) {
-  const wait = m("unbroken", "等四万年", "forty thousand"), alive = m("unbroken", "还有生命", "there is still");
-  const k = ease(t, wait - .6, m("relay") - wait + .4), warm = ease(t, alive - 1.2, 2.6);
-  look(c, 480, lerp(812, 258, k), lerp(1.14, 1.05, k), () => {
+  const last = m("unbroken"), alive = m("unbroken", "还有生命", "there is still"), warm = ease(t, alive - 1.2, 2.6);
+  upwards(c, t, m, k => {
     c.drawImage(winter, 0, 0, W, depth);
     faded(c, warm, () => c.drawImage(summer, 0, 0, W, W * summer.naturalHeight / summer.naturalWidth));
-    // Its letters are still down there.
+    // Its letters are still down there. They light up from that one light outwards.
     const random = brushRandom(23);
     for (let i = 0; i < 26; i++) {
-      const x = 250 + 560 * random(), y = 690 + 270 * random(), own = 6 * random();
-      say(c, "ATGC"[i % 4], x, y, { size: 19, weight: 700, halo: false, color: mix(C.energy, C.paper, .35), alpha: (.25 + .4 * sin(.9 * t + own) ** 2) * (1 - ease(k, .35, .4)) });
+      const x = 250 + 560 * random(), y = 690 + 270 * random(), own = 6 * random(), lit = ease(t, last - .3 + Math.hypot(x - seed[0], y - seed[1]) / 260, .7);
+      say(c, "ATGC"[i % 4], x, y, { size: 19, weight: 700, halo: false, color: mix(C.energy, C.paper, .35), alpha: lit * (.25 + .4 * sin(.9 * t + own) ** 2) * (1 - ease(k, .35, .4)) });
     }
     // Cotton grass, seeds on the wind.
     for (let i = 0; i < 46; i++) {
