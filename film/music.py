@@ -100,6 +100,30 @@ def hall(x: np.ndarray, seconds: float = 3.2) -> np.ndarray:
     return wet
 
 
+def wind(seconds: float) -> np.ndarray:
+    """Wind over open snow: dull noise whose colour and strength wander in slow gusts, in stereo."""
+    rng, n = np.random.default_rng(66), int(seconds * RATE)
+    t, out = np.arange(n) / RATE, np.zeros((n, 2))
+    for side in range(2):
+        noise = rng.standard_normal(n)
+        deep = lfilter([.02], [1, -.98], noise)
+        whistle = lfilter([1, 0, -1], [1, -2 * .9985 * np.cos(2 * np.pi * 520 / RATE), .9985 ** 2], noise) * .008
+        gust = .62 + .25 * np.sin(2 * np.pi * .13 * t + side) + .13 * np.sin(2 * np.pi * .31 * t + 2 * side)
+        out[:, side] = 1.5 * deep * gust + whistle * gust ** 3
+    return out * (np.minimum(1, t / 2) * np.minimum(1, (seconds - t) / 4))[:, None]
+
+
+def footfall(rng: np.random.Generator) -> np.ndarray:
+    """A heavy, soft foot coming down in deep snow: a low thud, then the snow giving way."""
+    n = int(.9 * RATE)
+    t = np.arange(n) / RATE
+    thud = np.sin(2 * np.pi * (46 * t + 1.1 * (1 - np.exp(-t / .03)))) * np.exp(-t / .11) * np.minimum(1, t / .012)
+    # No two are alike: how dull the snow is, how slowly it gives way, and how long it settles.
+    dull, give, settle = rng.uniform(.86, .95), rng.uniform(.09, .2), rng.uniform(.1, .24)
+    grit = lfilter([1 - dull], [1, -dull], rng.standard_normal(n)) * np.repeat(rng.uniform(.25, 1, n // 400 + 1), 400)[:n]
+    return rng.uniform(.4, .7) * thud + 1.1 * grit * np.minimum(1, t / give) * np.exp(-np.maximum(0, t - give) / settle) * np.minimum(1, (n / RATE - t) / .1)
+
+
 def add(track: np.ndarray, at: float, sound: np.ndarray, gain: float = 1., pan: float = .5) -> None:
     i = int(at * RATE)
     if i >= len(track) or i < 0:
@@ -202,6 +226,20 @@ def score(timeline: dict, seconds: float) -> tuple[np.ndarray, np.ndarray]:
         if c.get("hush") and c["end"] - c["voice"][1] > 4:
             begin, length = c["voice"][1] - .6, c["end"] - c["voice"][1] + 2.4
             add(bed, begin, strings([x + key for x in (38, 57, 62, 69)], length, rng, 3.5), .55)
+
+    for c in cues:
+        for k, at in enumerate(c.get("steps", [])):
+            add(front, at - .03, footfall(rng), rng.uniform(.1, .17) if k else .07, .46 + .08 * (k % 2))
+        if "wind" in c:
+            begin, end = c["wind"]
+            add(front, begin - 1.4, wind(end - begin + 4.9), .08)
+        if c.get("theme"):
+            # The melody of the title, an octave lower and slower, alone.
+            begin = c["voice"][1] + 1.6
+            add(front, begin - 1.2, strings([26 + key, 38 + key, 57 + key, 62 + key, 66 + key], c["end"] - begin + 4, rng, 4.), 1.7)
+            for at, note in THEME:
+                add(front, begin + 1.25 * at, piano(note - 12 + key, .5, 6), .95, .5)
+                add(front, begin + 1.25 * at + .02, piano(note + key, .24, 6), .6, .6)
 
     for start, end in thinking:
         # Two soft notes a second, climbing a little, then the answer opens the chord.

@@ -6,11 +6,13 @@ photograph behind a drawing is named in a comment beside that drawing.
 ## All films
 
 - **Pictures:** drawn in code (TypeScript, Canvas and SVG) and photographed with a browser. No footage,
-  stock video or image generator is used in the films. Some covers are different: see the end.
+  stock video or image generator is used in the films, except for one passage of episode 4 (named there).
+  Some covers are different: see the end.
 - **People and animals:** drawn after single photographs or old engravings that are CC0 or in the
   public domain. None needs a credit; we give one anyway. Outlines were measured by hand or with
   [OpenCV](https://opencv.org) (Apache 2.0: contours, GrabCut). No pose or segmentation model is used.
-- **Movement:** written by hand. Nobody was filmed or traced from film.
+- **Movement:** written by hand. Nobody was filmed or traced from film. The mammoth of episode 4 walks like
+  an elephant in photographs from 1887 (named there).
 - **Music and sounds:** synthesized by `film/music.py` and `film/shorts_music.py`. No samples. The breath
   in the Shorts is cut from the narrator's own recording.
 - **Narration:** Gemini text to speech, voice “Leda”.
@@ -41,6 +43,14 @@ and add it here. Do not use tools whose licence forbids commercial use
 - PxHere (CC0): 223, 655507, 750431, 751331, 1374224
 - Commons: Photinus pyralis 179780353. Cleveland Museum of Art, Sinhalese Man (2018.221). iNaturalist:
   kirstie3 685594975, schoenitz 43529290.
+- The mammoth passage has painted plates made with an image generator (GitHub Copilot): the frozen ground,
+  the snowy steppe, the summer meadow, the drop of blood, the inside of the leg, the hemoglobin, the woman
+  at the window and the still mammoth.
+  They are in `src/plates/letters`. The mammoth was cut into jointed pieces and is moved by code.
+- Its walk is read off the 24 photographs of a walking elephant in Eadweard Muybridge, Animal Locomotion
+  (1887), plate 733, public domain.
+- The mammoth's hemoglobin: Campbell and others, Nature Genetics 42, 536 (2010). Sequences: GenBank FJ716093
+  and FJ716094 (mammoth), FJ716080 and FJ716083 (Asian elephant).
 
 ## Episode 5 · 蛋白质的折纸术 · Protein Origami
 

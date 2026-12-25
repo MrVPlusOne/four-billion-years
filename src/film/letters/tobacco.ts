@@ -162,7 +162,7 @@ function lantern(c: Pen, t: number, m: Moments) {
     say(c, tr("蛋白质", "Protein"), x, 450, words);
   });
   faded(c, ease(t, food, .46) * (1 - recipe), () => {
-    fuel(c, lerp(121, 292, join), lerp(379, 399, join) - 21 * Math.sin(Math.PI * join), 16);
+    fuel(c, lerp(121, 292, join) + 85 * recipe, lerp(379, 399, join) - 21 * Math.sin(Math.PI * join), 16);
     say(c, tr("燃料", "Fuel"), 121, 450, { ...words, alpha: 1 - join });
     say(c, "+", 205, 377, { ...words, size: 28, alpha: ease(t, enzyme, .4) * (1 - join) });
   });

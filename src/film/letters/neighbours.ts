@@ -45,69 +45,35 @@ function charge(c: Pen, x: number, y: number, r: number, word: string, alpha: nu
 
 export function paint(c: Pen, t: number, m: Moments) {
   const at = (zh: string, en: string) => m("neighbours", zh, en);
-  const two = at("前两个字母", "the first two letters");
-  const take = at("还是底稿上的", "Take G A A"), middle = at("换掉中间那个", "Change the middle letter");
-  const three = at("三种换法", "to anything else"), none = at("没有一颗带负电", "is negative");
-  const first = at("再换第一个", "Now change the first"), a = at("换成 A", "Make it an A");
-  const opposite = at("正好相反", "just the opposite"), plus = at("带的是正电", "a bead with a positive charge");
-  const thymine = at("换成 T", "Make it a T");
-  const copy = at("抄到纸条上", "On the slip"), uaa = at("是 UAA", "that reads U A A");
-  const stop = at("句号", "It's a full stop"), end = at("链子接到这里", "The chain ends right here");
-  const free = at("就断了", "right here");
-  const hundreds = at("后面说不定还有几百颗", "There may have been hundreds"), gone = at("全没了", "and they're all gone");
+  const take = at("拿 GAA", "Take the word"), first = at("把最前面的", "and change its first");
+  const thymine = at("换成 T", "to T");
+  const copy = at("抄到纸条上", "On the slip"), uaa = at("是 UAA", "that's U A A");
+  const stop = at("句号", "Full stop"), end = at("链子接到这里", "The chain breaks off");
+  const free = at("就断了", "right there");
+  const hundreds = at("后面说不定还有几百颗", "There might have been hundreds"), gone = at("全没了", "and they're all gone");
 
   const intro = ease(t, m("neighbours") + .16, .72);
   if (intro < 1) typo(c, t, m);
   faded(c, intro, () => c.drawImage(ground(), 0, 0, 960, 540));
-  const fan = ease(t, middle, Math.min(1.28, three - middle));
-  const back = ease(t, first, .86), spread = fan * (1 - back);
-  const turnA = ease(t, a, .63), turnT = ease(t, thymine, .63);
+  const turn = ease(t, thymine, .63), empty = ease(t, thymine + .15, .47);
   const stage = ease(t, end, Math.min(1.5, free - end + .31));
-  const pull = ease(t, take, 1.55);
-  const p = 139 - 61 * pull - 9 * spread;
-  const y = 261 - 122 * pull + 2 * Math.sin(t * 1.45);
-  const by = 375, r = 96 - 6 * spread;
-  const lit = during(t, middle, first + .43) + during(t, first + .38, copy + .6);
-  const coming = ease(pull, .82, .18);
-  const restore = ease(t, first, .51);
-  const firstBase = turnT > .5 ? "T" : turnA > .5 ? "A" : "G";
-  const positive = ease(t, opposite, .56), empty = ease(t, thymine + .15, .47);
-  const dim = 1 - stage;
-  faded(c, intro * dim * (1 - spread), () => {
+  const pull = ease(t, take, 1.55), dim = 1 - stage;
+  const p = 139 - 61 * pull, y = 261 - 122 * pull + 2 * Math.sin(t * 1.45), by = 375, r = 96;
+  const lit = during(t, first, copy + .6);
+  faded(c, intro * dim, () => {
     for (const dir of [-1, 1]) {
       const x = 480 + 4 * p * dir;
       dna(c, [[x - 2.5 * p, y], [x + 2.5 * p, y]], {
         seq: dir < 0 ? "ATCTG" : "GGCTA", mark: () => ({ missing: .78 }), alpha: .72,
       });
     }
-  });
-
-  // Keep each answer beside its word. Once all three minuses have gone
-  // the original comes back to try changing just the first letter.
-  for (const i of [0, 2, 1]) {
-    const center = i === 1;
-    const x = 480 + (i - 1) * 284 * spread;
-    const change = lerp(three, none - .87, i / 2);
-    const flip = ease(t, change, .52), swap = ease(t, change + .27, .5);
-    const newWord = ["GTA", "GCA", "GGA"][i];
-    const word = flip > .5 && restore < .5 ? newWord : firstBase + "AA";
-    const turning = Math.max(...[flip, restore, turnA, turnT].filter(k => k < 1), 0);
-    const beadY = by + 2.5 * Math.sin(1.61 * t + i);
-    faded(c, intro * dim * (center ? 1 : ease(spread, .38, .62)), () => {
-      triplet(c, x, y, p, word, restore < 1 ? 1 : 0, turning, lit);
-      faded(c, coming * (1 - empty), () => {
-        faded(c, 1 - during(t, a + .36, opposite + .52), () =>
-          arrow(c, x, y + 1.4 * p, x, beadY - .94 * r - 6, C.inkSoft, 2.1));
-        const other = swap * (1 - restore);
-        charge(c, x, beadY, r, "GAA", (1 - other) * (1 - ease(t, a + .39, .63)));
-        charge(c, x, beadY, r, newWord, other);
-        charge(c, x, beadY, r, "AAA", positive);
-        ring(c, x, beadY, 59, 57, ease(t, plus, .49), blue);
-      });
+    triplet(c, 480, y, p, (turn > .5 ? "T" : "G") + "AA", 0, turn < 1 ? turn : 0, lit);
+    const beadY = by + 2.5 * Math.sin(1.61 * t);
+    faded(c, ease(pull, .82, .18) * (1 - empty), () => {
+      arrow(c, 480, y + 1.4 * p, 480, beadY - .94 * r - 6, C.inkSoft, 2.1);
+      charge(c, 480, beadY, r, "GAA", 1);
     });
-  }
-  faded(c, intro * (1 - pull), () => {
-    ring(c, 480 - p * .5, y - .59 * p, 1.01 * p, .7 * p, ease(t, two + .64, .66), blue);
+    ring(c, 480 - p, y - .59 * p, .56 * p, .72 * p, ease(t, first, .5) * (1 - ease(t, copy, .3)), blue);
   });
   const write = ease(t, copy, Math.max(.65, uaa - copy + .54));
   const width = lerp(78, 29.52, stage), x = lerp(480, 746, stage), py = lerp(255, 354, write) + 42 * stage;

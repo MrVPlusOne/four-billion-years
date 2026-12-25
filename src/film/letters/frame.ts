@@ -133,15 +133,16 @@ function letters(c: Pen, text: string, extra: string, steps: ReturnType<typeof i
 }
 
 function experiment(c: Pen, t: number, m: Moments) {
-  const at = (zh: string, en: string) => m("frameshift", zh, en);
-  const gene = at("朝着同一个方向", "all go the same way"), first = at("多塞进去", "squeezing in"), second = at("再弄出一处", "They made another");
-  const third = at("凑到三处", "three of the same kind"), answer = m("frame"), yes = m("frame", "又能用了", "it works again");
-  const dark = ease(t, at("基因就不管用了", "The gene stopped working"), .47), on = 1 - dark + ease(t, yes, .46);
-  const ask = at("现在，同样的错", "Now, three of the same kind");
+  const at = (zh: string, en: string) => m("three", zh, en);
+  const gene = at("还没有人", "nobody could read"), first = at("多塞进去", "squeezing in"), second = at("再塞一个", "Another one");
+  const third = at("塞到第三个", "a third"), answer = m("frame"), yes = m("frame", "又能用了", "it works again");
+  const dark = ease(t, at("坏了", "it's broken"), .47), on = 1 - dark + ease(t, yes, .46);
+  const ask = at("现在", "Now");
   const open = ease(t, gene - .38, 1.46), small = ease(t, ask - .99, 1.18) * (1 - ease(t, answer, 1.5));
   c.drawImage(ground("water"), 0, 0, W, H);
   const x = lerp(482, 320 + 60 * small, open) + 5 * Math.sin(t * 1.4), y = lerp(124, 90, open) + 4 * Math.sin(t);
   const zoom = lerp(1.06, .61, open);
+  say(c, "1961", 176, 250, { size: 58, weight: 700, halo: false, alpha: ease(t, m("three") + .3, .6) * (1 - ease(open, 0, .4)) });
   c.save();
   c.translate(x, y);
   c.rotate(.21 + .04 * Math.sin(t * .91));

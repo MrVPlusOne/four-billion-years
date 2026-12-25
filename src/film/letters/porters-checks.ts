@@ -23,8 +23,8 @@ export function checking(c: Pen, t: number, m: Moments) {
   const answer = m("twochecks"), twice = test("查两遍", "It checks twice");
   const weak = test("粘得不牢", "don't stick well"), fall = test("先掉下去", "fall off first");
   const stays = test("留下来的", "For any porter"), spend = test("机器花掉一份能量", "the machine spends");
-  const swing = test("把它往里", "moves it one step"), oneWay = test("这一步", "That step");
-  const gap = test("珠子先不接", "the bead isn't joined"), wait = test("再等一下", "a short wait");
+  const swing = test("把它往里", "moves it one step"), oneWay = swing + .7;
+  const wait = test("再等一下", "waits a moment"), gap = wait - .1;
   const drop = test("又多了一次", "another chance"), count = test("打个比方", "Let's say");
   if (t >= count + .61) return tally(c, t, m);
   // Compare two trials of CUU at GUA. Keep the survivor in view while
@@ -84,7 +84,7 @@ export function checking(c: Pen, t: number, m: Moments) {
         const offset = (1 - enter) * 284 + 252 * gone;
         const vx = x + offset + tremble, vy = y - 4 - 64 * (1 - enter) - 37 * gone;
         const tx = vx + lerp(110, -9, inside) + tremble * 1.6, ty = vy - 179 - 10 * inside - 14 * Math.sin(inside * Math.PI);
-        const there = enter * (1 - gone);
+        const there = enter * (1 - ease(gone, 0, .5));
         const point = ease(t, stick, .52) * ease(there, .78, .22) * (1 - ease(t, swing, .44));
         const cost = ease(t, spend, .4);
         const mark = ease(t, oneWay, .52);

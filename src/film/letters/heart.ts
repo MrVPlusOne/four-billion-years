@@ -9,18 +9,11 @@ import { machine, protein, slip } from "../molecules";
 import { ribbon, type Point } from "../molecules-art";
 import { bubbles, nightSea, underwater } from "../replicators/origin-art";
 import { cradle, handover, inside } from "./heart-art";
-import { relay } from "./heart-relay";
 
 export function paint(c: Pen, t: number, m: Moments) {
   const think = m("origin"), guess = m("origin", "所以很多人猜", "So many scientists suspect");
-  const again = m("origin", "但它的心", "But its heart"), back = m("relay");
+  const again = m("origin", "但它的心", "But its heart");
   if (t < think) return inside(c, t, m);
-  if (t >= back) {
-    const dark = ease(t, back, .72);
-    if (dark < 1) living(c, t, m, again);
-    faded(c, dark, () => relay(c, t, m));
-    return;
-  }
   const then = ease(t, Math.max(guess, m("origin", "还能自己干活", "and it can also") + 2.57), .85), now = ease(t, again, 1.28);
   if (then < 1) {
     c.drawImage(ground("water"), 0, 0, W, H);

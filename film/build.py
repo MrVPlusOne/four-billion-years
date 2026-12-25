@@ -202,6 +202,13 @@ def estimate(text: str, en: bool) -> tuple[np.ndarray, list[tuple[int, float]]]:
     return np.zeros(int(now * RATE), np.float32), knots
 
 
+def moment(text: str, knots, *phrase: str) -> float:
+    """The second a line reaches a phrase, given in both languages."""
+    offset = next((text.index(x) for x in phrase if x in text), text.rfind(". ") + 2)
+    (a, ta), (b, tb) = next(p for p in zip(knots, knots[1:]) if p[0][0] <= offset < p[1][0])
+    return ta + (tb - ta) * (offset - a) / (b - a)
+
+
 def build(script: Path, lang: str, wavs: Path, out: Path, episode: int, pace: Pace, ffmpeg: str) -> dict:
     """Write timeline.json and voice.wav for a film's script.
 
@@ -211,6 +218,8 @@ def build(script: Path, lang: str, wavs: Path, out: Path, episode: int, pace: Pa
     `after` is the silence that follows a line, instead of a breath, and `rest`
     lists sentences inside it, in both languages, that a longer silence follows. `act`
     marks the first line of a new part and `score` a line with music under it.
+    `theme` plays the film's melody in the silence after a line, and `wind` names
+    the phrases between which a storm is heard, each with seconds to add.
     """
     en = lang == "en"
     out.mkdir(parents=True, exist_ok=True)
@@ -219,7 +228,7 @@ def build(script: Path, lang: str, wavs: Path, out: Path, episode: int, pace: Pa
     cues, track, missing, now = [], [], [], 0.
     for spec in json.loads(script.read_text()):
         kind = spec.get("kind", "line")
-        cue = {"id": spec["id"], "kind": kind, "start": round(now, 4)} | {k: spec[k] for k in ("act", "score", "hush") if k in spec}
+        cue = {"id": spec["id"], "kind": kind, "start": round(now, 4)} | {k: spec[k] for k in ("act", "score", "hush", "theme") if k in spec}
         if "chapter" in spec:
             cue["chapter"] = spec["chapter"][en]
         if kind == "card":
@@ -243,15 +252,17 @@ def build(script: Path, lang: str, wavs: Path, out: Path, episode: int, pace: Pa
             now = t0 + len(speech) / RATE
             cue |= {"voice": [round(t0, 4), round(now, 4)], "text": text,
                     "spoken": [[k, round(t0 + t, 3)] for k, t in knots]}
+            if "steps" in spec:
+                cue["steps"] = [round(moment(text, cue["spoken"], zh, english) + later, 3) for zh, english, later in spec["steps"]]
+            if "wind" in spec:
+                cue["wind"] = [round(moment(text, cue["spoken"], zh, english) + later, 3) for zh, english, later in spec["wind"]]
             if unspoken:
                 cue["unspoken"] = [round(t0 + unspoken[0], 3), round(t0 + unspoken[1], 3), unspoken[2]]
             if text != spec[lang]:
                 cue["script"] = spec[lang]
             if kind == "question":
                 think = spec.get("think", pace.think)
-                offset = text.index(spec["asked"][en]) if spec["asked"][en] in text else text.rindex(". ") + 2
-                (a, ta), (b, tb) = next(p for p in zip(cue["spoken"], cue["spoken"][1:]) if p[0][0] <= offset < p[1][0])
-                cue |= {"asked": round(ta + (tb - ta) * (offset - a) / (b - a), 3), "ask": spec["ask"][en],
+                cue |= {"asked": round(moment(text, cue["spoken"], *spec["asked"]), 3), "ask": spec["ask"][en],
                         "think": [round(now + .2, 4), round(now + .2 + think, 4)]}
                 cue |= {k: spec[k] for k in ("bet", "answer") if k in spec}
                 if "options" in spec:

@@ -1,81 +1,18 @@
 // A mistake made in reading leaves the original alone. A mistake in the
 // original travels with every transcript.
-import { tr } from "../../i18n";
-import { dot, fill, line, type Pen } from "../../sims/illustration";
-import { arrow } from "../../sims/lib";
+import { fill, line, type Pen } from "../../sims/illustration";
 import type { Moments } from "../film";
 import { C, H, W, camera, clamp, during, ease, faded, ground, lerp, mix, ring, say, wash } from "../kit";
-import { chain, dna, machine, porter, ribosome, slip } from "../molecules";
+import { chain, dna, ribosome, slip } from "../molecules";
 import type { Point } from "../molecules-art";
 import { words } from "./porters-reader";
-import { gtp } from "./price-art";
 
 const red = mix(C.selfish, C.ink, .2);
 
-export function gate(c: Pen, t: number, m: Moments) {
-  const reading = ease(t, m("gate", "就算这样", "Even so"), .65);
+export function paint(c: Pen, t: number, m: Moments) {
   const master = ease(t, m("gate", "抄 DNA", "Copying DNA"), .68);
-  faded(c, 1 - reading, () => checks(c, t, m));
-  faded(c, reading * (1 - master), () => readAgain(c, t, m));
+  faded(c, 1 - master, () => readAgain(c, t, m));
   faded(c, master, () => transcripts(c, t, m));
-}
-
-/** A stop behind each hinged leaf prevents either from opening to the left. */
-function door(c: Pen, turn: number) {
-  for (const side of [1, -1]) {
-    c.save();
-    c.translate(480, 230 - side * 92);
-    c.scale(1, side);
-    line(c, "M0-33V0H-25V32", C.ink, 13);
-    line(c, "M0-33V0H-25V32", C.machine, 9);
-    c.rotate(-1.19 * turn);
-    const leaf = "M-10 1Q-11-12 0-12Q11-12 10 1L8 82Q8 91 0 91Q-8 91-8 82Z";
-    fill(c, leaf, mix(C.machine, C.paper, .27));
-    line(c, leaf, C.ink, 2.5);
-    line(c, "M-4 18L-3 81", C.paper, 2);
-    for (let i = 0; i < 11; i++) line(c, `M1 ${20 + i * 5}l6 7`, C.inkSoft, .95);
-    dot(c, 0, 0, 12, C.ink);
-    dot(c, 0, 0, 8, C.energy);
-    c.restore();
-  }
-}
-
-function checks(c: Pen, t: number, m: Moments) {
-  const opening = m("gate", "过一道", "go through"), both = m("gate", "把同一个", "and check the same");
-  const twice = m("gate", "查上两遍", "twice"), name = m("gate", "动力学", "kinetic proofreading");
-  const spend = ease(t, m("gate") + .48, .72), open = ease(t, opening, .72);
-  const swing = ease(t, opening + .58, 1.12);
-  const widen = ease(t, opening - .45, 1.69);
-  c.translate(480, 270);
-  c.scale(1.25 - .25 * widen, 1.25 - .25 * widen);
-  c.translate(-308 - 172 * widen, -220 - 50 * widen);
-  faded(c, ease(swing, 0, .18), () => arrow(c, 328, 230, 345 + 305 * swing, 230, C.inkSoft, 5));
-  door(c, open * (1 - ease(t, both, .54)));
-  for (const side of [0, 1]) {
-    const x = 196 + 568 * side, foot = 308, pitch = 39;
-    const mark = ease(t, side ? twice : both, .54);
-    const tx = x + (side ? -32 : 25), ty = foot - pitch * 5.52;
-    faded(c, side ? ease(t, opening + 1.09, .73) : 1, () => {
-      if (!side) {
-        c.save();
-        c.translate(tx + 74 + spend * 48, ty + 43);
-        c.rotate(-1.2);
-        machine(c, 0, 0, 175, { open: spend, t, alpha: 1 - spend });
-        c.restore();
-        gtp(c, tx + 101, ty + 18, 1.12, spend);
-      }
-      slip(c, [[x - pitch * 1.5, 354], [x + pitch * 1.5, 354]], { seq: words[4].word });
-      porter(c, x, foot, pitch, { ...words[1], right: true, t, tip: [tx, ty] });
-      faded(c, mark, () => {
-        ring(c, x, 331, 24, 52, mark, red);
-        line(c, `M${x - 7} 325l14 12m0 -12l-14 12`, red, 3);
-        say(c, side ? tr("第二关", "Second check") : tr("第一关", "First check"), x, 415,
-          { size: 28, weight: 630 });
-      });
-    });
-  }
-  say(c, tr("动力学校对", "Kinetic proofreading"), 480, 62,
-    { size: 35, weight: 720, alpha: ease(t, name, .51) });
 }
 
 // The two readers follow the same fixed strip. The error is glutamate (CUU)
@@ -88,7 +25,7 @@ function readAgain(c: Pen, t: number, m: Moments) {
   const at = (zh: string, en: string) => m("gate", zh, en);
   const wrong = at("偶尔还是会接错", "now and then"), discard = at("只是这一条", "this one chain");
   const same = at("纸条上的字没变", "The letters on the slip"), next = at("下一台机器", "and the next machine");
-  const good = at("多半是对的", "most likely get it right"), release = at("几千颗错一颗", "one mistake in several thousand");
+  const good = at("多半是对的", "most likely get it right"), release = good + 1.3;
   c.drawImage(ground("water"), 0, 0, W, H);
   const pitch = 25, step = 3.36 * pitch, y = 381, n = message.length - 1;
   const centre = (word: number) => 794 + (word - n) * step;
@@ -155,7 +92,7 @@ function transcripts(c: Pen, t: number, m: Moments) {
   const copies = m("gate", "往后每一次", "it gets copied");
   const marked = ease(t, mistake, .56);
   const back = ease(t, copies - 1.59, 1.65);
-  const twist = ease(t, m("typo") - .54, .86);
+  const twist = ease(t, m("forgiving") - .54, .86);
   const pitch = lerp(54, 78, twist), x = 480 + pitch;
   const flat = 1 - ease(twist, 0, .22);
   const fault = (y: number, alpha: number) => faded(c, alpha, () => {
@@ -179,7 +116,7 @@ function transcripts(c: Pen, t: number, m: Moments) {
     // Remove whole turns before easing the helix in. Multiplying the full
     // film clock by a partial twist would spin it hundreds of times.
     const period = 2 * Math.PI / .78;
-    const phase = t - Math.round(m("typo") / period) * period;
+    const phase = t - Math.round(m("forgiving") / period) * period;
     dna(c, [[480 - 7.5 * pitch, y], [480 + 7.5 * pitch, y]], { seq: marked < .5 ? before : master, twist, t: phase });
     fault(y - .67 * pitch, marked * flat);
   });

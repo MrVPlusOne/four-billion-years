@@ -20,113 +20,20 @@ const rows = [
 export function paint(c: Pen, t: number, m: Moments) {
   if (t >= m("sickle")) return blood(c, t, m);
   c.drawImage(ground(), 0, 0, W, H);
-  const chart = m("forgiving", "整本字典里", "The whole dictionary");
-  if (t < chart + .7) faded(c, 1 - ease(t, chart, .65), () => neighbours(c, t, m));
+  const chart = m("forgiving", "很多时候", "A lot of the time");
+  if (t < chart + .7) faded(c, 1 - ease(t, chart, .65), () => original(c, t, m));
   faded(c, ease(t, chart, .65), () => dictionary(c, t, m));
 }
 
-// ---------- The spelling on the slip ----------
-
-function charge(c: Pen, x: number, y: number, r: number, kind: string, strength: number) {
-  const pool = cached("negative", () => plate(200, 200, p => {
-    bloom(p, 100, 100, 70, 63, C.membrane, .24, 83);
-    bloom(p, 94, 100, 62, 57, C.membrane, .26, 19);
-  }));
-  faded(c, strength, () => c.drawImage(pool, x - 2 * r, y - 2 * r, 4 * r, 4 * r));
-  aminoAcid(c, x, y, r, { kind });
-}
-
-// Three identical paper hoods. Nothing of the colour or shape underneath shows.
-function hood(c: Pen, x: number, y: number, opening: number) {
-  const tile = cached("hood", () => plate(120, 120, p => {
-    const d = new Path2D("M7 108Q16 86 16 55C16 1 103 3 104 53Q105 92 113 108Q107 112 60 112Q16 112 7 108Z");
-    fill(p, d, mix(C.paper, C.machine, .19));
-    p.save();
-    p.clip(d);
-    bloom(p, 91, 84, 33, 56, C.machine, .38, 37);
-    bloom(p, 33, 45, 27, 36, C.card, .74, 42);
-    for (let i = 0; i < 8; i++) line(p, `M${73 + i * 5} 112q-6 -9 -3 ${-16 - i * 7}`, wash(C.ink, .58), .8);
-    grain(p, d, .64);
-    p.restore();
-    line(p, d, C.inkSoft, 1.8);
-    line(p, "M11 101Q52 108 109 101", C.machine, 1.4);
-    say(p, "?", 58, 63, { size: 49, weight: 650, color: C.inkSoft, halo: false });
-  }));
-  faded(c, 1 - opening, () => {
-    c.translate(x + 30 * opening, y - 79 * opening);
-    c.rotate(.28 * opening);
-    c.drawImage(tile, -60, -60, 120, 120);
+/** One wrong letter in the DNA itself. */
+function original(c: Pen, t: number, m: Moments) {
+  const start = m("forgiving"), wrong = m("forgiving", "写错了一个字母", "a wrong letter");
+  const flat = ease(t, start + .2, wrong - start), p = lerp(78, 103, flat);
+  dna(c, [[480 - 7.5 * p, 268], [480 + 7.5 * p, 268]], {
+    seq: "CATCTGGAAGGCTAT", twist: 1 - flat, t: t - wrong,
+    mark: (i, row) => i === 8 && !row ? { highlight: ease(t, wrong) } : {},
   });
-}
-
-function neighbours(c: Pen, t: number, m: Moments) {
-  const wrong = m("typo", "写错了一个字母", "a wrong letter");
-  const take = m("typo", "拿 GAA", "Take G A A"), call = m("typo", "它叫来的这颗珠子", "The bead it calls for");
-  const minus = m("typo", "带一点负电", "a negative charge"), last = m("typo", "最后这个 A", "Now swap");
-  const three = m("typo", "另外三个字母", "one of the other three");
-  const show = m("forgiving"), same = m("forgiving", "还是原来那颗", "the very same bead");
-  const two = m("forgiving", "另外两种", "The other two"), short = m("forgiving", "只是短了一点", "a bit shorter");
-  const both = m("forgiving", "也带负电", "but still negative");
-  const example = ease(t, take, .84), pair = ease(t, call, .92);
-  const small = ease(t, Math.max(last, three - 1.16), 1.48);
-  const opened = ease(t, show + .26, .83);
-  // Let the choices fade before the rightmost answer crosses their place.
-  // The stage itself returns the picture by 212 units in the first .6 s.
-  c.translate(212 * (ease(t, show + .04, .79) - ease(t, show - .1, .6)), 0);
-  if (example < 1) {
-    const flat = ease(t, m("typo") + .35, wrong - m("typo"));
-    const p = lerp(78, 103, flat);
-    faded(c, 1 - example, () => {
-      dna(c, [[480 - 7.5 * p, 268], [480 + 7.5 * p, 268]], {
-        seq: "CATCTGGAAGGCTAT", twist: 1 - flat, t, mark: (i, row) => i === 8 && !row ? { highlight: ease(t, wrong) } : {},
-      });
-      ring(c, 480 + p, 207, 56, 75, ease(t, wrong, .6));
-    });
-  }
-  const p = lerp(lerp(103, 145, example), 65, small);
-  const x = 480 - 194 * pair + 91 * small, y = 207 + 42 * example - 129 * small + 2 * Math.sin(1.6 * t);
-  const lift = during(t, last, three + 1.4, .58);
-  faded(c, example, () => {
-    slip(c, [[x - p * 1.5, y], [x + p * 1.5, y]], { seq: "GA-" });
-    letter(c, x + p + 6 * lift, y - p * .54 * lift, p, { base: "A", up: true, angle: .14 * lift });
-  });
-  const bx = x + lerp(475, 215, small), by = y + 2 * Math.sin(2.1 * t);
-  faded(c, ease(pair, .26, .7), () => {
-    arrow(c, x + 1.93 * p, y, bx - .96 * p, y, C.inkSoft, lerp(3.2, 2, small));
-    charge(c, bx, by, .89 * p, "E", ease(t, minus) * (.82 + .15 * Math.sin(2 * t)));
-  });
-
-  for (let i = 0; i < 3; i++) {
-    const enter = ease(t, three + i * .19, .65), open = ease(t, show + i * .08, .55);
-    const a = lerp(461, 480, opened) + (i - 1) * lerp(146, 263, opened);
-    const b = lerp(249, 233, opened) + (1 - enter) * 16;
-    const pitch = lerp(37, 56, opened), r = lerp(46, 67, opened);
-    const focus = i ? ease(t, two) : during(t, same, two + .4);
-    const shorter = i ? ease(t, short) : 0;
-    const py = 399 + 1.5 * Math.sin(1.6 * t + i) - 9 * shorter;
-    const dim = i ? during(t, same, two + .5) : ease(t, two) * (1 - ease(t, short));
-    faded(c, enter * (1 - .45 * dim), () => {
-      slip(c, [[a - 1.5 * pitch, b], [a + 1.5 * pitch, b]], { seq: "GA" + "GCU"[i], mark: j => j === 2 ? { highlight: 1 } : {} });
-      arrow(c, a, b + 1.04 * pitch, a, py - r - 3, C.inkSoft, 1.9);
-      faded(c, open, () => charge(c, a, py, r * (1 - .11 * shorter), i ? "D" : "E",
-        .54 + .38 * focus + (i ? .25 * during(t, both, both + 1.3) : 0)));
-      if (open < 1) hood(c, a, py, open);
-    });
-  }
-  faded(c, 1 - ease(t, two), () => {
-    ring(c, bx, by, 66, 57, ease(t, same, .55), blue);
-    ring(c, 217, 399, 76, 62, ease(t, same + .22, .55), blue);
-  });
-  const cousins = ease(t, m("forgiving", "它的近亲", "its close cousin"));
-  faded(c, 1 - ease(t, short), () => {
-    for (const x of [480, 743]) ring(c, x, 399, 63, 60, cousins, blue);
-  });
-  const shorter = ease(t, short, .5);
-  faded(c, shorter, () => {
-    c.setLineDash([6, 7]);
-    line(c, "M142 458H819", blue, 1.5);
-    line(c, "M409 440H819", blue, 1.5);
-  });
+  ring(c, 480 + p, 207, 56, 75, ease(t, wrong, .6));
 }
 
 // ---------- The 64 words ----------
@@ -141,12 +48,11 @@ function dictionary(c: Pen, t: number, m: Moments) {
   const third = m("forgiving", "第三个字母", "the third letter");
   const same = m("forgiving", "常常还是原来那颗珠子", "often you get the same bead");
   const similar = m("forgiving", "就是跟它差不多的", "one that's a lot like it");
-  const ask = m("forgiving", "到底有多不怕错", "how forgiving");
-  const year = m("forgiving", "一九九八年", "In nineteen ninety-eight");
+    const year = m("forgiving", "一九九八年", "In nineteen ninety-eight");
   const create = m("forgiving", "让电脑", "a computer make up");
   const shrink = ease(t, year, Math.max(1.72, create - year)), wave = (t - same) / (similar - same);
   const labels = 1 - ease(shrink, 0, .36);
-  const like = during(t, similar, ask + .4, .45);
+  const like = during(t, similar, year + .2, .45);
   if (shrink > 0) wall(c, t, m, create, shrink);
   c.save();
   c.translate(480 - 237 * shrink, 262 - 2 * shrink);
@@ -354,6 +260,20 @@ function blood(c: Pen, t: number, m: Moments) {
     });
   });
 
+  // The same narrow place again. The sickle jams, and the soft cells behind it are held up.
+  const jam = ease(t, tiny - .1, .6) * (1 - out);
+  faded(c, jam, () => {
+    c.drawImage(ground("water"), 0, 0, W, H);
+    c.save();
+    c.translate(610, 278);
+    capillary(c, u => [u * 1640 - 900, 0], u => lerp(118, 330, ease(Math.abs(u * 1640 - 900), 50, 149)), { t });
+    c.restore();
+    const push = ease(t, tiny, 1.5), shiver = Math.sin(9 * t) * 1.6 * ease(push, .9, .1);
+    [[64, 214, .3], [170, 338, -.35], [292, 236, .15]].forEach(([x, y, a], i) =>
+      redBloodCell(c, x - 330 * (1 - ease(t, tiny + .35 + .22 * (2 - i), 1.7)) + shiver, y + 3 * Math.sin(t + i), 176, { t: t + i, angle: a }));
+    redBloodCell(c, lerp(60, 477, push) + shiver, 288 + 2 * shiver, 172, { t, angle: lerp(-.4, -1.05, push), sickle: 1 });
+  });
+
   // A section of the mature beta chain. Let one end turn back on itself,
   // keeping each bond the same length. Leave the rest trailing in the water.
   faded(c, out * (1 - ease(t, machine, .62)), () => {
@@ -367,8 +287,16 @@ function blood(c: Pen, t: number, m: Moments) {
       path.push([x + size * Math.cos(a), y + size * Math.sin(a)]);
     }
     const mid = (a: number[]) => (Math.min(...a) + Math.max(...a)) / 2;
-    c.translate(480 - mid(path.map(q => q[0])), 257 - mid(path.map(q => q[1])) - 50 * back);
-    chain(c, path, size * .49, { seq: "VHLTPVEKSAVTALWGKVN" });
+    // Then others like it, folded the same way, come and stick to it.
+    const stick = ease(t, m("sickle", "怎么互相粘在一起", "stick to each other") - .1, 1.7), [x, y] = [0, 1].map(k => mid(path.map(q => q[k])));
+    c.translate(480, 257 - 50 * back);
+    c.scale(1 - .45 * stick, 1 - .45 * stick);
+    for (const i of stick ? [-2, 2, -1, 1, 0] : [0]) {
+      c.save();
+      c.translate(i * lerp(1100, 452, stick) - x, (i % 2 ? 34 : -16) * stick - y);
+      chain(c, path, size * .49, { seq: "VHLTPVEKSAVTALWGKVN" });
+      c.restore();
+    }
   });
   // Back outside the machine. The next question is still a secret.
   faded(c, ease(t, machine + .2, .63), () => {

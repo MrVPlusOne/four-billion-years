@@ -202,7 +202,7 @@ function words(c: Pen, t: number, m: Moments) {
   slip(c, u => [480 + span * (u - .5), 211 + 100 * (1 - settle) * Math.sin(6 * u + .9 * (t - alone))],
     { seq: RNA, alpha: ease(t, alone), t });
   say(c, "?", 480, 413, { size: 72, weight: 650, alpha: ease(t, ask, .6) });
-  const step = (m("frameshift") - ask) / 3;
+  const step = (m("three") - ask) / 3;
   for (const [i, length] of [2, 3, 4].entries()) {
     const from = ask + step * i;
     faded(c, during(t, from, from + step, .25), () => {

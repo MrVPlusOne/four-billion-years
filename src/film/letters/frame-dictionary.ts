@@ -90,7 +90,7 @@ function lookup(c: Pen, t: number, m: Moments) {
   const at = (zh: string, en: string) => m("dictionary", zh, en);
   const sixty = at("六十四个词", "all sixty-four words"), one = at("GAA", "G A A"), two = at("GGC", "G G C");
   const stop = at("还有三个词", "And three of the words"), name = at("这就是生命", "This is life's dictionary");
-  const tiny = at("是那一种", "calls for that");
+  const tiny = at("是那一颗", "calls for that");
   const clear = Math.max(stop + .25, tiny + .42 + 1.5);
   const mark = ease(t, clear + .35, .4);
   const first = ease(t, one, .45), next = ease(t, two, .45), stops = ease(t, stop, .53), named = ease(t, name, .55);
@@ -107,7 +107,7 @@ function lookup(c: Pen, t: number, m: Moments) {
     say(c, tr("个词", "words"), 752, 315, { size: 41, weight: 600, halo: false });
   });
   faded(c, 1 - ease(t, clear, .34), () => {
-    entry(c, "GAA", 186, first, ease(t, at("是这一种珠子", "calls for this"), .42));
+    entry(c, "GAA", 186, first, ease(t, at("是这一颗珠子", "calls for this"), .42));
     entry(c, "GGC", 321, next, ease(t, tiny, .42));
   });
   faded(c, mark * (1 - ease(t, name - .23, .29)), () => {
@@ -199,7 +199,7 @@ function cell(c: Pen, t: number, m: Moments) {
     line(c, p, dark, 2.3);
     say(c, "GAA", 493, 260, { size: 37, weight: 700, halo: false });
     line(c, "M544 259h19l-7 -6m7 6l-7 6", C.ink, 2.6);
-    bead(c, "E", 600, 259, 32);
+    faded(c, 1 - change * (1 - returned), () => bead(c, "E", 600, 259, 32));
     faded(c, change * (1 - returned), () => bead(c, "K", 600, 259, 32));
   });
 }

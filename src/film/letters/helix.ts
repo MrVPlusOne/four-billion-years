@@ -1,9 +1,9 @@
-// From the lettering along a vein, through a fibre pattern and the last
-// lines of a paper, to the same fourteen rungs that open the next shot.
+// From the lettering along a vein, through a fibre pattern, to the same
+// fourteen rungs that open the next shot.
 import { tr } from "../../i18n";
 import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "../../sims/illustration";
 import type { Moments } from "../film";
-import { C, H, W, cached, camera, clamp, during, ease, faded, ground, lerp, mix, say, tenfold, through, wash } from "../kit";
+import { C, H, W, cached, camera, during, ease, faded, ground, lerp, mix, say, tenfold, through, wash } from "../kit";
 import { dna, dnaThread } from "../molecules";
 import { leaf } from "./language-title";
 import { black, light, shine } from "./tobacco-plant";
@@ -13,13 +13,11 @@ function times(m: Moments) {
   const h = (zh: string, en: string) => m("helix", zh, en);
   return {
     title: m("title"), start: m("helix"), dna: h("写在 DNA", "On DNA"), thin: h("一根细得", "a thread"),
-    year: h("一九五三年", "In nineteen fifty-three"), names: h("沃森和克里克弄清", "James Watson"),
+    year: h("一九五三年", "In nineteen fifty-three"), names: h("沃森和克里克弄清", "Watson and Crick"),
     shape: h("弄清了", "worked out"), two: h("两条长链", "Two long strands"), turn: h("互相缠着", "winding around"),
     rungs: h("像一架", "like a twisted ladder"), clue: h("最要紧的线索", "The most important clue"),
-    authors: h("富兰克林", "Rosalind Franklin"), xray: h("用 X 光", "X-ray pictures"),
-    paper: h("论文的结尾", "And near the end"), wrote: h("沃森和克里克轻描", "Watson and Crick"),
-    line: h("补了一句", "one quiet sentence"), pairs: h("字母这样配对", "The way the letters pair"),
-    copy: h("它可以怎么抄", "how they could be copied"), how: h("先看它们", "So how do they"),
+    authors: h("富兰克林", "Franklin and Gosling"), xray: h("用 X 光", "with X-rays"),
+    copy: m.end("helix") - .1, how: m.end("helix") + .2,
     next: m("zipper"), twist: m("zipper", "拧起来的拉链", "twisted zipper"),
   };
 }
@@ -86,42 +84,6 @@ const emulsion = () => cached("emulsion", () => plate(394, 394, p => {
   grain(p, border, .37);
   p.restore();
   line(p, border, mix(soot, C.paper, .34), 1.8);
-}));
-
-// A bound page, the ink massed in columns. Only the authors and year
-// are typeset. One line near the foot is left for the moving wash.
-const paper = () => cached("paper", () => plate(470, 512, p => {
-  const body = new Path2D("M8 21Q32 11 61 20Q201 9 461 22L465 499Q255 487 60 500Q27 492 4 500Z");
-  fill(p, body, mix(C.dead, C.paper, .65));
-  line(p, body, mix(C.dead, C.ink, .4), 1.2);
-  const page = new Path2D("M7 12Q33 4 59 13Q245 0 458 15L461 490Q233 478 59 492Q31 485 6 492Z");
-  fill(p, page, C.paper);
-  p.save();
-  p.clip(page);
-  bloom(p, 364, 470, 271, 89, C.energy, .08, 46);
-  bloom(p, 200, 128, 193, 162, C.card, .54, 77);
-  for (const [w, alpha] of [[49, .08],[28, .12],[12, .13],[4, .19]]) line(p, "M59 12Q52 258 59 492", wash(C.ink, alpha), w);
-  line(p, "M83 41H435M83 46H435M83 96H435", C.inkSoft, 1.2);
-  const random = brushRandom(9275);
-  for (const left of [-164, 87, 269]) {
-    for (let i = 0; i < 30; i++) {
-      const y = 116 + i * 11;
-      if (left === 269 && i >= 22) continue;
-      const end = left + ([6, 16, 24, 29].includes(i) ? 73 + 51 * random() : 161);
-      for (let x = left + ([7, 17, 25].includes(i) ? 12 : 0); x < end;) {
-        const span = Math.min(end - x, 6 + 22 * random());
-        line(p, `M${x} ${y}h${span}`, wash(C.ink, .37 + .32 * random()), 3.3);
-        x += span + 4 + 3 * random();
-      }
-    }
-  }
-  // The sentence, the signatures below it, and the rule before the notes.
-  line(p, "M270 374h34m6 0h18m7 0h37m7 0h11m7 0h30", C.ink, 4.3);
-  line(p, "M348 405h24m6 0h42M356 417h26m7 0h31", C.inkSoft, 3.7);
-  line(p, "M270 439h158M270 447h72m6 0h32m5 0h22", wash(C.ink, .59), 1.6);
-  grain(p, page, .33);
-  p.restore();
-  line(p, page, mix(C.dead, C.ink, .4), 1.4);
 }));
 
 // Follow one hairline through the loose skein. The curl straightens as we
@@ -195,19 +157,7 @@ function ladder(c: Pen, t: number, w: Times) {
   const width = lerp(.05, 1.58, show) * (1 - face) + face;
   const turn = .68 * (t - w.twist);
   const rungs = ease(t, w.rungs, .82) * (1 - detail);
-  // The wash on the last sentence travels to the seam of a single pair.
-  // Pick a rung that will be face-on halfway through that sentence,
-  // even when the voice changes the interval between it and the zipper.
   const phase = (i: number, turn: number) => Math.PI * 2 * (i - 6.5) / 10.5 + turn * .78;
-  const mid = .68 * ((w.pairs + w.copy + 1) / 2 - w.twist);
-  const pair = [4, 5, 6, 7, 8].reduce((a, b) =>
-    Math.abs(Math.cos(phase(a, mid))) > Math.abs(Math.cos(phase(b, mid))) ? a : b);
-  const pass = ease(t, w.pairs, .96);
-  const lit = during(t, w.pairs, w.copy + 1.04, .63);
-  if (lit && pass < 1) {
-    const u = clamp(pass / .91), at = y - pitch * (pair - 6.5);
-    shine(c, lerp(435, x, u), lerp(384, at, u), 86, C.energy, .97 * lit * (1 - ease(pass, .72, .28)));
-  }
   c.save();
   c.translate(x, y);
   c.rotate(angle);
@@ -243,10 +193,6 @@ function ladder(c: Pen, t: number, w: Times) {
       c.translate(a * pitch, sway(i) * pitch);
       c.scale(pitch / 72, Math.sign(span(i)) * 1.86 * pitch / 116);
       c.drawImage(bar, -36, -116, 72, 232);
-      if (i === pair && lit) {
-        line(c, "M-1-110V110", wash(C.energy, .81 * lit * ease(pass, .56, .4)), 26);
-        line(c, "M-15 0H13", C.ink, 3);
-      }
       c.restore();
     }
   });
@@ -264,27 +210,12 @@ function evidence(c: Pen, t: number, w: Times) {
   const clear = 1 - ease(t, w.two - .28, .78);
   say(c, year, 260, 229, { size: 61, serif: true, weight: 650, halo: false, alpha: ease(t, w.year + .12, .67) * clear });
   say(c, watson, 260, 300, { size: 32, weight: 600, halo: false, alpha: ease(t, w.names, .55) * clear });
-  const pattern = during(t, Math.min(w.authors, w.xray), w.paper + .65, .73);
+  const pattern = during(t, Math.min(w.authors, w.xray), w.copy + .5, .73);
   faded(c, pattern, () => {
     c.drawImage(emulsion(), 66, 23, 394, 394);
     say(c, tr("富兰克林 · 戈斯林", "Franklin · Gosling"), 263, 451, {
       size: 30, weight: 650, halo: false, alpha: ease(t, w.authors, .49),
     });
-  });
-
-  const page = ease(t, w.paper + .34, .86);
-  const leave = ease(t, w.copy, 1.41);
-  faded(c, page * (1 - leave), () => {
-    c.translate(2 - 23 * leave, 10);
-    c.drawImage(paper(), 0, 0, 470, 512);
-    say(c, watson, 89, 69, { align: "left", size: 27, weight: 650, halo: false, alpha: ease(t, w.wrote, .46) });
-    say(c, year, 431, 69, { align: "right", size: 24, weight: 600, serif: true, halo: false });
-    const k = ease(t, w.line, 1.25);
-    if (k) {
-      c.globalCompositeOperation = "multiply";
-      line(c, `M264 374h${169 * k}`, wash(C.energy, .68), 18);
-      shine(c, 264 + 169 * k, 374, 55, C.energy, .49 * (1 - k));
-    }
   });
 }
 

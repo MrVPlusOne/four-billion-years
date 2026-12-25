@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { bloom, brushRandom, fill, grain, line, plate, type Pen } from "../../sims/illustration";
 import { FONT } from "../../sims/lib";
 import { animalCell } from "../cells";
@@ -5,6 +6,7 @@ import { oval } from "../cells-art";
 import type { Moments } from "../film";
 import { C, cached, camera, clamp, ease, faded, ground, mix, ring, say, wash } from "../kit";
 import { dna, letter, machine } from "../molecules";
+import { strand } from "./bands-lab";
 
 // Profile and masses of shadow traced from Sinhalese Man (c. 1880s),
 // Cleveland Museum of Art 2018.221, CC0. Leave out the comb and the collar.
@@ -72,7 +74,7 @@ function divisions(c: Pen, t: number, m: Moments) {
   const start = m("proofread");
   const later = m("proofread", "后来的每一个细胞", "For every cell");
   const copies = m("proofread", "字母都是这样", "letters were copied");
-  const copy = m("proofread", "负责抄的机器", "When the machine");
+  const copy = m("proofread", "所以", "So each time");
   const daughters = ease(t, later - .18, .4);
   const many = ease(t, later + .93, copies - later - .12);
   const outline = ease(t, copies + .47, .92);
@@ -96,11 +98,8 @@ function divisions(c: Pen, t: number, m: Moments) {
 // The upper strand is the template. The lower one grows only up to
 // the active site. A against A leaves two protruding teeth.
 function correction(c: Pen, t: number, m: Moments) {
-  const start = m("proofread", "负责抄的机器", "When the machine");
-  const wrong = m("proofread", "发现接错了", "puts in a wrong letter");
-  const back = m("proofread", "会退回去改", "it backs up");
-  const check = m("proofread", "改完再查一遍", "Then everything");
-  const finish = m("proofread", "最后", "In the end");
+  const start = m("proofread", "抄的时候", "And as it copies"), finish = m("proofread", "平均", "In the end");
+  const wrong = start + .16 * (finish - start), back = start + .38 * (finish - start), check = start + .72 * (finish - start);
   const progress = clamp((t - back) / (check - back));
   const mistake = ease(t, wrong, .57), eject = ease(progress, .24, .42);
   const fix = ease(progress, .56, .44), recheck = ease(t, check, finish - check);
@@ -141,7 +140,7 @@ function correction(c: Pen, t: number, m: Moments) {
 }
 
 function field(c: Pen, t: number, m: Moments) {
-  const last = m("proofread", "最后", "In the end");
+  const last = m("proofread", "平均", "In the end");
   const many = m("proofread", "十亿", "every billion");
   const one = m("proofread", "才错一个", "one mistake");
   const letters = cached("alphabet", () => plate(1000, 580, p => {
@@ -188,10 +187,43 @@ function field(c: Pen, t: number, m: Moments) {
   });
 }
 
-export function proofread(c: Pen, t: number, m: Moments) {
-  const machine = m("proofread", "负责抄的机器", "When the machine");
-  const last = m("proofread", "最后", "In the end");
-  faded(c, 1 - ease(t, machine, .45), () => divisions(c, t, m));
+// The zipper opens and is copied, then the cell divides. Each new cell takes one old side along.
+function inherited(c: Pen, t: number, m: Moments) {
+  const start = m("proofread", "所以", "So each time"), side = m("proofread", "都有一边是旧的", "one side of it is old");
+  const from = m("proofread", "是从上一个细胞", "handed on from"), over = m("proofread", "那里接过来", "the cell before");
+  const open = ease(t, start + .2, .9), grown = ease(t, start + .9, Math.max(.9, side - start - .7));
+  const part = ease(t, from - .1, Math.max(1.5, over - from + 1)), d = 450, w = 176;
+  const lit = ease(t, side, .4), old = Array(8).fill(true), fresh = Array(8).fill(false);
+  c.drawImage(ground("water"), 0, 0, 960, 540);
+  animalCell(c, 480, 270, d, { t, divide: part });
+  const away = .395 * d * ease(part, .3, .6);
+  faded(c, 1 - .5 * ease(part, .5, .5), () => {
+    if (away < 60) c.drawImage(clearing(), 480 - 170, 160, 340, 220);
+  });
+  for (const s of [-1, 1]) {
+    const x = 480 + s * away, y = 270 + s * 40 * open * (1 - ease(part, .3, .6)), row = s < 0 ? 0 : 1;
+    if (away >= 60) c.drawImage(clearing(), x - 120, 192, 240, 156);
+    faded(c, lit, () => { for (const [k, a] of [[52, .14], [40, .22], [30, .3]]) line(c, `M${x - w / 2} ${y + (row ? 16 : -16)}h${w}`, wash(C.energy, a), k); });
+    strand(c, x, y, w, old, row);
+    if (grown) {
+      c.save();
+      c.beginPath();
+      c.rect(x - w / 2 - 6, 0, (w + 12) * grown, 540);
+      c.clip();
+      strand(c, x, y, w, fresh, 1 - row);
+      c.restore();
+    }
+    say(c, tr("旧", "old"), x, y + (row ? 58 : -58), { size: 25, weight: 700, alpha: ease(t, over, .5) });
+  }
+}
+const clearing = () => cached("clearing", () => plate(340, 220, p => bloom(p, 170, 110, 132, 72, C.paper, 1.5, 31)));
+
+export function paint(c: Pen, t: number, m: Moments) {
+  const kept = m("proofread", "所以", "So each time"), machine = m("proofread", "抄的时候", "And as it copies");
+  const last = m("proofread", "平均", "In the end");
+  c.drawImage(ground(), 0, 0, 960, 540);
+  faded(c, 1 - ease(t, kept, .5), () => divisions(c, t, m));
+  faded(c, ease(t, kept, .5) * (1 - ease(t, machine, .45)), () => inherited(c, t, m));
   faded(c, ease(t, machine, .45) * (1 - ease(t, last, .49)), () => correction(c, t, m));
   faded(c, ease(t, last, .52), () => field(c, t, m));
 }

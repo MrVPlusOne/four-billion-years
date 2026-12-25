@@ -1,32 +1,28 @@
-// Follow the first few codons of firefly luciferase in the darkroom. The
-// messenger that peels off the template goes straight through the reader.
+// Back in the dark room the leaf lights up. Then the chain that did it, still loose, and the question it leaves.
 import { tr } from "../../i18n";
 import { fill, line, type Pen } from "../../sims/illustration";
 import type { Moments } from "../film";
 import { C, W, H, camera, clamp, during, ease, faded, ground, lerp, mix, say, through, wash } from "../kit";
-import { aminoAcid, chain, dna, porter, protein, ribosome, slip } from "../molecules";
+import { chain, protein, ribosome } from "../molecules";
 import type { Point } from "../molecules-art";
 import { molecules, water } from "../replicators/finale-art";
-import { anticodon, folds, section } from "./heart-art";
 import { black, light, photograph, shine } from "./tobacco-plant";
 import { studio } from "./tobacco-room";
 
-const message = "AUGGAAGACGCCAAAAAC";
 const residues = "MEDAKNIKKGPAPFYP";
-const pitch = 7.2, seat = 1.68 * pitch;
 
 export function relay(c: Pen, t: number, m: Moments) {
-  const start = m("relay"), letters = m("relay", "萤火虫的", "A passage of firefly");
+  const start = m("relay");
   const leaf = m("relay", "叶子", "And the leaf"), glow = m("relay", "就亮了", "begins to glow");
   const last = m("finale"), next = m("finale", "下一集", "Next time");
   const ocean = ease(t, next, .83);
   if (ocean === 1) return card(c, t, m, next);
-  const dark = ease(t, letters, 1.46), open = ease(t, leaf, 1.03);
+  const dark = ease(t, leaf - .5, .9), open = ease(t, leaf, 1.03);
   const string = ease(t, last + .32, 1.78);
   c.drawImage(ground("night"), 0, 0, W, H);
   if (dark < 1) {
-    const push = ease(t, start, letters - start + 1.4);
-    faded(c, 1 - dark, () => camera(c, 480 + push * 292, 270 - push * 146, 1 + 1.45 * push, () => studio(c)));
+    const push = ease(t, start, leaf - start);
+    faded(c, 1 - dark, () => camera(c, 480 + push * 283, 270 - push * 146, 1 + 1.45 * push, () => studio(c)));
   }
   c.fillStyle = wash(black, .52 + dark * .3 + open * .18);
   c.fillRect(0, 0, W, H);
@@ -38,7 +34,6 @@ export function relay(c: Pen, t: number, m: Moments) {
       faded(c, 1 - .85 * string, () => expose(c, t, leaf, glow));
     });
   }
-  if (open < 1) faded(c, (1 - open) * ease(t, letters, .63), () => reading(c, t, m, open));
   faded(c, string, () => loose(c, t, m, next));
   faded(c, ocean, () => card(c, t, m, next));
 }
@@ -55,82 +50,6 @@ function expose(c: Pen, t: number, leaf: number, glow: number) {
   }
   c.fillStyle = shade;
   c.fillRect(0, 0, 800, 540);
-}
-
-function reading(c: Pen, t: number, m: Moments, away: number) {
-  const copy = m("relay", "抄成一张纸条", "is copied"), read = m("relay", "核糖体", "A ribosome");
-  const three = m("relay", "三个三个", "three by three"), bring = m("relay", "搬运工", "Porters bring");
-  const heart = m("relay", "机器那颗", "and in a heart"), join = m("relay", "把它们接成", "they're joined");
-
-  const part = ease(t, copy, .42), peel = ease(t, copy + .79, Math.max(.67, read - copy - .15));
-  const group = ease(t, read, .75), zoom = ease(t, heart, join - heart);
-  const scale = lerp(4.1, 6.12, zoom) * (1 - .71 * away);
-  const x = 480, y = lerp(383, 446, zoom) - 150 * away;
-  // Template faces down, the copy faces up. T in the coding strand becomes U.
-  const left = 480 - message.length * 20, seq = message.replaceAll("U", "T");
-  faded(c, 1 - ease(peel, 0, .49), () => {
-    shine(c, 480, 244, 452, light, .24);
-    dna(c, [[left, 235], [960 - left, 235]], {
-      seq: Array.from(seq, base => ({ A: "T", C: "G", G: "C", T: "A" })[base]).join(""),
-      strands: [light, light], bubble: () => 1.2 * part + peel * 2.6, t,
-    });
-    say(c, "DNA", 480, 89, { size: 35, color: C.paper, weight: 600, halo: false });
-  });
-
-  // The second porter carries the new bond to the left while its foot
-  // and the strip advance by exactly one triplet.
-  const arrived = ease(t, bring, .56), next = ease(t, bring + .38, .62);
-  const gather = Math.min(heart - .1, Math.max(bring + .92, heart - .65));
-  const together = ease(t, gather, heart + .34 - gather);
-  const bond = ease(t, heart + .31, .4);
-  const move = ease(t, heart + .72, Math.max(.47, join - heart - .94));
-  const third = ease(t, join - .61, .67);
-  const last = ease(t, join, .42);
-  c.save();
-  c.translate(x, y);
-  c.scale(scale, scale);
-  shine(c, 0, -22, 79, light, .17 * group);
-  faded(c, group, () => {
-    ribosome(c, 0, 0, 100, { seq: "", t, cut: 1 });
-    section(c);
-    folds(c, t, ease(t, heart, .68));
-  });
-  const first = t >= three + .23 && move < .5, second = t >= lerp(three, bring, .57) + .215;
-  const length = (message.length + .36 * group * (message.length / 3 - 1)) * pitch;
-  const start = -seat - 1.5 * pitch - 2 * seat * move;
-  const written = message.length * ease(t, copy + .24, .75);
-  const path = (u: number): Point => {
-    const bow = Math.sin(Math.PI * peel);
-    return [lerp((left + 40 * message.length * u - x) / scale, start + u * length, peel),
-      lerp((211 - y) / scale, 0, peel) + bow * (5 - 10 * u)];
-  };
-  if (written) slip(c, path, { seq: message, grouped: group, alpha: clamp(written),
-    mark: i => ({ missing: 1 - clamp(written - i), highlight: Number(i < 3 ? first : i < 6 ? second : i < 9 && move >= .5) }) });
-  const leftTip: Point = [lerp(-seat, -7.8, together) - 2.8 * move, -44 - (1 - arrived) * 18 - 13 * move];
-  const tip: Point = [lerp(seat, 7.8, together) - move * 2 * 7.8 + (1 - next) * 26, -44 - (1 - next) * 18];
-  const newTip: Point = [lerp(32, 7.8, third), -44 - (1 - third) * 23];
-  const foot = -pitch * 1.18;
-  porter(c, -seat - 2 * seat * move, foot - (1 - arrived) * 22 - move * 8, pitch, {
-    anticodon: anticodon(message, 0), tip: [leftTip[0] - 9 * move, leftTip[1] + 10 * bond + 19 * move], t, alpha: arrived * (1 - move),
-  });
-  porter(c, seat - 2 * seat * move + (1 - next) * 28, foot - (1 - next) * 24, pitch, {
-    anticodon: anticodon(message, 1), tip: [tip[0], tip[1] + 10 * last], t, alpha: next,
-  });
-  porter(c, seat + (1 - third) * 28, foot - (1 - third) * 28, pitch, {
-    anticodon: anticodon(message, 2), tip: newTip, t, right: true, alpha: third,
-  });
-  const tail: Point = [leftTip[0] - 1.5 * move, leftTip[1] - 1.6 * bond];
-  const points: Point[] = [tail, tip, newTip];
-  const alphas = [arrived, next, third];
-  for (const [i, k] of [bond, last].entries()) {
-    const [a, b] = points[i], [d, e] = points[i + 1];
-    if (k <= 0) continue;
-    const path = `M${a} ${b}L${lerp(a, d, k)} ${lerp(b, e, k)}`;
-    line(c, path, C.paper, 3);
-    line(c, path, C.ok, 1.8);
-  }
-  points.forEach(([a, b], i) => aminoAcid(c, a, b, 6.35, { kind: residues[i], alpha: alphas[i] }));
-  c.restore();
 }
 
 // The polygonal grain is the fuel poured into the pot in the opening.

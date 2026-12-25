@@ -1,13 +1,13 @@
-// The end of the chain, and two ways of missing it by one letter.
+// The end of the chain: a word no porter knows.
 import { tr } from "../../i18n";
 import { line, type Pen } from "../../sims/illustration";
 import type { Moments } from "../film";
-import { C, clamp, drawn, during, ease, faded, ground, lerp, mix, say, wash } from "../kit";
-import { chain, letter, porter, ribosome } from "../molecules";
-import { lobe, ribbon, type Point } from "../molecules-art";
+import { C, drawn, during, ease, faded, ground, lerp, mix, say, wash } from "../kit";
+import { chain, porter, ribosome } from "../molecules";
+import { lobe, type Point } from "../molecules-art";
 import { reading, words } from "./porters-reader";
 
-const red = mix(C.selfish, C.ink, .16), blue = mix(C.membrane, C.ink, .38);
+const red = mix(C.selfish, C.ink, .16);
 // Stay with the same message and the last bends of the 300-bead chain
 // in porters-reader. The newest amino acid is at the mouth of the tunnel.
 const strip = words.slice(3, 7).map(w => w.word).join("") + "UAACCGGAU";
@@ -88,7 +88,7 @@ function unthread(c: Pen, t: number, x: number, y: number, p: number, advance: n
   chain(c, points, .76 * p, { seq: last, t });
 }
 
-function release(c: Pen, t: number, m: Moments) {
+export function paint(c: Pen, t: number, m: Moments) {
   const s = (zh: string, en: string) => m("stop", zh, en);
   const end = s("句号", "a full stop"), name = s("UAA", "U A A");
   const none = s("没有哪个搬运工", "There's no porter"), protein = s("来的是一种蛋白质", "What turns up");
@@ -154,127 +154,4 @@ function release(c: Pen, t: number, m: Moments) {
 export function translate(word: string) {
   const i = [...word].reduce((n, b) => 4 * n + "UCAG".indexOf(b), 0);
   return "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG"[i];
-}
-
-// Keep the very same seven words in view. The extra U can fall just
-// before GUA or just before AGU. Only the second makes a new stop.
-function frames(at: number) {
-  const seq = strip.slice(0, at) + "U" + strip.slice(at);
-  const triplets = seq.match(/.../g)!;
-  const stop = triplets.findIndex(w => translate(w) === "*");
-  return { at, stop, chain: triplets.slice(0, stop < 0 ? triplets.length : stop).map(translate).join("") };
-}
-const past = frames(3), premature = frames(9), old = 3 * strip.match(/.../g)!.indexOf("UAA");
-const pitch = 37, step = 3.36 * pitch;
-const slot = (index: number) => 480 + step * (Math.floor(index / 3) - 3) + (index % 3 - 1) * pitch;
-
-function stripOfWords(c: Pen, y: number, shift: (i: number) => number, shine: number, split: number, trace: number, boxes = 1) {
-  const edge = lerp(slot(0) - .32 * pitch, -68, boxes);
-  ribbon(c, `M${edge} ${y + .34 * pitch}H${960 - edge}`, pitch * 1.05);
-  for (let i = 0; i < strip.length; i++) {
-    const offset = shift(i), x = lerp(slot(i), slot(i + 1), offset);
-    const marked = i >= old && i < old + 3;
-    const word = Math.floor((i + offset) / 3);
-    const paired = word === old / 3 || word === old / 3 + 1;
-    const dim = marked ? 0 : shine * (paired ? 1 - split : 1);
-    letter(c, x, y, pitch, { base: strip[i], up: true, alpha: 1 - .48 * dim });
-    if (marked) {
-      drawn(c, `M${x - 14} ${y + 27}h28`, 28, trace, red, 5);
-    }
-  }
-  for (let j = 0; j < 7; j++) {
-    const x = slot(j * 3 + 1), box = new Path2D();
-    box.roundRect(x - 59, y - 37, 118, 78, 9);
-    const focus = (j === old / 3 || j === old / 3 + 1) ? split : 0;
-    line(c, box, wash(mix(C.inkSoft, blue, focus), boxes), 2.2 + 2 * focus);
-  }
-}
-
-function walker(c: Pen, t: number, y: number, example: ReturnType<typeof frames>, k: number, alpha: number, released = 0) {
-  const halt = example.stop >= 0;
-  const active = k * (halt ? example.stop : example.chain.length - 1);
-  const x = slot(1) + active * step - 35;
-  faded(c, alpha, () => {
-    const n = Math.min(example.chain.length, Math.floor(active) + 1);
-    const points = Array.from({ length: n }, (_, j): Point => {
-      const d = active - j;
-      return [x - 42 - 38 * Math.max(0, d - 1) - 75 * released,
-        y - 183 - 37 * Math.min(1, d) - 22 * Math.sin(d * .66) - 61 * released];
-    });
-    chain(c, points, 19, { seq: example.chain, t });
-    ribosome(c, x, y, 290, { seq: "", t });
-  });
-}
-
-function lost(c: Pen, t: number, m: Moments) {
-  const l = (zh: string, en: string) => m("lost", zh, en);
-  const remember = l("还记得", "Remember that extra letter"), insert = l("也塞一个看看", "Let's squeeze one");
-  const letters = l("句号的三个字母", "The three letters"), shifted = l("可后面全都", "But everything after");
-  const broken = l("它们被拆进了两个词", "and now they're split"), miss = l("谁也认不出来了", "and nobody recognizes");
-  const run = l("要是一路上", "So the machine reads"), accident = l("要是碰巧撞上一个", "Or it runs into");
-  const short = l("链子又断得太早", "and stops far too soon"), count = l("你看", "Having all the letters");
-  const start = m("lost"), layout = ease(t, remember, 1.45), down = ease(t, miss, 1.55);
-  const compare = ease(t, count, 1.3);
-  const zoom = during(t, letters, miss + 1.49, 1.72);
-  const upper = 124 + 30 * zoom, y = 257 + layout * 90 + down * 15 - compare * 15 - 25 * zoom;
-  const before = layout * (1 - down) + compare;
-  const shift = ease(t, insert, .82);
-  const change = ease(t, accident, Math.min(1.13, (short - accident) * .56));
-  const lift = Math.sin(change * Math.PI);
-  const mark = during(t, letters, miss + 1.1);
-  const split = ease(t, broken, .63) * (1 - ease(t, miss + 1.1));
-  const oldX = slot(old + 1);
-  c.drawImage(ground("water"), 0, 0, 960, 540);
-
-  // Pull the same stretch of the freed slip into view. At the start it
-  // still lies exactly between the two halves of the machine.
-  const spread = ease(t, start, 1.6);
-  if (spread < 1) {
-    const p = apart.size * .072, z = lerp(p / pitch, 1, spread);
-    const stopX = apart.x + ((old / 3 - apart.codon) * 3.36 - 1.68) * p;
-    c.translate(lerp(stopX, oldX, spread), lerp(apart.y, y, spread));
-    c.scale(z, z);
-    c.translate(-oldX, -y);
-  }
-  c.translate(480, 270);
-  c.scale(1 + zoom * .54, 1 + zoom * .54);
-  c.translate(-480 - 145 * zoom, -270 + 45 * zoom);
-  faded(c, before, () => {
-    stripOfWords(c, upper, () => 0, mark + .6 * compare, 0, mark + compare);
-    fullStop(c, oldX, upper, pitch, 1, true);
-  });
-  const begin = lerp(miss, run, .24);
-  const go = clamp((t - begin) / (accident - begin - 1.48));
-  const travel = .74 * go + .26 * ease(go, 0, 1);
-  walker(c, t, y, past, travel, during(t, miss + .23, accident + .48, .52));
-  const rush = ease(t, accident + .55, short - accident - .35);
-  walker(c, t, y, premature, rush, during(t, accident + .8, count + .63, .52),
-    ease(t, short + .2, Math.min(1.34, count - short - .2)));
-
-  const offset = (i: number) => i < past.at ? 0 : i < premature.at ? shift - change : shift;
-  stripOfWords(c, y, offset, mark, split, ease(t, letters, .52), ease(t, start + .56, .98));
-  fullStop(c, oldX, y, pitch, ease(t, start + .4, .77) * (1 - layout));
-  const extra = ease(t, remember + .85, .56), fall = ease(t, insert, .94);
-  const extraX = lerp(slot(past.at), slot(premature.at), change);
-  letter(c, extraX, y - (1 - fall) * 119 - lift * 129, pitch * (1 + .36 * (1 - fall) + .27 * lift),
-    { base: "U", up: true, highlight: 1, alpha: extra, t, drift: .44 * (1 - fall) });
-  faded(c, during(t, shifted, miss + .16), () => {
-    for (let j = 0; j < 3; j++) {
-      const a = slot(old + j), b = slot(old + j + 1);
-      drawn(c, `M${a} ${upper + 44}L${b} ${y - 49}`, 158, ease(t, shifted + .13 * j, .67), wash(red, .8), 2.2);
-    }
-  });
-  fullStop(c, slot(premature.stop * 3 + 1), y, pitch, ease(t, short - .49, .5));
-  faded(c, compare, () => {
-    for (let i = 0; i <= premature.stop; i++) {
-      const x = slot(i * 3 + 1), a = ease(t, count + 1 + .44 * i, .53);
-      drawn(c, `M${x - 56} ${y - 56}h112`, 112, a, i === premature.stop ? red : blue, 5);
-    }
-  });
-}
-
-export function paint(c: Pen, t: number, m: Moments) {
-  const next = ease(t, m("lost"), .64);
-  if (next < 1) release(c, t, m);
-  faded(c, next, () => lost(c, t, m));
 }

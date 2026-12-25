@@ -1,17 +1,15 @@
-// A tube of reference DNA, then one sample per generation. Depth, never
-// darkness of the whole band, tells how much heavy material is in a molecule.
-import { tr } from "../../i18n";
+// DNA stained by weight, the rotor that sorts it, and a tube with its bands.
 import { bloom, brushRandom, dot, fill, grain, hatch, line, plate, type Pen } from "../../sims/illustration";
-import { bacterium, flask, pipette, testTube } from "../cells";
-import { fission, oval } from "../cells-art";
-import type { Moments } from "../film";
-import { C, cached, during, ease, faded, ground, lerp, mix, say, wash } from "../kit";
-import { dnaThread, letter } from "../molecules";
+import { testTube } from "../cells";
+import { oval } from "../cells-art";
+import { C, cached, ease, faded, lerp, mix, say, wash } from "../kit";
+import { letter } from "../molecules";
 
 const { cos, sin, PI } = Math;
-const dark = mix(C.membrane, C.ink, .77), pale = mix(C.electron, C.paper, .68);
+export const dark = mix(C.membrane, C.ink, .77), pale = mix(C.electron, C.paper, .68);
 const edge = mix(C.membrane, C.ink, .55);
-const bases = ["ATGC", "TACG"];
+// These eight pairs read the same from either end, so that either side of the zipper can lie below.
+const bases = ["ATGCGCAT", "TACGCGTA"];
 
 // Keep the shape of each letter. For this experiment we stain by mass
 // instead of by base. Two fine cuts in the dark stain survive in greyscale.
@@ -56,7 +54,7 @@ export function strand(c: Pen, x: number, y: number, width: number, pieces: bool
   const raised = (i: number) => 1 - ease(progress, .4 * i / n, .6);
   for (let i = 0; i < n; i++) {
     const k = raised(i), old = pieces[row * 4 + Math.floor(i * 4 / n)];
-    faded(c, 1 - k, () => base(c, left + (i + .5) * pitch, y + dir * pitch * (.59 + k), row, i % 4, old, pitch));
+    faded(c, 1 - k, () => base(c, left + (i + .5) * pitch, y + dir * pitch * (.59 + k), row, i, old, pitch));
   }
   const back = y + dir * pitch * 1.2, stock = pieces.slice(row * 4, row * 4 + 4);
   const extent = width * ease(progress, .32, .68);
@@ -69,100 +67,6 @@ export function strand(c: Pen, x: number, y: number, width: number, pieces: bool
     line(c, `M${a} ${back}H${b}`, edge, .28 * pitch + 1.6);
     line(c, `M${a} ${back}H${b}`, old ? dark : pale, .28 * pitch);
     line(c, `M${a} ${back - pitch * .05}H${b}`, wash(C.paper, .4), .053 * pitch);
-  }
-}
-
-function culture(c: Pen, t: number, fed: number, swapped: number, divide: number, ink: string) {
-  pipette(c, 216, 64, 282, { colour: ink, t, angle: .36, level: .76 });
-  flask(c, 216, 296, 411, { colour: ink, level: .52 + .09 * fed - .105 * sin(PI * swapped), t });
-  // One drop at a time passes through the long neck of the flask.
-  for (let j = 0; j < 3; j++) {
-    const u = (t * .75 + j / 3) % 1, r = 4 + 4 * (j === 0 ? 1 : 0);
-    const path = oval(216 + 6 * sin(5 * u + j), 72 + 219 * u * u, r, r * 1.33);
-    fill(c, path, ink);
-    line(c, path, edge);
-  }
-  const random = brushRandom(318);
-  for (let i = 0; i < 22; i++) {
-    const y = 329 + 132 * random(), x = 216 + (random() - .5) * (68 + .96 * (y - 308));
-    bacterium(c, x + 5 * sin(t * .7 + i), y + 7 * cos(t + i), 22 + 10 * random(),
-      { t, angle: random() * PI + .2 * cos(t + i), pinch: divide, cut: 0 });
-  }
-}
-
-function closeUp(c: Pen, t: number, stain: number, divide: number, food: string, letters: number) {
-  const circle = oval(654, 264, 227);
-  c.save();
-  c.clip(circle);
-  c.drawImage(ground("water"), 0, 0, 960, 540);
-  // The bacteria at the rim are out of focus.
-  for (const [x, y, a] of [[514, 99, -.71], [865, 182, .86], [629, 481, .36], [403, 365, 1.23]]) {
-    bacterium(c, x, y + 9 * sin(t * .6 + x), 216, { angle: a, t, cut: .35, alpha: .34 * (1 - letters), pinch: divide });
-  }
-  const rand = brushRandom(73);
-  for (let i = 0; i < 68; i++) {
-    const x = 435 + 441 * rand(), y = 44 + 444 * rand();
-    c.save();
-    if (y > 224) c.globalAlpha *= 1 - .9 * letters;
-    const path = oval(x + 8 * sin(i + t), y + 10 * cos(i + t * .6), 2 + 4 * rand());
-    fill(c, path, food);
-    line(c, path, wash(edge, .65), .9);
-    c.restore();
-  }
-  c.translate(654, 264 - letters * 100);
-  c.rotate(-.19 * (1 - letters));
-  const size = lerp(350, 246, divide) - 32 * letters;
-  bacterium(c, 0, 0, size, { t, cut: 0, pinch: divide, width: 161 - 28 * divide - 28 * letters });
-  const { copy, gap } = fission(divide);
-  const spread = size * (50 + 27 * divide + gap) / 200 * copy;
-  const r = size * lerp(.31, .18, copy);
-  for (const s of [-1, 1]) {
-    const path = new Path2D();
-    for (let j = 0; j <= 180; j++) {
-      const a = j * PI / 90;
-      path.lineTo(s * spread + r * (cos(a) + .12 * sin(5 * a + t)),
-        (36 - 8 * copy - 6 * letters) * (sin(a) + .35 * sin(8 * a + t * s)));
-    }
-    path.closePath();
-    dnaThread(c, path, 7 + 5 * stain - 5 * divide, { t, ink: mix(mix(pale, dark, stain), C.machine, divide), alpha: s > 0 ? copy : 1 });
-  }
-  c.restore();
-  line(c, circle, edge, 2.3);
-  line(c, oval(654, 264, 232), wash(edge, .5), .85);
-}
-
-export function feeding(c: Pen, t: number, m: Moments) {
-  const food = m("heavy", "他们先给细菌", "First they fed");
-  const heavy = m("heavy", "重一点", "slightly heavier");
-  const stain = m("heavy", "养到", "until all");
-  const light = m("heavy", "突然换成", "they switched");
-  const copy = m("heavy", "等它们", "and waited");
-  const old = m("heavy", "旧的字母重", "old letters");
-  const fresh = m("heavy", "新的字母轻", "new ones");
-  const switched = ease(t, light, .61), pinch = ease(t, copy, old - copy - .2);
-  const detail = ease(t, food - .36, .78), letters = ease(t, old - .6, .85);
-  const fed = ease(t, heavy, .8);
-  const ink = mix(mix(C.water, dark, fed), pale, switched);
-  culture(c, t, fed, switched, pinch, ink);
-  faded(c, 1 - detail, () => {
-    say(c, "1958", 635, 251, { size: 84, weight: 550, serif: true });
-  });
-  faded(c, detail, () => {
-    line(c, "M280 379L476 115M280 391L524 454", wash(edge, .65), 1.2);
-    closeUp(c, t, ease(t, stain, 1.24), pinch, ink, letters);
-  });
-  for (let i = 0; i < 2; i++) {
-    const word = i ? tr("轻", "light") : tr("重", "heavy");
-    const start = i ? light : heavy;
-    faded(c, during(t, start, i ? old : light + .32), () => {
-      say(c, word, 133, 206, { size: 26, weight: 650, align: "right" });
-      line(c, "M143 206H185", edge, 1.6);
-    });
-    faded(c, ease(t, i ? fresh : old), () => {
-      const y = 265 + i * 86;
-      for (let j = 0; j < 4; j++) base(c, 624 + j * 57, y, 0, j, !i, 50);
-      say(c, i ? tr("新 · 轻", "new · light") : tr("旧 · 重", "old · heavy"), 585, y, { size: 21, weight: 650, align: "right" });
-    });
   }
 }
 
@@ -209,9 +113,10 @@ function rotor() {
   }));
 }
 
-function centrifuge(c: Pen, t: number, spin: number) {
+/** The rotor from above, at rest until second `spin`. */
+export function centrifuge(c: Pen, t: number, spin: number) {
   c.save();
-  c.translate(295, 264);
+  c.translate(480, 264);
   const time = Math.max(0, t - spin);
   const angle = 3.4 * (time - .6 * (1 - Math.exp(-time / .6)));
   c.rotate(angle);
@@ -226,8 +131,8 @@ function centrifuge(c: Pen, t: number, spin: number) {
     const strokes = new Path2D();
     for (let i = 0; i < 15; i++) {
       const a = i * 2.4 + angle * .43, r = 118 + 6 * i;
-      strokes.moveTo(295 + r * cos(a), 264 + r * sin(a));
-      strokes.arc(295, 264, r, a, a + .3 + (i % 3) * .15);
+      strokes.moveTo(480 + r * cos(a), 264 + r * sin(a));
+      strokes.arc(480, 264, r, a, a + .3 + (i % 3) * .15);
     }
     line(c, strokes, C.paper, 2);
   });
@@ -268,33 +173,4 @@ export function gather(c: Pen, t: number, x: number, fraction: number, k: number
     c.fillStyle = density;
     c.fillRect(x - 67, level - spread, 134, 2 * spread);
   });
-}
-
-export function heights(c: Pen, x: number, fraction: number) {
-  const y = depth(fraction);
-  line(c, `M${x - 113} ${y}h48`, C.inkSoft, 2);
-  say(c, fraction ? tr("重", "heavy") : tr("轻", "light"), x - 127, y, { size: 27, weight: 650, align: "right" });
-}
-
-export function reference(c: Pen, t: number, m: Moments) {
-  const spin = m("heavy", "放进机器", "Spin the DNA");
-  const low = m("heavy", "重的 DNA", "heavy kind"), high = m("heavy", "轻的浮得高", "light kind");
-  const ask = m("bands", "抄完一遍以后", "After one round");
-  const show = ease(t, m("bands"), 1.5), clear = ease(t, ask - .68, .6);
-  const x = lerp(786, 489, show);
-  faded(c, 1 - ease(t, m("bands"), .6), () => centrifuge(c, t, spin));
-  tube(c, x, t);
-  for (const f of [1, 0]) {
-    const at = f ? low : high;
-    faded(c, 1 - clear, () => {
-      gather(c, t, x, f, ease(t, at, 1.24));
-      faded(c, ease(t, m("bands") + .51, 1), () => {
-        const y = depth(f);
-        line(c, `M${x + 70} ${y}H${x + 133}`, C.machine, 1.6);
-        const pieces = Array(8).fill(!!f);
-        for (const row of [0, 1]) strand(c, x + 263, y, 238, pieces, row);
-      });
-    });
-    faded(c, ease(t, at, .48), () => heights(c, x, f));
-  }
 }

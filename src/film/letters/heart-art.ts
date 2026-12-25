@@ -114,8 +114,8 @@ export function inside(c: Pen, t: number, m: Moments) {
   const meet = m("heart", "两颗珠子", "two beads meet"), join = m("heart", "接到一起", "get joined");
   const cell = m("heart", "细胞里", "In a cell"), ask = m("heart", "负责接珠子的这个地方", "This spot, where");
   const answer = m("rnaheart"), slip = m("rnaheart", "跟纸条", "the slip"), carrier = m("rnaheart", "跟搬运工", "the porters");
-  const parts = m("rnaheart", "这台机器", "In the year"), year = m("rnaheart", "二〇〇〇年", "year two thousand");
-  const see = m("rnaheart", "有人把大的", "researchers finally"), around = m("rnaheart", "紧挨着", "All around");
+  const parts = m("rnaheart", "二〇〇〇年", "In the year"), year = m("rnaheart", "二〇〇〇年", "year two thousand");
+  const see = m("rnaheart", "有人把这台", "researchers finally"), around = m("rnaheart", "紧挨着", "All around");
   const all = m("rnaheart", "全是 RNA", "nothing but RNA"), nearest = m("rnaheart", "最近的", "Even the nearest");
   const reach = m("rnaheart", "都够不着", "can't reach"), odd = m("rnaheart", "这就怪了", "How odd");
   const builds = m("rnaheart", "造蛋白质的机器", "This machine builds"), centre = m("rnaheart", "心脏居然", "at its heart");

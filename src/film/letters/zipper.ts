@@ -4,7 +4,6 @@ import { bloom, brushRandom, fill, grain, line, plate, type Pen } from "../../si
 import type { Moments } from "../film";
 import { C, cached, clamp, during, ease, faded, ground, lerp, mix, ring, say, simulation, through } from "../kit";
 import { dna, letter } from "../molecules";
-import { compare } from "./zipper-doubt";
 
 const seq = "ACTAGCTC";
 const mate: Record<string, string> = { A: "T", T: "A", G: "C", C: "G" };
@@ -44,7 +43,7 @@ function times(m: Moments) {
     join: p("接好", "get joined up"),
     two: p("变成了两条", "has become two"),
     alike: p("一模一样", "exactly alike"),
-    doubt: m("doubt"),
+    ask: m("oldnew"),
   };
 }
 type Times = ReturnType<typeof times>;
@@ -54,8 +53,8 @@ export function paint(c: Pen, t: number, m: Moments) {
   c.drawImage(ground("water"), 0, 0, 960, 540);
   if (t < w.copy) read(c, t, w);
   else if (t < w.unzip) many(c, t, w);
-  else if (t < w.doubt) copy(c, t, w);
-  else compare(c, t, m, seq, pitch);
+  else copy(c, t, w);
+  say(c, "?", 862, 262, { size: 96, weight: 700, color: C.selfish, alpha: ease(t, w.ask + .5, .5) });
 }
 
 /** The paper comes down over one strand. The other strand's projecting teeth stay in front. */
