@@ -58,7 +58,7 @@ and add it here. Do not use tools whose licence forbids commercial use
 
 - Painted plates made with an image generator (GitHub Copilot): the mother and the child, the old book, the eye, the airway, the
   school hooks, the gate in the cell wall and the ribbons it folds from, the small molecule, the tablet, the woman at the window
-  in five poses, the two at the door, the dinosaur's lake and the museum, the forest of nerve cells, the cow and the sheep. They are
+  in five poses with the drawings between them (worked out from the poses by optical flow), the two at the door, the dinosaur's lake and the museum, the forest of nerve cells, the cow and the sheep. They are
   in `src/plates/origami`. Light, camera and whatever moves on them is code.
 - The salty forehead: Quinton, Physiology 22, 212 (2007), with the Spanish book of 1606. The gate: Denning and
   others, Nature 358, 761 (1992), for the cooler cells; Fiedorczuk and Chen, Science 378, 284 (2022), for the two

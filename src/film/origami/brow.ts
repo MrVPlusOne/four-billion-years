@@ -6,9 +6,9 @@
 import { tr } from "../../i18n";
 import { brushRandom, dot, line, plate, type Pen } from "../../sims/illustration";
 import type { Moments } from "../film";
-import { C, H, W, clamp, during, ease, faded, lerp, mix, say, wash } from "../kit";
+import { C, H, W, clamp, during, ease, faded, lerp, mix, say, through, wash } from "../kit";
 import type { Point } from "../molecules-art";
-import { after, airway, before, bent, bentin, book as printed, brow, door, full, hooks, inhale, leaving, light, morning, rising, shade, stuck, view } from "./plates";
+import { after, airway, before, bent, bentin, book as printed, breath, brow, cough, door, full, hooks, inhale, leaving, light, morning, pose, rising, shade, stuck, view } from "./plates";
 import { title as card } from "./scissors-title";
 import { helped } from "./gate";
 
@@ -161,9 +161,9 @@ function deep(c: Pen, t: number, m: Moments) {
   if (t < loosen + .6) {
     const jolt = jolting(first);
     view(c, 420 + 2 * jolt, 290 + 5 * jolt, lerp(1.1, 1.24, clamp((t - m("breath")) / (loosen - m("breath")))), () => {
-      full(c, bent);
-      // Each cough throws her forward, drawn as two poses and nothing in between.
-      if (first.some(b => t > b - .03 && t < b + .24)) full(c, bentin);
+      // Each cough throws her forward, and she sinks back more slowly.
+      const thrown = first.reduce((k, b) => Math.max(k, through(t, [b - .06, 0], [b + .05, 1], [b + .17, 1], [b + .52, 0])), 0);
+      pose(c, bent, bentin, cough, 3, 1, 300, 100, thrown);
     });
   }
   if (t > loosen - .5 && t < then + .5) faded(c, ease(t, loosen - .4, .9), () => {
@@ -186,9 +186,7 @@ function deep(c: Pen, t: number, m: Moments) {
   if (t > then - .7 && gone < 1) faded(c, ease(t, then - .6, .9), () => {
     const on = clamp((t - then) / (take + 6 - then));
     view(c, lerp(430, 452, on), lerp(278, 268, on), lerp(1.12, 1.2, on), () => {
-      full(c, rising);
-      faded(c, ease(t, take + .4, .32), () => full(c, inhale));
-      faded(c, ease(t, take + 4.1, .32), () => full(c, rising));
+      pose(c, rising, inhale, breath, 7, 2, 300, 0, ease(t, take + .2, 1.5) - ease(t, take + 3.9, 1.3));
     });
   });
   // And inside, the field stands up and the air runs over it.

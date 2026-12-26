@@ -9,7 +9,9 @@ import bentinUrl from "../../plates/origami/bentin.webp";
 import bookUrl from "../../plates/origami/book.webp";
 import brainUrl from "../../plates/origami/brain.webp";
 import brainDarkUrl from "../../plates/origami/brain-dark.webp";
+import breathUrl from "../../plates/origami/breath.webp";
 import browUrl from "../../plates/origami/brow.webp";
+import coughUrl from "../../plates/origami/cough.webp";
 import cowUrl from "../../plates/origami/cow.webp";
 import doorUrl from "../../plates/origami/door.webp";
 import eyeUrl from "../../plates/origami/eye.webp";
@@ -34,13 +36,22 @@ const load = async (src: string) => {
   return picture;
 };
 export const [
-  after, airway, before, bent, bentin, book, brain, extinct, brow, cow, door, eye, asleep, hooks, inhale, lake, leaving, molecule, morning, museum, ribbons, rising, sheep, stuck, tablet, wall,
+  after, airway, before, bent, bentin, book, brain, extinct, breath, brow, cough, cow, door, eye, asleep, hooks, inhale, lake, leaving, molecule, morning, museum, ribbons, rising, sheep, stuck, tablet, wall,
 ] = await Promise.all([
-  afterUrl, airwayUrl, beforeUrl, bentUrl, bentinUrl, bookUrl, brainUrl, brainDarkUrl, browUrl, cowUrl, doorUrl, eyeUrl, eyeShutUrl,
+  afterUrl, airwayUrl, beforeUrl, bentUrl, bentinUrl, bookUrl, brainUrl, brainDarkUrl, breathUrl, browUrl, coughUrl, cowUrl, doorUrl, eyeUrl, eyeShutUrl,
   hooksUrl, inhaleUrl, lakeUrl, leavingUrl, moleculeUrl, morningUrl, museumUrl, ribbonsUrl, risingUrl, sheepUrl, stuckUrl, tabletUrl, wallUrl,
 ].map(load));
 
 export const full = (c: Pen, picture: HTMLImageElement) => c.drawImage(picture, 0, 0, W, H);
+/** From one pose to the next: `k` from 0 to 1 runs from `from` through the in-between drawings of `strip` to `to`.
+ * The strip holds `cols` drawings a row, each covering the part of the plate at `x`, `y` (in its 2560 pixels). */
+export function pose(c: Pen, from: HTMLImageElement, to: HTMLImageElement, strip: HTMLImageElement, cols: number, rows: number, x: number, y: number, k: number) {
+  const n = cols * rows, i = Math.round(clamp(k) * (n + 1));
+  full(c, k < .5 ? from : to);
+  if (i < 1 || i > n) return;
+  const w = strip.width / cols, h = strip.height / rows, s = W / from.width;
+  c.drawImage(strip, (i - 1) % cols * w, Math.floor((i - 1) / cols) * h, w, h, x * s, y * s, w * s, h * s);
+}
 /** The bare paper comes through: pictures change over it, and a quiet end is a page left empty. */
 export function shade(c: Pen, k: number, ink = "#f6efdf") {
   if (k <= 0) return;
