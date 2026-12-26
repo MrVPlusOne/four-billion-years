@@ -1,15 +1,13 @@
 // Out of a flowing column, down to one exposed residue and back to the fork.
 import { tr } from "../../i18n";
-import { bloom, dot, line, plate, type Pen } from "../../sims/illustration";
+import { bloom, line, plate, type Pen } from "../../sims/illustration";
 import { redBloodCell } from "../cells";
 import { oval } from "../cells-art";
+import { chain } from "../molecules";
 import type { Moments } from "../film";
 import { C, cached, clamp, during, ease, faded, ground, lerp, mix, ring, say, wash } from "../kit";
-import { aminoAcid } from "../molecules";
-import { bead, depths } from "./water-art";
-import { fibres } from "./race-art";
+import { depths } from "./water-art";
 import { fork, glide, globin, stream } from "./sickle-art";
-import { generations } from "./sickle-generations";
 
 const { sin, cos } = Math;
 
@@ -35,18 +33,19 @@ function dissolve(c: Pen, k: number, paint: (p: Pen) => void) {
 }
 
 export function paint(c: Pen, t: number, m: Moments) {
-  if (t >= m("onelong")) return oneChain(c, t, m);
-  const small = m("onebead", "他们细小的血管", "their smallest blood vessels");
-  const blocked = m("onebead", "会一阵一阵地堵住", "get blocked");
-  const question = ease(t, small, .65);
   const fibre = m("fibre"), answer = ease(t, fibre, .56);
   const stuck = m("fibre", "镰刀卡在", "Sickles jam");
   const jam = ease(t, stuck, .6);
-  if (question < 1) inside(c, t, m);
-  if (question > 0 && answer < 1) {
-    const arrive = glide(t, small, blocked + .68);
-    dissolve(c, question, p => fork(p, t, arrive, 0, true));
-  }
+  if (answer < 1) inside(c, t, m);
+  // The question first, on a chain like all the others: one bead turns into another kind.
+  const cells = m("redcell", "你的红细胞", "Your red blood cells"), wrong = m("redcell", "有一颗珠子换错", "one bead in the chain");
+  faded(c, 1 - ease(t, cells - .7, .9), () => {
+    c.drawImage(ground("water"), 0, 0, 960, 540);
+    const seq = "SNLTQVSLGEQT", k = ease(t, wrong + .3, .5), row = (own: string) => chain(c, u => [120 + 720 * u, 262 + 30 * sin(5 * u + .8 * t)], 27, { seq: seq.slice(0, 7) + own + seq.slice(8), t });
+    row("S");
+    faded(c, k, () => row("V"));
+    ring(c, 120 + 720 * 7 / 11, 262 + 30 * sin(5 * 7 / 11 + .8 * t), 46, 44, ease(t, wrong, .6));
+  });
   if (jam < 1) dissolve(c, answer, p => assemble(p, t, m));
   if (jam > 0) {
     const beyond = m("fibre", "后面的地方", "Whatever lies beyond");
@@ -140,7 +139,7 @@ function crowd(c: Pen, t: number, x: number, y: number, size: number, alpha: num
 
 function assemble(c: Pen, t: number, m: Moments) {
   const f = (zh: string, en: string) => m("fibre", zh, en);
-  const alone = f("单看一个", "On its own"), carry = f("也照样能抓氧气", "and it still carries oxygen");
+  const alone = m("fibre") - 1, carry = f("也照样能抓氧气", "and it still carries oxygen");
   const beadAt = f("可换掉的那颗珠子", "But the new bead"), oil = f("像沾了一小块油", "like a small spot of oil");
   const leave = f("等它们放下氧气", "let go of their oxygen"), dent = f("身上又会露出一个小坑", "each one shows a little dent");
   const fit = f("刚好接得住", "just right for the oily spot"), next = f("一个粘一个", "One sticks to the next");
@@ -198,17 +197,25 @@ function fibre(c: Pen, t: number, next: number, rods: number, push: number, sick
   c.translate(480, 260 + 12 * out - 11 * bend);
   c.rotate(tilt);
   faded(c, glide(t, rods + .23, push), () => {
-    redBloodCell(c, 0, 0, 590, { t, sickle: bend });
+    redBloodCell(c, 0, 0, 590, { t, sickle: .84 * bend });
   });
   const bundle = glide(out, .68, 1);
   if (bundle < 1) strands(c, size, pitch, join, half, 1 - bundle);
-  faded(c, bundle, () => fibres(c, half / 272, bend, 590));
+  faded(c, bundle, () => threads(c, half / 272, .2 * bend));
   c.restore();
 }
 
+/** From afar: three straight threads of small hemoglobins. As they grow they reach both ends of the cell and stretch it, and
+ * the cell gives way around them. */
+function threads(c: Pen, growth: number, shift: number) {
+  const half = 5.9 * 46 * growth, n = Math.round(half / 7.4);
+  for (const row of [-1, 0, 1]) for (let i = -n + Math.abs(row); i <= n - Math.abs(row); i++)
+    c.drawImage(link(), half * (i + .5 * (row & 1)) / n - 9, 13 * row + 26 * shift - 9, 18, 18);
+}
+
+const link = () => cached("link", () => plate(120, 120, p => globin(p, 60, 60, 100, 0, { release: 1, open: 1 })));
 function strands(c: Pen, size: number, pitch: number, join: number, half: number, alpha: number) {
   const n = Math.ceil(half / pitch + 1);
-  const miniature = cached("link", () => plate(120, 120, p => globin(p, 60, 60, 100, 0, { release: 1, open: 1 })));
   for (const row of [-1, 0]) for (let i = n; i >= -n; i--) {
     const col = i + .5 + row * .36;
     const x = col * pitch;
@@ -221,48 +228,7 @@ function strands(c: Pen, size: number, pitch: number, join: number, half: number
       c.translate(x + free * pitch * Math.sign(col) * .41, y + free * pitch * (row ? -1.15 : 1.13));
       c.rotate(free * sin(i + 2));
       if (size > 116) globin(c, 0, 0, size, 0, { release: 1, open: 1 });
-      else c.drawImage(miniature, -.6 * size, -.6 * size, 1.2 * size, 1.2 * size);
+      else c.drawImage(link(), -.6 * size, -.6 * size, 1.2 * size, 1.2 * size);
     });
   }
-}
-
-/** One continuous strand. The lens is closest to residue six of the mature
- * beta chain. Its other 145 residues are deliberately left uncoloured. */
-function oneChain(c: Pen, t: number, m: Moments) {
-  const number = m("onelong", "一共一百四十六颗", "a hundred and forty-six");
-  const change = m("onelong", "错了一颗", "Change one of them");
-  const changed = ease(t, change, .72);
-  c.drawImage(ground(), 0, 0, 960, 540);
-  const count = 146;
-  const weights = Array.from({ length: count }, (_, i) => 1 + 4.7 * Math.exp(-(((i - 5) / 3.6) ** 2)));
-  const sum = weights.reduce((a, b) => a + b, 0) - .5 * (weights[0] + weights[count - 1]);
-  // Distribute the centres by arc length, especially on the steep return.
-  const height = (x: number) => 260 - 163 * cos(.0086 * (x - 47)) + 3 * sin(.021 * x + t);
-  const arc = [0];
-  for (let x = 61; x <= 902; x++) arc.push(arc.at(-1)! + Math.hypot(1, height(x) - height(x - 1)));
-  const gap = arc.at(-1)! / sum;
-  let distance = 0, step = 1;
-  const points = weights.map((w, i): [number, number] => {
-    if (i) distance += .5 * gap * (weights[i - 1] + w);
-    while (step < arc.length - 1 && arc[step] < distance) step++;
-    const x = 60 + step - (arc[step] - distance) / (arc[step] - arc[step - 1]);
-    return [x, height(x)];
-  });
-  const family = m("onelong", "这么多代了", "So why hasn't natural selection");
-  if (t >= family) return generations(c, t, m, family, points, weights.map(w => w * gap * .46));
-  const cord = new Path2D();
-  for (const [px, py] of points) cord.lineTo(px, py);
-  line(c, cord, C.ink, 2);
-  for (let i = 0; i < count; i++) {
-    const [px, py] = points[i], r = weights[i] * gap * .46;
-    if (i === 5) {
-      bead(c, px, py, r, false);
-      faded(c, changed, () => bead(c, px, py, r, true));
-    } else if (r > 5) aminoAcid(c, px, py, 1.1 * r, { kind: " " });
-    else {
-      dot(c, px, py, r, C.ink);
-      dot(c, px, py, .68 * r, C.machine);
-    }
-  }
-  say(c, tr("146 颗珠子", "146 beads"), 406, 177, { size: 52, weight: 640, alpha: ease(t, number) });
 }

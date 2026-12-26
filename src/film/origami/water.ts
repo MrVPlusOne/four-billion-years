@@ -83,21 +83,17 @@ function jiggle(c: Pen, t: number, m: Moments) {
   const bad = at("扭成这样", "This pose"), fall = at("散了", "falls apart"), retry = at("再扭", "Try again");
   const chance = at("碰巧", "two oily beads"), linger = at("就多待", "and the pose");
   const third = at("又贴上一颗", "Another one joins"), alone = at("没有谁", "No one");
-  const oily = at("可怕水的", "But one by one"), inside = at("一颗一颗", "the oily beads end up");
-  const outside = at("爱水的", "the ones that like water"), misfit = at("光躲进去", "And hiding");
-  const fit = at("大小也得挤得下", "They have to fit"), match = at("脾气也得合得来", "and get along");
-  const lose = at("就散开", "comes apart"), again = at("再来", "tries again");
+  const inside = at("一颗一颗", "the oily beads end up");
+  const outside = at("爱水的", "the ones that like water");
   const last = at("慢慢地", "In the end"), finish = at("折好了", "Folded.");
   const stops: Stop[] = [
     [start, first[0], 82], [knock + .38, first[0], 82], [twist, first[2], 84],
     [bad + .25, first[4], 74], [fall - .16, first[4], 74], [retry, first[5], 80],
     [chance - .18, first[6], 84], [linger - .42, first[13], 86],
-    [linger + .21, first[13], 86], [third, first[32], 91], [third + .76, first[33], 91],
-    [alone, first[33], 94], [oily, first[35], 90], [inside, first[38], 97],
-    [outside, first[51], 105], [misfit, first[73], 101],
-    [lerp(misfit, fit, .5), first[81], 100], [fit, first[92], 97], [match, first[94], 101],
-    [lose - .36, first[184], 101], [again + .25, first[213], 100], [last + .42, first[219], 99],
-    [finish - 1.35, first[246], 94], [finish, first[250], 114],
+    [linger + .21, first[13], 86], [third, first[13], 88], [third + .76, first[213], 93],
+    // From here on no contact is given up again: the gold ones only gather.
+    [alone, first[213], 95], [inside, first[219], 99],
+    [outside, first[246], 100], [last - .3, first[246], 98], [last + 1.1, first[250], 103], [finish - .5, first[250], 104], [finish, first[250], 114],
   ];
   const moving = during(t, knock, finish, 1);
   const s = fold(t, stops, moving * (1 - .67 * ease(t, linger - 1)));
@@ -106,7 +102,7 @@ function jiggle(c: Pen, t: number, m: Moments) {
   c.translate(480, 254);
   knocks(c, s, t - knock, during(t, knock, bad + .26));
   // Like the blue bead in the close-up, the exposed ones can take a hand.
-  const wet = during(t, outside, misfit + .38, .55);
+  const wet = during(t, outside, last, .55);
   faded(c, wet, () => {
     for (const [i, angle] of [[0, -164], [3, -135], [6, 0], [9, 155], [10, 152]]) {
       const [x, y] = s.pts[i], a = angle * rad + .13 * Math.sin(t * 2 + i);
@@ -117,7 +113,7 @@ function jiggle(c: Pen, t: number, m: Moments) {
   });
   strand(c, s, before);
   clasp(c, s, 8, 11, t - linger + .42);
-  clasp(c, s, 8, 13, t - third - .76);
+  clasp(c, s, 7, 12, t - third - .76);
   c.restore();
 }
 

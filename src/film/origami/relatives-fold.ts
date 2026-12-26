@@ -1,7 +1,7 @@
 // A turning backbone and the sky of shapes. The curves are smoothed for
 // drawing. These are examples of protein folds, not AlphaFold output.
 import { tr } from "../../i18n";
-import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "../../sims/illustration";
+import { brushRandom, dot, fill, line, plate, type Pen } from "../../sims/illustration";
 import { C, H, W, cached, clamp, ease, faded, ground, lerp, mix, say, wash } from "../kit";
 import { family } from "./relatives-desk";
 
@@ -211,84 +211,27 @@ export function constellation(c: Pen, t: number, today: number, number: number, 
   });
 }
 
-function coin(c: Pen) {
-  const gold = mix(C.energy, C.paper, .33), dark = mix(C.energy, C.ink, .64);
-  c.translate(160, 160);
-  const disc = new Path2D();
-  disc.arc(0, 0, 153, 0, Math.PI * 2);
-  fill(c, disc, gold);
-  c.save();
-  c.clip(disc);
-  bloom(c, 91, 84, 178, 147, C.energy, .73, 56);
-  bloom(c, 46, 144, 145, 79, dark, .29, 41);
-  bloom(c, -107, -59, 85, 194, C.paper, .5, 33);
-  grain(c, disc, .73);
-  c.restore();
-  line(c, disc, dark, 3.2);
-  for (const r of [149, 140, 130]) {
-    const rim = new Path2D();
-    rim.arc(0, 0, r, 0, Math.PI * 2);
-    line(c, rim, r === 140 ? dark : C.paper, 1.6);
-  }
-  for (let j = 0; j < 120; j++) {
-    c.rotate(Math.PI / 60);
-    line(c, "M0 148V143", dark, .96);
-    dot(c, 0, 135, 1.38, dark);
-  }
-  // Laurel boughs around the folding chain, an emblem for the prize.
-  for (const side of [-1, 1]) {
-    c.save();
-    c.scale(side, 1);
-    line(c, "M-14 113Q98 98 102 -12", dark, 2.5);
-    for (let j = 0; j < 10; j++) {
-      const a = j * .16;
-      c.save();
-      c.translate(103 * Math.sin(a), 103 * Math.cos(a));
-      c.rotate(-a);
-      for (const s of [1, -1]) {
-        c.scale(1, s);
-        const leaf = "M0 2Q19 2 26 18Q7 17 0 2Z";
-        fill(c, leaf, mix(C.energy, dark, .39));
-        line(c, leaf, dark, 1);
-        line(c, "M1 3Q10 7 23 16", gold, 1);
-      }
-      c.restore();
-    }
-    c.restore();
-  }
-  c.scale(.86, .86);
-  const ribbon = "M-71 -20C-91 -63 -18 -91 -6 -45C3 -2 -77 35 -52 51C-30 69 36 -74 57 -56S31 13 -11 13S-21 -77 38 -39S94 62 43 50Q22 46 31 16";
-  line(c, ribbon, dark, 16);
-  line(c, ribbon, gold, 12);
-  line(c, ribbon, C.energy, 6);
-}
-
-export function medal(c: Pen, t: number, year: number, award: number) {
-  const on = ease(t, year + .4, .97), words = ease(t, award, .72);
-  faded(c, on, () => {
-    c.translate(480, 221);
-    c.scale(.92 + .08 * on, .92 + .08 * on);
-    c.drawImage(cached("medal", () => plate(320, 320, coin)), -160, -160, 320, 320);
-    say(c, "2024", 0, -90, { size: 34, weight: 720, color: mix(C.ink, C.energy, .29), halo: false });
-  });
-  say(c, tr("诺贝尔化学奖", "Nobel Prize in Chemistry"), 480, 435, { size: 39, weight: 660, alpha: words, color: C.paper, halo: false });
-}
-
 /** The measured backbone turns slowly enough to see which strand is in front. */
 export function model(c: Pen, t: number, times: { clear: number; name: number; clues: number; learn: number; close: number; today: number }) {
   const { clear, name, clues, learn, close, today } = times;
   const age = t - clear, turn = -1.35 + age * .18;
   const points = project(0, turn, -.24 + .32 * Math.sin(age * .29));
-  const aside = ease(t, name - .4, 1.7) * (1 - ease(t, close - .3, 1.7));
+  const aside = ease(t, name - .4, 1.7) * (1 - ease(t, close - .3, .1)), stand = ease(t, close - .3, .1);
   const recede = ease(t, today - .22, 1.45);
-  const scale = lerp(13.4 - 1.2 * aside, 1.5, recede);
-  const x = 480 + 148 * aside - 327 * recede;
-  faded(c, 1 - ease(t, today + .62, .77), () => {
-    c.translate(x, 262 - 152 * recede);
+  const scale = lerp(13.4 - 1.2 * aside - 3.4 * stand, 1.5, recede);
+  const x = lerp(480 + 148 * aside + 284 * stand, 153, recede);
+  faded(c, (1 - ease(t, today + .62, .77)) * ease(t, close + .9, .2), () => {
+    // Its own patch of lamplight, so that every turn of it can be seen.
+    const g = c.createRadialGradient(x, 262, 20, x, 262, 190);
+    g.addColorStop(0, wash("#f3ead0", .8 * stand * (1 - recede)));
+    g.addColorStop(1, wash("#f3ead0", 0));
+    c.fillStyle = g;
+    c.fillRect(x - 190, 72, 380, 380);
+    c.translate(x, lerp(262 + 14 * stand, 110, recede));
     c.scale(scale, scale);
     trace(c, points, teal, false);
   });
-  faded(c, ease(t, name, .7) * (1 - ease(t, close - .3, .55)), () => {
+  faded(c, ease(t, name, .7) * (1 - ease(t, close - .85, .3)), () => {
     say(c, "AlphaFold", 212, 159, { size: 49, weight: 700, halo: false });
     const learned = ease(t, learn, .78);
     faded(c, ease(t, clues, .53) * (1 - learned), () => {

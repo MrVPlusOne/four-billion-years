@@ -95,11 +95,8 @@ function study(c: Pen) {
 }
 
 function veil(c: Pen) {
-  // A linen cloth with the weave gathered into long folds, on an oval stand.
+  // A linen cloth with the weave gathered into long folds.
   c.translate(191, 181);
-  oval(c, 0, 129, 181, 43, mix(brass, C.ink, .24));
-  oval(c, 0, 119, 182, 43, brass);
-  oval(c, 0, 118, 171, 37, C.inkSoft);
   const cloth = washed(c, "M-168 112C-138 77 -149 33 -124 9Q-107 -7 -108 -48C-106 -96 -67 -84 -48 -109Q-12 -143 18 -122C54 -99 80 -120 97 -73Q103 -47 119 -30C141 -7 125 43 165 94Q179 122 141 116Q135 145 87 135C47 130 41 164 5 148Q-23 131 -43 138C-84 157 -89 114 -121 129Q-142 143 -168 112Z", blue, 4, 15, 151, 147);
   c.save();
   c.clip(cloth);
@@ -152,7 +149,28 @@ function calendar(c: Pen, t: number, begin: number, fifty: number) {
   }
 }
 
-export function desk(c: Pen, t: number, m: Moments) {
+/** The stand the answer waits on. */
+export function tray(c: Pen) {
+  oval(c, 749, 421, 181, 43, mix(brass, C.ink, .24));
+  oval(c, 749, 411, 182, 43, brass);
+  oval(c, 749, 410, 171, 37, C.inkSoft);
+}
+
+/** The cloth over the answer, `lift` from 0 to 1 as it is pulled away. */
+export function cover(c: Pen, lift: number) {
+  const art = cached("veil", () => plate(382, 361, veil)), n = 60;
+  if (lift <= 0) return c.drawImage(art, 558, 111, 382, 361);
+  // Pulled up by its top: what is held goes first and narrow, the hem swings after it.
+  if (lift < 1) faded(c, 1, () => c.drawImage(plate(W, H, p => {
+    for (let i = 0; i < n; i++) {
+      const v = i / n, late = Math.max(0, lift - .35 * v) / (1 - .35 * v), up = 560 * late ** 1.6, wide = 1 - .55 * Math.sin(Math.PI * Math.min(1, late * 1.2)) * (1 - .4 * v);
+      p.drawImage(art, 0, v * art.height, art.width, art.height / n * 1.5, 749 + 90 * late * late + 16 * lift * Math.sin(7 * v - 9 * lift) - 191 * wide, 111 + 361 * v - up, 382 * wide, 361 / n * 1.5);
+    }
+  }), 0, 0, W, H));
+}
+
+/** The puzzle under the lamp. With the cloth off, only the empty stand is there. */
+export function desk(c: Pen, t: number, m: Moments, covered = true) {
   const letters = m("guess", "给你一串字母", "a string of letters"), order = m("guess", "珠子的次序", "order of the beads");
   const guess = m("guess", "你能猜出", "Could you"), years = m("guess", "这道题", "People were stuck");
   const fifty = m("guess", "五十年", "fifty years");
@@ -165,8 +183,11 @@ export function desk(c: Pen, t: number, m: Moments) {
   oval(c, 0, 102, 5, 9, brass);
   c.restore();
   for (let i = 0; i < 36; i++) dot(c, 166 + i * 6 + 22 * Math.sin(i * 2 + t * .5), 172 + (i * 73 + t * 9) % 113, 1, wash(C.paper, .4));
-  c.drawImage(cached("veil", () => plate(382, 361, veil)), 558, 111, 382, 361);
-  say(c, "?", 753, 245, { size: 98, weight: 700, serif: true, color: C.paper, halo: false, alpha: ease(t, guess) });
+  tray(c);
+  if (covered) {
+    cover(c, 0);
+    say(c, "?", 753, 245, { size: 98, weight: 700, serif: true, color: C.paper, halo: false, alpha: ease(t, guess) });
+  }
   const page = "M104 317L551 309L563 450Q319 465 81 453Z";
   const clue = m("guess", "藏在一个", "in an unexpected place");
   for (let i = 3; i > 0; i--) {
@@ -192,7 +213,7 @@ export function desk(c: Pen, t: number, m: Moments) {
   for (let j = 0; j < 8; j++) {
     faded(c, ease(t, order + .088 * j, .42), () => bead(c, 137 + 55 * j, row(j), family[0][j] === "1" ? 22 : 11, C.machine));
   }
-  faded(c, ease(t, years, .42), () => calendar(c, t, years + .25, fifty));
+  if (covered) faded(c, ease(t, years, .42), () => calendar(c, t, years + .25, fifty));
 }
 
 // The leading edge of each slip is visible. As the stack fans out, the
@@ -240,25 +261,23 @@ export function papers(c: Pen, t: number, m: Moments, spread: number, print: (i:
   const writing = m("cousins", "写的都是", "with the letters");
   const one = m("cousins", "这一摞", "This one"), two = m("cousins", "那一摞", "That one");
   const change = m("cousins", "各有各的小改动", "with small changes");
-  const choice = m("cousins", "哪一摞", "Which pile");
-  const narrow = ease(t, choice - 1.23, 1.2) * (1 - ease(t, m("facing") + .32, 1.55));
   for (const side of [-1, 1]) {
     const first = side < 0, chosen = ease(t, first ? one : two, .64);
     const meet = first ? 0 : spread;
     const gone = first ? ease(t, m("facing") + .53, .54) : spread;
-    const x = lerp(lerp(480, 454, narrow) + side * lerp(217, 106, narrow), 515, meet);
+    const x = lerp(480 + side * 217, 515, meet);
     const y = 104 + 47 * (1 - appear) - 12 * chosen + 1.6 * Math.sin(t * .88) * (1 - spread);
-    const pitch = lerp(lerp(43, 21, narrow), 97, meet);
-    const top = lerp(y, 65, meet), spacing = lerp(41, 54, meet);
-    const size = lerp(lerp(30, 19, narrow), 34, meet);
+    const pitch = lerp(43, 97, meet);
+    const top = lerp(y, 88, meet), spacing = lerp(41, 108, meet);
+    const size = lerp(30, 46, meet);
     faded(c, (1 - gone) * appear, () => {
       c.translate(x, top);
       c.scale(pitch / 43, spacing / 41);
       c.drawImage(cached("paper stack", () => plate(416, 413, stack)), -208, -54, 416, 413);
     });
-    const amount = first ? m("cousins", "一万份", "Ten thousand") : m("cousins", "几千种", "thousands of");
+    const amount = first ? m("cousins", "一万份", "ten thousand") : m("cousins", "几千种", "thousands of");
     say(c, first ? tr("一万份", "10,000 copies") : tr("几千份", "Thousands"), x, 458, {
-      size: lerp(31, 24, narrow), weight: 650, alpha: ease(t, amount) * (1 - gone) * (1 - ease(meet, 0, .29)), halo: false,
+      size: 31, weight: 650, alpha: ease(t, amount) * (1 - gone) * (1 - ease(meet, 0, .29)), halo: false,
     });
     for (let i = 0; i < family.length; i++) {
       const row = top + spacing * i;
@@ -267,7 +286,7 @@ export function papers(c: Pen, t: number, m: Moments, spread: number, print: (i:
       for (let j = 0; j < 8; j++) {
         const col = x + pitch * (j - 3.5);
         if (first) say(c, letter(0, j), col, row, { size, weight: 600, halo: false, alpha: on * (1 - gone) });
-        else faded(c, on, () => print(i, j, col, row, size));
+        else faded(c, on * (i < 4 ? 1 : 1 - ease(meet, 0, .3)), () => print(i, j, col, row, size));
       }
     }
   }

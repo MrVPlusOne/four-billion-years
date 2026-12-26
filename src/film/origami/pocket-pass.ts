@@ -90,10 +90,6 @@ function landscape(c: Pen, top: number, amount: number) {
     line(c, outline, wash(C.paper, .55), 15);
   });
   faded(c, amount, () => line(c, outline, ink, 3));
-  faded(c, clamp((top - HIGH) / 15), () => {
-    c.setLineDash([6, 8]);
-    line(c, ridge(HIGH), wash(ink, .64), 2);
-  });
 }
 
 // After the first crossing a new molecule approaches the pass. Pause again
@@ -111,7 +107,9 @@ function climb(c: Pen, t: number, m: Moments, top: number, machine: number) {
   const back = ease(t, normal, .85);
   const climb = through(t, [move + .56, 0], [loose, .2], [strain + .51, .386], [peak, .5]);
   const lastHit = lerp(rare, cross, .47);
-  const jolt = through(t, [hit + .36, 0], [rare, .16], [lastHit, 0], [cross + .08, .5], [prop - .03, 1]);
+  // Thrown at the slope again and again, a little higher each time, and always back.
+  const tries = [0, 1, 2].map(i => lerp(hit + .3, lastHit - .75, i / 3)), hop = (lastHit - .75 - hit - .3) / 3;
+  const jolt = through(t, ...tries.flatMap((at, i): [number, number][] => [[at, 0], [at + .45 * hop, .15 + .075 * i]]), [lastHit - .7, 0], [lastHit, 0], [cross + .08, .5], [prop - .03, 1]);
   const u = climb * (1 - back) + jolt;
   const entrance = ease(t, move - .23, 1.65);
   const size = lerp(2.4, 1.13 + .37 * ease(t, loose, 1.9), entrance) - .59 * back;
@@ -138,23 +136,23 @@ function climb(c: Pen, t: number, m: Moments, top: number, machine: number) {
       const y = 242 + 26 * Math.cos(i * 2) + 33 * Math.sin(i + 8 * t);
       faded(c, .61, () => water(c, x, y, 11, { angle: i + 4 * t }));
     }
-    for (const [i, impact] of [hit + .36, lastHit].entries()) {
+    for (const [i, impact] of [...tries, lastHit].entries()) {
       const dt = t - impact;
-      faded(c, during(dt, -.86, .58, .19), () => {
-        const dx = Math.abs(dt), speed = i ? 193 : 163;
+      faded(c, during(dt, -.7, .4, .15), () => {
+        const dx = Math.abs(dt), speed = 163 + 12 * i;
         water(c, 69 - 80 * dx, LEFT - 37 - speed * dx, 16, { angle: 6 * dt });
       });
     }
   });
   faded(c, ease(t, prop - .15, .7), () => {
-    const rise = ease(t, prop, 1.27), u = .5 * rise;
+    const rise = ease(t, m("pass", "正好托", "is just right") - .5, 1.5), u = .5 * rise;
     const x = xAt(u), y = height(u, top) - 44 - 31 * Math.sin(rise * Math.PI), size = .94 + .31 * rise;
     const lowered = m("pass", "低了一截", "lower");
     const release = ease(t, lowered + .55, .78);
     // Keep the old profile visible above the smaller pocket as the flow starts.
-    const small = ease(t, lowered + .93, 1);
-    faded(c, machine, () => enzyme(c, 480, top - 44 + 35 * (1 - machine) + 19 * small, 1.25 - .57 * small, machine));
-    faded(c, 1 - release, () => molecule(c, x + 131 * release, y + 66 * release, size, .018 * Math.sin(t * 5), ease(u, .24, .23), release));
+    const small = ease(t, lowered - .5, .8), glass = during(t, lowered - .5, m("pass", "低一小截", "Lower it a little") + 1.4, .5);
+    faded(c, machine * (1 - .72 * glass), () => enzyme(c, 480, top - 44 + 35 * (1 - machine) + 19 * small, 1.25 - .57 * small, machine));
+    faded(c, 1 - release, () => molecule(c, x + 150 * release, y + 90 * release - 120 * Math.sin(Math.PI * release), size, .018 * Math.sin(t * 5), ease(u, .24, .23), release));
   });
 }
 
@@ -167,7 +165,8 @@ function crossing(c: Pen, t: number, start: number, count: number, top: number) 
     if (age < 0 || age > 1.85) continue;
     const u = age / 1.85;
     const fan = (chance(i, 4) - .5) * (32 + 65 * Math.abs(u - .5));
-    const x = xAt(u), y = height(u, top) - 44 + fan - 24 * Math.sin(2 * Math.PI * u) ** 2;
+    const inside = Math.exp(-(((u - .5) / .07) ** 2));
+    const x = xAt(u), y = height(u, top) - 44 + fan * (1 - .7 * inside) + 26 * inside - 24 * Math.sin(2 * Math.PI * u) ** 2;
     const angle = .22 * Math.sin(i + 7 * u);
     faded(c, during(age, 0, 1.85, .18), () => {
       const size = .12 + .11 * chance(i, 1);
@@ -180,9 +179,19 @@ function crossing(c: Pen, t: number, start: number, count: number, top: number) 
   }
 }
 
+/** Where the summit was, in front of everything, and how far it has come down. */
+function former(c: Pen, top: number) {
+  faded(c, clamp((top - HIGH) / 6), () => {
+    c.setLineDash([9, 8]);
+    line(c, ridge(HIGH), ink, 3);
+    c.setLineDash([]);
+    const x = 480, from = HIGH + 3, to = Math.max(from + 4, top - 3);
+    line(c, `M${x} ${from}V${to}M${x - 8} ${to - 9}L${x} ${to}L${x + 8} ${to - 9}`, C.selfish, 3.2);
+  });
+}
+
 export function pass(c: Pen, t: number, m: Moments) {
   const rise = m("pass", "像翻一座山", "like crossing a mountain");
-  const grip = m("pass", "正好托", "is just right");
   const lower = m("pass", "低了一截", "lower");
   const ten = m("pass", "就多出十倍", "ten times");
   const again = m("pass", "再低一截", "A little more");
@@ -190,15 +199,16 @@ export function pass(c: Pen, t: number, m: Moments) {
   const more = m("pass", "一截一截低下去", "Keep going");
   const blink = m("pass", "一眨眼", "the blink");
   const stream = hundred - .78;
-  let steps = ease(t, lower, .79) + ease(t, again, .7);
-  for (let i = 0; i < 14; i++) steps += ease(t, lerp(more, blink - .38, i / 13), .34);
+  let steps = 2.4 * ease(t, lower, .79) + 2.4 * ease(t, again, .7);
+  for (let i = 0; i < 14; i++) steps += .8 * ease(t, lerp(more, blink - .38, i / 13), .34);
   const top = HIGH + steps * 12.4;
 
   c.drawImage(hills(), 0, 0, W, H);
   landscape(c, top, ease(t, rise, 1.3));
-  climb(c, t, m, top, ease(t, grip, .8));
+  climb(c, t, m, top, ease(t, m("pass", "酶的口袋", "The enzyme's pocket") - .3, .8));
   crossing(c, t, ten - .78, 10, top);
   crossing(c, t, stream, Math.ceil(100 * (m("redcell") - stream + 1)), top);
+  former(c, top);
   for (const [at, end, number] of [[ten, hundred, 10], [hundred, Math.max(hundred + 2.25, more + 1), 100]]) {
     say(c, tr(`${number} 倍`, `${number}×`), 759, 78, { size: 63, weight: 700, color: ink, alpha: during(t, at, end, .39) });
   }

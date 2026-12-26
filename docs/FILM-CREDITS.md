@@ -6,7 +6,7 @@ photograph behind a drawing is named in a comment beside that drawing.
 ## All films
 
 - **Pictures:** drawn in code (TypeScript, Canvas and SVG) and photographed with a browser. No footage,
-  stock video or image generator is used in the films, except for one passage of episode 4 (named there).
+  stock video or image generator is used in the films, except for the painted plates of episodes 4 and 5 (named there).
   Some covers are different: see the end.
 - **People and animals:** drawn after single photographs or old engravings that are CC0 or in the
   public domain. None needs a credit; we give one anyway. Outlines were measured by hand or with
@@ -14,7 +14,8 @@ photograph behind a drawing is named in a comment beside that drawing.
 - **Movement:** written by hand. Nobody was filmed or traced from film. The mammoth of episode 4 walks like
   an elephant in photographs from 1887 and in one film (named there).
 - **Music and sounds:** synthesized by `film/music.py` and `film/shorts_music.py`. No samples. The breath
-  in the Shorts is cut from the narrator's own recording.
+  in the Shorts is cut from the narrator's own recording, and the one in episode 5 is the same voice, asked to
+  breathe and to cough.
 - **Narration:** Gemini text to speech, voice “Leda”.
 - **Type:** Noto Serif SC, Noto Sans SC, Source Serif 4 and Inter (SIL Open Font License).
 
@@ -55,10 +56,17 @@ and add it here. Do not use tools whose licence forbids commercial use
 
 ## Episode 5 · 蛋白质的折纸术 · Protein Origami
 
-- PxHere (CC0): 3745, 115309, 500545, 750431, 1226729
-- iNaturalist (CC0): 490401651
-- Commons: Close up eye (Liam Welch), Albertaceratops Scale (Slate Weasel). PhyloPic: Albertaceratops
-  (Rhiannon Dixon). Protein Data Bank 1UBQ.
+- Painted plates made with an image generator (GitHub Copilot): the mother and the child, the old book, the eye, the airway, the
+  school hooks, the gate in the cell wall and the ribbons it folds from, the small molecule, the tablet, the woman at the window
+  in five poses, the two at the door, the dinosaur's lake and the museum, the forest of nerve cells, the cow and the sheep. They are
+  in `src/plates/origami`. Light, camera and whatever moves on them is code.
+- The salty forehead: Quinton, Physiology 22, 212 (2007), with the Spanish book of 1606. The gate: Denning and
+  others, Nature 358, 761 (1992), for the cooler cells; Fiedorczuk and Chen, Science 378, 284 (2022), for the two
+  molecules that hold it; Middleton and others, NEJM 381, 1809 (2019), for the medicine.
+- Protein Data Bank 1UBQ.
+- The first, longer version also used PxHere 3745, 115309, 500545, 750431 and 1226729, iNaturalist 490401651
+  (all CC0), Close up eye (Liam Welch, Commons), Albertaceratops Scale (Slate
+  Weasel, Commons) and Albertaceratops (Rhiannon Dixon, PhyloPic).
 
 ## Episode 6 · 基因开关 · Gene Switches
 

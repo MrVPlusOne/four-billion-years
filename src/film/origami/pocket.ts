@@ -19,7 +19,7 @@ export function paint(c: Pen, t: number, m: Moments) {
   faded(c, 1 - ease(t, swap, .78), () => scissors(c, t, m));
   faded(c, during(t, swap, out + .9, .8), () => reaction(c, t, m));
   faded(c, during(t, out, back + 1.05, .86), () => deepTime(c, t, m));
-  faded(c, ease(t, back + .21, .84), () => stream(c, t, back, m("measured")));
+  faded(c, ease(t, back + .21, .84), () => stream(c, t, back, m("pass")));
 }
 
 type Point = [x: number, y: number, depth: number];
@@ -133,7 +133,7 @@ function markers(c: Pen, t: number, m: Moments, pts: Point[], k: number, cleft: 
 }
 
 function rna(c: Pen, t: number, m: Moments) {
-  const arrive = m("pocket", "RNA 卡进", "RNA slips"), snip = m("pocket", "咔", "snip.");
+  const arrive = m("pocket", "RNA 卡进", "RNA slips"), snip = m("pocket", "咔", "snip.") + .3;
   const enter = ease(t, arrive, Math.min(1.15, snip - arrive - .22)), cut = ease(t, snip, .65);
   const drift = ease(t, snip + 1.6, 2);
   faded(c, ease(t, arrive, .5) * (1 - drift), () => {
@@ -149,7 +149,7 @@ function rna(c: Pen, t: number, m: Moments) {
       slip(c, u => strip(u / 2, -1), { seq: seq.slice(0, 6) });
       slip(c, u => strip((1 + u) / 2, 1), { seq: seq.slice(6) });
     }
-    say(c, "RNA", 466, 78, { size: 23, weight: 700, alpha: enter * (1 - cut) });
+    say(c, "RNA", 466, 78, { size: 23, weight: 700, alpha: ease(enter, .9, .1) * (1 - cut) });
     faded(c, during(t, snip, snip + .6, .2), () => {
       line(c, "M466 150l-2 -15M450 154l-10 -9M482 154l9 -10", C.ink, 3);
     });

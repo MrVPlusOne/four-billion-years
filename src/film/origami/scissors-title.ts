@@ -1,77 +1,21 @@
 import { tr } from "../../i18n";
 import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "../../sims/illustration";
 import type { Moments } from "../film";
-import { C, H, W, cached, camera, clamp, ease, ground, lerp, mix, wash } from "../kit";
+import { C, H, W, cached, clamp, ease, ground, lerp, mix, wash } from "../kit";
 import { titleCard } from "../replicators/origin";
-import { paint as prion } from "./prion";
-import { model } from "./relatives-fold";
-import { paint as sickle } from "./sickle";
 import { bend } from "./scissors-art";
 
 const { PI, cos, sin } = Math;
 const jade = mix(C.ok, C.membrane, .58), honey = mix(C.proton, C.energy, .76);
 
-// Cut to the very drawings that return later in the film. Sample the time
-// between two phrases there, stretching it to the length of this glimpse.
+/** The string bends, and we wonder where. */
 export function promise(c: Pen, t: number, m: Moments) {
   const thread = m("promise", "就写在", "is written");
   const turn = m("promise", "该在哪里拐弯", "where to bend");
-  const blood = m("promise", "血管", "blood vessels");
-  const illness = m("promise", "一种没有基因的病", "how a disease");
-  const ai = m("promise", "人工智能", "an artificial intelligence");
-  const title = m("title");
-  if (t < blood) {
-    c.drawImage(ground("water"), 0, 0, W, H);
-    const near = ease(t, thread + .32, Math.max(1.95, turn - thread - .46));
-    bend(c, t, near, ease(t, turn, 1.45));
-  } else if (t < illness) {
-    const a = m("fibre", "镰刀卡在", "Sickles jam"), b = m("fibre", "疼得厉害", "and it hurts");
-    sickle(c, lerp(a, b, (t - blood) / (illness - blood)), m);
-  } else if (t < ai) {
-    const a = m("prion", "叠了上去", "and joins the stack"), b = m("prion", "中间一断", "Then it snaps");
-    prion(c, lerp(a, b, (t - illness) / (ai - illness)), m);
-  } else {
-    // Only the rotating specimen. The explanation and the name come much later.
-    const push = ease(t, ai + .48, title - ai);
-    camera(c, 480, 270 - 26 * push, 1 + .18 * push, () => {
-      c.drawImage(display(), 0, 0, W, H);
-      c.translate(480, 224);
-      c.scale(.87, .87);
-      c.translate(-480, -267);
-      const later = title + 1;
-      model(c, t, { clear: ai - 1.3, name: later, clues: later, learn: later, close: later, today: later });
-    });
-  }
-}
-
-const display = () => cached("origami-display", () => plate(W, H, c => {
   c.drawImage(ground("water"), 0, 0, W, H);
-  bloom(c, 826, 53, 330, 497, C.machine, .34, 75);
-  bloom(c, 47, 173, 361, 418, C.membrane, .26, 59);
-  const desk = "M0 465H960V540H0Z";
-  fill(c, desk, mix(C.machine, C.paper, .58));
-  line(c, desk, C.inkSoft);
-  const stand = "M422 425H538L545 497L647 505V513H313V505L415 497Z";
-  fill(c, stand, C.machine);
-  line(c, stand, C.ink, 2);
-  line(c, "M315 505H645", C.paper, 1.5);
-  const rim = new Path2D(), lcd = new Path2D();
-  rim.roundRect(107, 12, 746, 440, 14);
-  lcd.roundRect(123, 28, 714, 394, 3);
-  fill(c, rim, mix(C.ink, C.machine, .26));
-  line(c, rim, C.ink, 3);
-  line(c, "M124 17H839", wash(C.paper, .59), 1.5);
-  dot(c, 480, 437, 3, C.paper);
-  fill(c, lcd, C.water);
-  c.clip(lcd);
-  bloom(c, 275, 84, 411, 221, C.paper, .9, 95);
-  const grid = new Path2D();
-  for (let x = 128; x < 845; x += 32) grid.addPath(new Path2D(`M${x} 26V428`));
-  for (let y = 32; y < 425; y += 32) grid.addPath(new Path2D(`M119 ${y}H840`));
-  line(c, grid, wash(C.membrane, .16), .9);
-  grain(c, lcd, .11);
-}));
-
+  const near = ease(t, thread + .32, Math.max(1.95, turn - thread - .46));
+  bend(c, t, near, ease(t, turn, 1.45));
+}
 const depths = () => cached("origami-indigo", () => plate(W, H, c => {
   c.drawImage(ground("night"), 0, 0, W, H);
   c.fillStyle = wash(mix(C.ink, C.membrane, .19), .6);

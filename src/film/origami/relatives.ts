@@ -4,57 +4,33 @@ import { fill, hatch, line, plate, type Pen } from "../../sims/illustration";
 import type { Moments } from "../film";
 import { C, H, W, cached, clamp, drawn, during, ease, faded, ground, lerp, mix, ring, say, wash } from "../kit";
 import { bead } from "../membrane-art";
-import { desk, family, letter, papers, tabletop } from "./relatives-desk";
-import { constellation, medal, model } from "./relatives-fold";
+import { cover, desk, family, letter, papers, tabletop, tray } from "./relatives-desk";
+import { constellation, model } from "./relatives-fold";
 
 const focus = mix(C.membrane, C.ink, .13), ordinary = mix(C.machine, C.paper, .61);
 const centre = 480, level = 216, big = 72, small = 31, gap = 50;
 type Point = [number, number];
 
 function plan(m: Moments) {
-  const at = (zh: string, en: string) => m("facing", zh, en);
+  const at = (zh: string, en: string) => m("facing", zh, en), then = (zh: string, en: string) => m("face", zh, en);
   return {
-    kin: at("它们是远房亲戚", "They're distant relatives"),
-    ancestor: at("同一个祖先", "one ancestor"),
+    kin: m("facing"),
     watch: at("盯住", "Watch these"),
     voices: [
       [at("在这一家", "In this family"), at("左边大", "the left one is big"), at("右边小", "the right one is small")],
       [at("换一家，左边小", "In the next"), at("左边小", "the left one is small"), at("右边大", "the right one is big")],
-      [at("再换一家", "And in the next"), at("左边又大了", "big and small again"), at("右边就又小了", "small again")],
     ],
     far: at("隔得很远", "far apart"),
     why: at("为什么", "so why"),
-    bend: at("因为折好以后", "Because once"),
-    touch: at("它们脸对着脸", "they're face to face"),
-    crash: at("两边都大", "If both are big"),
-    hole: at("两边都小", "If both are small"),
-    fit: at("谁跟谁互相让", "So when two spots"),
-    end: at("谁就很可能", "there's a good chance"),
+    bend: then("因为折好以后", "Because once"),
+    touch: then("它们脸对着脸", "they're face to face"),
+    crash: then("两边都大", "If both are big"),
+    hole: then("两边都小", "If both are small"),
+    fit: then("谁跟谁互相让", "So when two spots"),
+    end: then("谁就很可能", "there's a good chance"),
   };
 }
 type Plan = ReturnType<typeof plan>;
-
-function branches(c: Pen, t: number, p: Plan) {
-  const ink = mix(C.machine, C.ink, .26);
-  faded(c, 1 - ease(t, p.watch), () => {
-    const tree = (x: number, y: number, reach: number, depth: number) => {
-      const show = ease(t, p.ancestor + .27 * depth, .6);
-      const path = new Path2D();
-      path.moveTo(x, y);
-      if (depth === 3) path.lineTo(x + 24, y);
-      else {
-        for (const s of [-1, 1]) {
-          path.moveTo(x, y);
-          path.bezierCurveTo(x + 12, y, x + 4, y + s * reach, x + 19, y + s * reach);
-          tree(x + 19, y + s * reach, reach / 2, depth + 1);
-        }
-      }
-      drawn(c, path, 2 * reach + 60, show, ink, 2.7 - depth * .38);
-    };
-    tree(61, 254, 108, 0);
-    faded(c, ease(t, p.ancestor), () => bead(c, 61, 254, 10, C.machine));
-  });
-}
 
 /** Distance along the row is fixed while its neighbours turn into beads.
  * The other column stays still until the voice gets there. */
@@ -63,7 +39,6 @@ function alignment(c: Pen, t: number, m: Moments, p: Plan) {
   const watch = ease(t, p.watch, .75), away = ease(t, p.bend, .51);
 
   faded(c, spread, () => c.drawImage(ground(), 0, 0, W, H));
-  branches(c, t, p);
   const x0 = lerp(515, centre, watch), pitch = lerp(97, 108, watch);
   const left = x0 - 2.5 * pitch, right = x0 + 2.5 * pitch;
   const here = p.voices.map(([start], i) => during(t, start, (p.voices[i + 1]?.[0] ?? p.far) + .38, .4));
@@ -73,11 +48,11 @@ function alignment(c: Pen, t: number, m: Moments, p: Plan) {
     fill(c, column, wash(focus, .08 * watch * (1 - away)));
     faded(c, 1 - away, () => drawn(c, column, 986, ease(t, p.watch + .24, .84), focus, 2.6));
   }
-  for (let i = 0; i < 8; i++) {
-    const y = 65 + 54 * i;
+  for (let i = 0; i < 4; i++) {
+    const y = 88 + 108 * i;
     if (here[i]) {
       const stripe = new Path2D();
-      stripe.roundRect(54, y - 26, 852, 52, 26);
+      stripe.roundRect(54, y - 46, 852, 92, 46);
       fill(c, stripe, wash(C.energy, .23 * here[i]));
     }
     if (i || t < p.bend) {
@@ -88,7 +63,7 @@ function alignment(c: Pen, t: number, m: Moments, p: Plan) {
   papers(c, t, m, spread, (i, j, x, y, size) => {
     if (!i && t >= p.bend) return;
     const pick = j === 1 || j === 6;
-    const when = i < 3 ? p.voices[i][j === 1 ? 1 : 2] : lerp(p.voices[2][2] + .24, p.far, (i - 3) / 4);
+    const when = i < 2 ? p.voices[i][j === 1 ? 1 : 2] : lerp(p.voices[1][2] + .24, p.far, (i - 2) / 2);
     const read = ease(t, pick ? when : p.watch + .034 * i, .44);
     const spot = x + (centre - 515 + (j - 3.5) * 11) * watch;
     const changed = family[0][j] !== family[i][j];
@@ -97,7 +72,7 @@ function alignment(c: Pen, t: number, m: Moments, p: Plan) {
         size: size * (1 - .2 * watch), weight: 600, alpha: 1 - read,
         halo: watch > 0, color: changed ? focus : C.ink,
       });
-      const r = family[i][j] === "1" ? 20 : 8.7;
+      const r = family[i][j] === "1" ? 33 : 14;
       faded(c, read, () => bead(c, spot, y, r * (.76 + .24 * read), pick ? focus : ordinary));
     });
   });
@@ -107,7 +82,7 @@ function alignment(c: Pen, t: number, m: Moments, p: Plan) {
     const span = wide * 197;
     for (const side of [-1, 1]) {
       const x = centre + side * span;
-      line(c, `M480 41H${x}l${-10 * side} -6M${x} 41l${-10 * side} 6`, C.inkSoft, 2);
+      line(c, `M480 34H${x}l${-10 * side} -6M${x} 34l${-10 * side} 6`, C.inkSoft, 2);
     }
   });
 }
@@ -118,7 +93,7 @@ function foldedRow(bend: number, lift: number) {
   const points: Point[] = [];
   for (const s of [-1, 1]) {
     let x = lerp(54, gap, bend);
-    let y = lerp(65, level, lift) + 214 * bend;
+    let y = lerp(88, level, lift) + 214 * bend;
     for (let i = 0; i < 4; i++) {
       points[s < 0 ? 3 - i : 4 + i] = [centre + s * x, y];
       const angle = (Math.PI / 2 + (i === 1 ? 1 : -1) * .78) * bend;
@@ -204,7 +179,7 @@ function faceToFace(c: Pen, t: number, p: Plan, m: Moments) {
   points.forEach(([x, y], j) => {
     const active = j === 1 || j === 6;
     const large = j === 1 ? 1 - hole + swap : j === 6 ? crash - hole + fit - swap : Number(family[0][j]);
-    const size = lerp(20, 48, lift) + (active ? 24 * bend : 0);
+    const size = lerp(33, 48, lift) + (active ? 24 * bend : 0);
     const r = size * lerp(small / big, 1, clamp(large));
     bead(c, x, y, r, active ? focus : ordinary);
     if (j === 2 || j === 5) faded(c, j === 2 ? a : b, () => bead(c, x, y, r, j === 2 ? left : right));
@@ -222,18 +197,24 @@ function faceToFace(c: Pen, t: number, p: Plan, m: Moments) {
 
 function shapes(c: Pen, t: number, m: Moments, p: Plan) {
   const said = (zh: string, en: string) => m("alphafold", zh, en);
-  const more = said("找到的越多", "The more pairs"), clear = said("形状就越清楚", "the clearer");
-  const name = said("AlphaFold", "AlphaFold"), clues = said("从亲戚身上", "clues like these");
+  const name = said("AlphaFold", "AlphaFold"), clear = name, clues = said("从亲戚身上", "clues like these");
   const learn = said("十几万个", "more than a hundred thousand");
   const close = said("许多都猜得", "And a great many");
   const today = said("今天", "Today"), number = said("两亿多", "more than two hundred million");
-  const year = said("二〇二四年", "In twenty twenty-four");
-  const award = said("诺贝尔化学奖", "the Nobel Prize");
-  const reveal = ease(t, more + .56, Math.max(1.04, clear - more + .04));
+  const year = m.end("alphafold") + 9;
+  const reveal = ease(t, name - 1.1, .9);
   faded(c, 1 - reveal, () => faceToFace(c, t, p, m));
+  // Back to the lamp. The cloth comes off the answer.
+  const lamp = ease(t, close - .6, .6);
+  faded(c, lamp * (1 - ease(t, today + .1, .8)), () => desk(c, t, m, false));
   if (t >= today) constellation(c, t, today, number, year);
   if (t < today + 1.4) faded(c, reveal, () => model(c, t, { clear, name, clues, learn, close, today }));
-  if (t >= year) medal(c, t, year, award);
+  // Until then the answer stands beside the clues, still under it.
+  if (t < today) faded(c, reveal, () => {
+    faded(c, 1 - lamp, () => tray(c));
+    cover(c, ease(t, close + .3, 1.6));
+    say(c, "?", 753, 245, { size: 98, weight: 700, serif: true, color: C.paper, halo: false, alpha: 1 - ease(t, close - .2, .4) });
+  });
 }
 
 export function paint(c: Pen, t: number, m: Moments) {
@@ -243,6 +224,11 @@ export function paint(c: Pen, t: number, m: Moments) {
   if (t < p.bend + .68) {
     faded(c, rise, () => {
       c.drawImage(cached("tabletop", () => plate(W, H, tabletop)), 0, 0, W, H);
+      // It steps back to make room for the choices.
+      const aside = ease(t, p.why - .1, .8) * (1 - ease(t, m("face") - .1, .6)), k = lerp(1, .56, aside);
+      if (aside > 0) c.drawImage(ground(), 0, 0, W, H);
+      c.translate(lerp(0, 457 - .56 * 480, aside), lerp(0, 262 - .56 * 254, aside));
+      c.scale(k, k);
       alignment(c, t, m, p);
     });
   } else c.drawImage(ground(), 0, 0, W, H);

@@ -1,13 +1,12 @@
 // In the stack each layer is a whole chain. Keep every link the same length,
 // even as two curls open out and the folds settle into register.
 import { tr } from "../../i18n";
-import { line, type Pen } from "../../sims/illustration";
+import { brushRandom, line, type Pen } from "../../sims/illustration";
 import type { Moments } from "../film";
-import { C, clamp, drawn, during, ease, faded, ground, lerp, mix, say, through } from "../kit";
+import { C, H, W, clamp, drawn, during, ease, faded, ground, lerp, mix, say, through } from "../kit";
 import { chain, dna, slip } from "../molecules";
 import { fibres } from "../molecules-art";
-import { medal } from "../switches/mountain-art";
-import { pasture, skeptics } from "./prion-art";
+import { brain, eaten, extinct, full, light, pasture, shade, sheep as scratching, view } from "./plates";
 
 type Point = [number, number];
 
@@ -15,7 +14,6 @@ type Point = [number, number];
 const seq = "ANQTSLIVTNSQA";
 const curl = [-194, -120, -61, -2, 45, 65, 65, 45, -2, -61, -120, -194];
 const gap = 1.38;
-const ink = mix(C.machine, C.ink, .63);
 
 function pose(coil: number, pleat: number) {
   const pts: Point[] = [[0, 0]];
@@ -61,7 +59,7 @@ function plan(m: Moments) {
     join: a("叠了上去", "and joins"), next: a("自己又成了", "Now it's the mold"),
     longer: a("越叠越长", "The stack gets longer"), snap: a("一断", "it snaps"),
     four: a("四头", "four"), faster: a("长得更快了", "and it grows faster"),
-    unchanged: a("没改过", "not one letter"), shape: a("是一个形状", "It's a shape"), cow: a("疯牛病", "mad cow disease"),
+    dying: a("神经细胞", "one by one"), unchanged: a("没改过", "not one letter"), shape: a("是一个形状", "It's a shape"), cow: a("疯牛病", "mad cow disease"),
   };
 }
 type Plan = ReturnType<typeof plan>;
@@ -137,27 +135,16 @@ function pointer(c: Pen, x: number, y: number, r: number, side: number, k: numbe
     line(c, `M${a + 15} ${b + 8 * side}L${a} ${b}L${a - 7} ${b + 15 * side}`, C.selfish, 4.2));
 }
 
-function count(c: Pen, n: number, label: string, x: number, alpha: number, color: string) {
-  faded(c, alpha, () => {
-    say(c, String(n), x, 221, { size: 64, weight: 720, color, halo: false });
-    label.split(" ").forEach((word, i) =>
-      say(c, word, x, 281 + 27 * i, { size: 21, weight: 610, halo: false }));
-  });
-}
-
 function spreading(c: Pen, t: number, p: Plan) {
   const close = ease(t, p.answer, 2), wide = ease(t, p.next, Math.min(1.9, p.longer - p.next));
   const hold = through(t, [p.touch, 0], [p.copy, .22], [p.join, 1]);
   const r = lerp(lerp(33, 39, close), 24, wide), step = gap * r;
   const centre = lerp(268 + 25 * close, 254 + step / 2, wide);
   const top = centre - step, bottom = centre + step;
-  const branches = [p.faster, p.unchanged, p.shape];
+  const branches = [p.faster, p.faster + 1.3];
   const offset = 151;
   const pair = clamp((t - p.longer + .62) / (p.snap - p.longer + .32));
-  // Count a recognisable zigzag while the last small bends are settling.
-  const folded = (pleat: number) => Number(pleat >= .97);
   const pairFold = ease(pair, .43, .57);
-  let total = 3 + folded(hold) + 2 * folded(pairFold);
 
   // Break between the third and fourth layers. Pull the pieces clear
   // before they drift apart, then let them come back to the same level.
@@ -204,51 +191,48 @@ function spreading(c: Pen, t: number, p: Plan) {
     for (const x of [480 - offset, 480 + offset]) for (const side of [-1, 1]) {
       const y = 254 + side * (1 + i) * step;
       faded(c, ease(k, 0, .22), () => joining(c, x, y, r, side, pleat, 1.36 * (1 - ease(k, 0, .41))));
-      total += folded(pleat);
     }
   });
-  count(c, total, tr("折坏的链子", "misfolded chains"), 111, ease(t, p.answer + .73), ink);
-  const ends = ease(t, p.ends) * (1 - during(t, p.snap - .1, p.four + .3, .3));
-  count(c, t < p.four ? 2 : 4, tr("能生长的末端", "growing ends"), 846, ends, C.selfish);
+  // The one number that matters: two ends to grow at, then four.
+  const ends = ease(t, p.ends) * (1 - during(t, p.snap - .1, p.four + .3, .3)) * (1 - ease(t, p.faster + .6));
+  say(c, tr(t < p.four ? "两头" : "四头", t < p.four ? "2 ends" : "4 ends"), 846, 254, { size: 48, weight: 720, color: C.selfish, halo: false, alpha: ends });
 }
 
 function history(c: Pen, t: number, m: Moments, cow: number) {
   const s = (zh: string, en: string) => m("prusiner", zh, en);
   const year = m("prusiner"), name = s("普鲁西纳", "Stanley Prusiner");
   const proposal = s("他提出", "He proposed"), protein = s("蛋白质", "a protein");
-  const sheep = s("羊身上", "a similar disease");
   const noDna = s("没有 DNA", "No DNA"), noRna = s("也没有 RNA", "No RNA");
-  const doubt = s("很多人都不信", "A lot of scientists");
-  const answer = s("答案是", "The answer was"), fold = s("是折法", "the fold");
-  const won = s("一九九七年", "In nineteen ninety-seven"), prize = s("诺贝尔奖", "Nobel Prize");
+  const answer = s("它传下去的", "What it passes on") - .5, fold = s("是折法", "the fold");
   const who = tr("普鲁西纳", "Stanley Prusiner");
 
   const paper = ease(t, proposal, 1);
   if (paper < 1) {
-    pasture(c, t, cow, year, sheep);
+    // Fog again, and the animals that rub their wool off on the posts.
+    const flock = ease(t, year - 1.3, 1.2), drift = clamp((t - cow) / 26);
+    if (flock < 1) pasture(c, t, drift);
+    faded(c, flock, () => view(c, 560, 290, 1.04 + .1 * clamp((t - year) / 9), () => full(c, scratching)));
+    fog(c, t);
     const style = { align: "left", halo: false, weight: 680 } as const;
-    say(c, "1982", 82, 152, { ...style, size: 59, alpha: ease(t, year) });
-    say(c, who, 82, 217, { ...style, size: 36, alpha: ease(t, name) });
+    say(c, "1982", 330, 112, { ...style, size: 59, alpha: ease(t, year) });
+    say(c, who, 330, 175, { ...style, size: 36, alpha: ease(t, name) });
   }
   faded(c, paper, () => c.drawImage(ground(), 0, 0, 960, 540));
   if (t < proposal) return;
   const enter = ease(t, proposal + .45, 1);
-  const listen = ease(t, doubt, 1.1), tell = ease(t, answer, .94);
-  const move = Math.max(won, Math.min(fold + 2.22, prize - 1.1));
-  const toPrize = ease(t, move, Math.max(1.05, prize - move)), gold = ease(t, prize, .53);
+  const tell = ease(t, answer, .94);
   const copy = ease(t, fold, .72);
-  const r = lerp(through(t, [proposal + 1, 62], [protein, 58], [noDna + .2, 36], [answer, 36], [fold, 53]), 32, toPrize);
-  const centre = 480 + toPrize * 196;
-  faded(c, enter * (1 - gold), () => {
-    const y = lerp(lerp(233 + 3 * Math.sin(t), 320, tell), 279, toPrize);
-    strand(c, centre, y, r, flat, 1);
+  const r = through(t, [proposal + 1, 62], [protein, 58], [noDna + .2, 36], [answer, 36], [fold, 53]);
+  faded(c, enter, () => {
+    const y = lerp(233 + 3 * Math.sin(t), 320, tell);
+    strand(c, 480, y, r, flat, 1);
     say(c, tr("蛋白质", "Protein"), 480, 332, { size: 33, weight: 610, alpha: ease(t, protein) * (1 - ease(t, answer, .44)) });
-    faded(c, ease(tell, .37, .63), () => joining(c, centre, y, r, -1, copy, 1 - tell));
+    faded(c, ease(tell, .37, .63), () => joining(c, 480, y, r, -1, copy, 1 - tell));
   });
   faded(c, 1 - ease(tell, 0, .56), () => {
     for (const side of [-1, 1]) {
       const u = ease(t, side < 0 ? noDna : noRna, .6);
-      const x = 480 + side * lerp(332, 135, ease(listen, .23, .77)), y = 233 - 143 * ease(listen, 0, .77);
+      const x = 480 + side * 332, y = 233;
       faded(c, u, () => {
         if (side < 0) dna(c, [[x - 92, y], [x + 92, y]], { seq: "AGTCCGTAGCTA", twist: 1, t });
         else slip(c, [[x - 92, y], [x + 92, y]], { seq: "AGUCCGUAGCUA", t });
@@ -256,33 +240,58 @@ function history(c: Pen, t: number, m: Moments, cow: number) {
         drawn(c, `M${x - 83} ${y + 41}l166 -84`, 190, ease(u, .35, .65), C.selfish, 6);
       });
     }
-    faded(c, listen, () => skeptics(c));
-  });
-  faded(c, ease(t, won), () => {
-    const style = { align: "left", halo: false, weight: 680 } as const;
-    say(c, "1997", 82, 152, { ...style, size: 59 });
-    say(c, who, 82, 217, { ...style, size: 36, alpha: ease(toPrize, .68, .32) });
-    say(c, tr("诺贝尔奖", "Nobel Prize"), 82, 310, { ...style, size: 45, alpha: gold, color: mix(C.energy, C.ink, .59) });
-    faded(c, gold, () => {
-      c.translate(676, 253);
-      c.scale(3, 3);
-      medal(c, 0, 0);
-      for (const y of [-6, 6]) {
-        const d = new Path2D();
-        for (const [x, v] of flat) d.lineTo(x * 4, y + v * 5);
-        line(c, d, mix(C.energy, C.ink, .6), 5);
-        line(c, d, mix(C.energy, C.paper, .22), 2.3);
-      }
-    });
   });
 }
 
+/** The brain as a forest of lamps. What spreads through it puts them out. */
+const lamps: [number, number, number][] = [[846 / 2, 240, 0], [700, 330, .16], [150, 200, .3], [905, 120, .42], [200, 480, .5]];
+
 export function paint(c: Pen, t: number, m: Moments) {
   const p = plan(m);
-  if (t < p.cow + .52) {
+  const dive = ease(t, p.healthy - .9, 1.7), spread = p.dying - .7, dark = ease(t, spread, .9), leave = ease(t, p.cow - .3, 1.1);
+  if (t < spread + 1) {
     water(c, t, p);
     if (t < p.answer) compare(c, t, p);
     else spreading(c, t, p);
   }
-  faded(c, ease(t, p.cow, .52), () => history(c, t, m, p.cow));
+  if (dive < 1) faded(c, 1 - ease(dive, .55, .45), () =>
+    view(c, lerp(500, 308, dive), lerp(270, 240, dive), lerp(1.04 + .012 * (t - p.start), 5, dive ** 1.6), () => {
+      full(c, brain);
+      twinkle(c, t, 1);
+    }));
+  if (dark > 0 && leave < 1) faded(c, dark, () => {
+    const out = clamp((t - spread - .4) / 5);
+    view(c, 480, 270, 1.1 - .04 * out, () => {
+      eaten(c, brain, extinct, lamps, out);
+      twinkle(c, t, 1 - ease(out, 0, .7));
+      // What did it, still at it: one bent chain after another, the same shape again.
+      const grown = 2 + 5 * clamp((t - p.unchanged) / Math.max(1, p.cow - p.unchanged - .4));
+      faded(c, ease(t, p.unchanged - .5, .9), () => {
+        for (let i = 0; i < 8; i++) faded(c, clamp(grown - i), () => strand(c, 640, 372 - 22 * i - 20 * (1 - clamp(grown - i)), 16, flat, 1));
+      });
+    });
+  });
+  faded(c, leave, () => history(c, t, m, p.cow));
+  const next = m("alone");
+  if (t < next + 1) shade(c, ease(t, next - 1, .95));
+}
+
+/** Small lights running along the branches. */
+function twinkle(c: Pen, t: number, k: number) {
+  const random = brushRandom(12);
+  for (let i = 0; i < 46; i++) {
+    const x = W * random(), y = H * random(), a = random() * 7;
+    light(c, x, y, 5 + 5 * random(), .7 * k * clamp(Math.sin(1.6 * t + a)), "#ffc552");
+  }
+}
+
+function fog(c: Pen, t: number) {
+  for (let i = 0; i < 5; i++) {
+    const x = (i * 263 + 9 * t * (1 + i % 2)) % 1400 - 220;
+    c.save();
+    c.translate(x, 292 + 13 * (i % 3));
+    c.scale(3.4, .42);
+    light(c, 0, 0, 110, .1, "#cddbe0");
+    c.restore();
+  }
 }

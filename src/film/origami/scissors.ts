@@ -1,12 +1,10 @@
 // A pair of scissors, taken apart and left to its own devices.
-import { tr } from "../../i18n";
 import { bloom, brushRandom, dot, grain, line, plate, type Pen } from "../../sims/illustration";
 import { testTube } from "../cells";
 import type { Moments } from "../film";
-import { C, H, W, cached, clamp, drawn, during, ease, faded, ground, lerp, mix, say, wash } from "../kit";
-import { fibres } from "../molecules-art";
-import { click, enzyme, eye, pairs, rna, type Pair } from "./scissors-art";
-import { promise, title } from "./scissors-title";
+import { C, H, W, cached, clamp, during, ease, faded, ground, lerp, mix, say, wash } from "../kit";
+import { enzyme, rna } from "./scissors-art";
+import { promise } from "./scissors-title";
 
 const { cos, sin, PI } = Math;
 const amber = mix(C.proton, C.energy, .36), pale = mix(C.membrane, C.paper, .48);
@@ -28,14 +26,7 @@ function plan(m: Moments) {
     fold: m("buttons"),
     alone: b("没有人动手", "Nobody touched them"),
     again: b("自己折了回去", "folded up by themselves"),
-    strip: b("这条链子上", "This chain has"),
-    eight: b("有八个扣眼", "eight little snaps"),
-    pair: b("要两个两个", "that close in pairs"),
-    random: b("要是瞎扣", "Close them at random"),
-    total: b("一百零五", "a hundred and five ways"),
-    chance: b("还不到百分之一", "less than one in a hundred"),
-    right: b("几乎全扣对了", "nearly every chain got them right"),
-    promise: m("promise"), title: m("title"),
+    promise: m("promise"),
   };
 }
 type Plan = ReturnType<typeof plan>;
@@ -131,13 +122,13 @@ function trial(c: Pen, t: number, p: Plan) {
 function returnToWork(c: Pen, t: number, p: Plan, wide: number) {
   const group = wide * (1 - ease(t, p.alone + .47, Math.max(1.54, p.again - p.alone + .17)));
   const close = 1 - group;
-  const cut = Math.min(p.again + .69, p.strip - 1.94);
+  const cut = p.again + .69;
   const others = [[0,0], [332, -21], [188, 153], [-167, 164], [-331, 4], [-205, -157], [116, -164]];
   for (let i = 6; i >= 0; i--) {
     const [x, y] = others[i], move = lerp(1, 2.48, close);
     const size = i ? .29 + .028 * sin(5*i) : lerp(.33, 1, close);
     const delay = [1, .27, .65, .81, .49, .98, .38][i];
-    const progress = clamp((t - p.fold - .63 - delay * .81) / 1.17);
+    const progress = clamp((t - p.fold - 1.1 - delay * 1.3) / 2.7);
     if (i && !group) continue;
     faded(c, i ? ease(group, .15, .47) : 1, () => {
       if (i) {
@@ -151,63 +142,11 @@ function returnToWork(c: Pen, t: number, p: Plan, wide: number) {
       });
     });
   }
-  faded(c, during(t, cut - 1, p.strip + .3, .46), () => rna(c, t, cut));
-}
-
-// Pick the partner of the first unpaired eye, then repeat. 7 × 5 × 3 × 1.
-// Save the actual four bridges for the end of the demonstration.
-function matchings(left: number[]): Pair[][] {
-  if (!left.length) return [[]];
-  return left.slice(1).flatMap(b => {
-    const rest = left.filter(v => v !== left[0] && v !== b);
-    return matchings(rest).map(m => [[left[0], b] as Pair, ...m]);
-  });
-}
-const all = matchings([0, 1, 2, 3, 4, 5, 6, 7]);
-const wrong = all.filter(m => m.some(([a, b], j) => a !== pairs[j][0] || b !== pairs[j][1]));
-
-function buttons(c: Pen, t: number, p: Plan) {
-  c.drawImage(ground(), 0, 0, W, H);
-  const straighten = ease(t, p.strip, Math.max(.6, p.eight - p.strip + .12));
-  const random = t >= p.random, right = t >= p.right;
-  // A stride of 31 samples quite different matchings. Settle on one while we read the odds.
-  const sample = Math.floor((Math.min(t, p.chance) - p.random) * 4.1);
-  const chosen = right ? pairs : random ? wrong[sample * 31 % wrong.length] : all[0];
-  const x = (i: number) => 116 + i * 104;
-  const y = 278;
-  const cord = new Path2D();
-  for (let j = 0; j <= 180; j++) {
-    const u = j / 180, wave = 10 + 76 * (1 - straighten);
-    cord.lineTo(44 + u * 872, y + wave * sin(13*u + .9*t) * (1 - straighten * ease(Math.min(u, 1-u), 0, .09)));
-  }
-  line(c, cord, C.ink, 19);
-  line(c, cord, C.machine, 15);
-  line(c, cord, mix(C.machine, C.paper, .35), 8);
-  fibres(c, cord, 15);
-  const closed: number[] = Array(8).fill(0);
-  const colour = right ? C.ok : random ? mix(C.selfish, C.ink, .12) : C.machine;
-  chosen.forEach(([a, b], i) => {
-    const d = (b-a) * 104;
-    const lift = (i % 2 ? 1 : -1) * (72 + (b-a) * 12);
-    const path = `M${x(a)} ${y}C${x(a)} ${y+1.33*lift} ${x(b)} ${y+1.33*lift} ${x(b)} ${y}`;
-    const k = random && !right ? 1 : ease(t, (right ? p.right : p.pair) + .2 * i, .48);
-    drawn(c, path, d + 2 * Math.abs(lift), k, C.paper, 12);
-    drawn(c, path, d + 2 * Math.abs(lift), k, colour, 5.2);
-    closed[a] = closed[b] = ease(k, .53, .47);
-    if (right) click(c, x(b), y, 35, ease(t, p.right + .2 * i + .23, .45));
-  });
-  closed.forEach((k, i) => {
-    const r = ease(t, p.eight + .08 * i, .34) * 28;
-    if (r) eye(c, x(i), y, r, k, right);
-  });
-  say(c, tr("105 种扣法", "105 ways"), 480, 65, { size: 54, weight: 700, halo: false, alpha: during(t, p.total, p.chance, .42) });
-  say(c, "1 / 105 < 1%", 480, 65, { size: 55, weight: 700, color: mix(C.selfish, C.ink, .28), halo: false, alpha: during(t, p.chance, Math.max(p.right + .28, p.chance + 2), .25) });
+  faded(c, during(t, cut - 1, p.promise + .3, .46), () => rna(c, t, cut));
 }
 
 export function paint(c: Pen, t: number, m: Moments) {
   const p = plan(m);
-  if (t >= p.title) return title(c, t, p.title, m("joints"));
   if (t >= p.promise) return promise(c, t, m);
-  if (t < p.strip + .46) trial(c, t, p);
-  if (t >= p.strip) faded(c, ease(t, p.strip, .46), () => buttons(c, t, p));
+  trial(c, t, p);
 }

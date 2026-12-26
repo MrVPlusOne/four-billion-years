@@ -110,6 +110,14 @@ export function hold(c: Pen, a: Point, b: Point, ink: number, width = 4.8) {
   });
 }
 
+/** A round, warm wash behind something that has been set free. */
+function halo(c: Pen, x: number, y: number, r: number, k: number) {
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, wash(C.energy, k * (1 - i / 8) ** 1.5));
+  c.fillStyle = g;
+  c.fillRect(x - r, y - r, 2 * r, 2 * r);
+}
+
 const rad = Math.PI / 180;
 const Y = 250;
 
@@ -118,8 +126,8 @@ export function oil(c: Pen, t: number, m: Moments) {
   const like = at("有的喜欢水", "Some of them like water"), shy = at("有的像油", "Others are oily");
   const hands = at("水分子总想", "Water molecules"), block = at("中间夹一颗油珠", "an oily bead");
   const around = at("就得绕着它走", "gets in their way"), pair = at("贴到一起", "When two oily beads");
-  const fewer = at("露在水里的地方", "fewer water molecules"), free = at("更多的水", "the water has more ways");
-  const again = at("又能自由拉手", "more ways to move"), stay = at("更容易待在一起", "tend to stay together");
+  const fewer = at("就有一些水", "some of the water"), free = at("不用再围着", "no longer has to");
+  const again = at("又能自由拉手", "hold hands freely"), jostle = at("大家都在乱动", "Everything is jostling"), stay = at("更容易待在一起", "tend to stay together");
   const pan = through(t, [hands, -216], [block, 0], [around - .05, 0], [pair + .25, 216]);
   const radius = 102;
   const meet = ease(t, pair + .15, Math.max(1.35, fewer - pair)), span = lerp(216, radius, meet);
@@ -167,9 +175,13 @@ export function oil(c: Pen, t: number, m: Moments) {
         const distance = 238 + 5 * Math.cos(phase + 2.1 * t);
         u = lerp(u, centre + side * (radius + distance * Math.cos(driftAngle)), released);
         v = lerp(v, Y + s * distance * Math.sin(driftAngle), released);
+        // Free water is all over the place, and never twice the same.
+        const wild = ease(t, again - .2, 1.6) * (.6 + .4 * ease(t, jostle, 1));
+        u += wild * (30 * Math.sin(1.9 * t + 2.3 * i + side) + 17 * Math.sin(3.7 * t + 5 * i));
+        v += wild * s * (15 * Math.sin(2.3 * t + 3.1 * i) + 13 * Math.cos(3.1 * t + i));
       }
       pts.push([u, v]);
-      const turn = Math.atan2(dy, dx) + (polar ? -1 : .67) + swing * Math.sin(phase - t * 2.6);
+      const turn = Math.atan2(dy, dx) + (polar ? -1 : .67) + swing * Math.sin(phase - t * 2.6) + (!polar && near ? 1.3 * Math.max(0, t - again) * (i % 3 - 1) : 0);
       turns.push(turn);
     }
     if (!polar) tops.push([pts[2], pts[9]]);
@@ -194,8 +206,15 @@ export function oil(c: Pen, t: number, m: Moments) {
     });
     bead(c, x, Y, radius, !polar);
   }
-  for (const [[x, y], r, angle, opacity] of molecules) faded(c, opacity, () => water(c, x, y, r, angle));
+  for (const [[x, y], r, angle, opacity] of molecules) {
+    // The ones that have been let go are lit.
+    if (r > 34) halo(c, x, y, 58, .55 * (r - 34) / 4);
+    faded(c, opacity, () => water(c, x, y, r, angle));
+  }
   const text = { size: 28, weight: 680 };
+  const bound = Math.round(lerp(24, 16, ease(t, pair + .3, 1))), tally = during(t, at("水得围着两颗", "need two rings"), m.end("oil") + 1, .5);
+  say(c, tr(`围着油的水：${bound}`, `Around the oil: ${bound}`), 372, 512, { ...text, size: 25, alpha: tally });
+  say(c, tr(`自由的水：${24 - bound}`, `Free: ${24 - bound}`), 596, 512, { ...text, size: 25, color: mix(C.energy, C.ink, .55), alpha: tally });
   say(c, tr("亲水", "Water-loving"), polarX, 458, { ...text, color: blue, alpha: during(t, like, hands, .38) });
   say(c, tr("怕水", "Oily"), oilX, 458, { ...text, color: gold, alpha: during(t, shy, hands + .24, .38) });
   say(c, tr("水分子", "Water molecules"), 480, 42, { ...text, color: blue, alpha: during(t, hands, around, .4) });

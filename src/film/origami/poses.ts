@@ -5,7 +5,8 @@ import { bloom, brushRandom, dot, grain, line, plate, type Pen } from "../../sim
 import type { Moments } from "../film";
 import { C, W, H, cached, clamp, during, ease, faded, ground, lerp, mix, ring, say, through, wash } from "../kit";
 import { chain, protein } from "../molecules";
-import { eye, watch } from "./poses-art";
+import { asleep, eye, full, view } from "./plates";
+import { watch } from "./poses-art";
 import { glide } from "./sickle-art";
 
 type Point = [number, number];
@@ -141,7 +142,7 @@ function count(c: Pen, t: number, m: Moments) {
     say(c, tr(`${n} 个关节`, `${n} joints`), 238, 68, { ...bold, size: 34, alpha: during(t, from + .12, to + .31, .32) });
   }
   say(c, "3 × 3 × 3 = 27", 623, 68, { ...bold, size: 48, color: blue, alpha: during(t, first, ten + .31, .32) });
-  say(c, "3¹⁰ = 59,049", 623, 68, { ...bold, size: 48, color: blue, alpha: during(t, many, hundred + .31, .32) });
+  say(c, "3 × 3 × … × 3 = 59,049", 623, 68, { ...bold, size: 42, color: blue, alpha: during(t, many, hundred + .31, .32) });
   say(c, tr("100 个关节", "100 joints"), 480, 51, { ...bold, size: 32, alpha: ease(t, hundred + .29, .34) });
 
   // Draw back as the zeros arrive. Three to the hundredth is about 5.154 × 10⁴⁷.
@@ -157,7 +158,6 @@ function count(c: Pen, t: number, m: Moments) {
     const elapsed = ease(t, birth, today - birth + .37);
     watch(c, 236, 282, .85, elapsed);
     faded(c, ease(t, birth, .47), () => watch(c, 236, 282, .85, elapsed, true));
-    say(c, tr("宇宙的年龄", "Age of the universe"), 236, 449, { ...bold, size: 26, alpha: ease(t, birth) });
     say(c, tr("每秒试 1 万亿种", "1 trillion poses per second"), 649, 223, { ...bold, size: 30 });
     const bar = new Path2D();
     bar.roundRect(428, 273, 445, 25, 4);
@@ -176,9 +176,9 @@ function count(c: Pen, t: number, m: Moments) {
 
 const trial = pose(brushRandom(7), 100);
 
-// The milky band from the stopwatch's dial fills the frame.
-function levinthal(c: Pen, t: number, m: Moments, year: number) {
-  const name = m("joints", "莱文塔尔", "Cyrus Levinthal");
+// All the time there has been, under the whole sky, and how little of it is enough to try.
+function ages(c: Pen, t: number, m: Moments, year: number) {
+  const today = m("joints", "今天", "today"), tiny = m("joints", "也只试完", "barely started");
   const age = t - year;
   c.drawImage(ground("night"), 0, 0, W, H);
   const stars = cached("milky-way", () => plate(1130, 690, p => {
@@ -202,9 +202,14 @@ function levinthal(c: Pen, t: number, m: Moments, year: number) {
   }));
   const drift = clamp(age / (m("stopwatch") - year));
   c.drawImage(stars, -154 + drift * 145, -12 - drift * 119, 1130, 690);
-  say(c, "1969", 73, 189, { ...bold, size: 63, color: mix(C.energy, C.paper, .48), align: "left" });
-  say(c, tr("莱文塔尔", "Cyrus Levinthal"), 73, 268, {
-    ...bold, align: "left", color: C.paper, alpha: ease(t, name),
+  const line_ = 470, along = ease(t, year + .3, Math.max(.8, today - year));
+  line(c, `M86 ${line_}H${lerp(86, 874, along)}`, wash(C.paper, .7), 3);
+  say(c, tr("宇宙诞生", "The universe begins"), 86, line_ - 30, { ...bold, size: 24, color: C.paper, align: "left", alpha: ease(t, year + .2) });
+  say(c, tr("今天", "Today"), 874, line_ - 30, { ...bold, size: 24, color: C.paper, align: "right", alpha: ease(t, today) });
+  faded(c, ease(t, tiny), () => {
+    dot(c, 86, line_, 15, wash(C.energy, .3));
+    dot(c, 86, line_, 4.5, C.energy);
+    say(c, tr("试过的", "Tried"), 86, line_ + 32, { ...bold, size: 24, color: C.energy, align: "left" });
   });
 
   // A member of the hundred-joint family above. These turns at successive
@@ -220,7 +225,7 @@ function levinthal(c: Pen, t: number, m: Moments, year: number) {
       path[i] = [x + dx * Math.cos(angle) - dy * Math.sin(angle), y + dy * Math.cos(angle) + dx * Math.sin(angle)];
     }
   }
-  const points = centred(path.map(([x, y]) => [x * 19, y * 19]), 670, 257);
+  const points = centred(path.map(([x, y]) => [x * 17, y * 17]), 500, 214);
   const cord = new Path2D();
   for (const point of points) cord.lineTo(...point);
   line(c, cord, mix(C.machine, C.paper, .74), 8.4);
@@ -306,20 +311,9 @@ function blink(c: Pen, t: number, m: Moments) {
   const open = compare + .75, end = Math.max(open + 1.8, longer - .55);
   if (t < open) stopwatch(c, t, m, reveal, compare);
   const leave = end + 1.5;
-  faded(c, during(t, compare + .1, leave + .65, .65), () => {
-    // One fifth of a second at four microseconds per fold. Show a few
-    // examples in slow motion, and count every fold on the same clock.
-    const u = clamp((t - open) / (end - open));
-    eye(c, 259, 236, through(u, [0, 0], [.41, 1], [.52, 1], [1, 0]));
-    if (t >= open) {
-      const repeats = Math.max(2, Math.round((end - open) / 1.05));
-      const fold = .5 + .5 * Math.cos(u * repeats * 2 * Math.PI);
-      short(c, 719, 223, 17 + 26 * fold ** 4, fold, t);
-    }
-    const n = Math.round(50000 * u).toLocaleString("en-US");
-    say(c, tr(`${n} 次`, `${n} folds`), 716, 396, { ...bold, size: 43, color: red });
-  });
-  if (t < longer) return;
+  // Behind the eye comes the next thought, on paper again.
+  const eyeOn = during(t, compare + .1, leave + .65, .65);
+  if (t < longer) return lid(c, t, clamp((t - open) / (end - open)), eyeOn);
   const next = ease(t, contrast, .88), no = ease(t, reject, .84);
   wall(c, t, next * (.86 - no * .71));
   faded(c, (1 - next) * ease(t, leave, .52), () => {
@@ -338,31 +332,54 @@ function blink(c: Pen, t: number, m: Moments) {
     const width = lerp(99, 331, k ** 4) + 66 * no;
     folding(c, lerp(654, 480, next), lerp(258, 282, next), width, k, t);
   });
-  // Cross out the search, leaving the actual fold in view.
-  const tried = during(t, contrast, ask, .45);
-  for (let i = 0; i < 10; i++) {
-    const step = ease(t, lerp(contrast + .35, reject - .32, i / 9), .32);
-    faded(c, step * tried, () => {
-      const x = 120 + i * 80;
-      ring(c, x, 67, 33, 28, step, blue);
-      const a = (i % 3 - 1) * 56 * rad, b = a + (Math.floor(i / 3) % 3 - 1) * 56 * rad;
-      chain(c, centred(links([0, a, b, b + (i % 2 ? .98 : 0)], 10), x, 67), 5.4, { seq: model });
-    });
-  }
-  faded(c, during(t, reject, ask), () => {
-    line(c, `M79 92L${lerp(79, 882, no)} ${lerp(92, 40, no)}`, red, 5);
-  });
   say(c, "?", 480, 62, { ...bold, size: 62, color: blue, alpha: ease(t, ask) });
+  lid(c, t, 1, eyeOn);
+}
+
+/** One blink, a fifth of a second long, slowed down. At four microseconds a fold, all the folds are counted on the same clock. */
+function lid(c: Pen, t: number, u: number, k: number) {
+  if (k <= 0) return;
+  const shut = through(u, [0, 0], [.36, 1], [.5, 1], [.92, 0]);
+  faded(c, k, () => view(c, 480, 270, 1.02 + .03 * u, () => {
+    full(c, eye);
+    if (shut <= 0) return;
+    // The upper lid slides down over the eye with its edge and its lashes in front.
+    const low = lerp(118, 372, shut), at = (u: number): Point => [44 + 392 * u, (1 - u) ** 2 * 309 + 2 * u * (1 - u) * low + u * u * 262];
+    faded(c, ease(shut, .02, .1), () => {
+      const above = new Path2D("M-10 -10H700V262H436"), edge = new Path2D();
+      for (let i = 40; i >= 0; i--) above.lineTo(...at(i / 40));
+      for (let i = 0; i <= 40; i++) edge.lineTo(...at(i / 40));
+      above.lineTo(-10, 309);
+      c.save();
+      c.clip(above);
+      full(c, asleep);
+      c.restore();
+      faded(c, 1 - ease(shut, .9, .1), () => {
+        line(c, edge, "#4a3324", 3.4);
+        for (let i = 3; i < 46; i++) {
+          const u = i / 48, [x, y] = at(u), long = 17 + 9 * Math.sin(Math.PI * u) + 3 * Math.sin(9 * i);
+          line(c, `M${x} ${y}q${16 * (u - .4)} ${.55 * long} ${46 * (u - .42)} ${long * (.55 + .5 * shut)}`, wash("#2f241d", .85), 1.3);
+        }
+      });
+      faded(c, ease(shut, .9, .1), () => full(c, asleep));
+    });
+  }));
+  faded(c, k * ease(u, 0, .04), () => {
+    const beat = .5 + .5 * Math.cos(u * 6 * Math.PI);
+    short(c, 705, 218, 17 + 26 * beat ** 4, beat, t);
+    const n = Math.round(50000 * u).toLocaleString("en-US");
+    say(c, tr(`${n} 次`, `${n} folds`), 705, 396, { ...bold, size: 50, color: red });
+  });
 }
 
 export function paint(c: Pen, t: number, m: Moments) {
   c.drawImage(ground(), 0, 0, W, H);
   c.lineJoin = c.lineCap = "round";
   const start = m("stopwatch"), k = ease(t, start, .68);
-  const year = m("joints", "一九六九年", "In nineteen sixty-nine");
+  const year = m("joints", "从宇宙", "from the birth");
   const night = ease(t, year, .83);
   if (night < 1) count(c, t, m);
-  if (k < 1) faded(c, night, () => levinthal(c, t, m, year));
+  if (k < 1) faded(c, night, () => ages(c, t, m, year));
   if (k < 1) faded(c, k, () => c.drawImage(ground(), 0, 0, W, H));
   faded(c, k, () => blink(c, t, m));
 }

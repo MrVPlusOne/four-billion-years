@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
+from scipy.signal import butter, resample_poly, sosfilt
 
 from pause_alignment import align, clauses, silences, weight
 
@@ -155,6 +156,23 @@ def rest(speech, knots, at: int, seconds: float):
     return speech, [(k, t + seconds * (t > middle)) for k, t in knots]
 
 
+def still(x: np.ndarray) -> np.ndarray:
+    """Take out ticks of the tongue: a few milliseconds of high noise with quiet on both sides."""
+    hop, near = RATE // 500, 30
+    high = sosfilt(butter(4, 2500, "high", fs=RATE, output="sos"), x)
+    count = len(x) // hop
+    level, tick = (np.sqrt((y[:count * hop].reshape(-1, hop) ** 2).mean(1)) for y in (x, high))
+    gain = np.ones(len(x))
+    fade = .5 + .5 * np.cos(np.pi * np.linspace(-1, 1, 24 * hop))
+    for i in range(near, count - near):
+        beside = np.r_[tick[i - near:i - 4], tick[i + 5:i + near]]
+        around = np.r_[level[i - near:i - 6], level[i + 7:i + near]]
+        if tick[i] > .0007 and tick[i] > 5 * np.percentile(beside, 90) and np.percentile(around, 90) < .006:
+            a = i * hop - 12 * hop
+            gain[max(0, a):a + 24 * hop] = np.minimum(gain[max(0, a):a + 24 * hop], 1 - .97 * fade[max(0, -a):][:len(gain) - max(0, a)])
+    return (x * gain).astype(np.float32)
+
+
 def hush_breaths(x: np.ndarray) -> np.ndarray:
     """Turn down breaths drawn between phrases, and clicks of the mouth.
 
@@ -245,13 +263,15 @@ def build(script: Path, lang: str, wavs: Path, out: Path, episode: int, pace: Pa
     lists sentences inside it, in both languages, that a longer silence follows. `act`
     marks the first line of a new part and `score` a line with music under it.
     `theme` plays the film's melody in the silence after a line, and `wind` names
-    the phrases between which a storm is heard, each with seconds to add.
+    the phrases between which a storm is heard, each with seconds to add. `sounds`
+    are recordings beside the lines, each by its name, the phrase it goes with (none: the
+    end of the line) and seconds to add.
     """
     en = lang == "en"
     out.mkdir(parents=True, exist_ok=True)
     # Which take each line was cut from, and lines still recorded in an earlier wording.
     source, earlier = (json.loads(f.read_text()) if (f := wavs / name).exists() else {} for name in ("takes.json", "spoken.json"))
-    cues, track, missing, now = [], [], [], 0.
+    cues, track, sounds, missing, now = [], [], [], [], 0.
     for spec in json.loads(script.read_text()):
         kind = spec.get("kind", "line")
         cue = {"id": spec["id"], "kind": kind, "start": round(now, 4)} | {k: spec[k] for k in ("act", "score", "hush", "theme") if k in spec}
@@ -278,6 +298,8 @@ def build(script: Path, lang: str, wavs: Path, out: Path, episode: int, pace: Pa
             now = t0 + len(speech) / RATE
             cue |= {"voice": [round(t0, 4), round(now, 4)], "text": text,
                     "spoken": [[k, round(t0 + t, 3)] for k, t in knots]}
+            for name, zh, english, later in spec.get("sounds", []):
+                sounds.append(((moment(text, cue["spoken"], zh, english) if zh else now) + later, wavs / f"{name}.wav"))
             if "steps" in spec:
                 cue["steps"] = [round(moment(text, cue["spoken"], zh, english) + later, 3) for zh, english, later in spec["steps"]]
             if "wind" in spec:
@@ -303,11 +325,16 @@ def build(script: Path, lang: str, wavs: Path, out: Path, episode: int, pace: Pa
     for i, speech in zip(said, one_room([track[i][1] for i in said], [source.get(spoken[i], "") for i in said], ffmpeg)):
         track[i] = (track[i][0], speech)
     for i in said:
-        track[i] = (track[i][0], hush_breaths(track[i][1]))
+        track[i] = (track[i][0], still(hush_breaths(track[i][1])))
     voice = np.zeros(int(now * RATE) + 1, np.float32)
     for at, speech in track:
         i = int(at * RATE)
         voice[i:i + len(speech)] += speech[:len(voice) - i]
+    for at, wav in sounds:
+        sound, rate = sf.read(wav, dtype="float32")
+        sound = still(resample_poly(sound, RATE, rate))
+        i = int(at * RATE)
+        voice[i:i + len(sound)] += sound[:len(voice) - i]
     sf.write(out / "voice.wav", voice, RATE, subtype="PCM_24")
     timeline = {"film": script.parent.name, "episode": episode, "lang": lang, "seconds": round(now, 4), "cues": cues}
     (out / "timeline.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=1))
