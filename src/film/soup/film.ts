@@ -21,7 +21,7 @@ export default film({
     { at: "jar", paint: jar },
     { at: "title", paint: title, fade: 0 },
     { at: m => m("hook") + INTO, paint: swarm, fade: 0 },
-    { at: "speck", paint: brownian },
+    { at: "unseen", paint: brownian },
     { at: "crowded", paint: crowded },
     { at: "meter", paint: diffusion },
     { at: "motor", paint: motor },

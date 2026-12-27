@@ -84,8 +84,24 @@ function inDrop(c: Pen, t: number, [x, y, z]: number[], between?: () => void) {
   });
 }
 
+const find = (m: Moments) => m("unseen", "那就找", "So let's find");
+
+/** The water that hits everything, drawn for a moment and gone again: nobody can see it. */
+function unseen(c: Pen, t: number, m: Moments) {
+  const start = m("unseen"), small = m("unseen", "太小了", "far too small"), nobody = m("unseen", "谁也看不见", "Nobody can see");
+  const z = lerp(1.5, .8, ease(t, start, nobody - start + .8)), there = ease(t, start - .3, .7);
+  c.drawImage(ground("water"), 0, 0, W, H);
+  camera(c, 1720, 700, z, () => molecules(2 + 1.2 * (t - start), 1720, 700, W / 2 / z + 9, H / 2 / z + 9, (x, y, i) => {
+    // They go one after another, until the water is only clear.
+    const k = there * (1 - ease(t, nobody - .3 + .9 * ((i * .618) % 1), .7));
+    if (k <= 0) return;
+    c.globalAlpha = k * lerp(1, .8, ease(t, small, .5));
+    art.molecule(c, x, y, i * 2.4 + 2.2 * Math.sin(3 * t + i), i % 3);
+  }));
+}
+
 function speck(c: Pen, t: number, m: Moments) {
-  const start = m("speck"), grains = m("speck", "水里泡着花粉", "There's some pollen"), golden = m("speck", "这颗金色", "this golden speck");
+  const start = find(m), grains = m("speck"), golden = m("speck", "这颗金色", "this golden speck");
   const watch = m("speck", "盯住它", "Keep your eye");
   const s = Math.max(.2, first(t, m));
   const close = watch + .7, near = Math.min(grains + 1, golden - .1);
@@ -177,7 +193,7 @@ const SPOT: P = [752, 222], BIG = 164;
 const ROW: P[] = [[170, 306], [480, 306], [790, 306]], SMALL = 118;
 
 function brown(c: Pen, t: number, m: Moments) {
-  const start = m("brown"), suspects = m("brown", "他怀疑", "He suspected");
+  const start = m("puzzled"), suspects = m("brown", "他怀疑", "He suspected");
   const grind = m("brown", "磨成粉", "ground up");
   const egypt = m("brown", "他甚至真的", "He even got hold"), chip = Math.max(egypt + 1.15, m("brown", "一小块碎石", "a chip from"));
   const all = m("brown", "只要够小", "If a thing is small");
@@ -264,7 +280,7 @@ function brown(c: Pen, t: number, m: Moments) {
   // The chip itself crosses over into the drop under the lens.
   const go = clamp((t - chip) / .6);
   if (go > 0 && go < 1) art.fragment(c, lerp(500, SPOT[0] - 20, go), lerp(328, 84, go) - 60 * Math.sin(Math.PI * go), 15 - 5 * go, 5 * go);
-  say(c, tr("罗伯特·布朗，1827 年", "Robert Brown, 1827"), SPOT[0] - W * pan, 440, { size: 27, weight: 600, color: C.paper, halo: false, alpha: ease(t, start + 1.2, .5) * (1 - away) });
+  say(c, tr("罗伯特·布朗，1827 年", "Robert Brown, 1827"), SPOT[0] - W * pan, 440, { size: 27, weight: 600, color: C.paper, halo: false, alpha: ease(t, m("brown") + .1, .5) * (1 - away) });
 }
 const swing = (t: number, blows: number[]) => {
   const up = -.52;
@@ -487,8 +503,10 @@ function atoms(c: Pen, t: number, m: Moments, from: P) {
 }
 
 export function paint(c: Pen, t: number, m: Moments) {
-  if (t < m("water")) speck(c, t, m);
-  else if (t < m("brown")) water(c, t, m);
+  const look = find(m) - .2;
+  if (t < look + .9) unseen(c, t, m);
+  if (t < m("water")) faded(c, ease(t, look, .9), () => speck(c, t, m));
+  else if (t < m("puzzled")) water(c, t, m);
   else if (t < m("einstein")) brown(c, t, m);
   else einstein(c, t, m);
 }

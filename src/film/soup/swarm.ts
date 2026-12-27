@@ -29,7 +29,7 @@ function clock(m: Moments) {
     boil: m("hook", "沸腾", "boiling"), pick: m("hook", "随便挑一个", "Pick any"), second: m("hook", "一秒钟里", "In one second"),
     trillion: m("hook", "十万亿次", "ten trillion"), nobody: m("hook", "有谁在指挥", "Nobody is"), yet: m("hook", "可就在这样", "And yet"),
     cargo, built, turns, how: m("hook", "这怎么可能", "How is that"),
-    last: m("speck"),
+    last: m("unseen"),
   };
 }
 type Clock = ReturnType<typeof clock>;
