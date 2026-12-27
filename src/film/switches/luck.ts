@@ -1,12 +1,14 @@
-// Two daughters in one drop of water. Later, two colours in a single cell.
+// Two daughters in one drop of water.
 import { helix } from "../../sims/cell-illustration";
 import { brushRandom, dot, fill, line, type Pen } from "../../sims/illustration";
 import type { Moments } from "../film";
-import { C, H, W, camera, clamp, during, ease, faded, ground, lerp, mix, say, wash } from "../kit";
-import { blue, chromosome, field, fluorescent, light, pool, radiance, rod, subject, suspended, yellow } from "./luck-art";
-import { copying, gene, machine } from "./luck-copy";
+import { C, H, W, clamp, during, ease, faded, ground, lerp, mix, say, wash } from "../kit";
+import { chromosome, light, radiance, rod, suspended } from "./luck-art";
+import { copying } from "./luck-copy";
+import { ball } from "./mountain-art";
+import { dna, roadblock } from "../molecules";
 
-const white = { color: C.paper, halo: false, weight: 650 };
+const words = { weight: 650 };
 const halo = mix(C.water, light, .55);
 
 // Both daughters show the same short stretch. The wash runs along both
@@ -38,8 +40,8 @@ function cluster(c: Pen, x: number, y: number, t: number, build: number) {
 }
 
 function twins(c: Pen, t: number, m: Moments) {
-  const together = m("twins", "它们是同胞", "They're twins");
-  const split = m("twins", "前不久才分开", "that split");
+  const together = Math.min(m("twins", "它们是同胞", "They're twins"), m("twins") - .4);
+  const split = Math.min(m("twins", "前不久才分开", "that split"), m("twins") + 1.5);
   const dna = m("twins", "DNA 一样", "Same DNA");
   const food = m("twins", "吃的一样", "same food");
   const one = m("twins", "它们都有一个基因", "Both have a gene");
@@ -52,7 +54,9 @@ function twins(c: Pen, t: number, m: Moments) {
   const neck = ease(t, together, split - together + .23);
   const open = ease(t, split + .22, 1.4);
   const stack = ease(t, split + .72, 2.3);
-  const aside = ease(t, one, 1.16) * (1 - ease(t, ask - .71, 1.05));
+  // They come back exactly as the stage makes room for the question.
+  const asked = 2 * m("twins", "们会一样亮", "they be equally") - m("twins", "会一样亮", "be equally");
+  const aside = ease(t, one, 1.16) * (1 - ease(t, asked, .7));
   const question = during(t, ask - 1, result + .8, .91);
   const back = ease(t, result, 1.38);
   const read = ease(t, dna, 1.75);
@@ -152,179 +156,52 @@ function numbers(c: Pen, t: number, m: Moments) {
         dot(c, 0, 0, 1.95 * plus, halo);
       });
       c.restore();
-      const style = { ...white, size: 52 };
+      const style = { ...words, size: 52 };
       say(c, small ? "2" : "2,000", small ? 734 : 775, y - 25, { ...style, align: "right", alpha: small ? 1 : ease(t, large, .42) });
       say(c, "+ 1", small ? 755 : 796, y - 25, { ...style, align: "left", alpha: plus });
-      say(c, small ? "+50%" : "+0.05%", 760, y + 40, { ...style, size: 43, color: halo, alpha: show });
+      say(c, small ? "+50%" : "+0.05%", 760, y + 40, { ...style, size: 43, color: mix(C.ok, C.ink, .35), alpha: show });
     });
   }
+}
+
+// A guard on the DNA, a cell back on its summit, and then two cells that are the same.
+function arranged(c: Pen, t: number, m: Moments) {
+  const start = m("dice"), top = m("dice", "也能重新拨", "and they can be"), all = m("dice", "那两个", "Then what about");
+  c.drawImage(ground(), 0, 0, W, H);
+  // In their place come two balls, alike in everything.
+  const two = ease(t, all - .1, .8), gone = 1 - two;
+  // The guard sways, the cell rocks on its summit.
+  const loose = ease(t, all, 1.5);
+  faded(c, gone, () => {
+    faded(c, ease(t, start, .6), () => {
+      dna(c, [[70, 330], [430, 330]], { seq: "TACGGACTACCGATACTACG", twist: 1, t: .17 * t });
+      c.translate(250, 330);
+      c.rotate(.07 * loose * Math.sin(3.1 * t));
+      roadblock(c, 0, 8 - 50 * (1 - ease(t, start + .3, .6)), 220, { t });
+    });
+    faded(c, ease(t, top - .2, .6), () => {
+      const slope = new Path2D("M520 452C610 440 640 214 712 214S812 440 904 452");
+      fill(c, slope, wash(C.ok, .2));
+      line(c, slope, C.inkSoft, 2.6);
+      ball(c, 712 + 9 * loose * Math.sin(2.4 * t), 178 + loose, 36, (.1 + .3 * loose) * Math.sin(2.4 * t), t);
+    });
+  });
+  faded(c, two * (1 - ease(t, m("twins") - .8, .7)), () => {
+    for (const s of [-1, 1]) ball(c, 480 + s * 170, 270 + 5 * Math.sin(1.6 * t + s), 84, .12 * s * Math.sin(t), t);
+    say(c, "=", 480, 268, { size: 84, weight: 500, halo: false, color: C.inkSoft });
+  });
 }
 
 export function paint(c: Pen, t: number, m: Moments) {
-  c.drawImage(ground("night"), 0, 0, W, H);
+  const begin = m("twins");
+  if (t < begin) arranged(c, t, m);
+  faded(c, ease(t, begin - .9, .9), () => drops(c, t, m));
+}
+
+function drops(c: Pen, t: number, m: Moments) {
+  c.drawImage(ground("water"), 0, 0, W, H);
   suspended(c, t);
   const count = ease(t, m("noise", "两千个", "two thousand") - .36, .76);
-  const experiment = ease(t, m("twocolours"), .72);
   faded(c, 1 - count, () => twins(c, t, m));
-  faded(c, count * (1 - experiment), () => numbers(c, t, m));
-  faded(c, experiment, () => twoColours(c, t, m));
-}
-
-// The very same green daughters. Open the cutaway to try the other
-// explanation: the brighter sister may simply have more copying machines.
-function sisters(c: Pen, t: number, m: Moments) {
-  const condition = m("twocolours", "身体本来就好一点", "in better shape");
-  const more = m("twocolours", "机器多一点", "with more machines");
-  const open = ease(t, condition, 1.42);
-  const inside = ease(t, lerp(condition, more, .45), .69);
-  const many = [[-108, -32], [0, -41], [108, -32], [-60, 42], [60, 42]];
-  const few = [[-59, 14], [62, -14]];
-  for (const sign of [-1, 1]) {
-    c.save();
-    c.translate(480 + sign * 240, 260 + sign * 5 * Math.sin(t * .72));
-    c.rotate(.044 * Math.sin(t * .44 + sign) * (1 - open));
-    const scale = 1 + .07 * open;
-    c.scale(scale, scale);
-    c.save();
-    c.scale(1, (1 + .31 * open) / scale);
-    rod(c, sign < 0 ? 1 : .25);
-    faded(c, .29 * (1 - inside), () => chromosome(c, t));
-    c.restore();
-    c.scale(.43, .43);
-    faded(c, inside, () => {
-      for (const [i, [x, y]] of (sign < 0 ? many : few).entries()) {
-        const a = t * 1.4 + i * 3.7 + sign;
-        machine(c, x / .43 + 6 * Math.cos(a), y / .43 + 7 * Math.sin(a), .14 * Math.cos(a), 0);
-      }
-    });
-    c.restore();
-  }
-}
-
-// Lamp area represents the amount of protein. In the final close-up each
-// point in a pool of light is one arrival in the lesson's two-colour model.
-function lamp(c: Pen, x: number, y: number, ink: string, r: number, count = 0, show = 0) {
-  const power = clamp(r / 38, .26);
-  radiance(c, x, y, 58 + 1.6 * r, 45 + 1.5 * r, ink, .24 + .58 * power);
-  radiance(c, x, y, 2.2 * r, 2.2 * r, ink, .86 * power);
-  pool(c, x, y, r, ink, power);
-  faded(c, show, () => {
-    for (let i = 0; i < count; i++) {
-      const outer = i >= 6;
-      const a = i * Math.PI * 2 / (outer ? count - 6 : Math.min(count, 6)) + .32 * show;
-      const d = r * (outer ? .76 : count <= 6 ? .5 : .32);
-      const px = x + d * Math.cos(a), py = y + d * Math.sin(a);
-      dot(c, px, py, 4, wash(C.ink, .39));
-      dot(c, px, py, 3.4, C.paper);
-    }
-  });
-}
-
-/** A cutaway shared by the proposed test and the return to one measured cell. */
-function switches(c: Pen, installed: number, cyan: number, gold: number, spread = 0) {
-  const radius = (n: number) => Math.sqrt(lerp(7, n, spread)) * 9;
-  faded(c, cyan, () => lamp(c, -84, 29 * installed, blue, radius(subject.cyan), subject.cyan, spread));
-  faded(c, gold, () => lamp(c, 84, 29 * installed, yellow, radius(subject.yellow), subject.yellow, spread));
-  faded(c, installed, () => {
-    c.scale(.49, .49);
-    gene(c, -172, -75, 148, true);
-    gene(c, 172, -75, 148, true);
-  });
-}
-
-function prediction(c: Pen, t: number, m: Moments) {
-  const one = m("twocolours", "在同一只细菌里", "In a single bacterium");
-  const install = m("twocolours", "装上两个", "they put two identical");
-  const cyan = m("twocolours", "一个管蓝光", "one for a blue light");
-  const gold = m("twocolours", "一个管黄光", "and one for a yellow light");
-  const ifOnly = m("twocolours", "要是全看身体", "If it were all about");
-  const bright = m("twocolours", "一起亮", "bright together");
-  const dim = m("twocolours", "一起暗", "dim together");
-  const focus = ease(t, one - 1.22, 2.36), crowd = ease(t, ifOnly, 1.66);
-  const large = ease(t, bright, .62), small = ease(t, dim, .55);
-  const zoom = 4.85 ** focus;
-  faded(c, 1 - focus, () => camera(c, 0, 0, zoom, () => {
-    for (const [i, cell] of field.entries()) {
-      if (i === 0) continue;
-      c.save();
-      c.translate(cell.x + 3 * Math.sin(i * 51 + t * .42), cell.y + 4 * Math.cos(i + t * .33));
-      c.rotate(cell.a + .045 * Math.cos(3 * i + .35 * t));
-      c.scale(cell.scale, cell.scale);
-      rod(c);
-      c.restore();
-    }
-  }));
-  // The marked sites recede. All that remains visible in each cell are
-  // the two lamps. Both respond to the very same change of condition.
-  const size = lerp(zoom * field[0].scale, .77, crowd);
-  for (const [dx, dy] of [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    const middle = dx === 0, strong = dx === dy;
-    const r = strong ? lerp(24, 48, large) : lerp(24, 15, small);
-    faded(c, middle ? 1 : crowd, () => {
-      c.translate(480 + dx * 364 * size, 270 + dy * 161 * size - 12 * crowd + 2 * Math.sin(t + dx + dy));
-      c.rotate(middle ? field[0].a * (1 - focus) : .024 * Math.sin(t * .4 + dx));
-      c.scale(size, size);
-      rod(c);
-      if (middle) {
-        faded(c, 1 - ease(t, install), () => chromosome(c, t));
-        if (crowd === 0) {
-          switches(c, ease(t, install), ease(t, cyan), ease(t, gold));
-          return;
-        }
-        faded(c, 1 - crowd, () => switches(c, 1, 0, 0));
-      }
-      const y = middle ? 29 * (1 - crowd) : 0;
-      lamp(c, -84, y, blue, r);
-      lamp(c, 84, y, yellow, r);
-    });
-  }
-}
-
-function measured(c: Pen, t: number, m: Moments) {
-  const yellower = m("twocolours", "有的偏黄", "and some came out yellower");
-  const condition = m("twocolours", "身体好坏", "The shape they were in");
-  const matters = m("twocolours", "确实有一份", "did matter");
-  const one = m("twocolours", "可在同一个身体里", "But even inside the same body");
-  const moment = m("twocolours", "同一个时刻", "at the same moment");
-  const apart = m("twocolours", "各亮各的", "went their own ways");
-  const luck = m("twocolours", "纯粹是运气", "pure luck");
-  const compare = during(t, Math.min(lerp(condition, matters, .8), one - 1.47), one + .84, .4);
-  const focus = ease(t, one + .33, moment - one + .06);
-  const separate = ease(t, apart, Math.min(1.25, luck - apart));
-  camera(c, 0, 0, 4.85 ** focus, () => {
-    for (const [i, cell] of field.entries()) {
-      const { x, y, a, scale, ink, strength, reading } = cell;
-      const dx = x + 3 * Math.sin(i * 51 + t * .42), dy = y + 4 * Math.cos(i + t * .33);
-      // These two have the same colour but very different totals: 20 + 20
-      // and 6 + 6. Leave both at their measured brightness as the rest recede.
-      const pair = Math.abs(y) < 200 && reading.cyan === reading.yellow && (reading.cyan === 20 || reading.cyan === 6);
-      const stain = reading.cyan >= reading.yellow ? ink : mix(light, ink, ease(t, yellower, .43));
-      c.save();
-      c.translate(i ? dx : dx * (1 - focus), i ? dy : dy * (1 - focus));
-      c.rotate((a + .045 * Math.cos(3 * i + .35 * t)) * (i ? 1 : 1 - focus));
-      c.scale(scale, scale);
-      faded(c, 1 - focus, () => fluorescent(c, stain, strength, i, pair ? 0 : compare));
-      if (pair) faded(c, compare, () => {
-        const outline = new Path2D();
-        outline.roundRect(-220, -106, 440, 212, 106);
-        line(c, outline, C.ink, 13);
-        line(c, outline, C.paper, 8);
-      });
-      if (i === 0) faded(c, focus, () => {
-        rod(c);
-        switches(c, 1, 1, 1, separate);
-      });
-      c.restore();
-    }
-  });
-}
-
-function twoColours(c: Pen, t: number, m: Moments) {
-  const test = ease(t, m("twocolours", "二〇〇二年", "In two thousand and two"), .7);
-  const result = m("twocolours", "有的偏蓝", "But some cells came out bluer");
-  faded(c, 1 - test, () => sisters(c, t, m));
-  // Cut from the prediction to the microscope. A dissolve would put the
-  // expected pairs inside unrelated cells in the measured field.
-  if (t < result) faded(c, test, () => prediction(c, t, m));
-  else measured(c, t, m);
+  faded(c, count, () => numbers(c, t, m));
 }

@@ -3,8 +3,8 @@ import { helix } from "../../sims/cell-illustration";
 import { EARLY, trace } from "../../sims/fate-valleys-model";
 import { brushRandom, dot, fill, line, type Pen } from "../../sims/illustration";
 import type { Moments } from "../film";
-import { C, camera, clamp, during, ease, faded, ground, lerp, mix, say, wash } from "../kit";
-import { ball, board, dish, doors, frogEgg, hook, key, locks, medal, name, tissue } from "./mountain-art";
+import { C, camera, clamp, during, ease, faded, ground, lerp, mix, wash } from "../kit";
+import { ball, board, doors, hook, key, locks, name, tissue } from "./mountain-art";
 import { landscape, track, well } from "./mountain-land";
 
 const progress = (t: number, a: number, b: number) => .5 - .5 * Math.cos(Math.PI * clamp((t - a) / (b - a)));
@@ -17,7 +17,7 @@ for (let i = 101; i < push.length; i++) {
   push[i] = x + .01 * (x - x ** 3);
 }
 
-function rolling(c: Pen, t: number, branch: "skin" | "nerve" | "muscle", u: number, slip = 0) {
+export function rolling(c: Pen, t: number, branch: "skin" | "nerve" | "muscle", u: number, slip = 0) {
   const [x, y] = slip ? well(slip - 1) : track(branch, u);
   const r = 30 + 13 * u;
   // At the bottom the contact moves round the rim as the ball climbs.
@@ -58,13 +58,13 @@ function question(c: Pen, t: number, m: Moments) {
   const date = m("fewkeys"), people = q("高桥和利", "Kazutoshi Takahashi"), mouse = q("用老鼠皮肤", "tried it with cells");
   const send = q("他们送进去", "They sent in"), make = q("让细胞造出", "proteins whose");
   const switchOn = q("专门管开关", "work the switches");
-  const many = q("有两万来个基因", "twenty thousand genes"), ask = q("他们发现", "how many of those proteins");
+  const many = q("有两万来个基因", "twenty thousand genes"), ask = q("得送进去", "how many of those proteins");
   const close = progress(t, date, mouse + .5), away = progress(t, many - .55, ask - .3);
   const z = lerp(1.52, 1.92, close) + .36 * during(t, send - 1.6, many + .5, 1.9) - .17 * away;
   const cx = lerp(480, 260, close) + 16 * away, cy = lerp(135, 370, close) - 38 * away;
   const night = ease(t, many - 1.2, 2.2);
   camera(c, cx, cy, z, () => {
-    landscape(c, t, night, ease(t, many, 1.6));
+    landscape(c, t, .45 * night, ease(t, many, 1.6));
     const flat = ease(t, mouse, .83);
     faded(c, 1 - flat, () => rolling(c, t, "skin", 1));
     faded(c, flat, () => {
@@ -103,7 +103,7 @@ function plan(m: Moments) {
     keys: f("四把钥匙", "How can four keys"), doors: f("怎么开得了", "open so many doors"), why: f("因为它们打开的", "Because what they open"),
     cabinet: f("放钥匙的柜子", "the cabinet"), pages: f("这四种蛋白质", "The pages"),
     switches: f("别的开关", "other switches"), one: f("一个，带出一串", "One sets off"),
-    string: f("带出一串", "a whole string"), prize: m("fifty"),
+    string: f("带出一串", "a whole string"), prize: m.end("four") + 1,
   };
 }
 type Plan = ReturnType<typeof plan>;
@@ -205,13 +205,14 @@ function cupboard(c: Pen, t: number, p: Plan) {
   const approach = progress(t, p.why, reach);
   const insert = progress(t, reach, p.cabinet + .15);
   const turn = progress(t, p.cabinet + .15, p.cabinet + .72);
+  const pulled = progress(t, p.cabinet + .66, p.cabinet + 1.1);
   const open = progress(t, p.cabinet + .94, p.pages + .38);
   const move = progress(t, p.pages + .42, p.switches - .17);
   const away = ease(t, p.switches - .87, .9);
   if (away < 1) {
     if (approach < 1) faded(c, show, () => locks(c));
     faded(c, ease(t, p.why, .48), () => cabinet(c, t, open, move));
-    faded(c, (1 - ease(t, p.cabinet + .72, .32)) * ease(t, p.keys, .62), () => {
+    faded(c, (1 - ease(t, p.cabinet + .9, .3)) * ease(t, p.keys, .62), () => {
       for (let i = 0; i < 4; i++) {
         const hero = i === 1;
         const x = lerp(358 + i * 78, 91 + i * 91, lift), y = lerp(234, 265, lift);
@@ -222,11 +223,11 @@ function cupboard(c: Pen, t: number, p: Plan) {
         // The bit disappears into the slot. Turn about the keyhole, not the bow.
         c.save();
         c.translate(597, 250);
-        c.rotate(-1.14 * turn);
+        c.rotate(-1.14 * turn * (1 - pulled));
         c.beginPath();
         c.rect(-620, -250, 620, 540);
         c.clip();
-        key(c, lerp(x - 597, -95, approach) + 61 * insert, (y - 250) * (1 - approach),
+        key(c, lerp(x - 597, -95, approach) + 61 * insert - 150 * pulled, (y - 250) * (1 - approach),
           lerp(139, 179, approach), 12 + i, -Math.PI / 2 * approach);
         c.restore();
       }
@@ -263,7 +264,7 @@ function lever(c: Pen, x: number, y: number, size: number, k: number) {
 }
 
 function cascade(c: Pen, t: number, p: Plan) {
-  landscape(c, t, 1, .56);
+  landscape(c, t, .5, .5);
   const root = [186, 270];
   const fire = progress(t, p.one, Math.max(p.one + .85, Math.min(p.string + .67, p.prize - 1.56)));
   for (const s of [-1, 0, 1]) {
@@ -274,61 +275,25 @@ function cascade(c: Pen, t: number, p: Plan) {
       const base = `M${x} ${y}L${nx} ${ny}`;
       line(c, base, wash(C.paper, .6), 2);
       line(c, `M${x} ${y}L${lerp(x, nx, k)} ${lerp(y, ny, k)}`, C.energy, 5);
-      if (i) lever(c, x, y, 1.06, clamp(5 * fire - i + .66));
-      if (i === 4) lever(c, nx, ny, 1.06, clamp(k * 1.6));
+      if (i) turned(c, x, y, 5 * s + i, clamp(5 * fire - i + .66));
+      if (i === 4) turned(c, nx, ny, 5 * s + 5, clamp(k * 1.6));
       x = nx; y = ny;
     }
   }
-  lever(c, root[0], root[1], 1.68, ease(t, p.one - .22, .45));
-  key(c, 92, 267, 111, 8, -1.57);
+  turned(c, root[0], root[1], 8, ease(t, p.one - .22, .45), 1.7);
+}
+
+/** One key of the cascade. It turns as the light reaches it. */
+function turned(c: Pen, x: number, y: number, id: number, k: number, size = 1) {
+  dot(c, x, y, 34 * size, wash(C.energy, .55 * k));
+  dot(c, x, y, 25 * size, mix(C.card, C.energy, .35 * k));
+  key(c, x, y, 43 * size, (id + 24) % 24, .7 - 1.4 * k);
 }
 
 export function paint(c: Pen, t: number, m: Moments) {
   if (t < m("fewkeys")) return slope(c, t, m);
   if (t < m("four")) return question(c, t, m);
   const p = plan(m);
-  if (t >= p.prize) return fifty(c, t, m);
   if (t < p.doors + .76) four(c, t, p);
   if (t >= p.keys) cupboard(c, t, p);
-}
-
-function fifty(c: Pen, t: number, m: Moments) {
-  const prize = (zh: string, en: string) => m("fifty", zh, en);
-  const start = m("fifty"), yamanaka = prize("山中伸弥", "Shinya Yamanaka");
-  const gurdon = prize("和当年", "John Gurdon"), nobel = prize("一起拿到了", "Nobel Prize");
-  const since = prize("从那枚青蛙卵算起", "It had been"), years = prize("正好五十年", "exactly fifty years");
-  c.drawImage(ground(), 0, 0, 960, 540);
-  const part = progress(t, yamanaka, Math.min(nobel, gurdon + .42));
-  const right = lerp(480, 729, part);
-  const award = lerp(480, 729, progress(t, since - 1.1, since + .2));
-  const medals = ease(t, nobel, .75);
-  dish(c, right, 215, t);
-  const words = { size: 29, weight: 650, halo: false };
-  say(c, tr("山中伸弥", "Shinya Yamanaka"), right, 64, { ...words, alpha: ease(t, yamanaka) });
-  faded(c, ease(t, gurdon, .69), () => {
-    frogEgg(c, 235, 215, t);
-    say(c, tr("约翰·格登", "John Gurdon"), 235, 64, words);
-  });
-  faded(c, ease(t, since, .4), () => {
-    say(c, tr("青蛙卵", "Frog’s egg"), 235, 372, { ...words, size: 25 });
-    say(c, "1962", 235, 427, { ...words, size: 44 });
-  });
-  say(c, "2012", award, 427, { ...words, size: 44, alpha: ease(t, start, .34) });
-  faded(c, medals, () => {
-    for (const side of [-1, 1]) {
-      const a = ease(t, Math.max(nobel, side === -1 ? gurdon : yamanaka), .74);
-      faded(c, a, () => medal(c, side === 1 ? right + 88 : 147, 300 - 16 * a));
-    }
-    say(c, tr("诺贝尔奖", "Nobel Prize"), award, 372, { ...words, size: 25 });
-  });
-  const k = progress(t, since + .17, years + .26);
-  if (k > 0) {
-    const x = lerp(310, 650, k);
-    line(c, `M310 427H${x}`, C.inkSoft, 2);
-    for (let i = 0; i <= 50 * k; i++) {
-      const h = i % 10 ? 4 : 10;
-      line(c, `M${310 + 6.8 * i} 427v${h}`, C.inkSoft, 1.5);
-    }
-  }
-  say(c, tr("50 年", "50 years"), 480, 388, { ...words, size: 41, alpha: ease(t, years, .5) });
 }

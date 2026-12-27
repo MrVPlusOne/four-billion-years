@@ -199,63 +199,6 @@ export function doors(c: Pen, open: number) {
   }
 }
 
-/** A single dark animal pole above a pale, yolky vegetal hemisphere. */
-export function frogEgg(c: Pen, x: number, y: number, t: number) {
-  const egg = cached("egg", () => plate(236, 236, q => {
-    const shell = new Path2D(), cell = new Path2D();
-    shell.arc(118, 118, 114, 0, Math.PI * 2);
-    cell.arc(118, 118, 102, 0, Math.PI * 2);
-    fill(q, shell, wash(C.water, .7));
-    line(q, shell, C.machine, 1.5);
-    fill(q, cell, mix(C.energy, C.paper, .76));
-    q.save(); q.clip(cell);
-    bloom(q, 146, 184, 108, 55, brass, .42, 573);
-    const cap = new Path2D("M8 85C37 197 208 177 226 79L223 0H7Z");
-    fill(q, cap, mix(C.ink, wood, .38));
-    q.save(); q.clip(cap);
-    bloom(q, 106, 132, 105, 60, C.ink, .64, 89);
-    bloom(q, 163, 55, 69, 52, C.machine, .33, 6);
-    bloom(q, 45, 40, 47, 40, honey, .33, 24);
-    q.restore();
-    const rand = brushRandom(42);
-    for (let i = 0; i < 1830; i++) {
-      const px = rand() * 236, py = rand() * 236;
-      dot(q, px, py, .22 + rand() ** 2 * 1.65, rand() > .6 ? wash(C.paper, .19) : wash(wood, .26));
-    }
-    grain(q, cell, .82);
-    q.restore();
-    line(q, cell, C.inkSoft, 1.8);
-    for (let i = 0; i < 4; i++) {
-      const path = new Path2D();
-      path.arc(118, 118, 98 - 3.3 * i, .24 + .2 * i, 2.76 - i * .16);
-      line(q, path, wash(wood, .66), .7);
-    }
-  }));
-  c.drawImage(egg, x - 118, y - 118, 236, 236);
-  nucleus(c, x - 11 + Math.sin(t), y - 24, 23);
-}
-
-export function dish(c: Pen, x: number, y: number, t: number) {
-  const rim = new Path2D();
-  rim.arc(x, y, 113, 0, 2 * Math.PI);
-  fill(c, rim, C.water); line(c, rim, C.machine, 2.1);
-  const inside = new Path2D();
-  inside.arc(x, y, 105, 0, 2 * Math.PI);
-  line(c, inside, C.machine, 1.3);
-  c.save(); c.clip(inside);
-  const rand = brushRandom(367);
-  for (let i = -2; i < 3; i++) {
-    for (let j = -1; j < 2; j++) {
-      const dx = rand() * 38 - 19, dy = 6 * Math.sin(j * 4 + i * 9);
-      if (i * i + j * j < 2) continue;
-      tissue(c, "skin", x + j * 81 + dx, y + i * 40 + dy, 81 + rand() * 45);
-    }
-  }
-  for (const [i, j, r] of [[16, -40, 22], [-31, -28, 24], [57, -13, 22], [8, 9, 27], [-50, 16, 20], [-22, 52, 21], [51, 38, 24]])
-    ball(c, x + i + Math.sin(t + j), y + j, r, i, t);
-  c.restore();
-}
-
 /** A pressed laurel on a gold disc, one for each scientist. */
 export function medal(c: Pen, x: number, y: number) {
   const tile = cached("medal", () => plate(138, 138, q => {

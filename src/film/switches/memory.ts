@@ -58,10 +58,9 @@ function plan(m: Moments) {
     show: m("relation"), back: b("可它们在的时候", "but while it was there"),
     held: b("把蓝的压了下去", "it kept blue down"), few: b("蓝的一少", "With so little blue"),
     clear: b("造橙的入口", "nothing blocks"), fresh: b("新的橙色", "so new orange"), take: b("新来的", "And the new ones"),
-    guards: b("看门的换了", "The guards change"), open: b("造橙的门", "and the door for orange"),
-    shut: b("造蓝的门", "and the door for blue"),
+    guards: b("所以，这份", "So the memory"),
     one: b("不在哪一个分子", "in any one molecule"), loop: b("谁占了上风", "Whichever side"),
-    end: b("它记住的", "That's what's being remembered"), packing: m("packing"),
+    end: m.end("relation"), packing: m("packing"),
   };
 }
 type Plan = ReturnType<typeof plan>;
@@ -142,8 +141,10 @@ function entrance(c: Pen, s: Side, closed: number, t: number, p: Plan) {
   const start = t >= p.show ? p.clear : t >= p.start ? next : first;
   const tick = Math.max(0, t - start) / 2.55;
   const u = tick - Math.floor(tick);
+  // No new pass on the blue gene when its entrance is about to be shut.
+  const cut = s < 0 && t < p.show && t >= p.start && start + 2.55 * Math.floor(tick) > p.rise - .3;
   const copy = ease(u, .09, .75);
-  faded(c, (1 - closed) * during(u, 0, 1, .16), () => {
+  if (!cut) faded(c, (1 - closed) * during(u, 0, 1, .16), () => {
     polymerase(c, copy * 184, 7 * Math.sin(copy * 3.6 + .56), 84, { t, copied: copy });
   });
   c.restore();
@@ -170,7 +171,7 @@ function guard(c: Pen, s: Side, grip: number, t: number, p: Plan, tag: number) {
     return;
   }
   // Lift off to the left while the replacement is still above the site.
-  const swaps = [p.take, p.guards, lerp(p.guards, p.open, .81), p.one, lerp(p.loop, p.end, .2)];
+  const swaps = [p.take, p.guards, p.loop, lerp(p.loop, p.end, .55)];
   const change = swaps.reduce((sum, at, i) => sum + clamp((t - at) / Math.min(1.98, (swaps[i + 1] ?? p.end) - at)), 0);
   const phase = change % 1;
   const leave = ease(phase, .35, .3);
@@ -212,7 +213,7 @@ function switchView(c: Pen, t: number, p: Plan) {
     });
     guard(c, -1, blueGrip, t, p, 0);
     guard(c, 1, amberGrip, t, p, replay ? 1 : 0);
-    for (const [at, side] of [[p.clear, 1], [p.open, 1], [p.shut, -1]] as const) {
+    for (const [at, side] of [[p.clear, 1]] as const) {
       faded(c, during(t, at, at + 2.3), () => ring(c, 480 + gate * side, rail - (side > 0 ? 0 : 35), 82, side > 0 ? 43 : 69, ease(t, at), C.ink));
     }
     faded(c, during(t, p.signal, p.off + .44, .47), () => {

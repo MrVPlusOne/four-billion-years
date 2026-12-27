@@ -1,24 +1,24 @@
-// What became of the cells in the dish below the mountain? Follow the few
-// amber islands among the spindles, then one island down two different paths.
+// A little skin goes back to the summit and down two different paths. So do the cells of a very old woman.
 import { tr } from "../../i18n";
 import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "../../sims/illustration";
-import { animalCell, neuron, nucleus, petriDish, pipette } from "../cells";
+import { animalCell, neuron, nucleus, petriDish } from "../cells";
 import { blue, oval } from "../cells-art";
 import type { Moments } from "../film";
 import { C, cached, camera, clamp, drawn, ease, faded, ground, lerp, mix, say, wash } from "../kit";
+import { full, view } from "../painted";
+import { pulse } from "./mother";
+import { rolling } from "./mountain";
 import { ball, name, tissue } from "./mountain-art";
+import { landscape } from "./mountain-land";
+import { old } from "./plates";
 
 function plan(m: Moments) {
   const at = (zh: string, en: string) => m("colony", zh, en);
-  const drug = at("新的药", "try out a new drug");
   return {
-    start: m("colony"), few: at("改了行的那几团", "The ones that did"),
-    named: at("诱导多能干细胞", "induced pluripotent stem cells"),
-    today: at("今天", "Today"), sample: at("取一点皮肤", "take a little skin"),
+    start: m("colony"), sample: at("取一点皮肤", "take a little skin"),
     cells: at("就能得到", "get cells like these"), grow: at("再把它们养成", "and grow them"),
     nerve: at("神经", "nerve"), muscle: at("养成会跳", "or into heart muscle"),
-    compare: at("有些病", "For some illnesses"), trouble: at("一步步来的", "how the trouble starts"),
-    drug, drop: drug + clamp(m("fifty") - 1.85 - drug, .95, 1.18),
+    old: at("有一位老人", "One woman"), left: at("留下过", "and left a few"), top: at("也回到了山顶", "went back to the top"), again: at("从头开始", "and started over"),
   };
 }
 type Plan = ReturnType<typeof plan>;
@@ -26,7 +26,6 @@ type Plan = ReturnType<typeof plan>;
 const amber = mix(C.energy, C.proton, .27);
 const red = mix(C.selfish, C.proton, .38);
 const medium = mix(C.water, C.membrane, .19);
-const medicine = mix(C.ok, C.reporterA, .46);
 const glide = (t: number, a: number, b: number) => .5 - .5 * Math.cos(Math.PI * clamp((t - a) / (b - a)));
 
 function spindle(c: Pen, x: number, y: number, w: number, a: number) {
@@ -35,25 +34,6 @@ function spindle(c: Pen, x: number, y: number, w: number, a: number) {
   c.rotate(a);
   tissue(c, "skin", 0, 0, w);
   c.restore();
-}
-
-// Neighbours run in roughly the same direction, like strands in a piece of silk.
-function field() {
-  return plate(740, 740, c => {
-    const rand = brushRandom(278);
-    petriDish(c, 370, 370, 732, { colour: C.membrane, inside: () => {
-      for (let row = -47; row <= 47; row++) {
-        for (let col = -16; col <= 16; col++) {
-          const x = 22 * col + 16 * (rand() - .5) + 8 * (row % 2);
-          const y = 7.5 * row + 5 * (rand() - .5);
-          const a = x / 63 + y / 72, b = x / 48 - y / 98;
-          c.globalAlpha = .49 + .43 * rand();
-          spindle(c, 370 + x, 370 + y + 23 * Math.sin(a) + 14 * Math.sin(b),
-            24 + 15 * rand(), .23 + .38 * Math.cos(a) + .29 * Math.cos(b) + .48 * (rand() - .5));
-        }
-      }
-    } });
-  });
 }
 
 // Much smaller cells packed edge to edge, with large, closely spaced nuclei.
@@ -110,23 +90,6 @@ function colony(c: Pen, x: number, y: number, radius: number, grown: number, ang
   c.drawImage(cached("packed", packed), -160, -160, 320, 320);
   line(c, edge, C.energy, 5);
   c.restore();
-}
-
-function firstDish(c: Pen, t: number, p: Plan) {
-  c.drawImage(ground("night"), 0, 0, 960, 540);
-  const wide = glide(t, p.start, p.few), close = glide(t, p.few + .47, p.named + .1);
-  const z = 2.23 ** (1 - wide + close);
-  camera(c, 480, 270 - 22 * close, z, () => {
-    c.drawImage(cached("field", field), 110, -100, 740, 740);
-    const spots = [[652, 180, 31], [320, 317, 30], [282, 77, 26], [561, 450, 29]];
-    spots.forEach(([x, y, r], i) => {
-      colony(c, x, y, r, ease(t, p.few + .12 * i, 1.35 + .11 * i), i * 2.4);
-    });
-    c.fillStyle = wash(C.water, .51 * close);
-    c.fillRect(0, -10, 960, 560);
-    colony(c, 480, 226, 71, ease(t, p.few, 1.32));
-  });
-  name(c, tr("诱导多能干细胞", "Induced pluripotent stem cells"), 480, 435, ease(t, p.named, .42), 33);
 }
 
 // A section only a few cells deep. The sample comes from the fibrous layer
@@ -190,12 +153,12 @@ function nerves(c: Pen, t: number, grow: number) {
 
 // Joined rows of cardiac muscle. The fibres turn at the junctions and each
 // cell has a central nucleus, unlike the long skeletal muscle on the mountain.
-function myocardium(patient: boolean) {
+function myocardium() {
   return plate(330, 212, c => {
     c.translate(165, 106);
-    const rand = brushRandom(patient ? 475 : 192);
+    const rand = brushRandom(192);
     const ends = [91, 123, 132, 128, 108];
-    const phase = patient ? .51 : -.32;
+    const phase = -.32;
     const seam = (i: number, x: number) => i * 35 + 8 * Math.sin(.024 * x + i + phase) + 4 * Math.sin(.046 * x - i);
     for (let i = -2; i <= 2; i++) {
       const a = -ends[i + 2], b = ends[2 - i], join = 41 * Math.sin(i * 4.5 + phase);
@@ -246,58 +209,16 @@ function myocardium(patient: boolean) {
   });
 }
 
-// The lines record the very same contractions as the sheets in the dishes.
-// A premature twitch, then a long pause. The two rhythms agree after the drop.
-function contraction(t: number, patient: boolean, p: Plan) {
-  const beat = (age: number) => glide(age, 0, .15) * (1 - glide(age, .15, .46));
-  const u = t - p.drop - .06;
-  const rhythm = u - .78 * Math.floor(u / .78);
-  if (!patient || t < p.trouble || u >= 0) return beat(rhythm);
-  const pair = u - 1.56 * Math.floor(u / 1.56);
-  return lerp(beat(rhythm), beat(pair) + .57 * beat(pair - .39), ease(t, p.trouble, .31));
-}
-
-function strip(c: Pen, t: number, x: number, patient: boolean, p: Plan) {
-  const path = new Path2D();
-  for (let i = 0; i <= 290; i++) {
-    const u = t - (290 - i) / 144;
-    const y = 422 - 31 * contraction(u, patient, p);
-    path.lineTo(i + x - 145, y);
-    if (i === 290) dot(c, x + 145, y, 4.6, C.ink);
-  }
-  line(c, path, mix(red, C.ink, .37), 3.1);
-}
-
-function dose(c: Pen, t: number, p: Plan) {
-  const fall = clamp(1 + (t - p.drop) / .36);
-  const inView = ease(t, p.drug, .51) * (1 - ease(t, p.drop - .18, .5));
-  const tip = 108 * inView - 16;
-  if (inView > 0) pipette(c, 766, tip, 364, { t, angle: .51, colour: medicine, level: .74 - .34 * fall });
-  const r = 17 * ease(t, p.drug + .35, .43) * (1 - ease(t, p.drop, .12));
-  if (!r) return;
-  const y = lerp(tip + 1.5 * r, 213, fall * fall);
-  const drop = new Path2D(`M766 ${y - 1.6 * r}C${766 - r * 2.34} ${y + r} ${766 + r * 2.34} ${y + r} 766 ${y - 1.6 * r}Z`);
-  fill(c, drop, medicine); line(c, drop, C.paper, 5); line(c, drop, blue, 2);
-}
-
-function muscle(c: Pen, t: number, p: Plan, right: boolean, alpha: number) {
-  const strength = contraction(t, right, p);
+function muscle(c: Pen, strength: number, alpha: number) {
   faded(c, alpha, () => {
-    c.rotate(right ? -.37 : -.29);
+    c.rotate(-.37);
     c.scale(1 - .21 * strength, 1 + .08 * strength);
-    c.drawImage(cached(right ? "patient" : "healthy", () => myocardium(right)), -165, -106, 330, 212);
+    c.drawImage(cached("healthy", myocardium), -165, -106, 330, 212);
   });
-  const wave = clamp((t - p.drop) / .82);
-  if (!right || wave <= 0 || wave >= 1) return;
-  const ring = oval(42, 4, wave * 208);
-  fill(c, ring, wash(medicine, .29 * (1 - wave)));
-  line(c, ring, wash(C.paper, 1 - wave), 5);
-  line(c, ring, wash(medicine, 1 - wave), 2.4);
 }
 
 function paths(c: Pen, t: number, p: Plan) {
-  const compare = ease(t, Math.max(p.compare + .3, p.muscle + 2.43), .83);
-  faded(c, 1 - compare, () => sample(c, t, p));
+  sample(c, t, p);
   for (const side of [-1, 1]) {
     const right = side > 0;
     const start = right ? p.muscle : p.grow + .35, land = right ? p.muscle + .63 : p.nerve;
@@ -305,35 +226,47 @@ function paths(c: Pen, t: number, p: Plan) {
     if (t < arrive) continue;
     const u = glide(t, start, land), grow = ease(t, land, right ? .5 : .86);
     const path = `M${480 + side * 106} 101q${side * 55} -20 ${side * 99} 11l${-side * 7} -14 ${side * 7} 14 ${-side * 16} 1`;
-    faded(c, 1 - compare, () => drawn(c, path, 164, u, amber, 3.4));
-    const x = 480 + side * lerp(261, 244, compare), y = lerp(271, 209, compare), d = lerp(318, 353, compare);
+    drawn(c, path, 164, u, amber, 3.4);
+    const x = 480 + side * 261, y = 271, d = 318;
     const inside = () => {
       c.translate(x, y);
       c.scale(d / 353, d / 353);
-      if (!right) faded(c, ease(t, land, .37) * (1 - ease(compare, 0, .5)), () => nerves(c, t, grow));
-      muscle(c, t, p, right, right ? grow : ease(compare, .5, .5));
+      if (right) muscle(c, t < p.muscle - .12 ? 0 : pulse(t - p.muscle + .12), grow);
+      else faded(c, ease(t, land, .37), () => nerves(c, t, grow));
     };
     petriDish(c, x, y, d, { t, colour: medium, inside, alpha: ease(t, arrive, .48) });
     faded(c, ease(t, start, .24) * (1 - ease(t, land, .41)), () => {
       const a = 1 - u;
       ball(c, 480 + side * (2 * a * u * 247 + u * u * 261), a * a * 117 + 2 * a * u * 41 + u * u * 271, 23, side * u, t);
     });
-    const label = right ? tr("心肌", "Heart muscle") : tr("神经细胞", "Nerve cells");
-    say(c, label, x, 455, { size: 26, weight: 650, alpha: ease(t, land, .38) * (1 - ease(compare, 0, .42)) });
-    faded(c, ease(compare, .54, .46), () => {
-      strip(c, t, x, right, p);
-      const from = right ? tr("来自患者", "From a patient") : tr("来自健康人", "From a healthy person");
-      say(c, from, x, 454, { size: 25, weight: 640 });
-    });
+    if (right) continue;
+    const label = tr("神经细胞", "Nerve cells");
+    say(c, label, x, 455, { size: 26, weight: 650, alpha: ease(t, land, .38) * (1 - ease(t, p.muscle + .9, .5)) });
   }
-  if (t > p.drug) dose(c, t, p);
+}
+
+// A woman of 114. Her cells climb the same mountain as everyone's.
+function oldest(c: Pen, t: number, p: Plan) {
+  const on = clamp((t - p.old) / (p.top - p.old)), hills = ease(t, p.left + .5, 1.1);
+  view(c, lerp(470, 440, on), lerp(270, 250, on), lerp(1.03, 1.18, on), () => full(c, old));
+  say(c, tr("114 岁", "114 years old"), 726, 130, { size: 44, serif: true, weight: 600, halo: false, alpha: ease(t, p.old + .9, .6) });
+  faded(c, hills, () => {
+    const up = glide(t, p.left + 1.2, p.again), young = ease(t, p.again - .1, .7);
+    camera(c, lerp(330, 480, up), lerp(360, 200, up), lerp(1.7, 1.75, up), () => {
+      landscape(c, t);
+      dot(c, 480, 92, 62 * young, wash(C.energy, .22 * young));
+      rolling(c, t, "skin", 1 - up);
+    });
+  });
 }
 
 export function paint(c: Pen, t: number, m: Moments) {
-  const p = plan(m), today = ease(t, Math.max(p.today + .21, p.named + 1.96), .65);
-  if (today < 1) firstDish(c, t, p);
-  faded(c, today, () => {
+  const p = plan(m), last = ease(t, p.old - .35, .9);
+  if (last < 1) {
     c.drawImage(ground(), 0, 0, 960, 540);
-    paths(c, t, p);
-  });
+    // Close enough to see it beat.
+    const near = glide(t, p.muscle + .7, p.muscle + 1.9);
+    camera(c, lerp(480, 741, near), lerp(270, 282, near), lerp(1, 1.62, near), () => paths(c, t, p));
+  }
+  if (last > 0) faded(c, last, () => oldest(c, t, p));
 }

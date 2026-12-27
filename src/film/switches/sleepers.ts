@@ -20,7 +20,8 @@ function plan(m: Moments) {
     few: s("可有几只", "But a few"),
     offspring: s("它们的后代", "Their descendants"),
     genes: s("所以", "so it's not"),
-    ask: s("它们凭什么", "So how did these"),
+    // Between two marks inside the question, as the stage does: its first character still belongs to the pause.
+    ask: 2 * s("们凭什么", "how did these") - s("凭什么活", "did these"),
     answer: m("asleep"), back: a("二〇〇四年", "In two thousand and four"),
     observe: a("一只一只地", "one by one"),
     some: a("有几只活下来的", "Some of the survivors"),
@@ -37,8 +38,8 @@ function plan(m: Moments) {
     others: i("别人都在长", "Everyone else is growing"),
     bad: i("可大难来的时候", "But when disaster strikes"),
     hope: i("整群的希望", "the whole crowd's hopes"),
-    chance: i("谁睡谁醒", "Nobody decides"),
-    luck: i("运气也有一份", "Luck has a hand"),
+    chance: i("都在这几只", "rest on those few"),
+    luck: lerp(i("都在这几只", "rest on those few"), i("这点乱", "A little disorder"), .85),
     insured: i("这点乱", "A little disorder"),
     end: m.end("insurance"),
   };

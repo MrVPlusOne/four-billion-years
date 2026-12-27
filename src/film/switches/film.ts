@@ -1,42 +1,30 @@
 import { film } from "../film";
+import { paint as school } from "./school";
 import { paint as nucleus } from "./nucleus";
 import { paint as lunch } from "./lunch";
+import { paint as cinema } from "./cinema";
 import { paint as memory } from "./memory";
 import { paint as mountain } from "./mountain";
+import { paint as colony } from "./colony";
 import { paint as luck } from "./luck";
 import { paint as sleepers } from "./sleepers";
-import { paint as recap } from "./recap";
-import { paint as brush } from "./brush";
-import { paint as messenger } from "./messenger";
-import { paint as loop } from "./loop";
-import { paint as jumpers } from "./jumpers";
-import { paint as colony } from "./colony";
-import { paint as timing } from "./timing";
-import { paint as average } from "./average";
-import { paint as again } from "./again";
+import { paint as mother } from "./mother";
+import { paint as power } from "./power";
 
 export default film({
   shots: [
-    { at: "tadpole", paint: nucleus },
-    { at: "brush", paint: brush },
-    { at: "samebook", paint: nucleus },
+    { at: "report", paint: school },
+    { at: ["tadpole", "这只蝌蚪", "Inside this tadpole"], paint: nucleus, fade: .9 },
     { at: "lunch", paint: lunch },
-    { at: "messenger", paint: messenger },
-    { at: "verdict", paint: lunch },
+    { at: ["cinema", "一九五八年", "In the summer"], paint: cinema, fade: .8 },
     { at: "pen", paint: memory },
-    { at: "loop", paint: loop },
-    { at: "packing", paint: memory },
-    { at: "jumpers", paint: jumpers },
     { at: "slope", paint: mountain },
     { at: "colony", paint: colony },
-    { at: "fifty", paint: mountain },
-    { at: "lean", paint: timing },
-    { at: "twins", paint: luck },
-    { at: "average", paint: average },
+    { at: "fifty", paint: school, fade: .9 },
+    { at: "dice", paint: luck },
     { at: "survivors", paint: sleepers },
-    { at: "again", paint: again },
-    { at: "insurance", paint: sleepers },
-    { at: "recap", paint: recap },
+    { at: "moved", paint: mother, fade: .9 },
+    { at: "finale", paint: power },
   ],
   headings: [],
 });

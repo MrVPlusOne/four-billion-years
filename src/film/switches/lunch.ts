@@ -249,7 +249,7 @@ function recruitment(c: Pen, t: number, p: Plan) {
     glucose(c, x + 7 * cos(t + i), y + 6 * sin(t * 1.52 + x) + 26 * gone, 74 - 25 * gone,
       { t, alpha: ease(t, p.rich + i * .08) * (1 - gone) });
   }
-  say(c, tr("葡萄糖", "Glucose"), 726, 232, { ...type, alpha: during(t, p.rich + .29, p.signal + .21) });
+  say(c, tr("葡萄糖", "Glucose"), 726, 232, { ...type, alpha: during(t, p.rich + .29, p.low + .9) });
 
   const fade = ease(t, p.dock, .87);
   for (const [i, [x, y]] of [[372, 132], [534, 93], [468, 184], [612, 153], [429, 64]].entries()) {
@@ -313,4 +313,13 @@ export function paint(c: Pen, t: number, m: Moments) {
   const inside = ease(t, p.look - .74, .99);
   if (inside < 1) meal(c, t, m);
   faded(c, inside, () => switchOn(c, t, p));
+  // All that glucose is still there while the road stands open.
+  const plenty = m("plenty");
+  faded(c, during(t, plenty, m("helper") + .5, .7), () => {
+    for (let i = 0; i < 11; i++) {
+      const come = ease(t, plenty + .11 * i, .9);
+      glucose(c, 86 + 79 * i + 6 * sin(t + i), 84 + 34 * sin(i * 2.7) - 120 * (1 - come), 60, { t: t + i });
+    }
+    say(c, tr("葡萄糖", "Glucose"), 480, 172, { ...type, alpha: ease(t, plenty + 1, .5) });
+  });
 }

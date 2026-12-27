@@ -70,6 +70,14 @@ and add it here. Do not use tools whose licence forbids commercial use
 
 ## Episode 6 · 基因开关 · Gene Switches
 
+- Painted plates made with an image generator (GitHub Copilot): the frog, the boy with his school report, the man at the
+  microscope and the framed report, the couple in the cinema, the very old woman, the eight women, the mother at the window at
+  two ages, the child's first steps, the son on the road and at the door, the placenta, the heart muscle, the mouse and the
+  golden cells. They are in `src/plates/switches`. The walking child is a paper puppet moved by code.
+- The school report of 1949: Lasker Foundation, “The ‘Failure’ Who Revolutionized Developmental Biology”. The cinema: François
+  Jacob, The Statue Within. The woman of 114: Lee and others, Biochem Biophys Res Commun 525, 563 (2020).
+- A child's cells in the mother: Bianchi and others, PNAS 93, 705 (1996), blood of eight mothers, up to 27 years on; Kara and
+  others, Circulation Research 110, 82 (2012), mice; Bayes-Genis and others, J Heart Lung Transplant 24, 2179 (2005), hearts of women.
 - iNaturalist (CC0): observation 87413841 (Andrew Deacon)
 - Commons: Dollyscotland (Maltesedog).
 

@@ -2,8 +2,7 @@
 import { bloom, brushRandom, dot, fill, grain, line, plate, type Pen } from "../../sims/illustration";
 import { cellStamp } from "../../sims/cell-stamp";
 import { oval } from "../cells-art";
-import { C, cached, clamp, ease, faded, lerp, mix, say, wash } from "../kit";
-import { tadpole } from "./nucleus-pond";
+import { C, cached, clamp, ease, faded, mix, wash } from "../kit";
 
 const umber = mix(C.ink, C.energy, .21), yolk = mix(C.energy, C.paper, .55);
 const tau = Math.PI * 2;
@@ -128,44 +127,4 @@ export function egg(c: Pen, x: number, y: number, r: number, divisions = 0, insi
   if (divisions < 5) faded(c, ease(divisions, 3, 1), () => show(tissue(37)));
   faded(c, ease(divisions, 4, 1), () => show(tissue(376)));
   c.restore();
-}
-
-// As in the opening, exactly ten of the 33 × 22 eggs. The other stages
-// illustrate possible stopping points, not a tally of the causes of failure.
-const hatched = [2, 8, 15, 24, 30, 5, 10, 16, 22, 28].map((col, j) =>
-  col + 33 * [3, 7, 2, 5, 8, 17, 13, 15, 19, 14][j]);
-const examples = [345, 346, 347];
-const spawn = Array.from({ length: 726 }, (_, i) => ({
-  x: 353 + 18.5 * (i % 33 - 16), y: 273 + 17.4 * (Math.floor(i / 33) - 10),
-  stage: (i * 17 + Math.floor(i / 33) * 13) % 5,
-  stagger: .5 + .49 * Math.sin(i * 71.3),
-}));
-
-/** The field stays still as three examples in the middle come closer. */
-export function clutch(c: Pen, t: number, select: number, early: number, failed: number, focus: number) {
-  faded(c, 1 - ease(select, .44, .56), () => {
-    for (const [i, { x, y, stage, stagger }] of spawn.entries()) {
-      if (examples.includes(i) || hatched.includes(i)) continue;
-      const gone = clamp(3 * select - stagger);
-      const stamp = cached("stage" + stage, () => plate(30, 30, p => egg(p, 15, 15, 14, stage)));
-      faded(c, 1 - .76 * gone, () => c.drawImage(stamp, x - 8, y - 8, 16, 16));
-    }
-    const digits = { size: 43, weight: 650 };
-    say(c, "716", 353, 51, digits);
-    say(c, "10", 802, 51, digits);
-    for (let j = 0; j < hatched.length; j++) {
-      c.save();
-      c.translate(706 + j % 2 * 106 + 5 * Math.sin(t + j), 122 + Math.floor(j / 2) * 76 + 5 * Math.cos(t + j));
-      c.rotate(.16 * Math.sin(j * 4 + t));
-      c.scale(.105, .105);
-      tadpole(c, t * .56 + j, true);
-      c.restore();
-    }
-  });
-  for (const [j, i] of examples.entries()) {
-    const side = j - 1, r = lerp(8, 134, select);
-    const x = lerp(spawn[i].x, 480 + side * 302, select), y = lerp(spawn[i].y, 264, select);
-    const alpha = side ? (1 - focus) * (1 - failed * .78) : 1;
-    faded(c, alpha, () => egg(c, x, y, side ? r : lerp(r, 225, focus), Math.max(0, side) * 2 * early));
-  }
 }

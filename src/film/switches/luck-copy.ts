@@ -2,12 +2,12 @@
 // stretch of DNA and begins a transcript while its twin drifts away.
 import { tr } from "../../i18n";
 import { helix } from "../../sims/cell-illustration";
-import { brushRandom, fill, line, type Pen } from "../../sims/illustration";
+import { brushRandom, dot, fill, line, type Pen } from "../../sims/illustration";
 import type { Moments } from "../film";
 import { C, clamp, ease, faded, ground, lerp, mix, say, wash } from "../kit";
 import { flesh, sheet } from "../membrane-art";
 import { hit, water } from "../soup/swarm-art";
-import { light } from "./luck-art";
+import { light, radiance } from "./luck-art";
 
 const entrance = -54, track = 61;
 
@@ -124,6 +124,14 @@ export function copying(c: Pen, t: number, m: Moments, zoom: number) {
       }
     });
     gene(c, entrance, track, 295);
+    // What is copied is soon made into light. In the other cell there is nothing to make it from.
+    if (path.binds) for (let j = 0; j < 7; j++) {
+      const k = ease(t, copyingAt + 1.1 + .32 * j, .7), a = 2.4 * j;
+      if (k > 0) {
+        radiance(c, -118 + 34 * Math.cos(a) * k, -92 + 30 * Math.sin(a) * k + 3 * Math.sin(t + j), 26 * k, 26 * k, light, .7);
+        dot(c, -118 + 34 * Math.cos(a) * k, -92 + 30 * Math.sin(a) * k + 3 * Math.sin(t + j), 8 * k, mix(C.water, light, .55));
+      }
+    }
     say(c, tr("入口", "Start"), entrance, track + 90, { size: 26, weight: 650, color: C.membrane, halo: false, alpha: ease(zoom, .72, .28) });
     faded(c, ease(t, machineAt, .46), () => {
       const k = clamp(Math.floor(u), 0, 5), kick = path.kicks[k], step = 52 * ease(u, k, .88);

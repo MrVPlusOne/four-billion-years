@@ -7,12 +7,12 @@ import { C, cached, clamp, during, ease, faded, ground, lerp, mix, ring, say, th
 import { titleCard } from "../replicators/origin";
 import { pond, tadpole } from "./nucleus-pond";
 import { cellBooks, genome } from "./nucleus-book";
-import { dolly } from "./nucleus-dolly";
+import { opened } from "./egg-book";
 
 const indigo = mix(C.membrane, C.ink, .49);
 const yolk = mix(C.energy, C.paper, .55), umber = mix(C.ink, C.energy, .21);
 
-const column = () => cached("enterocyte", () => plate(180, 390, c => {
+export const column = () => cached("enterocyte", () => plate(180, 390, c => {
   c.translate(90, 246);
   const side = new Path2D("M-84 -186Q-8 -199 84 -186C85 -93 70 -56 76 61Q81 128 13 132Q-68 137 -75 92C-82 30 -73 -30 -84 -186Z");
   fill(c, side, C.water);
@@ -117,12 +117,12 @@ function donor(c: Pen, x: number, y: number, r: number) {
 }
 
 function transfer(c: Pen, t: number, m: Moments) {
-  const start = m("tadpole"), cell = m("tadpole", "有一个细胞", "there's a cell");
+  const start = m("tadpole", "这只蝌蚪", "Inside this tadpole"), cell = m("tadpole", "有一个细胞", "there's a cell");
   const absorb = m("tadpole", "吸收养分", "soaking up food");
   const eyes = m("tadpole", "造眼睛", "Making eyes"), tail = m("tadpole", "造尾巴", "making a tail");
-  const year = m("tadpole", "一九六二年", "In nineteen sixty-two");
-  const name = m("tadpole", "格登", "John Gurdon"), take = m("tadpole", "取出", "took the nucleus");
-  const dna = m("tadpole", "装着 DNA", "holds the DNA");
+  const year = m("tadpole", "他从这样的", "From a cell like this");
+  const name = m("tadpole", "取出", "he took the nucleus"), take = m("tadpole", "取出", "took the nucleus");
+  const dna = m("tadpole", "里面的 DNA", "The DNA in it");
   const put = m("tadpole", "再把它", "Then he put it"), replace = m("tadpole", "顶替", "in place of");
   const many = m("gutegg", "他给", "He did it");
   const age = t - start, close = ease(t, cell - .7, 2.2);
@@ -164,8 +164,8 @@ function transfer(c: Pen, t: number, m: Moments) {
     });
   });
   faded(c, during(t, year, Math.max(name + 2.24, take + .42)), () => {
-    say(c, "1962", 638, 332, { size: 59, weight: 600, serif: true });
-    say(c, tr("格登", "John Gurdon"), 638, 390, { size: 29, weight: 600, alpha: ease(t, name) });
+    say(c, "1962", 712, 332, { size: 59, weight: 600, serif: true });
+    say(c, tr("格登", "John Gurdon"), 712, 390, { size: 29, weight: 600, alpha: ease(t, name) });
   });
 
   const retreat = ease(t, put, 1.2), focus = ease(t, replace + .95, 2.18);
@@ -279,25 +279,28 @@ function eggs(c: Pen, t: number, m: Moments) {
     const hero = j === 7, k = hero ? push : 0;
     const swim = Math.max(0, t - answer - 1.9);
     faded(c, school * (hero ? 1 : 1 - push), () => {
-      c.translate(lerp(106 + j % 5 * 178 - 22 * swim - (hero ? 0 : 138 * push), 301, k), lerp((j < 5 ? 174 : 357) + 15 * Math.sin(j * 3 + t * 2), 278, k));
-      c.rotate(lerp(.21 * Math.sin(j * 7 + t), -.08, k));
-      const z = lerp(.175, .94, k);
+      // The one that is enough gives a flick of its tail and is off.
+      const off = hero ? 1500 * Math.max(0, t - enough - 1.5) ** 2 : 0;
+      const own = Math.sin(j * 12.9), stray = ease(swim, 0, 2);
+      c.translate(lerp(106 + j % 5 * 178 - (22 + 17 * own) * swim + 30 * own * stray - (hero ? 0 : 138 * push), 301, k) - off,
+        lerp((j < 5 ? 174 : 357) + 46 * Math.sin(j * 5.3) * stray + (11 + 6 * own) * Math.sin(j * 3 + t * (1.6 + .7 * own)), 278, k));
+      c.rotate(lerp(.55 * Math.sin(j * 7) * stray + .16 * Math.sin(j * 7 + t * (.8 + .4 * own)), -.08, k));
+      const z = lerp(.165 + .028 * own, .94, k);
       c.scale(z, z);
       c.translate(-204, 0);
-      tadpole(c, t + j * .8, !hero);
+      tadpole(c, t + j * .8 + (hero ? 1.6 * ease(t, enough + .8, .9) : 0), !hero);
     });
   }
 }
 
 export function paint(c: Pen, t: number, m: Moments) {
   const many = m("gutegg", "他给", "He did it");
-  const book = m("ten", "肠子里的那个核", "That nucleus from the gut");
-  const sheep = m("ten", "三十多年后", "More than thirty years later");
-  const same = m("samebook"), title = m("title");
+  const book = m("lost");
+  const egg = m("cytoplasm"), same = m("samebook"), title = m("title");
   if (t < many) return transfer(c, t, m);
   if (t < book + .86) eggs(c, t, m);
-  if (t < sheep + .82) genome(c, t, m, ease(t, book, .86));
-  if (t >= sheep && t < same) dolly(c, t, m, ease(t, sheep, .82));
+  if (t < egg + .7) genome(c, t, m, ease(t, book, .86));
+  if (t >= egg && t < same) opened(c, t, m);
   if (t >= same && t < title + .69) cellBooks(c, t, m, 1);
   if (t < title) return;
   const age = t - title;

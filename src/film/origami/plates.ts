@@ -1,6 +1,7 @@
 // The painted plates. Every browser waits for them once, before its first frame.
 import type { Pen } from "../../sims/illustration";
-import { H, W, cached, camera, clamp, ease, lerp, wash } from "../kit";
+import { H, W, cached, clamp, ease, lerp } from "../kit";
+import { full, light, load, view } from "../painted";
 import afterUrl from "../../plates/origami/after.webp";
 import airwayUrl from "../../plates/origami/airway.webp";
 import beforeUrl from "../../plates/origami/before.webp";
@@ -30,45 +31,14 @@ import stuckUrl from "../../plates/origami/stuck.webp";
 import tabletUrl from "../../plates/origami/tablet.webp";
 import wallUrl from "../../plates/origami/wall.webp";
 
-const load = async (src: string) => {
-  const picture = Object.assign(new Image(), { src });
-  await picture.decode();
-  return picture;
-};
 export const [
   after, airway, before, bent, bentin, book, brain, extinct, breath, brow, cough, cow, door, eye, asleep, hooks, inhale, lake, leaving, molecule, morning, museum, ribbons, rising, sheep, stuck, tablet, wall,
 ] = await Promise.all([
   afterUrl, airwayUrl, beforeUrl, bentUrl, bentinUrl, bookUrl, brainUrl, brainDarkUrl, breathUrl, browUrl, coughUrl, cowUrl, doorUrl, eyeUrl, eyeShutUrl,
   hooksUrl, inhaleUrl, lakeUrl, leavingUrl, moleculeUrl, morningUrl, museumUrl, ribbonsUrl, risingUrl, sheepUrl, stuckUrl, tabletUrl, wallUrl,
 ].map(load));
+export { full, light, pose, shade, view } from "../painted";
 
-export const full = (c: Pen, picture: HTMLImageElement) => c.drawImage(picture, 0, 0, W, H);
-/** From one pose to the next: `k` from 0 to 1 runs from `from` through the in-between drawings of `strip` to `to`.
- * The strip holds `cols` drawings a row, each covering the part of the plate at `x`, `y` (in its 2560 pixels). */
-export function pose(c: Pen, from: HTMLImageElement, to: HTMLImageElement, strip: HTMLImageElement, cols: number, rows: number, x: number, y: number, k: number) {
-  const n = cols * rows, i = Math.round(clamp(k) * (n + 1));
-  full(c, k < .5 ? from : to);
-  if (i < 1 || i > n) return;
-  const w = strip.width / cols, h = strip.height / rows, s = W / from.width;
-  c.drawImage(strip, (i - 1) % cols * w, Math.floor((i - 1) / cols) * h, w, h, x * s, y * s, w * s, h * s);
-}
-/** The bare paper comes through: pictures change over it, and a quiet end is a page left empty. */
-export function shade(c: Pen, k: number, ink = "#f6efdf") {
-  if (k <= 0) return;
-  c.fillStyle = wash(ink, clamp(k));
-  c.fillRect(-W, -H, 3 * W, 3 * H);
-}
-/** Light on paper is a thin, warm wash that darkens nothing. */
-export function light(c: Pen, x: number, y: number, r: number, k: number, ink = "#ffdc86") {
-  if (k <= 0 || r <= 0) return;
-  const g = c.createRadialGradient(x, y, 0, x, y, r);
-  for (let i = 0; i <= 10; i++) g.addColorStop(i / 10, wash(ink, Math.min(1, 1.5 * k) * (1 - i / 10) ** 1.6));
-  c.save();
-  c.globalCompositeOperation = "multiply";
-  c.fillStyle = g;
-  c.fillRect(x - r, y - r, 2 * r, 2 * r);
-  c.restore();
-}
 /** Lets `under` show through `over` in growing patches, each around one of `seeds` from its own time (0 to 1 of `k`). */
 export function eaten(c: Pen, over: HTMLImageElement, under: HTMLImageElement, seeds: [x: number, y: number, from: number][], k: number) {
   full(c, over);
@@ -90,11 +60,6 @@ export function eaten(c: Pen, over: HTMLImageElement, under: HTMLImageElement, s
   p.drawImage(under, 0, 0, W, H);
   p.globalCompositeOperation = "source-over";
   c.drawImage(sheet, 0, 0, W, H);
-}
-/** A camera over a painted plate that never looks past its edges. */
-export function view(c: Pen, x: number, y: number, zoom: number, paint: () => void) {
-  const z = Math.max(1.004, zoom), w = W / 2 / z + .6, h = H / 2 / z + .6;
-  camera(c, clamp((x - w) / (W - 2 * w)) * (W - 2 * w) + w, clamp((y - h) / (H - 2 * h)) * (H - 2 * h) + h, z, paint);
 }
 /** The cow in the fog, `drift` from 0 to 1 along a slow walk towards it. Its breath hangs in the cold. */
 export function pasture(c: Pen, t: number, drift: number) {

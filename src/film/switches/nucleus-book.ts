@@ -136,10 +136,10 @@ function book(c: Pen, x: number, y: number, size: number, open: number, left: ()
 
 export function genome(c: Pen, t: number, m: Moments, alpha: number) {
   if (alpha <= 0) return;
-  const a = m("ten", "写着眼睛", "pages for eyes");
-  const b = m("ten", "写着尾巴", "for a tail");
-  const h = m("ten", "写着心脏", "for a heart");
-  const close = m("ten", "只是合上了", "It just kept them shut");
+  const a = m("lost", "造眼睛", "If the pages");
+  const b = m("lost", "造尾巴", "for a tail");
+  const h = m("lost", "的那几页", "had really been");
+  const close = m("lost", "只是合上了", "They were just");
   const open = clamp((t - a + 1.02) / 1.06) * (1 - clamp((t - close) / 1.12));
   faded(c, alpha, () => {
     c.drawImage(ground(), 0, 0, 960, 540);
@@ -232,4 +232,17 @@ export function cellBooks(c: Pen, t: number, m: Moments, alpha: number) {
       });
     });
   }
+}
+
+/** The same book in a cell of the child: it falls open at bone and skin, or, with `heartward` 1, at the page for a heart. */
+export function childBook(c: Pen, x: number, y: number, size: number, open: number, heartward: number) {
+  book(c, x, y, size, open, () => {
+    faded(c, 1 - heartward, () => { c.translate(-158, 178); cell(c, 1, 0); });
+    faded(c, heartward, () => {
+      for (let i = 0; i < 12; i++) line(c, `M-256 ${79 + 18 * i}q100 -9 ${i === 11 ? 106 : 201} 10`, i === 5 ? rust : C.dead, i === 5 ? 12 : 5);
+    });
+  }, () => {
+    faded(c, 1 - heartward, () => { c.translate(157, 174); c.scale(.95, .95); cell(c, 2, 0); });
+    faded(c, heartward, () => { c.translate(157, 168); c.scale(1.6, 1.6); heart(c); });
+  });
 }

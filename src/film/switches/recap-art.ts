@@ -1,8 +1,7 @@
 // The blue cloth and gold helix from the opening, now small enough to carry
 // three copies. Each has the same block of leaves on either side of the hinge.
 import { bloom, dot, fill, grain, line, plate, type Pen } from "../../sims/illustration";
-import { C, cached, ease, faded, lerp, mix, wash } from "../kit";
-import { machine, polymerase, roadblock } from "../molecules";
+import { C, cached, mix, wash } from "../kit";
 
 const cloth = mix(C.ink, C.reporterA, .48), gold = mix(C.energy, C.paper, .44);
 const edge = mix(C.ink, C.energy, .34);
@@ -99,74 +98,4 @@ export function book(c: Pen, part: Part, turn: number) {
     }
   }
   c.restore();
-}
-
-// Each short DNA track shows the contact that matters. The first enzyme
-// stops short, the second holds on and begins a copy beside the blue helper.
-export function switches(c: Pen, t: number, starts: number[]) {
-  const [block, help, tilt, luck] = starts;
-  const seq = "ATGCTTAGGACGAGTACAAGTCGTGCCATCGAGCATCAT";
-  faded(c, ease(t, block, .4), () => {
-    const k = ease(t, block, .54);
-    const progress = .23 + .12 * k;
-    polymerase(c, 46 + 210 * progress, 132, 84, { seq, t, bound: 0, copied: progress });
-    roadblock(c, 199, 126 - 33 * (1 - k), 84, { t });
-  });
-  faded(c, ease(t, help, .4), () => {
-    const k = ease(t, help, .45);
-    const progress = .466 + .18 * ease(t, help + .57, .86);
-    polymerase(c, 294 + 210 * progress, 132, 84, { seq, copied: progress, t, bound: k });
-    roadblock(c, 324, 126 - 34 * (1 - k), 76, { t, ink: C.membrane });
-  });
-  faded(c, ease(t, tilt, .4), () => {
-    c.translate(632, 124);
-    const foot = "M0 0L-19 36H19Z";
-    fill(c, foot, gold);
-    line(c, foot, edge, 2);
-    c.rotate(lerp(-.25, .25, ease(t, tilt, .93)));
-    line(c, "M-87 0H87", C.ink, 7);
-    line(c, "M-87 0H87", gold, 3.4);
-    machine(c, -58, -22, 53, { shape: "double", ink: C.membrane });
-    const tip = ease(t, tilt, .52);
-    machine(c, 69, -21, 46, { shape: "round", ink: C.proton });
-    machine(c, 23, -46 + 26 * tip, 42, { shape: "round", ink: C.proton, alpha: tip });
-    dot(c, 0, 0, 5, C.ink);
-  });
-  faded(c, ease(t, luck, .41), () => {
-    const k = ease(t, luck, .84);
-    c.translate(827, 111 - 23 * Math.sin(Math.PI * k));
-    c.rotate(.37 - k * .5);
-    die(c, k);
-  });
-}
-
-// Turn the die in the air. Opposite faces sum to seven.
-function die(c: Pen, k: number) {
-  const theta = lerp(-2.4, .45, k), tilt = .38, r = 39;
-  const s = Math.sin(tilt), h = Math.cos(tilt);
-  const face = (a: number, n: number) => {
-    const x = Math.cos(a), z = Math.sin(a);
-    if (x <= 0) return;
-    c.save();
-    c.transform(x, -s * z, 0, h, r * z, r * s * x);
-    pips(c, n, r, mix(C.paper, C.energy, .32 * (1 - x)));
-    c.restore();
-  };
-  [5, 3, 2, 4].forEach((n, i) => face(theta + i * Math.PI / 2, n));
-  c.save();
-  c.transform(Math.cos(theta), -s * Math.sin(theta), Math.sin(theta), s * Math.cos(theta), 0, -h * r);
-  pips(c, 1, r, C.paper);
-  c.restore();
-}
-
-function pips(c: Pen, n: number, r: number, shade: string) {
-  const tile = new Path2D();
-  tile.roundRect(-r, -r, r * 2, r * 2, 5);
-  fill(c, tile, shade);
-  line(c, tile, C.ink, 2.3);
-  const d = r * .52;
-  for (let i = 0; i < n; i++) {
-    const x = n % 2 && i === n - 1 ? 0 : i % 2 ? -d : d;
-    dot(c, x, i < 2 ? x : -x, 6.6, C.ink);
-  }
 }
